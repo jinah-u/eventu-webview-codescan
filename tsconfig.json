@@ -20,18 +20,18 @@
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", "tests/**/*.ts", "tests/**/*.tsx"],
   "exclude": ["node_modules"],
-  "baseUrl": "./src",
+  "baseUrl": "src",
   "paths": {
-    "tests/*": ["./tests/**/*"],
-    "components/*": ["./components/**/*"],
-    "utils/*": ["./utils/**/*"],
-    "hooks/*": ["./hooks/**/*"],
-    "pages/*": ["./pages/**/*"],
-    "queries/*": ["./queries/**/*"],
-    "router/*": ["./router/**/*"],
-    "services/*": ["./services/**/*"],
-    "stores/*": ["./stores/**/*"],
-    "layouts/*": ["./layouts/**/*"]
+    "@tests/*": ["./tests/**/*"],
+    "@components/*": ["./components/**/*"],
+    "@utils/*": ["./utils/**/*"],
+    "@hooks/*": ["./hooks/**/*"],
+    "@pages/*": ["./pages/**/*"],
+    "@queries/*": ["./queries/**/*"],
+    "@router/*": ["./router/**/*"],
+    "@services/*": ["./services/**/*"],
+    "@stores/*": ["./stores/**/*"],
+    "@layouts/*": ["./layouts/**/*"]
   },
   "references": [{ "path": "./tsconfig.json" }]
 }
