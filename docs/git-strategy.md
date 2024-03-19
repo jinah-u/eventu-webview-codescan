@@ -17,7 +17,6 @@ flowchart TD
   M[master]
   D[develop]
   F[feature]
-  B[bugfix]
   R[release]
   H[hotfix]
   C1{다음 버전 개발?}
@@ -33,9 +32,8 @@ flowchart TD
   F --> |pull request| D
   C2 --> |yes, 릴리즈 준비| R
   R --> C3
-  C3 --> |no, QA진행| B
+  C3 --> |no, QA진행| D
   C3 --> |yes, 릴리즈| M
-  B --> |pull request| R
 
 ```
 
@@ -49,3 +47,9 @@ flowchart TD
 - 기능별로 feature 브랜치를 생성하여 개발한다.
 - 개발이 완료되면 develop 브랜치에 병합한다.
 - develop 브랜치에 병합되면 feature 브랜치는 develop 브랜치를 pull하여 최신화 한다.
+
+### 2.3. release
+
+- release 브랜치를 생성하여 QA를 진행한다.
+- QA에서 버그가 발견되면, develop 브랜치에서 수정 후 release 브랜치에 병합한다.
+- QA가 통과되면 master 브랜치에 병합한다.
