@@ -1,0 +1,51 @@
+# 깃 전략
+
+## 1. 브랜치 전략
+
+- master: 상용 배포된 릴리즈 버전
+- develop: 개발기 통합 브랜치(개발 + QA)
+- feature: 기능별 개발 브랜치(add function and fix bug)
+- release: 릴리즈 준비 브랜치(상용 + QA)
+- hotfix: 긴급 버그 수정 브랜치(master 브랜치 버그 수정)
+
+## 2. 개발 프로세스
+
+![git flow](https://nvie.com/img/git-model@2x.png)
+
+```mermaid
+flowchart TD
+  M[master]
+  D[develop]
+  F[feature]
+  B[bugfix]
+  R[release]
+  H[hotfix]
+  C1{다음 버전 개발?}
+  C2{개발 완료?}
+  C3{QA 통과?}
+
+  M --> C1
+  C1 --> |yes| D
+  C1 --> |no hotfix| H
+  H --> |pull request| M
+  D --> C2
+  C2 --> |no, 개발진행| F
+  F --> |pull request| D
+  C2 --> |yes, 릴리즈 준비| R
+  R --> C3
+  C3 --> |no, QA진행| B
+  C3 --> |yes, 릴리즈| M
+  B --> |pull request| R
+
+```
+
+### 2.1. hotfix
+
+- master 브랜치에 버그 수정이 필요한 경우 hotfix 브랜치를 생성하여 수정 후 master 브랜치에 병합한다.
+- master에 병합되면 develop 브랜치는 master 브랜치를 pull하여 최신화 한다.
+
+### 2.2. feature
+
+- 기능별로 feature 브랜치를 생성하여 개발한다.
+- 개발이 완료되면 develop 브랜치에 병합한다.
+- develop 브랜치에 병합되면 feature 브랜치는 develop 브랜치를 pull하여 최신화 한다.
