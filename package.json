@@ -12,6 +12,7 @@
     "@types/react-dom": "^18.2.22",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
+    "react-router-dom": "^6.22.3",
     "react-scripts": "5.0.1",
     "typescript": "^5.4.2",
     "web-vitals": "^3.5.2"
@@ -64,6 +65,7 @@
     "@commitlint/config-conventional": "^19.1.0",
     "commitizen": "^4.3.0",
     "cz-conventional-changelog": "^3.3.0",
+    "eslint-import-resolver-typescript": "^3.6.1",
     "husky": "^9.0.11",
     "lint-staged": "^15.2.2",
     "prettier": "^3.2.5"
