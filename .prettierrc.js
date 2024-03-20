@@ -1,8 +1,12 @@
 module.exports = {
-  semi: false,
-  trailingComma: "all",
+  arrowParens: 'avoid',
+  bracketSameLine: true,
+  bracketSpacing: true,
+  trailingComma: 'all',
   singleQuote: true,
-  printWidth: 100,
-  tabWidth: 2,
+  semi: true,
   useTabs: false,
-};
+  tabWidth: 2,
+  printWidth: 100,
+  endOfLine: 'auto',
+}

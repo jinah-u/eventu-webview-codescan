@@ -20,14 +20,27 @@ yarn install & yarn start
 
 - 개발기 배포 -> development branch 병합 후
 - 상용기 배포 -> master branch 병합 후
+- 커밋 메시지 작성 시,
+
+```bash
+yarn cm
+```
 
 ## 5. 라이브러리
 
 - [package.json](./package.json) 참고
+- [Day.js(dateFormat)](https://day.js.org/en/)
+- [axios(fetching, error handle)](https://axios-http.com/kr/docs/intro)
+- [react-query(서버 상태관리, 캐싱)](https://react-query.tanstack.com/)
+- [zustand(클라이언트 상태관리)](https://github.com/pmndrs/zustand)
+- [react-router(라우트)](https://reactrouter.com/en/main)
+- [react-testing-library(test)](https://testing-library.com/docs/react-testing-library/intro)
+- [formik(유효성검사)](https://formik.org/docs/tutorial)
 
 ## 6. 업무분담
 
-- 이형태 대리 : 통합개발환경 구축, CI/CD 설정, 프로젝트 구조 설계, 라우팅, 상태관리, 레이아웃, 컴포넌트 개발, 포인트 서비스, 혜택(출석, 오늘의 미션)
+- 이형태 대리 : 통합개발환경 구축, CI/CD 설정, 프로젝트 구조 설계,
+  라우팅, 상태관리, 레이아웃, 컴포넌트 개발, 포인트 서비스, 혜택(출석, 오늘의 미션)
 - 본인 업무를 기술하세요.
 
 ## 7. 커밋 메시지 규칙
@@ -37,6 +50,7 @@ yarn install & yarn start
 ## 8. product structure
 
 - Page Layer
+  라우터에 등록되는 페이지 구성에 쓰이는 컴포넌트들.
 - Component Layer
   라우터에 등록되지 않는 페이지 구성에 쓰이는 컴포넌트들.
 - Business Layer
