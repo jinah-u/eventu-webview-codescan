@@ -33,3 +33,26 @@ yarn install & yarn start
 ## 7. 커밋 메시지 규칙
 
 - [convetional commit](https://www.conventionalcommits.org/en/v1.0.0/) 참고
+
+## 8. product structure
+
+- Page Layer
+- Component Layer
+  라우터에 등록되지 않는 페이지 구성에 쓰이는 컴포넌트들.
+- Business Layer
+  - hooks
+    hooks에는 useDebounce같은 유틸리티 hook이 아니라 비즈니스 로직이 담겨있음.
+  - services
+    특정 API의 Success handler에 대한 함수나 error handler 함수 등이 담겨있음.
+    비즈니스 로직이 hook형태인 것은 hooks, 함수 형태인 것은 services에 담겨있음.
+- Store Layer
+  - queries(tanstack-query)
+  - stores(zustand)
+- Utility Layer
+  - apis
+    - 통신에 사용되는 함수들이 담겨있음.
+  - utils
+    - 유틸리티 함수들이 담겨있음.
+
+[우아콘 2023 - 프론트엔드 상태관리 실전편 (youtube)](https://www.youtube.com/watch?v=nkXIpGjVxWU&ab_channel=%EC%9A%B0%EC%95%84%ED%95%9C%ED%85%8C%ED%81%AC)
+[우아콘2023 - 프론트엔드 상태관리 실전편 (블로그)](https://velog.io/@hyeon9782/%EC%9A%B0%EC%95%84%EC%BD%98-2023-%ED%94%84%EB%A1%A0%ED%8A%B8%EC%97%94%EB%93%9C-%EC%83%81%ED%83%9C%EA%B4%80%EB%A6%AC-%EC%8B%A4%EC%A0%84-%ED%8E%B8-with-React-Query-Zustand)
