@@ -1,19 +1,9 @@
-import { Button, ThemeProvider } from '@mui/material';
-import { PropsWithChildren } from 'react';
-import eventuTheme from '../styles/eventUTheme';
+import { Outlet } from 'react-router-dom';
 
-declare module '@mui/material/Button' {
-  interface ButtonPropsColorOverrides {
-    brand: true;
-  }
-}
-const RootLayout = ({ children }: PropsWithChildren) => {
+const RootLayout = () => {
   return (
     <div>
-      <ThemeProvider theme={eventuTheme}>
-        <Button color="brand">test</Button>
-      </ThemeProvider>
-      {children}
+      <Outlet />
     </div>
   );
 };
