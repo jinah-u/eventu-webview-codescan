@@ -186,6 +186,19 @@ declare module '@mui/material/IconButton' {}
  */
 const eventUTheme = createTheme({
   components: {
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          borderRadius: '12px',
+          '&.Mui-focused': {
+            '&.Mui-OutlineInput-notchedOutline': { borderColor: theme.palette.brand50.main },
+          },
+        }),
+      },
+    },
+    MuiInputBase: {
+      styleOverrides: {},
+    },
     // 버튼 컴포넌트 설정
     MuiButtonBase: {
       defaultProps: {
@@ -202,6 +215,14 @@ const eventUTheme = createTheme({
           backgroundColor: '#E6E6E6',
         },
         disableElevation: true,
+      },
+    },
+    // list item 컴포넌트 설정
+    MuiListItem: {
+      styleOverrides: {
+        root: {
+          gap: '10px',
+        },
       },
     },
     // 타이포그래피 컴포넌트 설정

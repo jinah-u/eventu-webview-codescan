@@ -1,11 +1,18 @@
-// eslint-disable-next-line import/named
-import { Button, ButtonProps, IconButton, IconButtonProps, Typography } from '@mui/material';
+import {
+  Button,
+  IconButton,
+  Typography,
+  // eslint-disable-next-line import/named
+  styled,
+  ButtonProps,
+  IconButtonProps,
+} from '@mui/material';
 import { PropsWithChildren } from 'react';
-import styled from '@emotion/styled';
+import { default as emotion } from '@emotion/styled';
 import { ReactComponent as RightArrow } from '../../assets/icons/primary_outline2_right_arrow.svg';
 import { ReactComponent as BotArrow } from '../../assets/icons/secondary_outline_black_bot_arrow.svg';
 import { ReactComponent as Share } from '../../assets/icons/secondary_ico_share.svg';
-import { ReactComponent as LeftArrow } from '../../assets/icons/secondary_ico_left_arrow.svg';
+import { ReactComponent as Back } from '../../assets/icons/secondary_ico_left_arrow.svg';
 import { ReactComponent as More } from '../../assets/icons/secondary_ico_more.svg';
 import { ReactComponent as Close } from '../../assets/icons/secondary_ico_close.svg';
 import { ReactComponent as Write } from '../../assets/icons/secondary_ico_write.svg';
@@ -43,7 +50,7 @@ interface PrimaryOutline2BtnProps extends PropsWithChildren<ButtonProps> {
   mainText: string;
   subText: string;
 }
-const TextBox = styled.div({
+const TextBox = emotion.div({
   display: 'flex',
   flexDirection: 'column',
   textAlign: 'left',
@@ -123,11 +130,42 @@ export const SecondarySubFilledBtn = ({
     {children}
   </SecondarySubBtn>
 );
-const SecondaryShareBtn = styled(IconButton)({
+const BaseIconBtn = styled(IconButton)({
   minWidth: 'none',
+  padding: 0,
   width: '48px',
   height: '48px',
-  borderRadius: '10px',
-  padding: 0,
 });
-// export const ShareBtn = (props: IconButtonProps) => <SecondaryShareBtn variant={'outlined'} color={'black6'} {...props}><Share /></SecondaryShareBtn>
+const SecondaryShareBtn = styled(BaseIconBtn)(({ theme }) => ({
+  borderRadius: '10px',
+  border: `1px solid ${theme.palette.black6.main}`,
+}));
+export const ShareBtn = (props: IconButtonProps) => (
+  <SecondaryShareBtn {...props}>
+    <Share />
+  </SecondaryShareBtn>
+);
+export const BackBtn = (props: IconButtonProps) => (
+  <BaseIconBtn {...props}>
+    <Back />
+  </BaseIconBtn>
+);
+export const MoreBtn = (props: IconButtonProps) => (
+  <BaseIconBtn {...props}>
+    <More />
+  </BaseIconBtn>
+);
+export const WriteBtn = (props: IconButtonProps) => (
+  <BaseIconBtn {...props}>
+    <Write />
+  </BaseIconBtn>
+);
+const SecondaryCloseBtn = styled(BaseIconBtn)(() => ({
+  width: '18px',
+  height: '18px',
+}));
+export const CloseBtn = (props: IconButtonProps) => (
+  <SecondaryCloseBtn {...props}>
+    <Close />
+  </SecondaryCloseBtn>
+);
