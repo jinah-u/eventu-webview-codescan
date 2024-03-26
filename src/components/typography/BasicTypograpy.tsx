@@ -41,7 +41,7 @@ interface TypographyProps {
   colorKey?: keyof EventUColors;
   typographyKey: TypographyKey;
 }
-const BaseTypography = ({
+const EventUTypography = ({
   colorKey = 'black90',
   typographyKey,
   children,
@@ -52,4 +52,4 @@ const BaseTypography = ({
     </MuiTypography>
   );
 };
-export default BaseTypography;
+export default EventUTypography;

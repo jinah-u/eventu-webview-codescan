@@ -1,10 +1,10 @@
 import { List, ListItem } from '@mui/material';
-import BaseTypography from 'components/typography/BaseTypograpy';
-import Section from '../components/Section';
-import { BaseTextField } from '../components/textfields/TextFields';
+import EventUTypography from 'components/typography/BasicTypograpy';
+import Section from 'components/Section';
 import EventUBtn from 'components/buttons/BasicBtn';
 import { ReactComponent as ShareIcon } from 'assets/icons/secondary_ico_share.svg';
 import EventUIconBtn from 'components/buttons/BasicIconBtn';
+import EventUTextField from 'components/textfields/EventUTextField';
 
 const DesignSystem = () => {
   return (
@@ -13,7 +13,12 @@ const DesignSystem = () => {
         <List>
           textfields
           <ListItem>
-            <BaseTextField placeholder="placeholder" />
+            <EventUTextField
+              title="title"
+              descTop="descTop"
+              descLeft="descLeft"
+              descRight="right"
+            />
           </ListItem>
         </List>
       </Section>
@@ -41,6 +46,12 @@ const DesignSystem = () => {
           <EventUBtn buttonType="secondaryFilled" disabled>
             secondary filled btn
           </EventUBtn>
+          <EventUBtn buttonType="secondaryOutlineGray">
+            <EventUTypography typographyKey="body3" colorKey="brand50">
+              커피{' '}
+            </EventUTypography>
+            검색결과 더보기
+          </EventUBtn>
         </List>
         <List>
           <EventUIconBtn outline>
@@ -52,53 +63,53 @@ const DesignSystem = () => {
         typograpy
         <List>
           <ListItem>
-            <BaseTypography typographyKey="display1">display1</BaseTypography>
-            <BaseTypography typographyKey="display2">display2</BaseTypography>
+            <EventUTypography typographyKey="display1">display1</EventUTypography>
+            <EventUTypography typographyKey="display2">display2</EventUTypography>
           </ListItem>
           <ListItem>
-            <BaseTypography typographyKey="heading1">heading1</BaseTypography>
-            <BaseTypography typographyKey="heading2">heading2</BaseTypography>
-            <BaseTypography typographyKey="heading2B">heading2B</BaseTypography>
-            <BaseTypography typographyKey="heading3">heading3</BaseTypography>
-            <BaseTypography typographyKey="heading3B">heading3B</BaseTypography>
+            <EventUTypography typographyKey="heading1">heading1</EventUTypography>
+            <EventUTypography typographyKey="heading2">heading2</EventUTypography>
+            <EventUTypography typographyKey="heading2B">heading2B</EventUTypography>
+            <EventUTypography typographyKey="heading3">heading3</EventUTypography>
+            <EventUTypography typographyKey="heading3B">heading3B</EventUTypography>
           </ListItem>
           <ListItem>
-            <BaseTypography typographyKey="subHeading">subheading</BaseTypography>
-            <BaseTypography typographyKey="subHeadingB">subheadingB</BaseTypography>
+            <EventUTypography typographyKey="subHeading">subheading</EventUTypography>
+            <EventUTypography typographyKey="subHeadingB">subheadingB</EventUTypography>
           </ListItem>
           <ListItem>
-            <BaseTypography typographyKey="body1">body1</BaseTypography>
-            <BaseTypography typographyKey="body1M">body1M</BaseTypography>
-            <BaseTypography typographyKey="body1B">body1B</BaseTypography>
+            <EventUTypography typographyKey="body1">body1</EventUTypography>
+            <EventUTypography typographyKey="body1M">body1M</EventUTypography>
+            <EventUTypography typographyKey="body1B">body1B</EventUTypography>
           </ListItem>
           <ListItem>
-            <BaseTypography typographyKey="body2">body2</BaseTypography>
-            <BaseTypography typographyKey="body2M">body2M</BaseTypography>
-            <BaseTypography typographyKey="body2B">body2B</BaseTypography>
+            <EventUTypography typographyKey="body2">body2</EventUTypography>
+            <EventUTypography typographyKey="body2M">body2M</EventUTypography>
+            <EventUTypography typographyKey="body2B">body2B</EventUTypography>
           </ListItem>
           <ListItem>
-            <BaseTypography typographyKey="body3">body3</BaseTypography>
-            <BaseTypography typographyKey="body3M">body3M</BaseTypography>
-            <BaseTypography typographyKey="body3B">body3B</BaseTypography>
+            <EventUTypography typographyKey="body3">body3</EventUTypography>
+            <EventUTypography typographyKey="body3M">body3M</EventUTypography>
+            <EventUTypography typographyKey="body3B">body3B</EventUTypography>
           </ListItem>
           <ListItem>
-            <BaseTypography typographyKey="description">description</BaseTypography>
-            <BaseTypography typographyKey="descriptionB">descriptionB</BaseTypography>
+            <EventUTypography typographyKey="description">description</EventUTypography>
+            <EventUTypography typographyKey="descriptionB">descriptionB</EventUTypography>
           </ListItem>
           <ListItem>
-            <BaseTypography typographyKey="number1">number1</BaseTypography>
-            <BaseTypography typographyKey="number1B">number1B</BaseTypography>
-            <BaseTypography typographyKey="number2">number2</BaseTypography>
-            <BaseTypography typographyKey="number2B">number2B</BaseTypography>
-            <BaseTypography typographyKey="number3">number3</BaseTypography>
-            <BaseTypography typographyKey="number3B">number3B</BaseTypography>
-            <BaseTypography typographyKey="number3ST">number3ST</BaseTypography>
-            <BaseTypography typographyKey="number4">number4</BaseTypography>
-            <BaseTypography typographyKey="number4B">number4B</BaseTypography>
-            <BaseTypography typographyKey="number4ST">number4ST</BaseTypography>
-            <BaseTypography typographyKey="number5">number5</BaseTypography>
-            <BaseTypography typographyKey="number5B">number5B</BaseTypography>
-            <BaseTypography typographyKey="number5ST">number5ST</BaseTypography>
+            <EventUTypography typographyKey="number1">number1</EventUTypography>
+            <EventUTypography typographyKey="number1B">number1B</EventUTypography>
+            <EventUTypography typographyKey="number2">number2</EventUTypography>
+            <EventUTypography typographyKey="number2B">number2B</EventUTypography>
+            <EventUTypography typographyKey="number3">number3</EventUTypography>
+            <EventUTypography typographyKey="number3B">number3B</EventUTypography>
+            <EventUTypography typographyKey="number3ST">number3ST</EventUTypography>
+            <EventUTypography typographyKey="number4">number4</EventUTypography>
+            <EventUTypography typographyKey="number4B">number4B</EventUTypography>
+            <EventUTypography typographyKey="number4ST">number4ST</EventUTypography>
+            <EventUTypography typographyKey="number5">number5</EventUTypography>
+            <EventUTypography typographyKey="number5B">number5B</EventUTypography>
+            <EventUTypography typographyKey="number5ST">number5ST</EventUTypography>
           </ListItem>
         </List>
       </Section>

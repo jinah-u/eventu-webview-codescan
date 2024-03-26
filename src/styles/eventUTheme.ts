@@ -211,7 +211,10 @@ const eventUTheme = createTheme({
       styleOverrides: {
         root: {
           minWidth: 0,
+          // 버튼 기본 박스 쉐도우 제거
           boxShadow: 'none',
+          // hover 시 박스 쉐도우 제거
+          ':hover': { boxShadow: 'none' },
         },
         disableElevation: true,
       },

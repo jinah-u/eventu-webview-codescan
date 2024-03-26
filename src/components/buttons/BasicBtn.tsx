@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import { Button, ButtonProps } from '@mui/material';
-import { EventUColors, eventUColor } from 'constants/colors';
+import { EventUColors } from 'constants/colors';
 import { PropsWithChildren } from 'react';
 
 type EventUButtonType =
@@ -9,6 +9,7 @@ type EventUButtonType =
   | 'secondaryFilled'
   | 'secondaryOutlineBrand50'
   | 'secondaryOutlineBlack90'
+  | 'secondaryOutlineGray'
   | 'secondaryRoundSqure';
 interface BtnProps {
   height: string;
@@ -79,6 +80,19 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
       color: 'black30',
     },
     gap: '6px',
+  },
+  secondaryOutlineGray: {
+    fontSize: '12px',
+    fontWeight: 400,
+    height: '30px',
+    borderRadius: '40px',
+    padding: '0 12px',
+    color: 'black90',
+    variant: 'outlined',
+    disabled: {
+      color: 'black30',
+    },
+    gap: '4px',
   },
   secondaryFilled: {
     fontSize: '12px',
