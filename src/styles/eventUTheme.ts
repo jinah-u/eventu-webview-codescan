@@ -1,5 +1,5 @@
 import { createTheme } from '@mui/material';
-import { eventUColor } from '../constants/colors';
+import { EventUColorKey, eventUColor } from 'constants/colors';
 /* mui theme style argumentation */
 declare module '@mui/material/styles' {
   /* Palette argumentation */
@@ -176,7 +176,10 @@ declare module '@mui/material/Typography' {
     number5ST: true;
   }
 }
-declare module '@mui/material/IconButton' {}
+/* Mui Button 타입 argumentation */
+declare module '@mui/material/Button' {
+  interface ButtonPropsColorOverrides extends Record<EventUColorKey, true> {}
+}
 /*
  * eventU 테마 설정
  * breakpoints: 화면분기점 설정
@@ -190,9 +193,7 @@ const eventUTheme = createTheme({
       styleOverrides: {
         root: ({ theme }) => ({
           borderRadius: '12px',
-          '&.Mui-focused': {
-            '&.Mui-OutlineInput-notchedOutline': { borderColor: theme.palette.brand50.main },
-          },
+          '&.Mui-focused': {},
         }),
       },
     },
@@ -202,17 +203,15 @@ const eventUTheme = createTheme({
     // 버튼 컴포넌트 설정
     MuiButtonBase: {
       defaultProps: {
-        disableRipple: false,
+        disableRipple: true,
       },
+      styleOverrides: {},
     },
     MuiButton: {
       styleOverrides: {
         root: {
           minWidth: 0,
-        },
-        disabled: {
-          color: '#B3B3B3',
-          backgroundColor: '#E6E6E6',
+          boxShadow: 'none',
         },
         disableElevation: true,
       },
@@ -239,30 +238,30 @@ const eventUTheme = createTheme({
           heading3B: 'h3',
           subHeading: 'h4',
           subHeadingB: 'h4',
-          body1: 'p',
-          body1B: 'p',
-          body1M: 'p',
-          body2: 'p',
-          body2B: 'p',
-          body2M: 'p',
-          body3: 'p',
-          body3B: 'p',
-          body3M: 'p',
+          body1: 'span',
+          body1B: 'span',
+          body1M: 'span',
+          body2: 'span',
+          body2B: 'span',
+          body2M: 'span',
+          body3: 'span',
+          body3B: 'span',
+          body3M: 'span',
           description: 'p',
           descriptionB: 'p',
-          number1: 'p',
-          number1B: 'p',
-          number2: 'p',
-          number2B: 'p',
-          number3: 'p',
-          number3B: 'p',
-          number3ST: 'p',
-          number4: 'p',
-          number4B: 'p',
-          number4ST: 'p',
-          number5: 'p',
-          number5B: 'p',
-          number5ST: 'p',
+          number1: 'span',
+          number1B: 'span',
+          number2: 'span',
+          number2B: 'span',
+          number3: 'span',
+          number3B: 'span',
+          number3ST: 'span',
+          number4: 'span',
+          number4B: 'span',
+          number4ST: 'span',
+          number5: 'span',
+          number5B: 'span',
+          number5ST: 'span',
         },
       },
     },
@@ -506,11 +505,11 @@ const eventUTheme = createTheme({
     },
     brand5: {
       main: eventUColor.brand5,
-      contrastText: eventUColor.black100,
+      contrastText: eventUColor.brand50,
     },
     brand20: {
       main: eventUColor.brand20,
-      contrastText: eventUColor.black100,
+      contrastText: eventUColor.brand50,
     },
     brand40: {
       main: eventUColor.brand40,

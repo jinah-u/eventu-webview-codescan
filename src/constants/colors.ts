@@ -1,4 +1,4 @@
-type CommonColorKey =
+export type EventUColorKey =
   | 'white'
   | 'black100'
   | 'black90'
@@ -16,8 +16,7 @@ type CommonColorKey =
   | 'black2'
   | 'red50'
   | 'green50'
-  | 'blue50';
-type LocalColorKey =
+  | 'blue50'
   | 'brand70'
   | 'brand50'
   | 'brand40'
@@ -25,8 +24,7 @@ type LocalColorKey =
   | 'brand5'
   | 'brandBlue'
   | 'brandYellow';
-type EventUColorKey = CommonColorKey & LocalColorKey;
-export type EventUColorRecord = Record<EventUColorKey, string>;
+export type EventUColors = Record<EventUColorKey, string>;
 type TransparentKey =
   | 'black-alpha-80'
   | 'black-alpha-60'
@@ -36,7 +34,7 @@ type TransparentKey =
 type EventUTransparentRecord = Record<TransparentKey, string>;
 type GradientKey = 'black-gradient-100';
 type EventUGradientRecord = Record<GradientKey, string>;
-export const eventUColor = {
+export const eventUColor: EventUColors = {
   white: '#FFFFFF',
   black100: '#000000',
   black90: '#1A1A1A',

@@ -1,4 +1,4 @@
-import { EventUColorRecord } from 'constants/colors';
+import { EventUColors, eventUColor } from 'constants/colors';
 import { Typography as MuiTypography } from '@mui/material';
 import { PropsWithChildren } from 'react';
 
@@ -38,14 +38,18 @@ type TypographyKey =
   | 'number5B'
   | 'number5ST';
 interface TypographyProps {
-  color?: keyof EventUColorRecord;
-  style: TypographyKey;
+  colorKey?: keyof EventUColors;
+  typographyKey: TypographyKey;
 }
-const Typography = ({ color = 'black90', style, children }: PropsWithChildren<TypographyProps>) => {
+const BaseTypography = ({
+  colorKey = 'black90',
+  typographyKey,
+  children,
+}: PropsWithChildren<TypographyProps>) => {
   return (
-    <MuiTypography color={color ?? 'black90'} variant={style}>
+    <MuiTypography color={eventUColor[colorKey]} variant={typographyKey}>
       {children}
     </MuiTypography>
   );
 };
-export default Typography;
+export default BaseTypography;
