@@ -64,7 +64,7 @@ export const PrimaryOutline2Btn = ({
   <Outline2Btn variant={'outlined'} color={'brand50'} {...buttonProps}>
     <TextBox>
       <Typography variant={'body1M'} color={'#333'}>
-        {mainText}{' '}
+        {mainText}
       </Typography>
       <Typography variant={'body2'} color={'#757578'}>
         {subText}

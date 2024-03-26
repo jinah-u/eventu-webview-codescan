@@ -1,7 +1,18 @@
 {
+  "include": [
+    "src/**/*",
+  ],
   "compilerOptions": {
-    "target": "es5",
-    "lib": ["es6", "dom", "dom.iterable"],
+    "typeRoots": [
+      "./@types",
+      "./node_modules/@types"
+    ],
+    "target": "es6",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": true,
     "skipLibCheck": true,
     "esModuleInterop": true,
@@ -9,32 +20,17 @@
     "strict": true,
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true,
-    "module": "CommonJS",
+    "module": "esnext",
     "moduleResolution": "node",
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
     "jsx": "react-jsx",
-    "outDir": "dist",
-    "sourceMap": false,
-    "noImplicitAny": true,
-    "noImplicitThis": true,
-    "strictNullChecks": true
-  },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "tests/**/*.ts", "tests/**/*.tsx"],
-  "exclude": ["node_modules"],
-  "baseUrl": "src",
-  "paths": {
-    "@tests/*": ["./tests/**/*"],
-    "@components/*": ["./components/**/*"],
-    "@utils/*": ["./utils/**/*"],
-    "@hooks/*": ["./hooks/**/*"],
-    "@pages/*": ["./pages/**/*"],
-    "@queries/*": ["./queries/**/*"],
-    "@router/*": ["./router/**/*"],
-    "@services/*": ["./services/**/*"],
-    "@stores/*": ["./stores/**/*"],
-    "@layouts/*": ["./layouts/**/*"]
-  },
-  "references": [{ "path": "./tsconfig.json" }]
+    "baseUrl": "./src",
+    "paths": {
+      "src/*": [
+        "src/*"
+      ]
+    }
+  }
 }

@@ -1,4 +1,5 @@
-import { List, ListItem, Button, Typography } from '@mui/material';
+import { List, ListItem, Button } from '@mui/material';
+import Typography from 'components/typography/Typograpy';
 import Section from '../components/Section';
 import { ReactComponent as Check } from '../assets/icons/ico-animation-check.svg';
 import {
@@ -143,7 +144,7 @@ const DesignSystem = () => {
         typograpy
         <List>
           <ListItem>
-            <Typography variant="display1">display1</Typography>
+            <Typography style={'display1'}>display1</Typography>
             <Typography variant="display2">display2</Typography>
           </ListItem>
           <ListItem>
@@ -154,8 +155,8 @@ const DesignSystem = () => {
             <Typography variant="heading3B">heading3B</Typography>
           </ListItem>
           <ListItem>
-            <Typography variant="subheading">subheading</Typography>
-            <Typography variant="subheadingB">subheadingB</Typography>
+            <Typography variant="subHeading">subheading</Typography>
+            <Typography variant="subHeadingB">subheadingB</Typography>
           </ListItem>
           <ListItem>
             <Typography variant="body1">body1</Typography>

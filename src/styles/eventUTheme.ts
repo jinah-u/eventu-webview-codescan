@@ -1,5 +1,5 @@
 import { createTheme } from '@mui/material';
-
+import { eventUColor } from '../constants/colors';
 /* mui theme style argumentation */
 declare module '@mui/material/styles' {
   /* Palette argumentation */
@@ -65,8 +65,8 @@ declare module '@mui/material/styles' {
     heading2B: React.CSSProperties;
     heading3: React.CSSProperties;
     heading3B: React.CSSProperties;
-    subheading: React.CSSProperties;
-    subheadingB: React.CSSProperties;
+    subHeading: React.CSSProperties;
+    subHeadingB: React.CSSProperties;
     body1: React.CSSProperties;
     body1B: React.CSSProperties;
     body2: React.CSSProperties;
@@ -102,8 +102,8 @@ declare module '@mui/material/styles' {
     heading2B?: React.CSSProperties;
     heading3?: React.CSSProperties;
     heading3B?: React.CSSProperties;
-    subheading?: React.CSSProperties;
-    subheadingB?: React.CSSProperties;
+    subHeading?: React.CSSProperties;
+    subHeadingB?: React.CSSProperties;
     body1?: React.CSSProperties;
     body1M?: React.CSSProperties;
     body1B?: React.CSSProperties;
@@ -148,8 +148,8 @@ declare module '@mui/material/Typography' {
     heading2B: true;
     heading3: true;
     heading3B: true;
-    subheading: true;
-    subheadingB: true;
+    subHeading: true;
+    subHeadingB: true;
     body1: true;
     body1B: true;
     body1M: true;
@@ -237,8 +237,8 @@ const eventUTheme = createTheme({
           heading2B: 'h2',
           heading3: 'h3',
           heading3B: 'h3',
-          subheading: 'h4',
-          subheadingB: 'h4',
+          subHeading: 'h4',
+          subHeadingB: 'h4',
           body1: 'p',
           body1B: 'p',
           body1M: 'p',
@@ -313,12 +313,12 @@ const eventUTheme = createTheme({
       fontSize: '20px',
       fontWeight: 700,
     },
-    subheading: {
+    subHeading: {
       fontFamily: 'Noto Sans KR, sans-serif',
       fontSize: '18px',
       fontWeight: 400,
     },
-    subheadingB: {
+    subHeadingB: {
       fontFamily: 'Noto Sans KR, sans-serif',
       fontSize: '18px',
       fontWeight: 700,
@@ -437,101 +437,101 @@ const eventUTheme = createTheme({
   // 색상 설정
   palette: {
     black100: {
-      main: '#000000',
-      contrastText: '#ffffff',
+      main: eventUColor.black100,
+      contrastText: eventUColor.white,
     },
     black90: {
-      main: '#1A1A1A',
-      contrastText: '#ffffff',
+      main: eventUColor.black90,
+      contrastText: eventUColor.white,
     },
     black80: {
-      main: '#333333',
-      contrastText: '#ffffff',
+      main: eventUColor.black80,
+      contrastText: eventUColor.white,
     },
     black70: {
-      main: '#4D4D4D',
-      contrastText: '#ffffff',
+      main: eventUColor.black70,
+      contrastText: eventUColor.white,
     },
     black60: {
-      main: '#666666',
-      contrastText: '#ffffff',
+      main: eventUColor.black60,
+      contrastText: eventUColor.white,
     },
     black50: {
-      main: '#808080',
-      contrastText: '#ffffff',
+      main: eventUColor.black50,
+      contrastText: eventUColor.white,
     },
     black40: {
-      main: '#999999',
-      contrastText: '#ffffff',
+      main: eventUColor.black40,
+      contrastText: eventUColor.white,
     },
     black30: {
-      main: '#B3B3B3',
-      contrastText: '#000000',
+      main: eventUColor.black30,
+      contrastText: eventUColor.black100,
     },
     black20: {
-      main: '#CCCCCC',
-      contrastText: '#000000',
+      main: eventUColor.black20,
+      contrastText: eventUColor.black100,
     },
     black10: {
-      main: '#E6E6E6',
-      contrastText: '#000000',
+      main: eventUColor.black10,
+      contrastText: eventUColor.black100,
     },
     black8: {
-      main: '#EBEBEB',
-      contrastText: '#000000',
+      main: eventUColor.black8,
+      contrastText: eventUColor.black100,
     },
     black6: {
-      main: '#F0F0F0',
-      contrastText: '#000000',
+      main: eventUColor.black6,
+      contrastText: eventUColor.black100,
     },
     black4: {
-      main: '#F5F5F5',
-      contrastText: '#000000',
+      main: eventUColor.black4,
+      contrastText: eventUColor.black100,
     },
     black2: {
-      main: '#FAFAFA',
-      contrastText: '#000000',
+      main: eventUColor.black6,
+      contrastText: eventUColor.black100,
     },
     red: {
-      main: '#F2373E',
-      contrastText: '#ffffff',
+      main: eventUColor.red50,
+      contrastText: eventUColor.white,
     },
     blue: {
-      main: '#00A3FF',
-      contrastText: '#ffffff',
+      main: eventUColor.blue50,
+      contrastText: eventUColor.white,
     },
     green: {
-      main: '#00A256',
-      contrastText: '#ffffff',
+      main: eventUColor.green50,
+      contrastText: eventUColor.white,
     },
     brand5: {
-      main: '#F8F3FD',
-      contrastText: '#000000',
+      main: eventUColor.brand5,
+      contrastText: eventUColor.black100,
     },
     brand20: {
-      main: '#E4CFF9',
-      contrastText: '#000000',
+      main: eventUColor.brand20,
+      contrastText: eventUColor.black100,
     },
     brand40: {
-      main: '#C99FF3',
-      contrastText: '#ffffff',
+      main: eventUColor.brand40,
+      contrastText: eventUColor.white,
     },
     brand50: {
-      main: '#7910E1',
-      dark: '#550B9E',
-      contrastText: '#ffffff',
+      main: eventUColor.brand50,
+      dark: eventUColor.brand70,
+      contrastText: eventUColor.white,
     },
     brand70: {
-      main: '#550B9E',
-      contrastText: '#ffffff',
+      main: eventUColor.brand70,
+      contrastText: eventUColor.white,
     },
     brandBlue: {
-      main: '#5BEFE7',
-      contrastText: '#000000',
+      main: eventUColor.brandBlue,
+      contrastText: eventUColor.black100,
     },
     brandYellow: {
-      main: '#FFC247',
-      contrastText: '#000000',
+      main: eventUColor.brandYellow,
+      contrastText: eventUColor.black100,
     },
   },
 });
