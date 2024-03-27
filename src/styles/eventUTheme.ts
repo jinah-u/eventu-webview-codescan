@@ -189,17 +189,6 @@ declare module '@mui/material/Button' {
  */
 const eventUTheme = createTheme({
   components: {
-    MuiOutlinedInput: {
-      styleOverrides: {
-        root: ({ theme }) => ({
-          borderRadius: '12px',
-          '&.Mui-focused': {},
-        }),
-      },
-    },
-    MuiInputBase: {
-      styleOverrides: {},
-    },
     // 버튼 컴포넌트 설정
     MuiButtonBase: {
       defaultProps: {
@@ -217,14 +206,6 @@ const eventUTheme = createTheme({
           ':hover': { boxShadow: 'none' },
         },
         disableElevation: true,
-      },
-    },
-    // list item 컴포넌트 설정
-    MuiListItem: {
-      styleOverrides: {
-        root: {
-          gap: '10px',
-        },
       },
     },
     // 타이포그래피 컴포넌트 설정
@@ -265,6 +246,13 @@ const eventUTheme = createTheme({
           number5: 'span',
           number5B: 'span',
           number5ST: 'span',
+        },
+      },
+    },
+    MuiDivider: {
+      styleOverrides: {
+        root: {
+          backgroundColor: eventUColor.black20,
         },
       },
     },

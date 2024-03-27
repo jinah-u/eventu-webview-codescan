@@ -1,10 +1,17 @@
-import { List, ListItem } from '@mui/material';
+import { Divider, List, ListItem } from '@mui/material';
 import EventUTypography from 'components/typography/BasicTypograpy';
 import Section from 'components/Section';
 import EventUBtn from 'components/buttons/BasicBtn';
 import { ReactComponent as ShareIcon } from 'assets/icons/secondary_ico_share.svg';
 import EventUIconBtn from 'components/buttons/BasicIconBtn';
-import EventUTextField from 'components/textfields/EventUTextField';
+import { ReactComponent as MoreIcon } from 'assets/icons/secondary_ico_more.svg';
+import { ReactComponent as CloseIcon } from 'assets/icons/secondary_ico_close.svg';
+import { ReactComponent as Back } from 'assets/icons/secondary_ico_left_arrow.svg';
+import { ReactComponent as WriteIcon } from 'assets/icons/secondary_ico_write.svg';
+import { ReactComponent as BellIcon } from 'assets/icons/secondary_ico_bell.svg';
+import EventUInput from 'components/forms/EventUInput';
+import EventUSelect from 'components/forms/EventUSelect';
+import EventUList from 'components/lists/EventUList';
 
 const DesignSystem = () => {
   return (
@@ -13,49 +20,65 @@ const DesignSystem = () => {
         <List>
           textfields
           <ListItem>
-            <EventUTextField
-              title="title"
-              descTop="descTop"
-              descLeft="descLeft"
-              descRight="right"
-            />
+            <EventUInput placeholder="placeholder" />
+            <EventUInput placeholder="placeholder" value={'입력 시 상태'} />
+            <EventUSelect placeholder="placeholder" />
+            <EventUSelect placeholder="placeholder" selected />
           </ListItem>
         </List>
-      </Section>
-      <Section>
-        <List>
+        list - eventList
+        <EventUList listType="eventList">
           <EventUBtn buttonType="primaryFilled">primary filled btn</EventUBtn>
           <EventUBtn buttonType="primaryFilled" disabled>
             primary filled btn
           </EventUBtn>
-          <EventUBtn buttonType="primaryFilled">primary outline btn</EventUBtn>
+          <EventUBtn buttonType="primaryOutline">primary outline btn</EventUBtn>
           <EventUBtn buttonType="primaryOutline" disabled>
             primary outline btn
           </EventUBtn>
-        </List>
-        <List>
+        </EventUList>
+        list - storyKeywordList
+        <EventUList listType="storyKeywordList">
           <EventUBtn buttonType="secondaryOutlineBrand50">secondary btn</EventUBtn>
           <EventUBtn buttonType="secondaryOutlineBrand50" disabled>
             secondary btn
           </EventUBtn>
-          <EventUBtn buttonType="secondaryOutlineBlack90">secondary btn</EventUBtn>
+          <EventUBtn buttonType="secondaryOutlineBlack90">
+            알림 설정중
+            <BellIcon />
+          </EventUBtn>
           <EventUBtn buttonType="secondaryOutlineBlack90" disabled>
-            secondary btn
+            알림 설정중 <BellIcon />
           </EventUBtn>
           <EventUBtn buttonType="secondaryFilled">secondary filled btn</EventUBtn>
           <EventUBtn buttonType="secondaryFilled" disabled>
             secondary filled btn
           </EventUBtn>
+          <Divider />
           <EventUBtn buttonType="secondaryOutlineGray">
             <EventUTypography typographyKey="body3" colorKey="brand50">
               커피{' '}
             </EventUTypography>
             검색결과 더보기
           </EventUBtn>
-        </List>
+        </EventUList>
+      </Section>
+      <Section>
         <List>
           <EventUIconBtn outline>
             <ShareIcon />
+          </EventUIconBtn>
+          <EventUIconBtn>
+            <Back />
+          </EventUIconBtn>
+          <EventUIconBtn>
+            <MoreIcon />
+          </EventUIconBtn>
+          <EventUIconBtn>
+            <CloseIcon />
+          </EventUIconBtn>
+          <EventUIconBtn>
+            <WriteIcon />
           </EventUIconBtn>
         </List>
       </Section>
