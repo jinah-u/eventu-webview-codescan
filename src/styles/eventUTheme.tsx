@@ -1,5 +1,7 @@
 import { createTheme } from '@mui/material';
 import { EventUColorKey, eventUColor } from 'constants/colors';
+import { ReactComponent as CheckedIcon } from 'assets/icons/checkbox_filled_checked_icon.svg';
+import { ReactComponent as RadioCheckedIcon } from 'assets/icons/radio_checked_icon.svg';
 /* mui theme style argumentation */
 declare module '@mui/material/styles' {
   /* Palette argumentation */
@@ -28,6 +30,7 @@ declare module '@mui/material/styles' {
     brand70: Palette['primary'];
     brandBlue: Palette['primary'];
     brandYellow: Palette['primary'];
+    progressBar: Palette['primary'];
   }
   /* color setup, PaletteOptions argumentation */
   interface PaletteOptions {
@@ -55,6 +58,7 @@ declare module '@mui/material/styles' {
     brand70?: PaletteOptions['primary'];
     brandBlue?: PaletteOptions['primary'];
     brandYellow?: PaletteOptions['primary'];
+    progressBar?: PaletteOptions['primary'];
   }
   /* TypographyVariants argumentation */
   interface TypographyVariants {
@@ -180,34 +184,119 @@ declare module '@mui/material/Typography' {
 declare module '@mui/material/Button' {
   interface ButtonPropsColorOverrides extends Record<EventUColorKey, true> {}
 }
-/*
- * eventU 테마 설정
- * breakpoints: 화면분기점 설정
- * typography: 폰트 설정
- * components: 컴포넌트 설정
- * palette: 색상 설정
- */
-const eventUTheme = createTheme({
+/* Mui Progress argumentation */
+declare module '@mui/material/LinearProgress' {
+  interface LinearProgressPropsColorOverrides extends Record<EventUColorKey, true> {}
+}
+
+const colorTheme = createTheme({
+  // 색상 설정
+  palette: {
+    black100: {
+      main: eventUColor.black100,
+      contrastText: eventUColor.white,
+    },
+    black90: {
+      main: eventUColor.black90,
+      contrastText: eventUColor.white,
+    },
+    black80: {
+      main: eventUColor.black80,
+      contrastText: eventUColor.white,
+    },
+    black70: {
+      main: eventUColor.black70,
+      contrastText: eventUColor.white,
+    },
+    black60: {
+      main: eventUColor.black60,
+      contrastText: eventUColor.white,
+    },
+    black50: {
+      main: eventUColor.black50,
+      contrastText: eventUColor.white,
+    },
+    black40: {
+      main: eventUColor.black40,
+      contrastText: eventUColor.white,
+    },
+    black30: {
+      main: eventUColor.black30,
+      contrastText: eventUColor.black100,
+    },
+    black20: {
+      main: eventUColor.black20,
+      contrastText: eventUColor.black100,
+    },
+    black10: {
+      main: eventUColor.black10,
+      contrastText: eventUColor.black100,
+    },
+    black8: {
+      main: eventUColor.black8,
+      contrastText: eventUColor.black100,
+    },
+    black6: {
+      main: eventUColor.black6,
+      contrastText: eventUColor.black100,
+    },
+    black4: {
+      main: eventUColor.black4,
+      contrastText: eventUColor.black100,
+    },
+    black2: {
+      main: eventUColor.black6,
+      contrastText: eventUColor.black100,
+    },
+    red: {
+      main: eventUColor.red50,
+      contrastText: eventUColor.white,
+    },
+    blue: {
+      main: eventUColor.blue50,
+      contrastText: eventUColor.white,
+    },
+    green: {
+      main: eventUColor.green50,
+      contrastText: eventUColor.white,
+    },
+    brand5: {
+      main: eventUColor.brand5,
+      contrastText: eventUColor.brand50,
+    },
+    brand20: {
+      main: eventUColor.brand20,
+      contrastText: eventUColor.brand50,
+    },
+    brand40: {
+      main: eventUColor.brand40,
+      contrastText: eventUColor.white,
+    },
+    brand50: {
+      main: eventUColor.brand50,
+      dark: eventUColor.brand70,
+      contrastText: eventUColor.white,
+    },
+    brand70: {
+      main: eventUColor.brand70,
+      contrastText: eventUColor.white,
+    },
+    brandBlue: {
+      main: eventUColor.brandBlue,
+      contrastText: eventUColor.black100,
+    },
+    brandYellow: {
+      main: eventUColor.brandYellow,
+      contrastText: eventUColor.black100,
+    },
+    progressBar: {
+      main: eventUColor.progressBar,
+      contrastText: eventUColor.white,
+    },
+  },
+});
+const typographyTheme = createTheme({
   components: {
-    // 버튼 컴포넌트 설정
-    MuiButtonBase: {
-      defaultProps: {
-        disableRipple: true,
-      },
-      styleOverrides: {},
-    },
-    MuiButton: {
-      styleOverrides: {
-        root: {
-          minWidth: 0,
-          // 버튼 기본 박스 쉐도우 제거
-          boxShadow: 'none',
-          // hover 시 박스 쉐도우 제거
-          ':hover': { boxShadow: 'none' },
-        },
-        disableElevation: true,
-      },
-    },
     // 타이포그래피 컴포넌트 설정
     MuiTypography: {
       defaultProps: {
@@ -248,22 +337,6 @@ const eventUTheme = createTheme({
           number5ST: 'span',
         },
       },
-    },
-    MuiDivider: {
-      styleOverrides: {
-        root: {
-          backgroundColor: eventUColor.black20,
-        },
-      },
-    },
-  },
-  // 화면분기점 기준
-  breakpoints: {
-    values: {
-      xs: 0,
-      sm: 320,
-      md: 430,
-      lg: 884,
     },
   },
   // 폰트 설정
@@ -424,104 +497,103 @@ const eventUTheme = createTheme({
       textDecoration: 'line-through',
     },
   },
-  // 색상 설정
-  palette: {
-    black100: {
-      main: eventUColor.black100,
-      contrastText: eventUColor.white,
+});
+/*
+ * eventU 테마 설정
+ * breakpoints: 화면분기점 설정
+ * components: 컴포넌트 설정
+ */
+const eventUTheme = createTheme(colorTheme, typographyTheme, {
+  components: {
+    // 버튼 컴포넌트 설정
+    MuiButtonBase: {
+      defaultProps: {
+        disableRipple: true,
+      },
     },
-    black90: {
-      main: eventUColor.black90,
-      contrastText: eventUColor.white,
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          minWidth: 0,
+          // 버튼 기본 박스 쉐도우 제거
+          boxShadow: 'none',
+          // hover 시 박스 쉐도우 제거
+          ':hover': { boxShadow: 'none' },
+        },
+        disableElevation: true,
+      },
     },
-    black80: {
-      main: eventUColor.black80,
-      contrastText: eventUColor.white,
+    // Divider 컴포넌트 설정
+    MuiDivider: {
+      styleOverrides: {
+        root: {
+          borderColor: colorTheme.palette.black20.main,
+        },
+      },
     },
-    black70: {
-      main: eventUColor.black70,
-      contrastText: eventUColor.white,
+    MuiCheckbox: {
+      defaultProps: {
+        checkedIcon: <CheckedIcon />,
+      },
+      styleOverrides: {
+        root: {
+          ':disabled': {
+            boackgroundColor: colorTheme.palette.black10.main,
+          },
+          padding: '10px',
+        },
+      },
     },
-    black60: {
-      main: eventUColor.black60,
-      contrastText: eventUColor.white,
+    // tooltip 컴포넌트 설정
+    MuiTooltip: {
+      defaultProps: {
+        placement: 'top',
+      },
+      styleOverrides: {
+        tooltip: {
+          margin: 0,
+          padding: 0,
+          background: 'none',
+        },
+        tooltipPlacementTop: {},
+        popper: {},
+      },
     },
-    black50: {
-      main: eventUColor.black50,
-      contrastText: eventUColor.white,
+    // progress 컴포넌트 설정
+    MuiLinearProgress: {
+      defaultProps: { color: 'brand50' },
+      styleOverrides: {
+        root: {
+          height: '10px',
+          borderRadius: '20px',
+          backgroundColor: colorTheme.palette.brand5.main,
+        },
+        bar: { borderRadius: '20px' },
+      },
     },
-    black40: {
-      main: eventUColor.black40,
-      contrastText: eventUColor.white,
+    // radio group 컴포넌트 설정
+    MuiRadio: {
+      defaultProps: {
+        color: 'brand50',
+        checkedIcon: <RadioCheckedIcon />,
+      },
     },
-    black30: {
-      main: eventUColor.black30,
-      contrastText: eventUColor.black100,
+    MuiRadioGroup: {
+      styleOverrides: {
+        root: {
+          fontSize: '14px',
+          fontweight: 400,
+        },
+      },
     },
-    black20: {
-      main: eventUColor.black20,
-      contrastText: eventUColor.black100,
-    },
-    black10: {
-      main: eventUColor.black10,
-      contrastText: eventUColor.black100,
-    },
-    black8: {
-      main: eventUColor.black8,
-      contrastText: eventUColor.black100,
-    },
-    black6: {
-      main: eventUColor.black6,
-      contrastText: eventUColor.black100,
-    },
-    black4: {
-      main: eventUColor.black4,
-      contrastText: eventUColor.black100,
-    },
-    black2: {
-      main: eventUColor.black6,
-      contrastText: eventUColor.black100,
-    },
-    red: {
-      main: eventUColor.red50,
-      contrastText: eventUColor.white,
-    },
-    blue: {
-      main: eventUColor.blue50,
-      contrastText: eventUColor.white,
-    },
-    green: {
-      main: eventUColor.green50,
-      contrastText: eventUColor.white,
-    },
-    brand5: {
-      main: eventUColor.brand5,
-      contrastText: eventUColor.brand50,
-    },
-    brand20: {
-      main: eventUColor.brand20,
-      contrastText: eventUColor.brand50,
-    },
-    brand40: {
-      main: eventUColor.brand40,
-      contrastText: eventUColor.white,
-    },
-    brand50: {
-      main: eventUColor.brand50,
-      dark: eventUColor.brand70,
-      contrastText: eventUColor.white,
-    },
-    brand70: {
-      main: eventUColor.brand70,
-      contrastText: eventUColor.white,
-    },
-    brandBlue: {
-      main: eventUColor.brandBlue,
-      contrastText: eventUColor.black100,
-    },
-    brandYellow: {
-      main: eventUColor.brandYellow,
-      contrastText: eventUColor.black100,
+  },
+  // 화면분기점 기준
+  breakpoints: {
+    values: {
+      xs: 0,
+      sm: 320,
+      md: 430,
+      lg: 884,
     },
   },
 });

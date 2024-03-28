@@ -1,4 +1,4 @@
-import { Divider, List, ListItem } from '@mui/material';
+import { Divider, FormControlLabel, List, ListItem, Radio } from '@mui/material';
 import EventUTypography from 'components/typography/BasicTypograpy';
 import Section from 'components/Section';
 import EventUBtn from 'components/buttons/BasicBtn';
@@ -9,9 +9,16 @@ import { ReactComponent as CloseIcon } from 'assets/icons/secondary_ico_close.sv
 import { ReactComponent as Back } from 'assets/icons/secondary_ico_left_arrow.svg';
 import { ReactComponent as WriteIcon } from 'assets/icons/secondary_ico_write.svg';
 import { ReactComponent as BellIcon } from 'assets/icons/secondary_ico_bell.svg';
+import { ReactComponent as Bubble } from 'assets/icons/apply_tooltip.svg';
 import EventUInput from 'components/forms/EventUInput';
 import EventUSelect from 'components/forms/EventUSelect';
 import EventUList from 'components/lists/EventUList';
+import EventUCheckbox from 'components/checkbox/EventUCheckbox';
+import BubbleTooltip from 'components/tooltips/BubbleTooltip';
+import ProgressBar from 'components/progressBar/ProgressBar';
+import PointProgressBar from 'components/progressBar/PointProgressBar';
+import EventURadioGroup from 'components/radioGroup/EventURadioGroup';
+import EventURadio from 'components/radioGroup/EventURadio';
 
 const DesignSystem = () => {
   return (
@@ -26,6 +33,7 @@ const DesignSystem = () => {
             <EventUSelect placeholder="placeholder" selected />
           </ListItem>
         </List>
+        <Divider />
         list - eventList
         <EventUList listType="eventList">
           <EventUBtn buttonType="primaryFilled">primary filled btn</EventUBtn>
@@ -37,6 +45,7 @@ const DesignSystem = () => {
             primary outline btn
           </EventUBtn>
         </EventUList>
+        <Divider />
         list - storyKeywordList
         <EventUList listType="storyKeywordList">
           <EventUBtn buttonType="secondaryOutlineBrand50">secondary btn</EventUBtn>
@@ -54,7 +63,6 @@ const DesignSystem = () => {
           <EventUBtn buttonType="secondaryFilled" disabled>
             secondary filled btn
           </EventUBtn>
-          <Divider />
           <EventUBtn buttonType="secondaryOutlineGray">
             <EventUTypography typographyKey="body3" colorKey="brand50">
               커피{' '}
@@ -63,6 +71,7 @@ const DesignSystem = () => {
           </EventUBtn>
         </EventUList>
       </Section>
+      <Divider />
       <Section>
         <List>
           <EventUIconBtn outline>
@@ -81,6 +90,34 @@ const DesignSystem = () => {
             <WriteIcon />
           </EventUIconBtn>
         </List>
+      </Section>
+      <Divider />
+      <Section>
+        <EventUList listType="storyKeywordList">
+          <EventUCheckbox label="enable" />
+          <EventUCheckbox label="disabled" disabled />
+        </EventUList>
+        <EventUList listType="storyKeywordList">
+          <BubbleTooltip title={<Bubble />} open={true} placement="top">
+            <EventUBtn buttonType="primaryOutline" fullWidth>
+              참여완료
+            </EventUBtn>
+          </BubbleTooltip>
+        </EventUList>
+      </Section>
+      <Section>
+        <EventUList listType="eventList">
+          <ProgressBar variant="indeterminate" />
+          <PointProgressBar value={15} />
+        </EventUList>
+      </Section>
+      <Section>
+        <EventURadioGroup>
+          <EventURadio label={'이벤트'} value={'event'} />
+          <EventURadio label={'혜택'} value={'benefit'} />
+          <EventURadio label={'오늘의 미션'} value={'mission'} />
+          <EventURadio label={'취소'} value={'cancel'} disabled />
+        </EventURadioGroup>
       </Section>
       <Section>
         typograpy
@@ -135,9 +172,6 @@ const DesignSystem = () => {
             <EventUTypography typographyKey="number5ST">number5ST</EventUTypography>
           </ListItem>
         </List>
-      </Section>
-      <Section>
-        <List></List>
       </Section>
     </div>
   );

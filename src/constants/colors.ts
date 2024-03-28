@@ -23,7 +23,8 @@ export type EventUColorKey =
   | 'brand20'
   | 'brand5'
   | 'brandBlue'
-  | 'brandYellow';
+  | 'brandYellow'
+  | 'progressBar';
 export type EventUColors = Record<EventUColorKey, string>;
 type TransparentKey =
   | 'black-alpha-80'
@@ -60,6 +61,7 @@ export const eventUColor: EventUColors = {
   brand5: '#F8F3FD',
   brandBlue: '#5BEFE7',
   brandYellow: '#FFC247',
+  progressBar: `linear-gradient(90deg, #7910E1 0%, #42097B 100%)`,
 };
 export const eventUTransparent: EventUTransparentRecord = {
   'black-alpha-80': 'rgba(0, 0, 0, 0.8)',
