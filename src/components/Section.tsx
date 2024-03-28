@@ -1,6 +1,6 @@
-import styled from '@emotion/styled';
+import { Container, styled } from '@mui/material';
 
-const Section = styled.section`
-  padding: 32px 0;
-`;
+const Section = styled(Container)({
+  padding: '32px 0',
+});
 export default Section;

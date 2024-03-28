@@ -19,10 +19,11 @@ import ProgressBar from 'components/progressBar/ProgressBar';
 import PointProgressBar from 'components/progressBar/PointProgressBar';
 import EventURadioGroup from 'components/radioGroup/EventURadioGroup';
 import EventURadio from 'components/radioGroup/EventURadio';
+import Footer from 'components/Footer';
 
 const DesignSystem = () => {
   return (
-    <div>
+    <Section fixed>
       <Section>
         <List>
           textfields
@@ -47,7 +48,7 @@ const DesignSystem = () => {
         </EventUList>
         <Divider />
         list - storyKeywordList
-        <EventUList listType="storyKeywordList">
+        <EventUList listType="eventList">
           <EventUBtn buttonType="secondaryOutlineBrand50">secondary btn</EventUBtn>
           <EventUBtn buttonType="secondaryOutlineBrand50" disabled>
             secondary btn
@@ -99,9 +100,7 @@ const DesignSystem = () => {
         </EventUList>
         <EventUList listType="storyKeywordList">
           <BubbleTooltip title={<Bubble />} open={true} placement="top">
-            <EventUBtn buttonType="primaryOutline" fullWidth>
-              참여완료
-            </EventUBtn>
+            <EventUBtn buttonType="primaryOutline">참여완료</EventUBtn>
           </BubbleTooltip>
         </EventUList>
       </Section>
@@ -161,19 +160,26 @@ const DesignSystem = () => {
             <EventUTypography typographyKey="number1B">number1B</EventUTypography>
             <EventUTypography typographyKey="number2">number2</EventUTypography>
             <EventUTypography typographyKey="number2B">number2B</EventUTypography>
+          </ListItem>
+          <ListItem>
             <EventUTypography typographyKey="number3">number3</EventUTypography>
             <EventUTypography typographyKey="number3B">number3B</EventUTypography>
             <EventUTypography typographyKey="number3ST">number3ST</EventUTypography>
+          </ListItem>
+          <ListItem>
             <EventUTypography typographyKey="number4">number4</EventUTypography>
             <EventUTypography typographyKey="number4B">number4B</EventUTypography>
             <EventUTypography typographyKey="number4ST">number4ST</EventUTypography>
+          </ListItem>
+          <ListItem>
             <EventUTypography typographyKey="number5">number5</EventUTypography>
             <EventUTypography typographyKey="number5B">number5B</EventUTypography>
             <EventUTypography typographyKey="number5ST">number5ST</EventUTypography>
           </ListItem>
         </List>
       </Section>
-    </div>
+      <Footer />
+    </Section>
   );
 };
 export default DesignSystem;

@@ -245,7 +245,7 @@ const colorTheme = createTheme({
       contrastText: eventUColor.black100,
     },
     black2: {
-      main: eventUColor.black6,
+      main: eventUColor.black2,
       contrastText: eventUColor.black100,
     },
     red: {
