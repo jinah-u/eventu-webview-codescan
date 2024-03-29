@@ -1,4 +1,4 @@
-import { Divider, FormControlLabel, List, ListItem, Radio } from '@mui/material';
+import { Divider, List, ListItem } from '@mui/material';
 import EventUTypography from 'components/typography/BasicTypograpy';
 import Section from 'components/Section';
 import EventUBtn from 'components/buttons/BasicBtn';
@@ -30,6 +30,8 @@ const DesignSystem = () => {
           <ListItem>
             <EventUInput placeholder="placeholder" />
             <EventUInput placeholder="placeholder" value={'입력 시 상태'} />
+          </ListItem>
+          <ListItem>
             <EventUSelect placeholder="placeholder" />
             <EventUSelect placeholder="placeholder" selected />
           </ListItem>
@@ -99,7 +101,7 @@ const DesignSystem = () => {
           <EventUCheckbox label="disabled" disabled />
         </EventUList>
         <EventUList listType="storyKeywordList">
-          <BubbleTooltip title={<Bubble />} open={true} placement="top">
+          <BubbleTooltip title={<Bubble />} placement="top">
             <EventUBtn buttonType="primaryOutline">참여완료</EventUBtn>
           </BubbleTooltip>
         </EventUList>
@@ -107,7 +109,11 @@ const DesignSystem = () => {
       <Section>
         <EventUList listType="eventList">
           <ProgressBar variant="indeterminate" />
-          <PointProgressBar value={15} />
+          <PointProgressBar currentPoint={0} prevLvPoint={0} nextLvPoint={100000} />
+          <PointProgressBar currentPoint={25000} prevLvPoint={0} nextLvPoint={100000} />
+          <PointProgressBar currentPoint={50000} prevLvPoint={0} nextLvPoint={100000} />
+          <PointProgressBar currentPoint={75000} prevLvPoint={0} nextLvPoint={100000} />
+          <PointProgressBar currentPoint={100000} prevLvPoint={0} nextLvPoint={100000} />
         </EventUList>
       </Section>
       <Section>
@@ -129,6 +135,8 @@ const DesignSystem = () => {
             <EventUTypography typographyKey="heading1">heading1</EventUTypography>
             <EventUTypography typographyKey="heading2">heading2</EventUTypography>
             <EventUTypography typographyKey="heading2B">heading2B</EventUTypography>
+          </ListItem>
+          <ListItem>
             <EventUTypography typographyKey="heading3">heading3</EventUTypography>
             <EventUTypography typographyKey="heading3B">heading3B</EventUTypography>
           </ListItem>

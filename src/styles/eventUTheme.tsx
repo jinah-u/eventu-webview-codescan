@@ -569,6 +569,9 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
           backgroundColor: colorTheme.palette.brand5.main,
         },
         bar: { borderRadius: '20px' },
+        bar1Determinate: {
+          backgroundColor: eventUColor.progressBar,
+        },
       },
     },
     // radio group 컴포넌트 설정

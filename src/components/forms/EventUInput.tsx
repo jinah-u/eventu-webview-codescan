@@ -2,6 +2,7 @@ import styled from '@emotion/styled';
 import { eventUColor } from 'constants/colors';
 import { EventUInputProps } from './fromType';
 const EventUInput = styled.input<EventUInputProps>(({ error = false }) => ({
+  width: '100%',
   fontSize: '16px',
   fontWeight: 400,
   fontFamily: 'Noto Sans KR',
