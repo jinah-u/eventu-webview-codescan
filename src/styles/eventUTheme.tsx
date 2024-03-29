@@ -589,6 +589,21 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
         },
       },
     },
+    MuiCard: {
+      styleOverrides: {
+        defaultProps: { raised: false },
+        root: {
+          width: '100%',
+          minHeight: '280px',
+          borderRadius: '20px',
+          padding: '20px',
+          boxShadow: '0 0 4px 0 rgba(0,0,0,0.1)',
+          display: 'flex',
+          flexDirection: 'row',
+          gap: '12px',
+        },
+      },
+    },
   },
   // 화면분기점 기준
   breakpoints: {

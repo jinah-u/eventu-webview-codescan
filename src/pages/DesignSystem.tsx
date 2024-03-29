@@ -1,39 +1,80 @@
-import { Divider, List, ListItem } from '@mui/material';
-import EventUTypography from 'components/typography/BasicTypograpy';
-import Section from 'components/Section';
-import EventUBtn from 'components/buttons/BasicBtn';
-import { ReactComponent as ShareIcon } from 'assets/icons/secondary_ico_share.svg';
-import EventUIconBtn from 'components/buttons/BasicIconBtn';
-import { ReactComponent as MoreIcon } from 'assets/icons/secondary_ico_more.svg';
+import { Card, Divider, List, ListItem, Snackbar } from '@mui/material';
+import { ReactComponent as Bubble } from 'assets/icons/apply_tooltip.svg';
+import { ReactComponent as BellIcon } from 'assets/icons/secondary_ico_bell.svg';
 import { ReactComponent as CloseIcon } from 'assets/icons/secondary_ico_close.svg';
 import { ReactComponent as Back } from 'assets/icons/secondary_ico_left_arrow.svg';
+import { ReactComponent as MoreIcon } from 'assets/icons/secondary_ico_more.svg';
+import { ReactComponent as ShareIcon } from 'assets/icons/secondary_ico_share.svg';
 import { ReactComponent as WriteIcon } from 'assets/icons/secondary_ico_write.svg';
-import { ReactComponent as BellIcon } from 'assets/icons/secondary_ico_bell.svg';
-import { ReactComponent as Bubble } from 'assets/icons/apply_tooltip.svg';
+import Footer from 'components/Footer';
+import Section from 'components/Section';
+import EventUBtn from 'components/buttons/BasicBtn';
+import EventUIconBtn from 'components/buttons/BasicIconBtn';
+import EventUCheckbox from 'components/checkbox/EventUCheckbox';
+import EventUField from 'components/forms/EventUField';
 import EventUInput from 'components/forms/EventUInput';
 import EventUSelect from 'components/forms/EventUSelect';
 import EventUList from 'components/lists/EventUList';
-import EventUCheckbox from 'components/checkbox/EventUCheckbox';
-import BubbleTooltip from 'components/tooltips/BubbleTooltip';
-import ProgressBar from 'components/progressBar/ProgressBar';
 import PointProgressBar from 'components/progressBar/PointProgressBar';
-import EventURadioGroup from 'components/radioGroup/EventURadioGroup';
+import ProgressBar from 'components/progressBar/ProgressBar';
 import EventURadio from 'components/radioGroup/EventURadio';
-import Footer from 'components/Footer';
+import EventURadioGroup from 'components/radioGroup/EventURadioGroup';
+import BubbleTooltip from 'components/tooltips/BubbleTooltip';
+import EventUTypography from 'components/typography/BasicTypograpy';
+import { useState } from 'react';
 
 const DesignSystem = () => {
+  const [open, setOpen] = useState(false);
+
   return (
     <Section fixed>
       <Section>
         <List>
+          <ListItem>
+            <EventUBtn buttonType="primaryFilled" onClick={() => setOpen(true)}>
+              open toast
+            </EventUBtn>
+            <Snackbar open={open} onClose={() => setOpen(false)} />
+          </ListItem>
+        </List>
+        <List>
+          <ListItem>
+            <Card> card</Card>
+          </ListItem>
+        </List>
+        <List>
           textfields
           <ListItem>
-            <EventUInput placeholder="placeholder" />
-            <EventUInput placeholder="placeholder" value={'입력 시 상태'} />
+            <EventUField
+              title={'title'}
+              descTop="description top"
+              descLeft="description left"
+              descRight="description right">
+              <EventUInput placeholder="placeholder" />
+            </EventUField>
+          </ListItem>
+          <ListItem>
+            <EventUField
+              title={'title'}
+              descTop="description top"
+              descLeft="description left"
+              descRight="description right"
+              error>
+              <EventUInput placeholder="placeholder" error />
+            </EventUField>
+          </ListItem>
+          <ListItem>
+            <EventUField
+              title={'title'}
+              descTop="description top"
+              descLeft="description left"
+              descRight="description right"
+              correct>
+              <EventUInput placeholder="placeholder" />
+            </EventUField>
           </ListItem>
           <ListItem>
             <EventUSelect placeholder="placeholder" />
-            <EventUSelect placeholder="placeholder" selected />
           </ListItem>
         </List>
         <Divider />
@@ -133,6 +174,8 @@ const DesignSystem = () => {
           </ListItem>
           <ListItem>
             <EventUTypography typographyKey="heading1">heading1</EventUTypography>
+          </ListItem>
+          <ListItem>
             <EventUTypography typographyKey="heading2">heading2</EventUTypography>
             <EventUTypography typographyKey="heading2B">heading2B</EventUTypography>
           </ListItem>

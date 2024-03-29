@@ -21,15 +21,27 @@ const EventUField = ({
   descTop,
   descLeft,
   descRight,
+  error = false,
+  correct = false,
 }: PropsWithChildren<EventUFieldProps>) => {
   return (
     <EventUFieldBox>
-      <EventUTypography typographyKey="body1B">{title}</EventUTypography>
-      <EventUTypography typographyKey="body2">{descTop}</EventUTypography>
+      <EventUTypography typographyKey="body1B" colorKey="black90">
+        {title}
+      </EventUTypography>
+      <EventUTypography typographyKey="body2" colorKey="black40">
+        {descTop}
+      </EventUTypography>
       {children}
       <BottomDescBox>
-        <EventUTypography typographyKey="body2">{descLeft}</EventUTypography>
-        <EventUTypography typographyKey="body2">{descRight}</EventUTypography>
+        <EventUTypography
+          typographyKey="body2"
+          colorKey={error ? 'red50' : correct ? 'blue50' : 'black40'}>
+          {descLeft}
+        </EventUTypography>
+        <EventUTypography typographyKey="body2" colorKey="black40">
+          {descRight}
+        </EventUTypography>
       </BottomDescBox>
     </EventUFieldBox>
   );

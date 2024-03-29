@@ -7,8 +7,9 @@ const EventUInput = styled.input<EventUInputProps>(({ error = false }) => ({
   fontWeight: 400,
   fontFamily: 'Noto Sans KR',
   color: eventUColor.black100,
-  border: `1px solid ${error ? eventUColor.red50 : eventUColor.black20}`,
+  border: `1px solid ${eventUColor.black20}`,
   borderRadius: '12px',
+  ...(error && { outline: `1px solid ${eventUColor.red50}` }), // error가 true일 때만 적용
   padding: '16px',
   '::placeholder': {
     color: eventUColor.black40,

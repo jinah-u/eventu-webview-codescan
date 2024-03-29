@@ -120,11 +120,7 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     },
   },
 };
-
-interface BasicBtnProps {
-  buttonType: EventUButtonType;
-}
-const BasicBtn = styled(Button)<BasicBtnProps>(({ buttonType }) => ({
+const BasicBtn = styled(Button)<EventUBtnProps>(({ buttonType }) => ({
   fontSize: eventUBtnStyles[buttonType].fontSize,
   fontWeight: eventUBtnStyles[buttonType].fontWeight,
   fontFamily: 'Noto Sans KR',
@@ -134,7 +130,7 @@ const BasicBtn = styled(Button)<BasicBtnProps>(({ buttonType }) => ({
   ...(eventUBtnStyles[buttonType].width && { width: eventUBtnStyles[buttonType].width }),
   ...(eventUBtnStyles[buttonType].gap && { gap: eventUBtnStyles[buttonType].gap }),
 }));
-interface EventUBtnProps extends Pick<ButtonProps, 'fullWidth' | 'disabled'> {
+interface EventUBtnProps extends ButtonProps {
   buttonType: EventUButtonType;
 }
 const EventUBtn = ({

@@ -14,8 +14,8 @@ export interface EventUFormType extends EventUComponentStyleProps {
   name: string;
 }
 export interface EventUFieldProps extends EventUComponentStyleProps {
-  title: string;
-  descTop: string;
-  descLeft: string;
-  descRight: string;
+  title?: string;
+  descTop?: string;
+  descLeft?: string;
+  descRight?: string;
 }
