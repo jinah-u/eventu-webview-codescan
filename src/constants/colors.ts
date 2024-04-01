@@ -27,11 +27,11 @@ export type EventUColorKey =
   | 'progressBar';
 export type EventUColors = Record<EventUColorKey, string>;
 type TransparentKey =
-  | 'black-alpha-80'
-  | 'black-alpha-60'
-  | 'black-alpha-40'
-  | 'black-alpha-20'
-  | 'black-alpha-5';
+  | 'blackAlpha80'
+  | 'blackAlpha60'
+  | 'blackAlpha40'
+  | 'blackAlpha20'
+  | 'blackAlpha5';
 type EventUTransparentRecord = Record<TransparentKey, string>;
 type GradientKey = 'black-gradient-100';
 type EventUGradientRecord = Record<GradientKey, string>;
@@ -64,11 +64,11 @@ export const eventUColor: EventUColors = {
   progressBar: `linear-gradient(90deg, #7910E1 0%, #42097B 100%)`,
 };
 export const eventUTransparent: EventUTransparentRecord = {
-  'black-alpha-80': 'rgba(0, 0, 0, 0.8)',
-  'black-alpha-60': 'rgba(0, 0, 0, 0.6)',
-  'black-alpha-40': 'rgba(0, 0, 0, 0.4)',
-  'black-alpha-20': 'rgba(0, 0, 0, 0.2)',
-  'black-alpha-5': 'rgba(0, 0, 0, 0.05)',
+  blackAlpha80: 'rgba(0, 0, 0, 0.8)',
+  blackAlpha60: 'rgba(0, 0, 0, 0.6)',
+  blackAlpha40: 'rgba(0, 0, 0, 0.4)',
+  blackAlpha20: 'rgba(0, 0, 0, 0.2)',
+  blackAlpha5: 'rgba(0, 0, 0, 0.05)',
 };
 export const eventUGradient: EventUGradientRecord = {
   'black-gradient-100': `linear-gradient(180deg, #000000 0%, #000000 100%)`,
