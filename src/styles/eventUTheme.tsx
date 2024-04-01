@@ -514,7 +514,7 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
     MuiButton: {
       styleOverrides: {
         root: {
-          minWidth: 0,
+          minWidth: 'none',
           // 버튼 기본 박스 쉐도우 제거
           boxShadow: 'none',
           // hover 시 박스 쉐도우 제거

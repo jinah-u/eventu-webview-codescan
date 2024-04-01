@@ -28,6 +28,7 @@ import { useEffect, useState } from 'react';
 import useSnackbarStore from 'stores/useSnackbarStore';
 import dateTimeUtils from 'utils/dateTimeUtils';
 import card from 'assets/images/card/default_event_card.png';
+import EventUSwitch from 'components/switch/EventUSwitch';
 
 const DesignSystem = () => {
   const { openToSnackbar, onClose, open: snackbar, message: snackbarMsg } = useSnackbarStore();
@@ -37,6 +38,9 @@ const DesignSystem = () => {
     <Section fixed>
       <Section>
         <List>
+          <ListItem>
+            <EventUSwitch />
+          </ListItem>
           <ListItem>
             <EventUChip chiptype="filled" label="filled chip" />
             <EventUChip chiptype="filled" label="filled chip" disabled />
