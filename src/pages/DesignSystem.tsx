@@ -22,10 +22,11 @@ import EventURadio from 'components/radioGroup/EventURadio';
 import EventURadioGroup from 'components/radioGroup/EventURadioGroup';
 import EventUTypography from 'components/typography/BasicTypograpy';
 import { useEffect, useState } from 'react';
+import useSnackbarStore from 'stores/useSnackbarStore';
 import dateTimeUtils from 'utils/dateTimeUtils';
 
 const DesignSystem = () => {
-  const [snackbar, setSnackbar] = useState(false);
+  const { openToSnackbar, onClose, open: snackbar, message: snackbarMsg } = useSnackbarStore();
   const [tooltip, setTooltip] = useState(false);
   useEffect(() => {}, []);
   return (
@@ -33,10 +34,14 @@ const DesignSystem = () => {
       <Section>
         <List>
           <ListItem>
-            <EventUBtn buttontype="primaryFilled" onClick={() => setSnackbar(true)}>
+            <EventUBtn
+              buttontype="primaryFilled"
+              onClick={() => {
+                openToSnackbar(prompt('스낵바에 띄울 메시지를 입력해주세요') ?? '스낵바 메시지');
+              }}>
               open toast
             </EventUBtn>
-            <Snackbar open={snackbar} onClose={() => setSnackbar(false)} message={'messages...'} />
+            <Snackbar open={snackbar} onClose={onClose} message={snackbarMsg} />
           </ListItem>
         </List>
         <List>

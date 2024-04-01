@@ -1,5 +1,5 @@
 import { createTheme } from '@mui/material';
-import { EventUColorKey, eventUColor } from 'constants/colors';
+import { EventUColorKey, eventUColor, eventUTransparent } from 'constants/colors';
 import { ReactComponent as CheckedIcon } from 'assets/icons/checkbox_filled_checked_icon.svg';
 import { ReactComponent as RadioCheckedIcon } from 'assets/icons/radio_checked_icon.svg';
 /* mui theme style argumentation */
@@ -610,15 +610,15 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
     MuiSnackbar: {
       defaultProps: {
         anchorOrigin: { vertical: 'bottom', horizontal: 'center' },
-        // autoHideDuration: 3000,
-        // disableWindowBlurListener: true,
+        autoHideDuration: 3000,
+        disableWindowBlurListener: true,
       },
       styleOverrides: {
         root: {},
         anchorOriginBottomCenter: {
           borderRadius: '16px',
           width: '320px',
-          backgroundColor: colorTheme.palette.black80.main,
+          background: eventUTransparent.blackAlpha80,
           padding: '12px',
         },
       },
