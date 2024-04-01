@@ -10,6 +10,7 @@ interface DateTimeUtils {
   YYYYMMDD: (date: dayjs.Dayjs) => string;
   HHMMSS: (date: dayjs.Dayjs) => string;
   toDayYYYYMMDD: () => string;
+  calcDDay: (date: string) => number;
 }
 const dateTimeUtils: DateTimeUtils = {
   init: () => {
@@ -29,5 +30,9 @@ const dateTimeUtils: DateTimeUtils = {
   YYYYMMDD: (date: dayjs.Dayjs) => date.format('YYYY.MM.DD'),
   HHMMSS: (date: dayjs.Dayjs) => date.format('HH:mm:ss'),
   toDayYYYYMMDD: () => dayjs().format('YYYY.MM.DD'),
+  calcDDay: (date: string) => {
+    const today = dayjs();
+    return dayjs(date).diff(today, 'day');
+  },
 };
 export default dateTimeUtils;

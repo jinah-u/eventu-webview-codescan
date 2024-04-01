@@ -595,7 +595,6 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
       styleOverrides: {
         defaultProps: { raised: false },
         root: {
-          width: '100%',
           minHeight: '280px',
           borderRadius: '20px',
           padding: '20px',
@@ -603,6 +602,17 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
           display: 'flex',
           flexDirection: 'row',
           gap: '12px',
+        },
+      },
+    },
+    MuiCardContent: {
+      styleOverrides: {
+        root: {
+          display: 'grid',
+          padding: 0,
+          ':last-child': {
+            padding: 0,
+          },
         },
       },
     },

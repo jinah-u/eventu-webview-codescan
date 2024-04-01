@@ -10,6 +10,7 @@ import Footer from 'components/Footer';
 import Section from 'components/Section';
 import EventUBtn, { BasicBtn } from 'components/buttons/BasicBtn';
 import EventUIconBtn from 'components/buttons/BasicIconBtn';
+import EventCard from 'components/cards/EventCard';
 import EventUCheckbox from 'components/checkbox/EventUCheckbox';
 import EventUChip from 'components/chips/EventUChip';
 import EventUDatePicker from 'components/forms/EventUDatePicker';
@@ -22,9 +23,11 @@ import ProgressBar from 'components/progressBar/ProgressBar';
 import EventURadio from 'components/radioGroup/EventURadio';
 import EventURadioGroup from 'components/radioGroup/EventURadioGroup';
 import EventUTypography from 'components/typography/BasicTypograpy';
+import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
 import useSnackbarStore from 'stores/useSnackbarStore';
 import dateTimeUtils from 'utils/dateTimeUtils';
+import card from 'assets/images/card/default_event_card.png';
 
 const DesignSystem = () => {
   const { openToSnackbar, onClose, open: snackbar, message: snackbarMsg } = useSnackbarStore();
@@ -37,7 +40,6 @@ const DesignSystem = () => {
           <ListItem>
             <EventUChip chiptype="filled" label="filled chip" />
             <EventUChip chiptype="filled" label="filled chip" disabled />
-            <EventUChip chiptype="filled" label="filled chip" error />
             <EventUChip chiptype="outlined" label="outlined chip" />
             <EventUChip chiptype="outlined" label="outlined chip" disabled />
           </ListItem>
@@ -54,7 +56,15 @@ const DesignSystem = () => {
         </List>
         <List>
           <ListItem>
-            <Card> card</Card>
+            <EventCard
+              image={card}
+              eventContent={'이벤트 내용'}
+              paticipants={201}
+              eventNm={'이벤트 제목'}
+              eventEndDt={dayjs().add(7, 'days').format('YYYY-MM-DD')}
+              eventApplyType={0}
+              prizeList={['prize1', 'prize2']}
+            />
           </ListItem>
         </List>
         <List>
