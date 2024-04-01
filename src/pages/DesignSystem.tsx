@@ -1,4 +1,4 @@
-import { Card, Divider, List, ListItem, Snackbar } from '@mui/material';
+import { Card, Divider, List, ListItem, Snackbar, Tooltip } from '@mui/material';
 import { ReactComponent as Bubble } from 'assets/icons/apply_tooltip.svg';
 import { ReactComponent as BellIcon } from 'assets/icons/secondary_ico_bell.svg';
 import { ReactComponent as CloseIcon } from 'assets/icons/secondary_ico_close.svg';
@@ -8,9 +8,10 @@ import { ReactComponent as ShareIcon } from 'assets/icons/secondary_ico_share.sv
 import { ReactComponent as WriteIcon } from 'assets/icons/secondary_ico_write.svg';
 import Footer from 'components/Footer';
 import Section from 'components/Section';
-import EventUBtn from 'components/buttons/BasicBtn';
+import EventUBtn, { BasicBtn } from 'components/buttons/BasicBtn';
 import EventUIconBtn from 'components/buttons/BasicIconBtn';
 import EventUCheckbox from 'components/checkbox/EventUCheckbox';
+import EventUDatePicker from 'components/forms/EventUDatePicker';
 import EventUField from 'components/forms/EventUField';
 import EventUInput from 'components/forms/EventUInput';
 import EventUSelect from 'components/forms/EventUSelect';
@@ -19,22 +20,23 @@ import PointProgressBar from 'components/progressBar/PointProgressBar';
 import ProgressBar from 'components/progressBar/ProgressBar';
 import EventURadio from 'components/radioGroup/EventURadio';
 import EventURadioGroup from 'components/radioGroup/EventURadioGroup';
-import BubbleTooltip from 'components/tooltips/BubbleTooltip';
 import EventUTypography from 'components/typography/BasicTypograpy';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import dateTimeUtils from 'utils/dateTimeUtils';
 
 const DesignSystem = () => {
-  const [open, setOpen] = useState(false);
-
+  const [snackbar, setSnackbar] = useState(false);
+  const [tooltip, setTooltip] = useState(false);
+  useEffect(() => {}, []);
   return (
     <Section fixed>
       <Section>
         <List>
           <ListItem>
-            <EventUBtn buttonType="primaryFilled" onClick={() => setOpen(true)}>
+            <EventUBtn buttontype="primaryFilled" onClick={() => setSnackbar(true)}>
               open toast
             </EventUBtn>
-            <Snackbar open={open} onClose={() => setOpen(false)} />
+            <Snackbar open={snackbar} onClose={() => setSnackbar(false)} message={'messages...'} />
           </ListItem>
         </List>
         <List>
@@ -46,7 +48,7 @@ const DesignSystem = () => {
           textfields
           <ListItem>
             <EventUField
-              title={'title'}
+              title={'기본상태'}
               descTop="description top"
               descLeft="description left"
               descRight="description right">
@@ -55,7 +57,7 @@ const DesignSystem = () => {
           </ListItem>
           <ListItem>
             <EventUField
-              title={'title'}
+              title={'유효성검사 오류발생'}
               descTop="description top"
               descLeft="description left"
               descRight="description right"
@@ -65,7 +67,7 @@ const DesignSystem = () => {
           </ListItem>
           <ListItem>
             <EventUField
-              title={'title'}
+              title={'유효성검사 통과'}
               descTop="description top"
               descLeft="description left"
               descRight="description right"
@@ -74,40 +76,58 @@ const DesignSystem = () => {
             </EventUField>
           </ListItem>
           <ListItem>
-            <EventUSelect placeholder="placeholder" />
+            <EventUField
+              title={'커스텀 셀렉트 컴포넌트'}
+              descTop="description top"
+              descLeft="description left"
+              descRight="description right">
+              <EventUSelect onClick={() => alert('select click')} placeholder="placeholder" />
+            </EventUField>
+          </ListItem>
+          <ListItem>
+            <EventUField
+              title={'DatePicker 컴포넌트'}
+              descTop="description top"
+              descLeft="description left"
+              descRight="description right">
+              <EventUDatePicker
+                onClick={() => alert('date picker click')}
+                placeholder={dateTimeUtils.toDayYYYYMMDD()}
+              />
+            </EventUField>
           </ListItem>
         </List>
         <Divider />
         list - eventList
         <EventUList listType="eventList">
-          <EventUBtn buttonType="primaryFilled">primary filled btn</EventUBtn>
-          <EventUBtn buttonType="primaryFilled" disabled>
+          <EventUBtn buttontype="primaryFilled">primary filled btn</EventUBtn>
+          <EventUBtn buttontype="primaryFilled" disabled>
             primary filled btn
           </EventUBtn>
-          <EventUBtn buttonType="primaryOutline">primary outline btn</EventUBtn>
-          <EventUBtn buttonType="primaryOutline" disabled>
+          <EventUBtn buttontype="primaryOutline">primary outline btn</EventUBtn>
+          <EventUBtn buttontype="primaryOutline" disabled>
             primary outline btn
           </EventUBtn>
         </EventUList>
         <Divider />
         list - storyKeywordList
         <EventUList listType="eventList">
-          <EventUBtn buttonType="secondaryOutlineBrand50">secondary btn</EventUBtn>
-          <EventUBtn buttonType="secondaryOutlineBrand50" disabled>
+          <EventUBtn buttontype="secondaryOutlineBrand50">secondary btn</EventUBtn>
+          <EventUBtn buttontype="secondaryOutlineBrand50" disabled>
             secondary btn
           </EventUBtn>
-          <EventUBtn buttonType="secondaryOutlineBlack90">
+          <EventUBtn buttontype="secondaryOutlineBlack90">
             알림 설정중
             <BellIcon />
           </EventUBtn>
-          <EventUBtn buttonType="secondaryOutlineBlack90" disabled>
+          <EventUBtn buttontype="secondaryOutlineBlack90" disabled>
             알림 설정중 <BellIcon />
           </EventUBtn>
-          <EventUBtn buttonType="secondaryFilled">secondary filled btn</EventUBtn>
-          <EventUBtn buttonType="secondaryFilled" disabled>
+          <EventUBtn buttontype="secondaryFilled">secondary filled btn</EventUBtn>
+          <EventUBtn buttontype="secondaryFilled" disabled>
             secondary filled btn
           </EventUBtn>
-          <EventUBtn buttonType="secondaryOutlineGray">
+          <EventUBtn buttontype="secondaryOutlineGray">
             <EventUTypography typographyKey="body3" colorKey="brand50">
               커피{' '}
             </EventUTypography>
@@ -142,9 +162,15 @@ const DesignSystem = () => {
           <EventUCheckbox label="disabled" disabled />
         </EventUList>
         <EventUList listType="storyKeywordList">
-          <BubbleTooltip title={<Bubble />} placement="top">
-            <EventUBtn buttonType="primaryOutline">참여완료</EventUBtn>
-          </BubbleTooltip>
+          <Tooltip title={<Bubble />} placement="top" open={tooltip}>
+            <BasicBtn
+              buttontype="primaryOutline"
+              variant="outlined"
+              color="brand50"
+              onClick={() => setTooltip(true)}>
+              참여완료
+            </BasicBtn>
+          </Tooltip>
         </EventUList>
       </Section>
       <Section>

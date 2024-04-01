@@ -581,6 +581,7 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
         checkedIcon: <RadioCheckedIcon />,
       },
     },
+    // radio group 컴포넌트 설정
     MuiRadioGroup: {
       styleOverrides: {
         root: {
@@ -589,6 +590,7 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
         },
       },
     },
+    // 카드 컴포넌트 설정
     MuiCard: {
       styleOverrides: {
         defaultProps: { raised: false },
@@ -602,6 +604,41 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
           flexDirection: 'row',
           gap: '12px',
         },
+      },
+    },
+    // snack bar 컴포넌트 설정
+    MuiSnackbar: {
+      defaultProps: {
+        anchorOrigin: { vertical: 'bottom', horizontal: 'center' },
+        // autoHideDuration: 3000,
+        // disableWindowBlurListener: true,
+      },
+      styleOverrides: {
+        root: {},
+        anchorOriginBottomCenter: {
+          borderRadius: '16px',
+          width: '320px',
+          backgroundColor: colorTheme.palette.black80.main,
+          padding: '12px',
+        },
+      },
+    },
+    MuiSnackbarContent: {
+      styleOverrides: {
+        root: {
+          justifyContent: 'center',
+          width: '320px',
+          borderRadius: '16px',
+          backgroundColor: 'none',
+          fontFamily: 'Noto Sans KR, sans-serif',
+          fontStyle: 'normal',
+          fontSize: '12px',
+          fontWeight: 700,
+          lineHeight: '18px',
+          padding: 0,
+          boxShadow: 'none',
+        },
+        message: { padding: 0 },
       },
     },
   },

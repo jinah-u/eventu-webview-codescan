@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import { Button, ButtonProps } from '@mui/material';
 import { EventUColors } from 'constants/colors';
-import { PropsWithChildren } from 'react';
+import { ForwardRefRenderFunction, PropsWithChildren } from 'react';
 
 type EventUButtonType =
   | 'primaryFilled'
@@ -120,28 +120,28 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     },
   },
 };
-const BasicBtn = styled(Button)<EventUBtnProps>(({ buttonType }) => ({
-  fontSize: eventUBtnStyles[buttonType].fontSize,
-  fontWeight: eventUBtnStyles[buttonType].fontWeight,
+export const BasicBtn = styled(Button)<EventUBtnProps>(({ buttontype }) => ({
+  fontSize: eventUBtnStyles[buttontype].fontSize,
+  fontWeight: eventUBtnStyles[buttontype].fontWeight,
   fontFamily: 'Noto Sans KR',
-  height: eventUBtnStyles[buttonType].height,
-  borderRadius: eventUBtnStyles[buttonType].borderRadius,
-  padding: eventUBtnStyles[buttonType].padding,
-  ...(eventUBtnStyles[buttonType].width && { width: eventUBtnStyles[buttonType].width }),
-  ...(eventUBtnStyles[buttonType].gap && { gap: eventUBtnStyles[buttonType].gap }),
+  height: eventUBtnStyles[buttontype].height,
+  borderRadius: eventUBtnStyles[buttontype].borderRadius,
+  padding: eventUBtnStyles[buttontype].padding,
+  ...(eventUBtnStyles[buttontype].width && { width: eventUBtnStyles[buttontype].width }),
+  ...(eventUBtnStyles[buttontype].gap && { gap: eventUBtnStyles[buttontype].gap }),
 }));
 interface EventUBtnProps extends ButtonProps {
-  buttonType: EventUButtonType;
+  buttontype: EventUButtonType;
 }
 const EventUBtn = ({
   children,
-  buttonType = 'primaryFilled',
+  buttontype = 'primaryFilled',
   ...props
 }: PropsWithChildren<EventUBtnProps>) => (
   <BasicBtn
-    buttonType={buttonType}
-    variant={eventUBtnStyles[buttonType].variant}
-    color={eventUBtnStyles[buttonType].color}
+    buttontype={buttontype}
+    variant={eventUBtnStyles[buttontype].variant}
+    color={eventUBtnStyles[buttontype].color}
     {...props}>
     {children}
   </BasicBtn>
