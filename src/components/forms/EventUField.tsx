@@ -14,6 +14,7 @@ const BottomDescBox = styled.div({
   gap: '8px',
   width: '100%',
   justifyContent: 'space-between',
+  padding: '0 16px',
 });
 const EventUField = ({
   children,

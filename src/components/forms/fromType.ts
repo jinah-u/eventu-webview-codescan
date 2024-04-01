@@ -1,3 +1,5 @@
+import { ButtonProps } from '@mui/material';
+
 export interface EventUComponentStyleProps {
   error?: boolean;
   correct?: boolean;
@@ -5,7 +7,7 @@ export interface EventUComponentStyleProps {
 export interface EventUSelectStyleProps extends EventUComponentStyleProps {
   selected?: boolean;
 }
-export interface EventUSelectProps extends EventUSelectStyleProps {
+export interface EventUSelectProps extends EventUSelectStyleProps, ButtonProps {
   placeholder: string;
 }
 
