@@ -11,6 +11,7 @@ import Section from 'components/Section';
 import EventUBtn, { BasicBtn } from 'components/buttons/BasicBtn';
 import EventUIconBtn from 'components/buttons/BasicIconBtn';
 import EventUCheckbox from 'components/checkbox/EventUCheckbox';
+import EventUChip from 'components/chips/EventUChip';
 import EventUDatePicker from 'components/forms/EventUDatePicker';
 import EventUField from 'components/forms/EventUField';
 import EventUInput from 'components/forms/EventUInput';
@@ -33,6 +34,13 @@ const DesignSystem = () => {
     <Section fixed>
       <Section>
         <List>
+          <ListItem>
+            <EventUChip chiptype="filled" label="filled chip" />
+            <EventUChip chiptype="filled" label="filled chip" disabled />
+            <EventUChip chiptype="filled" label="filled chip" error />
+            <EventUChip chiptype="outlined" label="outlined chip" />
+            <EventUChip chiptype="outlined" label="outlined chip" disabled />
+          </ListItem>
           <ListItem>
             <EventUBtn
               buttontype="primaryFilled"

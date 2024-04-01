@@ -641,6 +641,31 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
         message: { padding: 0 },
       },
     },
+    // chip 컴포넌트 설정
+    MuiChip: {
+      defaultProps: {
+        clickable: true,
+      },
+      styleOverrides: {
+        root: {
+          fontSize: '12px',
+          fontFamily: 'Noto Sans KR, sans-serif',
+          fontweight: 400,
+          lineHeight: '18px',
+        },
+        filld: {
+          color: colorTheme.palette.black70.main,
+          background: colorTheme.palette.black4.main,
+          ':disabled': {
+            background: colorTheme.palette.black4.main,
+          },
+        },
+        outlined: {
+          color: colorTheme.palette.black70.main,
+          background: eventUColor.white,
+        },
+      },
+    },
   },
   // 화면분기점 기준
   breakpoints: {
