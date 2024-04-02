@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import { Button, ButtonProps } from '@mui/material';
 import { EventUColors } from 'constants/colors';
-import { ForwardRefRenderFunction, PropsWithChildren } from 'react';
+import { PropsWithChildren } from 'react';
 
 type EventUButtonType =
   | 'primaryFilled'

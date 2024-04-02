@@ -1,4 +1,4 @@
-import { Card, Divider, List, ListItem, Snackbar, Tooltip } from '@mui/material';
+import { Divider, List, ListItem, Snackbar, Tooltip } from '@mui/material';
 import { ReactComponent as Bubble } from 'assets/icons/apply_tooltip.svg';
 import { ReactComponent as BellIcon } from 'assets/icons/secondary_ico_bell.svg';
 import { ReactComponent as CloseIcon } from 'assets/icons/secondary_ico_close.svg';
