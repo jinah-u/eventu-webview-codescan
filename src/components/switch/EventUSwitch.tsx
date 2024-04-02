@@ -49,6 +49,6 @@ const SwitchStyle = styled((props: SwitchProps) => (
   },
 }));
 const EventUSwitch = () => (
-  <FormControlLabel control={<SwitchStyle sx={{ m: 1 }} />} label="EventUSwitch" />
+  <FormControlLabel control={<SwitchStyle sx={{ m: 1 }} />} label="switch" />
 );
 export default EventUSwitch;
