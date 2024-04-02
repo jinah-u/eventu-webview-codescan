@@ -1,0 +1,11 @@
+import { SelectStyle } from './FormStyles';
+import { EventUSelectProps } from './fromType';
+import { ReactComponent as CalendarIcon } from 'assets/icons/icon_calendar.svg';
+
+const EventUDatePicker = ({ placeholder, ...props }: EventUSelectProps) => (
+  <SelectStyle {...props}>
+    {placeholder}
+    <CalendarIcon />
+  </SelectStyle>
+);
+export default EventUDatePicker;

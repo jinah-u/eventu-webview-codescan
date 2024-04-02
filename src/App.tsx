@@ -1,25 +1,24 @@
-import React from 'react';
-import logo from './logo.svg';
-import './App.css';
+import { RouterProvider } from 'react-router-dom';
+import router from 'router/rootRouter';
+import { ThemeProvider } from '@mui/material';
+import '@fontsource/roboto/400.css';
+import '@fontsource/roboto/700.css';
+import '@fontsource/noto-sans-kr/400.css';
+import '@fontsource/noto-sans-kr/500.css';
+import '@fontsource/noto-sans-kr/700.css';
+import eventUTheme from './styles/eventUTheme';
 
+import { useQueryErrorResetBoundary } from '@tanstack/react-query';
+import FallbackError from 'pages/FallbackError';
+import { ErrorBoundary } from 'react-error-boundary';
 function App() {
+  const { reset } = useQueryErrorResetBoundary();
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.tsx</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <ErrorBoundary onReset={reset} fallbackRender={FallbackError}>
+      <ThemeProvider theme={eventUTheme}>
+        <RouterProvider router={router} />
+      </ThemeProvider>
+    </ErrorBoundary>
   );
 }
 

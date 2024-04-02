@@ -1,46 +1,65 @@
-# Getting Started with Create React App
+# webview.eventu.co.kr
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## 1. 개요
 
-## Available Scripts
+- 이 프로젝트는 이벤트유 앱 내의 웹뷰에서 기동되는 웹 프로젝트입니다.
+- SPA(Single Page Application)로 개발되었습니다.
+- React.js를 사용하여 개발되었습니다.
+- node version : 18.19.1
+- package manager : yarn
 
-In the project directory, you can run:
+## 2. 프로젝트 구조
 
-### `npm start`
+## 3. 프로젝트 실행
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+```bash
+yarn install & yarn start
+```
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+## 4. 프로젝트 배포
 
-### `npm test`
+- 개발기 배포 -> development branch 병합 후
+- 상용기 배포 -> master branch 병합 후
+- 커밋 메시지 작성 시,
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```bash
+yarn cm
+```
 
-### `npm run build`
+## 5. 라이브러리
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+- [package.json](./package.json) 참고
+- [Day.js(dateFormat)](https://day.js.org/en/)
+- [axios(fetching, error handle)](https://axios-http.com/kr/docs/intro)
+- [react-query(서버 상태관리, 캐싱)](https://react-query.tanstack.com/)
+- [zustand(클라이언트 상태관리)](https://github.com/pmndrs/zustand)
+- [react-router(라우트)](https://reactrouter.com/en/main)
+- [react-testing-library(test)](https://testing-library.com/docs/react-testing-library/intro)
+- [formik(유효성검사)](https://formik.org/docs/tutorial)
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## 6. 커밋 메시지 규칙
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+- [convetional commit](https://www.conventionalcommits.org/en/v1.0.0/) 참고
 
-### `npm run eject`
+## 7. product structure
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+- Page Layer
+  라우터에 등록되는 페이지 구성에 쓰이는 컴포넌트들.
+- Component Layer
+  라우터에 등록되지 않는 페이지 구성에 쓰이는 컴포넌트들.
+- Business Layer
+  - hooks
+  - services
+    특정 API의 Success handler에 대한 함수나 error handler 함수 등이 담겨있음.
+    비즈니스 로직이 hook형태인 것은 hooks, 함수 형태인 것은 services에 담겨있음.
+- Store Layer
+  - queries(tanstack-query)
+  - stores(zustand)
+- Utility Layer
+  - apis
+    - 통신에 사용되는 함수들이 담겨있음.
+  - utils
+    - 유틸리티 함수들이 담겨있음.
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+[우아콘 2023 - 프론트엔드 상태관리 실전편 (youtube)](https://www.youtube.com/watch?v=nkXIpGjVxWU&ab_channel=%EC%9A%B0%EC%95%84%ED%95%9C%ED%85%8C%ED%81%AC)
+[우아콘2023 - 프론트엔드 상태관리 실전편 (블로그)](https://velog.io/@hyeon9782/%EC%9A%B0%EC%95%84%EC%BD%98-2023-%ED%94%84%EB%A1%A0%ED%8A%B8%EC%97%94%EB%93%9C-%EC%83%81%ED%83%9C%EA%B4%80%EB%A6%AC-%EC%8B%A4%EC%A0%84-%ED%8E%B8-with-React-Query-Zustand)
