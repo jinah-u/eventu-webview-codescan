@@ -94,6 +94,7 @@ declare module '@mui/material/styles' {
     number5: React.CSSProperties;
     number5B: React.CSSProperties;
     number5ST: React.CSSProperties;
+    number6: React.CSSProperties;
   }
   /*
    *  TypographyVariantsOptions argumentation
@@ -132,11 +133,15 @@ declare module '@mui/material/styles' {
     number5?: React.CSSProperties;
     number5B?: React.CSSProperties;
     number5ST?: React.CSSProperties;
+    number6?: React.CSSProperties;
   }
   /* BreakpointOverrides argumentation */
   interface BreakpointOverrides {
-    // xl 미사용 처리
-    xl: false;
+    xs: true;
+    sm: true;
+    md: true;
+    lg: true;
+    xl: true;
   }
 }
 /*
@@ -178,6 +183,7 @@ declare module '@mui/material/Typography' {
     number5: true;
     number5B: true;
     number5ST: true;
+    number6: true;
   }
 }
 /* Mui Button 타입 argumentation */
@@ -335,6 +341,7 @@ const typographyTheme = createTheme({
           number5: 'span',
           number5B: 'span',
           number5ST: 'span',
+          number6: 'span',
         },
       },
     },
@@ -496,6 +503,12 @@ const typographyTheme = createTheme({
       fontWeight: 400,
       textDecoration: 'line-through',
     },
+    number6: {
+      fontFamily: 'Roboto, sans-serif',
+      fontSize: '26px',
+      fontWeight: 700,
+      lineHeight: '40px',
+    },
   },
 });
 /*
@@ -527,7 +540,8 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
     MuiDivider: {
       styleOverrides: {
         root: {
-          borderColor: colorTheme.palette.black20.main,
+          borderColor: colorTheme.palette.black6.main,
+          margin: '32px 0',
         },
       },
     },
@@ -538,7 +552,7 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
       styleOverrides: {
         root: {
           ':disabled': {
-            boackgroundColor: colorTheme.palette.black10.main,
+            backgroundColor: colorTheme.palette.black10.main,
           },
           padding: '10px',
         },
@@ -555,8 +569,17 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
           padding: 0,
           background: 'none',
         },
-        tooltipPlacementTop: {},
-        popper: {},
+        tooltipPlacementTop: { margin: 0 },
+      },
+    },
+    // popper 컴포넌트 설정
+    MuiPopper: {
+      styleOverrides: {
+        root: {
+          MuiTooltip: {
+            background: 'yellow',
+          },
+        },
       },
     },
     // progress 컴포넌트 설정
@@ -595,19 +618,42 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
       styleOverrides: {
         defaultProps: { raised: false },
         root: {
+          width: '100%',
           minHeight: '280px',
           borderRadius: '20px',
           padding: '20px',
           boxShadow: '0 0 4px 0 rgba(0,0,0,0.1)',
           display: 'flex',
-          flexDirection: 'row',
+          flexDirection: 'column',
           gap: '12px',
         },
+      },
+    },
+    // card header 컴포넌트 설정
+    MuiCardHeader: {
+      styleOverrides: {
+        title: {
+          ...typographyTheme.typography.subHeadingB,
+          color: colorTheme.palette.black90.main,
+        },
+        root: { padding: 0 },
+      },
+    },
+    // card media 컴포넌트 설정
+    MuiCardMedia: {
+      defaultProps: { component: 'img' },
+      styleOverrides: {
+        root: {
+          borderRadius: '20px',
+          minWidth: '280px',
+        },
+        img: {},
       },
     },
     MuiCardContent: {
       styleOverrides: {
         root: {
+          width: '100%',
           display: 'grid',
           padding: 0,
           ':last-child': {
@@ -673,6 +719,14 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
         outlined: {
           color: colorTheme.palette.black70.main,
           background: eventUColor.white,
+        },
+      },
+    },
+    MuiContainer: {
+      styleOverrides: {
+        root: {
+          padding: 0,
+          [colorTheme.breakpoints.up('xs')]: { padding: 0 },
         },
       },
     },

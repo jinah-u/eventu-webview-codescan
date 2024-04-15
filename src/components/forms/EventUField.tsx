@@ -1,7 +1,9 @@
 import styled from '@emotion/styled';
 import { PropsWithChildren } from 'react';
 import { EventUFieldProps } from './fromType';
-import EventUTypography from 'components/typography/BasicTypograpy';
+import EventUTypography from 'components/typography/EventUTypography';
+import { Typography, Collapse } from '@mui/material';
+import { eventUColor } from 'constants/colors';
 
 const EventUFieldBox = styled.div({
   display: 'flex',
@@ -20,7 +22,7 @@ const EventUField = ({
   children,
   title,
   descTop,
-  descLeft,
+  descLeft = 'left default',
   descRight,
   error = false,
   correct = false,
@@ -35,11 +37,11 @@ const EventUField = ({
       </EventUTypography>
       {children}
       <BottomDescBox>
-        <EventUTypography
-          typographyKey="body2"
-          colorKey={error ? 'red50' : correct ? 'blue50' : 'black40'}>
-          {descLeft}
-        </EventUTypography>
+        <Typography
+          variant="body2"
+          color={eventUColor[error ? 'red50' : correct ? 'blue50' : 'black40']}>
+          <Collapse in={error || correct}>{descLeft}</Collapse>
+        </Typography>
         <EventUTypography typographyKey="body2" colorKey="black40">
           {descRight}
         </EventUTypography>

@@ -6,13 +6,13 @@ interface SnackbarAction {
   openToSnackbar: (message: string) => void;
   onClose: () => void;
 }
-interface SnackbarState extends SnackbarAction {
+interface SnackbarState {
   open: boolean;
   message: string;
   action?: ReactNode;
 }
 
-const useSnackbarStore = create<SnackbarState>()(
+const useSnackbarStore = create<SnackbarState & SnackbarAction>()(
   devtools(
     persist(
       set => ({

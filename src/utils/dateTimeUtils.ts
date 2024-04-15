@@ -3,20 +3,31 @@ import 'dayjs/locale/ko';
 import isTody from 'dayjs/plugin/isToday';
 import isBetween from 'dayjs/plugin/isBetween';
 import localizedFormat from 'dayjs/plugin/localizedFormat';
+import relativeTime from 'dayjs/plugin/relativeTime';
+import updateLocale from 'dayjs/plugin/updateLocale';
 
+type DifferenceUnit = 'day' | 'hour' | 'minute' | 'second';
 interface DateTimeUtils {
-  init: () => any;
-  today: () => dayjs.Dayjs;
-  YYYYMMDD: (date: dayjs.Dayjs) => string;
-  HHMMSS: (date: dayjs.Dayjs) => string;
-  toDayYYYYMMDD: () => string;
-  calcDDay: (date: string) => number;
+  init(): void;
+  today(): dayjs.Dayjs;
+  YYYYMMDD(date: dayjs.Dayjs): string;
+  HHMMSS(date: dayjs.Dayjs): string;
+  toDayYYYYMMDD(): string;
+  calcDDay(targetDate: dayjs.Dayjs): number;
+  timeRemainingCalculator(endDt: dayjs.Dayjs, differenceUnit: DifferenceUnit): number;
+  luckyPrizeDateCalculation(endDt: dayjs.Dayjs): string;
+  eventEndDateCalculation(endDt: dayjs.Dayjs): string;
 }
 const dateTimeUtils: DateTimeUtils = {
-  init: () => {
+  init() {
     // 한국어로 설정
     dayjs.locale('ko');
     console.log('locale : ' + dayjs().locale());
+    // 로케일 업데이트 플러그인 추가
+    dayjs.extend(updateLocale);
+    dayjs.updateLocale('ko', {
+      /* 추가 */
+    });
     // 오늘인지 확인하는 플러그인 추가
     dayjs.extend(isTody);
     console.log('is today', dayjs().isToday());
@@ -25,14 +36,54 @@ const dateTimeUtils: DateTimeUtils = {
     // 날짜 형식 지원 플러그인 추가
     dayjs.extend(localizedFormat);
     console.log(dayjs().format('LLLL'));
+    // 상대 시간 플러그인 추가
+    dayjs.extend(relativeTime);
+    console.log(dayjs().add(12, 'days').add(23, 'hours').fromNow(true));
   },
-  today: () => dayjs(),
-  YYYYMMDD: (date: dayjs.Dayjs) => date.format('YYYY.MM.DD'),
-  HHMMSS: (date: dayjs.Dayjs) => date.format('HH:mm:ss'),
+  today() {
+    return dayjs();
+  },
+  YYYYMMDD(date: dayjs.Dayjs) {
+    return date.format('YYYY.MM.DD');
+  },
+  HHMMSS(date: dayjs.Dayjs) {
+    return date.format('HH:mm:ss');
+  },
   toDayYYYYMMDD: () => dayjs().format('YYYY.MM.DD'),
-  calcDDay: (date: string) => {
-    const today = dayjs();
-    return dayjs(date).diff(today, 'day');
+  calcDDay: targetDate => {
+    const today = dateTimeUtils.today();
+    return targetDate.diff(today, 'day');
+  },
+  timeRemainingCalculator: (endDt, differenceUnit) => {
+    const today = dateTimeUtils.today();
+    switch (differenceUnit) {
+      case 'day':
+        return dateTimeUtils.calcDDay(endDt);
+      case 'hour':
+        return endDt.diff(today, 'hour') % 24;
+      case 'minute':
+        return endDt.diff(today, 'minute') % 60;
+      case 'second':
+        return endDt.diff(today, 'second') % 60;
+    }
+  },
+  luckyPrizeDateCalculation: endDt => {
+    /* 잔여시간이 24시간 이상일 시, D-n으로 표기한다. 24시간 미만일 시 HH:mm:ss로 표기한다. */
+    const dDay = dateTimeUtils.calcDDay(endDt);
+    if (dDay >= 1) {
+      return `D-${dDay}`;
+    } else if (dDay >= 0) {
+      return `${dateTimeUtils.timeRemainingCalculator(endDt, 'hour')} : ${dateTimeUtils.timeRemainingCalculator(endDt, 'minute')} : ${dateTimeUtils.timeRemainingCalculator(endDt, 'second')}`;
+    }
+    return `00 : 00 : 00`;
+  },
+  /* 이벤트 마감 D-day 표시 함수 */
+  eventEndDateCalculation: endDt => {
+    const dDay = dateTimeUtils.calcDDay(endDt);
+    if (dDay < 1) {
+      return '오늘 마감';
+    }
+    return `D-${dateTimeUtils.calcDDay(endDt)}`;
   },
 };
 export default dateTimeUtils;

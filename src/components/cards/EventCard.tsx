@@ -1,22 +1,43 @@
-import { Box, Card, CardContent, styled } from '@mui/material';
+import {
+  Box,
+  Card,
+  CardContent,
+  CardMedia,
+  CardProps,
+  Skeleton,
+  Typography,
+  styled,
+} from '@mui/material';
 import EventUChip from 'components/chips/EventUChip';
-import EventUTypography from 'components/typography/BasicTypograpy';
+import EventUTypography from 'components/typography/EventUTypography';
+import dayjs from 'dayjs';
 import dateTimeUtils from 'utils/dateTimeUtils';
-interface EventCardProps {
-  image: string;
+import defaultCardImg from 'assets/images/card/default_event_card.png';
+
+export interface EventCardType {
   eventNm: string;
   paticipants: number;
-  eventEndDt: string;
+  eventEndDt: dayjs.Dayjs;
   eventApplyType: number;
   eventContent: string;
   prizeList: string[];
+  image?: string;
 }
-const EventCardImg = styled('img')({
-  borderRadius: '20px',
-});
+export interface EventCardProps extends CardProps {
+  eventNm: string;
+  paticipants: number;
+  eventEndDt: dayjs.Dayjs;
+  eventApplyType: number;
+  eventContent: string;
+  prizeList: string[];
+  image?: string;
+}
+const EventCardImg = styled(CardMedia)({});
 const DescBox = styled(Box)({
   display: 'grid',
   gap: '6px',
+  overflow: 'hidden',
+  whiteSpace: 'nowrap',
 });
 const DescBottomBox = styled(Box)({
   display: 'flex',
@@ -31,29 +52,38 @@ const EventCardContent = styled(CardContent)({
   display: 'grid',
   gap: '12px',
 });
+const EventCardTitle = styled(Typography)(() => ({
+  width: '100%',
+  textOverflow: 'ellipsis',
+}));
 const EventCard = ({
-  image,
+  image = defaultCardImg,
   eventNm,
   paticipants,
   eventEndDt,
   eventContent,
-  eventApplyType,
   prizeList,
+  eventApplyType,
+  ...props
 }: EventCardProps) => {
   return (
-    <Card>
+    <Card {...props}>
       <EventCardContent>
-        <EventCardImg src={image} alt={eventContent} />
+        {image ? (
+          <EventCardImg src={image} />
+        ) : (
+          <Skeleton variant="rounded" width={280} height={156} />
+        )}
         <DescBox>
           <EventChipsList>
             {prizeList.map((prize, idx) => (
               <EventUChip key={idx} label={prize} chiptype="filled" />
             ))}
           </EventChipsList>
-          <EventUTypography typographyKey="body1M">{eventNm}</EventUTypography>
+          <EventCardTitle variant="body1M">{eventNm}</EventCardTitle>
           <DescBottomBox>
             <EventUTypography typographyKey="body3M" colorKey="brand50">
-              D-{dateTimeUtils.calcDDay(eventEndDt)}
+              {dateTimeUtils.eventEndDateCalculation(eventEndDt)}
             </EventUTypography>
             <EventUTypography typographyKey="body3" colorKey="black40">
               {paticipants}명 참여중

@@ -97,9 +97,9 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
   secondaryFilled: {
     fontSize: '12px',
     fontWeight: 400,
-    height: '38px',
+    height: '30px',
     padding: '0 16px',
-    borderRadius: '10px',
+    borderRadius: '12px',
     color: 'brand5',
     variant: 'contained',
     disabled: {

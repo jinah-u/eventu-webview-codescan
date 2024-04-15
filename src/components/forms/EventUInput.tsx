@@ -1,25 +1,20 @@
-import styled from '@emotion/styled';
-import { eventUColor } from 'constants/colors';
 import { EventUInputProps } from './fromType';
-const EventUInput = styled.input<EventUInputProps>(({ error = false }) => ({
-  width: '100%',
-  fontSize: '16px',
-  fontWeight: 400,
-  fontFamily: 'Noto Sans KR',
-  color: eventUColor.black100,
-  border: `1px solid ${eventUColor.black20}`,
+import { styled } from '@mui/material';
+const EventUInput = styled('input')<EventUInputProps>(({ theme, error = false }) => ({
+  color: theme.palette.black100.main,
+  border: `1px solid ${theme.palette.black20.main}`,
   borderRadius: '12px',
-  ...(error && { outline: `1px solid ${eventUColor.red50}` }), // error가 true일 때만 적용
+  ...(error && { border: `1px solid ${theme.palette.red.main}` }), // error가 true일 때만 적용
   padding: '16px',
   '::placeholder': {
-    color: eventUColor.black40,
+    color: theme.palette.black40.main,
   },
   ':focus': {
-    outline: `1px solid ${eventUColor.brand50}`,
+    outline: `1px solid ${theme.palette.brand50.main}`,
   },
   ':disabled': {
-    color: eventUColor.black10,
-    backgroundColor: eventUColor.black2,
+    color: theme.palette.black10.main,
+    backgroundColor: theme.palette.black2.main,
   },
 }));
 export default EventUInput;

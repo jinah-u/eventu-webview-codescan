@@ -1,0 +1,39 @@
+import EventCard, { EventCardType } from 'components/cards/EventCard';
+import ListContainer from './ListContainer';
+import { styled } from '@mui/material';
+import EventUTypography from 'components/typography/EventUTypography';
+
+type EventListType = 'default' | 'home';
+interface EventListProps {
+  listType: EventListType;
+  items: EventCardType[];
+}
+const EventContents = styled('div')({
+  display: 'grid',
+  margin: '20px 0',
+  gap: 16,
+});
+const EventList = ({ listType, items }: EventListProps) => {
+  return (
+    <ListContainer
+      isPadding={listType === 'home'}
+      title={
+        <EventUTypography typographyKey="body1B" colorKey="black90">
+          이제 곧 사라지는 이벤트{' '}
+          <EventUTypography typographyKey="body1B" colorKey="brand50">
+            999
+          </EventUTypography>
+          건
+        </EventUTypography>
+      }
+      bottomBtnTitle="마감임박 이벤트 보러가기"
+      bottomBtnOnClick={() => alert('마감임박 이동')}>
+      <EventContents>
+        {items.map((item, index) => (
+          <EventCard key={index} {...item} />
+        ))}
+      </EventContents>
+    </ListContainer>
+  );
+};
+export default EventList;

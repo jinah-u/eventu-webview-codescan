@@ -1,6 +1,6 @@
 import { Box, LinearProgress, LinearProgressProps, styled } from '@mui/material';
 import pointIcon from 'assets/icons/point_progress_bar_ico.svg';
-import EventUTypography from 'components/typography/BasicTypograpy';
+import EventUTypography from 'components/typography/EventUTypography';
 import { eventUColor } from 'constants/colors';
 import { ReactComponent as PointIcon } from 'assets/icons/linear_progress_point_icon.svg';
 
@@ -14,20 +14,20 @@ const PointIndicator = styled('span')({
   display: 'flex',
   alignItems: 'center',
 });
-const PointBottomBox = styled(Box)(({}) => ({
+const PointBottomBox = styled(Box)(() => ({
   display: 'flex',
   justifyContent: 'space-between',
 }));
-const PointBottomTextBox = styled(Box)(({}) => ({
+const PointBottomTextBox = styled(Box)(() => ({
   display: 'flex',
   alignItems: 'center',
   gap: '4px',
 }));
-const PointProgressBox = styled(Box)(({}) => ({
+const PointProgressBox = styled(Box)(() => ({
   display: 'grid',
   gap: '6px',
 }));
-const PointProgressBarStyle = styled(LinearProgress)(({}) => ({
+const PointProgressBarStyle = styled(LinearProgress)(() => ({
   height: '28px',
   '& .MuiLinearProgress-bar': {
     background: eventUColor.progressBar,

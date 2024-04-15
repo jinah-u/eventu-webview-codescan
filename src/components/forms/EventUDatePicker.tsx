@@ -1,4 +1,4 @@
-import { SelectStyle } from './FormStyles';
+import { SelectStyle } from './EventUSelect';
 import { EventUSelectProps } from './fromType';
 import { ReactComponent as CalendarIcon } from 'assets/icons/icon_calendar.svg';
 

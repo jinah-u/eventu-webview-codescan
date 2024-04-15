@@ -1,7 +1,7 @@
 import { FormControlLabel, FormControlLabelProps, Radio, styled } from '@mui/material';
 import { ReactComponent as DisabledIcon } from 'assets/icons/radio_disabled_icon.svg';
 import { ReactComponent as EnableIcon } from 'assets/icons/radio_unchecked_icon.svg';
-import EventUTypography from 'components/typography/BasicTypograpy';
+import EventUTypography from 'components/typography/EventUTypography';
 
 const RadioStyle = styled(Radio)(({}) => ({}));
 const EventURadio = ({ label, disabled, ...props }: Omit<FormControlLabelProps, 'control'>) => (

@@ -1,14 +1,15 @@
 import { createBrowserRouter } from 'react-router-dom';
-import RootLayout from 'layouts/RootLayout';
-import DesignSystem from 'pages/DesignSystem';
-import RouteErrorBoundary from 'pages/exception/RouteErrorBoundary';
+import { RootLayout } from 'layouts';
+import { Home, DesignSystem } from 'pages';
 
 const router = createBrowserRouter([
   {
     path: '/',
     element: <RootLayout />,
-    children: [{ index: true, element: <DesignSystem /> }],
-    errorElement: <RouteErrorBoundary />,
+    children: [
+      { index: true, element: <Home /> },
+      { path: 'design-system', element: <DesignSystem /> },
+    ],
   },
 ]);
 

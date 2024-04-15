@@ -59,7 +59,7 @@ export const eventUColor: EventUColors = {
   brand40: '#C99FF3',
   brand20: '#E4CFF9',
   brand5: '#F8F3FD',
-  brandBlue: '#5BEFE7',
+  brandBlue: '#00C0B5',
   brandYellow: '#FFC247',
   progressBar: `linear-gradient(90deg, #7910E1 0%, #42097B 100%)`,
 };

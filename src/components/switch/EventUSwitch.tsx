@@ -4,8 +4,8 @@ const SwitchStyle = styled((props: SwitchProps) => (
   <Switch focusVisibleClassName=".Mui-focusVisible" disableRipple {...props} />
 ))(({ theme }) => ({
   borderRadius: 26,
-  width: 42,
-  height: 26,
+  width: 36,
+  height: 21,
   padding: 0,
   '& .MuiSwitch-switchBase': {
     padding: 0,
@@ -19,26 +19,26 @@ const SwitchStyle = styled((props: SwitchProps) => (
         opacity: 1,
         border: 0,
       },
-      '&.Mui-disabled + .MuiSwitch-track': {
+      '& .Mui-disabled + .MuiSwitch-track': {
         opacity: 0.5,
       },
     },
-    '&.Mui-focusVisible .MuiSwitch-thumb': {
+    '& .Mui-focusVisible .MuiSwitch-thumb': {
       color: '#33cf4d',
       border: '6px solid #fff',
     },
-    '&.Mui-disabled .MuiSwitch-thumb': {
+    '& .Mui-disabled .MuiSwitch-thumb': {
       color: theme.palette.mode === 'light' ? '#e6e6e6' : '#4d4d4d',
     },
-    '&.Mui-disabled + .MuiSwitch-track': {
+    '& .Mui-disabled + .MuiSwitch-track': {
       opacity: theme.palette.mode === 'light' ? 0.7 : 0.3,
     },
-    '&.MuiSwitch-thumb': {
-      width: 34,
-      height: 34,
+    '& .MuiSwitch-thumb': {
+      width: 15,
+      height: 15,
       boxShadow: 'none',
     },
-    '&.MuiSwitch-track': {
+    '& .MuiSwitch-track': {
       borderRadius: 26,
       backgroundColor: theme.palette.black40.main,
       opacity: 1,

@@ -32,10 +32,11 @@ yarn cm
 - [Day.js(dateFormat)](https://day.js.org/en/)
 - [axios(fetching, error handle)](https://axios-http.com/kr/docs/intro)
 - [react-query(서버 상태관리, 캐싱)](https://react-query.tanstack.com/)
+- [queryKeyFactory(쿼리키 생성)](https://www.npmjs.com/package/@lukemorales/query-key-factory)
 - [zustand(클라이언트 상태관리)](https://github.com/pmndrs/zustand)
 - [react-router(라우트)](https://reactrouter.com/en/main)
 - [react-testing-library(test)](https://testing-library.com/docs/react-testing-library/intro)
-- [formik(유효성검사)](https://formik.org/docs/tutorial)
+- [react-hook-form(유효성검사)](https://react-hook-form.com/)
 
 ## 6. 커밋 메시지 규칙
 

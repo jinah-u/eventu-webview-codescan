@@ -36,7 +36,8 @@ type TypographyKey =
   | 'number4ST'
   | 'number5'
   | 'number5B'
-  | 'number5ST';
+  | 'number5ST'
+  | 'number6';
 interface TypographyProps {
   colorKey?: keyof EventUColors;
   typographyKey: TypographyKey;

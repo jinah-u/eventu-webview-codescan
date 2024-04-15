@@ -1,26 +1,30 @@
-import { IconButton, styled } from '@mui/material';
+import { IconButton, IconButtonProps, styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
 import { PropsWithChildren } from 'react';
 
-interface BasicIconBtnProps {
+interface BasicIconBtnProps extends IconButtonProps {
   outline?: boolean;
 }
 const BasicIconBtn = styled(IconButton)({
   minWidth: 'none',
   padding: 0,
-  width: '48px',
-  height: '48px',
 });
 const BaseOutlineIconBtn = styled(BasicIconBtn)({
+  width: 48,
+  height: 48,
   borderRadius: '10px',
   border: `1px solid ${eventUColor.black10}`,
 });
 
-const EventUIconBtn = ({ children, outline = false }: PropsWithChildren<BasicIconBtnProps>) => {
+const EventUIconBtn = ({
+  children,
+  outline = false,
+  ...props
+}: PropsWithChildren<BasicIconBtnProps>) => {
   return outline ? (
-    <BaseOutlineIconBtn>{children}</BaseOutlineIconBtn>
+    <BaseOutlineIconBtn {...props}>{children}</BaseOutlineIconBtn>
   ) : (
-    <BasicIconBtn>{children}</BasicIconBtn>
+    <BasicIconBtn {...props}>{children}</BasicIconBtn>
   );
 };
 export default EventUIconBtn;
