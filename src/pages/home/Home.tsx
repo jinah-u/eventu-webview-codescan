@@ -1,11 +1,13 @@
 import { Container, Divider, Stack, styled } from '@mui/material';
-import Footer from 'components/Footer';
-import HomeTopBanner from 'components/banners/HomeTopBanner';
-import MagazineCardTitle from 'components/cards/MagazineCardTitle';
-import EventList from 'components/lists/EventList';
-import MagazineList from 'components/lists/MagazineList';
-import OneClickEventList from 'components/lists/OneClickEventList';
-import HomeEventPrizeList from 'components/lists/brandPrizeList/HomeEventPrizeList';
+import {
+  EventList,
+  Footer,
+  HomeEventPrizeList,
+  HomeTopBanner,
+  MagazineCardTitle,
+  MagazineList,
+  OneClickEventList,
+} from 'components';
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router-dom';
 

@@ -1,8 +1,7 @@
 import { Box, Card, CardContent, CardMedia, CardProps, Typography, styled } from '@mui/material';
-import EventUChip from 'components/chips/EventUChip';
-import EventUTypography from 'components/typography/EventUTypography';
+import { EventUChip, EventUTypography } from 'components';
 import dayjs from 'dayjs';
-import dateTimeUtils from 'utils/dateTimeUtils';
+import { dateTimeUtils } from 'utils';
 import defaultCardImg from 'assets/images/card/default_event_card.png';
 
 export interface EventCardType {

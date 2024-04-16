@@ -7,7 +7,7 @@ interface IuseIntersectionObserverProps {
   fetchNextPage: () => Promise<InfiniteQueryObserverResult>;
 }
 
-export const useIntersectionObserver = ({
+const useIntersectionObserver = ({
   threshold = 0.1,
   hasNextPage,
   fetchNextPage,
@@ -42,3 +42,4 @@ export const useIntersectionObserver = ({
 
   return { setTarget };
 };
+export default useIntersectionObserver;

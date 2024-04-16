@@ -1,6 +1,6 @@
 import { styled } from '@mui/material';
 import { UseInfiniteQueryResult } from '@tanstack/react-query';
-import { useIntersectionObserver } from 'hooks/useObserver.hook';
+import useIntersectionObserver from 'hooks/useIntersectionObserver.hook';
 import { CSSProperties, PropsWithChildren } from 'react';
 
 type InfinityScrollStyleProps = Pick<
