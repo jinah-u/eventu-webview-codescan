@@ -1,13 +1,4 @@
-import {
-  Box,
-  Card,
-  CardContent,
-  CardMedia,
-  CardProps,
-  Skeleton,
-  Typography,
-  styled,
-} from '@mui/material';
+import { Box, Card, CardContent, CardMedia, CardProps, Typography, styled } from '@mui/material';
 import EventUChip from 'components/chips/EventUChip';
 import EventUTypography from 'components/typography/EventUTypography';
 import dayjs from 'dayjs';
@@ -55,6 +46,13 @@ const EventCardContent = styled(CardContent)({
 const EventCardTitle = styled(Typography)(() => ({
   width: '100%',
   textOverflow: 'ellipsis',
+  overflow: 'hidden',
+  wordBreak: 'break-word',
+  display: '-webkit-box',
+  lineClamp: 2,
+  boxOrient: 'vertical',
+  '-webkit-line-clamp': 2,
+  '-webkit-box-orient': 'vertical',
 }));
 const EventCard = ({
   image = defaultCardImg,
@@ -69,11 +67,7 @@ const EventCard = ({
   return (
     <Card {...props}>
       <EventCardContent>
-        {image ? (
-          <EventCardImg src={image} />
-        ) : (
-          <Skeleton variant="rounded" width={280} height={156} />
-        )}
+        <EventCardImg src={image} />
         <DescBox>
           <EventChipsList>
             {prizeList.map((prize, idx) => (

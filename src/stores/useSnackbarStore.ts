@@ -3,12 +3,12 @@ import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 
 interface SnackbarAction {
-  openToSnackbar: (message: string) => void;
+  openToSnackbar: (message: ReactNode) => void;
   onClose: () => void;
 }
 interface SnackbarState {
   open: boolean;
-  message: string;
+  message: ReactNode;
   action?: ReactNode;
 }
 
@@ -19,7 +19,7 @@ const useSnackbarStore = create<SnackbarState & SnackbarAction>()(
         open: false,
         message: '',
         action: null,
-        openToSnackbar: (message: string) => set({ open: true, message }),
+        openToSnackbar: (message: ReactNode) => set({ open: true, message }),
         onClose: () => set({ open: false }),
       }),
       { name: 'snackbar' },

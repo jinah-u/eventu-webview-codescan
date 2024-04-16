@@ -670,12 +670,13 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
         disableWindowBlurListener: true,
       },
       styleOverrides: {
-        root: {},
+        root: { textAlign: 'center' },
         anchorOriginBottomCenter: {
           borderRadius: '16px',
           width: '320px',
           background: eventUTransparent.blackAlpha80,
           padding: '12px',
+          bottom: '20px',
         },
       },
     },
@@ -735,7 +736,7 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
   breakpoints: {
     values: {
       xs: 0,
-      sm: 320,
+      sm: 360,
       md: 430,
       lg: 884,
     },

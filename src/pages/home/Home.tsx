@@ -48,7 +48,8 @@ const Home = () => {
           listType="home"
           items={[
             {
-              eventNm: '이벤트1',
+              eventNm:
+                '이트1 2줄이상 글자수 초과 테스트용 2줄이상 글자수 초과 테스트용 2줄이상 글자수 초과 테스트용',
               paticipants: 30,
               eventEndDt: dayjs().add(7, 'day'),
               eventApplyType: 1,

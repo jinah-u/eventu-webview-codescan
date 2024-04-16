@@ -157,7 +157,12 @@ const DesignSystem = () => {
             <EventUBtn
               buttontype="primaryFilled"
               onClick={() => {
-                openToSnackbar('snackbar message');
+                openToSnackbar(
+                  <div>
+                    <div>[이벤트U] {dayjs().format('YYYY-MM-DD')}</div>
+                    <div>마케팅 정보 수신 동의가 처리되었습니다.</div>
+                  </div>,
+                );
               }}>
               open toast
             </EventUBtn>
