@@ -1,7 +1,7 @@
 import { Card, CardMedia, CardMediaProps, CardProps, styled } from '@mui/material';
 import dayjs from 'dayjs';
 import defaultImage from 'assets/images/card/default_one_click_event.png';
-import dateTimeUtils from 'utils/dateTimeUtils';
+import { dateTimeUtils } from 'utils';
 
 export interface OneClickEventCardProps extends CardProps {
   endDt: dayjs.Dayjs;

@@ -2,7 +2,7 @@ import { Card, CardContent, CardProps, styled } from '@mui/material';
 import EventUTypography from 'components/typography/EventUTypography';
 import dayjs from 'dayjs';
 import defaultCardImg from 'assets/images/card/default_event_card.png';
-import dateTimeUtils from 'utils/dateTimeUtils';
+import { dateTimeUtils } from 'utils';
 
 interface PointCardProps extends CardProps {
   title: string;

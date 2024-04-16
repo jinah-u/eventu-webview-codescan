@@ -5,40 +5,42 @@ import { ReactComponent as Back } from 'assets/icons/secondary_ico_left_arrow.sv
 import { ReactComponent as MoreIcon } from 'assets/icons/secondary_ico_more.svg';
 import { ReactComponent as ShareIcon } from 'assets/icons/secondary_ico_share.svg';
 import { ReactComponent as WriteIcon } from 'assets/icons/secondary_ico_write.svg';
-import Footer from 'components/Footer';
-import Section from 'components/Section';
-import EventUBtn, { BasicBtn } from 'components/buttons/BasicBtn';
-import EventUIconBtn from 'components/buttons/EventUIconBtn';
-import EventCard from 'components/cards/EventCard';
-import EventUCheckbox from 'components/checkbox/EventUCheckbox';
-import EventUChip from 'components/chips/EventUChip';
-import EventUDatePicker from 'components/forms/EventUDatePicker';
-import EventUField from 'components/forms/EventUField';
-import EventUInput from 'components/forms/EventUInput';
-import EventUSelect from 'components/forms/EventUSelect';
-import EventUList from 'components/lists/EventUList';
-import PointProgressBar from 'components/progressBar/PointProgressBar';
-import ProgressBar from 'components/progressBar/ProgressBar';
-import EventURadio from 'components/radioGroup/EventURadio';
-import EventURadioGroup from 'components/radioGroup/EventURadioGroup';
-import EventUTypography from 'components/typography/EventUTypography';
 import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
-import useSnackbarStore from 'stores/useSnackbarStore';
-import dateTimeUtils from 'utils/dateTimeUtils';
-import EventUSwitch from 'components/switch/EventUSwitch';
-import ExplainFooter from 'components/footer/ExplainFooter';
+import { useSnackbarStore } from 'stores';
+import { dateTimeUtils } from 'utils';
 import explainFooterText from 'assets/texts/explainFooterText.json';
-import MessageTooltip from 'components/tooltips/MessageTooltip';
-import useMessageTooltipStore from 'stores/useMessageTooltipStore';
-import PointCard from 'components/cards/PointCard';
+import { useMessageTooltipStore } from 'stores';
+import {
+  BasicBtn,
+  BubbleTooltip,
+  EventCard,
+  EventUBtn,
+  EventUCheckbox,
+  EventUChip,
+  EventUDatePicker,
+  EventUField,
+  EventUIconBtn,
+  EventUInput,
+  EventUList,
+  EventURadio,
+  EventURadioGroup,
+  EventUSelect,
+  EventUSwitch,
+  EventUTypography,
+  ExplainFooter,
+  Footer,
+  InputWithBtn,
+  MagazineCard,
+  MessageTooltip,
+  OneClickEventCard,
+  PointCard,
+  PointProgressBar,
+  ProgressBar,
+  Section,
+} from 'components';
 import SearchInput from './search/component/SearchInput';
-import OneClickEventCard from 'components/cards/OneClickEventCard';
 import BellIcon from 'assets/icons/BellIcon';
-import MagazineCard from 'components/cards/MagazineCard';
-import BubbleTooltip from '../components/tooltips/BubbleTooltip';
-import InputWithBtn from '../components/forms/InputWithBtn';
-
 const DesignSystem = () => {
   const { openToSnackbar, onClose, open: snackbar, message: snackbarMsg } = useSnackbarStore();
   const msgTooltipState = useMessageTooltipStore();
@@ -157,7 +159,12 @@ const DesignSystem = () => {
             <EventUBtn
               buttontype="primaryFilled"
               onClick={() => {
-                openToSnackbar('snackbar message');
+                openToSnackbar(
+                  <div>
+                    <div>[이벤트U] {dayjs().format('YYYY-MM-DD')}</div>
+                    <div>마케팅 정보 수신 동의가 처리되었습니다.</div>
+                  </div>,
+                );
               }}>
               open toast
             </EventUBtn>

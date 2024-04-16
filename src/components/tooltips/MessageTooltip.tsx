@@ -2,8 +2,7 @@ import { Box, Fade, styled } from '@mui/material';
 import { MessageTooltipState } from 'stores/useMessageTooltipStore';
 import { ReactComponent as InfoIcon } from 'assets/icons/tooltip_ico_info.svg';
 import { ReactComponent as CloseIcon } from 'assets/icons/tooltip_ico_close.svg';
-import EventUTypography from 'components/typography/EventUTypography';
-import EventUIconBtn from 'components/buttons/EventUIconBtn';
+import { EventUTypography, EventUIconBtn } from 'components';
 
 const MessageBox = styled(Box)(({ theme }) => ({
   minWidth: '320px',

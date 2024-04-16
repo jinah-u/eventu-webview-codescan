@@ -1,10 +1,13 @@
 import { Container, Divider, Stack, styled } from '@mui/material';
-import Footer from 'components/Footer';
-import HomeTopBanner from 'components/banners/HomeTopBanner';
-import EventList from 'components/lists/EventList';
-import MagazineList from 'components/lists/MagazineList';
-import OneClickEventList from 'components/lists/OneClickEventList';
-import HomeEventPrizeList from 'components/lists/brandPrizeList/HomeEventPrizeList';
+import {
+  EventList,
+  Footer,
+  HomeEventPrizeList,
+  HomeTopBanner,
+  MagazineCardTitle,
+  MagazineList,
+  OneClickEventList,
+} from 'components';
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router-dom';
 
@@ -48,7 +51,8 @@ const Home = () => {
           listType="home"
           items={[
             {
-              eventNm: '이벤트1',
+              eventNm:
+                '이트1 2줄이상 글자수 초과 테스트용 2줄이상 글자수 초과 테스트용 2줄이상 글자수 초과 테스트용',
               paticipants: 30,
               eventEndDt: dayjs().add(7, 'day'),
               eventApplyType: 1,
@@ -79,6 +83,16 @@ const Home = () => {
         />
         <MagazineList
           listType="home"
+          title={
+            <MagazineCardTitle
+              title={'매거진'}
+              menuList={[
+                { name: '겨울', to: '' },
+                { name: '애플', to: '' },
+                { name: '설날', to: '' },
+              ]}
+            />
+          }
           items={[
             {
               title: '추운 겨울, 따뜻하게 만들어줄 이벤트',
