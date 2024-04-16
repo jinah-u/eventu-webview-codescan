@@ -27,7 +27,7 @@ class MessageService implements MessageServiceInterface {
     if (this.isWebView) {
       document.addEventListener('message', eventListener);
     } else {
-      alert('webView가 아닌 환경입니다.');
+      alert('messageService: is not webView environment.');
     }
   }
 }
