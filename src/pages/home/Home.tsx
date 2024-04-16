@@ -1,6 +1,7 @@
 import { Container, Divider, Stack, styled } from '@mui/material';
 import Footer from 'components/Footer';
 import HomeTopBanner from 'components/banners/HomeTopBanner';
+import MagazineCardTitle from 'components/cards/MagazineCardTitle';
 import EventList from 'components/lists/EventList';
 import MagazineList from 'components/lists/MagazineList';
 import OneClickEventList from 'components/lists/OneClickEventList';
@@ -80,6 +81,16 @@ const Home = () => {
         />
         <MagazineList
           listType="home"
+          title={
+            <MagazineCardTitle
+              title={'매거진'}
+              menuList={[
+                { name: '겨울', to: '' },
+                { name: '애플', to: '' },
+                { name: '설날', to: '' },
+              ]}
+            />
+          }
           items={[
             {
               title: '추운 겨울, 따뜻하게 만들어줄 이벤트',
