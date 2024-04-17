@@ -34,9 +34,6 @@ class MessageService implements MessageServiceInterface {
 
 /* webview -> RN으로 보내는 서비스 */
 class PostMessageService extends MessageService {
-  constructor() {
-    super();
-  }
   private postMessage(message: Message.MessageData) {
     this.send(JSON.stringify(message));
   }
