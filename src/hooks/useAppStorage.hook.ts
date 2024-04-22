@@ -4,17 +4,17 @@ const useAppStorage = () => {
   const { isWebView, storage } = new PostMessageService();
   const setItem = (key: AppStorage.StorageKey, data: unknown) => {
     if (isWebView) {
-      storage({ type: 'set', storageKey: key, data });
+      storage({ type: 'set', key: key, data });
     }
   };
   const getItem = (key: AppStorage.StorageKey) => {
     if (isWebView) {
-      storage({ type: 'get', storageKey: key });
+      storage({ type: 'get', key: key });
     }
   };
   const removeItem = (key: AppStorage.StorageKey) => {
     if (isWebView) {
-      storage({ type: 'remove', storageKey: key });
+      storage({ type: 'remove', key: key });
     }
   };
   const clear = () => {

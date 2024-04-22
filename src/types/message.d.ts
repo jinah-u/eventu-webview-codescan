@@ -21,7 +21,7 @@ declare module Message {
   }
   interface StorageEvent {
     type: AppStorage.StorageEventType;
-    storageKey?: AppStorage.StorageKey;
+    key?: AppStorage.StorageKey;
     data?: unknown;
   }
   interface ImageCropEvent {

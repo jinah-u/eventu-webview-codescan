@@ -20,7 +20,7 @@ class MessageService implements MessageServiceInterface {
       window.ReactNativeWebView.postMessage(message);
     } else {
       // webView환경이 아닌 경우.
-      console.log('send message to native: ', message);
+      alert('send message to native: ');
     }
   }
   receive(eventListener: EventListener) {

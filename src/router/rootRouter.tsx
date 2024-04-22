@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { RootLayout } from 'layouts';
-import { Home, DesignSystem } from 'pages';
+import { Home, DesignSystem, WebViewInterfaceTest } from 'pages';
 
 const router = createBrowserRouter([
   {
@@ -9,6 +9,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <Home /> },
       { path: 'design-system', element: <DesignSystem /> },
+      { path: 'interface-test', element: <WebViewInterfaceTest /> },
     ],
   },
 ]);
