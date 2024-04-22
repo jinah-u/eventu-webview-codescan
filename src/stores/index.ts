@@ -1,4 +1,4 @@
-import useMessageTooltipStore from './useMessageTooltipStore';
-import useSnackbarStore from './useSnackbarStore';
+import messageTooltipStore from './messageTooltip.store';
+import snackbarStore from './snackbar.store';
 
-export { useSnackbarStore, useMessageTooltipStore };
+export { snackbarStore, messageTooltipStore };

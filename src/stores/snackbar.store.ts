@@ -12,7 +12,7 @@ interface SnackbarState {
   action?: ReactNode;
 }
 
-const useSnackbarStore = create<SnackbarState & SnackbarAction>()(
+const snackbarStore = create<SnackbarState & SnackbarAction>()(
   devtools(
     persist(
       set => ({
@@ -27,4 +27,4 @@ const useSnackbarStore = create<SnackbarState & SnackbarAction>()(
   ),
 );
 
-export default useSnackbarStore;
+export default snackbarStore;

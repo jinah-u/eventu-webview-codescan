@@ -1,15 +1,15 @@
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 
-interface MessageTooltipAction {
+export interface MessageTooltipAction {
   openToMessageTooltip: (message: string) => void;
   close: () => void;
 }
-export interface MessageTooltipState extends MessageTooltipAction {
+export interface MessageTooltipState {
   active: boolean;
   message: string;
 }
-const useMessageTooltipStore = create<MessageTooltipState>()(
+const messageTooltipStore = create<MessageTooltipState & MessageTooltipAction>()(
   devtools(
     persist(
       set => ({
@@ -22,4 +22,4 @@ const useMessageTooltipStore = create<MessageTooltipState>()(
     ),
   ),
 );
-export default useMessageTooltipStore;
+export default messageTooltipStore;

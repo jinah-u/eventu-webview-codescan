@@ -7,10 +7,9 @@ import { ReactComponent as ShareIcon } from 'assets/icons/secondary_ico_share.sv
 import { ReactComponent as WriteIcon } from 'assets/icons/secondary_ico_write.svg';
 import dayjs from 'dayjs';
 import { useEffect, useState } from 'react';
-import { useSnackbarStore } from 'stores';
+import { snackbarStore, messageTooltipStore } from 'stores';
 import { dateTimeUtils } from 'utils';
 import explainFooterText from 'assets/texts/explainFooterText.json';
-import { useMessageTooltipStore } from 'stores';
 import {
   BasicBtn,
   BubbleTooltip,
@@ -42,8 +41,8 @@ import {
 import SearchInput from './search/component/SearchInput';
 import BellIcon from 'assets/icons/BellIcon';
 const DesignSystem = () => {
-  const { openToSnackbar, onClose, open: snackbar, message: snackbarMsg } = useSnackbarStore();
-  const msgTooltipState = useMessageTooltipStore();
+  const { openToSnackbar, onClose, open: snackbar, message: snackbarMsg } = snackbarStore();
+  const msgTooltipState = messageTooltipStore();
   const { openToMessageTooltip } = msgTooltipState;
   const [tooltip, setTooltip] = useState(false);
   const [errMsg, setErrMsg] = useState('');
@@ -153,7 +152,7 @@ const DesignSystem = () => {
             open message
           </EventUBtn>
           <ListItem>
-            <MessageTooltip {...msgTooltipState} />
+            <MessageTooltip />
           </ListItem>
           <ListItem>
             <EventUBtn
