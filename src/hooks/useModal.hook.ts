@@ -4,7 +4,6 @@ import { PostMessageService } from 'services/messageService';
 const useModal = (message: PostMessageService) => {
   const openModal = (modalType: Modal.ModalType, modalData: Modal.ModalData) => {
     if (message.isWebView) {
-      message.modal({ modalType, data: modalData });
     } else {
       console.log('webview가 아닌 환경에서 모달을 호출합니다.');
       alert(JSON.stringify(modalData));

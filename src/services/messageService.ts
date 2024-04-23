@@ -34,50 +34,8 @@ class MessageService implements MessageServiceInterface {
 
 /* webview -> RN으로 보내는 서비스 */
 class PostMessageService extends MessageService {
-  private getWrapperdPromise(type: Message.MessageType) {
-    let resolvePromise;
-    let rejectPromise;
-    const promise = new Promise((resolve, reject) => {
-      resolvePromise = resolve;
-      rejectPromise = reject;
-    });
-    return { promise, type, resolve: resolvePromise, reject: rejectPromise };
-  }
-  private async handlePostMessageResult(type: Message.MessageType) {
-    const wrapperdPromise = this.getWrapperdPromise(type);
-    const result = await wrapperdPromise.promise;
-    return result;
-  }
-  private async postMessage({ type, payload, option }: Message.MessageData) {
+  postMessage({ type, payload }: Message.MessageData) {
     this.send(JSON.stringify({ type, payload }));
-    if (option?.isAsync) {
-      return await this.handlePostMessageResult(type);
-    }
-    return null;
-  }
-  route(event: Message.RouteEvent) {
-    this.postMessage({ type: 'route', payload: event });
-  }
-  modal(event: Message.ModalEvent) {
-    this.postMessage({ type: 'modal', payload: event });
-  }
-  storage(event: Message.StorageEvent) {
-    this.postMessage({ type: 'storage', payload: event });
-  }
-  imageCrop(event: Message.ImageCropEvent) {
-    this.postMessage({ type: 'image-crop', payload: event });
-  }
-  error(event: Message.ErrorEvent) {
-    this.postMessage({ type: 'error', payload: event });
-  }
-  fireBase(event: Message.FireBaseEvent) {
-    this.postMessage({ type: 'fire-base', payload: event });
-  }
-  externalBrowser(event: Message.ExternalBrowserEvent) {
-    this.postMessage({ type: 'external-browser', payload: event });
-  }
-  authorization(event: Message.AuthorizationEvent) {
-    this.postMessage({ type: 'authorization', payload: event });
   }
 }
 

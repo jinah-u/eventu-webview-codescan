@@ -60,15 +60,22 @@ declare module Message {
     | FireBaseEvent
     | ExternalBrowserEvent
     | AuthorizationEvent;
+  type MessageOption = { isAsync: boolean };
   interface MessageData {
     type: MessageType;
     payload: MessagePayloadType;
-    option?: {
-      isAsync: boolean;
-    };
   }
   interface MessageInterface {
     type: MessageType;
     payload: MessagePayloadType;
+  }
+  interface UseMessage extends MessageData {
+    option: MessageOption;
+  }
+  interface WapperedPromise {
+    promise: Promise<unknown>;
+    type: Message.MessageType;
+    resolve: undefined;
+    reject: undefined;
   }
 }

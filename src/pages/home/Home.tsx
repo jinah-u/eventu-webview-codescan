@@ -9,7 +9,6 @@ import {
   OneClickEventList,
 } from 'components';
 import dayjs from 'dayjs';
-import { useNavigate } from 'react-router-dom';
 
 // TODO: 홈탭 페이지 : 강위찬
 const HomeContainer = styled(Container)(({ theme }) => ({
@@ -18,20 +17,6 @@ const HomeContainer = styled(Container)(({ theme }) => ({
 }));
 const HomeStack = styled(Stack)(() => ({}));
 const Home = () => {
-  const navigate = useNavigate();
-  const listener = (event: any) => {
-    const request = JSON.parse(event.data);
-    const { type, data } = request;
-    switch (type) {
-      case 'ROUTER_EVENT':
-        navigate(data.navigateUrl);
-        window.ReactNativeWebView.postMessage(event.data);
-        break;
-      default:
-        alert(data.type);
-    }
-  };
-  document.addEventListener('message', listener);
   return (
     <HomeContainer>
       <HomeTopBanner />

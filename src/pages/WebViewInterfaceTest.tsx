@@ -1,45 +1,39 @@
-import { EventUBtn, EventUList } from 'components';
+import { EventUBtn } from 'components';
+import { usePostMessage } from 'hooks';
+import { useState } from 'react';
 import { PostMessageService } from 'services';
-import { modalStore } from 'stores';
 
 const WebViewInterfaceTest = () => {
   const instance = new PostMessageService();
-  const { setResolve, setReject } = modalStore();
+  const [receiveData, setReceiveData] = useState<any>();
+  const [modalData, setModalData] = useState<any>();
   const eventHandler = (event: any) => {
-    console.log('react-native', event);
+    const data = JSON.stringify(event.data);
+    setReceiveData(data);
   };
-  instance.receive(eventHandler);
-
+  document.addEventListener('message', eventHandler);
+  const { modal } = usePostMessage(instance);
   const handleClick = () => {
-    new Promise<Modal.Response>((resolve, reject) => {
-      console.debug('promise');
-      setResolve(resolve);
-      setReject(reject);
-      instance.modal({ modalType: 'alert', data: { title: '타이틀' } });
-      setTimeout(() => resolve({ modalAction: 'pressConfirm' }), 1000);
-    }).then(res => {
-      console.log('resolve', res);
+    modal({
+      modalType: 'alert',
+      data: { title: 'promise test', description: ['test', 'test22'] },
     });
-    // instance.route({
-    //   type: 'to',
-    //   navigateUrl: '/design-system',
-    //   headerType: 'headerType',
-    //   headerTitle: '디자인시스템',
-    // });
-    // instance.storage({ type: 'get', key: 'user' });
-    // instance.imageCrop({ type: 'crop', data: { url: 'url' } });
-    // instance.error({ errCode: 'code', errMsg: ['message'] });
-    // instance.fireBase({ type: 'subscription', data: { category: 'category', action: 'action' } });
-    // instance.externalBrowser({ type: 'open', url: 'url' });
-    // instance.authorization({ type: 'login', data: { os: 'andoid', token: 'token' } });
   };
+  const modalHandler = (payload: Message.ModalEvent) => {
+    alert('modalHandler');
+    setModalData(payload);
+  };
+  const dataHandler = (data: Message.MessageData) => {};
+
   return (
-    <EventUList listType="default">
+    <div>
       {instance.isWebView && <li>웹뷰 환경</li>}
       <EventUBtn buttontype="primaryFilled" onClick={handleClick}>
         post all event
       </EventUBtn>
-    </EventUList>
+      <p>event.data : {receiveData}</p>
+      <p>modal : {modalData}</p>
+    </div>
   );
 };
 export default WebViewInterfaceTest;
