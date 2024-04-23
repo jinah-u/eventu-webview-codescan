@@ -1,12 +1,8 @@
 import { EventUBtn, EventUList } from 'components';
-import { useEffect } from 'react';
 import { PostMessageService } from 'services';
 
 const WebViewInterfaceTest = () => {
   const instance = new PostMessageService();
-  useEffect(() => {
-    alert(instance.isWebView);
-  }, []);
   const handleClick = () => {
     instance.route({
       type: 'to',

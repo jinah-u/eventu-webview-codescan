@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { RootLayout } from 'layouts';
-import { Home, DesignSystem, WebViewInterfaceTest } from 'pages';
+import { Home, DesignSystem, WebViewInterfaceTest, EventWrite } from 'pages';
 
 const router = createBrowserRouter([
   {
