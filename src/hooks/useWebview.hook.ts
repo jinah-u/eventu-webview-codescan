@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import useModal from './useModal.hook';
 import { PostMessageService } from 'services';
 import useAppStorage from './useAppStorage.hook';
