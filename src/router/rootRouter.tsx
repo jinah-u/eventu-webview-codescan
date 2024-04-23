@@ -8,6 +8,7 @@ const router = createBrowserRouter([
     element: <RootLayout />,
     children: [
       { index: true, element: <Home /> },
+      { path: 'event/write', element: <EventWrite /> },
       { path: 'design-system', element: <DesignSystem /> },
       { path: 'interface-test', element: <WebViewInterfaceTest /> },
     ],
