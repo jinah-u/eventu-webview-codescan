@@ -1,25 +1,24 @@
 import { PostMessageService } from 'services/messageService';
 
-const useAppStorage = () => {
-  const { isWebView, storage } = new PostMessageService();
+const useAppStorage = (message: PostMessageService) => {
   const setItem = (key: AppStorage.StorageKey, data: unknown) => {
-    if (isWebView) {
-      storage({ type: 'set', key: key, data });
+    if (message.isWebView) {
+      message.storage({ type: 'set', key: key, data });
     }
   };
   const getItem = (key: AppStorage.StorageKey) => {
-    if (isWebView) {
-      storage({ type: 'get', key: key });
+    if (message.isWebView) {
+      message.storage({ type: 'get', key: key });
     }
   };
   const removeItem = (key: AppStorage.StorageKey) => {
-    if (isWebView) {
-      storage({ type: 'remove', key: key });
+    if (message.isWebView) {
+      message.storage({ type: 'remove', key: key });
     }
   };
   const clear = () => {
-    if (isWebView) {
-      storage({ type: 'clear' });
+    if (message.isWebView) {
+      message.storage({ type: 'clear' });
     }
   };
   return { setItem, getItem, removeItem, clear };
