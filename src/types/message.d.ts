@@ -63,6 +63,9 @@ declare module Message {
   interface MessageData {
     type: MessageType;
     payload: MessagePayloadType;
+    option?: {
+      isAsync: boolean;
+    };
   }
   interface MessageInterface {
     type: MessageType;

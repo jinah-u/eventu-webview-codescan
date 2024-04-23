@@ -34,8 +34,26 @@ class MessageService implements MessageServiceInterface {
 
 /* webview -> RN으로 보내는 서비스 */
 class PostMessageService extends MessageService {
-  private postMessage(message: Message.MessageData) {
-    this.send(JSON.stringify(message));
+  private getWrapperdPromise(type: Message.MessageType) {
+    let resolvePromise;
+    let rejectPromise;
+    const promise = new Promise((resolve, reject) => {
+      resolvePromise = resolve;
+      rejectPromise = reject;
+    });
+    return { promise, type, resolve: resolvePromise, reject: rejectPromise };
+  }
+  private async handlePostMessageResult(type: Message.MessageType) {
+    const wrapperdPromise = this.getWrapperdPromise(type);
+    const result = await wrapperdPromise.promise;
+    return result;
+  }
+  private async postMessage({ type, payload, option }: Message.MessageData) {
+    this.send(JSON.stringify({ type, payload }));
+    if (option?.isAsync) {
+      return await this.handlePostMessageResult(type);
+    }
+    return null;
   }
   route(event: Message.RouteEvent) {
     this.postMessage({ type: 'route', payload: event });

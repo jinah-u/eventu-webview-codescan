@@ -10,6 +10,7 @@ declare module Modal {
     | 'notification'
     | 'select';
   type ModalData = DefaultModalData;
+  type ModalAction = 'pressConfirm' | 'pressCancel' | 'pressPysicalBackBtn' | 'pressBanner';
   interface ModalBtn {
     type: Button.EventUButtonType;
     text: string;
@@ -18,8 +19,15 @@ declare module Modal {
     title?: string;
     mainImg?: string;
     description?: string[];
-    modalAction?: ModalAction;
   }
-  interface AlertModalData extends DefaultModalData {}
-  interface ConfirmModalData extends DefaultModalData {}
+  interface AlertModalData extends DefaultModalData {
+    confirmBtn: ModalBtn;
+  }
+  interface ConfirmModalData extends DefaultModalData {
+    confirmBtn: ModalBtn;
+    cancelBtn: ModalBtn;
+  }
+  interface Response {
+    modalAction: ModalAction;
+  }
 }
