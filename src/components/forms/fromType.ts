@@ -1,4 +1,5 @@
 import { ButtonProps } from '@mui/material';
+import { TextareaAutosizeProps } from 'react-textarea-autosize';
 
 export interface EventUComponentStyleProps {
   error?: boolean;
@@ -12,6 +13,9 @@ export interface EventUSelectProps extends EventUSelectStyleProps, ButtonProps {
 }
 
 export interface EventUInputProps extends EventUComponentStyleProps {}
+
+export interface EventUTextareaProps extends EventUComponentStyleProps, TextareaAutosizeProps {}
+
 export interface EventUFormType extends EventUComponentStyleProps {
   name: string;
 }

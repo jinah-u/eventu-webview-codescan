@@ -6,6 +6,7 @@ import { ReactComponent as RadioCheckedIcon } from 'assets/icons/radio_checked_i
 declare module '@mui/material/styles' {
   /* Palette argumentation */
   interface Palette {
+    white: Palette['primary'];
     black100: Palette['primary'];
     black90: Palette['primary'];
     black80: Palette['primary'];
@@ -34,6 +35,7 @@ declare module '@mui/material/styles' {
   }
   /* color setup, PaletteOptions argumentation */
   interface PaletteOptions {
+    white?: PaletteOptions['primary'];
     black100?: PaletteOptions['primary'];
     black90?: PaletteOptions['primary'];
     black80?: PaletteOptions['primary'];
@@ -198,6 +200,10 @@ declare module '@mui/material/LinearProgress' {
 const colorTheme = createTheme({
   // 색상 설정
   palette: {
+    white: {
+      main: eventUColor.white,
+      contrastText: eventUColor.black100,
+    },
     black100: {
       main: eventUColor.black100,
       contrastText: eventUColor.white,
