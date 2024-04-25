@@ -10,7 +10,7 @@ const EventUInput = styled('input')<EventUInputProps>(({ theme, error = false })
     color: theme.palette.black40.main,
   },
   ':focus': {
-    outline: `1px solid ${theme.palette.brand50.main}`,
+    border: `1px solid ${theme.palette.brand50.main}`,
   },
   ':disabled': {
     color: theme.palette.black10.main,
