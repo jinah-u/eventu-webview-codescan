@@ -1,38 +1,29 @@
 import { EventUBtn } from 'components';
-import { usePostMessage } from 'hooks';
-import { useState } from 'react';
+import { useModal, useReceiveMessage } from 'hooks';
 import { PostMessageService } from 'services';
 
 const WebViewInterfaceTest = () => {
   const instance = new PostMessageService();
-  const [receiveData, setReceiveData] = useState<any>();
-  const [modalData, setModalData] = useState<any>();
-  const eventHandler = (event: any) => {
-    const data = JSON.stringify(event.data);
-    setReceiveData(data);
-  };
-  document.addEventListener('message', eventHandler);
-  const { modal } = usePostMessage(instance);
+
+  const { alert } = useModal(instance);
   const handleClick = () => {
-    modal({
-      modalType: 'alert',
-      data: { title: 'promise test', description: ['test', 'test22'] },
+    alert({
+      title: 'alert modal',
+      description: ['alert desc'],
+      confirmBtn: { type: 'primaryFilled', text: '확인버튼' },
     });
   };
-  const modalHandler = (payload: Message.ModalEvent) => {
-    alert('modalHandler');
-    setModalData(payload);
-  };
-  const dataHandler = (data: Message.MessageData) => {};
 
+  const { isReceived, data, modalData } = useReceiveMessage(instance);
   return (
     <div>
       {instance.isWebView && <li>웹뷰 환경</li>}
       <EventUBtn buttontype="primaryFilled" onClick={handleClick}>
         post all event
       </EventUBtn>
-      <p>event.data : {receiveData}</p>
-      <p>modal : {modalData}</p>
+      <p>eventReceived : {isReceived ? 'received' : 'ready'}</p>
+      <p>data: {data}</p>
+      <p>modalData: modalAction: {modalData?.data.modalAction}</p>
     </div>
   );
 };

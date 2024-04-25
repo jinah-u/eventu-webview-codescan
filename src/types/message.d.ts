@@ -65,10 +65,6 @@ declare module Message {
     type: MessageType;
     payload: MessagePayloadType;
   }
-  interface MessageInterface {
-    type: MessageType;
-    payload: MessagePayloadType;
-  }
   interface UseMessage extends MessageData {
     option: MessageOption;
   }

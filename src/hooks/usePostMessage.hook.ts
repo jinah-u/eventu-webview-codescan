@@ -21,7 +21,7 @@ const usePostMessage = (service: PostMessageService) => {
   };
   const modal = (payload: Message.ModalEvent) => {
     service.postMessage({ type: 'modal', payload });
-    return handlePostMessageResult('modal');
+    // return handlePostMessageResult('modal');
   };
   const route = (payload: Message.RouteEvent, option: Message.MessageOption) => {
     service.postMessage({ type: 'route', payload });

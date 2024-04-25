@@ -9,8 +9,13 @@ declare module Modal {
     | 'lucky-prize'
     | 'notification'
     | 'select';
-  type ModalData = DefaultModalData;
-  type ModalAction = 'pressConfirm' | 'pressCancel' | 'pressPysicalBackBtn' | 'pressBanner';
+  type ModalData = DefaultModalData | AlertModalData | ConfirmModalData | SelectModalData;
+  type ModalAction =
+    | 'pressConfirm'
+    | 'pressCancel'
+    | 'pressPysicalBackBtn'
+    | 'pressBanner'
+    | 'pressSelectOption';
   interface ModalBtn {
     type: Button.EventUButtonType;
     text: string;
@@ -19,6 +24,8 @@ declare module Modal {
     title?: string;
     mainImg?: string;
     description?: string[];
+    /* RN에서 반환 시에 사용되는 변수 */
+    modalAction?: ModalAction;
   }
   interface AlertModalData extends DefaultModalData {
     confirmBtn: ModalBtn;
@@ -27,7 +34,7 @@ declare module Modal {
     confirmBtn: ModalBtn;
     cancelBtn: ModalBtn;
   }
-  interface Response {
-    modalAction: ModalAction;
+  interface SelectModalData extends DefaultModalData {
+    data: string[];
   }
 }
