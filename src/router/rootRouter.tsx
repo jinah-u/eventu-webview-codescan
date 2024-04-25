@@ -1,6 +1,9 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { RootLayout } from 'layouts';
-import { Home, DesignSystem, WebViewInterfaceTest, EventWrite } from 'pages';
+import { Home, DesignSystem, WebViewInterfaceTest, Search } from 'pages';
+import eventRoute from './eventRoute';
+import benefitRoute from './benefitRoute';
+import mypageRoute from './mypageRoute';
 
 const router = createBrowserRouter([
   {
@@ -8,7 +11,10 @@ const router = createBrowserRouter([
     element: <RootLayout />,
     children: [
       { index: true, element: <Home /> },
-      { path: 'event/write', element: <EventWrite /> },
+      eventRoute,
+      benefitRoute,
+      mypageRoute,
+      { path: 'search', element: <Search /> },
       { path: 'design-system', element: <DesignSystem /> },
       { path: 'interface-test', element: <WebViewInterfaceTest /> },
     ],
