@@ -14,12 +14,13 @@ export const SelectStyle = styled.button<EventUSelectStyleProps>(({ error, selec
   backgroundColor: eventUColor.white,
   border: `1px solid ${error ? eventUColor.red50 : eventUColor.black20}`,
   borderRadius: '12px',
+  outline: 'none',
   padding: '14px 16px',
   '::placeholder': {
     color: eventUColor.black40,
   },
   ':focus': {
-    outline: `1px solid ${eventUColor.brand50}`,
+    border: `1px solid ${eventUColor.brand50}`,
   },
   ':disabled': {
     color: eventUColor.black10,
