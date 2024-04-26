@@ -12,8 +12,8 @@ const WebViewInterfaceTest = () => {
       title: 'alert modal',
       description: [{ content: 'alert modal description' }],
       btns: [
-        { label: '확인', type: 'primaryFilled' },
-        { label: '취소', type: 'primaryOutline' },
+        { title: '확인 모달 버튼', btnType: 'primaryFilled' },
+        { title: '취소', btnType: 'primaryOutline' },
       ],
     });
     setPromiseData(result.payload.value ?? 'none');

@@ -46,8 +46,8 @@ declare module Modal {
     onPressBackground?: () => void;
   }
   interface ModalBtn {
-    type: Button.EventUButtonType;
-    label: string;
+    btnType: Button.EventUButtonType;
+    title: string;
   }
   type AlertModalData = Pick<ModalData, 'title' | 'description' | 'btns'>;
   type SelectModalData = Pick<ModalData, 'selectOptions' | 'selectedOption'>;
