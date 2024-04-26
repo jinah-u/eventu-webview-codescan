@@ -3,6 +3,7 @@ import { styled } from '@mui/material';
 const EventUInput = styled('input')<EventUInputProps>(({ theme, error = false }) => ({
   color: theme.palette.black100.main,
   border: `1px solid ${theme.palette.black20.main}`,
+  outline: 'none',
   borderRadius: '12px',
   ...(error && { border: `1px solid ${theme.palette.red.main}` }), // error가 true일 때만 적용
   padding: '16px',
