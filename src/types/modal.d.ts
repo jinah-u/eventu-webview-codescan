@@ -9,32 +9,47 @@ declare module Modal {
     | 'lucky-prize'
     | 'notification'
     | 'select';
-  type ModalData = DefaultModalData | AlertModalData | ConfirmModalData | SelectModalData;
+  type DescriptionType = {
+    content: string;
+    fontSize?: number;
+    color?: string;
+    fontWeight?: number;
+  };
+  type ModalData = {
+    modalType: ModalType;
+    title?: string;
+    mainImg?: string;
+    description?: DescriptionType[];
+    selectOptions?: string[];
+    selectedOption?: string;
+    btns?: ModalBtn[];
+    value?: string;
+  };
   type ModalAction =
     | 'pressConfirm'
     | 'pressCancel'
     | 'pressPysicalBackBtn'
     | 'pressBanner'
-    | 'pressSelectOption';
+    | 'pressBackground'
+    | 'pressSelectOption'
+    | number
+    | string;
+  interface ModalProps extends ModalData {
+    width?: number;
+    height?: number;
+    contentContainerStyle?: StyleProp<ViewStyle>;
+    onPressConfirm?: () => void;
+    onPressCancel?: () => void;
+    onPressPysicalBackBtn?: () => void;
+    onPressBanner?: () => void;
+    onPressSelectOption?: (option: string) => void;
+    onPressBackground?: () => void;
+  }
   interface ModalBtn {
     type: Button.EventUButtonType;
-    text: string;
+    label: string;
   }
-  interface DefaultModalData {
-    title?: string;
-    mainImg?: string;
-    description?: string[];
-    /* RN에서 반환 시에 사용되는 변수 */
-    modalAction?: ModalAction;
-  }
-  interface AlertModalData extends DefaultModalData {
-    confirmBtn: ModalBtn;
-  }
-  interface ConfirmModalData extends DefaultModalData {
-    confirmBtn: ModalBtn;
-    cancelBtn: ModalBtn;
-  }
-  interface SelectModalData extends DefaultModalData {
-    data: string[];
-  }
+  type AlertModalData = Pick<ModalData, 'title' | 'description' | 'btns'>;
+  type SelectModalData = Pick<ModalData, 'selectOptions' | 'selectedOption'>;
+  type EventModalData = Pick<ModalData, 'title' | 'description'>;
 }

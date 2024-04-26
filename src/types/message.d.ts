@@ -15,10 +15,7 @@ declare module Message {
     headerType: string;
     headerTitle: string;
   }
-  interface ModalEvent {
-    modalType: Modal.ModalType;
-    data: Modal.ModalData;
-  }
+  type ModalEvent = Modal.ModalData;
   interface StorageEvent {
     type: AppStorage.StorageEventType;
     key?: AppStorage.StorageKey;
@@ -61,17 +58,12 @@ declare module Message {
     | ExternalBrowserEvent
     | AuthorizationEvent;
   type MessageOption = { isAsync: boolean };
-  interface MessageData {
+  interface MessageData<PayloadType> {
     type: MessageType;
-    payload: MessagePayloadType;
+    payload: PayloadType;
   }
-  interface UseMessage extends MessageData {
-    option: MessageOption;
-  }
-  interface WapperedPromise {
-    promise: Promise<unknown>;
-    type: Message.MessageType;
-    resolve: undefined;
-    reject: undefined;
+  interface MessageProps {
+    resolveMessage: (messageData: MessageData) => void;
+    rejectMessage: () => void;
   }
 }

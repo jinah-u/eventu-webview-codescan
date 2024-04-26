@@ -1,33 +1,31 @@
 import { PostMessageService } from 'services';
 import { messageStore } from 'stores';
+import { deferred } from 'utils';
 
 const usePostMessage = (service: PostMessageService) => {
   /* 메시지 서비스 인스턴스 생성 */
-  const { setPromise } = messageStore(state => state);
-  const getWrapperdPromise = (type: Message.MessageType) => {
-    let resolvePromise;
-    let rejectPromise;
-    const promise = new Promise((resolve, reject) => {
-      resolvePromise = resolve;
-      rejectPromise = reject;
-    });
-    return { promise, type, resolve: resolvePromise, reject: rejectPromise };
+  const { postMessage, clearMessage } = messageStore(state => state);
+
+  /* create deferred message function */
+  const createDeferredMessage = <T>() => {
+    const d = deferred<Message.MessageData<T>>();
+    postMessage(
+      {
+        resolveMessage: clearMessage,
+        rejectMessage: clearMessage,
+      },
+      d,
+    );
+    return d.promise;
   };
-  const handlePostMessageResult = async (type: Message.MessageType) => {
-    const wrapperdPromise = getWrapperdPromise(type);
-    setPromise(wrapperdPromise);
-    const result = await wrapperdPromise.promise;
-    return result;
+  /* 메시지 전송 함수 */
+  const modal = async (payload: Modal.ModalData) => {
+    service.postMessage<Modal.ModalData>({ type: 'modal', payload });
+    return createDeferredMessage<Modal.ModalData>();
   };
-  const modal = (payload: Message.ModalEvent) => {
-    service.postMessage({ type: 'modal', payload });
-    // return handlePostMessageResult('modal');
-  };
-  const route = (payload: Message.RouteEvent, option: Message.MessageOption) => {
+  const route = async (payload: Message.RouteEvent) => {
     service.postMessage({ type: 'route', payload });
-    if (option.isAsync) {
-      return handlePostMessageResult('route');
-    }
+    return createDeferredMessage();
   };
 
   return { route, modal };

@@ -1,29 +1,53 @@
 import { EventUBtn } from 'components';
 import { useModal, useReceiveMessage } from 'hooks';
+import { useState } from 'react';
 import { PostMessageService } from 'services';
 
 const WebViewInterfaceTest = () => {
   const instance = new PostMessageService();
-
-  const { alert } = useModal(instance);
-  const handleClick = () => {
-    alert({
+  const { alert, select } = useModal(instance);
+  const [promiseData, setPromiseData] = useState('');
+  const handleClick = async () => {
+    const result = await alert({
       title: 'alert modal',
-      description: ['alert desc'],
-      confirmBtn: { type: 'primaryFilled', text: '확인버튼' },
+      description: [{ content: 'alert modal description' }],
+      btns: [
+        { label: '확인', type: 'primaryFilled' },
+        { label: '취소', type: 'primaryOutline' },
+      ],
     });
+    setPromiseData(result.payload.value ?? 'none');
   };
-
-  const { isReceived, data, modalData } = useReceiveMessage(instance);
+  const handleSelectBottomSheet = async () => {
+    const result = await select({
+      selectOptions: [
+        '선택1',
+        '선택2',
+        '선택3',
+        '선택4',
+        '선택5',
+        '선택6',
+        '선택7',
+        '선택8',
+        '선택9',
+        '선택10',
+      ],
+    });
+    setPromiseData(result.payload.selectedOption ?? 'none');
+  };
+  const { isReceived, data } = useReceiveMessage(instance);
   return (
     <div>
       {instance.isWebView && <li>웹뷰 환경</li>}
       <EventUBtn buttontype="primaryFilled" onClick={handleClick}>
-        post all event
+        alert modal open
       </EventUBtn>
-      <p>eventReceived : {isReceived ? 'received' : 'ready'}</p>
+      <EventUBtn buttontype="primaryOutline" onClick={handleSelectBottomSheet}>
+        select modal open
+      </EventUBtn>
+      <p>eventReceived : {isReceived ? 'received' : 'not receive'}</p>
       <p>data: {data}</p>
-      <p>modalData: modalAction: {modalData?.data.modalAction}</p>
+      <p>result: {promiseData}</p>
     </div>
   );
 };
