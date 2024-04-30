@@ -12,6 +12,9 @@ const useModal = (service: PostMessageService) => {
   const select = (select: Modal.SelectModalData) => {
     return modal({ ...select, modalType: 'select' });
   };
-  return { alert, confirm, select };
+  const event = (event: Modal.ModalData) => {
+    return modal({ ...event, modalType: 'event' });
+  };
+  return { alert, confirm, select, event };
 };
 export default useModal;

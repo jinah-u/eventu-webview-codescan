@@ -11,9 +11,10 @@ declare module Modal {
     | 'select';
   type DescriptionType = {
     content: string;
-    fontSize?: number;
-    color?: string;
-    fontWeight?: number;
+    fontSize?: CSSProperties['fontSize'];
+    fontWeight?: CSSProperties['fontWeight'];
+    fontFamily?: CSSProperties['fontFamily'];
+    color?: CSSProperties['color'];
   };
   type ModalData = {
     modalType: ModalType;
@@ -23,6 +24,7 @@ declare module Modal {
     selectOptions?: string[];
     selectedOption?: string;
     btns?: ModalBtn[];
+    url?: string;
     value?: string;
   };
   type ModalAction =
@@ -32,6 +34,7 @@ declare module Modal {
     | 'pressBanner'
     | 'pressBackground'
     | 'pressSelectOption'
+    | 'openExternalBrowser'
     | number
     | string;
   interface ModalProps extends ModalData {
