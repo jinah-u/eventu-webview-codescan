@@ -35,6 +35,7 @@ declare module Modal {
     | 'pressBackground'
     | 'pressSelectOption'
     | 'openExternalBrowser'
+    | 'canNotOpenExternalBrowser'
     | number
     | string;
   interface ModalProps extends ModalData {

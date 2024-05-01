@@ -66,6 +66,19 @@ const WebViewInterfaceTest = () => {
         { content: 'event modal description2' },
         { content: 'event modal description3' },
       ],
+      url: 'slack://open?team=123456789',
+    });
+    setPromiseData(result.payload.value ?? 'none');
+  };
+  const handleExit = async () => {
+    const result = await modal({
+      modalType: 'exit',
+      title: 'exit modal',
+      description: [{ content: 'exit modal description' }],
+      btns: [
+        { title: '취소', btnType: 'primaryOutline' },
+        { title: '종료', btnType: 'primaryFilled' },
+      ],
     });
     setPromiseData(result.payload.value ?? 'none');
   };
@@ -92,6 +105,11 @@ const WebViewInterfaceTest = () => {
         <li>
           <EventUBtn buttontype="primaryOutline" onClick={handleEvent}>
             event modal open
+          </EventUBtn>
+        </li>
+        <li>
+          <EventUBtn buttontype="primaryFilled" onClick={handleExit}>
+            exit modal open
           </EventUBtn>
         </li>
       </ul>

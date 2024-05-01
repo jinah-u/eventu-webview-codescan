@@ -5,7 +5,6 @@ import { messageStore } from 'stores';
 const useReceiveMessage = (service: MessageService) => {
   const [isReceived, setIsReceived] = useState<boolean>(false);
   const [data, setData] = useState<string>('');
-  const [msgProps, setMsgProps] = useState();
   /* message store */
   const { messageProps } = messageStore(state => state);
   /* 수신된 메시지를 처리하는 함수 */
