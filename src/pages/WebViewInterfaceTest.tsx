@@ -34,11 +34,6 @@ const WebViewInterfaceTest = () => {
         '선택8',
         '선택9',
         '선택10',
-        // '선택11',
-        // '선택12',
-        // '선택13',
-        // '선택14',
-        // '선택15',
       ],
       selectedOption: selectedOption,
     });
@@ -48,7 +43,7 @@ const WebViewInterfaceTest = () => {
   const handleConfirm = async () => {
     const result = await modal({
       modalType: 'confirm',
-      title: 'confirm modal',
+      title: [{ content: 'confirm modal title' }],
       description: [{ content: 'confirm modal description' }],
       btns: [
         { title: '취소', btnType: 'primaryOutline' },
@@ -60,7 +55,7 @@ const WebViewInterfaceTest = () => {
   const handleEvent = async () => {
     const result = await modal({
       modalType: 'event',
-      title: 'event modal',
+      title: [{ content: 'event modal title' }],
       description: [
         { content: 'event modal description1' },
         { content: 'event modal description2' },
@@ -73,11 +68,31 @@ const WebViewInterfaceTest = () => {
   const handleExit = async () => {
     const result = await modal({
       modalType: 'exit',
-      title: 'exit modal',
+      title: [{ content: 'exit modal title' }],
       description: [{ content: 'exit modal description' }],
       btns: [
         { title: '취소', btnType: 'primaryOutline' },
         { title: '종료', btnType: 'primaryFilled' },
+      ],
+    });
+    setPromiseData(result.payload.value ?? 'none');
+  };
+  const handleNotification = async () => {
+    const result = await modal({
+      modalType: 'notification',
+      title: [{ content: '잠깐! 이벤트를 놓칠 수 있어요' }, { content: ' 알림을 켜주세요' }],
+      description: [
+        { content: '내가 원하는 경품의 이벤트 소식', color: eventUColor.brand50 },
+        {
+          content: '과 ',
+        },
+        { content: '당첨자 발표', color: eventUColor.brand50 },
+        { content: ' 등 서비스 이용에 필요한 알림을 푸시로 알려드려요!' },
+      ],
+      mainImg: 'https://via.placeholder.com/150',
+      btns: [
+        { title: '알림받기', btnType: 'primaryFilled' },
+        { title: '다음에 할게요', btnType: 'secondaryFilled' },
       ],
     });
     setPromiseData(result.payload.value ?? 'none');
@@ -110,6 +125,11 @@ const WebViewInterfaceTest = () => {
         <li>
           <EventUBtn buttontype="primaryFilled" onClick={handleExit}>
             exit modal open
+          </EventUBtn>
+        </li>
+        <li>
+          <EventUBtn buttontype="primaryOutline" onClick={handleNotification}>
+            notification modal open
           </EventUBtn>
         </li>
       </ul>

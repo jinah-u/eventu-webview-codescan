@@ -18,7 +18,7 @@ declare module Modal {
   };
   type ModalData = {
     modalType: ModalType;
-    title?: string;
+    title?: DescriptionType[];
     mainImg?: string;
     description?: DescriptionType[];
     selectOptions?: string[];
