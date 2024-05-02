@@ -8,6 +8,7 @@ declare module Modal {
     | 'point'
     | 'lucky-prize'
     | 'notification'
+    | 'advertise'
     | 'select';
   type DescriptionType = {
     content: string;
@@ -26,6 +27,7 @@ declare module Modal {
     btns?: ModalBtn[];
     url?: string;
     value?: string;
+    bannerList?: Banner.List;
   };
   type ModalAction =
     | 'pressConfirm'
@@ -36,7 +38,6 @@ declare module Modal {
     | 'pressSelectOption'
     | 'openExternalBrowser'
     | 'canNotOpenExternalBrowser'
-    | number
     | string;
   interface ModalProps extends ModalData {
     width?: number;

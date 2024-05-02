@@ -97,6 +97,24 @@ const WebViewInterfaceTest = () => {
     });
     setPromiseData(result.payload.value ?? 'none');
   };
+  const handleBannerBottomSheet = async () => {
+    const result = await modal({
+      modalType: 'advertise',
+      bannerList: [
+        {
+          bannerType: 'homeFrontPopup',
+          bannerId: 1,
+          imgUrl: 'https://images.eventu.co.kr/01.png',
+          linkUrl: '/',
+        },
+      ],
+      btns: [
+        { title: '오늘하루 보지 않기', btnType: 'secondaryFilled' },
+        { title: '닫기', btnType: 'secondaryOutlineBlack90' },
+      ],
+    });
+    setPromiseData(result.payload.value ?? 'none');
+  };
   const { isReceived, data } = useReceiveMessage(instance);
   return (
     <div>
@@ -132,10 +150,17 @@ const WebViewInterfaceTest = () => {
             notification modal open
           </EventUBtn>
         </li>
+        <li>
+          <EventUBtn buttontype="primaryFilled" onClick={handleBannerBottomSheet}>
+            banner modal open
+          </EventUBtn>
+        </li>
       </ul>
+
       <p>eventReceived : {isReceived ? 'received' : 'not receive'}</p>
       <p>data: {data}</p>
       <p>result: {promiseData}</p>
+      <p>test 🎉</p>
     </div>
   );
 };
