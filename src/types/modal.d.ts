@@ -28,6 +28,7 @@ declare module Modal {
     url?: string;
     value?: string;
     bannerList?: Banner.List;
+    luckyPrize?: LuckyPrize.Data;
   };
   type ModalAction =
     | 'pressConfirm'
@@ -60,4 +61,5 @@ declare module Modal {
   type ExitModalData = Pick<ModalData, 'title' | 'description' | 'btns'>;
   type NotificationModalData = Pick<ModalData, 'title' | 'description' | 'mainImg' | 'btns'>;
   type AdvertiseModalData = Pick<ModalData, 'btns' | 'bannerList'>;
+  type LuckyPrizeModalData = Pick<ModalData, 'title' | 'luckyPrize'>;
 }

@@ -4,14 +4,24 @@
  * */
 interface MessageServiceInterface {
   isWebView: boolean;
+  platform: Platform.DefaultProps;
   receive(eventListener: EventListener): void;
 }
 class MessageService implements MessageServiceInterface {
   isWebView: boolean = false;
+  platform: Platform.DefaultProps = {
+    os: 'android',
+    version: '0.0.0',
+    reactNativeVersion: { major: 0, minor: 0, patch: 0 },
+    isTesting: false,
+  };
   constructor() {
-    // RNㅇ에서는 window.ReactNativeWebView가 존재함.
+    // RN에서는 window.ReactNativeWebView가 존재함.
     if (!!window.ReactNativeWebView) {
       this.isWebView = true;
+    }
+    if (!!window.Platform) {
+      this.platform = window.Platform;
     }
   }
   protected send(message: string) {
@@ -25,7 +35,13 @@ class MessageService implements MessageServiceInterface {
   }
   receive(eventListener: EventListener) {
     if (this.isWebView) {
-      document.addEventListener('message', eventListener);
+      if (this.platform.os === 'android') {
+        // 안드로이드에서는 document.addEventListener('message', eventListener)로 메시지를 받음.
+        document.addEventListener('message', eventListener);
+      } else {
+        // ios에서는 window.addEventListener('message', eventListener)로 메시지를 받음.
+        window.addEventListener('message', eventListener);
+      }
     } else {
       console.log('messageService: is not webView environment.');
     }

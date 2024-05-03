@@ -69,6 +69,14 @@ const useModal = (service: PostMessageService) => {
     });
     return result.payload.value ?? 'none';
   };
+  const openLuckPrize = async ({ title, luckyPrize }: Modal.LuckyPrizeModalData) => {
+    const result = await modal({
+      modalType: 'lucky-prize',
+      title,
+      luckyPrize,
+    });
+    return result.payload.luckyPrize ?? 'none';
+  };
   return {
     openAlert,
     openConfirm,
@@ -77,6 +85,7 @@ const useModal = (service: PostMessageService) => {
     openExit,
     openNotification,
     openAdvertise,
+    openLuckPrize,
   };
 };
 export default useModal;

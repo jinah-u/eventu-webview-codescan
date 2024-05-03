@@ -1,12 +1,13 @@
 import { EventUBtn } from 'components';
 import { eventUColor } from 'constants/colors';
-import { usePostMessage, useReceiveMessage } from 'hooks';
+import { useModal, usePostMessage, useReceiveMessage } from 'hooks';
 import { useState } from 'react';
 import { PostMessageService } from 'services';
 
 const WebViewInterfaceTest = () => {
   const instance = new PostMessageService();
   const { modal } = usePostMessage(instance);
+  const { openLuckPrize } = useModal(instance);
   const [promiseData, setPromiseData] = useState('');
   const [selectedOption, setSelectedOption] = useState('선택2');
   const handleClick = async () => {
@@ -115,10 +116,25 @@ const WebViewInterfaceTest = () => {
     });
     setPromiseData(result.payload.value ?? 'none');
   };
+  const handleLuckPrize = async () => {
+    const result = await openLuckPrize({
+      title: [{ content: '행운경품 응모 모달' }],
+      luckyPrize: {
+        havePoint: 2000,
+        usePoint: 0,
+        pointPerUnit: 500,
+        enableNumberOfApply: 50,
+        numberOfApply: 0,
+        numberOfApplied: 0,
+      },
+    });
+    if (result) setPromiseData(JSON.stringify(result));
+  };
   const { isReceived, data } = useReceiveMessage(instance);
   return (
     <div>
-      {instance.isWebView && <li>웹뷰 환경</li>}
+      {instance.isWebView && <span>웹뷰 환경</span>}
+      {instance.platform && <span>platform{JSON.stringify(instance.platform)}</span>}
       <ul>
         <li>
           <EventUBtn buttontype="primaryFilled" onClick={handleClick}>
@@ -153,6 +169,11 @@ const WebViewInterfaceTest = () => {
         <li>
           <EventUBtn buttontype="primaryFilled" onClick={handleBannerBottomSheet}>
             banner modal open
+          </EventUBtn>
+        </li>
+        <li>
+          <EventUBtn buttontype="primaryOutline" onClick={handleLuckPrize}>
+            luckyPrize modal open
           </EventUBtn>
         </li>
       </ul>
