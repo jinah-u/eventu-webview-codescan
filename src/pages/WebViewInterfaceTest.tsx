@@ -144,12 +144,8 @@ const WebViewInterfaceTest = () => {
   const handlePoint = async () => {
     const result = await modal({
       modalType: 'point',
-      title: [{ content: '포인트 모달' }],
-      description: [
-        { content: '포인트 모달 description1' },
-        { content: '포인트 모달 description2' },
-        { content: '포인트 모달 description3' },
-      ],
+      title: [{ content: '행운경품 당첨!' }],
+      description: [{ content: '+5P' }, { content: '적립!' }, { content: 'coin1' }],
       btns: [{ title: '확인', btnType: 'primaryFilled' }],
     });
     if (result) setPromiseData(JSON.stringify(result));
