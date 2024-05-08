@@ -133,11 +133,24 @@ const WebViewInterfaceTest = () => {
   };
   const handleDatePicker = async () => {
     const result = await openDatePicker({
-      value: dateTimeUtils.toDayYYYYMMDD(),
+      value: dateTimeUtils.today().format('YYYY-MM-DD'),
       btns: [
         { title: '취소', btnType: 'primaryOutline' },
         { title: '확인', btnType: 'primaryFilled' },
       ],
+    });
+    if (result) setPromiseData(JSON.stringify(result));
+  };
+  const handlePoint = async () => {
+    const result = await modal({
+      modalType: 'point',
+      title: [{ content: '포인트 모달' }],
+      description: [
+        { content: '포인트 모달 description1' },
+        { content: '포인트 모달 description2' },
+        { content: '포인트 모달 description3' },
+      ],
+      btns: [{ title: '확인', btnType: 'primaryFilled' }],
     });
     if (result) setPromiseData(JSON.stringify(result));
   };
@@ -190,6 +203,11 @@ const WebViewInterfaceTest = () => {
         <li>
           <EventUBtn buttontype="primaryFilled" onClick={handleDatePicker}>
             datePicker modal open
+          </EventUBtn>
+        </li>
+        <li>
+          <EventUBtn buttontype="primaryOutline" onClick={handlePoint}>
+            point modal open
           </EventUBtn>
         </li>
       </ul>
