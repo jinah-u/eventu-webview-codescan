@@ -40,6 +40,9 @@ const S = {
     borderTop: `1px solid ${theme.palette.black6.main}`,
     marginTop: 12,
     padding: '20px 0',
+    '& > *': {
+      marginBottom: 4,
+    },
   })),
 };
 
@@ -62,7 +65,7 @@ const EventWriteCard = (props: EventWriteCardProps) => {
           </S.CardHeaderTitleIndexWrapper>
           <S.CardHeaderTitleContent>{props.title}</S.CardHeaderTitleContent>
         </S.CardHeaderTitleWrapper>
-        <Rotate in={props.isExpanded} millis={300}>
+        <Rotate isRotate={props.isExpanded} millis={300}>
           <ArrowDownIcon />
         </Rotate>
       </S.CardHeader>

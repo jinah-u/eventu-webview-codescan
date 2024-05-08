@@ -1,6 +1,4 @@
 import * as yup from 'yup';
 
-const emailSchema = yup.string().email().required();
-const urlSchema = yup.string().url().required();
-
-export { emailSchema, urlSchema };
+export const emailSchema = yup.string().email().required();
+export const urlSchema = yup.string().url().required();

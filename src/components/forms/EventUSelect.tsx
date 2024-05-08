@@ -29,7 +29,7 @@ export const SelectStyle = styled.button<EventUSelectStyleProps>(({ error, selec
 }));
 
 const EventUSelect = ({ placeholder, ...props }: EventUSelectProps) => (
-  <SelectStyle {...props}>
+  <SelectStyle {...props} type="button">
     {placeholder}
     <Arrow />
   </SelectStyle>

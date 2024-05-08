@@ -6,25 +6,27 @@ import { styled } from '@mui/material';
 import { EventUTextareaProps } from './fromType';
 import TextareaAutosize from 'react-textarea-autosize';
 
-const EventUTextarea = styled((props: EventUTextareaProps) => (
-  <TextareaAutosize {...props}></TextareaAutosize>
+const EventUTextarea = styled(({ error, ...props }: EventUTextareaProps) => (
+  <TextareaAutosize {...props} />
 ))<EventUTextareaProps>`
   color: ${({ theme }) => theme.palette.black100.main};
   border: 1px solid ${({ theme }) => theme.palette.black20.main};
-  ${props => (props.error ? `1px solid ${props.theme.palette.red.main}` : '')}
+  ${props => props.error && `border: 1px solid ${props.theme.palette.red.main};`}
   border-radius: 12px;
   padding: 16px;
   line-height: 24px;
   resize: none;
+  outline: none;
+  font-family: inherit;
 
   ::placeholder {
     color: ${({ theme }) => theme.palette.black40.main};
   }
   :focus {
-    outline: 1px solid ${({ theme }) => theme.palette.brand50.main};
+    border: 1px solid ${({ theme }) => theme.palette.brand50.main};
   }
   :disabled {
-    color: ${({ theme }) => theme.palette.black10.main};
+    color: ${({ theme }) => theme.palette.black90.main};
     background-color: ${({ theme }) => theme.palette.black2.main};
   }
 `;

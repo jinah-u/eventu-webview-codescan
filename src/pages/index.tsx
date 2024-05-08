@@ -3,5 +3,16 @@ import DesignSystem from './DesignSystem';
 import FallbackError from './FallbackError';
 import Search from './search/Search';
 import WebViewInterfaceTest from './WebViewInterfaceTest';
-import EventWrite from './event/EventWrite';
-export { Home, DesignSystem, FallbackError, Search, WebViewInterfaceTest, EventWrite };
+import EventDetail from './event/detail';
+import EventWrite from './event/write';
+import Event from './event/Event';
+export {
+  Home,
+  DesignSystem,
+  FallbackError,
+  Search,
+  WebViewInterfaceTest,
+  Event,
+  EventDetail,
+  EventWrite,
+};

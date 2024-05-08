@@ -16,6 +16,12 @@ export interface EventUInputProps extends EventUComponentStyleProps {}
 
 export interface EventUTextareaProps extends EventUComponentStyleProps, TextareaAutosizeProps {}
 
+export interface EventUPhotoFrameProps extends EventUComponentStyleProps {
+  value?: string;
+  onChange?: (value?: any) => any;
+  onBlur?: () => any;
+}
+
 export interface EventUFormType extends EventUComponentStyleProps {
   name: string;
 }
@@ -24,4 +30,7 @@ export interface EventUFieldProps extends EventUComponentStyleProps {
   descTop?: string;
   descLeft?: string;
   descRight?: string;
+  required?: boolean;
+  check?: boolean;
+  checked?: boolean;
 }
