@@ -4,7 +4,7 @@ declare module Modal {
     | 'confirm'
     | 'event'
     | 'exit'
-    | 'calender'
+    | 'date-picker'
     | 'point'
     | 'lucky-prize'
     | 'notification'
@@ -50,6 +50,9 @@ declare module Modal {
     onPressBanner?: () => void;
     onPressSelectOption?: (option: string) => void;
     onPressBackground?: () => void;
+    onOpenExternalBrowser?: () => void;
+    canNotOpenExternalBrowser?: () => void;
+    onPickingDate?: (date: string) => void;
   }
   interface ModalBtn {
     btnType: Button.EventUButtonType;
@@ -62,4 +65,5 @@ declare module Modal {
   type NotificationModalData = Pick<ModalData, 'title' | 'description' | 'mainImg' | 'btns'>;
   type AdvertiseModalData = Pick<ModalData, 'btns' | 'bannerList'>;
   type LuckyPrizeModalData = Pick<ModalData, 'title' | 'luckyPrize'>;
+  type DatePickerModalData = Pick<ModalData, 'value' | 'btns'>;
 }

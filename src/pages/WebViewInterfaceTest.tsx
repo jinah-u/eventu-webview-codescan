@@ -3,11 +3,12 @@ import { eventUColor } from 'constants/colors';
 import { useModal, usePostMessage, useReceiveMessage } from 'hooks';
 import { useState } from 'react';
 import { PostMessageService } from 'services';
+import { dateTimeUtils } from 'utils';
 
 const WebViewInterfaceTest = () => {
   const instance = new PostMessageService();
   const { modal } = usePostMessage(instance);
-  const { openLuckPrize } = useModal(instance);
+  const { openLuckPrize, openDatePicker } = useModal(instance);
   const [promiseData, setPromiseData] = useState('');
   const [selectedOption, setSelectedOption] = useState('선택2');
   const handleClick = async () => {
@@ -120,13 +121,23 @@ const WebViewInterfaceTest = () => {
     const result = await openLuckPrize({
       title: [{ content: '행운경품 응모 모달' }],
       luckyPrize: {
-        havePoint: 2000,
-        usePoint: 0,
+        havePoint: 10000,
+        usePoint: 1000,
         pointPerUnit: 500,
         enableNumberOfApply: 50,
-        numberOfApply: 0,
-        numberOfApplied: 0,
+        numberOfApply: 2,
+        numberOfApplied: 2,
       },
+    });
+    if (result) setPromiseData(JSON.stringify(result));
+  };
+  const handleDatePicker = async () => {
+    const result = await openDatePicker({
+      value: dateTimeUtils.toDayYYYYMMDD(),
+      btns: [
+        { title: '취소', btnType: 'primaryOutline' },
+        { title: '확인', btnType: 'primaryFilled' },
+      ],
     });
     if (result) setPromiseData(JSON.stringify(result));
   };
@@ -174,6 +185,11 @@ const WebViewInterfaceTest = () => {
         <li>
           <EventUBtn buttontype="primaryOutline" onClick={handleLuckPrize}>
             luckyPrize modal open
+          </EventUBtn>
+        </li>
+        <li>
+          <EventUBtn buttontype="primaryFilled" onClick={handleDatePicker}>
+            datePicker modal open
           </EventUBtn>
         </li>
       </ul>

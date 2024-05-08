@@ -77,6 +77,13 @@ const useModal = (service: PostMessageService) => {
     });
     return result.payload.luckyPrize ?? 'none';
   };
+  const openDatePicker = async (datePickerProps: Modal.DatePickerModalData) => {
+    const result = await modal({
+      modalType: 'date-picker',
+      ...datePickerProps,
+    });
+    return result.payload.value ?? 'none';
+  };
   return {
     openAlert,
     openConfirm,
@@ -86,6 +93,7 @@ const useModal = (service: PostMessageService) => {
     openNotification,
     openAdvertise,
     openLuckPrize,
+    openDatePicker,
   };
 };
 export default useModal;
