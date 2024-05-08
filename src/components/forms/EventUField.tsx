@@ -4,37 +4,67 @@ import { EventUFieldProps } from './fromType';
 import EventUTypography from 'components/typography/EventUTypography';
 import { Typography, Collapse } from '@mui/material';
 import { eventUColor } from 'constants/colors';
+import { ReactComponent as CheckIcon } from 'assets/icons/ico_check.svg';
 
 const EventUFieldBox = styled.div({
   display: 'flex',
   flexDirection: 'column',
-  gap: '8px',
+  gap: 8,
   width: '100%',
+});
+const TitleBox = styled.div({
+  display: 'flex',
+  gap: 4,
+  alignItems: 'center',
 });
 const BottomDescBox = styled.div({
   display: 'flex',
-  gap: '8px',
+  gap: 8,
   width: '100%',
   justifyContent: 'space-between',
-  padding: '0 16px',
+  padding: `0 16px`,
 });
+// BottomDescBox Gap 보정
+const LiftBox = styled.div();
+
 const EventUField = ({
   children,
   title,
   descTop,
   descLeft = 'left default',
   descRight,
+  required,
+  check,
+  checked,
   error = false,
   correct = false,
 }: PropsWithChildren<EventUFieldProps>) => {
   return (
     <EventUFieldBox>
-      <EventUTypography typographyKey="body1B" colorKey="black90">
-        {title}
-      </EventUTypography>
-      <EventUTypography typographyKey="body2" colorKey="black40">
-        {descTop}
-      </EventUTypography>
+      {title && (
+        <TitleBox>
+          <EventUTypography typographyKey="body1B" colorKey="black90">
+            {title}
+            {required && (
+              <EventUTypography typographyKey="body1B" colorKey="brand50">
+                {' *'}
+              </EventUTypography>
+            )}
+          </EventUTypography>
+          {check && (
+            <CheckIcon
+              width={20}
+              height={20}
+              color={checked ? eventUColor.brand50 : eventUColor.black40}
+            />
+          )}
+        </TitleBox>
+      )}
+      {descTop && (
+        <EventUTypography typographyKey="body2" colorKey="black40">
+          {descTop}
+        </EventUTypography>
+      )}
       {children}
       <BottomDescBox>
         <Typography
@@ -46,6 +76,7 @@ const EventUField = ({
           {descRight}
         </EventUTypography>
       </BottomDescBox>
+      {(error || correct) && <LiftBox />}
     </EventUFieldBox>
   );
 };

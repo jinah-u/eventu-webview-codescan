@@ -1,8 +1,12 @@
-import { EventWrite } from 'pages';
+import { Event, EventDetail, EventWrite } from 'pages';
 import { RouteObject } from 'react-router-dom';
 
 const eventRoute: RouteObject = {
   path: 'event',
-  children: [{ path: 'write', element: <EventWrite /> }],
+  children: [
+    { path: '', element: <Event /> },
+    { path: ':eventId', element: <EventDetail /> },
+    { path: ':eventId/write', element: <EventWrite /> },
+  ],
 };
 export default eventRoute;
