@@ -10,7 +10,8 @@ type EventUButtonType =
   | 'secondaryOutlineBrand50'
   | 'secondaryOutlineBlack90'
   | 'secondaryOutlineGray'
-  | 'secondaryRoundSqure';
+  | 'secondaryRoundSqure'
+  | 'text';
 interface BtnProps {
   height: string;
   borderRadius: string;
@@ -117,6 +118,18 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     disabled: {
       color: 'black30',
       backgroundColor: 'black30',
+    },
+  },
+  text: {
+    fontSize: '12px',
+    fontWeight: 400,
+    color: 'black50',
+    variant: 'text',
+    padding: '0',
+    height: 'fit-content',
+    borderRadius: '0',
+    disabled: {
+      color: 'black30',
     },
   },
 };

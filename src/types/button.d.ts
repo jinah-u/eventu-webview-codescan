@@ -6,7 +6,8 @@ declare module Button {
     | 'secondaryOutlineBrand50'
     | 'secondaryOutlineBlack90'
     | 'secondaryOutlineGray'
-    | 'secondaryRoundSqure';
+    | 'secondaryRoundSqure'
+    | 'text';
   interface BtnProps {
     height: string;
     borderRadius: string;
