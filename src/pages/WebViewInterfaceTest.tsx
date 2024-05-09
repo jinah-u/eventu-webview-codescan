@@ -1,16 +1,20 @@
 import { EventUBtn } from 'components';
-import { useModal, useReceiveMessage } from 'hooks';
+import { eventUColor } from 'constants/colors';
+import { useModal, usePostMessage, useReceiveMessage } from 'hooks';
 import { useState } from 'react';
 import { PostMessageService } from 'services';
+import { dateTimeUtils } from 'utils';
 
 const WebViewInterfaceTest = () => {
   const instance = new PostMessageService();
-  const { alert, select } = useModal(instance);
+  const { modal } = usePostMessage(instance);
+  const { openLuckPrize, openDatePicker } = useModal(instance);
   const [promiseData, setPromiseData] = useState('');
+  const [selectedOption, setSelectedOption] = useState('선택2');
   const handleClick = async () => {
-    const result = await alert({
-      title: 'alert modal',
-      description: [{ content: 'alert modal description' }],
+    const result = await modal({
+      modalType: 'alert',
+      description: [{ content: 'alert modal description', color: eventUColor.red50 }],
       btns: [
         { title: '확인 모달 버튼', btnType: 'primaryFilled' },
         { title: '취소', btnType: 'primaryOutline' },
@@ -19,7 +23,8 @@ const WebViewInterfaceTest = () => {
     setPromiseData(result.payload.value ?? 'none');
   };
   const handleSelectBottomSheet = async () => {
-    const result = await select({
+    const result = await modal({
+      modalType: 'select',
       selectOptions: [
         '선택1',
         '선택2',
@@ -32,22 +37,181 @@ const WebViewInterfaceTest = () => {
         '선택9',
         '선택10',
       ],
+      selectedOption: selectedOption,
     });
-    setPromiseData(result.payload.selectedOption ?? 'none');
+    setPromiseData(result.payload.selectedOption ?? '');
+    setSelectedOption(result.payload.selectedOption ?? '');
+  };
+  const handleConfirm = async () => {
+    const result = await modal({
+      modalType: 'confirm',
+      title: [{ content: 'confirm modal title' }],
+      description: [{ content: 'confirm modal description' }],
+      btns: [
+        { title: '취소', btnType: 'primaryOutline' },
+        { title: '확인 모달 버튼', btnType: 'primaryFilled' },
+      ],
+    });
+    setPromiseData(result.payload.value ?? 'none');
+  };
+  const handleEvent = async () => {
+    const result = await modal({
+      modalType: 'event',
+      title: [{ content: 'event modal title' }],
+      description: [
+        { content: 'event modal description1' },
+        { content: 'event modal description2' },
+        { content: 'event modal description3' },
+      ],
+      url: 'slack://open?team=123456789',
+    });
+    setPromiseData(result.payload.value ?? 'none');
+  };
+  const handleExit = async () => {
+    const result = await modal({
+      modalType: 'exit',
+      title: [{ content: 'exit modal title' }],
+      description: [{ content: 'exit modal description' }],
+      btns: [
+        { title: '취소', btnType: 'primaryOutline' },
+        { title: '종료', btnType: 'primaryFilled' },
+      ],
+    });
+    setPromiseData(result.payload.value ?? 'none');
+  };
+  const handleNotification = async () => {
+    const result = await modal({
+      modalType: 'notification',
+      title: [{ content: '잠깐! 이벤트를 놓칠 수 있어요' }, { content: ' 알림을 켜주세요' }],
+      description: [
+        { content: '내가 원하는 경품의 이벤트 소식', color: eventUColor.brand50 },
+        {
+          content: '과 ',
+        },
+        { content: '당첨자 발표', color: eventUColor.brand50 },
+        { content: ' 등 서비스 이용에 필요한 알림을 푸시로 알려드려요!' },
+      ],
+      mainImg: 'https://via.placeholder.com/150',
+      btns: [
+        { title: '알림받기', btnType: 'primaryFilled' },
+        { title: '다음에 할게요', btnType: 'secondaryFilled' },
+      ],
+    });
+    setPromiseData(result.payload.value ?? 'none');
+  };
+  const handleBannerBottomSheet = async () => {
+    const result = await modal({
+      modalType: 'advertise',
+      bannerList: [
+        {
+          bannerType: 'homeFrontPopup',
+          bannerId: 1,
+          imgUrl: 'https://images.eventu.co.kr/01.png',
+          linkUrl: '/',
+        },
+      ],
+      btns: [
+        { title: '오늘하루 보지 않기', btnType: 'secondaryFilled' },
+        { title: '닫기', btnType: 'secondaryOutlineBlack90' },
+      ],
+    });
+    setPromiseData(result.payload.value ?? 'none');
+  };
+  const handleLuckPrize = async () => {
+    const result = await openLuckPrize({
+      title: [{ content: '행운경품 응모 모달' }],
+      luckyPrize: {
+        havePoint: 10000,
+        usePoint: 1000,
+        pointPerUnit: 500,
+        enableNumberOfApply: 50,
+        numberOfApply: 2,
+        numberOfApplied: 2,
+      },
+    });
+    if (result) setPromiseData(JSON.stringify(result));
+  };
+  const handleDatePicker = async () => {
+    const result = await openDatePicker({
+      value: dateTimeUtils.today().format('YYYY-MM-DD'),
+      btns: [
+        { title: '취소', btnType: 'primaryOutline' },
+        { title: '확인', btnType: 'primaryFilled' },
+      ],
+    });
+    if (result) setPromiseData(JSON.stringify(result));
+  };
+  const handlePoint = async () => {
+    const result = await modal({
+      modalType: 'point',
+      title: [{ content: '행운경품 당첨!' }],
+      description: [{ content: '+5P' }, { content: '적립!' }, { content: 'coin1' }],
+      btns: [{ title: '확인', btnType: 'primaryFilled' }],
+    });
+    if (result) setPromiseData(JSON.stringify(result));
   };
   const { isReceived, data } = useReceiveMessage(instance);
   return (
     <div>
-      {instance.isWebView && <li>웹뷰 환경</li>}
-      <EventUBtn buttontype="primaryFilled" onClick={handleClick}>
-        alert modal open
-      </EventUBtn>
-      <EventUBtn buttontype="primaryOutline" onClick={handleSelectBottomSheet}>
-        select modal open
-      </EventUBtn>
+      {instance.isWebView && <span>웹뷰 환경</span>}
+      {instance.platform && <span>platform{JSON.stringify(instance.platform)}</span>}
+      <ul>
+        <li>
+          <EventUBtn buttontype="primaryFilled" onClick={handleClick}>
+            alert modal open
+          </EventUBtn>
+        </li>
+        <li>
+          <EventUBtn buttontype="primaryOutline" onClick={handleConfirm}>
+            confirm modal
+          </EventUBtn>
+        </li>
+        <li>
+          <EventUBtn buttontype="primaryOutline" onClick={handleSelectBottomSheet}>
+            select modal open
+          </EventUBtn>
+        </li>
+        <li>
+          <EventUBtn buttontype="primaryOutline" onClick={handleEvent}>
+            event modal open
+          </EventUBtn>
+        </li>
+        <li>
+          <EventUBtn buttontype="primaryFilled" onClick={handleExit}>
+            exit modal open
+          </EventUBtn>
+        </li>
+        <li>
+          <EventUBtn buttontype="primaryOutline" onClick={handleNotification}>
+            notification modal open
+          </EventUBtn>
+        </li>
+        <li>
+          <EventUBtn buttontype="primaryFilled" onClick={handleBannerBottomSheet}>
+            banner modal open
+          </EventUBtn>
+        </li>
+        <li>
+          <EventUBtn buttontype="primaryOutline" onClick={handleLuckPrize}>
+            luckyPrize modal open
+          </EventUBtn>
+        </li>
+        <li>
+          <EventUBtn buttontype="primaryFilled" onClick={handleDatePicker}>
+            datePicker modal open
+          </EventUBtn>
+        </li>
+        <li>
+          <EventUBtn buttontype="primaryOutline" onClick={handlePoint}>
+            point modal open
+          </EventUBtn>
+        </li>
+      </ul>
+
       <p>eventReceived : {isReceived ? 'received' : 'not receive'}</p>
       <p>data: {data}</p>
       <p>result: {promiseData}</p>
+      <p>test 🎉</p>
     </div>
   );
 };

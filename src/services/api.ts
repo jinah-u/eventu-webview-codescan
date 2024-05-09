@@ -1,5 +1,8 @@
 import axios, { AxiosInstance, AxiosResponse } from 'axios';
 
+type RequestQueryParams = {
+  [key: string]: any;
+};
 interface EventURestResponse<T> {
   code: string;
   messages: string[];
@@ -13,30 +16,42 @@ class Api {
     this.instance = axios.create({
       baseURL: baseUrl,
       withCredentials: true,
-      validateStatus: status => status >= 200 && status < 500,
     });
   }
 
-  async get<Response>(url: string): Promise<EventURestResponse<Response>> {
-    const response = await this.instance.get<Response, ServerResponse<Response, unknown>>(url);
+  async get<Response>(
+    url: string,
+    params?: RequestQueryParams,
+  ): Promise<EventURestResponse<Response>> {
+    const response = await this.instance.get<Response, ServerResponse<Response, unknown>>(url, {
+      params,
+    });
     return response.data;
   }
-  async post<Response, Request>(url: string, data: Request): Promise<EventURestResponse<Response>> {
+  async post<Response, Request>(
+    url: string,
+    data?: Request,
+  ): Promise<EventURestResponse<Response>> {
     const response = await this.instance.post<Response, ServerResponse<Response, Request>, Request>(
       url,
       data,
     );
     return response.data;
   }
-  async put<Response, Request>(url: string, data: Request): Promise<EventURestResponse<Response>> {
+  async put<Response, Request>(url: string, data?: Request): Promise<EventURestResponse<Response>> {
     const response = await this.instance.put<Response, ServerResponse<Response, Request>, Request>(
       url,
       data,
     );
     return response.data;
   }
-  async delete<Response>(url: string): Promise<EventURestResponse<Response>> {
-    const response = await this.instance.delete<Response, ServerResponse<Response, unknown>>(url);
+  async delete<Response>(
+    url: string,
+    params?: RequestQueryParams,
+  ): Promise<EventURestResponse<Response>> {
+    const response = await this.instance.delete<Response, ServerResponse<Response, unknown>>(url, {
+      params,
+    });
     return response.data;
   }
 }

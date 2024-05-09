@@ -4,26 +4,31 @@ declare module Modal {
     | 'confirm'
     | 'event'
     | 'exit'
-    | 'calender'
+    | 'date-picker'
     | 'point'
     | 'lucky-prize'
     | 'notification'
+    | 'advertise'
     | 'select';
   type DescriptionType = {
     content: string;
-    fontSize?: number;
-    color?: string;
-    fontWeight?: number;
+    fontSize?: CSSProperties['fontSize'];
+    fontWeight?: CSSProperties['fontWeight'];
+    fontFamily?: CSSProperties['fontFamily'];
+    color?: CSSProperties['color'];
   };
   type ModalData = {
     modalType: ModalType;
-    title?: string;
+    title?: DescriptionType[];
     mainImg?: string;
     description?: DescriptionType[];
     selectOptions?: string[];
     selectedOption?: string;
     btns?: ModalBtn[];
+    url?: string;
     value?: string;
+    bannerList?: Banner.List;
+    luckyPrize?: LuckyPrize.Data;
   };
   type ModalAction =
     | 'pressConfirm'
@@ -32,7 +37,8 @@ declare module Modal {
     | 'pressBanner'
     | 'pressBackground'
     | 'pressSelectOption'
-    | number
+    | 'openExternalBrowser'
+    | 'canNotOpenExternalBrowser'
     | string;
   interface ModalProps extends ModalData {
     width?: number;
@@ -44,12 +50,20 @@ declare module Modal {
     onPressBanner?: () => void;
     onPressSelectOption?: (option: string) => void;
     onPressBackground?: () => void;
+    onOpenExternalBrowser?: () => void;
+    canNotOpenExternalBrowser?: () => void;
+    onPickingDate?: (date: string) => void;
   }
   interface ModalBtn {
     btnType: Button.EventUButtonType;
     title: string;
   }
-  type AlertModalData = Pick<ModalData, 'title' | 'description' | 'btns'>;
+  type AlertModalData = Required<Pick<ModalData, 'title' | 'description' | 'btns'>>;
   type SelectModalData = Pick<ModalData, 'selectOptions' | 'selectedOption'>;
   type EventModalData = Pick<ModalData, 'title' | 'description'>;
+  type ExitModalData = Pick<ModalData, 'title' | 'description' | 'btns'>;
+  type NotificationModalData = Pick<ModalData, 'title' | 'description' | 'mainImg' | 'btns'>;
+  type AdvertiseModalData = Pick<ModalData, 'btns' | 'bannerList'>;
+  type LuckyPrizeModalData = Pick<ModalData, 'title' | 'luckyPrize'>;
+  type DatePickerModalData = Pick<ModalData, 'value' | 'btns'>;
 }
