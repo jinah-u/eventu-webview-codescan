@@ -13,7 +13,6 @@ class Api {
     this.instance = axios.create({
       baseURL: baseUrl,
       withCredentials: true,
-      validateStatus: status => status >= 200 && status < 500,
     });
   }
 
