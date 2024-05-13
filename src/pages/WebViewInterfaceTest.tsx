@@ -1,6 +1,6 @@
 import { EventUBtn } from 'components';
 import { eventUColor } from 'constants/colors';
-import { useModal, usePostMessage, useReceiveMessage } from 'hooks';
+import { useModal, usePostMessage } from 'hooks';
 import { useState } from 'react';
 import { PostMessageService } from 'services';
 import { dateTimeUtils } from 'utils';
@@ -8,23 +8,19 @@ import { dateTimeUtils } from 'utils';
 const WebViewInterfaceTest = () => {
   const instance = new PostMessageService();
   const { modal } = usePostMessage(instance);
-  const { openLuckPrize, openDatePicker } = useModal(instance);
+  const { openLuckPrize, openDatePicker, openSelect } = useModal(instance);
   const [promiseData, setPromiseData] = useState('');
   const [selectedOption, setSelectedOption] = useState('선택2');
   const handleClick = async () => {
     const result = await modal({
       modalType: 'alert',
       description: [{ content: 'alert modal description', color: eventUColor.red50 }],
-      btns: [
-        { title: '확인 모달 버튼', btnType: 'primaryFilled' },
-        { title: '취소', btnType: 'primaryOutline' },
-      ],
+      btns: [{ title: '확인 모달 버튼', btnType: 'primaryFilled' }],
     });
     setPromiseData(result.payload.value ?? 'none');
   };
   const handleSelectBottomSheet = async () => {
-    const result = await modal({
-      modalType: 'select',
+    const result = await openSelect({
       selectOptions: [
         '선택1',
         '선택2',
@@ -39,8 +35,9 @@ const WebViewInterfaceTest = () => {
       ],
       selectedOption: selectedOption,
     });
-    setPromiseData(result.payload.selectedOption ?? '');
-    setSelectedOption(result.payload.selectedOption ?? '');
+    console.log(result);
+    setPromiseData(result ?? '');
+    setSelectedOption(result ?? '');
   };
   const handleConfirm = async () => {
     const result = await modal({
@@ -150,7 +147,6 @@ const WebViewInterfaceTest = () => {
     });
     if (result) setPromiseData(JSON.stringify(result));
   };
-  const { isReceived, data } = useReceiveMessage(instance);
   return (
     <div>
       {instance.isWebView && <span>웹뷰 환경</span>}
@@ -208,8 +204,6 @@ const WebViewInterfaceTest = () => {
         </li>
       </ul>
 
-      <p>eventReceived : {isReceived ? 'received' : 'not receive'}</p>
-      <p>data: {data}</p>
       <p>result: {promiseData}</p>
       <p>test 🎉</p>
     </div>
