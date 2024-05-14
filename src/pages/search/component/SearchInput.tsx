@@ -18,11 +18,12 @@ const SearchInputContainer = styled('div')(({ theme }) => ({
 
 const SearchInputBase = styled(InputBase)(({ theme }) => ({
   ...theme.typography.body1,
+  color: theme.palette.black100.main,
 }));
 
 const SearchInput = ({ deleteBtnClick, ...props }: SearchInputProps) => (
   <SearchInputContainer>
-    <SearchInputBase {...props} />
+    <SearchInputBase {...props} inputProps={{ maxLength: 15 }} />
     <EventUIconBtn type="button" aria-label="delete" onClick={deleteBtnClick}>
       <CloseIcon />
     </EventUIconBtn>
