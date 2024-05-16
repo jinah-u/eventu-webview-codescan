@@ -9,12 +9,7 @@ declare module Message {
     | 'external-browser'
     | 'authorization'
     | 'deep-link';
-  interface RouteEvent {
-    type: 'go-back' | 'go-forward' | 'to';
-    navigateUrl: string;
-    headerType: string;
-    headerTitle: string;
-  }
+  type RouteEvent = Route.Data;
   type ModalEvent = Modal.ModalData;
   interface StorageEvent {
     type: AppStorage.StorageEventType;
@@ -22,8 +17,7 @@ declare module Message {
     data?: unknown;
   }
   interface ImageCropEvent {
-    type: 'crop' | 'cancel';
-    data?: Base64Image;
+    data?: string;
   }
   interface ErrorEvent {
     errCode: string;

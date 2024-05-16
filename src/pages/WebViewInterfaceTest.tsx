@@ -7,7 +7,7 @@ import { dateTimeUtils } from 'utils';
 
 const WebViewInterfaceTest = () => {
   const instance = new PostMessageService();
-  const { modal } = usePostMessage(instance);
+  const { modal, route, imgCrop } = usePostMessage(instance);
   const { openLuckPrize, openDatePicker, openSelect } = useModal(instance);
   const [promiseData, setPromiseData] = useState('');
   const [selectedOption, setSelectedOption] = useState('선택2');
@@ -147,11 +147,52 @@ const WebViewInterfaceTest = () => {
     });
     if (result) setPromiseData(JSON.stringify(result));
   };
+  const handleRoute = (path: string) => {
+    route({
+      isHeader: true,
+      isBottomTab: true,
+      eventType: 'push',
+      direction: 'left',
+      path,
+      leftBtn: { type: 'notification' },
+      rightBtn: { type: 'search' },
+    });
+  };
+  const handleImageCrop = async () => {
+    const result = await imgCrop({ width: 100, height: 100, cropping: true, includeBase64: true });
+    console.log(result);
+  };
   return (
     <div>
       {instance.isWebView && <span>웹뷰 환경</span>}
       {instance.platform && <span>platform{JSON.stringify(instance.platform)}</span>}
       <ul>
+        <li>
+          <EventUBtn buttontype="primaryOutline" onClick={handleImageCrop}>
+            imgCrop
+          </EventUBtn>
+        </li>
+
+        <li>
+          <EventUBtn buttontype="primaryOutline" onClick={() => handleRoute('/')}>
+            routing home
+          </EventUBtn>
+        </li>
+        <li>
+          <EventUBtn buttontype="primaryOutline" onClick={() => handleRoute('/interface-test')}>
+            interface
+          </EventUBtn>
+        </li>
+        <li>
+          <EventUBtn buttontype="primaryOutline" onClick={() => handleRoute('/test')}>
+            add screen
+          </EventUBtn>
+        </li>
+        <li>
+          <EventUBtn buttontype="primaryOutline" onClick={() => handleRoute('/')}>
+            routing home
+          </EventUBtn>
+        </li>
         <li>
           <EventUBtn buttontype="primaryFilled" onClick={handleClick}>
             alert modal open

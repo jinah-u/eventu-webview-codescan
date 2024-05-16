@@ -23,11 +23,13 @@ const usePostMessage = (service: PostMessageService) => {
     service.postMessage<Modal.ModalData>({ type: 'modal', payload });
     return createDeferredMessage<Modal.ModalData>();
   };
-  const route = async (payload: Message.RouteEvent) => {
+  const route = (payload: Message.RouteEvent) => {
     service.postMessage({ type: 'route', payload });
-    return createDeferredMessage();
   };
-
-  return { route, modal };
+  const imgCrop = async (request: ImageCrop.ImageCropRequest) => {
+    service.postMessage({ type: 'image-crop', payload: request });
+    return createDeferredMessage<Message.ImageCropEvent>();
+  };
+  return { route, modal, imgCrop };
 };
 export default usePostMessage;
