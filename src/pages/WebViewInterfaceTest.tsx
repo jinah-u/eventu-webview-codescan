@@ -7,7 +7,7 @@ import { dateTimeUtils } from 'utils';
 
 const WebViewInterfaceTest = () => {
   const instance = new PostMessageService();
-  const { modal, route, imgCrop, storage, loading } = usePostMessage(instance);
+  const { modal, route, imgCrop, storage, loading, externalBrowser } = usePostMessage(instance);
   const { openLuckPrize, openDatePicker, openSelect } = useModal(instance);
   const [promiseData, setPromiseData] = useState('');
   const [selectedOption, setSelectedOption] = useState('선택2');
@@ -60,7 +60,7 @@ const WebViewInterfaceTest = () => {
         { content: 'event modal description2' },
         { content: 'event modal description3' },
       ],
-      url: 'slack://open?team=123456789',
+      url: 'https://naver.com',
     });
     setPromiseData(result.payload.value ?? 'none');
   };
@@ -185,11 +185,20 @@ const WebViewInterfaceTest = () => {
     loading('show');
     setTimeout(() => loading('hide'), 3000);
   };
+  const openExternalBrowser = async () => {
+    const result = await externalBrowser('https://naver.com');
+    console.log('externalBrowser', result);
+  };
   return (
     <div>
       {instance.isWebView && <span>웹뷰 환경</span>}
       {instance.platform && <span>platform{JSON.stringify(instance.platform)}</span>}
       <ul>
+        <li>
+          <EventUBtn buttontype="primaryOutline" onClick={openExternalBrowser}>
+            외부 브라우저 열기
+          </EventUBtn>
+        </li>
         <li>
           <EventUBtn buttontype="primaryFilled" onClick={loadingTest}>
             로딩 테스트

@@ -37,6 +37,10 @@ const usePostMessage = (service: PostMessageService) => {
   const loading = (type: Message.LoadingEvent['type']) => {
     service.postMessage({ type: 'loading', payload: { type } });
   };
-  return { route, modal, imgCrop, storage, loading };
+  const externalBrowser = (url: string) => {
+    service.postMessage({ type: 'external-browser', payload: { url } });
+    return createDeferredMessage<Message.ExternalBrowserEvent>();
+  };
+  return { route, modal, imgCrop, storage, loading, externalBrowser };
 };
 export default usePostMessage;

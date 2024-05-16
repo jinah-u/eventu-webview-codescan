@@ -40,8 +40,8 @@ declare module Message {
     data?: unknown;
   }
   interface ExternalBrowserEvent {
-    type: 'open' | 'close';
     url: string;
+    value?: boolean;
   }
   interface AuthenticationEventData {
     os: string;
