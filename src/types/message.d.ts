@@ -8,7 +8,8 @@ declare module Message {
     | 'fire-base'
     | 'external-browser'
     | 'authorization'
-    | 'deep-link';
+    | 'deep-link'
+    | 'loading';
   type RouteEvent = Route.Data;
   type ModalEvent = Modal.ModalData;
   interface RequestStorageEvent {
@@ -53,6 +54,9 @@ declare module Message {
   interface DeepLinkEvent {
     url: string;
   }
+  interface LoadingEvent {
+    type: 'show' | 'hide';
+  }
   type MessagePayloadType =
     | RouteEvent
     | ModalEvent
@@ -61,7 +65,9 @@ declare module Message {
     | ErrorEvent
     | FireBaseEvent
     | ExternalBrowserEvent
-    | AuthorizationEvent;
+    | AuthorizationEvent
+    | DeepLinkEvent
+    | LoadingEvent;
   type MessageOption = { isAsync: boolean };
   interface MessageData<PayloadType> {
     type: MessageType;

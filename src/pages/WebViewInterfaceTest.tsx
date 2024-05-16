@@ -7,7 +7,7 @@ import { dateTimeUtils } from 'utils';
 
 const WebViewInterfaceTest = () => {
   const instance = new PostMessageService();
-  const { modal, route, imgCrop, storage } = usePostMessage(instance);
+  const { modal, route, imgCrop, storage, loading } = usePostMessage(instance);
   const { openLuckPrize, openDatePicker, openSelect } = useModal(instance);
   const [promiseData, setPromiseData] = useState('');
   const [selectedOption, setSelectedOption] = useState('선택2');
@@ -181,12 +181,20 @@ const WebViewInterfaceTest = () => {
     const result = await storage({ type: 'clear', data: {} });
     console.log('clear', result);
   };
-
+  const loadingTest = () => {
+    loading('show');
+    setTimeout(() => loading('hide'), 3000);
+  };
   return (
     <div>
       {instance.isWebView && <span>웹뷰 환경</span>}
       {instance.platform && <span>platform{JSON.stringify(instance.platform)}</span>}
       <ul>
+        <li>
+          <EventUBtn buttontype="primaryFilled" onClick={loadingTest}>
+            로딩 테스트
+          </EventUBtn>
+        </li>
         <li>
           <EventUBtn buttontype="primaryOutline" onClick={setItem}>
             set

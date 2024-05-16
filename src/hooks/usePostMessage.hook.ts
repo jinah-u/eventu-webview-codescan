@@ -34,6 +34,9 @@ const usePostMessage = (service: PostMessageService) => {
     service.postMessage({ type: 'storage', payload: request });
     return createDeferredMessage<Message.ResponseStorageEvent>();
   };
-  return { route, modal, imgCrop, storage };
+  const loading = (type: Message.LoadingEvent['type']) => {
+    service.postMessage({ type: 'loading', payload: { type } });
+  };
+  return { route, modal, imgCrop, storage, loading };
 };
 export default usePostMessage;
