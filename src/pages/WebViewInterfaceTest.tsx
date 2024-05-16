@@ -7,7 +7,7 @@ import { dateTimeUtils } from 'utils';
 
 const WebViewInterfaceTest = () => {
   const instance = new PostMessageService();
-  const { modal, route, imgCrop } = usePostMessage(instance);
+  const { modal, route, imgCrop, storage } = usePostMessage(instance);
   const { openLuckPrize, openDatePicker, openSelect } = useModal(instance);
   const [promiseData, setPromiseData] = useState('');
   const [selectedOption, setSelectedOption] = useState('선택2');
@@ -162,11 +162,45 @@ const WebViewInterfaceTest = () => {
     const result = await imgCrop({ width: 100, height: 100, cropping: true, includeBase64: true });
     console.log(result);
   };
+  const setItem = async () => {
+    const result = await storage({
+      type: 'set',
+      data: { key: 'user', value: 'user info test, token' },
+    });
+    console.log('set', result);
+  };
+  const getItem = async () => {
+    const result = await storage({ type: 'get', data: { key: 'user' } });
+    console.log('get', result);
+  };
+  const removeItem = async () => {
+    const result = await storage({ type: 'remove', data: { key: 'user' } });
+    console.log('remove', result);
+  };
+  const clearItem = async () => {
+    const result = await storage({ type: 'clear', data: {} });
+    console.log('clear', result);
+  };
+
   return (
     <div>
       {instance.isWebView && <span>웹뷰 환경</span>}
       {instance.platform && <span>platform{JSON.stringify(instance.platform)}</span>}
       <ul>
+        <li>
+          <EventUBtn buttontype="primaryOutline" onClick={setItem}>
+            set
+          </EventUBtn>
+          <EventUBtn buttontype="primaryOutline" onClick={getItem}>
+            get
+          </EventUBtn>
+          <EventUBtn buttontype="primaryOutline" onClick={removeItem}>
+            remove
+          </EventUBtn>
+          <EventUBtn buttontype="primaryOutline" onClick={clearItem}>
+            clear
+          </EventUBtn>
+        </li>
         <li>
           <EventUBtn buttontype="primaryOutline" onClick={handleImageCrop}>
             imgCrop

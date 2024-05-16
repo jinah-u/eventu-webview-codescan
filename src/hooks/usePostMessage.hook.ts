@@ -30,6 +30,10 @@ const usePostMessage = (service: PostMessageService) => {
     service.postMessage({ type: 'image-crop', payload: request });
     return createDeferredMessage<Message.ImageCropEvent>();
   };
-  return { route, modal, imgCrop };
+  const storage = async (request: Message.RequestStorageEvent) => {
+    service.postMessage({ type: 'storage', payload: request });
+    return createDeferredMessage<Message.ResponseStorageEvent>();
+  };
+  return { route, modal, imgCrop, storage };
 };
 export default usePostMessage;

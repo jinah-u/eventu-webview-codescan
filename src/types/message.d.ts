@@ -11,10 +11,21 @@ declare module Message {
     | 'deep-link';
   type RouteEvent = Route.Data;
   type ModalEvent = Modal.ModalData;
-  interface StorageEvent {
+  interface RequestStorageEvent {
     type: AppStorage.StorageEventType;
-    key?: AppStorage.StorageKey;
-    data?: unknown;
+    data:
+      | AppStorage.Request.SetStorageItem
+      | AppStorage.Request.GetStorageItem
+      | AppStorage.Request.RemoveStorageItem
+      | AppStorage.Request.ClearStorage;
+  }
+  interface ResponseStorageEvent {
+    type: AppStorage.StorageEventType;
+    data:
+      | AppStorage.Response.SetStorageItem
+      | AppStorage.Response.GetStorageItem
+      | AppStorage.Response.RemoveStorageItem
+      | AppStorage.Response.ClearStorage;
   }
   interface ImageCropEvent {
     data?: string;
