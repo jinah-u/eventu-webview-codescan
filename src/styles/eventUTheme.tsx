@@ -75,6 +75,7 @@ declare module '@mui/material/styles' {
     subHeadingB: React.CSSProperties;
     body1: React.CSSProperties;
     body1B: React.CSSProperties;
+    body1M: React.CSSProperties;
     body2: React.CSSProperties;
     body2B: React.CSSProperties;
     body2M: React.CSSProperties;

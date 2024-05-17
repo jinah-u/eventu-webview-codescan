@@ -3,6 +3,9 @@ import axios, { AxiosInstance, AxiosResponse } from 'axios';
 type RequestQueryParams = {
   [key: string]: any;
 };
+type HttpHeaders = {
+  [key: string]: string;
+};
 interface EventURestResponse<T> {
   code: string;
   messages: string[];
@@ -31,10 +34,12 @@ class Api {
   async post<Response, Request>(
     url: string,
     data?: Request,
+    header?: HttpHeaders,
   ): Promise<EventURestResponse<Response>> {
     const response = await this.instance.post<Response, ServerResponse<Response, Request>, Request>(
       url,
       data,
+      { headers: header },
     );
     return response.data;
   }
