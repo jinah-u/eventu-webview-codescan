@@ -1,7 +1,9 @@
 import { styled } from '@mui/material';
 import { ComponentProps } from 'react';
+import { dateTimeUtils } from 'utils';
 
 interface EventUHtmlDatePickerProps extends ComponentProps<'input'> {
+  value?: string;
   error?: boolean;
 }
 
@@ -23,7 +25,9 @@ const S = {
 };
 
 const EventUHtmlDatePicker = ({ value, ...props }: EventUHtmlDatePickerProps) => {
-  return <S.EventUHtmlDatePicker value={value || ''} {...props} />;
+  return (
+    <S.EventUHtmlDatePicker value={value ? dateTimeUtils.dashedYYYYMMDD(value) : ''} {...props} />
+  );
 };
 
 export default EventUHtmlDatePicker;

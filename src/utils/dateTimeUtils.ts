@@ -1,4 +1,4 @@
-import dayjs from 'dayjs';
+import dayjs, { Dayjs } from 'dayjs';
 import 'dayjs/locale/ko';
 import isTody from 'dayjs/plugin/isToday';
 import isBetween from 'dayjs/plugin/isBetween';
@@ -10,8 +10,9 @@ type DifferenceUnit = 'day' | 'hour' | 'minute' | 'second';
 interface DateTimeUtils {
   init(): void;
   today(): dayjs.Dayjs;
-  YYYYMMDD(date: dayjs.Dayjs): string;
-  HHMMSS(date: dayjs.Dayjs): string;
+  YYYYMMDD(date: dayjs.Dayjs | string | number): string;
+  dashedYYYYMMDD(date: dayjs.Dayjs | string | number): string;
+  HHMMSS(date: dayjs.Dayjs | string | number): string;
   toDayYYYYMMDD(): string;
   calcDDay(targetDate: dayjs.Dayjs): number;
   timeRemainingCalculator(endDt: dayjs.Dayjs, differenceUnit: DifferenceUnit): number;
@@ -43,10 +44,22 @@ const dateTimeUtils: DateTimeUtils = {
   today() {
     return dayjs();
   },
-  YYYYMMDD(date: dayjs.Dayjs) {
+  YYYYMMDD(date: Dayjs | string | number) {
+    if (typeof date === 'string') date = dayjs(date);
+    else if (typeof date === 'number') date = dayjs.unix(date);
+
     return date.format('YYYY.MM.DD');
   },
-  HHMMSS(date: dayjs.Dayjs) {
+  dashedYYYYMMDD(date: Dayjs | string | number) {
+    if (typeof date === 'string') date = dayjs(date);
+    else if (typeof date === 'number') date = dayjs.unix(date);
+
+    return date.format('YYYY-MM-DD');
+  },
+  HHMMSS(date: Dayjs | string | number) {
+    if (typeof date === 'string') date = dayjs(date);
+    else if (typeof date === 'number') date = dayjs.unix(date);
+
     return date.format('HH:mm:ss');
   },
   toDayYYYYMMDD: () => dayjs().format('YYYY.MM.DD'),

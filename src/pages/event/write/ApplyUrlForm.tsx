@@ -6,11 +6,12 @@ import { ReactComponent as ShieldIcon } from 'assets/images/pages/shield_checked
 import { ReactComponent as InfoIcon } from 'assets/icons/ico_info.svg';
 import * as Container from './component/Container';
 import { applyUrlFormDefaultValues } from 'constants/eventWrite';
-import { applyUrlFormSchema } from './validator';
+import { applyUrlApiSchema, applyUrlFormSchema } from './formValidator';
 import { useState } from 'react';
 import { Collapse } from '@mui/material';
-import ApplyUrlInfoBanner from './component/ApplyUrlInfoBanner';
+import ApplyUrlInfoBanner from './component/banner/ApplyUrlInfoBanner';
 import { eventUColor } from 'constants/colors';
+import { ValidationError } from 'yup';
 
 /**
  * 이벤트 응모 URL 검사 페이지
@@ -19,14 +20,25 @@ interface ApplyUrlFormProps {
   onSubmit: (applyUrlFormValues: Event.Write.ApplyUrlFormValues) => any;
 }
 const EventWriteApplyUrlForm = ({ onSubmit }: ApplyUrlFormProps) => {
-  const { control, handleSubmit, watch } = useForm<Event.Write.ApplyUrlFormValues>({
+  const [isInfoBannerHidden, setIsInfoBannerHidden] = useState<boolean>(true);
+
+  const { control, handleSubmit, setError, watch } = useForm<Event.Write.ApplyUrlFormValues>({
     resolver: yupResolver(applyUrlFormSchema),
     mode: 'onSubmit',
-    reValidateMode: 'onSubmit',
-    defaultValues: applyUrlFormDefaultValues,
+    reValidateMode: 'onChange',
+    defaultValues: { ...applyUrlFormDefaultValues },
   });
   const onFormValid = (formValues: Event.Write.ApplyUrlFormValues) => {
-    onSubmit(formValues);
+    applyUrlApiSchema
+      .validate(formValues.eventApplyUrl)
+      .then(() => {
+        onSubmit(formValues);
+      })
+      .catch(ex => {
+        if (ex instanceof ValidationError) {
+          setError('eventApplyUrl', { message: ex.message });
+        } else throw ex;
+      });
   };
 
   const eventApplyUrl = watch('eventApplyUrl');
@@ -46,8 +58,6 @@ const EventWriteApplyUrlForm = ({ onSubmit }: ApplyUrlFormProps) => {
     callback(newValue);
   };
 
-  const [isInfoHidden, setIsInfoHidden] = useState<boolean>(true);
-
   return (
     <Container.ApplyUrlPageContainer>
       <form onSubmit={handleSubmit(onFormValid)}>
@@ -61,7 +71,7 @@ const EventWriteApplyUrlForm = ({ onSubmit }: ApplyUrlFormProps) => {
               <EventUTypography typographyKey="subHeadingB" colorKey="black90">
                 이벤트 중복 확인
               </EventUTypography>
-              <InfoIcon onClick={() => setIsInfoHidden(false)} />
+              <InfoIcon onClick={() => setIsInfoBannerHidden(false)} />
             </div>
             <EventUTypography typographyKey="body2" colorKey="black80">
               공유하고 싶은 이벤트 URL 주소를 입력해주세요
@@ -89,8 +99,8 @@ const EventWriteApplyUrlForm = ({ onSubmit }: ApplyUrlFormProps) => {
             />
           </div>
           <div style={{ marginTop: 20 }}>
-            <Collapse in={!isInfoHidden}>
-              <ApplyUrlInfoBanner onClickClose={() => setIsInfoHidden(true)} />
+            <Collapse in={!isInfoBannerHidden}>
+              <ApplyUrlInfoBanner onClickClose={() => setIsInfoBannerHidden(true)} />
             </Collapse>
           </div>
         </Container.FormContentContainer>

@@ -3,7 +3,7 @@ import EventUTypography from 'components/typography/EventUTypography';
 import { ReactComponent as DisabledIcon } from 'assets/icons/checkbox_disabled_icon.svg';
 import { ReactComponent as UncheckedIcon } from 'assets/icons/checkbox_outline_unchecked_icon.svg';
 interface EventUFormControlLabelProps extends Omit<FormControlLabelProps, 'control'> {
-  label: string;
+  label: React.ReactNode;
 }
 export const CheckboxStyle = styled(Checkbox)({});
 const FormControlLabelStyle = styled(FormControlLabel)({});

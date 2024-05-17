@@ -7,7 +7,8 @@ declare module AppStorage {
     | 'notification'
     | 'appVersion'
     | 'isFirstVisit'
-    | 'isFirstLogin';
+    | 'isFirstLogin'
+    | 'eventWriteFormValues';
   type StorageEventType = 'set' | 'get' | 'remove' | 'clear';
   namespace Request {
     interface SetStorageItem {

@@ -9,14 +9,14 @@ export const detailFormDefaultValues: Event.Write.DetailFormValues = {
   eventApplyPlatformId: 0,
   eventHost: '',
   eventImageFile: '',
-  eventApplyTypeId: 1,
+  eventApplyTypeId: 0,
   eventNm: '',
+  eventHint: '',
   eventContent: '',
   keywordList: [],
   eventDtRange: {
-    eventStartDt: '2018-01-01',
-    eventEndDt: '2020-01-01',
+    eventStartDt: '',
+    eventEndDt: '',
   },
-  eventAnnouncementTypeId: 0,
   isGuidelineChecked: false,
 };

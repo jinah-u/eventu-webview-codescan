@@ -6,6 +6,7 @@ import { Event } from 'types/event';
 import ChipRadio from './ChipRadio';
 import { useDidMountEffect } from 'hooks/useDidMountEffect';
 import { ReactComponent as CancelIcon } from 'assets/icons/ico_cancel.svg';
+import { eventUColor } from 'constants/colors';
 
 const S = {
   KeywordControlContainer: styled(Container)`
@@ -19,7 +20,6 @@ const S = {
   KeywordInputContainer: styled(Container)`
     display: flex;
     gap: 12px;
-    margin-bottom: 12px;
     white-space: nowrap;
     overflow-x: scroll;
 
@@ -39,10 +39,17 @@ const S = {
       ...props
     }: {
       keyword: Event.Keyword;
-      onClickDelete?: (v: Event.Keyword) => any;
+      onClickDelete?: (item: Event.Keyword) => any;
     }) => (
       <div {...props}>
-        <div style={{ display: 'flex', alignItems: 'center', width: 20, height: '100%' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            width: 20,
+            height: '100%',
+            color: eventUColor.black40,
+          }}>
           <CancelIcon
             width={20}
             height={20}
@@ -78,6 +85,7 @@ const S = {
     gap: 8px;
     white-space: nowrap;
     overflow-x: scroll;
+    margin-top: 12px;
 
     &::-webkit-scrollbar {
       display: none;
@@ -110,10 +118,13 @@ interface KeywordControlProps {
   onBlur?: () => any;
 }
 const KeywordControl = ({ value, onChange, onBlur, ...props }: KeywordControlProps) => {
+  // todo: 자동완성
   const KEYWORD_MAX = 5;
   const { categories } = keywordCategoryStore();
 
-  const [keywords, setKeywords] = useState<Event.Keyword[]>(value || []);
+  const [keywords, setKeywords] = useState<Event.Keyword[]>(
+    (value || []).sort((a, b) => (b.displayOrder || 0) - (a.displayOrder || 0)),
+  );
   const [inputValue, setInputValue] = useState<string>('');
   const [isInputOpen, setIsInputOpen] = useState<boolean>(true);
 
@@ -125,17 +136,20 @@ const KeywordControl = ({ value, onChange, onBlur, ...props }: KeywordControlPro
   const onClickAdd = () => {
     setIsInputOpen(true);
   };
-  const onClickDeleteKeyword = (clicked: Event.Keyword) => {
-    const newKeywords = keywords.filter(
-      keyword =>
-        !(
-          clicked.keywordCategoryId === keyword.keywordCategoryId &&
-          clicked.keywordNm === keyword.keywordNm
-        ),
+  const onClickDeleteKeyword = (item: Event.Keyword) => {
+    // 키워드 삭제
+    setKeywords(
+      keywords.filter(
+        keyword =>
+          !(
+            item.keywordCategoryId === keyword.keywordCategoryId &&
+            item.keywordNm === keyword.keywordNm
+          ),
+      ),
     );
-    setKeywords(newKeywords);
   };
   const onChangeCategoryRadio = (value: String | number) => {
+    // categoryId와 keywordNm의 묶음이 고유 값임
     const newKeyword: Event.Keyword = {
       keywordCategoryId: Number(value),
       keywordCategoryNm:
@@ -178,9 +192,9 @@ const KeywordControl = ({ value, onChange, onBlur, ...props }: KeywordControlPro
           <S.AddButton onClick={onClickAdd} />
         )}
       </S.KeywordInputContainer>
-      <S.CategoryContainer>
-        {inputValue &&
-          categories
+      {inputValue && (
+        <S.CategoryContainer>
+          {categories
             .sort((a, b) => b.displayOrder - a.displayOrder)
             .map(c => (
               <ChipRadio
@@ -191,7 +205,8 @@ const KeywordControl = ({ value, onChange, onBlur, ...props }: KeywordControlPro
                 key={c.keywordCategoryId}
               />
             ))}
-      </S.CategoryContainer>
+        </S.CategoryContainer>
+      )}
     </S.KeywordControlContainer>
   );
 };

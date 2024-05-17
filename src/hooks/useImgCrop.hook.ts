@@ -1,0 +1,17 @@
+import { usePostMessage } from 'hooks';
+import { PostMessageService } from 'services';
+
+const useImgCrop = (service: PostMessageService) => {
+  const { imgCrop } = usePostMessage(service);
+
+  const openCropBase64 = async (options: Pick<ImageCrop.ImageCropRequest, 'width' | 'height'>) => {
+    const { payload } = await imgCrop({ ...options, cropping: true, includeBase64: true });
+
+    return `data:${payload.mime};base64,${payload.data}`;
+  };
+
+  return {
+    openCropBase64,
+  };
+};
+export default useImgCrop;

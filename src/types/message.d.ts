@@ -30,6 +30,7 @@ declare module Message {
   }
   interface ImageCropEvent {
     data?: string;
+    mime?: string;
   }
   interface ErrorEvent {
     errCode: string;
