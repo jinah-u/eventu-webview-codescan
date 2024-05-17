@@ -39,7 +39,9 @@ declare module Modal {
     | 'pressSelectOption'
     | 'openExternalBrowser'
     | 'canNotOpenExternalBrowser'
-    | string;
+    | string
+    | number
+    | LuckyPrize.Data;
   interface ModalProps extends ModalData {
     width?: number;
     height?: number;
@@ -52,7 +54,8 @@ declare module Modal {
     onPressBackground?: () => void;
     onOpenExternalBrowser?: () => void;
     canNotOpenExternalBrowser?: () => void;
-    onPickingDate?: (date: string) => void;
+    onPressDatePick?: (date: string) => void;
+    onPressLuckyPrizeApply?: (apply: LuckyPrize.Data) => void;
   }
   interface ModalBtn {
     btnType: Button.EventUButtonType;

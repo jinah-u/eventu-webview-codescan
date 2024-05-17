@@ -2,12 +2,12 @@ import { styled } from '@mui/material';
 import { ReactComponent as AddIcon } from 'assets/icons/ico_add.svg';
 import { ReactComponent as CancelIcon } from 'assets/icons/ico_cancel.svg';
 import { useId, useState } from 'react';
-import { EventUPhotoFrameProps } from './fromType';
+import { EventUPhotoPickerProps } from './fromType';
 import EventUTypography from 'components/typography/EventUTypography';
 import { fileUtils } from 'utils';
 
 const S = {
-  PhotoFrameContainer: styled('div')<EventUPhotoFrameProps>`
+  PhotoPickerContainer: styled('div')<EventUPhotoPickerProps>`
     height: 200px;
     border: 1px solid ${props => props.theme.palette.black20.main};
     ${props => props.error && `border: 1px solid ${props.theme.palette.red.main};`}
@@ -45,7 +45,7 @@ const S = {
   `,
 };
 
-const EventUPhotoFrame = ({ value, onChange, onBlur, error }: EventUPhotoFrameProps) => {
+const EventUHtmlPhotoPicker = ({ value, onChange, onBlur, error }: EventUPhotoPickerProps) => {
   const [image, setImage] = useState<string>(value || '');
 
   const handleClickClear = (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
@@ -59,7 +59,7 @@ const EventUPhotoFrame = ({ value, onChange, onBlur, error }: EventUPhotoFramePr
 
   return (
     <>
-      <S.PhotoFrameContainer error={error}>
+      <S.PhotoPickerContainer error={error}>
         {image && (
           <S.ImageContainer>
             <S.Image src={image} />
@@ -93,9 +93,9 @@ const EventUPhotoFrame = ({ value, onChange, onBlur, error }: EventUPhotoFramePr
             />
           </>
         )}
-      </S.PhotoFrameContainer>
+      </S.PhotoPickerContainer>
     </>
   );
 };
 
-export default EventUPhotoFrame;
+export default EventUHtmlPhotoPicker;

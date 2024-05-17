@@ -7,7 +7,8 @@ const useRouteWithRN = () => {
   const instance = new PostMessageService();
   const navigate = useNavigate();
   const moveTo = (routeData: Message.RouteEvent) => {
-    navigate(routeData.navigateUrl);
+    const { path } = routeData;
+    if (path) navigate(path);
     if (instance.isWebView) {
     } else {
       console.log('webview가 아닌 환경에서 라우팅합니다.');

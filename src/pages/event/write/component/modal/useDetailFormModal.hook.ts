@@ -1,0 +1,127 @@
+import { eventUColor } from 'constants/colors';
+import { useModal } from 'hooks';
+import { PostMessageService } from 'services';
+
+const useDetailFormModal = (service: PostMessageService) => {
+  const { openConfirm, openAlert } = useModal(service);
+
+  const openConfirmRegister = async () => {
+    if (!!window.ReactNativeWebView) {
+      const result = await openConfirm({
+        title: [{ content: '이벤트 글을 등록하시겠어요?' }],
+        description: [
+          { content: '이벤트가 등록되면 정보 사실 확인 후 빠른 시일 내로 포인트가 지급돼요' },
+          {
+            content: '* 한 번 등록된 게시물은 삭제가 어려워요.\n단, 1시간 이내로 수정은 가능해요',
+            color: eventUColor.red50,
+          },
+        ],
+        btns: [
+          { title: '취소', btnType: 'primaryOutline' },
+          { title: '확인', btnType: 'primaryFilled' },
+        ],
+      });
+
+      return result === 'pressConfirm';
+    } else {
+      return window.confirm('이벤트 글을 등록하시겠어요?');
+    }
+  };
+
+  const openAlertRegisterComplete = async () => {
+    if (!!window.ReactNativeWebView) {
+      const result = await openAlert({
+        title: [],
+        description: [{ content: '' }, { content: '이벤트 등록이 완료되었어요!' }, { content: '' }],
+        btns: [{ title: '확인', btnType: 'primaryFilled' }],
+      });
+
+      return result === 'pressConfirm';
+    } else {
+      window.alert('이벤트 등록이 완료되었어요!');
+      return true;
+    }
+  };
+
+  const openConfirmModify = async () => {
+    if (!!window.ReactNativeWebView) {
+      const result = await openConfirm({
+        title: [{ content: '이벤트 수정을 완료하시겠어요?' }],
+        description: [],
+        btns: [
+          { title: '취소', btnType: 'primaryOutline' },
+          { title: '확인', btnType: 'primaryFilled' },
+        ],
+      });
+
+      return result === 'pressConfirm';
+    } else {
+      return window.confirm('이벤트 글을 수정하시겠어요?');
+    }
+  };
+
+  const openAlertModifyComplete = async () => {
+    if (!!window.ReactNativeWebView) {
+      const result = await openAlert({
+        title: [],
+        description: [{ content: '' }, { content: '이벤트 수정이 완료되었어요!' }, { content: '' }],
+        btns: [{ title: '확인', btnType: 'primaryFilled' }],
+      });
+
+      return result === 'pressConfirm';
+    } else {
+      window.alert('이벤트 수정이 완료되었어요!');
+      return true;
+    }
+  };
+
+  const openConfirmEventWritePolicy = async () => {
+    // todo 약관 조회
+    const content = `제 1조 (목적)
+본 이용약관은 ㈜데이터유니버스(이하“회사”)에서 제공하는 '휴대폰가족보호'(이하 “서비스”)서비스를 이용하는 자(이하 "이용자")와 회사 간의 권리, 의무 및 책임사항 등 기본적인 사항의 규정을 목적으로 합니다.
+ 
+제 2조 (용어의 정의)
+본 약관에서 사용되는 용어의 정의는 다음과 같습니다.
+...`;
+
+    if (!!window.ReactNativeWebView) {
+      const result = await openConfirm({
+        title: [{ content: content }],
+        description: [],
+        btns: [
+          { title: '취소', btnType: 'primaryOutline' },
+          { title: '확인', btnType: 'primaryFilled' },
+        ],
+      });
+
+      return result === 'pressConfirm';
+    } else {
+      return window.confirm(content);
+    }
+  };
+
+  const openAlertError = async (message: string) => {
+    if (!!window.ReactNativeWebView) {
+      const result = await openAlert({
+        title: [],
+        description: [{ content: message }],
+        btns: [{ title: '확인', btnType: 'primaryFilled' }],
+      });
+
+      return result === 'pressConfirm';
+    } else {
+      window.alert(message);
+      return true;
+    }
+  };
+
+  return {
+    openConfirmRegister,
+    openAlertRegisterComplete,
+    openConfirmModify,
+    openAlertModifyComplete,
+    openConfirmEventWritePolicy,
+    openAlertError,
+  };
+};
+export default useDetailFormModal;

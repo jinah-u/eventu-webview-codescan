@@ -31,7 +31,7 @@ const EventUField = ({
   children,
   title,
   descTop,
-  descLeft = 'left default',
+  descLeft,
   descRight,
   required,
   check,

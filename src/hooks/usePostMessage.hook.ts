@@ -23,11 +23,24 @@ const usePostMessage = (service: PostMessageService) => {
     service.postMessage<Modal.ModalData>({ type: 'modal', payload });
     return createDeferredMessage<Modal.ModalData>();
   };
-  const route = async (payload: Message.RouteEvent) => {
+  const route = (payload: Message.RouteEvent) => {
     service.postMessage({ type: 'route', payload });
-    return createDeferredMessage();
   };
-
-  return { route, modal };
+  const imgCrop = async (request: ImageCrop.ImageCropRequest) => {
+    service.postMessage({ type: 'image-crop', payload: request });
+    return createDeferredMessage<Message.ImageCropEvent>();
+  };
+  const storage = async (request: Message.RequestStorageEvent) => {
+    service.postMessage({ type: 'storage', payload: request });
+    return createDeferredMessage<Message.ResponseStorageEvent>();
+  };
+  const loading = (type: Message.LoadingEvent['type']) => {
+    service.postMessage({ type: 'loading', payload: { type } });
+  };
+  const externalBrowser = (url: string) => {
+    service.postMessage({ type: 'external-browser', payload: { url } });
+    return createDeferredMessage<Message.ExternalBrowserEvent>();
+  };
+  return { route, modal, imgCrop, storage, loading, externalBrowser };
 };
 export default usePostMessage;

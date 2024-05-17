@@ -8,22 +8,29 @@ declare module Message {
     | 'fire-base'
     | 'external-browser'
     | 'authorization'
-    | 'deep-link';
-  interface RouteEvent {
-    type: 'go-back' | 'go-forward' | 'to';
-    navigateUrl: string;
-    headerType: string;
-    headerTitle: string;
-  }
+    | 'deep-link'
+    | 'loading';
+  type RouteEvent = Route.Data;
   type ModalEvent = Modal.ModalData;
-  interface StorageEvent {
+  interface RequestStorageEvent {
     type: AppStorage.StorageEventType;
-    key?: AppStorage.StorageKey;
-    data?: unknown;
+    data:
+      | AppStorage.Request.SetStorageItem
+      | AppStorage.Request.GetStorageItem
+      | AppStorage.Request.RemoveStorageItem
+      | AppStorage.Request.ClearStorage;
+  }
+  interface ResponseStorageEvent {
+    type: AppStorage.StorageEventType;
+    data:
+      | AppStorage.Response.SetStorageItem
+      | AppStorage.Response.GetStorageItem
+      | AppStorage.Response.RemoveStorageItem
+      | AppStorage.Response.ClearStorage;
   }
   interface ImageCropEvent {
-    type: 'crop' | 'cancel';
-    data?: Base64Image;
+    data?: string;
+    mime?: string;
   }
   interface ErrorEvent {
     errCode: string;
@@ -34,8 +41,8 @@ declare module Message {
     data?: unknown;
   }
   interface ExternalBrowserEvent {
-    type: 'open' | 'close';
     url: string;
+    value?: boolean;
   }
   interface AuthenticationEventData {
     os: string;
@@ -48,6 +55,9 @@ declare module Message {
   interface DeepLinkEvent {
     url: string;
   }
+  interface LoadingEvent {
+    type: 'show' | 'hide';
+  }
   type MessagePayloadType =
     | RouteEvent
     | ModalEvent
@@ -56,7 +66,9 @@ declare module Message {
     | ErrorEvent
     | FireBaseEvent
     | ExternalBrowserEvent
-    | AuthorizationEvent;
+    | AuthorizationEvent
+    | DeepLinkEvent
+    | LoadingEvent;
   type MessageOption = { isAsync: boolean };
   interface MessageData<PayloadType> {
     type: MessageType;

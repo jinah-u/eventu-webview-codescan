@@ -9,17 +9,18 @@ export interface EventUSelectStyleProps extends EventUComponentStyleProps {
   selected?: boolean;
 }
 export interface EventUSelectProps extends EventUSelectStyleProps, ButtonProps {
-  placeholder: string;
+  placeholder?: string;
 }
 
 export interface EventUInputProps extends EventUComponentStyleProps {}
 
 export interface EventUTextareaProps extends EventUComponentStyleProps, TextareaAutosizeProps {}
 
-export interface EventUPhotoFrameProps extends EventUComponentStyleProps {
+export interface EventUPhotoPickerProps extends EventUComponentStyleProps {
   value?: string;
-  onChange?: (value?: any) => any;
-  onBlur?: () => any;
+  onClick?: (value?: any) => void;
+  onChange?: (value?: string) => void;
+  onBlur?: () => void;
 }
 
 export interface EventUFormType extends EventUComponentStyleProps {

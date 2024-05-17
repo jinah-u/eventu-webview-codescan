@@ -20,21 +20,21 @@ declare module ImageCrop {
     | 'Animated'
     | 'LongExposures';
   interface ImageCropRequest {
-    cropping: boolean;
-    width: number;
-    height: number;
-    multiple: boolean;
-    includeBase64: boolean;
-    includeExif: boolean;
-    limitImageSize: number;
-    mediaType: 'photo' | 'video';
-    freeStyleCropEnabled: boolean;
-    crooperToolbarTitle: string;
-    croopterCircleOverlay: boolean;
-    useFrontCamera: boolean;
-    compressImageMaxWidth: number;
-    compressImageMaxHeight: number;
-    compressImageQuality: number;
+    cropping?: boolean;
+    width?: number;
+    height?: number;
+    multiple?: boolean;
+    includeBase64?: boolean;
+    includeExif?: boolean;
+    limitImageSize?: number;
+    mediaType?: 'photo' | 'video';
+    freeStyleCropEnabled?: boolean;
+    crooperToolbarTitle?: string;
+    croopterCircleOverlay?: boolean;
+    useFrontCamera?: boolean;
+    compressImageMaxWidth?: number;
+    compressImageMaxHeight?: number;
+    compressImageQuality?: number;
   }
   interface ImageCropRequestIOS extends ImageCropRequest {
     // ios only

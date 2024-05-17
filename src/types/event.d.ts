@@ -4,17 +4,22 @@ import {
   detailFormStep1Schema,
   detailFormStep2Schema,
   detailFormStep3Schema,
-} from 'pages/event/write/validator';
+} from 'pages/event/write/formValidator';
 import { InferType } from 'yup';
 
 declare module Event {
   interface Keyword {
     keywordCategoryId: number;
     keywordCategoryNm?: string;
+    keywordId?: number;
     keywordNm: string;
+    displayOrder?: number;
   }
 
   namespace Request {
+    type Existence = {
+      eventApplyUrl: string;
+    };
     type Register = {
       eventApplyUrl: string;
       eventNm: string;
@@ -30,11 +35,16 @@ declare module Event {
       eventImageFileId: number;
       keywordList: Keyword[];
     };
+    type Modify = Register;
   }
   namespace Response {
+    type Existence = {
+      existYn: string;
+    };
     type Register = {
       eventId: number;
     };
+    type Modify = null;
     type Detail = {
       eventId: number;
       eventNm: string;

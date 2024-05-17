@@ -4,19 +4,28 @@ import { Event } from 'types/event';
 import { EventWriteService } from 'services/eventWriteService';
 
 const eventWriteService = new EventWriteService();
-const useCheckApplyUrlQuery = (eventApplyUrl: string) => {
-  return useQuery({ ...eventQueryKeys.checkApplyUrl(eventApplyUrl), enabled: !!eventApplyUrl });
-};
+
 const useGetEventDetailQuery = (eventId: number) => {
-  return useQuery({ ...eventQueryKeys.getEventDetail(eventId), enabled: eventId > 0 });
+  return useQuery({ ...eventQueryKeys.getEventDetail(eventId) });
 };
 const useRegisterEventQuery = () => {
   return useMutation({
-    mutationFn: async (formValues: Event.Write.DetailFormValues) =>
-      await eventWriteService.registerEventHandler(formValues),
+    mutationFn: async ({ formValues }: { formValues: Event.Write.DetailFormValues }) =>
+      await eventWriteService.requestRegisterEvent(formValues),
+  });
+};
+const useModifyEventQuery = () => {
+  return useMutation({
+    mutationFn: async ({
+      eventId,
+      formValues,
+    }: {
+      eventId: number;
+      formValues: Event.Write.DetailFormValues;
+    }) => await eventWriteService.requestModifyEvent(eventId, formValues),
   });
 };
 
-const useEventQuery = { useCheckApplyUrlQuery, useGetEventDetailQuery, useRegisterEventQuery };
+const useEventQuery = { useGetEventDetailQuery, useRegisterEventQuery, useModifyEventQuery };
 
 export default useEventQuery;
