@@ -2,12 +2,18 @@ import RecentKeywords from './component/RecentKeywords';
 import { Divider, styled } from '@mui/material';
 import RecommendKeywords from './component/RecommendKeywords';
 import { ReactComponent as NoResultImg } from 'assets/images/list/no_result.svg';
+import React from 'react';
 
 interface SearchDefaultProps {
   noMatchKeyword?: boolean;
   noSearchResult?: boolean;
+  recentKeywords?: Array<string>;
+  setRecentKeywords?: React.Dispatch<React.SetStateAction<string[]>>;
+  fixToSearchWord: (keyword: string) => void;
 }
-
+interface NoResultItemProps {
+  noSearchResult: boolean | undefined;
+}
 interface NoResultImgWrapperProps {
   isWithText: boolean;
 }
@@ -31,7 +37,7 @@ const NoResultText = styled('div')(({ theme }) => ({
   color: theme.palette.black80.main,
 }));
 
-const NoResultItem = ({ noSearchResult }: SearchDefaultProps) => (
+const NoResultItem = ({ noSearchResult }: NoResultItemProps) => (
   <>
     <NoResultImgWrapper isWithText={!!noSearchResult}>
       <NoResultImg />
@@ -40,18 +46,31 @@ const NoResultItem = ({ noSearchResult }: SearchDefaultProps) => (
   </>
 );
 
-const SearchDefault = ({ noMatchKeyword, noSearchResult }: SearchDefaultProps) => {
+const SearchDefault = ({
+  noMatchKeyword,
+  noSearchResult,
+  recentKeywords,
+  setRecentKeywords,
+  fixToSearchWord,
+}: SearchDefaultProps) => {
   return (
     <SearchDefaultWrapper>
-      {noMatchKeyword || noSearchResult ? (
+      {noMatchKeyword || noSearchResult || recentKeywords?.length === 0 ? (
         <NoResultItem noSearchResult={noSearchResult} />
       ) : (
-        <>
-          <RecentKeywords />
-          <Divider style={{ marginTop: 0 }} />
-        </>
+        recentKeywords &&
+        setRecentKeywords && (
+          <>
+            <RecentKeywords
+              recentKeywords={recentKeywords}
+              setRecentKeywords={setRecentKeywords}
+              fixToSearchWord={fixToSearchWord}
+            />
+            <Divider style={{ marginTop: 0 }} />
+          </>
+        )
       )}
-      <RecommendKeywords noSearchResult={noSearchResult} />
+      <RecommendKeywords noSearchResult={noSearchResult} fixToSearchWord={fixToSearchWord} />
     </SearchDefaultWrapper>
   );
 };

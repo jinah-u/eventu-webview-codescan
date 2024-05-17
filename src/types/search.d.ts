@@ -34,4 +34,10 @@ declare module 'Search' {
     keyword_nm: string;
     thumbnail_img_url?: string;
   }
+
+  interface ResultData {
+    text: string;
+    value: number;
+    data?: Array<SearchKeywordResponse>;
+  }
 }

@@ -18,19 +18,17 @@ const Search = () => {
   const [inputText, setInputText] = useState<string>('');
   const [searchWord, setSearchWord] = useState<string>(searchWordParam || '');
   const [matchKeywords, setMatchKeywords] = useState<Array<SearchKeywordResponse>>([]);
-  const [BrandPrizeResults, setBrandPrizeResults] = useState<Array<SearchKeywordResponse>>([]);
-  const [EventResults, setEventResults] = useState<Array<any>>([]);
-  const [isSearchResult, setIsSearchResult] = useState<boolean>(false);
+  const [brandPrizeResults, setBrandPrizeResults] = useState<Array<SearchKeywordResponse>>([]);
+  const [eventResults, setEventResults] = useState<Array<any>>([]);
   const [isResearching, setIsResearching] = useState<boolean>(false);
+  const [recentKeywords, setRecentKeywords] = useState<Array<string>>([]);
 
   const searchKeyword = useSearchQuery.useGetSearchResultQuery();
 
-  useEffect(() => {
-    setIsSearchResult(BrandPrizeResults.length > 0 && EventResults.length > 0);
-  }, [BrandPrizeResults, EventResults]);
+  const isSearchResult = brandPrizeResults.length > 0 || eventResults.length > 0;
 
   useEffect(() => {
-    handleMatchKeyword(inputText);
+    handleMatchKeywords(inputText);
   }, [inputText]);
 
   useEffect(() => {
@@ -39,9 +37,15 @@ const Search = () => {
 
   useEffect(() => {
     if (isResearching) setIsResearching(false);
+    if (!!searchWordParam) handleBrandPrizeResults(searchWordParam);
   }, [searchWordParam]);
 
-  const handleMatchKeyword = (inputText: string) =>
+  useEffect(() => {
+    const recentRecords = localStorage.getItem('recent-keywords');
+    !!recentRecords && setRecentKeywords(JSON.parse(recentRecords));
+  }, []);
+
+  const handleMatchKeywords = (inputText: string) =>
     searchKeyword
       .mutateAsync({
         index: 'keywords',
@@ -56,9 +60,46 @@ const Search = () => {
           );
       });
 
+  const handleBrandPrizeResults = (searchWord: string) =>
+    searchKeyword
+      .mutateAsync({
+        index: 'keywords',
+        queryType: 'default',
+        resultColumn: [
+          'category_id',
+          'category_nm',
+          'keyword_id',
+          'keyword_nm',
+          'thumbnail_img_url',
+        ],
+        searchWord: searchWord,
+      })
+      .then(response => {
+        if (response && response.code === '000000')
+          setBrandPrizeResults(
+            response.result.hits.hits.map((el: any) => el._source) as Array<SearchKeywordResponse>,
+          );
+      });
+
   const handleMoveToResult = (searchWord: string) => {
     setInputText('');
     navigate(`/search?searchWord=${searchWord}`);
+  };
+
+  const fixToSearchWord = (keyword: string) => {
+    setSearchWord(keyword);
+    addRecentKeyword(keyword);
+  };
+
+  const addRecentKeyword = (searchWord: string) => {
+    let newRecords = [];
+    if (recentKeywords.includes(searchWord)) {
+      newRecords = [searchWord, ...recentKeywords.filter(keyword => keyword !== searchWord)];
+    } else {
+      newRecords = [searchWord, ...recentKeywords];
+    }
+    setRecentKeywords(newRecords.slice(0, 10));
+    localStorage.setItem('recent-keywords', JSON.stringify(newRecords.slice(0, 10)));
   };
 
   return (
@@ -73,25 +114,37 @@ const Search = () => {
       />
 
       {/* 기본(최근검색어) */}
-      {!inputText && !searchWord && <SearchDefault />}
+      {!inputText && !searchWord && (
+        <SearchDefault
+          recentKeywords={recentKeywords}
+          setRecentKeywords={setRecentKeywords}
+          fixToSearchWord={fixToSearchWord}
+        />
+      )}
 
       {/* 검색어입력중 */}
-      {!!inputText && matchKeywords.length > 0 && (
+      {!!inputText && !!matchKeywords && matchKeywords.length > 0 && (
         <SearchActive
           inputText={inputText}
-          setSearchWord={setSearchWord}
           matchKeywords={matchKeywords}
+          fixToSearchWord={fixToSearchWord}
         />
       )}
 
       {/* 매치단어없음 */}
-      {!!inputText && matchKeywords.length === 0 && <SearchDefault noMatchKeyword />}
+      {!!inputText && !!matchKeywords && matchKeywords.length === 0 && (
+        <SearchDefault noMatchKeyword fixToSearchWord={fixToSearchWord} />
+      )}
 
       {/* 검색결과없음 */}
-      {!!searchWord && !isSearchResult && <SearchDefault noSearchResult />}
+      {!!searchWord && !isSearchResult && (
+        <SearchDefault noSearchResult fixToSearchWord={fixToSearchWord} />
+      )}
 
       {/* 결과목록화면 */}
-      {!!searchWord && !!isSearchResult && <></>}
+      {!!searchWord && isSearchResult && (
+        <SearchResult searchWord={searchWord} brandPrizeResults={brandPrizeResults} />
+      )}
     </>
   );
 };

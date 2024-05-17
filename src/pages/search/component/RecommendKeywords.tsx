@@ -1,11 +1,13 @@
 import { styled } from '@mui/material';
 import { EventUChip } from '../../../components';
 
-interface Keyword {
-  keyword: String;
-}
 interface RecommendKeywordsProps {
   noSearchResult?: boolean;
+  fixToSearchWord: (keyword: string) => void;
+}
+interface RecommendKeywordProps {
+  keyword: string;
+  onClick: () => void;
 }
 
 const RecommendKeywordsHeader = styled('div')(({ theme }) => ({
@@ -24,13 +26,13 @@ const KeywordChipsWrapper = styled('div')({
   flexFlow: 'wrap',
 });
 
-const RecommendKeyword = ({ keyword }: Keyword) => (
+const RecommendKeyword = ({ keyword, onClick }: RecommendKeywordProps) => (
   <div style={{ margin: '0 5px 10px' }}>
-    <EventUChip chiptype="filled" label={keyword} />
+    <EventUChip chiptype="filled" label={keyword} onClick={onClick} />
   </div>
 );
 
-const RecommendKeywords = ({ noSearchResult }: RecommendKeywordsProps) => {
+const RecommendKeywords = ({ noSearchResult, fixToSearchWord }: RecommendKeywordsProps) => {
   return (
     <>
       <RecommendKeywordsHeader>
@@ -45,13 +47,13 @@ const RecommendKeywords = ({ noSearchResult }: RecommendKeywordsProps) => {
         )}
       </RecommendKeywordsHeader>
       <KeywordChipsWrapper>
-        <RecommendKeyword keyword="스타벅스" />
-        <RecommendKeyword keyword="커피" />
-        <RecommendKeyword keyword="좋아요" />
-        <RecommendKeyword keyword="디저트세트" />
-        <RecommendKeyword keyword="구독" />
-        <RecommendKeyword keyword="좋아요" />
-        <RecommendKeyword keyword="맥도날드" />
+        <RecommendKeyword keyword="스타벅스" onClick={() => fixToSearchWord('스타벅스')} />
+        <RecommendKeyword keyword="커피" onClick={() => fixToSearchWord('커피')} />
+        <RecommendKeyword keyword="좋아요" onClick={() => fixToSearchWord('좋아요')} />
+        <RecommendKeyword keyword="디저트세트" onClick={() => fixToSearchWord('디저트세트')} />
+        <RecommendKeyword keyword="구독" onClick={() => fixToSearchWord('구독')} />
+        <RecommendKeyword keyword="맥도날드" onClick={() => fixToSearchWord('맥도날드')} />
+        <RecommendKeyword keyword="버거킹" onClick={() => fixToSearchWord('버거킹')} />
       </KeywordChipsWrapper>
     </>
   );

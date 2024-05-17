@@ -13,11 +13,14 @@ interface SearchHeaderProps {
 }
 
 const SearchHeaderContainer = styled('div')({
-  // position: 'sticky',
+  position: 'sticky',
+  top: 0,
   display: 'flex',
   justifyContent: 'center',
   alignItems: 'center',
   padding: '5px 20px',
+  backgroundColor: 'white',
+  zIndex: 10,
 });
 const SearchHeaderWrapper = styled('div')({
   display: 'flex',

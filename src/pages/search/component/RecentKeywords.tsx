@@ -1,9 +1,16 @@
 import { styled } from '@mui/material';
 import { ReactComponent as CloseIcon } from 'assets/icons/ico_close_angular.svg';
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 
-interface Keyword {
-  keyword: String;
+interface RecentKeywordsProps {
+  recentKeywords: Array<string>;
+  setRecentKeywords: React.Dispatch<React.SetStateAction<string[]>>;
+  fixToSearchWord: (keyword: string) => void;
+}
+interface KeywordLineProps {
+  keyword: string;
+  onClick: () => void;
+  deleteBtnClick: () => void;
 }
 
 const RecentKeywordsHeader = styled('div')({
@@ -19,6 +26,7 @@ const RecentKeywordsTitle = styled('span')(({ theme }) => ({
 }));
 const RecentKeywordsDeleteBtn = styled('button')(({ theme }) => ({
   ...theme.typography.body3,
+  padding: 0,
   backgroundColor: 'transparent',
   border: 'none',
   color: theme.palette.black50.main,
@@ -37,28 +45,56 @@ const CloseIconBtn = styled('button')({
   backgroundColor: 'transparent',
   border: 'none',
   marginLeft: '32px',
+  padding: 0,
 });
 
-const KeywordLine = ({ keyword }: Keyword) => {
+const KeywordLine = ({ keyword, onClick, deleteBtnClick }: KeywordLineProps) => {
   return (
-    <KeywordLineWrapper>
+    <KeywordLineWrapper onClick={onClick}>
       {keyword}
-      <CloseIconBtn>
+      <CloseIconBtn onClick={deleteBtnClick}>
         <CloseIcon />
       </CloseIconBtn>
     </KeywordLineWrapper>
   );
 };
 
-const RecentKeywords = () => {
+const RecentKeywords = ({
+  recentKeywords,
+  setRecentKeywords,
+  fixToSearchWord,
+}: RecentKeywordsProps) => {
+  const handleClickKeyword = (selectKeyword: string) => {
+    fixToSearchWord(selectKeyword);
+  };
+
+  const handleDeleteBtn = (selectKeyword: string) => {
+    const newRecords = recentKeywords.filter(keyword => keyword !== selectKeyword);
+    setRecentKeywords(newRecords);
+    localStorage.setItem('recent-keywords', JSON.stringify(newRecords));
+  };
+
+  const handleDeleteAllBtn = () => {
+    setRecentKeywords([]);
+    localStorage.removeItem('recent-keywords');
+  };
+
   return (
     <>
       <RecentKeywordsHeader>
         <RecentKeywordsTitle>최근 검색어</RecentKeywordsTitle>
-        <RecentKeywordsDeleteBtn>전체 삭제</RecentKeywordsDeleteBtn>
+        <RecentKeywordsDeleteBtn onClick={() => handleDeleteAllBtn()}>
+          전체 삭제
+        </RecentKeywordsDeleteBtn>
       </RecentKeywordsHeader>
-      <KeywordLine key={1} keyword={'스타벅스'} />
-      <KeywordLine key={2} keyword={'치킨'} />
+      {recentKeywords.map(keyword => (
+        <KeywordLine
+          key={keyword}
+          keyword={keyword}
+          onClick={() => handleClickKeyword(keyword)}
+          deleteBtnClick={() => handleDeleteBtn(keyword)}
+        />
+      ))}
     </>
   );
 };

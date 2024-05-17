@@ -4,10 +4,9 @@ import { Keyword, SearchKeywordResponse } from 'Search';
 
 interface SearchActiveProps {
   inputText: string;
-  setSearchWord: React.Dispatch<React.SetStateAction<string>>;
   matchKeywords: Array<SearchKeywordResponse>;
+  fixToSearchWord: (keyword: string) => void;
 }
-
 interface KeywordLineWrapperProps extends Keyword {
   onClick: () => void;
 }
@@ -48,14 +47,18 @@ const KeywordLine = ({ keyword, onClick }: KeywordLineWrapperProps) => {
   );
 };
 
-const SearchActive = ({ setSearchWord, matchKeywords }: SearchActiveProps) => {
+const SearchActive = ({ matchKeywords, fixToSearchWord }: SearchActiveProps) => {
+  const handleClickKeyword = (keyword: string) => {
+    fixToSearchWord(keyword);
+  };
+
   return (
     <SearchActiveWrapper>
       {matchKeywords.map(matchKeyword => (
         <KeywordLine
           key={matchKeyword.keyword_id}
           keyword={matchKeyword.keyword_nm}
-          onClick={() => setSearchWord(matchKeyword.keyword_nm)}
+          onClick={() => handleClickKeyword(matchKeyword.keyword_nm)}
         />
       ))}
     </SearchActiveWrapper>

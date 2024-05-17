@@ -1,13 +1,15 @@
 import { styled } from '@mui/material';
+import NoImage from 'assets/images/card/default_magazine_card.png';
 
 interface SearchBrandPrizeItemProps {
-  categoryNm: string;
+  categoryNm?: string;
   keywordNm: string;
-  thumbnailImgUrl: string;
+  thumbnailImgUrl?: string;
 }
 
 const SearchBrandPrizeItemContainer = styled('div')({
   display: 'flex',
+  overflow: 'hidden',
 });
 const BrandPrizeImg = styled('img')({
   marginRight: '12px',
@@ -19,6 +21,7 @@ const BrandPrizeImg = styled('img')({
 const BrandPrizeTextWrapper = styled('div')({
   margin: 'auto 0',
   padding: '8px 0',
+  overflow: 'hidden',
 });
 const BrandPrizeCategoryText = styled('div')(({ theme }) => ({
   ...theme.typography.body3,
@@ -47,7 +50,7 @@ const SearchBrandPrizeItem = ({
 }: SearchBrandPrizeItemProps) => {
   return (
     <SearchBrandPrizeItemContainer>
-      <BrandPrizeImg src={thumbnailImgUrl} alt={keywordNm} />
+      <BrandPrizeImg src={thumbnailImgUrl || NoImage} alt={keywordNm} />
       <BrandPrizeTextWrapper>
         <BrandPrizeCategoryText>{categoryNm}</BrandPrizeCategoryText>
         <BrandPrizeKeywordTextWrapper>
