@@ -1,8 +1,6 @@
 import { Event } from 'types/event';
 import Api from './api';
 import dayjs from 'dayjs';
-import { PostMessageService } from './messageService';
-import { usePostMessage } from 'hooks';
 
 class EventWriteService extends Api {
   constructor() {

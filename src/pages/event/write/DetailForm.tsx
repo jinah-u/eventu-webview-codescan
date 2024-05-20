@@ -42,7 +42,6 @@ import { dateTimeUtils } from 'utils';
 import useDetailFormModal from './component/modal/useDetailFormModal.hook';
 import useImgCrop from 'hooks/useImgCrop.hook';
 import { AxiosError } from 'axios';
-import { Snackbar } from '@mui/material';
 import useAppStorage from 'hooks/useAppStorage';
 
 interface DetailFormProps {
@@ -50,7 +49,6 @@ interface DetailFormProps {
   eventId: number;
 }
 const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
-  const eventWriteService = new EventWriteService();
   const postMessageService = new PostMessageService();
 
   const { openSelect, openDatePicker } = useModal(postMessageService);
@@ -63,7 +61,7 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
     openConfirmEventWritePolicy,
     openAlertError,
   } = useDetailFormModal(postMessageService);
-  const { openToSnackbar, onClose, open: snackbar, message: snackbarMsg } = snackbarStore();
+  const { openToSnackbar } = snackbarStore();
   const { setItem, getItem, removeItem } = useAppStorage(postMessageService);
 
   const isNew = eventId === 0;
@@ -612,7 +610,6 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
             </EventUBtn> */}
           </EventWriteCard>
         </Container.FormContentContainer>
-        <Snackbar open={snackbar} onClose={onClose} message={snackbarMsg} />
         <Container.FooterContainer>
           <EventUBtn
             type="submit"
