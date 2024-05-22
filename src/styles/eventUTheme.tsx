@@ -679,11 +679,19 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
       styleOverrides: {
         root: { textAlign: 'center' },
         anchorOriginBottomCenter: {
+          [colorTheme.breakpoints.up('xs')]: {
+            left: '50%',
+            right: 'auto',
+            mozTransform: 'translateX(-50%)',
+            webkitTransform: 'translateX(-50%)',
+            msTransform: 'translateX(-50%)',
+            transform: 'translateX(-50%)',
+          },
           borderRadius: '16px',
           width: '320px',
           background: eventUTransparent.blackAlpha80,
           padding: '12px',
-          bottom: '20px',
+          bottom: '20px !important',
         },
       },
     },

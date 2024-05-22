@@ -12,6 +12,7 @@ import { Collapse } from '@mui/material';
 import ApplyUrlInfoBanner from './component/banner/ApplyUrlInfoBanner';
 import { eventUColor } from 'constants/colors';
 import { ValidationError } from 'yup';
+import { snackbarStore } from 'stores';
 
 /**
  * 이벤트 응모 URL 검사 페이지
@@ -21,6 +22,8 @@ interface ApplyUrlFormProps {
 }
 const EventWriteApplyUrlForm = ({ onSubmit }: ApplyUrlFormProps) => {
   const [isInfoBannerHidden, setIsInfoBannerHidden] = useState<boolean>(true);
+
+  const { openToSnackbar } = snackbarStore();
 
   const { control, handleSubmit, setError, watch } = useForm<Event.Write.ApplyUrlFormValues>({
     resolver: yupResolver(applyUrlFormSchema),
@@ -39,6 +42,9 @@ const EventWriteApplyUrlForm = ({ onSubmit }: ApplyUrlFormProps) => {
           setError('eventApplyUrl', { message: ex.message });
         } else throw ex;
       });
+  };
+  const onFormInvalid = (invalidFields: unknown) => {
+    openToSnackbar('필수 항목을 확인해주세요');
   };
 
   const eventApplyUrl = watch('eventApplyUrl');
@@ -60,7 +66,7 @@ const EventWriteApplyUrlForm = ({ onSubmit }: ApplyUrlFormProps) => {
 
   return (
     <Container.ApplyUrlPageContainer>
-      <form onSubmit={handleSubmit(onFormValid)}>
+      <form onSubmit={handleSubmit(onFormValid, onFormInvalid)}>
         <Container.FormContentContainer>
           <div style={{ marginTop: 74, textAlign: 'center' }}>
             <ShieldIcon />
@@ -105,11 +111,7 @@ const EventWriteApplyUrlForm = ({ onSubmit }: ApplyUrlFormProps) => {
           </div>
         </Container.FormContentContainer>
         <Container.FooterContainer>
-          <EventUBtn
-            type="submit"
-            buttontype="primaryFilled"
-            disabled={!eventApplyUrl || eventApplyUrl.split('://').length < 2}
-            fullWidth>
+          <EventUBtn type="submit" buttontype="primaryFilled" fullWidth>
             다음
           </EventUBtn>
         </Container.FooterContainer>
