@@ -1,68 +1,90 @@
+import React, { useEffect, useState } from 'react';
+import SearchNoData from './component/SearchNoData';
+import SearchActiveList from './component/SearchActiveList';
+import { IsShowProps, SearchKeywordResponse } from 'Search';
+import useSearchQuery from '../../queries/useSearchQuery';
 import { styled } from '@mui/material';
-import { ReactComponent as SearchIcon } from 'assets/icons/ico_search.svg';
-import { Keyword, SearchKeywordResponse } from 'Search';
+import { useSearchParams } from 'react-router-dom';
 
 interface SearchActiveProps {
   inputText: string;
-  matchKeywords: Array<SearchKeywordResponse>;
-  fixToSearchWord: (keyword: string) => void;
+  recentKeywords: Array<string>;
+  setRecentKeywords: React.Dispatch<React.SetStateAction<Array<string>>>;
+  isResearching: boolean;
+  setIsResearching: React.Dispatch<React.SetStateAction<boolean>>;
+  addRecentKeyword: (searchWord: string) => void;
 }
-interface KeywordLineWrapperProps extends Keyword {
-  onClick: () => void;
-}
 
-const SearchActiveWrapper = styled('div')({
-  padding: '20px 20px 0',
-});
-const KeywordLineWrapper = styled('button')({
-  display: 'flex',
-  alignItems: 'center',
-  marginBottom: '16px',
-  backgroundColor: 'transparent',
-  border: 'none',
-});
-const IconItem = styled(SearchIcon)(({ theme }) => ({
-  marginRight: '16px',
-  width: '20px',
-  height: '20px',
-  color: theme.palette.black60.main,
-}));
-const KeywordText = styled('div')(({ theme }) => ({
-  ...theme.typography.body1,
-  color: theme.palette.black100.main,
-  whiteSpace: 'nowrap',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-}));
-const HighLight = styled('span')(({ theme }) => ({
-  color: theme.palette.brand50.main,
+const SearchActiveWrapper = styled('div', {
+  shouldForwardProp: prop => prop !== 'isShow',
+})<IsShowProps>(({ isShow }) => ({
+  display: isShow ? 'block' : 'none',
 }));
 
-const KeywordLine = ({ keyword, onClick }: KeywordLineWrapperProps) => {
-  return (
-    <KeywordLineWrapper onClick={onClick}>
-      <IconItem />
-      <KeywordText>{keyword}</KeywordText>
-    </KeywordLineWrapper>
-  );
-};
+const SearchActive = ({
+  inputText,
+  recentKeywords,
+  setRecentKeywords,
+  isResearching,
+  setIsResearching,
+  addRecentKeyword,
+}: SearchActiveProps) => {
+  const [searchParams, setSearchParms] = useSearchParams();
 
-const SearchActive = ({ matchKeywords, fixToSearchWord }: SearchActiveProps) => {
-  const handleClickKeyword = (keyword: string) => {
-    fixToSearchWord(keyword);
-  };
+  const searchWordParam = searchParams.get('searchWord');
+
+  const [matchKeywords, setMatchKeywords] = useState<Array<SearchKeywordResponse>>([]);
+
+  const searchKeyword = useSearchQuery.useGetSearchResultQuery();
+
+  useEffect(() => {
+    !!inputText && handleMatchKeywords(inputText);
+  }, [inputText]);
+
+  const handleMatchKeywords = (inputText: string) =>
+    searchKeyword
+      .mutateAsync({
+        index: 'keywords',
+        queryType: 'auto',
+        resultColumn: ['category_id', 'category_nm', 'keyword_id', 'keyword_nm'],
+        searchWord: inputText,
+      })
+      .then(response => {
+        if (response && response.code === '000000')
+          setMatchKeywords(
+            response.result.hits.hits.map((el: any) => el._source) as Array<SearchKeywordResponse>,
+          );
+      });
 
   return (
-    <SearchActiveWrapper>
-      {matchKeywords.map(matchKeyword => (
-        <KeywordLine
-          key={matchKeyword.keyword_id}
-          keyword={matchKeyword.keyword_nm}
-          onClick={() => handleClickKeyword(matchKeyword.keyword_nm)}
-        />
-      ))}
+    <SearchActiveWrapper isShow={!searchWordParam || (!!searchWordParam && isResearching)}>
+      {/* 기본(최근검색어) */}
+      <SearchNoData
+        recentKeywords={recentKeywords}
+        setRecentKeywords={setRecentKeywords}
+        setIsResearching={setIsResearching}
+        addRecentKeyword={addRecentKeyword}
+        isShow={!inputText}
+      />
+
+      {/* 검색어입력중 */}
+      <SearchActiveList
+        matchKeywords={matchKeywords}
+        setIsResearching={setIsResearching}
+        addRecentKeyword={addRecentKeyword}
+        isShow={!!inputText && matchKeywords.length > 0}
+      />
+
+      {/* 매치단어없음 */}
+      <SearchNoData
+        noMatchKeyword
+        recentKeywords={recentKeywords}
+        setRecentKeywords={setRecentKeywords}
+        setIsResearching={setIsResearching}
+        addRecentKeyword={addRecentKeyword}
+        isShow={!!inputText && matchKeywords.length === 0}
+      />
     </SearchActiveWrapper>
   );
 };
-
 export default SearchActive;

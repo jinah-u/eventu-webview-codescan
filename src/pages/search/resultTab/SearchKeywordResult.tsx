@@ -4,14 +4,13 @@ import { ResultData } from 'Search';
 import { Divider } from '@mui/material';
 
 interface SearchKeywordResultProps {
-  searchWord: string;
   resultDatas: ResultData[];
 }
 
-const SearchKeywordResult = ({ searchWord, resultDatas }: SearchKeywordResultProps) => {
+const SearchKeywordResult = ({ resultDatas }: SearchKeywordResultProps) => {
   return (
     <>
-      <SearchResultList searchWord={searchWord} resultData={resultDatas[1]} />
+      <SearchResultList resultData={resultDatas[1]} />
     </>
   );
 };

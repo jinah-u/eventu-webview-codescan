@@ -1,6 +1,7 @@
 import { InputBase, InputBaseProps, styled } from '@mui/material';
 import EventUIconBtn from 'components/buttons/EventUIconBtn';
 import { ReactComponent as CloseIcon } from 'assets/icons/secondary_ico_close.svg';
+import React, { forwardRef } from 'react';
 
 interface SearchInputProps extends InputBaseProps {
   deleteBtnClick?: () => void;
@@ -21,12 +22,14 @@ const SearchInputBase = styled(InputBase)(({ theme }) => ({
   color: theme.palette.black100.main,
 }));
 
-const SearchInput = ({ deleteBtnClick, ...props }: SearchInputProps) => (
-  <SearchInputContainer>
-    <SearchInputBase {...props} inputProps={{ maxLength: 15 }} />
-    <EventUIconBtn type="button" aria-label="delete" onClick={deleteBtnClick}>
-      <CloseIcon />
-    </EventUIconBtn>
-  </SearchInputContainer>
+const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
+  ({ deleteBtnClick, ...props }, ref) => (
+    <SearchInputContainer>
+      <SearchInputBase inputRef={ref} {...props} inputProps={{ maxLength: 15 }} />
+      <EventUIconBtn type="button" aria-label="delete" onClick={deleteBtnClick}>
+        <CloseIcon />
+      </EventUIconBtn>
+    </SearchInputContainer>
+  ),
 );
 export default SearchInput;

@@ -40,4 +40,8 @@ declare module 'Search' {
     value: number;
     data?: Array<SearchKeywordResponse>;
   }
+
+  interface IsShowProps {
+    isShow: boolean;
+  }
 }

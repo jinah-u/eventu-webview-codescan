@@ -1,16 +1,17 @@
 import { styled } from '@mui/material';
 import { ReactComponent as CloseIcon } from 'assets/icons/ico_close_angular.svg';
-import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 interface RecentKeywordsProps {
   recentKeywords: Array<string>;
-  setRecentKeywords: React.Dispatch<React.SetStateAction<string[]>>;
-  fixToSearchWord: (keyword: string) => void;
+  setRecentKeywords: React.Dispatch<React.SetStateAction<Array<string>>>;
+  setIsResearching: React.Dispatch<React.SetStateAction<boolean>>;
+  addRecentKeyword: (searchWord: string) => void;
 }
 interface KeywordLineProps {
   keyword: string;
   onClick: () => void;
-  deleteBtnClick: () => void;
+  deleteBtnClick: (e: any) => void;
 }
 
 const RecentKeywordsHeader = styled('div')({
@@ -62,14 +63,21 @@ const KeywordLine = ({ keyword, onClick, deleteBtnClick }: KeywordLineProps) => 
 const RecentKeywords = ({
   recentKeywords,
   setRecentKeywords,
-  fixToSearchWord,
+  setIsResearching,
+  addRecentKeyword,
 }: RecentKeywordsProps) => {
+  const navigate = useNavigate();
+
   const handleClickKeyword = (selectKeyword: string) => {
-    fixToSearchWord(selectKeyword);
+    addRecentKeyword(selectKeyword);
+    setIsResearching(false);
+    navigate(`/search?searchWord=${selectKeyword}`);
   };
 
-  const handleDeleteBtn = (selectKeyword: string) => {
-    const newRecords = recentKeywords.filter(keyword => keyword !== selectKeyword);
+  const handleDeleteBtn = (e: any, selectKeyword: string) => {
+    e.stopPropagation();
+
+    const newRecords: Array<string> = recentKeywords.filter(keyword => keyword !== selectKeyword);
     setRecentKeywords(newRecords);
     localStorage.setItem('recent-keywords', JSON.stringify(newRecords));
   };
@@ -92,7 +100,7 @@ const RecentKeywords = ({
           key={keyword}
           keyword={keyword}
           onClick={() => handleClickKeyword(keyword)}
-          deleteBtnClick={() => handleDeleteBtn(keyword)}
+          deleteBtnClick={(e: any) => handleDeleteBtn(e, keyword)}
         />
       ))}
     </>

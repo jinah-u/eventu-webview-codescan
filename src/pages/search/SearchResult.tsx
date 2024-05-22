@@ -1,60 +1,101 @@
-import { SearchKeywordResponse } from 'Search';
-import SearchResultTabs from './component/SearchResultTabs';
-import React, { useState } from 'react';
-import SearchTotalResult from './resultTab/SearchTotalResult';
-import { styled } from '@mui/material';
-import SearchKeywordResult from './resultTab/SearchKeywordResult';
-import SearchEventResult from './resultTab/SearchEventResult';
-
-const testData = {
-  categoryNm: '카페',
-  keywordNm: '스타벅스 아이스아메리카노 Tall 사이즈 쿠키라떼 초콜릿 모카',
-  thumbnailImgUrl:
-    'https://s3-alpha-sig.figma.com/img/0278/42ef/0893416675e1063d3e3fd7d7b327f318?Expires=1716163200&Key-Pair-Id=APKAQ4GOSFWCVNEHN3O4&Signature=Kgm-gdg0tao03a1W8iLJZV5exCdKYsRu6BwJDezKJP6VjSxH8msimBYTDj61qsk0zx9r4mJzzd8NhisAQOaxgubnwJycrNfpWLmE2xwb6Xx94kEB6ictEe0M0Ne3VMq72y-QB7s4Vcr4MCw-UT3G6uUPF2TlRwQXkTdq8FMjdTDoL5~5oix3fUJg9Sm-6epm5n7RZo-Xn1sh1QWOTl3fLanDnxHxJW-t-YkqoFpWwX2pXE1qVlwymHew7JcMWfzeRNgRkfjuJlCzUUB-ngKOQp5kkRL9cjcwymogbffsvu~VctkgM10bPPP0zFXPsJqv3asmuU5G7GTxQfcIb4c6cg__',
-};
+import React, { useCallback, useEffect, useState } from 'react';
+import { IsShowProps, SearchKeywordResponse } from 'Search';
+import useSearchQuery from '../../queries/useSearchQuery';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import SearchNoData from './component/SearchNoData';
+import SearchResultSelector from './resultTab/SearchResultSelector';
+import SearchHeader from './component/SearchHeader';
+import { debounce, styled } from '@mui/material';
 
 interface SearchResultProps {
-  searchWord: string;
-  brandPrizeResults: Array<SearchKeywordResponse>;
+  recentKeywords: Array<string>;
+  setRecentKeywords: React.Dispatch<React.SetStateAction<Array<string>>>;
+  isResearching: boolean;
+  setIsResearching: React.Dispatch<React.SetStateAction<boolean>>;
+  addRecentKeyword: (searchWord: string) => void;
 }
 
-const ResultContiner = styled('div')(({ theme }) => ({
-  marginTop: '50px',
-  paddingTop: '16px',
-  backgroundColor: theme.palette.black2.main,
+const SearchResultWrapper = styled('div', {
+  shouldForwardProp: prop => prop !== 'isShow',
+})<IsShowProps>(({ isShow }) => ({
+  display: isShow ? 'block' : 'none',
 }));
 
-const SearchResult = ({ searchWord, brandPrizeResults }: SearchResultProps) => {
-  const resultDatas = [
-    { text: '전체', value: 0 },
-    { text: '브랜드/경품', value: 1, data: brandPrizeResults },
-    { text: '이벤트', value: 2, data: brandPrizeResults },
-  ];
+const SearchResult = ({
+  recentKeywords,
+  setRecentKeywords,
+  isResearching,
+  setIsResearching,
+  addRecentKeyword,
+}: SearchResultProps) => {
+  const [searchParams, setSearchParms] = useSearchParams();
 
-  const [activeTab, setActiveTab] = useState<number>(0);
+  const searchWordParam = searchParams.get('searchWord');
+
+  const [brandPrizeResults, setBrandPrizeResults] = useState<Array<SearchKeywordResponse>>([]);
+  const [eventResults, setEventResults] = useState<Array<any>>([]);
+
+  const searchKeyword = useSearchQuery.useGetSearchResultQuery();
+
+  const isSearchResult = brandPrizeResults.length > 0 || eventResults.length > 0;
+
+  useEffect(() => {
+    if (!!searchWordParam) {
+      handleBrandPrizeResults(searchWordParam);
+    }
+  }, [searchWordParam]);
+
+  const handleBrandPrizeResults = useCallback(
+    debounce((searchWord: string) => {
+      searchKeyword
+        .mutateAsync({
+          index: 'keywords',
+          queryType: 'default',
+          resultColumn: [
+            'category_id',
+            'category_nm',
+            'keyword_id',
+            'keyword_nm',
+            'thumbnail_img_url',
+          ],
+          searchWord: searchWord,
+        })
+        .then(response => {
+          if (response && response.code === '000000')
+            setBrandPrizeResults(
+              response.result.hits.hits.map(
+                (el: any) => el._source,
+              ) as Array<SearchKeywordResponse>,
+            );
+        });
+    }, 100),
+    [searchKeyword],
+  );
 
   return (
-    <>
-      <SearchResultTabs
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        resultDatas={resultDatas}
+    <SearchResultWrapper isShow={!!searchWordParam && !isResearching}>
+      {/*<SearchHeader*/}
+      {/*  inputText={!!searchWordParam ? searchWordParam : ''}*/}
+      {/*  isResearching={isResearching}*/}
+      {/*  setIsResearching={setIsResearching}*/}
+      {/*/>*/}
+
+      {/* 검색결과없음 */}
+      <SearchNoData
+        noSearchResult
+        recentKeywords={recentKeywords}
+        setRecentKeywords={setRecentKeywords}
+        setIsResearching={setIsResearching}
+        addRecentKeyword={addRecentKeyword}
+        isShow={!!searchWordParam && !isSearchResult}
       />
-      <ResultContiner>
-        {activeTab === 0 && (
-          <SearchTotalResult
-            searchWord={searchWord}
-            setActiveTab={setActiveTab}
-            resultDatas={resultDatas}
-          />
-        )}
-        {activeTab === 1 && (
-          <SearchKeywordResult searchWord={searchWord} resultDatas={resultDatas} />
-        )}
-        {activeTab === 2 && <SearchEventResult searchWord={searchWord} resultDatas={resultDatas} />}
-      </ResultContiner>
-    </>
+
+      {/* 결과목록화면 */}
+      <SearchResultSelector
+        brandPrizeResults={brandPrizeResults}
+        isShow={!!searchWordParam && isSearchResult}
+      />
+    </SearchResultWrapper>
   );
 };
-
 export default SearchResult;

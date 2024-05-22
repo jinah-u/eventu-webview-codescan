@@ -4,9 +4,9 @@ import { ResultData } from 'Search';
 import React from 'react';
 import dayjs from 'dayjs';
 import { EventCard } from '../../../components';
+import { useSearchParams } from 'react-router-dom';
 
 interface SearchResultListProps {
-  searchWord: string;
   setActiveTab?: React.Dispatch<React.SetStateAction<number>>;
   resultData: ResultData;
   isTotal?: boolean;
@@ -25,7 +25,7 @@ const ResultTitle = styled('div')(({ theme }) => ({
   color: theme.palette.black80.main,
 }));
 const ResultItemsWrapper = styled('div', {
-  shouldForwardProp: prop => prop !== 'isActive',
+  shouldForwardProp: prop => prop !== 'dataValue',
 })<ResultItemsWrapperProps>(({ dataValue }) => ({
   display: 'grid',
   rowGap: dataValue === 1 ? '36px' : '16px',
@@ -52,12 +52,11 @@ const HighLight = styled('span')(({ theme }) => ({
   color: theme.palette.brand50.main,
 }));
 
-const SearchResultList = ({
-  searchWord,
-  setActiveTab,
-  resultData,
-  isTotal = false,
-}: SearchResultListProps) => {
+const SearchResultList = ({ setActiveTab, resultData, isTotal = false }: SearchResultListProps) => {
+  const [searchParams, setSearchParms] = useSearchParams();
+
+  const searchWordParam = searchParams.get('searchWord');
+
   const title = resultData.text;
   const data = isTotal ? resultData.data?.slice(0, 4) : resultData.data;
 
@@ -69,7 +68,7 @@ const SearchResultList = ({
     <SearchResultListWrapper>
       <ResultTitle>{title}</ResultTitle>
       <ResultItemsWrapper dataValue={resultData.value}>
-        {data?.map(data => {
+        {data?.map((data, idx) => {
           if (resultData.value === 1)
             return (
               <SearchBrandPrizeItem
@@ -82,6 +81,7 @@ const SearchResultList = ({
           if (resultData.value === 2)
             return (
               <EventCard
+                key={idx}
                 eventContent={'이벤트 내용'}
                 paticipants={201}
                 eventNm={'이벤트 제목'}
@@ -96,7 +96,7 @@ const SearchResultList = ({
       {isTotal && resultData.data && resultData.data.length > 4 && (
         <ViewMoreBtnWrapper>
           <ViewMoreBtn onClick={handleClickViewMoreBtn}>
-            <HighLight>{searchWord}</HighLight>&nbsp;검색결과 더보기
+            <HighLight>{searchWordParam}</HighLight>&nbsp;검색결과 더보기
           </ViewMoreBtn>
         </ViewMoreBtnWrapper>
       )}
