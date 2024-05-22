@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { IsShowProps, SearchKeywordResponse } from 'Search';
+import { IsShowProps, SearchEventResponse, SearchKeywordResponse } from 'Search';
 import useSearchQuery from '../../queries/useSearchQuery';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import SearchNoData from './component/SearchNoData';
@@ -33,21 +33,22 @@ const SearchResult = ({
   const searchWordParam = searchParams.get('searchWord');
 
   const [brandPrizeResults, setBrandPrizeResults] = useState<Array<SearchKeywordResponse>>([]);
-  const [eventResults, setEventResults] = useState<Array<any>>([]);
+  const [eventResults, setEventResults] = useState<Array<SearchEventResponse>>([]);
 
-  const searchKeyword = useSearchQuery.useGetSearchResultQuery();
+  const searchQuery = useSearchQuery.useGetSearchResultQuery();
 
   const isSearchResult = brandPrizeResults.length > 0 || eventResults.length > 0;
 
   useEffect(() => {
     if (!!searchWordParam) {
       handleBrandPrizeResults(searchWordParam);
+      handleEventResults(searchWordParam);
     }
   }, [searchWordParam]);
 
   const handleBrandPrizeResults = useCallback(
     debounce((searchWord: string) => {
-      searchKeyword
+      searchQuery
         .mutateAsync({
           index: 'keywords',
           queryType: 'default',
@@ -69,17 +70,43 @@ const SearchResult = ({
             );
         });
     }, 100),
-    [searchKeyword],
+    [searchQuery],
+  );
+
+  const handleEventResults = useCallback(
+    debounce((searchWord: string) => {
+      searchQuery
+        .mutateAsync({
+          index: 'events',
+          queryType: 'default',
+          resultColumn: [
+            'event_id',
+            'event_nm',
+            'apply_type_id',
+            'apply_type_nm',
+            'apply_platform_id',
+            'apply_platform_nm',
+            'event_start_dt',
+            'event_end_dt',
+            'keyword_id',
+            'keyword_nm',
+            'thumbnail_img_url',
+            'total_apply_member_cnt',
+          ],
+          searchWord: searchWord,
+        })
+        .then(response => {
+          if (response && response.code === '000000')
+            setEventResults(
+              response.result.hits.hits.map((el: any) => el._source) as Array<SearchEventResponse>,
+            );
+        });
+    }, 100),
+    [searchQuery],
   );
 
   return (
     <SearchResultWrapper isShow={!!searchWordParam && !isResearching}>
-      {/*<SearchHeader*/}
-      {/*  inputText={!!searchWordParam ? searchWordParam : ''}*/}
-      {/*  isResearching={isResearching}*/}
-      {/*  setIsResearching={setIsResearching}*/}
-      {/*/>*/}
-
       {/* 검색결과없음 */}
       <SearchNoData
         noSearchResult
@@ -93,6 +120,7 @@ const SearchResult = ({
       {/* 결과목록화면 */}
       <SearchResultSelector
         brandPrizeResults={brandPrizeResults}
+        eventResults={eventResults}
         isShow={!!searchWordParam && isSearchResult}
       />
     </SearchResultWrapper>

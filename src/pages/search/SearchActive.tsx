@@ -35,14 +35,14 @@ const SearchActive = ({
 
   const [matchKeywords, setMatchKeywords] = useState<Array<SearchKeywordResponse>>([]);
 
-  const searchKeyword = useSearchQuery.useGetSearchResultQuery();
+  const searchQuery = useSearchQuery.useGetSearchResultQuery();
 
   useEffect(() => {
     !!inputText && handleMatchKeywords(inputText);
   }, [inputText]);
 
   const handleMatchKeywords = (inputText: string) =>
-    searchKeyword
+    searchQuery
       .mutateAsync({
         index: 'keywords',
         queryType: 'auto',

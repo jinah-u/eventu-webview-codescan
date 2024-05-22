@@ -1,4 +1,4 @@
-import { IsShowProps, SearchKeywordResponse } from 'Search';
+import { IsShowProps, SearchEventResponse, SearchKeywordResponse } from 'Search';
 import SearchResultTabs from '../component/SearchResultTabs';
 import React, { useState } from 'react';
 import SearchTotalResult from './SearchTotalResult';
@@ -15,6 +15,7 @@ const testData = {
 
 interface SearchResultSelectorProps {
   brandPrizeResults: Array<SearchKeywordResponse>;
+  eventResults: Array<SearchEventResponse>;
   isShow: boolean;
 }
 
@@ -28,11 +29,15 @@ const ResultContiner = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
 }));
 
-const SearchResultSelector = ({ brandPrizeResults, isShow }: SearchResultSelectorProps) => {
+const SearchResultSelector = ({
+  brandPrizeResults,
+  eventResults,
+  isShow,
+}: SearchResultSelectorProps) => {
   const resultDatas = [
     { text: '전체', value: 0 },
     { text: '브랜드/경품', value: 1, data: brandPrizeResults },
-    { text: '이벤트', value: 2, data: brandPrizeResults },
+    { text: '이벤트', value: 2, data: eventResults },
   ];
 
   const [activeTab, setActiveTab] = useState<number>(0);
