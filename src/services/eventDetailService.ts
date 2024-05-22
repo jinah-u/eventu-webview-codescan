@@ -8,7 +8,6 @@ class EventDetailService extends Api {
 
   requestGetEventDetail = async (eventId: number) => {
     const { result } = await this.get<Event.Response.Detail>(`/${eventId}`);
-
     return result;
   };
 }

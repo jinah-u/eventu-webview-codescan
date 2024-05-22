@@ -68,17 +68,17 @@ class EventWriteService extends Api {
   convertEventDetailToFormValues = (detail: Event.Response.Detail) => {
     const formValues: Event.Write.DetailFormValues = {
       // step1
-      eventApplyUrl: detail.eventApplyUrl || '',
-      eventApplyPlatformId: detail.eventApplyPlatformId || 0,
-      eventHost: detail.eventHost || '',
-      eventImageFile: detail.eventImageUrl || '',
-      eventApplyTypeId: detail.eventApplyTypeId || 0,
+      eventApplyUrl: detail.eventApplyUrl,
+      eventApplyPlatformId: detail.eventApplyPlatformId,
+      eventHost: detail.eventHost,
+      eventImageFile: detail.eventImageUrl,
+      eventApplyTypeId: detail.eventApplyTypeId,
       // step2
-      eventNm: detail.eventNm || '',
-      eventHint: detail.eventHint || '',
-      eventContent: detail.eventContent || '',
+      eventNm: detail.eventNm,
+      eventHint: detail.eventHint,
+      eventContent: detail.eventContent,
       // step3
-      keywordList: detail.keywordList || [],
+      keywordList: detail.keywordList,
       eventDtRange: {
         eventStartDt: detail.eventStartDt
           ? dayjs.unix(detail.eventStartDt).format('YYYY.MM.DD')
@@ -88,7 +88,7 @@ class EventWriteService extends Api {
       eventAnnouncementDt: detail.eventAnnouncementDt
         ? dayjs.unix(detail.eventAnnouncementDt).format('YYYY.MM.DD')
         : '',
-      eventAnnouncementTypeId: detail.eventAnnouncementTypeId || 0,
+      eventAnnouncementTypeId: detail.eventAnnouncementTypeId,
       isGuidelineChecked: false,
     };
 

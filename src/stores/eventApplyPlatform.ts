@@ -1,15 +1,10 @@
+import { Event } from 'types/event';
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 
 export interface EventApplyPlatformAction {}
 export interface EventApplyPlatformState {
-  eventApplyPlatforms: {
-    label: string;
-    value: number;
-    iconUrl: string;
-    displayOrder: number;
-    displayYn: 'Y' | 'N';
-  }[];
+  eventApplyPlatforms: Event.ApplyPlatform[];
 }
 const eventApplyPlatformStore = create<EventApplyPlatformState & EventApplyPlatformAction>()(
   devtools(set => ({

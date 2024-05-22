@@ -1,14 +1,10 @@
+import { Event } from 'types/event';
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 
 export interface EventApplyTypeAction {}
 export interface EventApplyTypeState {
-  eventApplyTypes: {
-    label: string;
-    value: number;
-    displayOrder: number;
-    displayYn: string;
-  }[];
+  eventApplyTypes: Event.ApplyType[];
 }
 const eventApplyTypeStore = create<EventApplyTypeState & EventApplyTypeAction>()(
   devtools(set => ({

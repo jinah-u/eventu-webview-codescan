@@ -1,14 +1,10 @@
+import { Event } from 'types/event';
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 
 export interface EventAnnouncementTypeAction {}
 export interface EventAnnouncementTypeState {
-  eventAnnouncementTypes: {
-    label: string;
-    value: number;
-    displayOrder: number;
-    displayYn: string;
-  }[];
+  eventAnnouncementTypes: Event.AnnouncementType[];
 }
 const eventAnnouncementTypeStore = create<
   EventAnnouncementTypeState & EventAnnouncementTypeAction

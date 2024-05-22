@@ -64,6 +64,12 @@ const dateTimeUtils: DateTimeUtils = {
   },
   toDayYYYYMMDD: () => dayjs().format('YYYY.MM.DD'),
   calcDDay: targetDate => {
+    targetDate = targetDate
+      .set('hour', 23)
+      .set('minute', 59)
+      .set('second', 59)
+      .set('millisecond', 999);
+
     const today = dateTimeUtils.today();
     return targetDate.diff(today, 'day');
   },
@@ -93,9 +99,13 @@ const dateTimeUtils: DateTimeUtils = {
   /* 이벤트 마감 D-day 표시 함수 */
   eventEndDateCalculation: endDt => {
     const dDay = dateTimeUtils.calcDDay(endDt);
-    if (dDay < 1) {
-      return '오늘 마감';
+    if (dDay < 0) {
+      return '이벤트 종료';
     }
+    if (dDay === 0) {
+      return '오늘마감';
+    }
+
     return `D-${dateTimeUtils.calcDDay(endDt)}`;
   },
 };
