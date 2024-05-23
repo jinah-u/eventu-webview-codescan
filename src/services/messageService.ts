@@ -53,6 +53,9 @@ class PostMessageService extends MessageService {
   postMessage<PayloadType>({ type, payload }: Message.MessageData<PayloadType>) {
     this.send(JSON.stringify({ type, payload }));
   }
+  storage(request: Message.RequestStorageEvent) {
+    this.postMessage({ type: 'storage', payload: request });
+  }
 }
 
 export { PostMessageService, MessageService };

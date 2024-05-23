@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { RootLayout } from 'layouts';
-import { Home, DesignSystem, WebViewInterfaceTest, Search } from 'pages';
+import { Home, DesignSystem, WebViewInterfaceTest, Search, NotificationPage } from 'pages';
 import eventRoute from './eventRoute';
 import benefitRoute from './benefitRoute';
 import mypageRoute from './mypageRoute';
@@ -17,6 +17,8 @@ const router = createBrowserRouter([
       { path: 'search', element: <Search /> },
       { path: 'design-system', element: <DesignSystem /> },
       { path: 'interface-test', element: <WebViewInterfaceTest /> },
+      { path: 'notification', element: <NotificationPage /> },
+      { path: 'feed', element: <div>Feed</div> },
     ],
   },
 ]);

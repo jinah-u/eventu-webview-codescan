@@ -4,26 +4,27 @@ import { PostMessageService } from 'services';
 const useAppStorage = (service: PostMessageService) => {
   const { storage } = usePostMessage(service);
 
-  const setItem = async (key: string, value: string) => {
-    await storage({
-      type: 'set',
-      data: { key, value },
+  const setItem = async (key: AppStorage.StorageKey, value: string) => {
+    const result = await storage({
+      eventType: 'set',
+      key,
+      value,
     });
 
-    return true;
+    return result.payload.value;
   };
-  const getItem = async (key: string) => {
-    const result = await storage({ type: 'get', data: { key } });
+  const getItem = async (key: AppStorage.StorageKey) => {
+    const result = await storage({ eventType: 'get', key });
 
-    return result.payload.data.value;
+    return result.payload.value;
   };
-  const removeItem = async (key: string) => {
-    await storage({ type: 'remove', data: { key } });
+  const removeItem = async (key: AppStorage.StorageKey) => {
+    await storage({ eventType: 'remove', key });
 
     return true;
   };
   const clearItem = async () => {
-    await storage({ type: 'clear', data: {} });
+    await storage({ eventType: 'clear', key: 'user' });
 
     return true;
   };

@@ -4,7 +4,7 @@ import { RouteObject } from 'react-router-dom';
 const eventRoute: RouteObject = {
   path: 'event',
   children: [
-    { path: '', element: <Event /> },
+    { index: true, element: <Event /> },
     { path: ':eventId', element: <EventDetail /> },
     { path: ':eventId/write', element: <EventWrite /> },
   ],
