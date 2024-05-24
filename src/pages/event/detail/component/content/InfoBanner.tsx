@@ -73,6 +73,7 @@ const InfoBanner = ({ eventDetail, isLoading }: InfoBannerProps) => {
       <>
         <S.Containers.EndDayIndicator>
           <EventUTypography
+            // D-day format인 경우 heading2B, 한글인 경우 heading3B
             typographyKey={dDayString.startsWith('D') ? 'heading2B' : 'heading3B'}
             colorKey={!isOutdated ? 'brand50' : 'black40'}>
             {dDayString}

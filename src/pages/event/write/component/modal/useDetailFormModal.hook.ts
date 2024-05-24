@@ -6,7 +6,7 @@ const useDetailFormModal = (service: PostMessageService) => {
   const { openConfirm, openAlert } = useModal(service);
 
   const openConfirmRegister = async () => {
-    if (!!window.ReactNativeWebView) {
+    if (service.isWebView) {
       const result = await openConfirm({
         title: [{ content: '이벤트 글을 등록하시겠어요?' }],
         description: [
@@ -29,7 +29,7 @@ const useDetailFormModal = (service: PostMessageService) => {
   };
 
   const openAlertRegisterComplete = async () => {
-    if (!!window.ReactNativeWebView) {
+    if (service.isWebView) {
       const result = await openAlert({
         title: [],
         description: [{ content: '' }, { content: '이벤트 등록이 완료되었어요!' }, { content: '' }],
@@ -44,7 +44,7 @@ const useDetailFormModal = (service: PostMessageService) => {
   };
 
   const openConfirmModify = async () => {
-    if (!!window.ReactNativeWebView) {
+    if (service.isWebView) {
       const result = await openConfirm({
         title: [{ content: '이벤트 수정을 완료하시겠어요?' }],
         description: [],
@@ -61,7 +61,7 @@ const useDetailFormModal = (service: PostMessageService) => {
   };
 
   const openAlertModifyComplete = async () => {
-    if (!!window.ReactNativeWebView) {
+    if (service.isWebView) {
       const result = await openAlert({
         title: [],
         description: [{ content: '' }, { content: '이벤트 수정이 완료되었어요!' }, { content: '' }],
@@ -84,7 +84,7 @@ const useDetailFormModal = (service: PostMessageService) => {
 본 약관에서 사용되는 용어의 정의는 다음과 같습니다.
 ...`;
 
-    if (!!window.ReactNativeWebView) {
+    if (service.isWebView) {
       const result = await openConfirm({
         title: [{ content: content }],
         description: [],
@@ -101,7 +101,7 @@ const useDetailFormModal = (service: PostMessageService) => {
   };
 
   const openAlertError = async (message: string) => {
-    if (!!window.ReactNativeWebView) {
+    if (service.isWebView) {
       const result = await openAlert({
         title: [],
         description: [{ content: message }],

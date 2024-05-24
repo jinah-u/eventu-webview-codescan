@@ -64,6 +64,21 @@ declare module Event {
       updateMemberId: number;
       updateDtm: number;
     };
+    type LinkHistory = {
+      eventLinkHistoryId: number;
+      registerMemberId: number;
+      registerDtm: number;
+    };
+    type ApplyHistory = {
+      eventApplyHistoryId: number;
+      registerMemberId: number;
+      registerDtm: number;
+    };
+    type Codes = {
+      eventApplyTypeList: ApplyType[];
+      eventApplyPlatformList: ApplyPlatform[];
+      keywordCategoryList: KeywordCategory[];
+    };
   }
 
   interface AnnouncementType {
@@ -84,6 +99,11 @@ declare module Event {
     value: number;
     displayOrder: number;
     displayYn: 'Y' | 'N';
+  }
+  interface KeywordCategory {
+    keywordCategoryId: number;
+    keywordCategoryNm: string;
+    displayOrder: number;
   }
   interface Keyword {
     keywordCategoryId: number;

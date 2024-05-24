@@ -1,7 +1,8 @@
 import { Container, Skeleton, styled } from '@mui/material';
-import HeartIcon from 'assets/icons/HeartIcon';
+import EventDetailHeartLottie from 'assets/lotties/EventDetailHeartLottie';
 import { EventUTypography } from 'components';
 import { useState } from 'react';
+import { snackbarStore } from 'stores';
 import { Event } from 'types/event';
 import { dateTimeUtils } from 'utils';
 
@@ -30,8 +31,8 @@ const S = {
   Wrappers: {
     HeartIcon: styled('div')`
       display: inline-block;
-      height: 16px;
-      width: 16px;
+      height: 20px;
+      width: 20px;
     `,
   },
   Dividers: {
@@ -54,22 +55,30 @@ const Title = ({ eventDetail, isLoading }: TitleProps) => {
   const eventEndDt = eventDetail?.eventEndDt ? dateTimeUtils.YYYYMMDD(eventDetail.eventEndDt) : '';
   const eventViews = eventDetail?.eventViews || 0;
 
-  const [isApplied, setIsApplied] = useState(false);
+  const { openToSnackbar } = snackbarStore();
+
+  const [isInterest, setIsInterest] = useState(false);
+  const onClickInterest = () => {
+    if (!isInterest) {
+      openToSnackbar('관심 이벤트로 등록되었어요');
+    }
+    setIsInterest(!isInterest);
+  };
 
   return (
     <S.Containers.Title>
       <S.Containers.TitleLine1>
         <EventUTypography typographyKey="body2" colorKey="black90">
           {!isLoading && eventHost}
-          {isLoading && <Skeleton />}
+          {isLoading && <Skeleton width={40} />}
         </EventUTypography>
         <EventUTypography typographyKey="body2" colorKey="black90">
           <S.Containers.Interests>
-            <S.Wrappers.HeartIcon onClick={() => setIsApplied(!isApplied)}>
-              <HeartIcon fill={isApplied} />
+            <S.Wrappers.HeartIcon onClick={onClickInterest}>
+              <EventDetailHeartLottie isPressed={isInterest} />
             </S.Wrappers.HeartIcon>
             {!isLoading && eventInterests}
-            {isLoading && <Skeleton />}
+            {isLoading && <Skeleton width={40} />}
           </S.Containers.Interests>
         </EventUTypography>
       </S.Containers.TitleLine1>
@@ -85,7 +94,7 @@ const Title = ({ eventDetail, isLoading }: TitleProps) => {
         </EventUTypography>
         <EventUTypography typographyKey="body2" colorKey="black90">
           {!isLoading && eventEndDt}
-          {isLoading && <Skeleton />}
+          {isLoading && <Skeleton width={40} />}
         </EventUTypography>
         <S.Dividers.Vertical />
         <EventUTypography typographyKey="body2" colorKey="black50">
@@ -93,7 +102,7 @@ const Title = ({ eventDetail, isLoading }: TitleProps) => {
         </EventUTypography>
         <EventUTypography typographyKey="body2" colorKey="black90">
           {!isLoading && eventViews}
-          {isLoading && <Skeleton />}
+          {isLoading && <Skeleton width={40} />}
         </EventUTypography>
       </S.Containers.TitleLine3>
     </S.Containers.Title>

@@ -13,6 +13,7 @@ interface DateTimeUtils {
   YYYYMMDD(date: dayjs.Dayjs | string | number): string;
   dashedYYYYMMDD(date: dayjs.Dayjs | string | number): string;
   HHMMSS(date: dayjs.Dayjs | string | number): string;
+  toZero(date: Dayjs): Dayjs;
   toDayYYYYMMDD(): string;
   calcDDay(targetDate: dayjs.Dayjs): number;
   timeRemainingCalculator(endDt: dayjs.Dayjs, differenceUnit: DifferenceUnit): number;
@@ -63,15 +64,13 @@ const dateTimeUtils: DateTimeUtils = {
     return date.format('HH:mm:ss');
   },
   toDayYYYYMMDD: () => dayjs().format('YYYY.MM.DD'),
+  toZero(date: Dayjs) {
+    return date.set('hour', 0).set('minute', 0).set('second', 0).set('millisecond', 0);
+  },
   calcDDay: targetDate => {
-    targetDate = targetDate
-      .set('hour', 23)
-      .set('minute', 59)
-      .set('second', 59)
-      .set('millisecond', 999);
-
-    const today = dateTimeUtils.today();
-    return targetDate.diff(today, 'day');
+    targetDate = dateTimeUtils.toZero(targetDate);
+    const todayDate = dateTimeUtils.toZero(dateTimeUtils.today());
+    return targetDate.diff(todayDate, 'day');
   },
   timeRemainingCalculator: (endDt, differenceUnit) => {
     const today = dateTimeUtils.today();

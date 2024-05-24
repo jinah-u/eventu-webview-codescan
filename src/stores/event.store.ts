@@ -1,0 +1,70 @@
+import { detailFormDefaultValues } from 'constants/eventWrite';
+import { EventService } from 'services/eventService';
+import { Event } from 'types/event';
+import { create } from 'zustand';
+import { devtools, persist } from 'zustand/middleware';
+
+export interface EventState {
+  writeFormValues: Event.Write.DetailFormValues;
+  // constant
+  announcementTypes: Event.AnnouncementType[];
+  // load from server
+  applyTypes: Event.ApplyType[];
+  applyPlatforms: Event.ApplyPlatform[];
+  keywordCategories: Event.KeywordCategory[];
+}
+export interface EventAction {
+  setWriteFormValues: (formValues: Event.Write.DetailFormValues) => void;
+  fetchCodes: () => void;
+}
+export const storageKey = 'event';
+
+const service = new EventService();
+const eventStore = create<EventState & EventAction>()(
+  devtools(
+    persist(
+      set => ({
+        // states
+        writeFormValues: detailFormDefaultValues,
+        announcementTypes: [
+          {
+            label: '홈페이지 발표',
+            value: 1,
+            displayOrder: 2,
+            displayYn: 'Y',
+          },
+          {
+            label: '개별 발표',
+            value: 2,
+            displayOrder: 1,
+            displayYn: 'Y',
+          },
+        ],
+        applyTypes: [],
+        applyPlatforms: [],
+        keywordCategories: [],
+
+        // actions
+        setWriteFormValues(values) {
+          set(prev =>
+            JSON.stringify(values) === JSON.stringify(prev.writeFormValues)
+              ? prev
+              : { writeFormValues: values },
+          );
+        },
+        fetchCodes: () => {
+          service.requestEventCodes().then(result => {
+            set({
+              applyTypes: result?.eventApplyTypeList,
+              applyPlatforms: result?.eventApplyPlatformList,
+              keywordCategories: result?.keywordCategoryList,
+            });
+          });
+        },
+      }),
+      { name: storageKey },
+    ),
+  ),
+);
+
+export default eventStore;

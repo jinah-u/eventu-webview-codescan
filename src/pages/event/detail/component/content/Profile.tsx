@@ -32,7 +32,7 @@ const Profile = ({ member, isLoading }: ProfileProps) => {
   const navigate = useNavigate();
 
   const onClickProfileImage = () => {
-    navigate('/member/' + member?.memberId);
+    alert(`navigate /member/${member?.memberId}`);
   };
 
   return (
@@ -50,7 +50,7 @@ const Profile = ({ member, isLoading }: ProfileProps) => {
       </S.Wrappers.ProfileImage>
       <EventUTypography typographyKey="body1M" colorKey="black90">
         {!isLoading && member?.profileName}
-        {isLoading && <Skeleton />}
+        {isLoading && <Skeleton width={40} />}
       </EventUTypography>
     </S.Containers.Profile>
   );

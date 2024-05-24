@@ -9,7 +9,10 @@ export const applyUrlSchema = yup
   .required('이벤트 응모 URL을 입력해주세요.')
   .matches(/^(http|https):\/\//, '이벤트 응모 URL은 http:// 또는 https://로 시작해야 해요.')
   .test((value, ctx) => {
-    const groups = /^(http|https):\/\/([a-zA-Z0-9\-.]+\.[a-zA-Z]{1,}(\/\S*)?)$/.exec(value);
+    const groups =
+      /^(http:\/\/|https:\/\/)([a-z0-9가-힣]+([-.]{1}[a-z0-9가-힣]+)*\.[a-z가-힣]{2,5}(:[0-9]{1,5})?(\/.*)?)$/.exec(
+        value,
+      );
     if (!groups)
       return ctx.createError({
         message: '이벤트 응모 URL은 http(s)://eventu.co.kr 와 같은 URL형식이여야 해요.',

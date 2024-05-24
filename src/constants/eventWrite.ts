@@ -18,5 +18,7 @@ export const detailFormDefaultValues: Event.Write.DetailFormValues = {
     eventStartDt: '',
     eventEndDt: '',
   },
+  eventAnnouncementDt: '',
+  eventAnnouncementTypeId: 0,
   isGuidelineChecked: false,
 };

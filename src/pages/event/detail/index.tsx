@@ -2,7 +2,8 @@ import useEventQuery from 'queries/useEventQuery';
 import { useNavigate, useParams } from 'react-router-dom';
 import * as Container from './component/Container';
 import { EventUBtn, EventUIconBtn } from 'components';
-import { Divider, Grid, Stack } from '@mui/material';
+import { Divider } from '@mui/material';
+import { EventDetailStack } from './component/Stack';
 import AspectRatioImage from 'components/image/AspectRatioImage';
 import { EventWriteService } from 'services/eventWriteService';
 import InfoBanner from './component/content/InfoBanner';
@@ -16,6 +17,7 @@ import { useEffect } from 'react';
 import useDetailModal from './component/modal/useDetailModal.hook';
 import { PostMessageService } from 'services';
 import dayjs from 'dayjs';
+import { ReactComponent as CheckIcon } from 'assets/icons/ico_check.svg';
 
 // TODO: 이벤트 상세 페이지 작업자 : 강위찬
 const EventDetailPage = () => {
@@ -26,6 +28,13 @@ const EventDetailPage = () => {
   const eventId = Number(pathParams.eventId) || 0;
 
   const eventDetail = useEventQuery.useGetEventDetailQuery(eventId);
+  const eventLinkHistory = useEventQuery.useGetEventLinkHistoryQuery(eventId);
+  const eventApplyHistory = useEventQuery.useGetEventApplyHistoryQuery(eventId);
+  const { mutateAsync: registerLinkHistory } =
+    useEventQuery.useRegisterEventLinkHistoryQuery(eventId);
+  const { mutateAsync: registerApplyHistory } =
+    useEventQuery.useRegisterEventApplyHistoryQuery(eventId);
+
   const { openToSnackbar } = snackbarStore();
   const { openAlertNotFound } = useDetailModal(new PostMessageService());
 
@@ -53,6 +62,18 @@ const EventDetailPage = () => {
     navigate(`/event/${eventId}/write`, { state: { writeFormValues } });
   };
 
+  const onClickApply = async () => {
+    await registerLinkHistory();
+  };
+
+  const onClickApplyComplete = async () => {
+    await registerApplyHistory();
+  };
+
+  const onClickShare = async () => {
+    alert('sharesheet 호출');
+  };
+
   useEffect(() => {
     if (!eventDetail.isLoading && !eventDetail.data) {
       openAlertNotFound().then(() => {
@@ -75,23 +96,35 @@ const EventDetailPage = () => {
           isLoading={eventDetail.isLoading}
         />
         <InfoBanner eventDetail={eventDetail.data} isLoading={eventDetail.isLoading} />
-        <Stack divider={<Divider />} style={{ padding: '0 20px 20px 20px' }}>
+        <EventDetailStack divider={<Divider />}>
           <Title eventDetail={eventDetail.data} isLoading={eventDetail.isLoading} />
           <Content eventDetail={eventDetail.data} isLoading={eventDetail.isLoading} />
           <Profile
             member={{ memberId: 1, profileImageUrl: '', profileName: '작성자' }}
             isLoading={eventDetail.isLoading}
           />
-        </Stack>
+        </EventDetailStack>
       </Container.ContentContainer>
       <Container.FooterContainer>
-        <EventUIconBtn outline style={{ width: 56, height: 56 }}>
+        <EventUIconBtn onClick={onClickShare} outline style={{ width: 56, height: 56 }}>
           <ShareIcon />
         </EventUIconBtn>
-        <EventUBtn buttontype="primaryOutline" style={{ flexGrow: 1 }}>
+        <EventUBtn
+          disabled={
+            !eventLinkHistory.data ||
+            !eventApplyHistory.data ||
+            eventLinkHistory.data.length === 0 ||
+            eventApplyHistory.data.length > 0
+          }
+          onClick={onClickApplyComplete}
+          buttontype="primaryOutline"
+          fullWidth>
           참여완료
+          {!!eventApplyHistory.data && eventApplyHistory.data.length > 0 && (
+            <CheckIcon width={20} height={20} />
+          )}
         </EventUBtn>
-        <EventUBtn buttontype="primaryFilled" style={{ flexGrow: 1 }}>
+        <EventUBtn onClick={onClickApply} buttontype="primaryFilled" fullWidth>
           참여하기
         </EventUBtn>
       </Container.FooterContainer>

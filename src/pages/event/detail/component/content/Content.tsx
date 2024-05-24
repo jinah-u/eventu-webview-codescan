@@ -1,7 +1,6 @@
 import { Container, Skeleton, styled } from '@mui/material';
 import { EventUChip, EventUTypography } from 'components';
-import { eventApplyTypeStore } from 'stores';
-import eventAnnouncementTypeStore from 'stores/eventAnnouncementType.store';
+import { eventStore } from 'stores';
 import { Event } from 'types/event';
 
 const S = {
@@ -37,16 +36,15 @@ const Content = ({ eventDetail, isLoading }: ContentProps) => {
   const eventHint = eventDetail?.eventHint || '';
   const keywordList = eventDetail?.keywordList || [];
 
-  const { eventApplyTypes } = eventApplyTypeStore();
-  const { eventAnnouncementTypes } = eventAnnouncementTypeStore();
+  const { applyTypes, announcementTypes } = eventStore();
 
   const chipList = [
     // 이벤트 경품
     ...keywordList.map(k => k.keywordNm),
     // 참여 유형
-    eventApplyTypes.find(t => t.value === eventDetail?.eventApplyTypeId)?.label,
+    applyTypes.find(t => t.value === eventDetail?.eventApplyTypeId)?.label,
     // 발표 유형
-    eventAnnouncementTypes.find(t => t.value === eventDetail?.eventAnnouncementTypeId)?.label,
+    announcementTypes.find(t => t.value === eventDetail?.eventAnnouncementTypeId)?.label,
   ].filter(e => !!e);
 
   return (

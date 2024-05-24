@@ -1,12 +1,12 @@
 import { Container, styled } from '@mui/material';
 import { EventUInput, EventUTypography } from 'components';
 import { HTMLAttributes, useState } from 'react';
-import keywordCategoryStore from 'stores/keywordCategory.store';
 import { Event } from 'types/event';
 import ChipRadio from './ChipRadio';
 import { useDidMountEffect } from 'hooks/useDidMountEffect';
 import { ReactComponent as CancelIcon } from 'assets/icons/ico_cancel.svg';
 import { eventUColor } from 'constants/colors';
+import { eventStore } from 'stores';
 
 const S = {
   KeywordControlContainer: styled(Container)`
@@ -120,7 +120,7 @@ interface KeywordControlProps {
 const KeywordControl = ({ value, onChange, onBlur, ...props }: KeywordControlProps) => {
   // todo: 자동완성
   const KEYWORD_MAX = 5;
-  const { categories } = keywordCategoryStore();
+  const { keywordCategories } = eventStore();
 
   const [keywords, setKeywords] = useState<Event.Keyword[]>(
     (value || []).sort((a, b) => (b.displayOrder || 0) - (a.displayOrder || 0)),
@@ -153,7 +153,7 @@ const KeywordControl = ({ value, onChange, onBlur, ...props }: KeywordControlPro
     const newKeyword: Event.Keyword = {
       keywordCategoryId: Number(value),
       keywordCategoryNm:
-        categories.find(category => category.keywordCategoryId === Number(value))
+        keywordCategories.find(category => category.keywordCategoryId === Number(value))
           ?.keywordCategoryNm || '',
       keywordNm: inputValue,
     };
@@ -194,7 +194,7 @@ const KeywordControl = ({ value, onChange, onBlur, ...props }: KeywordControlPro
       </S.KeywordInputContainer>
       {inputValue && (
         <S.CategoryContainer>
-          {categories
+          {keywordCategories
             .sort((a, b) => b.displayOrder - a.displayOrder)
             .map(c => (
               <ChipRadio
