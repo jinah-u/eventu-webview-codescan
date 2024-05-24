@@ -1,9 +1,11 @@
 import { styled } from '@mui/material';
 import { EventUChip } from '../../../components';
+import { useNavigate } from 'react-router-dom';
 
 interface RecommendKeywordsProps {
   noSearchResult?: boolean;
-  fixToSearchWord: (keyword: string) => void;
+  setIsResearching: React.Dispatch<React.SetStateAction<boolean>>;
+  addRecentKeyword: (searchWord: string) => void;
 }
 interface RecommendKeywordProps {
   keyword: string;
@@ -32,7 +34,19 @@ const RecommendKeyword = ({ keyword, onClick }: RecommendKeywordProps) => (
   </div>
 );
 
-const RecommendKeywords = ({ noSearchResult, fixToSearchWord }: RecommendKeywordsProps) => {
+const RecommendKeywords = ({
+  noSearchResult,
+  setIsResearching,
+  addRecentKeyword,
+}: RecommendKeywordsProps) => {
+  const navigate = useNavigate();
+
+  const handleMoveToResult = (searchWord: string) => {
+    addRecentKeyword(searchWord);
+    setIsResearching(false);
+    navigate(`/search?searchWord=${searchWord}`);
+  };
+
   return (
     <>
       <RecommendKeywordsHeader>
@@ -47,13 +61,13 @@ const RecommendKeywords = ({ noSearchResult, fixToSearchWord }: RecommendKeyword
         )}
       </RecommendKeywordsHeader>
       <KeywordChipsWrapper>
-        <RecommendKeyword keyword="스타벅스" onClick={() => fixToSearchWord('스타벅스')} />
-        <RecommendKeyword keyword="커피" onClick={() => fixToSearchWord('커피')} />
-        <RecommendKeyword keyword="좋아요" onClick={() => fixToSearchWord('좋아요')} />
-        <RecommendKeyword keyword="디저트세트" onClick={() => fixToSearchWord('디저트세트')} />
-        <RecommendKeyword keyword="구독" onClick={() => fixToSearchWord('구독')} />
-        <RecommendKeyword keyword="맥도날드" onClick={() => fixToSearchWord('맥도날드')} />
-        <RecommendKeyword keyword="버거킹" onClick={() => fixToSearchWord('버거킹')} />
+        <RecommendKeyword keyword="스타벅스" onClick={() => handleMoveToResult('스타벅스')} />
+        <RecommendKeyword keyword="커피" onClick={() => handleMoveToResult('커피')} />
+        <RecommendKeyword keyword="좋아요" onClick={() => handleMoveToResult('좋아요')} />
+        <RecommendKeyword keyword="디저트세트" onClick={() => handleMoveToResult('디저트세트')} />
+        <RecommendKeyword keyword="구독" onClick={() => handleMoveToResult('구독')} />
+        <RecommendKeyword keyword="맥도날드" onClick={() => handleMoveToResult('맥도날드')} />
+        <RecommendKeyword keyword="버거킹" onClick={() => handleMoveToResult('버거킹')} />
       </KeywordChipsWrapper>
     </>
   );

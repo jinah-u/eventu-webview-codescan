@@ -1,13 +1,12 @@
 import { styled } from '@mui/material';
 import { ReactComponent as SearchleftArrow } from 'assets/icons/ico_search_left_arrow.svg';
 import SearchInput from './SearchInput';
-import { useNavigate } from 'react-router-dom';
+import { useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 interface SearchHeaderProps {
   inputText: string;
-  setInputText: React.Dispatch<React.SetStateAction<string>>;
-  searchWord: string;
-  setSearchWord: React.Dispatch<React.SetStateAction<string>>;
+  setInputText?: React.Dispatch<React.SetStateAction<string>>;
   isResearching: boolean;
   setIsResearching: React.Dispatch<React.SetStateAction<boolean>>;
 }
@@ -36,50 +35,52 @@ const BackBtn = styled(SearchleftArrow)({
 const SearchHeader = ({
   inputText,
   setInputText,
-  searchWord,
-  setSearchWord,
   isResearching,
   setIsResearching,
 }: SearchHeaderProps) => {
+  const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
+  const [searchParams, setSearchParms] = useSearchParams();
+
+  const searchWordParam = searchParams.get('searchWord');
+
+  const [isComposing, setIsComposing] = useState(false);
 
   const handleDelete = () => {
+    inputRef.current?.focus();
     resetInputText();
-    resetSearchWord();
   };
 
   const handleOnChange = (value: string) => {
-    setInputText(value);
-    resetSearchWord();
+    if (isComposing && !!setInputText) setInputText(value);
   };
 
   const handleOnFocus = () => {
-    if (!inputText) {
-      setInputText(searchWord);
-      setIsResearching(true);
-      resetSearchWord();
-    }
+    if (!!searchWordParam) setIsResearching(true);
+    setIsComposing(true);
   };
 
   const handleBackBtn = () => {
-    if (isResearching) {
-      window.location.reload();
-    } else navigate('/');
+    if (!!searchWordParam && isResearching) setIsResearching(false);
+    else navigate('/');
   };
 
-  const resetInputText = () => !!inputText && setInputText('');
-  const resetSearchWord = () => !!searchWord && setSearchWord('');
+  const resetInputText = () => !!inputText && !!setInputText && setInputText('');
 
   return (
     <SearchHeaderContainer>
       <SearchHeaderWrapper>
         <BackBtn onClick={handleBackBtn} />
         <SearchInput
+          ref={inputRef}
           placeholder="이벤트/상품을 검색하세요!"
-          value={inputText || searchWord}
+          value={inputText}
           onChange={e => handleOnChange(e.target.value)}
           onFocus={handleOnFocus}
           deleteBtnClick={handleDelete}
+          onCompositionStart={() => setIsComposing(true)}
+          onCompositionEnd={() => setIsComposing(false)}
+          onKeyDown={() => setIsComposing(true)}
         />
       </SearchHeaderWrapper>
     </SearchHeaderContainer>

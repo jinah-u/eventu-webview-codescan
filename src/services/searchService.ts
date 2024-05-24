@@ -1,7 +1,6 @@
 import Api from './api';
-import { SearchKeywordResponse, SearchOptions, SearchQuery } from 'Search';
+import { SearchOptions } from 'Search';
 import { autoSearchQuery, defaultSearchQuery } from '../utils/elasticsearchQuerys';
-import qs from 'qs';
 
 class SearchService {
   api: Api;

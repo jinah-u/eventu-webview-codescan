@@ -30,6 +30,10 @@ const SearchResultTabsWrapper = styled('div')(({ theme }) => ({
   height: '50px',
   backgroundColor: theme.palette.black2.main,
   zIndex: 10,
+
+  [theme.breakpoints.up('lg')]: {
+    maxWidth: '884px',
+  },
 }));
 const TabBtn = styled('button', {
   shouldForwardProp: prop => prop !== 'isActive',

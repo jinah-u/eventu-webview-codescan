@@ -1,15 +1,17 @@
-import RecentKeywords from './component/RecentKeywords';
+import RecentKeywords from './RecentKeywords';
 import { Divider, styled } from '@mui/material';
-import RecommendKeywords from './component/RecommendKeywords';
+import RecommendKeywords from './RecommendKeywords';
 import { ReactComponent as NoResultImg } from 'assets/images/list/no_result.svg';
 import React from 'react';
+import { IsShowProps } from 'Search';
 
-interface SearchDefaultProps {
+interface SearchNoDataProps extends IsShowProps {
   noMatchKeyword?: boolean;
   noSearchResult?: boolean;
-  recentKeywords?: Array<string>;
-  setRecentKeywords?: React.Dispatch<React.SetStateAction<string[]>>;
-  fixToSearchWord: (keyword: string) => void;
+  recentKeywords: Array<string>;
+  setRecentKeywords: React.Dispatch<React.SetStateAction<Array<string>>>;
+  setIsResearching: React.Dispatch<React.SetStateAction<boolean>>;
+  addRecentKeyword: (searchWord: string) => void;
 }
 interface NoResultItemProps {
   noSearchResult: boolean | undefined;
@@ -18,9 +20,12 @@ interface NoResultImgWrapperProps {
   isWithText: boolean;
 }
 
-const SearchDefaultWrapper = styled('div')({
+const SearchNoDataWrapper = styled('div', {
+  shouldForwardProp: prop => prop !== 'isShow',
+})<IsShowProps>(({ isShow }) => ({
+  display: isShow ? 'block' : 'none',
   padding: '20px 20px 0',
-});
+}));
 const NoResultImgWrapper = styled('div', {
   shouldForwardProp: prop => prop !== 'isWithText',
 })<NoResultImgWrapperProps>(({ isWithText }) => ({
@@ -46,33 +51,37 @@ const NoResultItem = ({ noSearchResult }: NoResultItemProps) => (
   </>
 );
 
-const SearchDefault = ({
+const SearchNoData = ({
   noMatchKeyword,
   noSearchResult,
   recentKeywords,
   setRecentKeywords,
-  fixToSearchWord,
-}: SearchDefaultProps) => {
+  setIsResearching,
+  addRecentKeyword,
+  isShow,
+}: SearchNoDataProps) => {
   return (
-    <SearchDefaultWrapper>
+    <SearchNoDataWrapper isShow={isShow}>
       {noMatchKeyword || noSearchResult || recentKeywords?.length === 0 ? (
         <NoResultItem noSearchResult={noSearchResult} />
       ) : (
-        recentKeywords &&
-        setRecentKeywords && (
-          <>
-            <RecentKeywords
-              recentKeywords={recentKeywords}
-              setRecentKeywords={setRecentKeywords}
-              fixToSearchWord={fixToSearchWord}
-            />
-            <Divider style={{ marginTop: 0 }} />
-          </>
-        )
+        <>
+          <RecentKeywords
+            recentKeywords={recentKeywords}
+            setRecentKeywords={setRecentKeywords}
+            setIsResearching={setIsResearching}
+            addRecentKeyword={addRecentKeyword}
+          />
+          <Divider style={{ marginTop: 0 }} />
+        </>
       )}
-      <RecommendKeywords noSearchResult={noSearchResult} fixToSearchWord={fixToSearchWord} />
-    </SearchDefaultWrapper>
+      <RecommendKeywords
+        noSearchResult={noSearchResult}
+        setIsResearching={setIsResearching}
+        addRecentKeyword={addRecentKeyword}
+      />
+    </SearchNoDataWrapper>
   );
 };
 
-export default SearchDefault;
+export default SearchNoData;

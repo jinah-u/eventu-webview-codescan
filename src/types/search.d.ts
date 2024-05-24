@@ -35,9 +35,28 @@ declare module 'Search' {
     thumbnail_img_url?: string;
   }
 
+  interface SearchEventResponse {
+    event_id: number;
+    event_nm: string;
+    apply_type_id?: number;
+    apply_type_nm?: string;
+    apply_platform_id?: number;
+    apply_platform_nm?: string;
+    event_start_dt?: number;
+    event_end_dt?: number;
+    keyword_id?: number;
+    keyword_nm?: string;
+    thumbnail_img_url?: string;
+    total_apply_member_cnt?: number;
+  }
+
   interface ResultData {
     text: string;
     value: number;
-    data?: Array<SearchKeywordResponse>;
+    data?: Array<SearchKeywordResponse | SearchEventResponse>;
+  }
+
+  interface IsShowProps {
+    isShow: boolean;
   }
 }

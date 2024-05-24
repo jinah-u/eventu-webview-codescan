@@ -9,7 +9,7 @@ export interface EventCardType {
   paticipants: number;
   eventEndDt: dayjs.Dayjs;
   eventApplyType: number;
-  eventContent: string;
+  eventContent?: string;
   prizeList: string[];
   image?: string;
 }
@@ -18,7 +18,7 @@ export interface EventCardProps extends CardProps {
   paticipants: number;
   eventEndDt: dayjs.Dayjs;
   eventApplyType: number;
-  eventContent: string;
+  eventContent?: string;
   prizeList: string[];
   image?: string;
 }
