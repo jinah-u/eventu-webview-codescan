@@ -6,13 +6,15 @@ export const PageContainer = styled(Container)`
 `;
 
 export const ContentContainer = styled(Container)`
-  height: calc(100vh - 20px - 8px - 56px);
+  height: calc(100vh - (8px + 56px));
   overflow-y: scroll;
   &::-webkit-scrollbar {
     display: none;
   }
 `;
-export const FooterContainer = styled(Container)`
-  margin: 4px 0;
+export const FooterContainer = styled('div')`
+  padding: 4px;
   height: 56px;
+  display: flex;
+  gap: 4px;
 `;

@@ -9,7 +9,10 @@ export const applyUrlSchema = yup
   .required('이벤트 응모 URL을 입력해주세요.')
   .matches(/^(http|https):\/\//, '이벤트 응모 URL은 http:// 또는 https://로 시작해야 해요.')
   .test((value, ctx) => {
-    const groups = /^(http|https):\/\/([a-zA-Z0-9\-.]+\.[a-zA-Z]{1,}(\/\S*)?)$/.exec(value);
+    const groups =
+      /^(http:\/\/|https:\/\/)([a-z0-9가-힣]+([-.]{1}[a-z0-9가-힣]+)*\.[a-z가-힣]{2,5}(:[0-9]{1,5})?(\/.*)?)$/.exec(
+        value,
+      );
     if (!groups)
       return ctx.createError({
         message: '이벤트 응모 URL은 http(s)://eventu.co.kr 와 같은 URL형식이여야 해요.',
@@ -50,25 +53,28 @@ export const detailFormStep1Schema = yup.object({
     .min(2, '주최사명은 2자 이상이여야 해요.')
     .max(15, '주최사명은 15자 이하여야 해요.'),
   eventImageFile: yup.string(),
-  eventApplyPlatformId: yup.number().required('응모 플랫폼을 선택해 주세요.'),
+  eventApplyPlatformId: yup
+    .number()
+    .required('응모 플랫폼을 선택해 주세요.')
+    .min(1, '응모 플랫폼을 선택해 주세요.'),
 });
 
 export const detailFormStep2Schema = yup.object({
   eventNm: yup
     .string()
-    .transform(value => value.trim())
+    .transform(value => value?.trim())
     .required('이벤트명을 작성해주세요.')
     .min(2, '이벤트명은 2자 이상이여야 해요.')
     .max(30, '이벤트명은 30자 이하이여야 해요.'),
   eventContent: yup
     .string()
-    .transform(value => value.trim())
+    .transform(value => value?.trim())
     .required('이벤트 내용을 작성해주세요.')
     .min(10, '이벤트 내용은 10자 이상이여야 해요.')
     .max(300, '이벤트 내용은 300자 이하이여야 해요.'),
   eventHint: yup
     .string()
-    .transform(value => value.trim())
+    .transform(value => value?.trim())
     .test(
       'empty-or-range-2-30',
       '힌트는 공란이거나 2자에서 30자 사이여야 해요.',

@@ -8,14 +8,6 @@ import {
 import { InferType } from 'yup';
 
 declare module Event {
-  interface Keyword {
-    keywordCategoryId: number;
-    keywordCategoryNm?: string;
-    keywordId?: number;
-    keywordNm: string;
-    displayOrder?: number;
-  }
-
   namespace Request {
     type Existence = {
       eventApplyUrl: string;
@@ -37,9 +29,10 @@ declare module Event {
     };
     type Modify = Register;
   }
+
   namespace Response {
     type Existence = {
-      existYn: string;
+      existYn: 'Y' | 'N';
     };
     type Register = {
       eventId: number;
@@ -58,9 +51,9 @@ declare module Event {
       eventAnnouncementDt: number;
       eventStartDt: number;
       eventEndDt: number;
-      verifyYn: string;
-      deleteYn: string;
-      blockYn: string;
+      verifyYn: 'Y' | 'N';
+      deleteYn: 'Y' | 'N';
+      blockYn: 'Y' | 'N';
       eventImageUrl: string;
       keywordList: Keyword[];
       eventViews: number;
@@ -71,6 +64,53 @@ declare module Event {
       updateMemberId: number;
       updateDtm: number;
     };
+    type LinkHistory = {
+      eventLinkHistoryId: number;
+      registerMemberId: number;
+      registerDtm: number;
+    };
+    type ApplyHistory = {
+      eventApplyHistoryId: number;
+      registerMemberId: number;
+      registerDtm: number;
+    };
+    type Codes = {
+      eventApplyTypeList: ApplyType[];
+      eventApplyPlatformList: ApplyPlatform[];
+      keywordCategoryList: KeywordCategory[];
+    };
+  }
+
+  interface AnnouncementType {
+    label: string;
+    value: number;
+    displayOrder: number;
+    displayYn: 'Y' | 'N';
+  }
+  interface ApplyPlatform {
+    label: string;
+    value: number;
+    iconUrl: string;
+    displayOrder: number;
+    displayYn: 'Y' | 'N';
+  }
+  interface ApplyType {
+    label: string;
+    value: number;
+    displayOrder: number;
+    displayYn: 'Y' | 'N';
+  }
+  interface KeywordCategory {
+    keywordCategoryId: number;
+    keywordCategoryNm: string;
+    displayOrder: number;
+  }
+  interface Keyword {
+    keywordCategoryId: number;
+    keywordCategoryNm?: string;
+    keywordId?: number;
+    keywordNm: string;
+    displayOrder?: number;
   }
 
   declare namespace Write {

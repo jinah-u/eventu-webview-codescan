@@ -1,6 +1,6 @@
 import { EventUBtn } from 'components';
 import { eventUColor } from 'constants/colors';
-import { useModal, usePostMessage } from 'hooks';
+import { useModal, usePostMessage, useRoute } from 'hooks';
 import { useState } from 'react';
 import { PostMessageService } from 'services';
 import { dateTimeUtils } from 'utils';
@@ -9,6 +9,7 @@ const WebViewInterfaceTest = () => {
   const instance = new PostMessageService();
   const { modal, route, imgCrop, storage, loading, externalBrowser } = usePostMessage(instance);
   const { openLuckPrize, openDatePicker, openSelect } = useModal(instance);
+  const navigate = useRoute();
   const [promiseData, setPromiseData] = useState('');
   const [selectedOption, setSelectedOption] = useState('선택2');
   const handleClick = async () => {
@@ -147,38 +148,28 @@ const WebViewInterfaceTest = () => {
     });
     if (result) setPromiseData(JSON.stringify(result));
   };
-  const handleRoute = (path: string) => {
-    route({
-      isHeader: true,
-      isBottomTab: true,
-      eventType: 'push',
-      direction: 'left',
-      path,
-      leftBtn: { type: 'notification' },
-      rightBtn: { type: 'search' },
-    });
-  };
   const handleImageCrop = async () => {
     const result = await imgCrop({ width: 100, height: 100, cropping: true, includeBase64: true });
     console.log(result);
   };
   const setItem = async () => {
     const result = await storage({
-      type: 'set',
-      data: { key: 'user', value: 'user info test, token' },
+      eventType: 'set',
+      key: 'user',
+      value: 'user info test, token',
     });
     console.log('set', result);
   };
   const getItem = async () => {
-    const result = await storage({ type: 'get', data: { key: 'user' } });
+    const result = await storage({ eventType: 'get', key: 'user' });
     console.log('get', result);
   };
   const removeItem = async () => {
-    const result = await storage({ type: 'remove', data: { key: 'user' } });
+    const result = await storage({ eventType: 'remove', key: 'user' });
     console.log('remove', result);
   };
   const clearItem = async () => {
-    const result = await storage({ type: 'clear', data: {} });
+    const result = await storage({ eventType: 'clear', key: 'user' });
     console.log('clear', result);
   };
   const loadingTest = () => {
@@ -225,23 +216,13 @@ const WebViewInterfaceTest = () => {
         </li>
 
         <li>
-          <EventUBtn buttontype="primaryOutline" onClick={() => handleRoute('/')}>
-            routing home
+          <EventUBtn buttontype="primaryOutline" onClick={() => navigate('eventWrite')}>
+            이벤트 글쓰기
           </EventUBtn>
         </li>
         <li>
-          <EventUBtn buttontype="primaryOutline" onClick={() => handleRoute('/interface-test')}>
+          <EventUBtn buttontype="primaryOutline" onClick={() => navigate('mypage')}>
             interface
-          </EventUBtn>
-        </li>
-        <li>
-          <EventUBtn buttontype="primaryOutline" onClick={() => handleRoute('/test')}>
-            add screen
-          </EventUBtn>
-        </li>
-        <li>
-          <EventUBtn buttontype="primaryOutline" onClick={() => handleRoute('/')}>
-            routing home
           </EventUBtn>
         </li>
         <li>

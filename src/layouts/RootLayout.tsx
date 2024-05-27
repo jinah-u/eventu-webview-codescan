@@ -1,18 +1,22 @@
 import { Container, Snackbar, styled } from '@mui/material';
 import { useReceiveMessage } from 'hooks';
-import { Outlet } from 'react-router-dom';
-import { MessageService } from 'services';
+import { useEffect } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
+import { PostMessageService } from 'services';
 import { snackbarStore } from 'stores';
 const RootLayoutContainer = styled(Container)(() => ({
   minWidth: 360,
   padding: 0,
-  // backgroundColor: theme.palette.black2.main,
 }));
 const RootLayout = () => {
-  const service = new MessageService();
-  useReceiveMessage(service);
+  const service = new PostMessageService();
   const { onClose, open: snackbar, message: snackbarMsg } = snackbarStore();
-
+  let location = useLocation();
+  useReceiveMessage();
+  useEffect(() => {
+    const webViewHeight = Math.max(document.body.offsetHeight, document.body.scrollHeight);
+    service.postMessage({ type: 'init', payload: { webViewHeight } });
+  }, [location]);
   return (
     <RootLayoutContainer>
       <Outlet />

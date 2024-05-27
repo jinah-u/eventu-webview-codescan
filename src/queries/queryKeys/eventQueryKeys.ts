@@ -12,8 +12,16 @@ const eventQueryKeys = createQueryKeys('event', {
     queryFn: async () => await eventWriteService.requestIsEventExist(event),
   }),
   getEventDetail: (eventId: number) => ({
-    queryKey: ['event', 'getDetail', eventId],
+    queryKey: ['event', 'getEventDetail', eventId],
     queryFn: async () => await eventDetailService.requestGetEventDetail(eventId),
+  }),
+  getEventLinkHistory: (eventId: number) => ({
+    queryKey: ['event', 'getEventLinkHistory', eventId],
+    queryFn: async () => await eventDetailService.requestGetEventLinkHistory(eventId),
+  }),
+  getEventApplyHistory: (eventId: number) => ({
+    queryKey: ['event', 'getEventApplyHistory', eventId],
+    queryFn: async () => await eventDetailService.requestGetEventApplyHistory(eventId),
   }),
 });
 

@@ -12,7 +12,7 @@ interface ImageContainerProps extends Pick<ImageProps, 'ratio'> {}
 const S = {
   ImageContainer: styled('div')<ImageContainerProps>`
     position: relative;
-    padding-bottom: ${({ ratio }) => ((ratio.x / ratio.y) * 100).toFixed(2)}%;
+    padding-bottom: ${({ ratio }) => ((ratio.y / ratio.x) * 100).toFixed(2)}%;
   `,
   Image: styled('img')`
     position: absolute;

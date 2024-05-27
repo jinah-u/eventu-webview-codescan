@@ -1,5 +1,6 @@
 declare module Message {
   type MessageType =
+    | 'init'
     | 'route'
     | 'error'
     | 'modal'
@@ -10,24 +11,13 @@ declare module Message {
     | 'authorization'
     | 'deep-link'
     | 'loading';
+  interface InitEvent {
+    webViewHeight: number;
+  }
   type RouteEvent = Route.Data;
   type ModalEvent = Modal.ModalData;
-  interface RequestStorageEvent {
-    type: AppStorage.StorageEventType;
-    data:
-      | AppStorage.Request.SetStorageItem
-      | AppStorage.Request.GetStorageItem
-      | AppStorage.Request.RemoveStorageItem
-      | AppStorage.Request.ClearStorage;
-  }
-  interface ResponseStorageEvent {
-    type: AppStorage.StorageEventType;
-    data:
-      | AppStorage.Response.SetStorageItem
-      | AppStorage.Response.GetStorageItem
-      | AppStorage.Response.RemoveStorageItem
-      | AppStorage.Response.ClearStorage;
-  }
+  type RequestStorageEvent = AppStorage.Request;
+  type ResponseStorageEvent = AppStorage.Response;
   interface ImageCropEvent {
     data?: string;
     mime?: string;
@@ -59,6 +49,7 @@ declare module Message {
     type: 'show' | 'hide';
   }
   type MessagePayloadType =
+    | InitEvent
     | RouteEvent
     | ModalEvent
     | StorageEvent

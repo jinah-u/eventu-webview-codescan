@@ -8,4 +8,34 @@ declare module Route {
     isBottomTab?: boolean;
     title?: string;
   }
+  type RouteNameType =
+    | 'home'
+    | 'login'
+    | 'search'
+    | 'event'
+    | 'feed'
+    | 'mypage'
+    | 'eventDetail'
+    | 'eventWrite'
+    | 'notification'
+    | 'luckyPrize'
+    | 'benefit'
+    | 'magazine'
+    | 'magazineDetail'
+    | 'todayOfMission'
+    | 'inviteFriend'
+    | 'setting'
+    | 'pushSetting'
+    | 'accountManagement'
+    | 'notice'
+    | 'customerCenter'
+    | 'termsOfService'
+    | 'changePhoneNumber'
+    | 'qna'
+    | 'qnaWrite'
+    | 'qnaDetail'
+    | 'userProfile'
+    | 'userProfileEdit'
+    | 'pointHistory'
+    | 'userClass';
 }

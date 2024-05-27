@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Event } from 'types/event';
 import { useLocation, useParams } from 'react-router-dom';
 import ApplyUrlFormPage from './ApplyUrlForm';
 import DetailFormPage from './DetailForm';
+import { eventStore } from 'stores';
 
 const EventWritePage = () => {
   const pathParams = useParams();
@@ -18,6 +19,11 @@ const EventWritePage = () => {
       eventApplyUrl: eventApplyUrl,
     } as unknown as Event.Write.DetailFormValues);
   };
+
+  const { fetchCodes } = eventStore();
+  useEffect(() => {
+    fetchCodes();
+  }, []);
 
   return (
     <>

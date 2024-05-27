@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   EventUBtn,
   EventUCheckbox,
@@ -15,7 +15,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { Event } from 'types/event';
 import * as Container from './component/Container';
 import { detailFormDefaultValues } from 'constants/eventWrite';
-import { EventWriteService } from 'services/eventWriteService';
 import {
   applyUrlApiSchema,
   detailFormSchema,
@@ -23,11 +22,9 @@ import {
   detailFormStep2Schema,
   detailFormStep3Schema,
 } from './formValidator';
-import { eventApplyTypeStore, snackbarStore } from 'stores';
+import { eventStore, snackbarStore } from 'stores';
 import ChipRadio from './component/form-control/ChipRadio';
-import eventApplyPlatformStore from 'stores/eventApplyPlatform';
 import FatRadio from './component/form-control/FatRadio';
-import eventAnnouncementTypeStore from 'stores/eventAnnouncementType.store';
 import KeywordControl from './component/form-control/KeywordControl';
 import EventUHtmlSelect from 'components/forms/EventUHtmlSelect';
 import EventUHtmlDatePicker from 'components/forms/EventUHtmlDatePicker';
@@ -42,7 +39,6 @@ import { dateTimeUtils } from 'utils';
 import useDetailFormModal from './component/modal/useDetailFormModal.hook';
 import useImgCrop from 'hooks/useImgCrop.hook';
 import { AxiosError } from 'axios';
-import useAppStorage from 'hooks/useAppStorage';
 
 interface DetailFormProps {
   initValues: Event.Write.DetailFormValues;
@@ -62,15 +58,12 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
     openAlertError,
   } = useDetailFormModal(postMessageService);
   const { openToSnackbar } = snackbarStore();
-  const { setItem, getItem, removeItem } = useAppStorage(postMessageService);
 
   const isNew = eventId === 0;
   const navigate = useNavigate();
   const goEventDetailPage = (eventId: number) => navigate('/event/' + eventId);
 
-  const { eventApplyTypes } = eventApplyTypeStore();
-  const { eventApplyPlatforms } = eventApplyPlatformStore();
-  const { eventAnnouncementTypes } = eventAnnouncementTypeStore();
+  const { announcementTypes, applyTypes, applyPlatforms, setWriteFormValues } = eventStore();
 
   const [currentStep, setCurrentStep] = useState<number>(1);
   const getSchemaByCurrentStep = (step: number) => {
@@ -109,7 +102,6 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
         registerEvent
           .mutateAsync({ formValues: submitValues })
           .then(async result => {
-            removeItem('eventWriteFormValues');
             await openAlertRegisterComplete();
             goEventDetailPage(result!.eventId);
           })
@@ -164,6 +156,11 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
     }
   };
 
+  useEffect(() => {
+    // eventStore.setWriteFormValues
+    setWriteFormValues(formValues);
+  }, [formValues]);
+
   return (
     <Container.FormPageContainer>
       <form onSubmit={handleSubmit(onFormValid, onFormInvalid)}>
@@ -203,7 +200,7 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
               render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => (
                 <EventUField descLeft={error?.message} error={!!error}>
                   <Container.ApplyPlatformInputContainer>
-                    {eventApplyPlatforms
+                    {applyPlatforms
                       .filter(e => e.displayYn === 'Y')
                       .sort((a, b) => b.displayOrder - a.displayOrder)
                       .map(e => (
@@ -247,7 +244,7 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
               control={control}
               render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => (
                 <EventUField descLeft={error?.message} error={!!error}>
-                  {!!window.ReactNativeWebView && (
+                  {postMessageService.isWebView && (
                     <EventUPhotoPicker
                       value={value}
                       onClick={async () => {
@@ -259,7 +256,7 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
                       error={!!error}
                     />
                   )}
-                  {!window.ReactNativeWebView && (
+                  {!postMessageService.isWebView && (
                     <EventUHtmlPhotoPicker
                       value={value}
                       onChange={onChange}
@@ -279,17 +276,17 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
                   required
                   descLeft={error?.message}
                   error={!!error}>
-                  {!!window.ReactNativeWebView && (
+                  {postMessageService.isWebView && (
                     <EventUSelect
-                      placeholder={eventApplyTypes.find(e => e.value === value)?.label || '선택'}
+                      placeholder={applyTypes.find(e => e.value === value)?.label || '선택'}
                       selected={!!value}
                       value={value}
                       onClick={async () => {
                         const selectedLabel = await openSelect({
-                          selectOptions: eventApplyTypes.map(e => e.label),
-                          selectedOption: eventApplyTypes.find(e => e.value === value)?.label,
+                          selectOptions: applyTypes.map(e => e.label),
+                          selectedOption: applyTypes.find(e => e.value === value)?.label,
                         });
-                        const selectedValue = eventApplyTypes.find(
+                        const selectedValue = applyTypes.find(
                           e => e.label === selectedLabel,
                         )?.value;
                         selectedValue ? onChange(selectedValue) : onChange(value);
@@ -298,9 +295,9 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
                       error={!!error}
                     />
                   )}
-                  {!window.ReactNativeWebView && (
+                  {!postMessageService.isWebView && (
                     <EventUHtmlSelect
-                      options={eventApplyTypes.map(t => ({
+                      options={applyTypes.map(t => ({
                         label: t.label,
                         value: t.value + '',
                       }))}
@@ -403,7 +400,7 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
                   }
                   error={!!error}>
                   <div style={{ display: 'flex', gap: 12 }}>
-                    {!!window.ReactNativeWebView && (
+                    {postMessageService.isWebView && (
                       <>
                         <EventUDatePicker
                           placeholder={
@@ -465,7 +462,7 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
                         />
                       </>
                     )}
-                    {!window.ReactNativeWebView && (
+                    {!postMessageService.isWebView && (
                       <>
                         <EventUHtmlDatePicker
                           value={value?.eventStartDt}
@@ -500,7 +497,7 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
                   descLeft={error?.message}
                   error={!!error}>
                   <div style={{ display: 'flex', gap: 12 }}>
-                    {eventAnnouncementTypes
+                    {announcementTypes
                       .filter(e => e.displayYn === 'Y')
                       .sort((a, b) => b.displayOrder - a.displayOrder)
                       .map(e => (
@@ -518,13 +515,13 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
                 </EventUField>
               )}
             />
-            {formValues.eventAnnouncementTypeId && (
+            {!!formValues.eventAnnouncementTypeId && (
               <Controller
                 name="eventAnnouncementDt"
                 control={control}
                 render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => (
                   <EventUField descLeft={error?.message} error={!!error}>
-                    {window.ReactNativeWebView ? (
+                    {postMessageService.isWebView ? (
                       <EventUDatePicker
                         placeholder={value || '선택'}
                         selected={!!value}
@@ -583,31 +580,6 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
                 </EventUField>
               )}
             />
-            {/* <EventUBtn
-              onClick={async () => {
-                await setItem(
-                  'eventWriteFormValues',
-                  JSON.stringify({ ...formValues, eventApplyUrl: '' }),
-                );
-              }}
-              buttontype="primaryFilled">
-              임시저장
-            </EventUBtn>
-            <EventUBtn
-              onClick={async () => {
-                const item = await getItem('eventWriteFormValues');
-                alert(item);
-              }}
-              buttontype="primaryFilled">
-              조회
-            </EventUBtn>
-            <EventUBtn
-              onClick={async () => {
-                await removeItem('eventWriteFormValues');
-              }}
-              buttontype="primaryFilled">
-              삭제
-            </EventUBtn> */}
           </EventWriteCard>
         </Container.FormContentContainer>
         <Container.FooterContainer>
