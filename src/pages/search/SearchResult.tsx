@@ -32,12 +32,16 @@ const SearchResult = ({
 
   const searchWordParam = searchParams.get('searchWord');
 
-  const [brandPrizeResults, setBrandPrizeResults] = useState<Array<SearchKeywordResponse>>([]);
-  const [eventResults, setEventResults] = useState<Array<SearchEventResponse>>([]);
+  const [totalBrandPrizeResults, setTotalBrandPrizeResults] = useState<
+    Array<SearchKeywordResponse>
+  >([]);
+  const [totalEventResults, setTotalEventResults] = useState<Array<SearchEventResponse>>([]);
+  const [totalBrandPrizeCnt, setTotalBrandPrizeCnt] = useState<number>(0);
+  const [totalEventCnt, setTotalEventCnt] = useState<number>(0);
 
   const searchQuery = useSearchQuery.useGetSearchResultQuery();
 
-  const isSearchResult = brandPrizeResults.length > 0 || eventResults.length > 0;
+  const isSearchResult = totalBrandPrizeCnt > 0 || totalEventCnt > 0;
 
   useEffect(() => {
     if (!!searchWordParam) {
@@ -60,14 +64,16 @@ const SearchResult = ({
             'thumbnail_img_url',
           ],
           searchWord: searchWord,
+          size: 4,
         })
         .then(response => {
           if (response && response.code === '000000')
-            setBrandPrizeResults(
+            setTotalBrandPrizeResults(
               response.result.hits.hits.map(
                 (el: any) => el._source,
               ) as Array<SearchKeywordResponse>,
             );
+          setTotalBrandPrizeCnt(response.result.hits.total.value);
         });
     }, 100),
     [searchQuery],
@@ -94,12 +100,14 @@ const SearchResult = ({
             'total_apply_member_cnt',
           ],
           searchWord: searchWord,
+          size: 4,
         })
         .then(response => {
           if (response && response.code === '000000')
-            setEventResults(
+            setTotalEventResults(
               response.result.hits.hits.map((el: any) => el._source) as Array<SearchEventResponse>,
             );
+          setTotalEventCnt(response.result.hits.total.value);
         });
     }, 100),
     [searchQuery],
@@ -119,8 +127,10 @@ const SearchResult = ({
 
       {/* 결과목록화면 */}
       <SearchResultSelector
-        brandPrizeResults={brandPrizeResults}
-        eventResults={eventResults}
+        totalBrandPrizeResults={totalBrandPrizeResults}
+        totalEventResults={totalEventResults}
+        totalBrandPrizeCnt={totalBrandPrizeCnt}
+        totalEventCnt={totalEventCnt}
         isShow={!!searchWordParam && isSearchResult}
       />
     </SearchResultWrapper>

@@ -50,12 +50,6 @@ declare module 'Search' {
     total_apply_member_cnt?: number;
   }
 
-  interface ResultData {
-    text: string;
-    value: number;
-    data?: Array<SearchKeywordResponse | SearchEventResponse>;
-  }
-
   interface IsShowProps {
     isShow: boolean;
   }

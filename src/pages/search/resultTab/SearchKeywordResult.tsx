@@ -1,17 +1,89 @@
 import React from 'react';
-import SearchResultList from '../component/SearchResultList';
-import { ResultData } from 'Search';
-import { Divider } from '@mui/material';
+import { styled } from '@mui/material';
+import { InfiniteScroll } from '../../../components';
+import SearchBrandPrizeItem from '../component/SearchBrandPrizeItem';
+import { useSearchParams } from 'react-router-dom';
+import { SearchOptions } from 'Search';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { SearchService } from '../../../services/searchService';
 
-interface SearchKeywordResultProps {
-  resultDatas: ResultData[];
-}
+const SearchResultListWrapper = styled('div')({
+  marginTop: '50px',
+  padding: '0 20px 40px',
+});
+const ResultTitle = styled('div')(({ theme }) => ({
+  ...theme.typography.body1B,
+  marginBottom: '20px',
+  lineHeight: '24px',
+  color: theme.palette.black80.main,
+}));
+const ResultItemsWrapper = styled('div')({
+  display: 'grid',
+  rowGap: '36px',
+});
 
-const SearchKeywordResult = ({ resultDatas }: SearchKeywordResultProps) => {
+const SearchKeywordResult = () => {
+  const [searchParams, setSearchParms] = useSearchParams();
+
+  const searchWordParam = searchParams.get('searchWord');
+
+  const searchService = new SearchService();
+
+  const searchBrandPrizeResults = async (pageParam: number) => {
+    const searchOptions: SearchOptions = {
+      index: 'keywords',
+      queryType: 'default',
+      resultColumn: ['category_id', 'category_nm', 'keyword_id', 'keyword_nm', 'thumbnail_img_url'],
+      searchWord: searchWordParam || '',
+    };
+    return searchService.getInfinitySearchResults({
+      ...searchOptions,
+      start: pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10,
+      size: pageParam === 1 ? 20 : 10,
+    });
+  };
+
+  const brandPrizeResults = useInfiniteQuery({
+    queryKey: ['searchBrandPrizeResults', searchWordParam],
+    queryFn: ({ pageParam, queryKey }) => searchBrandPrizeResults(pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, pages) => {
+      const totalCnt = lastPage.total.value;
+      const totalPageLength = totalCnt <= 20 ? 1 : Math.floor(totalCnt / 10);
+      if (totalPageLength > pages.length) {
+        return pages.length + 1;
+      } else {
+        return undefined;
+      }
+    },
+  });
+
   return (
-    <>
-      <SearchResultList resultData={resultDatas[1]} />
-    </>
+    <SearchResultListWrapper>
+      <ResultTitle>브랜드/경품</ResultTitle>
+      <InfiniteScroll useInfiniteQueryResult={brandPrizeResults}>
+        <ResultItemsWrapper>
+          {brandPrizeResults.data?.pages.map((group: any) => (
+            <ResultItemsWrapper>
+              {group.hits.map((el: any) => {
+                const brandPrizeData = el._source;
+                return (
+                  <SearchBrandPrizeItem
+                    key={brandPrizeData.keyword_id}
+                    categoryNm={brandPrizeData.category_nm}
+                    keywordNm={brandPrizeData.keyword_nm}
+                    // thumbnailImgUrl={brandPrizeData.thumbnail_img_url}
+                    thumbnailImgUrl={
+                      'https://i.namu.wiki/i/9p8OVxJTce_f2HnuZF1QOU6qMSHqXBHdkcx3q_hlGxvhcyaOXKxBVyoDkeg-Cb4Nx2p60W0AUh6RzjAH59vHwQ.svg'
+                    }
+                  />
+                );
+              })}
+            </ResultItemsWrapper>
+          ))}
+        </ResultItemsWrapper>
+      </InfiniteScroll>
+    </SearchResultListWrapper>
   );
 };
 

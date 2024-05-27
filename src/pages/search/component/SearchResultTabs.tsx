@@ -1,11 +1,16 @@
 import { Divider, styled, Theme } from '@mui/material';
 import React from 'react';
-import { ResultData } from 'Search';
 
 interface SearchResultTabsProps {
   activeTab: number;
   setActiveTab: React.Dispatch<React.SetStateAction<number>>;
-  resultDatas: ResultData[];
+  tabInfo: tabInfo[];
+  totalBrandPrizeCnt: number;
+  totalEventCnt: number;
+}
+interface tabInfo {
+  text: string;
+  value: number;
 }
 interface TabBtnItemProps {
   isActive: boolean;
@@ -64,17 +69,23 @@ const TabBtnItem = ({ isActive, isTotal, text, count, onClick }: TabBtnItemProps
   </>
 );
 
-const SearchResultTabs = ({ activeTab, setActiveTab, resultDatas }: SearchResultTabsProps) => {
+const SearchResultTabs = ({
+  activeTab,
+  setActiveTab,
+  tabInfo,
+  totalBrandPrizeCnt,
+  totalEventCnt,
+}: SearchResultTabsProps) => {
   return (
     <SearchResultTabsWrapper>
-      {resultDatas.map(resultData => (
+      {tabInfo.map(info => (
         <TabBtnItem
-          key={resultData.value}
-          isActive={resultData.value === activeTab}
-          isTotal={resultData.value === 0}
-          text={resultData.text}
-          count={resultData.data?.length}
-          onClick={() => setActiveTab(resultData.value)}
+          key={info.value}
+          isActive={info.value === activeTab}
+          isTotal={info.value === 0}
+          text={info.text}
+          count={info.value === 1 ? totalBrandPrizeCnt : totalEventCnt}
+          onClick={() => setActiveTab(info.value)}
         />
       ))}
     </SearchResultTabsWrapper>
