@@ -7,7 +7,7 @@ import { dateTimeUtils } from 'utils';
 
 const WebViewInterfaceTest = () => {
   const instance = new PostMessageService();
-  const { modal, route, imgCrop, storage, loading, externalBrowser } = usePostMessage(instance);
+  const { modal, imgCrop, storage, loading, externalBrowser } = usePostMessage(instance);
   const { openLuckPrize, openDatePicker, openSelect } = useModal(instance);
   const navigate = useRoute();
   const [promiseData, setPromiseData] = useState('');
@@ -216,12 +216,16 @@ const WebViewInterfaceTest = () => {
         </li>
 
         <li>
-          <EventUBtn buttontype="primaryOutline" onClick={() => navigate('eventWrite')}>
+          <EventUBtn
+            buttontype="primaryOutline"
+            onClick={() => navigate({ pathname: 'eventWrite' })}>
             이벤트 글쓰기
           </EventUBtn>
         </li>
         <li>
-          <EventUBtn buttontype="primaryOutline" onClick={() => navigate('mypage')}>
+          <EventUBtn
+            buttontype="primaryOutline"
+            onClick={() => navigate({ pathname: 'eventWrite' })}>
             interface
           </EventUBtn>
         </li>

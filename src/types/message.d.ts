@@ -1,4 +1,5 @@
 declare module Message {
+  type MessageStateType = 'ready' | 'loading';
   type MessageType =
     | 'init'
     | 'route'
@@ -10,7 +11,8 @@ declare module Message {
     | 'external-browser'
     | 'authorization'
     | 'deep-link'
-    | 'loading';
+    | 'loading'
+    | 'notification';
   interface InitEvent {
     webViewHeight: number;
   }
@@ -18,6 +20,8 @@ declare module Message {
   type ModalEvent = Modal.ModalData;
   type RequestStorageEvent = AppStorage.Request;
   type ResponseStorageEvent = AppStorage.Response;
+  type ImageCropRequstEvent = ImageCropPicker.Request;
+  type ImageCropResponseEvent = ImageOrVideo;
   interface ImageCropEvent {
     data?: string;
     mime?: string;
@@ -47,6 +51,10 @@ declare module Message {
   }
   interface LoadingEvent {
     type: 'show' | 'hide';
+  }
+  interface NotificationEvent {
+    type: 'markAsRead';
+    notificationId: string;
   }
   type MessagePayloadType =
     | InitEvent

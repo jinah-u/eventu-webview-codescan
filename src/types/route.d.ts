@@ -9,6 +9,7 @@ declare module Route {
     title?: string;
   }
   type RouteNameType =
+    | 'back'
     | 'home'
     | 'login'
     | 'search'
@@ -38,4 +39,8 @@ declare module Route {
     | 'userProfileEdit'
     | 'pointHistory'
     | 'userClass';
+  interface NavigateProps {
+    pathname: RouteNameType;
+    option?: string;
+  }
 }
