@@ -12,7 +12,8 @@ declare module Message {
     | 'authorization'
     | 'deep-link'
     | 'loading'
-    | 'notification';
+    | 'notification'
+    | 'share-sheet';
   interface InitEvent {
     webViewHeight: number;
   }
@@ -56,6 +57,9 @@ declare module Message {
     type: 'markAsRead';
     notificationId: string;
   }
+  interface ShareSheetEvent {
+    message: string;
+  }
   type MessagePayloadType =
     | InitEvent
     | RouteEvent
@@ -67,7 +71,8 @@ declare module Message {
     | ExternalBrowserEvent
     | AuthorizationEvent
     | DeepLinkEvent
-    | LoadingEvent;
+    | LoadingEvent
+    | ShareSheetEvent;
   type MessageOption = { isAsync: boolean };
   interface MessageData<PayloadType> {
     type: MessageType;

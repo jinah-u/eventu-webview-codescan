@@ -1,14 +1,158 @@
 import { Event } from 'types/event';
 import Api from './api';
+import dayjs from 'dayjs';
+import { dateTimeUtils } from 'utils';
 
+// todo: Page type 공통 모듈에 추가
+interface Page<T> {
+  list: T[];
+  pagination: any;
+}
 class EventService extends Api {
   constructor() {
     super(`${process.env.REACT_APP_REST_API_URL}/v1/events`);
   }
 
-  requestEventCodes = async () => {
+  // 코드성 데이터 조회
+  requestGetEventCodes = async () => {
     const { result } = await this.get<Event.Response.Codes>('/codes');
     return result;
+  };
+
+  // 이벤트 존재여부 조회
+  requestIsEventExist = async (event: Event.Request.Existence) => {
+    const { result } = await this.get<Event.Response.Existence>('/existence', {
+      eventApplyUrl: event.eventApplyUrl,
+    });
+
+    return result;
+  };
+
+  // 이벤트 상세 조회
+  requestGetEventDetail = async (eventId: number) => {
+    const { result } = await this.get<Event.Response.Detail>(`/${eventId}`);
+    return result;
+  };
+
+  // 이벤트 등록
+  requestRegisterEvent = async (values: Event.Write.DetailFormValues) => {
+    // todo: 이미지 등록 api, get imageFileId
+    const imageFileId = 1;
+
+    const data: Event.Request.Register = {
+      ...values,
+      eventImageFileId: imageFileId,
+      eventHint: values.eventHint ? values.eventHint : undefined,
+      eventStartDt: dayjs(values.eventDtRange.eventStartDt).unix(),
+      eventEndDt: dayjs(values.eventDtRange.eventEndDt).unix(),
+      eventAnnouncementTypeId: values.eventAnnouncementTypeId
+        ? values.eventAnnouncementTypeId
+        : undefined,
+      eventAnnouncementDt: values.eventAnnouncementDt
+        ? dayjs(values.eventAnnouncementDt).unix()
+        : undefined,
+    };
+
+    const response = await this.post<Event.Response.Register, Event.Request.Register>('', data);
+    return response.result;
+  };
+
+  // 이벤트 수정
+  requestModifyEvent = async (eventId: number, values: Event.Write.DetailFormValues) => {
+    // todo: 이미지 등록 api, get imageFileId
+    const imageFileId = 1;
+
+    const data: Event.Request.Register = {
+      ...values,
+      eventImageFileId: imageFileId,
+      eventHint: values.eventHint ? values.eventHint : undefined,
+      eventStartDt: dayjs(values.eventDtRange.eventStartDt).unix(),
+      eventEndDt: dayjs(values.eventDtRange.eventEndDt).unix(),
+      eventAnnouncementTypeId: values.eventAnnouncementTypeId
+        ? values.eventAnnouncementTypeId
+        : undefined,
+      eventAnnouncementDt: values.eventAnnouncementDt
+        ? dayjs(values.eventAnnouncementDt).unix()
+        : undefined,
+    };
+
+    const response = await this.put<null, Event.Request.Modify>(`/${eventId}`, data);
+    return response.result;
+  };
+
+  // 이벤트 링크 이동(응모하기) 이력 조회
+  requestGetEventLinkHistory = async (eventId: number) => {
+    const { result } = await this.get<Page<Event.Response.LinkHistory>>(`/${eventId}/link-history`);
+    return result?.list;
+  };
+
+  // 이벤트 링크 이동 이력 삽입
+  requestRegisterLinkHistory = async (eventId: number) => {
+    const { result } = await this.post<null, null>(`/${eventId}/link-history`);
+    return result;
+  };
+
+  // 이벤트 응모완료 이력 조회
+  requestGetEventApplyHistory = async (eventId: number) => {
+    const { result } = await this.get<Page<Event.Response.ApplyHistory>>(
+      `/${eventId}/apply-history`,
+    );
+    return result?.list;
+  };
+
+  // 이벤트 응모완료 이력 삽입
+  requestRegisterApplyHistory = async (eventId: number) => {
+    const { result } = await this.post<Event.Response.RegisterApplyHistory, null>(
+      `/${eventId}/apply-history`,
+    );
+    return result;
+  };
+
+  // 이벤트 관심 조회
+  requestGetEventInterest = async (eventId: number) => {
+    const { result } = await this.get<Event.Response.Interest>(`${eventId}/interest`);
+    return result;
+  };
+
+  // 이벤트 관심 설정
+  requestSetEventInterest = async (eventId: number, isInterest: boolean) => {
+    const data: Event.Request.Interest = { interestYn: isInterest ? 'Y' : 'N' };
+    const { result } = await this.post<null, Event.Request.Interest>(`${eventId}/interest`, data);
+
+    return result;
+  };
+
+  /**
+   * ...helpers
+   */
+  convertEventDetailToFormValues = (detail: Event.Response.Detail) => {
+    const formValues: Event.Write.DetailFormValues = {
+      // step1
+      eventApplyUrl: detail.eventApplyUrl,
+      eventApplyPlatformId: detail.eventApplyPlatformId,
+      eventHost: detail.eventHost,
+      eventImageFile: detail.eventImageUrl,
+      eventApplyTypeId: detail.eventApplyTypeId,
+      // step2
+      eventNm: detail.eventNm,
+      eventHint: detail.eventHint,
+      eventContent: detail.eventContent,
+      // step3
+      keywordList: detail.keywordList,
+      eventDtRange: {
+        eventStartDt: detail.eventStartDt
+          ? dateTimeUtils.YYYYMMDD(dayjs.unix(detail.eventStartDt))
+          : '',
+        eventEndDt: detail.eventEndDt ? dateTimeUtils.YYYYMMDD(dayjs.unix(detail.eventEndDt)) : '',
+      },
+      eventAnnouncementDt: detail.eventAnnouncementDt
+        ? dateTimeUtils.YYYYMMDD(dayjs.unix(detail.eventAnnouncementDt))
+        : '',
+      eventAnnouncementTypeId: detail.eventAnnouncementTypeId,
+      isGuidelineChecked: false,
+    };
+
+    return formValues;
   };
 }
 

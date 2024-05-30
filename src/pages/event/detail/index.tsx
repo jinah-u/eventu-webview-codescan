@@ -5,7 +5,7 @@ import { EventUBtn, EventUIconBtn } from 'components';
 import { Divider } from '@mui/material';
 import { EventDetailStack } from './component/Stack';
 import AspectRatioImage from 'components/image/AspectRatioImage';
-import { EventWriteService } from 'services/eventWriteService';
+import { EventService } from 'services/eventService';
 import InfoBanner from './component/content/InfoBanner';
 import { imgSrc } from 'constants/eventDetail';
 import Title from './component/content/Title';
@@ -13,15 +13,20 @@ import Content from './component/content/Content';
 import Profile from './component/content/Profile';
 import { ReactComponent as ShareIcon } from 'assets/icons/secondary_ico_share.svg';
 import { snackbarStore } from 'stores';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import useDetailModal from './component/modal/useDetailModal.hook';
 import { PostMessageService } from 'services';
 import dayjs from 'dayjs';
 import { ReactComponent as CheckIcon } from 'assets/icons/ico_check.svg';
+import useTimer from 'hooks/useTimer.hook';
+import ApplyTooltip from './component/tooltip/ApplyTooltip';
+import useVisibilityChange from 'hooks/useVisibilityChange.hook';
+import { usePostMessage } from 'hooks';
 
 // TODO: 이벤트 상세 페이지 작업자 : 강위찬
 const EventDetailPage = () => {
-  const eventWriteService = new EventWriteService();
+  const eventService = new EventService();
+  const msgService = new PostMessageService();
 
   const navigate = useNavigate();
   const pathParams = useParams();
@@ -36,43 +41,42 @@ const EventDetailPage = () => {
     useEventQuery.useRegisterEventApplyHistoryQuery(eventId);
 
   const { openToSnackbar } = snackbarStore();
-  const { openAlertNotFound } = useDetailModal(new PostMessageService());
+  const { shareSheet } = usePostMessage(msgService);
+  const { openAlertNotFound, openModalEventLink } = useDetailModal(msgService);
+  const { start: startTooltipTimer, isCounting } = useTimer({ timeMillis: 3000 });
+  const { visibleCount, hideCount } = useVisibilityChange({});
 
-  const onClickModify = () => {
-    const detail = eventDetail.data;
+  const [isLinked, setIsLinked] = useState(false);
+  const [isLinkedThisTime, setIsLinkedThisTime] = useState(false);
+  const [isApplied, setIsApplied] = useState(false);
 
-    if (!detail) {
-      openToSnackbar('이벤트를 불러오는 중이에요');
-      return;
+  // setIsLinked
+  useEffect(() => {
+    const hist = eventLinkHistory.data;
+    if (hist && hist.length > 0) {
+      setIsLinked(true);
     }
-    if (detail.eventApplicants > 0) {
-      openToSnackbar('사람들이 참여한 이벤트는 수정이 불가능해요');
-      return;
+  }, [eventLinkHistory.data]);
+
+  // setIsApplied
+  useEffect(() => {
+    const hist = eventApplyHistory.data;
+    if (hist && hist.length > 0) {
+      setIsApplied(true);
     }
-    if (detail.verifyYn === 'Y') {
-      openToSnackbar('검수가 완료된 이벤트는 수정할 수 없어요');
-      return;
-    }
-    if (dayjs().diff(dayjs.unix(detail.registerDtm), 's') >= 60 * 60) {
-      openToSnackbar('작성 후 1시간 이내로만 수정이 가능해요');
-      return;
-    }
+  }, [eventApplyHistory.data]);
 
-    const writeFormValues = eventWriteService.convertEventDetailToFormValues(detail);
-    navigate(`/event/${eventId}/write`, { state: { writeFormValues } });
-  };
+  // open tooltip
+  useEffect(() => {
+    (() => {
+      if (isApplied) return;
+      if (!isLinkedThisTime) return;
+      if (visibleCount === 0 || hideCount === 0) return;
+      if (visibleCount !== hideCount) return;
 
-  const onClickApply = async () => {
-    await registerLinkHistory();
-  };
-
-  const onClickApplyComplete = async () => {
-    await registerApplyHistory();
-  };
-
-  const onClickShare = async () => {
-    alert('sharesheet 호출');
-  };
+      startTooltipTimer();
+    })();
+  }, [isApplied, isLinkedThisTime, visibleCount, hideCount]);
 
   useEffect(() => {
     if (!eventDetail.isLoading && !eventDetail.data) {
@@ -80,7 +84,47 @@ const EventDetailPage = () => {
         navigate(-1);
       });
     }
-  }, [eventDetail.isLoading]);
+  }, [eventDetail.data, eventDetail.isLoading]);
+
+  // handlers
+  const onClickModify = () => {
+    const detail = eventDetail.data;
+
+    if (!detail) {
+      return openToSnackbar('이벤트를 불러오는 중이에요');
+    }
+    if (detail.eventApplicants > 0) {
+      return openToSnackbar('사람들이 참여한 이벤트는 수정이 불가능해요');
+    }
+    if (detail.verifyYn === 'Y') {
+      return openToSnackbar('검수가 완료된 이벤트는 수정할 수 없어요');
+    }
+    if (dayjs().diff(dayjs.unix(detail.registerDtm), 's') >= 60 * 60) {
+      return openToSnackbar('작성 후 1시간 이내로만 수정이 가능해요');
+    }
+
+    const writeFormValues = eventService.convertEventDetailToFormValues(detail);
+    navigate(`/event/${eventId}/write`, { state: { writeFormValues } });
+  };
+
+  const onClickApply = async () => {
+    await registerLinkHistory();
+    await openModalEventLink(eventDetail.data!.eventApplyUrl);
+
+    setIsLinkedThisTime(true);
+  };
+
+  const onClickApplyComplete = async () => {
+    const result = await registerApplyHistory();
+    result?.pointHistoryId && openToSnackbar('이벤트 참여완료 포인트를 획득했어요');
+  };
+
+  const onClickShare = async () => {
+    const content = '[이벤트U] 세상의 모든 이벤트';
+    const url = `${process.env.REACT_APP_DEEPLINK_SERVICE_URL}/event/${eventId}`;
+
+    shareSheet({ message: [content, url].join('\n') });
+  };
 
   return (
     <Container.PageContainer>
@@ -109,22 +153,21 @@ const EventDetailPage = () => {
         <EventUIconBtn onClick={onClickShare} outline style={{ width: 56, height: 56 }}>
           <ShareIcon />
         </EventUIconBtn>
+        <ApplyTooltip open={isCounting}>
+          <EventUBtn
+            disabled={!isLinked || isApplied}
+            onClick={onClickApplyComplete}
+            buttontype="primaryOutline"
+            fullWidth>
+            참여완료
+            {isApplied && <CheckIcon width={20} height={20} />}
+          </EventUBtn>
+        </ApplyTooltip>
         <EventUBtn
-          disabled={
-            !eventLinkHistory.data ||
-            !eventApplyHistory.data ||
-            eventLinkHistory.data.length === 0 ||
-            eventApplyHistory.data.length > 0
-          }
-          onClick={onClickApplyComplete}
-          buttontype="primaryOutline"
+          disabled={!eventDetail.data}
+          onClick={onClickApply}
+          buttontype="primaryFilled"
           fullWidth>
-          참여완료
-          {!!eventApplyHistory.data && eventApplyHistory.data.length > 0 && (
-            <CheckIcon width={20} height={20} />
-          )}
-        </EventUBtn>
-        <EventUBtn onClick={onClickApply} buttontype="primaryFilled" fullWidth>
           참여하기
         </EventUBtn>
       </Container.FooterContainer>

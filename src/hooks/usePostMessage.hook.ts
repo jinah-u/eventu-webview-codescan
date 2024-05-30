@@ -44,6 +44,9 @@ const usePostMessage = (service: PostMessageService) => {
   const notification = (payload: Message.NotificationEvent) => {
     service.postMessage({ type: 'notification', payload });
   };
-  return { route, modal, imgCrop, storage, loading, externalBrowser, notification };
+  const shareSheet = (payload: Message.ShareSheetEvent) => {
+    service.postMessage({ type: 'share-sheet', payload });
+  };
+  return { route, modal, imgCrop, storage, loading, externalBrowser, notification, shareSheet };
 };
 export default usePostMessage;

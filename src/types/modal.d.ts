@@ -63,7 +63,7 @@ declare module Modal {
   }
   type AlertModalData = Required<Pick<ModalData, 'title' | 'description' | 'btns'>>;
   type SelectModalData = Pick<ModalData, 'selectOptions' | 'selectedOption'>;
-  type EventModalData = Pick<ModalData, 'title' | 'description'>;
+  type EventModalData = Pick<ModalData, 'title' | 'description' | 'url'>;
   type ExitModalData = Pick<ModalData, 'title' | 'description' | 'btns'>;
   type NotificationModalData = Pick<ModalData, 'title' | 'description' | 'mainImg' | 'btns'>;
   type AdvertiseModalData = Pick<ModalData, 'btns' | 'bannerList'>;

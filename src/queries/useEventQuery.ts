@@ -1,12 +1,10 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { eventQueryKeys } from './queryKeys';
 import { Event } from 'types/event';
-import { EventWriteService } from 'services/eventWriteService';
-import { EventDetailService } from 'services/eventDetailService';
 import eventUQueryClient from './eventUQueryClient';
+import { EventService } from 'services/eventService';
 
-const eventWriteService = new EventWriteService();
-const eventDetailService = new EventDetailService();
+const eventService = new EventService();
 
 // useQueries
 const useGetEventDetailQuery = (eventId: number) => {
@@ -18,12 +16,15 @@ const useGetEventLinkHistoryQuery = (eventId: number) => {
 const useGetEventApplyHistoryQuery = (eventId: number) => {
   return useQuery({ ...eventQueryKeys.getEventApplyHistory(eventId) });
 };
+const useGetEventInterestQuery = (eventId: number) => {
+  return useQuery({ ...eventQueryKeys.getEventInterest(eventId), enabled: eventId > 0 });
+};
 
 // useMutations
 const useRegisterEventQuery = () => {
   return useMutation({
     mutationFn: async ({ formValues }: { formValues: Event.Write.DetailFormValues }) =>
-      await eventWriteService.requestRegisterEvent(formValues),
+      await eventService.requestRegisterEvent(formValues),
   });
 };
 const useModifyEventQuery = () => {
@@ -34,25 +35,50 @@ const useModifyEventQuery = () => {
     }: {
       eventId: number;
       formValues: Event.Write.DetailFormValues;
-    }) => await eventWriteService.requestModifyEvent(eventId, formValues),
+    }) => await eventService.requestModifyEvent(eventId, formValues),
   });
 };
 const useRegisterEventLinkHistoryQuery = (eventId: number) => {
+  const queryKey = eventQueryKeys.getEventLinkHistory(eventId).queryKey;
+
   return useMutation({
-    mutationFn: async () => await eventDetailService.requestRegisterLinkHistory(eventId),
+    mutationFn: async () => await eventService.requestRegisterLinkHistory(eventId),
     onSettled: () => {
-      const queryKey = eventQueryKeys.getEventLinkHistory(eventId).queryKey;
       eventUQueryClient.invalidateQueries({ queryKey });
     },
   });
 };
 const useRegisterEventApplyHistoryQuery = (eventId: number) => {
+  const queryKey = eventQueryKeys.getEventApplyHistory(eventId).queryKey;
+
   return useMutation({
-    mutationFn: async () => await eventDetailService.requestRegisterApplyHistory(eventId),
+    mutationFn: async () => await eventService.requestRegisterApplyHistory(eventId),
     onSettled: () => {
-      const queryKey = eventQueryKeys.getEventApplyHistory(eventId).queryKey;
       eventUQueryClient.invalidateQueries({ queryKey });
     },
+  });
+};
+const useSetEventInterestQuery = (eventId: number) => {
+  const queryKey = eventQueryKeys.getEventInterest(eventId).queryKey;
+
+  // optimistic update
+  return useMutation({
+    mutationFn: async (isInterest: boolean) =>
+      await eventService.requestSetEventInterest(eventId, isInterest),
+    onMutate: async willInterest => {
+      await eventUQueryClient.cancelQueries({ queryKey });
+
+      const prev = eventUQueryClient.getQueryData(queryKey) as Event.Response.Interest;
+      const predict = willInterest
+        ? { interestYn: 'Y', interests: prev.interests + 1 }
+        : { interestYn: 'N', interests: prev.interests - 1 };
+
+      eventUQueryClient.setQueryData(queryKey, predict);
+
+      return { prev, predict };
+    },
+    onError: (_, __, context) => eventUQueryClient.setQueryData(queryKey, context?.prev),
+    onSettled: () => eventUQueryClient.invalidateQueries({ queryKey }),
   });
 };
 
@@ -60,10 +86,12 @@ const useEventQuery = {
   useGetEventDetailQuery,
   useGetEventLinkHistoryQuery,
   useGetEventApplyHistoryQuery,
+  useGetEventInterestQuery,
   useRegisterEventQuery,
   useModifyEventQuery,
   useRegisterEventLinkHistoryQuery,
   useRegisterEventApplyHistoryQuery,
+  useSetEventInterestQuery,
 };
 
 export default useEventQuery;

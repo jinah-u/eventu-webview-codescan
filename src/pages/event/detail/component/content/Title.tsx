@@ -1,7 +1,7 @@
 import { Container, Skeleton, styled } from '@mui/material';
 import EventDetailHeartLottie from 'assets/lotties/EventDetailHeartLottie';
 import { EventUTypography } from 'components';
-import { useState } from 'react';
+import useEventQuery from 'queries/useEventQuery';
 import { snackbarStore } from 'stores';
 import { Event } from 'types/event';
 import { dateTimeUtils } from 'utils';
@@ -50,19 +50,25 @@ interface TitleProps {
 }
 const Title = ({ eventDetail, isLoading }: TitleProps) => {
   const eventHost = eventDetail?.eventHost || '';
-  const eventInterests = eventDetail?.eventInterests || 0;
   const eventNm = eventDetail?.eventNm || '';
   const eventEndDt = eventDetail?.eventEndDt ? dateTimeUtils.YYYYMMDD(eventDetail.eventEndDt) : '';
   const eventViews = eventDetail?.eventViews || 0;
+  const eventId = eventDetail?.eventId || 0;
 
   const { openToSnackbar } = snackbarStore();
 
-  const [isInterest, setIsInterest] = useState(false);
-  const onClickInterest = () => {
-    if (!isInterest) {
+  const interest = useEventQuery.useGetEventInterestQuery(eventId);
+  const { mutateAsync: setInterest } = useEventQuery.useSetEventInterestQuery(eventId);
+
+  const onClickInterest = async () => {
+    const { interestYn } = interest.data!;
+
+    if (interestYn === 'Y') {
+      await setInterest(false);
+    } else {
+      await setInterest(true);
       openToSnackbar('관심 이벤트로 등록되었어요');
     }
-    setIsInterest(!isInterest);
   };
 
   return (
@@ -74,11 +80,15 @@ const Title = ({ eventDetail, isLoading }: TitleProps) => {
         </EventUTypography>
         <EventUTypography typographyKey="body2" colorKey="black90">
           <S.Containers.Interests>
-            <S.Wrappers.HeartIcon onClick={onClickInterest}>
-              <EventDetailHeartLottie isPressed={isInterest} />
-            </S.Wrappers.HeartIcon>
-            {!isLoading && eventInterests}
-            {isLoading && <Skeleton width={40} />}
+            {interest.data && (
+              <>
+                <S.Wrappers.HeartIcon onClick={onClickInterest}>
+                  <EventDetailHeartLottie isPressed={interest.data.interestYn === 'Y'} />
+                </S.Wrappers.HeartIcon>
+                {interest.data.interests}
+              </>
+            )}
+            {!interest.data && <Skeleton width={40} />}
           </S.Containers.Interests>
         </EventUTypography>
       </S.Containers.TitleLine1>

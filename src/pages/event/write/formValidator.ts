@@ -1,6 +1,6 @@
 import * as yup from 'yup';
 import { Event } from 'types/event';
-import { EventWriteService } from 'services/eventWriteService';
+import { EventService } from 'services/eventService';
 import dayjs from 'dayjs';
 import { dateTimeUtils } from 'utils';
 
@@ -29,7 +29,7 @@ export const applyUrlSchema = yup
 export const applyUrlApiSchema = yup.string().test(async (value, ctx) => {
   if (!value) return ctx.createError({ message: '이벤트 응모 URL을 입력해주세요.' });
 
-  const result = await new EventWriteService().requestIsEventExist({ eventApplyUrl: value });
+  const result = await new EventService().requestIsEventExist({ eventApplyUrl: value });
   if (!result || result.existYn === 'Y')
     return ctx.createError({ message: '중복된 이벤트 응모 URL이 있어요.' });
 
