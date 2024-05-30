@@ -28,6 +28,9 @@ declare module Event {
       keywordList: Keyword[];
     };
     type Modify = Register;
+    type Interest = {
+      interestYn: 'Y' | 'N';
+    };
   }
 
   namespace Response {
@@ -37,7 +40,6 @@ declare module Event {
     type Register = {
       eventId: number;
     };
-    type Modify = null;
     type Detail = {
       eventId: number;
       eventNm: string;
@@ -74,10 +76,18 @@ declare module Event {
       registerMemberId: number;
       registerDtm: number;
     };
+    type RegisterApplyHistory = {
+      eventApplyHistoryId: number;
+      pointHistoryId: number;
+    };
     type Codes = {
       eventApplyTypeList: ApplyType[];
       eventApplyPlatformList: ApplyPlatform[];
       keywordCategoryList: KeywordCategory[];
+    };
+    type Interest = {
+      interests: number;
+      interestYn: 'Y' | 'N';
     };
   }
 

@@ -6,9 +6,18 @@ const useRoute = () => {
   const service = new PostMessageService();
   const { route } = usePostMessage(service);
   const to = useNavigate();
-  const navigate = (pathname: Route.RouteNameType) => {
+  const navigate = ({ pathname, option }: Route.NavigateProps) => {
     let returnData: Message.RouteEvent;
     switch (pathname) {
+      case 'back':
+        to(-1);
+        returnData = {
+          path: '/',
+          eventType: 'pop',
+          direction: 'right',
+          isHeader: true,
+        };
+        break;
       case 'mypage':
         returnData = {
           path: '/mypage',

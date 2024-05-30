@@ -6,7 +6,7 @@ import WebViewInterfaceTest from './WebViewInterfaceTest';
 import EventDetail from './event/detail';
 import EventWrite from './event/write';
 import Event from './event/Event';
-import NotificationPage from './NotificationPage';
+import Notification from './notification/Notification';
 export {
   Home,
   DesignSystem,
@@ -16,5 +16,5 @@ export {
   Event,
   EventDetail,
   EventWrite,
-  NotificationPage,
+  Notification,
 };

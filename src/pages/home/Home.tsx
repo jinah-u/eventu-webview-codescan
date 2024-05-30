@@ -10,7 +10,6 @@ import {
 } from 'components';
 import dayjs from 'dayjs';
 
-// TODO: 홈탭 페이지 : 강위찬
 const HomeContainer = styled(Container)(({ theme }) => ({
   padding: 0,
   background: theme.palette.black2.main,

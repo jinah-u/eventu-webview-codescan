@@ -7,7 +7,8 @@ import { dateTimeUtils } from 'utils';
 
 const WebViewInterfaceTest = () => {
   const instance = new PostMessageService();
-  const { modal, route, imgCrop, storage, loading, externalBrowser } = usePostMessage(instance);
+  const { modal, imgCrop, storage, loading, externalBrowser, shareSheet } =
+    usePostMessage(instance);
   const { openLuckPrize, openDatePicker, openSelect } = useModal(instance);
   const navigate = useRoute();
   const [promiseData, setPromiseData] = useState('');
@@ -180,6 +181,12 @@ const WebViewInterfaceTest = () => {
     const result = await externalBrowser('https://naver.com');
     console.log('externalBrowser', result);
   };
+  const openShareSheet = () => {
+    shareSheet({
+      message: `[이벤트U] 세상의 모든 이벤트\nhttps://dl.eventu.co.kr/event/1`,
+    });
+  };
+
   return (
     <div>
       {instance.isWebView && <span>웹뷰 환경</span>}
@@ -216,12 +223,16 @@ const WebViewInterfaceTest = () => {
         </li>
 
         <li>
-          <EventUBtn buttontype="primaryOutline" onClick={() => navigate('eventWrite')}>
+          <EventUBtn
+            buttontype="primaryOutline"
+            onClick={() => navigate({ pathname: 'eventWrite' })}>
             이벤트 글쓰기
           </EventUBtn>
         </li>
         <li>
-          <EventUBtn buttontype="primaryOutline" onClick={() => navigate('mypage')}>
+          <EventUBtn
+            buttontype="primaryOutline"
+            onClick={() => navigate({ pathname: 'eventWrite' })}>
             interface
           </EventUBtn>
         </li>
@@ -273,6 +284,11 @@ const WebViewInterfaceTest = () => {
         <li>
           <EventUBtn buttontype="primaryOutline" onClick={handlePoint}>
             point modal open
+          </EventUBtn>
+        </li>
+        <li>
+          <EventUBtn buttontype="primaryFilled" onClick={openShareSheet}>
+            open sharesheet
           </EventUBtn>
         </li>
       </ul>

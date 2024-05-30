@@ -1,27 +1,29 @@
 import { createQueryKeys } from '@lukemorales/query-key-factory';
-import { EventDetailService } from 'services/eventDetailService';
-import { EventWriteService } from 'services/eventWriteService';
+import { EventService } from 'services/eventService';
 import { Event } from 'types/event';
 
-const eventWriteService = new EventWriteService();
-const eventDetailService = new EventDetailService();
+const eventService = new EventService();
 
 const eventQueryKeys = createQueryKeys('event', {
   getIsEventExist: (event: Event.Request.Existence) => ({
     queryKey: ['event', 'getIsEventExist', event],
-    queryFn: async () => await eventWriteService.requestIsEventExist(event),
+    queryFn: async () => await eventService.requestIsEventExist(event),
   }),
   getEventDetail: (eventId: number) => ({
     queryKey: ['event', 'getEventDetail', eventId],
-    queryFn: async () => await eventDetailService.requestGetEventDetail(eventId),
+    queryFn: async () => await eventService.requestGetEventDetail(eventId),
   }),
   getEventLinkHistory: (eventId: number) => ({
     queryKey: ['event', 'getEventLinkHistory', eventId],
-    queryFn: async () => await eventDetailService.requestGetEventLinkHistory(eventId),
+    queryFn: async () => await eventService.requestGetEventLinkHistory(eventId),
   }),
   getEventApplyHistory: (eventId: number) => ({
     queryKey: ['event', 'getEventApplyHistory', eventId],
-    queryFn: async () => await eventDetailService.requestGetEventApplyHistory(eventId),
+    queryFn: async () => await eventService.requestGetEventApplyHistory(eventId),
+  }),
+  getEventInterest: (eventId: number) => ({
+    queryKey: ['event', 'getEventInterest', eventId],
+    queryFn: async () => await eventService.requestGetEventInterest(eventId),
   }),
 });
 

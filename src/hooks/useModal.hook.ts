@@ -29,11 +29,12 @@ const useModal = (service: PostMessageService) => {
     });
     return result.payload.value ?? 'none';
   };
-  const openEvent = async ({ title, description }: Modal.EventModalData) => {
+  const openEvent = async ({ title, description, url }: Modal.EventModalData) => {
     const result = await modal({
       modalType: 'event',
       title,
       description,
+      url,
     });
     return result.payload.value ?? 'none';
   };

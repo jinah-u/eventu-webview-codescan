@@ -53,7 +53,7 @@ const eventStore = create<EventState & EventAction>()(
           );
         },
         fetchCodes: () => {
-          service.requestEventCodes().then(result => {
+          service.requestGetEventCodes().then(result => {
             set({
               applyTypes: result?.eventApplyTypeList,
               applyPlatforms: result?.eventApplyPlatformList,

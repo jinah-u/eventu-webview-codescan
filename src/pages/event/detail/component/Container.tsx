@@ -17,4 +17,9 @@ export const FooterContainer = styled('div')`
   height: 56px;
   display: flex;
   gap: 4px;
+
+  & > *:nth-of-type(n + 1) {
+    width: 100%;
+    flex-grow: 1;
+  }
 `;
