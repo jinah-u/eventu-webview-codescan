@@ -31,7 +31,7 @@ const SearchEventResult = () => {
 
   const searchEventResults = async (pageParam: number) => {
     const searchOptions: SearchOptions = {
-      index: 'events',
+      index: 'event',
       queryType: 'default',
       resultColumn: [
         'event_id',
@@ -69,6 +69,7 @@ const SearchEventResult = () => {
         return undefined;
       }
     },
+    staleTime: 1000 * 60 * 10,
   });
 
   return (
@@ -76,8 +77,8 @@ const SearchEventResult = () => {
       <ResultTitle>이벤트</ResultTitle>
       <InfiniteScroll useInfiniteQueryResult={eventResults}>
         <ResultItemsWrapper>
-          {eventResults.data?.pages.map((group: any) => (
-            <ResultItemsWrapper>
+          {eventResults.data?.pages.map((group: any, index: number) => (
+            <ResultItemsWrapper key={index}>
               {group.hits.map((el: any) => {
                 const eventData = el._source;
                 return (

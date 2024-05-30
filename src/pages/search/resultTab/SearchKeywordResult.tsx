@@ -31,7 +31,7 @@ const SearchKeywordResult = () => {
 
   const searchBrandPrizeResults = async (pageParam: number) => {
     const searchOptions: SearchOptions = {
-      index: 'keywords',
+      index: 'keyword',
       queryType: 'default',
       resultColumn: ['category_id', 'category_nm', 'keyword_id', 'keyword_nm', 'thumbnail_img_url'],
       searchWord: searchWordParam || '',
@@ -56,6 +56,7 @@ const SearchKeywordResult = () => {
         return undefined;
       }
     },
+    staleTime: 1000 * 60 * 10,
   });
 
   return (
@@ -63,8 +64,8 @@ const SearchKeywordResult = () => {
       <ResultTitle>브랜드/경품</ResultTitle>
       <InfiniteScroll useInfiniteQueryResult={brandPrizeResults}>
         <ResultItemsWrapper>
-          {brandPrizeResults.data?.pages.map((group: any) => (
-            <ResultItemsWrapper>
+          {brandPrizeResults.data?.pages.map((group: any, index: number) => (
+            <ResultItemsWrapper key={index}>
               {group.hits.map((el: any) => {
                 const brandPrizeData = el._source;
                 return (

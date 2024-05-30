@@ -1,16 +1,18 @@
 import { IsShowProps, SearchEventResponse, SearchKeywordResponse } from 'Search';
 import SearchResultTabs from '../component/SearchResultTabs';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import SearchTotalResult from './SearchTotalResult';
 import { styled } from '@mui/material';
 import SearchKeywordResult from './SearchKeywordResult';
 import SearchEventResult from './SearchEventResult';
+import { useSearchParams } from 'react-router-dom';
 
 interface SearchResultSelectorProps {
   totalBrandPrizeResults: Array<SearchKeywordResponse>;
   totalEventResults: Array<SearchEventResponse>;
   totalBrandPrizeCnt: number;
   totalEventCnt: number;
+  isResearching: boolean;
   isShow: boolean;
 }
 
@@ -24,20 +26,55 @@ const ResultContiner = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
 }));
 
+const tabInfo = [
+  { text: '전체', value: 0 },
+  { text: '브랜드/경품', value: 1 },
+  { text: '이벤트', value: 2 },
+];
+
 const SearchResultSelector = ({
   totalBrandPrizeResults,
   totalEventResults,
   totalBrandPrizeCnt,
   totalEventCnt,
+  isResearching,
   isShow,
 }: SearchResultSelectorProps) => {
-  const tabInfo = [
-    { text: '전체', value: 0 },
-    { text: '브랜드/경품', value: 1 },
-    { text: '이벤트', value: 2 },
-  ];
+  const [searchParams, setSearchParms] = useSearchParams();
+
+  const searchWordParam = searchParams.get('searchWord');
 
   const [activeTab, setActiveTab] = useState<number>(0);
+
+  useEffect(() => {
+    screenReset();
+  }, [searchWordParam]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (!isResearching)
+        sessionStorage.setItem(`search-result-${activeTab}`, window.scrollY.toString());
+    };
+
+    window.addEventListener('scroll', handleScroll);
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, [activeTab, isResearching]);
+
+  useEffect(() => {
+    const yPosition = sessionStorage.getItem(`search-result-${activeTab}`);
+    if (!!yPosition && !isResearching) window.scrollTo(0, Number(yPosition));
+  }, [activeTab, isResearching]);
+
+  const screenReset = () => {
+    window.scrollTo(0, 0);
+    sessionStorage.removeItem(`search-result-0`);
+    sessionStorage.removeItem(`search-result-1`);
+    sessionStorage.removeItem(`search-result-2`);
+    setActiveTab(0);
+  };
 
   return (
     <SearchResultSelectorWrapper isShow={isShow}>

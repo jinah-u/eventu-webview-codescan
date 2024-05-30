@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { IsShowProps, SearchEventResponse, SearchKeywordResponse } from 'Search';
 import useSearchQuery from '../../queries/useSearchQuery';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import SearchNoData from './component/SearchNoData';
 import SearchResultSelector from './resultTab/SearchResultSelector';
-import SearchHeader from './component/SearchHeader';
 import { debounce, styled } from '@mui/material';
+import { useQueryClient } from '@tanstack/react-query';
 
 interface SearchResultProps {
   recentKeywords: Array<string>;
@@ -29,8 +29,10 @@ const SearchResult = ({
   addRecentKeyword,
 }: SearchResultProps) => {
   const [searchParams, setSearchParms] = useSearchParams();
-
   const searchWordParam = searchParams.get('searchWord');
+
+  const queryClient = useQueryClient();
+  const searchQuery = useSearchQuery.useGetSearchResultQuery();
 
   const [totalBrandPrizeResults, setTotalBrandPrizeResults] = useState<
     Array<SearchKeywordResponse>
@@ -39,9 +41,18 @@ const SearchResult = ({
   const [totalBrandPrizeCnt, setTotalBrandPrizeCnt] = useState<number>(0);
   const [totalEventCnt, setTotalEventCnt] = useState<number>(0);
 
-  const searchQuery = useSearchQuery.useGetSearchResultQuery();
-
   const isSearchResult = totalBrandPrizeCnt > 0 || totalEventCnt > 0;
+
+  useEffect(() => {
+    return () => {
+      queryClient.removeQueries({
+        queryKey: ['searchBrandPrizeResults', searchWordParam],
+      });
+      queryClient.removeQueries({
+        queryKey: ['searchEventResults', searchWordParam],
+      });
+    };
+  }, [searchWordParam, queryClient]);
 
   useEffect(() => {
     if (!!searchWordParam) {
@@ -54,7 +65,7 @@ const SearchResult = ({
     debounce((searchWord: string) => {
       searchQuery
         .mutateAsync({
-          index: 'keywords',
+          index: 'keyword',
           queryType: 'default',
           resultColumn: [
             'category_id',
@@ -83,7 +94,7 @@ const SearchResult = ({
     debounce((searchWord: string) => {
       searchQuery
         .mutateAsync({
-          index: 'events',
+          index: 'event',
           queryType: 'default',
           resultColumn: [
             'event_id',
@@ -131,6 +142,7 @@ const SearchResult = ({
         totalEventResults={totalEventResults}
         totalBrandPrizeCnt={totalBrandPrizeCnt}
         totalEventCnt={totalEventCnt}
+        isResearching={isResearching}
         isShow={!!searchWordParam && isSearchResult}
       />
     </SearchResultWrapper>

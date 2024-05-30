@@ -1,6 +1,7 @@
 import { SearchService } from '../services/searchService';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { SearchOptions } from 'Search';
+import searchQueryKeys from './queryKeys/searchQueryKeys';
 
 const searchService = new SearchService();
 
@@ -11,6 +12,10 @@ const useGetSearchResultQuery = () => {
   });
 };
 
-const useSearchQuery = { useGetSearchResultQuery };
+const useGetRecommendKeywords = () => {
+  return useQuery({ ...searchQueryKeys.getRecommendKeywords() });
+};
+
+const useSearchQuery = { useGetSearchResultQuery, useGetRecommendKeywords };
 
 export default useSearchQuery;

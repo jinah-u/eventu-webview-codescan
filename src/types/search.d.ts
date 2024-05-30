@@ -1,5 +1,6 @@
 declare module 'Search' {
-  type SearchIndexType = 'keywords' | 'events';
+  import dayjs from 'dayjs';
+  type SearchIndexType = 'keyword' | 'event';
   type SearchQueryType = 'default' | 'auto';
 
   interface Keyword {
@@ -52,5 +53,14 @@ declare module 'Search' {
 
   interface IsShowProps {
     isShow: boolean;
+  }
+
+  interface RecommendKeyword {
+    recommendKeywordId: number;
+    keywordNm: string;
+    displayOrder: number;
+    displayDate: dayjs | number;
+    registerDtm: dayjs | number;
+    updateDtm: dayjs | number | undefined;
   }
 }

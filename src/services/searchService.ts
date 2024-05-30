@@ -1,13 +1,13 @@
 import Api from './api';
-import { SearchOptions } from 'Search';
+import { RecommendKeyword, SearchOptions } from 'Search';
 import { autoSearchQuery, defaultSearchQuery } from '../utils/elasticsearchQuerys';
 
 class SearchService {
   api: Api;
 
   constructor() {
-    // this.api = new Api(`${process.env.REACT_APP_REST_API_URL}/v1/search`);
-    this.api = new Api(`http://localhost:8080/v1/search`);
+    // this.api = new Api(`${process.env.REACT_APP_REST_API_URL}/v1`);
+    this.api = new Api(`http://localhost:8080/v1`);
   }
 
   getSearchResults = async ({
@@ -18,7 +18,7 @@ class SearchService {
     start,
     searchWord,
   }: SearchOptions) => {
-    const path = `/${index}`;
+    const path = `/${index}/search`;
     const searchQuery =
       queryType === 'default'
         ? defaultSearchQuery({
@@ -42,7 +42,7 @@ class SearchService {
     start,
     searchWord,
   }: SearchOptions) => {
-    const path = `/${index}`;
+    const path = `/${index}/search`;
     const searchQuery =
       queryType === 'default'
         ? defaultSearchQuery({
@@ -59,6 +59,16 @@ class SearchService {
 
     if (response.code === '000000') {
       return response.result.hits;
+    } else {
+      throw new Error(response.messages.join(', '));
+    }
+  };
+
+  getRecommendKeywords = async () => {
+    const path = `/keyword/recommend`;
+    const response = await this.api.get<Array<RecommendKeyword>>(path);
+    if (response.code === '000000') {
+      return response.result;
     } else {
       throw new Error(response.messages.join(', '));
     }
