@@ -1,4 +1,5 @@
 import { ButtonProps } from '@mui/material';
+import { ComponentProps } from 'react';
 import { TextareaAutosizeProps } from 'react-textarea-autosize';
 
 export interface EventUComponentStyleProps {
@@ -23,6 +24,13 @@ export interface EventUPhotoPickerProps extends EventUComponentStyleProps {
   onBlur?: () => void;
 }
 
+export interface EventUHtmlSelectProps extends EventUComponentStyleProps, ComponentProps<'select'> {
+  options: { label: string; value: string }[];
+}
+export interface EventUHtmlDatePickerProps
+  extends EventUComponentStyleProps,
+    ComponentProps<'input'> {}
+
 export interface EventUFormType extends EventUComponentStyleProps {
   name: string;
 }
@@ -32,6 +40,5 @@ export interface EventUFieldProps extends EventUComponentStyleProps {
   descLeft?: string;
   descRight?: string;
   required?: boolean;
-  check?: boolean;
   checked?: boolean;
 }

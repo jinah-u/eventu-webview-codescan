@@ -5,6 +5,7 @@ import Search from './search/Search';
 import WebViewInterfaceTest from './WebViewInterfaceTest';
 import EventDetail from './event/detail';
 import EventWrite from './event/write';
+import EventReport from './event/report';
 import Event from './event/Event';
 import Notification from './notification/Notification';
 export {
@@ -16,5 +17,6 @@ export {
   Event,
   EventDetail,
   EventWrite,
+  EventReport,
   Notification,
 };

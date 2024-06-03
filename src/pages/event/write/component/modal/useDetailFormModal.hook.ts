@@ -1,10 +1,79 @@
 import { eventUColor } from 'constants/colors';
 import { useModal } from 'hooks';
 import { PostMessageService } from 'services';
+import { Event } from 'types/event';
+import { dateTimeUtils } from 'utils';
 
 const useDetailFormModal = (service: PostMessageService) => {
-  const { openConfirm, openAlert } = useModal(service);
+  const { openSelect, openDatePicker, openConfirm, openAlert } = useModal(service);
 
+  /**
+   * Selects
+   */
+  const openSelectEventApplyTypeId = async (options: Event.ApplyType[], value?: number) => {
+    const selectOptions = options.map(e => e.label);
+    const selectedOption = options.find(e => e.value === value)?.label;
+
+    const result = await openSelect({ selectOptions, selectedOption });
+    const foundValue = options.find(e => e.label === result)?.value;
+
+    return !!foundValue && foundValue;
+  };
+
+  /**
+   * DatePickers
+   */
+  const openPickerEventStartDt = async (dateString?: string) => {
+    const result = await openDatePicker({
+      value: dateString ? dateTimeUtils.dashedYYYYMMDD(dateString) : undefined,
+      btns: [
+        { title: '취소', btnType: 'primaryOutline' },
+        { title: '확인', btnType: 'primaryFilled' },
+      ],
+    });
+
+    if (['pressCancel', 'pressBackground'].includes(result)) {
+      return false;
+    }
+
+    return dateTimeUtils.YYYYMMDD(result);
+  };
+
+  const openPickerEventEndDt = async (dateString?: string) => {
+    const result = await openDatePicker({
+      value: dateString ? dateTimeUtils.dashedYYYYMMDD(dateString) : undefined,
+      btns: [
+        { title: '취소', btnType: 'primaryOutline' },
+        { title: '확인', btnType: 'primaryFilled' },
+      ],
+    });
+
+    if (['pressCancel', 'pressBackground'].includes(result)) {
+      return false;
+    }
+
+    return dateTimeUtils.YYYYMMDD(result);
+  };
+
+  const openPickerAnnouncementDt = async (dateString?: string) => {
+    const result = await openDatePicker({
+      value: dateString ? dateTimeUtils.dashedYYYYMMDD(dateString) : undefined,
+      btns: [
+        { title: '취소', btnType: 'primaryOutline' },
+        { title: '확인', btnType: 'primaryFilled' },
+      ],
+    });
+
+    if (['pressCancel', 'pressBackground'].includes(result)) {
+      return false;
+    }
+
+    return dateTimeUtils.YYYYMMDD(result);
+  };
+
+  /**
+   * Confirm, Alerts
+   */
   const openConfirmRegister = async () => {
     if (service.isWebView) {
       const result = await openConfirm({
@@ -116,6 +185,10 @@ const useDetailFormModal = (service: PostMessageService) => {
   };
 
   return {
+    openSelectEventApplyTypeId,
+    openPickerEventStartDt,
+    openPickerEventEndDt,
+    openPickerAnnouncementDt,
     openConfirmRegister,
     openAlertRegisterComplete,
     openConfirmModify,

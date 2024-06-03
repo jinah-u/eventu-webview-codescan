@@ -1,10 +1,12 @@
 import { styled } from '@mui/material';
 import EventUChip, { EventUChipProps } from 'components/chips/EventUChip';
-import { forwardRef } from 'react';
+import { EventUComponentStyleProps } from 'components/forms/fromType';
+import { ComponentProps, forwardRef } from 'react';
 
 const LabelStyle = styled('label')``;
 const InputStyle = styled('input')`
-  display: none;
+  width: 0;
+  height: 0;
 `;
 interface StyledChipProps extends EventUChipProps {
   selected?: boolean;
@@ -17,30 +19,16 @@ const ChipStyle = styled(({ selected, ...props }: StyledChipProps) => <EventUChi
     border-color: ${theme.palette.brand50.main};`}
 `;
 
-interface ChipRadioProps {
-  name: string;
+interface ChipRadioProps extends ComponentProps<'input'>, EventUComponentStyleProps {
   label: string;
-  value: string | number;
-  onChange?: (v: string | number) => any;
-  onBlur?: () => any;
-  checked?: boolean;
-  error?: boolean;
+  selected?: boolean;
 }
 const ChipRadio = forwardRef<HTMLInputElement, ChipRadioProps>(
-  ({ name, label, value, onChange, onBlur, checked, error, ...props }, ref) => {
+  ({ style, label, selected, error, ...props }, ref) => {
     return (
-      <LabelStyle {...props}>
-        <ChipStyle chiptype="filled" label={label} selected={checked} error={error} />
-        <InputStyle
-          name={name}
-          type="radio"
-          value={value}
-          ref={ref}
-          onChange={() => {
-            onChange && onChange(value);
-            onBlur && onBlur();
-          }}
-        />
+      <LabelStyle style={style}>
+        <ChipStyle chiptype="filled" label={label} selected={selected} error={error} />
+        <InputStyle type="radio" {...props} ref={ref} />
       </LabelStyle>
     );
   },

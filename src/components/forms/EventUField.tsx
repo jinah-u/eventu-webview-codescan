@@ -34,7 +34,6 @@ const EventUField = ({
   descLeft,
   descRight,
   required,
-  check,
   checked,
   error = false,
   correct = false,
@@ -51,7 +50,7 @@ const EventUField = ({
               </EventUTypography>
             )}
           </EventUTypography>
-          {check && (
+          {checked !== undefined && (
             <CheckIcon
               width={20}
               height={20}

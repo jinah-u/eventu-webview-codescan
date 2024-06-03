@@ -24,7 +24,7 @@ declare module Event {
       eventAnnouncementDt?: number;
       eventStartDt: number;
       eventEndDt: number;
-      eventImageFileId: number;
+      eventImageFileId?: number;
       keywordList: Keyword[];
     };
     type Modify = Register;

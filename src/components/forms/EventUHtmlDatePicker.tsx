@@ -1,16 +1,10 @@
 import { styled } from '@mui/material';
-import { ComponentProps } from 'react';
 import { dateTimeUtils } from 'utils';
-
-interface EventUHtmlDatePickerProps extends ComponentProps<'input'> {
-  value?: string;
-  error?: boolean;
-}
+import { EventUComponentStyleProps, EventUHtmlDatePickerProps } from './fromType';
+import { forwardRef } from 'react';
 
 const S = {
-  EventUHtmlDatePicker: styled(({ error, ...props }: EventUHtmlDatePickerProps) => (
-    <input {...props} type="date" />
-  ))`
+  Input: styled('input')<EventUComponentStyleProps>`
     font-size: 16px;
     font-weight: 400;
     font-family: 'Noto Sans KR';
@@ -24,10 +18,15 @@ const S = {
   `,
 };
 
-const EventUHtmlDatePicker = ({ value, ...props }: EventUHtmlDatePickerProps) => {
-  return (
-    <S.EventUHtmlDatePicker value={value ? dateTimeUtils.dashedYYYYMMDD(value) : ''} {...props} />
-  );
-};
+const EventUHtmlDatePicker = forwardRef<HTMLInputElement, EventUHtmlDatePickerProps>(
+  ({ value, ...props }, ref) => (
+    <S.Input
+      type="date"
+      value={value ? dateTimeUtils.dashedYYYYMMDD(String(value)) : ''}
+      {...props}
+      ref={ref}
+    />
+  ),
+);
 
 export default EventUHtmlDatePicker;

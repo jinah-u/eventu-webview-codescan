@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   EventUBtn,
   EventUCheckbox,
@@ -33,7 +33,6 @@ import { ObjectSchema, ValidationError } from 'yup';
 import useEventQuery from 'queries/useEventQuery';
 import { useNavigate } from 'react-router-dom';
 import EventUPhotoPicker from 'components/forms/EventUPhotoPicker';
-import { useModal } from 'hooks';
 import { PostMessageService } from 'services';
 import { dateTimeUtils } from 'utils';
 import useDetailFormModal from './component/modal/useDetailFormModal.hook';
@@ -47,9 +46,12 @@ interface DetailFormProps {
 const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
   const postMessageService = new PostMessageService();
 
-  const { openSelect, openDatePicker } = useModal(postMessageService);
   const { openCropBase64 } = useImgCrop(postMessageService);
   const {
+    openSelectEventApplyTypeId,
+    openPickerEventStartDt,
+    openPickerEventEndDt,
+    openPickerAnnouncementDt,
     openConfirmRegister,
     openAlertRegisterComplete,
     openConfirmModify,
@@ -69,7 +71,6 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
   const getSchemaByCurrentStep = (step: number) => {
     if (step === 1) return detailFormStep1Schema as ObjectSchema<Event.Write.DetailFormValues>;
     if (step === 2) return detailFormStep2Schema as ObjectSchema<Event.Write.DetailFormValues>;
-
     return detailFormSchema;
   };
 
@@ -116,7 +117,7 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
       const isConfirm = await openConfirmModify();
       isConfirm &&
         modifyEvent
-          .mutateAsync({ eventId: eventId, formValues: submitValues })
+          .mutateAsync({ eventId, formValues: submitValues })
           .then(async () => {
             await openAlertModifyComplete();
             goEventDetailPage(eventId);
@@ -130,7 +131,7 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
   };
   const onFormInvalid = (invalidFields: unknown) => {
     openToSnackbar('필수 항목을 확인해주세요');
-    const firstField = Object.keys(invalidFields as Event.Write.DetailFormValues)[0];
+    const firstField = Object.keys(invalidFields as object)[0];
 
     if (Object.keys(detailFormStep1Schema.fields).includes(firstField)) setCurrentStep(1);
     else if (Object.keys(detailFormStep2Schema.fields).includes(firstField)) setCurrentStep(2);
@@ -157,7 +158,6 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
   };
 
   useEffect(() => {
-    // eventStore.setWriteFormValues
     setWriteFormValues(formValues);
   }, [formValues]);
 
@@ -174,11 +174,7 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
               name="eventApplyUrl"
               control={control}
               render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => (
-                <EventUField
-                  title="이벤트 중복 확인"
-                  required
-                  descLeft={error?.message}
-                  error={!!error}>
+                <EventUField title="이벤트 중복 확인" descLeft={error?.message} error={!!error}>
                   <EventUTextarea
                     disabled={isNew}
                     value={value}
@@ -197,22 +193,21 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
             <Controller
               name="eventApplyPlatformId"
               control={control}
-              render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => (
+              render={({ field: { value, ref, ...field }, fieldState: { error } }) => (
                 <EventUField descLeft={error?.message} error={!!error}>
                   <Container.ApplyPlatformInputContainer>
                     {applyPlatforms
                       .filter(e => e.displayYn === 'Y')
                       .sort((a, b) => b.displayOrder - a.displayOrder)
-                      .map(e => (
+                      .map((e, i) => (
                         <ChipRadio
-                          name="eventApplyPlatformId"
                           key={e.value}
                           label={e.label}
                           value={e.value}
-                          onChange={onChange}
-                          onBlur={onBlur}
-                          checked={e.value === value}
+                          selected={String(e.value) === String(value)}
                           error={!!error}
+                          ref={i === 0 ? ref : undefined}
+                          {...field}
                         />
                       ))}
                   </Container.ApplyPlatformInputContainer>
@@ -222,19 +217,14 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
             <Controller
               name="eventHost"
               control={control}
-              render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => (
-                <EventUField
-                  title="이벤트 주최사"
-                  required
-                  descLeft={error?.message}
-                  error={!!error}>
+              render={({ field: { onChange, ...field }, fieldState: { error } }) => (
+                <EventUField title="이벤트 주최사" descLeft={error?.message} error={!!error}>
                   <EventUInput
                     placeholder="이벤트를 진행하는 기업/업체명"
                     error={!!error}
-                    value={value}
                     onChange={e => onChange(e.target.value.replaceAll(' ', ''))}
-                    onBlur={onBlur}
                     maxLength={15}
+                    {...field}
                   />
                 </EventUField>
               )}
@@ -242,26 +232,26 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
             <Controller
               name="eventImageFile"
               control={control}
-              render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => (
+              render={({ field: { value, onChange, ...field }, fieldState: { error } }) => (
                 <EventUField descLeft={error?.message} error={!!error}>
                   {postMessageService.isWebView && (
                     <EventUPhotoPicker
                       value={value}
                       onClick={async () => {
-                        const imageBase64 = await openCropBase64({ width: 360, height: 400 });
-                        onChange(imageBase64);
+                        const result = await openCropBase64({ width: 360, height: 400 });
+                        !!result ? onChange(result) : onChange(value);
                       }}
                       onChange={onChange}
-                      onBlur={onBlur}
                       error={!!error}
+                      {...field}
                     />
                   )}
                   {!postMessageService.isWebView && (
                     <EventUHtmlPhotoPicker
                       value={value}
                       onChange={onChange}
-                      onBlur={onBlur}
                       error={!!error}
+                      {...field}
                     />
                   )}
                 </EventUField>
@@ -270,29 +260,19 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
             <Controller
               name="eventApplyTypeId"
               control={control}
-              render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => (
-                <EventUField
-                  title="이벤트 응모 방법"
-                  required
-                  descLeft={error?.message}
-                  error={!!error}>
+              render={({ field: { value, onChange, ...field }, fieldState: { error } }) => (
+                <EventUField title="이벤트 응모 방법" descLeft={error?.message} error={!!error}>
                   {postMessageService.isWebView && (
                     <EventUSelect
-                      placeholder={applyTypes.find(e => e.value === value)?.label || '선택'}
+                      placeholder={applyTypes.find(e => e.value === value)?.label}
                       selected={!!value}
                       value={value}
                       onClick={async () => {
-                        const selectedLabel = await openSelect({
-                          selectOptions: applyTypes.map(e => e.label),
-                          selectedOption: applyTypes.find(e => e.value === value)?.label,
-                        });
-                        const selectedValue = applyTypes.find(
-                          e => e.label === selectedLabel,
-                        )?.value;
-                        selectedValue ? onChange(selectedValue) : onChange(value);
+                        const result = await openSelectEventApplyTypeId(applyTypes, value);
+                        !!result ? onChange(result) : onChange(value);
                       }}
-                      onBlur={onBlur}
                       error={!!error}
+                      {...field}
                     />
                   )}
                   {!postMessageService.isWebView && (
@@ -301,11 +281,10 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
                         label: t.label,
                         value: t.value + '',
                       }))}
-                      onChange={onChange}
-                      onBlur={onBlur}
                       value={value}
-                      label="응모 방법"
+                      onChange={onChange}
                       error={!!error}
+                      {...field}
                     />
                   )}
                 </EventUField>
@@ -320,16 +299,13 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
             <Controller
               name="eventNm"
               control={control}
-              render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => (
-                <EventUField title="이벤트명" required descLeft={error?.message} error={!!error}>
+              render={({ field, fieldState: { error } }) => (
+                <EventUField title="이벤트명" descLeft={error?.message} error={!!error}>
                   <EventUInput
                     placeholder="이벤트 제목을 작성해주세요"
-                    value={value}
-                    onChange={onChange}
-                    onBlur={onBlur}
                     error={!!error}
                     maxLength={30}
-                    style={{ imeMode: 'active' }}
+                    {...field}
                   />
                 </EventUField>
               )}
@@ -337,15 +313,13 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
             <Controller
               name="eventHint"
               control={control}
-              render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => (
-                <EventUField title="이벤트 설명" required descLeft={error?.message} error={!!error}>
+              render={({ field, fieldState: { error } }) => (
+                <EventUField title="이벤트 설명" descLeft={error?.message} error={!!error}>
                   <EventUInput
                     placeholder="정답 또는 힌트를 작성해주세요"
-                    value={value}
-                    onChange={onChange}
-                    onBlur={onBlur}
                     error={!!error}
                     maxLength={30}
+                    {...field}
                   />
                 </EventUField>
               )}
@@ -353,7 +327,7 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
             <Controller
               name="eventContent"
               control={control}
-              render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => (
+              render={({ field: { value, ...field }, fieldState: { error } }) => (
                 <EventUField
                   descLeft={error?.message}
                   error={!!error}
@@ -362,10 +336,9 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
                     placeholder="이벤트 설명과 참여 방법을 간단하게 작성해주세요. (잘못된 허위 정보, 게시글 정책의 위반되는 내의 게시글은 제한될 수 있어요.)"
                     minRows={6}
                     value={value}
-                    onChange={onChange}
-                    onBlur={onBlur}
                     error={!!error}
                     maxLength={300}
+                    {...field}
                   />
                 </EventUField>
               )}
@@ -380,7 +353,7 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
               name="keywordList"
               control={control}
               render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => (
-                <EventUField title="이벤트 경품" required descLeft={error?.message} error={!!error}>
+                <EventUField title="이벤트 경품" descLeft={error?.message} error={!!error}>
                   <KeywordControl value={value} onChange={onChange} onBlur={onBlur} />
                 </EventUField>
               )}
@@ -388,10 +361,9 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
             <Controller
               name="eventDtRange"
               control={control}
-              render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => (
+              render={({ field: { value, onChange, onBlur, ref }, fieldState: { error } }) => (
                 <EventUField
                   title="이벤트 기간"
-                  required
                   descLeft={
                     error &&
                     (error.message ||
@@ -404,61 +376,35 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
                       <>
                         <EventUDatePicker
                           placeholder={
-                            value.eventStartDt ? dateTimeUtils.YYYYMMDD(value.eventStartDt) : '선택'
+                            value.eventStartDt
+                              ? dateTimeUtils.YYYYMMDD(value.eventStartDt)
+                              : undefined
                           }
                           selected={!!value.eventStartDt}
                           value={value.eventStartDt}
                           onClick={async () => {
-                            const dateString = await openDatePicker({
-                              value: value.eventStartDt
-                                ? dateTimeUtils.dashedYYYYMMDD(value.eventStartDt)
-                                : undefined,
-                              btns: [
-                                { title: '취소', btnType: 'primaryOutline' },
-                                { title: '확인', btnType: 'primaryFilled' },
-                              ],
-                            });
-
-                            if (['pressCancel', 'pressBackground'].includes(dateString)) {
-                              onChange(value);
-                            } else {
-                              onChange({
-                                ...value,
-                                eventStartDt: dateTimeUtils.YYYYMMDD(dateString),
-                              });
-                            }
+                            const result = await openPickerEventStartDt(value.eventStartDt);
+                            !!result
+                              ? onChange({ ...value, eventStartDt: result })
+                              : onChange(value);
                           }}
                           onBlur={onBlur}
                           error={!!error}
+                          ref={ref}
                         />
                         <EventUDatePicker
                           placeholder={
-                            value.eventEndDt ? dateTimeUtils.YYYYMMDD(value.eventEndDt) : '선택'
+                            value.eventEndDt ? dateTimeUtils.YYYYMMDD(value.eventEndDt) : undefined
                           }
                           selected={!!value.eventEndDt}
                           value={value.eventEndDt}
                           onClick={async () => {
-                            const dateString = await openDatePicker({
-                              value: value.eventEndDt
-                                ? dateTimeUtils.dashedYYYYMMDD(value.eventEndDt)
-                                : undefined,
-                              btns: [
-                                { title: '취소', btnType: 'primaryOutline' },
-                                { title: '확인', btnType: 'primaryFilled' },
-                              ],
-                            });
-
-                            if (['pressCancel', 'pressBackground'].includes(dateString)) {
-                              onChange(value);
-                            } else {
-                              onChange({
-                                ...value,
-                                eventEndDt: dateTimeUtils.YYYYMMDD(dateString),
-                              });
-                            }
+                            const result = await openPickerEventEndDt(value.eventEndDt);
+                            !!result ? onChange({ ...value, eventEndDt: result }) : onChange(value);
                           }}
                           onBlur={onBlur}
                           error={!!error}
+                          ref={ref}
                         />
                       </>
                     )}
@@ -471,6 +417,7 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
                           }
                           onBlur={onBlur}
                           error={!!error}
+                          ref={ref}
                         />
                         <EventUHtmlDatePicker
                           value={value?.eventEndDt}
@@ -479,6 +426,7 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
                           }
                           onBlur={onBlur}
                           error={!!error}
+                          ref={ref}
                         />
                       </>
                     )}
@@ -492,7 +440,6 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
               render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => (
                 <EventUField
                   title="당첨자 발표"
-                  check
                   checked={!!value}
                   descLeft={error?.message}
                   error={!!error}>
@@ -519,31 +466,25 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
               <Controller
                 name="eventAnnouncementDt"
                 control={control}
-                render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => (
+                render={({ field: { value, onChange, ...field }, fieldState: { error } }) => (
                   <EventUField descLeft={error?.message} error={!!error}>
                     {postMessageService.isWebView ? (
                       <EventUDatePicker
-                        placeholder={value || '선택'}
+                        placeholder={value}
                         selected={!!value}
                         onClick={async () => {
-                          const dateString = await openDatePicker({
-                            value: value ? dateTimeUtils.dashedYYYYMMDD(value) : undefined,
-                            btns: [
-                              { title: '취소', btnType: 'primaryOutline' },
-                              { title: '확인', btnType: 'primaryFilled' },
-                            ],
-                          });
-
-                          if (['pressCancel', 'pressBackground'].includes(dateString)) {
-                            onChange(value);
-                          } else {
-                            onChange(dateTimeUtils.YYYYMMDD(dateString));
-                          }
+                          const result = await openPickerAnnouncementDt(value);
+                          !!result ? onChange(result) : onChange(value);
                         }}
-                        onBlur={onBlur}
+                        {...field}
                       />
                     ) : (
-                      <EventUHtmlDatePicker value={value} onChange={onChange} onBlur={onBlur} />
+                      <EventUHtmlDatePicker
+                        value={value}
+                        onChange={onChange}
+                        error={!!error}
+                        {...field}
+                      />
                     )}
                   </EventUField>
                 )}
@@ -552,30 +493,29 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
             <Controller
               name="isGuidelineChecked"
               control={control}
-              render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => (
+              render={({ field, fieldState: { error } }) => (
                 <EventUField descLeft={error?.message} error={!!error}>
                   <EventUCheckbox
                     label={
                       <>
-                        <span
-                          onClick={async e => {
-                            e.preventDefault();
-                            const isAgree = await openConfirmEventWritePolicy();
-                            onChange(isAgree);
-                          }}>
-                          <EventUTypography typographyKey="body2" colorKey="blue50">
-                            <span style={{ textDecoration: 'underline' }}>
-                              이벤트 작성 가이드 라인
-                            </span>
-                          </EventUTypography>
-                        </span>
-                        을 준수했어요.
+                        <EventUTypography typographyKey="body2" colorKey="blue50">
+                          <span
+                            style={{ textDecoration: 'underline' }}
+                            onClick={async e => {
+                              e.preventDefault();
+                              const isAgree = await openConfirmEventWritePolicy();
+                              field.onChange(isAgree);
+                            }}>
+                            이벤트 작성 가이드 라인
+                          </span>
+                        </EventUTypography>
+                        <EventUTypography typographyKey="body2" colorKey="black90">
+                          을 준수했어요.
+                        </EventUTypography>
                       </>
                     }
-                    value={!!value}
-                    checked={!!value}
-                    onChange={onChange}
-                    onBlur={onBlur}
+                    checked={!!field.value}
+                    {...field}
                   />
                 </EventUField>
               )}

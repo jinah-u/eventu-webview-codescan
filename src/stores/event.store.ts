@@ -1,11 +1,10 @@
-import { detailFormDefaultValues } from 'constants/eventWrite';
 import { EventService } from 'services/eventService';
 import { Event } from 'types/event';
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 
 export interface EventState {
-  writeFormValues: Event.Write.DetailFormValues;
+  writeFormValues?: Event.Write.DetailFormValues;
   // constant
   announcementTypes: Event.AnnouncementType[];
   // load from server
@@ -14,7 +13,7 @@ export interface EventState {
   keywordCategories: Event.KeywordCategory[];
 }
 export interface EventAction {
-  setWriteFormValues: (formValues: Event.Write.DetailFormValues) => void;
+  setWriteFormValues: (formValues?: Event.Write.DetailFormValues) => void;
   fetchCodes: () => void;
 }
 export const storageKey = 'event';
@@ -25,7 +24,7 @@ const eventStore = create<EventState & EventAction>()(
     persist(
       set => ({
         // states
-        writeFormValues: detailFormDefaultValues,
+        writeFormValues: undefined,
         announcementTypes: [
           {
             label: '홈페이지 발표',

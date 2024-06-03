@@ -2,6 +2,7 @@ import { ReactComponent as Arrow } from 'assets/icons/select_ico_under_arrow.svg
 import { EventUSelectProps, EventUSelectStyleProps } from './fromType';
 import styled from '@emotion/styled';
 import { eventUColor } from '../../constants/colors';
+import { forwardRef } from 'react';
 export const SelectStyle = styled.button<EventUSelectStyleProps>(({ error, selected }) => ({
   display: 'flex',
   alignItems: 'center',
@@ -28,10 +29,13 @@ export const SelectStyle = styled.button<EventUSelectStyleProps>(({ error, selec
   },
 }));
 
-const EventUSelect = ({ placeholder, ...props }: EventUSelectProps) => (
-  <SelectStyle {...props} type="button">
-    {placeholder}
-    <Arrow />
-  </SelectStyle>
+const EventUSelect = forwardRef<HTMLButtonElement, EventUSelectProps>(
+  ({ placeholder, ...props }, ref) => (
+    <SelectStyle {...props} type="button" ref={ref}>
+      {placeholder || '선택'}
+      <Arrow />
+    </SelectStyle>
+  ),
 );
+
 export default EventUSelect;

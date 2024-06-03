@@ -42,10 +42,10 @@ export const applyUrlFormSchema = yup.object({
 
 export const detailFormStep1Schema = yup.object({
   eventApplyUrl: applyUrlSchema,
-  eventApplyTypeId: yup
+  eventApplyPlatformId: yup
     .number()
-    .required('응모 유형을 선택해 주세요.')
-    .min(1, '응모 유형을 선택해 주세요.'),
+    .required('응모 플랫폼을 선택해 주세요.')
+    .min(1, '응모 플랫폼을 선택해 주세요.'),
   eventHost: yup
     .string()
     .transform(value => value.replaceAll(' ', ''))
@@ -53,10 +53,10 @@ export const detailFormStep1Schema = yup.object({
     .min(2, '주최사명은 2자 이상이여야 해요.')
     .max(15, '주최사명은 15자 이하여야 해요.'),
   eventImageFile: yup.string(),
-  eventApplyPlatformId: yup
+  eventApplyTypeId: yup
     .number()
-    .required('응모 플랫폼을 선택해 주세요.')
-    .min(1, '응모 플랫폼을 선택해 주세요.'),
+    .required('응모 유형을 선택해 주세요.')
+    .min(1, '응모 유형을 선택해 주세요.'),
 });
 
 export const detailFormStep2Schema = yup.object({
@@ -66,12 +66,6 @@ export const detailFormStep2Schema = yup.object({
     .required('이벤트명을 작성해주세요.')
     .min(2, '이벤트명은 2자 이상이여야 해요.')
     .max(30, '이벤트명은 30자 이하이여야 해요.'),
-  eventContent: yup
-    .string()
-    .transform(value => value?.trim())
-    .required('이벤트 내용을 작성해주세요.')
-    .min(10, '이벤트 내용은 10자 이상이여야 해요.')
-    .max(300, '이벤트 내용은 300자 이하이여야 해요.'),
   eventHint: yup
     .string()
     .transform(value => value?.trim())
@@ -80,6 +74,12 @@ export const detailFormStep2Schema = yup.object({
       '힌트는 공란이거나 2자에서 30자 사이여야 해요.',
       s => !s || (s.length >= 2 && s.length <= 30),
     ),
+  eventContent: yup
+    .string()
+    .transform(value => value?.trim())
+    .required('이벤트 내용을 작성해주세요.')
+    .min(10, '이벤트 내용은 10자 이상이여야 해요.')
+    .max(300, '이벤트 내용은 300자 이하이여야 해요.'),
 });
 
 export const detailFormStep3Schema = yup.object({
@@ -108,13 +108,13 @@ export const detailFormStep3Schema = yup.object({
       '이벤트 시작일이 종료일보다 빨라야 해요.',
       ({ eventStartDt, eventEndDt }) => dayjs(eventStartDt).unix() <= dayjs(eventEndDt).unix(),
     ),
-  eventAnnouncementTypeId: yup.number().nullable(),
+  eventAnnouncementTypeId: yup.number(),
   eventAnnouncementDt: yup
     .string()
     .test(
       'eventannouncementdt-must-later-then-today',
       '이벤트 발표일은 오늘 또는 이후여야 해요.',
-      value => dayjs(dateTimeUtils.toDayYYYYMMDD()).unix() <= dayjs(value).unix(),
+      value => !value || dayjs(dateTimeUtils.toDayYYYYMMDD()).unix() <= dayjs(value).unix(),
     ),
   isGuidelineChecked: yup
     .bool()
