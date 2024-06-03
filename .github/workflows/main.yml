@@ -1,8 +1,7 @@
 name: eventu-webview-ci/cd
 run-name: CI/CD ${{ github.repository }} by @${{ github.actor }}
 on:
-  pull_request:
-    types: [auto_merge_enabled]
+  push:
     branches:
       - master
       - develop
