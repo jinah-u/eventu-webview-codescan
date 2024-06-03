@@ -1,6 +1,8 @@
 import { styled } from '@mui/material';
 import { EventUChip } from '../../../components';
 import { useNavigate } from 'react-router-dom';
+import useSearchQuery from '../../../queries/useSearchQuery';
+import { RecommendKeyword } from 'Search';
 
 interface RecommendKeywordsProps {
   noSearchResult?: boolean;
@@ -28,7 +30,7 @@ const KeywordChipsWrapper = styled('div')({
   flexFlow: 'wrap',
 });
 
-const RecommendKeyword = ({ keyword, onClick }: RecommendKeywordProps) => (
+const RecommendKeywordChip = ({ keyword, onClick }: RecommendKeywordProps) => (
   <div style={{ margin: '0 5px 10px' }}>
     <EventUChip chiptype="filled" label={keyword} onClick={onClick} />
   </div>
@@ -40,6 +42,8 @@ const RecommendKeywords = ({
   addRecentKeyword,
 }: RecommendKeywordsProps) => {
   const navigate = useNavigate();
+
+  const recommendKeywords = useSearchQuery.useGetRecommendKeywords();
 
   const handleMoveToResult = (searchWord: string) => {
     addRecentKeyword(searchWord);
@@ -61,13 +65,13 @@ const RecommendKeywords = ({
         )}
       </RecommendKeywordsHeader>
       <KeywordChipsWrapper>
-        <RecommendKeyword keyword="스타벅스" onClick={() => handleMoveToResult('스타벅스')} />
-        <RecommendKeyword keyword="커피" onClick={() => handleMoveToResult('커피')} />
-        <RecommendKeyword keyword="좋아요" onClick={() => handleMoveToResult('좋아요')} />
-        <RecommendKeyword keyword="디저트세트" onClick={() => handleMoveToResult('디저트세트')} />
-        <RecommendKeyword keyword="구독" onClick={() => handleMoveToResult('구독')} />
-        <RecommendKeyword keyword="맥도날드" onClick={() => handleMoveToResult('맥도날드')} />
-        <RecommendKeyword keyword="버거킹" onClick={() => handleMoveToResult('버거킹')} />
+        {recommendKeywords.data?.map((keyword: RecommendKeyword) => (
+          <RecommendKeywordChip
+            key={keyword.recommendKeywordId}
+            keyword={keyword.keywordNm}
+            onClick={() => handleMoveToResult(keyword.keywordNm)}
+          />
+        ))}
       </KeywordChipsWrapper>
     </>
   );

@@ -44,7 +44,7 @@ const SearchActive = ({
   const handleMatchKeywords = (inputText: string) =>
     searchQuery
       .mutateAsync({
-        index: 'keywords',
+        index: 'keyword',
         queryType: 'auto',
         resultColumn: ['category_id', 'category_nm', 'keyword_id', 'keyword_nm'],
         searchWord: inputText,

@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { IsShowProps, SearchEventResponse, SearchKeywordResponse } from 'Search';
 import useSearchQuery from '../../queries/useSearchQuery';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import SearchNoData from './component/SearchNoData';
 import SearchResultSelector from './resultTab/SearchResultSelector';
-import SearchHeader from './component/SearchHeader';
 import { debounce, styled } from '@mui/material';
+import { useQueryClient } from '@tanstack/react-query';
 
 interface SearchResultProps {
   recentKeywords: Array<string>;
@@ -29,15 +29,30 @@ const SearchResult = ({
   addRecentKeyword,
 }: SearchResultProps) => {
   const [searchParams, setSearchParms] = useSearchParams();
-
   const searchWordParam = searchParams.get('searchWord');
 
-  const [brandPrizeResults, setBrandPrizeResults] = useState<Array<SearchKeywordResponse>>([]);
-  const [eventResults, setEventResults] = useState<Array<SearchEventResponse>>([]);
-
+  const queryClient = useQueryClient();
   const searchQuery = useSearchQuery.useGetSearchResultQuery();
 
-  const isSearchResult = brandPrizeResults.length > 0 || eventResults.length > 0;
+  const [totalBrandPrizeResults, setTotalBrandPrizeResults] = useState<
+    Array<SearchKeywordResponse>
+  >([]);
+  const [totalEventResults, setTotalEventResults] = useState<Array<SearchEventResponse>>([]);
+  const [totalBrandPrizeCnt, setTotalBrandPrizeCnt] = useState<number>(0);
+  const [totalEventCnt, setTotalEventCnt] = useState<number>(0);
+
+  const isSearchResult = totalBrandPrizeCnt > 0 || totalEventCnt > 0;
+
+  useEffect(() => {
+    return () => {
+      queryClient.removeQueries({
+        queryKey: ['searchBrandPrizeResults', searchWordParam],
+      });
+      queryClient.removeQueries({
+        queryKey: ['searchEventResults', searchWordParam],
+      });
+    };
+  }, [searchWordParam, queryClient]);
 
   useEffect(() => {
     if (!!searchWordParam) {
@@ -50,7 +65,7 @@ const SearchResult = ({
     debounce((searchWord: string) => {
       searchQuery
         .mutateAsync({
-          index: 'keywords',
+          index: 'keyword',
           queryType: 'default',
           resultColumn: [
             'category_id',
@@ -60,14 +75,16 @@ const SearchResult = ({
             'thumbnail_img_url',
           ],
           searchWord: searchWord,
+          size: 4,
         })
         .then(response => {
           if (response && response.code === '000000')
-            setBrandPrizeResults(
+            setTotalBrandPrizeResults(
               response.result.hits.hits.map(
                 (el: any) => el._source,
               ) as Array<SearchKeywordResponse>,
             );
+          setTotalBrandPrizeCnt(response.result.hits.total.value);
         });
     }, 100),
     [searchQuery],
@@ -77,7 +94,7 @@ const SearchResult = ({
     debounce((searchWord: string) => {
       searchQuery
         .mutateAsync({
-          index: 'events',
+          index: 'event',
           queryType: 'default',
           resultColumn: [
             'event_id',
@@ -94,12 +111,14 @@ const SearchResult = ({
             'total_apply_member_cnt',
           ],
           searchWord: searchWord,
+          size: 4,
         })
         .then(response => {
           if (response && response.code === '000000')
-            setEventResults(
+            setTotalEventResults(
               response.result.hits.hits.map((el: any) => el._source) as Array<SearchEventResponse>,
             );
+          setTotalEventCnt(response.result.hits.total.value);
         });
     }, 100),
     [searchQuery],
@@ -119,8 +138,11 @@ const SearchResult = ({
 
       {/* 결과목록화면 */}
       <SearchResultSelector
-        brandPrizeResults={brandPrizeResults}
-        eventResults={eventResults}
+        totalBrandPrizeResults={totalBrandPrizeResults}
+        totalEventResults={totalEventResults}
+        totalBrandPrizeCnt={totalBrandPrizeCnt}
+        totalEventCnt={totalEventCnt}
+        isResearching={isResearching}
         isShow={!!searchWordParam && isSearchResult}
       />
     </SearchResultWrapper>
