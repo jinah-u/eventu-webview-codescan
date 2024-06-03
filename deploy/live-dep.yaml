@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: webview.eventu.co.kr-dep
+  namespace: eventu
+spec:
+  selector:
+    matchLabels:
+      app: webview.eventu.co.kr
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: webview.eventu.co.kr
+    spec:
+      containers:
+        - name: container
+          image: ghcr.io/datauniverse-lab/eventu/eventu-webview
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 1020
+          readinessProbe:
+            httpGet:
+              path: /monitoring
+              port: 1020
+              scheme: HTTPS
+            periodSeconds: 120
+            timeoutSeconds: 30
+          volumeMounts:
+            - name: timezone
+              mountPath: /etc/localtime
+            - name: nfs
+              mountPath: /var/log/nginx
+              subPath: App/nginx/dev-webview.eventu.co.kr/log/
+      imagePullSecrets:
+        - name: ghcrsecret
+      volumes:
+        - name: timezone
+          hostPath:
+            path: /usr/share/zoneinfo/Asia/Seoul
+        - name: nfs
+          persistentVolumeClaim:
+            claimName: pvc-eventu
