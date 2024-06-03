@@ -2,6 +2,7 @@ import { Event } from 'types/event';
 import Api from './api';
 import dayjs from 'dayjs';
 import { dateTimeUtils } from 'utils';
+import { FieldValues } from 'react-hook-form';
 
 // todo: Page type 공통 모듈에 추가
 interface Page<T> {
@@ -37,20 +38,27 @@ class EventService extends Api {
   // 이벤트 등록
   requestRegisterEvent = async (values: Event.Write.DetailFormValues) => {
     // todo: 이미지 등록 api, get imageFileId
-    const imageFileId = 1;
+    const eventImageFileId = !!values.eventImageFile ? 1 : undefined;
+
+    // convert type of fields
+    const eventHint = values.eventHint ? values.eventHint : undefined;
+    const eventStartDt = dayjs(values.eventDtRange.eventStartDt).unix();
+    const eventEndDt = dayjs(values.eventDtRange.eventEndDt).unix();
+    const eventAnnouncementTypeId = values.eventAnnouncementTypeId
+      ? values.eventAnnouncementTypeId
+      : undefined;
+    const eventAnnouncementDt = values.eventAnnouncementDt
+      ? dayjs(values.eventAnnouncementDt).unix()
+      : undefined;
 
     const data: Event.Request.Register = {
       ...values,
-      eventImageFileId: imageFileId,
-      eventHint: values.eventHint ? values.eventHint : undefined,
-      eventStartDt: dayjs(values.eventDtRange.eventStartDt).unix(),
-      eventEndDt: dayjs(values.eventDtRange.eventEndDt).unix(),
-      eventAnnouncementTypeId: values.eventAnnouncementTypeId
-        ? values.eventAnnouncementTypeId
-        : undefined,
-      eventAnnouncementDt: values.eventAnnouncementDt
-        ? dayjs(values.eventAnnouncementDt).unix()
-        : undefined,
+      eventImageFileId,
+      eventHint,
+      eventStartDt,
+      eventEndDt,
+      eventAnnouncementTypeId,
+      eventAnnouncementDt,
     };
 
     const response = await this.post<Event.Response.Register, Event.Request.Register>('', data);
@@ -60,20 +68,27 @@ class EventService extends Api {
   // 이벤트 수정
   requestModifyEvent = async (eventId: number, values: Event.Write.DetailFormValues) => {
     // todo: 이미지 등록 api, get imageFileId
-    const imageFileId = 1;
+    const eventImageFileId = !!values.eventImageFile ? 1 : undefined;
+
+    // convert type of fields
+    const eventHint = values.eventHint ? values.eventHint : undefined;
+    const eventStartDt = dayjs(values.eventDtRange.eventStartDt).unix();
+    const eventEndDt = dayjs(values.eventDtRange.eventEndDt).unix();
+    const eventAnnouncementTypeId = values.eventAnnouncementTypeId
+      ? values.eventAnnouncementTypeId
+      : undefined;
+    const eventAnnouncementDt = values.eventAnnouncementDt
+      ? dayjs(values.eventAnnouncementDt).unix()
+      : undefined;
 
     const data: Event.Request.Register = {
       ...values,
-      eventImageFileId: imageFileId,
-      eventHint: values.eventHint ? values.eventHint : undefined,
-      eventStartDt: dayjs(values.eventDtRange.eventStartDt).unix(),
-      eventEndDt: dayjs(values.eventDtRange.eventEndDt).unix(),
-      eventAnnouncementTypeId: values.eventAnnouncementTypeId
-        ? values.eventAnnouncementTypeId
-        : undefined,
-      eventAnnouncementDt: values.eventAnnouncementDt
-        ? dayjs(values.eventAnnouncementDt).unix()
-        : undefined,
+      eventImageFileId,
+      eventHint,
+      eventStartDt,
+      eventEndDt,
+      eventAnnouncementTypeId,
+      eventAnnouncementDt,
     };
 
     const response = await this.put<null, Event.Request.Modify>(`/${eventId}`, data);
@@ -128,17 +143,17 @@ class EventService extends Api {
   convertEventDetailToFormValues = (detail: Event.Response.Detail) => {
     const formValues: Event.Write.DetailFormValues = {
       // step1
-      eventApplyUrl: detail.eventApplyUrl,
-      eventApplyPlatformId: detail.eventApplyPlatformId,
-      eventHost: detail.eventHost,
-      eventImageFile: detail.eventImageUrl,
-      eventApplyTypeId: detail.eventApplyTypeId,
+      eventApplyUrl: detail.eventApplyUrl || '',
+      eventApplyPlatformId: detail.eventApplyPlatformId || 0,
+      eventHost: detail.eventHost || '',
+      eventImageFile: detail.eventImageUrl || '',
+      eventApplyTypeId: detail.eventApplyTypeId || 0,
       // step2
-      eventNm: detail.eventNm,
-      eventHint: detail.eventHint,
-      eventContent: detail.eventContent,
+      eventNm: detail.eventNm || '',
+      eventHint: detail.eventHint || '',
+      eventContent: detail.eventContent || '',
       // step3
-      keywordList: detail.keywordList,
+      keywordList: detail.keywordList || [],
       eventDtRange: {
         eventStartDt: detail.eventStartDt
           ? dateTimeUtils.YYYYMMDD(dayjs.unix(detail.eventStartDt))
@@ -148,7 +163,7 @@ class EventService extends Api {
       eventAnnouncementDt: detail.eventAnnouncementDt
         ? dateTimeUtils.YYYYMMDD(dayjs.unix(detail.eventAnnouncementDt))
         : '',
-      eventAnnouncementTypeId: detail.eventAnnouncementTypeId,
+      eventAnnouncementTypeId: detail.eventAnnouncementTypeId || 0,
       isGuidelineChecked: false,
     };
 

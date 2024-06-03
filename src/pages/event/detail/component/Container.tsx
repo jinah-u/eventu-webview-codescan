@@ -1,12 +1,12 @@
 import { Container, styled } from '@mui/material';
 
 export const PageContainer = styled(Container)`
-  min-height: 100vh;
+  min-height: 100dvh;
   background: ${({ theme }) => theme.palette.white.main};
 `;
 
 export const ContentContainer = styled(Container)`
-  height: calc(100vh - (8px + 56px));
+  height: calc(100dvh - (8px + 56px));
   overflow-y: scroll;
   &::-webkit-scrollbar {
     display: none;

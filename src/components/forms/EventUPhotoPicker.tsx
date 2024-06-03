@@ -4,6 +4,7 @@ import { ReactComponent as CancelIcon } from 'assets/icons/ico_cancel.svg';
 import { EventUPhotoPickerProps } from './fromType';
 import EventUTypography from 'components/typography/EventUTypography';
 import { useDidMountEffect } from 'hooks/useDidMountEffect';
+import { forwardRef } from 'react';
 
 const S = {
   PhotoPickerContainer: styled('div')<EventUPhotoPickerProps>`
@@ -11,6 +12,10 @@ const S = {
     border: 1px solid ${props => props.theme.palette.black20.main};
     ${props => props.error && `border: 1px solid ${props.theme.palette.red.main};`}
     border-radius: 16px;
+
+    &:focus {
+      border: 1px solid ${({ theme }) => theme.palette.brand50.main};
+    }
   `,
   ImageContainer: styled('div')`
     position: relative;
@@ -40,19 +45,19 @@ const S = {
   AddIcon: styled(AddIcon)``,
 };
 
-const EventUPhotoPicker = ({ value, onClick, onChange, onBlur, error }: EventUPhotoPickerProps) => {
-  const handleClickClear = (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
-    event.stopPropagation();
-    onChange && onChange('');
-  };
+const EventUPhotoPicker = forwardRef<HTMLDivElement, EventUPhotoPickerProps>(
+  ({ value, onClick, onChange, onBlur, error }, ref) => {
+    const handleClickClear = (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
+      event.stopPropagation();
+      onChange && onChange('');
+    };
 
-  useDidMountEffect(() => {
-    onBlur && onBlur();
-  }, [value]);
+    useDidMountEffect(() => {
+      onBlur && onBlur();
+    }, [value]);
 
-  return (
-    <>
-      <S.PhotoPickerContainer onClick={onClick} error={error}>
+    return (
+      <S.PhotoPickerContainer onClick={onClick} error={error} tabIndex={0} ref={ref}>
         {value && (
           <S.ImageContainer>
             <S.Image src={value} />
@@ -70,8 +75,8 @@ const EventUPhotoPicker = ({ value, onClick, onChange, onBlur, error }: EventUPh
           </S.DescContainer>
         )}
       </S.PhotoPickerContainer>
-    </>
-  );
-};
+    );
+  },
+);
 
 export default EventUPhotoPicker;

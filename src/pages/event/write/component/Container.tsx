@@ -1,18 +1,18 @@
 import { Container, styled } from '@mui/material';
 
 export const ApplyUrlPageContainer = styled(Container)`
-  min-height: 100vh;
+  min-height: 100dvh;
   padding: 20px 20px 0 20px !important;
   background: ${({ theme }) => theme.palette.white.main};
 `;
 
 export const FormPageContainer = styled(Container)`
-  min-height: 100vh;
+  min-height: 100dvh;
   padding: 20px 20px 0 20px !important;
   background: ${({ theme }) => theme.palette.black2.main};
 `;
 export const FormContentContainer = styled(Container)`
-  height: calc(100vh - 20px - 8px - 56px);
+  height: calc(100dvh - 20px - 8px - 56px);
   overflow-y: scroll;
   &::-webkit-scrollbar {
     display: none;

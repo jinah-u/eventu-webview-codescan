@@ -148,12 +148,12 @@ const KeywordControl = ({ value, onChange, onBlur, ...props }: KeywordControlPro
       ),
     );
   };
-  const onChangeCategoryRadio = (value: String | number) => {
+  const onChangeCategoryRadio = (e: React.ChangeEvent<HTMLInputElement>) => {
     // categoryId와 keywordNm의 묶음이 고유 값임
     const newKeyword: Event.Keyword = {
-      keywordCategoryId: Number(value),
+      keywordCategoryId: Number(e.target.value),
       keywordCategoryNm:
-        keywordCategories.find(category => category.keywordCategoryId === Number(value))
+        keywordCategories.find(category => category.keywordCategoryId === Number(e.target.value))
           ?.keywordCategoryNm || '',
       keywordNm: inputValue,
     };

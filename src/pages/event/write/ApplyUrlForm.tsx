@@ -25,7 +25,7 @@ const EventWriteApplyUrlForm = ({ onSubmit }: ApplyUrlFormProps) => {
 
   const { openToSnackbar } = snackbarStore();
 
-  const { control, handleSubmit, setError, watch } = useForm<Event.Write.ApplyUrlFormValues>({
+  const { control, handleSubmit, setError, setFocus } = useForm<Event.Write.ApplyUrlFormValues>({
     resolver: yupResolver(applyUrlFormSchema),
     mode: 'onSubmit',
     reValidateMode: 'onChange',
@@ -45,9 +45,10 @@ const EventWriteApplyUrlForm = ({ onSubmit }: ApplyUrlFormProps) => {
   };
   const onFormInvalid = (invalidFields: unknown) => {
     openToSnackbar('필수 항목을 확인해주세요');
+    const firstField = Object.keys(invalidFields as object)[0];
+    setFocus(firstField as keyof Event.Write.ApplyUrlFormValues);
   };
 
-  const eventApplyUrl = watch('eventApplyUrl');
   const sanitizeApplyUrl = (value: string, callback: (e: any) => any) => {
     let newValue = value;
     newValue = newValue.replaceAll(' ', '');
@@ -87,7 +88,7 @@ const EventWriteApplyUrlForm = ({ onSubmit }: ApplyUrlFormProps) => {
             <Controller
               name="eventApplyUrl"
               control={control}
-              render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => (
+              render={({ field: { value, onChange, onBlur, ref }, fieldState: { error } }) => (
                 <EventUField descLeft={error?.message} error={!!error}>
                   <EventUInput
                     style={{
@@ -98,6 +99,7 @@ const EventWriteApplyUrlForm = ({ onSubmit }: ApplyUrlFormProps) => {
                     value={value}
                     onChange={e => sanitizeApplyUrl(e.target.value, onChange)}
                     onBlur={onBlur}
+                    ref={ref}
                     error={!!error}
                   />
                 </EventUField>
