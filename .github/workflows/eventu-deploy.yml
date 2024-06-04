@@ -28,7 +28,7 @@ env:
   CI: false
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: datau-runner
     steps:
       - uses: actions/checkout@v4
 

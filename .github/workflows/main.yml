@@ -10,7 +10,7 @@ on:
 jobs:
   get-env-vars:
     name: Get Environment vars
-    runs-on: ubuntu-latest
+    runs-on: datau-runner
     outputs:
       deploy_target: ${{ contains(github.ref, 'master') && 'production' || 'development' }}
       image_name: ${{ github.event.repository.name }}
