@@ -54,9 +54,15 @@ const eventStore = create<EventState & EventAction>()(
         fetchCodes: () => {
           service.requestGetEventCodes().then(result => {
             set({
-              applyTypes: result?.eventApplyTypeList,
-              applyPlatforms: result?.eventApplyPlatformList,
-              keywordCategories: result?.keywordCategoryList,
+              applyTypes: result?.eventApplyTypeList.sort(
+                (a, b) => b.displayOrder - a.displayOrder,
+              ),
+              applyPlatforms: result?.eventApplyPlatformList.sort(
+                (a, b) => b.displayOrder - a.displayOrder,
+              ),
+              keywordCategories: result?.keywordCategoryList.sort(
+                (a, b) => b.displayOrder - a.displayOrder,
+              ),
             });
           });
         },

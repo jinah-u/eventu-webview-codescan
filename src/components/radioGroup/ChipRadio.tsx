@@ -12,6 +12,8 @@ interface StyledChipProps extends EventUChipProps {
   selected?: boolean;
 }
 const ChipStyle = styled(({ selected, ...props }: StyledChipProps) => <EventUChip {...props} />)`
+  pointer-events: none;
+
   ${({ selected, chiptype, theme }) =>
     selected &&
     `color: ${chiptype === 'filled' ? theme.palette.black70.main : theme.palette.black100.main};

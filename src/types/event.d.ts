@@ -117,8 +117,8 @@ declare module Event {
   }
   interface Keyword {
     keywordCategoryId: number;
-    keywordCategoryNm?: string;
-    keywordId?: number;
+    keywordCategoryNm: string;
+    keywordId: number;
     keywordNm: string;
     displayOrder?: number;
   }
