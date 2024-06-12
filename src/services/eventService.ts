@@ -2,7 +2,6 @@ import { Event } from 'types/event';
 import Api from './api';
 import dayjs from 'dayjs';
 import { dateTimeUtils } from 'utils';
-import { FieldValues } from 'react-hook-form';
 
 // todo: Page type 공통 모듈에 추가
 interface Page<T> {
@@ -134,6 +133,13 @@ class EventService extends Api {
     const data: Event.Request.Interest = { interestYn: isInterest ? 'Y' : 'N' };
     const { result } = await this.post<null, Event.Request.Interest>(`${eventId}/interest`, data);
 
+    return result;
+  };
+
+  // 이벤트 신고 등록
+  requestRegisterReport = async (eventId: number, values: Event.Report.FormValues) => {
+    const data: Event.Request.Report = values;
+    const { result } = await this.post<null, Event.Request.Report>(`${eventId}/reports`, data);
     return result;
   };
 

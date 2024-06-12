@@ -1,8 +1,8 @@
 import useEventQuery from 'queries/useEventQuery';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import * as Container from './component/Container';
 import { EventUBtn, EventUIconBtn } from 'components';
-import { Divider } from '@mui/material';
+import { Divider, Menu, MenuItem } from '@mui/material';
 import { EventDetailStack } from './component/Stack';
 import AspectRatioImage from 'components/image/AspectRatioImage';
 import { EventService } from 'services/eventService';
@@ -21,14 +21,14 @@ import { ReactComponent as CheckIcon } from 'assets/icons/ico_check.svg';
 import useTimer from 'hooks/useTimer.hook';
 import ApplyTooltip from './component/tooltip/ApplyTooltip';
 import useVisibilityChange from 'hooks/useVisibilityChange.hook';
-import { usePostMessage } from 'hooks';
+import { usePostMessage, useRoute } from 'hooks';
 
 // TODO: 이벤트 상세 페이지 작업자 : 강위찬
 const EventDetailPage = () => {
   const eventService = new EventService();
   const msgService = new PostMessageService();
 
-  const navigate = useNavigate();
+  const navigate = useRoute();
   const pathParams = useParams();
   const eventId = Number(pathParams.eventId) || 0;
 
@@ -43,12 +43,15 @@ const EventDetailPage = () => {
   const { openToSnackbar } = snackbarStore();
   const { shareSheet } = usePostMessage(msgService);
   const { openAlertNotFound, openModalEventLink } = useDetailModal(msgService);
-  const { start: startTooltipTimer, isCounting } = useTimer({ timeMillis: 3000 });
+  const { start: startTooltipTimer, isCounting: isTooltipOpen } = useTimer({
+    timeMillis: 3000,
+  });
   const { visibleCount, hideCount } = useVisibilityChange({});
 
   const [isLinked, setIsLinked] = useState(false);
   const [isLinkedThisTime, setIsLinkedThisTime] = useState(false);
   const [isApplied, setIsApplied] = useState(false);
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 
   // setIsLinked
   useEffect(() => {
@@ -81,32 +84,12 @@ const EventDetailPage = () => {
   useEffect(() => {
     if (!eventDetail.isLoading && !eventDetail.data) {
       openAlertNotFound().then(() => {
-        navigate(-1);
+        navigate({ pathname: 'back' });
       });
     }
   }, [eventDetail.data, eventDetail.isLoading]);
 
   // handlers
-  const onClickModify = () => {
-    const detail = eventDetail.data;
-
-    if (!detail) {
-      return openToSnackbar('이벤트를 불러오는 중이에요');
-    }
-    if (detail.eventApplicants > 0) {
-      return openToSnackbar('사람들이 참여한 이벤트는 수정이 불가능해요');
-    }
-    if (detail.verifyYn === 'Y') {
-      return openToSnackbar('검수가 완료된 이벤트는 수정할 수 없어요');
-    }
-    if (dayjs().diff(dayjs.unix(detail.registerDtm), 's') >= 60 * 60) {
-      return openToSnackbar('작성 후 1시간 이내로만 수정이 가능해요');
-    }
-
-    const writeFormValues = eventService.convertEventDetailToFormValues(detail);
-    navigate(`/event/${eventId}/write`, { state: { writeFormValues } });
-  };
-
   const onClickApply = async () => {
     await registerLinkHistory();
     await openModalEventLink(eventDetail.data!.eventApplyUrl);
@@ -126,14 +109,51 @@ const EventDetailPage = () => {
     shareSheet({ message: [content, url].join('\n') });
   };
 
+  /**
+   * Menu
+   */
+  const onClickMenuAnchor = (ev: React.MouseEvent<HTMLElement, MouseEvent>) => {
+    setMenuAnchor(ev.currentTarget);
+  };
+  const onClickModify = () => {
+    const detail = eventDetail.data;
+
+    if (!detail) {
+      return openToSnackbar('이벤트를 불러오는 중이에요');
+    }
+    if (detail.eventApplicants > 0) {
+      return openToSnackbar('사람들이 참여한 이벤트는 수정이 불가능해요');
+    }
+    if (detail.verifyYn === 'Y') {
+      return openToSnackbar('검수가 완료된 이벤트는 수정할 수 없어요');
+    }
+    if (dayjs().diff(dayjs.unix(detail.registerDtm), 's') >= 60 * 60) {
+      return openToSnackbar('작성 후 1시간 이내로만 수정이 가능해요');
+    }
+
+    const writeFormValues = eventService.convertEventDetailToFormValues(detail);
+    navigate({
+      pathname: 'eventWrite',
+      option: { pathParams: { eventId }, state: { writeFormValues } },
+    });
+  };
+
+  const onClickReport = () => {
+    navigate({ pathname: 'eventReport', option: { pathParams: { eventId } } });
+  };
+
   return (
     <Container.PageContainer>
       <Container.ContentContainer>
         {/* todo: header 수정 버튼 */}
         <div
-          style={{ position: 'fixed', zIndex: 100, top: 0, right: 0, width: 128, height: 128 }}
-          onClick={onClickModify}
+          style={{ position: 'fixed', zIndex: 100, top: 0, right: 0, width: 64, height: 64 }}
+          onClick={onClickMenuAnchor}
         />
+        <Menu open={!!menuAnchor} anchorEl={menuAnchor} onClose={() => setMenuAnchor(null)}>
+          <MenuItem onClick={onClickModify}>수정하기</MenuItem>
+          <MenuItem onClick={onClickReport}>신고하기</MenuItem>
+        </Menu>
         <AspectRatioImage
           src={imgSrc}
           ratio={{ x: 360, y: 400 }}
@@ -153,7 +173,7 @@ const EventDetailPage = () => {
         <EventUIconBtn onClick={onClickShare} outline style={{ width: 56, height: 56 }}>
           <ShareIcon />
         </EventUIconBtn>
-        <ApplyTooltip open={isCounting}>
+        <ApplyTooltip open={isTooltipOpen}>
           <EventUBtn
             disabled={!isLinked || isApplied}
             onClick={onClickApplyComplete}

@@ -30,7 +30,6 @@ import EventUHtmlDatePicker from 'components/forms/EventUHtmlDatePicker';
 import EventUHtmlPhotoPicker from 'components/forms/EventUHtmlPhotoPicker';
 import { ObjectSchema, ValidationError } from 'yup';
 import useEventQuery from 'queries/useEventQuery';
-import { useNavigate } from 'react-router-dom';
 import EventUPhotoPicker from 'components/forms/EventUPhotoPicker';
 import { PostMessageService } from 'services';
 import { dateTimeUtils } from 'utils';
@@ -38,6 +37,7 @@ import useDetailFormModal from './component/modal/useDetailFormModal.hook';
 import useImgCrop from 'hooks/useImgCrop.hook';
 import { AxiosError } from 'axios';
 import KeywordControl from 'components/keywordControl';
+import { useRoute } from 'hooks';
 
 interface DetailFormProps {
   initValues: Event.Write.DetailFormValues;
@@ -62,8 +62,9 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
   const { openToSnackbar } = snackbarStore();
 
   const isNew = eventId === 0;
-  const navigate = useNavigate();
-  const goEventDetailPage = (eventId: number) => navigate('/event/' + eventId);
+  const navigate = useRoute();
+  const goEventDetailPage = (eventId: number) =>
+    navigate({ pathname: 'eventDetail', option: { pathParams: { eventId } } });
 
   const { announcementTypes, applyTypes, applyPlatforms, setWriteFormValues } = eventStore();
 
