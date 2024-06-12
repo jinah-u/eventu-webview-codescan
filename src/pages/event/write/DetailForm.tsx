@@ -23,21 +23,21 @@ import {
   detailFormStep3Schema,
 } from './formValidator';
 import { eventStore, snackbarStore } from 'stores';
-import ChipRadio from './component/form-control/ChipRadio';
+import ChipRadio from '../../../components/radioGroup/ChipRadio';
 import FatRadio from './component/form-control/FatRadio';
-import KeywordControl from './component/form-control/KeywordControl';
 import EventUHtmlSelect from 'components/forms/EventUHtmlSelect';
 import EventUHtmlDatePicker from 'components/forms/EventUHtmlDatePicker';
 import EventUHtmlPhotoPicker from 'components/forms/EventUHtmlPhotoPicker';
 import { ObjectSchema, ValidationError } from 'yup';
 import useEventQuery from 'queries/useEventQuery';
-import { useNavigate } from 'react-router-dom';
 import EventUPhotoPicker from 'components/forms/EventUPhotoPicker';
 import { PostMessageService } from 'services';
 import { dateTimeUtils } from 'utils';
 import useDetailFormModal from './component/modal/useDetailFormModal.hook';
 import useImgCrop from 'hooks/useImgCrop.hook';
 import { AxiosError } from 'axios';
+import KeywordControl from 'components/keywordControl';
+import { useRoute } from 'hooks';
 
 interface DetailFormProps {
   initValues: Event.Write.DetailFormValues;
@@ -62,8 +62,9 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
   const { openToSnackbar } = snackbarStore();
 
   const isNew = eventId === 0;
-  const navigate = useNavigate();
-  const goEventDetailPage = (eventId: number) => navigate('/event/' + eventId);
+  const navigate = useRoute();
+  const goEventDetailPage = (eventId: number) =>
+    navigate({ pathname: 'eventDetail', option: { pathParams: { eventId } } });
 
   const { announcementTypes, applyTypes, applyPlatforms, setWriteFormValues } = eventStore();
 
@@ -198,7 +199,6 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
                   <Container.ApplyPlatformInputContainer>
                     {applyPlatforms
                       .filter(e => e.displayYn === 'Y')
-                      .sort((a, b) => b.displayOrder - a.displayOrder)
                       .map((e, i) => (
                         <ChipRadio
                           key={e.value}
@@ -352,9 +352,9 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
             <Controller
               name="keywordList"
               control={control}
-              render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => (
+              render={({ field, fieldState: { error } }) => (
                 <EventUField title="이벤트 경품" descLeft={error?.message} error={!!error}>
-                  <KeywordControl value={value} onChange={onChange} onBlur={onBlur} />
+                  <KeywordControl {...field} />
                 </EventUField>
               )}
             />
@@ -446,7 +446,6 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
                   <div style={{ display: 'flex', gap: 12 }}>
                     {announcementTypes
                       .filter(e => e.displayYn === 'Y')
-                      .sort((a, b) => b.displayOrder - a.displayOrder)
                       .map(e => (
                         <FatRadio
                           name="eventAnnouncementTypeId"

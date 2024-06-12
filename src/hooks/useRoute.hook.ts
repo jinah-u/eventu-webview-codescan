@@ -29,9 +29,39 @@ const useRoute = () => {
           rightBtn: { type: 'setting' },
         };
         break;
+      case 'event':
+        returnData = {
+          path: '/event',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'eventDetail':
+        returnData = {
+          path: '/event/:eventId',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: false,
+          isBottomTab: false,
+        };
+        break;
       case 'eventWrite':
         returnData = {
-          path: '/event/eventid/write',
+          path: '/event/:eventId/write',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'eventReport':
+        returnData = {
+          path: '/event/:eventId/report',
           eventType: 'push',
           direction: 'left',
           leftBtn: { type: 'back' },
@@ -50,8 +80,27 @@ const useRoute = () => {
           rightBtn: { type: 'search' },
         };
     }
+
+    if (option) {
+      if (option.pathParams) {
+        /**
+         * convert /:key to /value
+         */
+        for (let key in option.pathParams) {
+          returnData.path = returnData.path.replaceAll(
+            new RegExp(`\\/:${key}`, 'g'),
+            `/${option.pathParams[key]}`,
+          );
+        }
+      }
+      if (option.queryParams) {
+        const keys = Object.keys(option.queryParams);
+        returnData.path += '?' + keys.map(key => key + '=' + option.queryParams![key]).join('&');
+      }
+    }
+
     route(returnData);
-    to(returnData.path);
+    to(returnData.path, { state: option?.state });
   };
   return navigate;
 };

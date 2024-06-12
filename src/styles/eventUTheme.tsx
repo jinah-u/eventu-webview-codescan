@@ -669,6 +669,12 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
         },
       },
     },
+    // Paper 컴포넌트 설정
+    MuiPaper: {
+      defaultProps: {
+        elevation: 0,
+      },
+    },
     // snack bar 컴포넌트 설정
     MuiSnackbar: {
       defaultProps: {

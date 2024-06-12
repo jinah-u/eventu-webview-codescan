@@ -2,7 +2,7 @@ import { Container, Skeleton, styled } from '@mui/material';
 import { ReactComponent as UserProfileIcon } from 'assets/icons/ico_user_profile.svg';
 import { EventUTypography } from 'components';
 import AspectRatioImage from 'components/image/AspectRatioImage';
-import { useNavigate } from 'react-router-dom';
+import { useRoute } from 'hooks';
 
 const S = {
   Containers: {
@@ -29,7 +29,7 @@ interface ProfileProps {
   isLoading?: boolean;
 }
 const Profile = ({ member, isLoading }: ProfileProps) => {
-  const navigate = useNavigate();
+  const navigate = useRoute();
 
   const onClickProfileImage = () => {
     alert(`navigate /member/${member?.memberId}`);

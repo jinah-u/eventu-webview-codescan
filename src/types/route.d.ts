@@ -17,6 +17,7 @@ declare module Route {
     | 'feed'
     | 'mypage'
     | 'eventDetail'
+    | 'eventReport'
     | 'eventWrite'
     | 'notification'
     | 'luckyPrize'
@@ -39,8 +40,14 @@ declare module Route {
     | 'userProfileEdit'
     | 'pointHistory'
     | 'userClass';
+
+  type RouteOptionType = {
+    pathParams?: { [key: string]: string | number };
+    queryParams?: { [key: string]: string | number };
+    state?: any;
+  };
   interface NavigateProps {
     pathname: RouteNameType;
-    option?: string;
+    option?: RouteOptionType;
   }
 }

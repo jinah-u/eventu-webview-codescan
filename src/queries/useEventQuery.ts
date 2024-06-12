@@ -81,6 +81,12 @@ const useSetEventInterestQuery = (eventId: number) => {
     onSettled: () => eventUQueryClient.invalidateQueries({ queryKey }),
   });
 };
+const useRegisterEventReportQuery = () => {
+  return useMutation({
+    mutationFn: async ({ eventId, values }: { eventId: number; values: Event.Report.FormValues }) =>
+      await eventService.requestRegisterReport(eventId, values),
+  });
+};
 
 const useEventQuery = {
   useGetEventDetailQuery,
@@ -92,6 +98,7 @@ const useEventQuery = {
   useRegisterEventLinkHistoryQuery,
   useRegisterEventApplyHistoryQuery,
   useSetEventInterestQuery,
+  useRegisterEventReportQuery,
 };
 
 export default useEventQuery;

@@ -6,47 +6,71 @@ on:
       - master
       - develop
       - release
-
+env:
+  node_version: 18
+  deploy_target: ${{ contains(github.ref, 'master') && 'production' || 'development' }}
+  image_name: ${{ github.event.repository.name }}
+  docker_registry: ghcr.io
+  docker_username: pessimondatau
+  build_script: ${{ contains(github.ref, 'master') && 'yarn build:prod' || 'yarn build:dev' }}
+  namespace: eventu
+  CI: false
 jobs:
-  get-env-vars:
-    name: Get Environment vars
-    runs-on: ubuntu-latest
-    outputs:
-      deploy_target: ${{ contains(github.ref, 'master') && 'production' || 'development' }}
-      image_name: ${{ github.event.repository.name }}
-      docker_registry: ghcr.io
-      docker_username: pessimondatau
+  build-and-deploy:
+    name: webview ci/cd
+    runs-on: datau-runner
     steps:
-      - name: get-env-vars
-        run: echo null
+      - uses: actions/checkout@v4
 
-  build:
-    needs: get-env-vars
-    permissions:
-      contents: read
-      packages: write
-    uses: ./.github/workflows/eventu-build.yml
-    with:
-      deploy_target: ${{ needs.get-env-vars.outputs.deploy_target }}
-      node_version: '18'
-      build_script: ${{ contains(github.ref, 'master') && 'yarn build:prod' || 'yarn build:dev' }}
-      docker_registry: ${{ needs.get-env-vars.outputs.docker_registry }}
-      docker_username: ${{ needs.get-env-vars.outputs.docker_username }}
-      image_name: ${{ needs.get-env-vars.outputs.image_name }}
-    secrets:
-      DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
-  deploy:
-    needs: [get-env-vars, build]
-    permissions:
-      contents: read
-      packages: write
-    uses: ./.github/workflows/eventu-deploy.yml
-    with:
-      deploy_target: ${{ needs.get-env-vars.outputs.deploy_target }}
-      cluster_name: ${{ contains(github.ref, 'master') && 'du-service-live-cluster' || 'du-service-dev-cluster' }}
-      resource_group: ${{ contains(github.ref, 'master') && 'RG-DU-SERVICE-LIVE-GROUP' || 'RG-DU-SERVICE-DEV-GROUP' }}
-      namespace: eventu
-      images: ${{ needs.build.outputs.images }}
-      manifest_path: ${{ contains(github.ref, 'master') && './deploy/live-dep.yaml' || './deploy/dev-dep.yaml' }}
-    secrets:
-      AZURE_N_CREDENTIALS: ${{ secrets.AZURE_N_CREDENTIALS }}
+      - uses: actions/setup-node@v4
+        with:
+          node-verion: ${{ env.node_version }}
+          cache: 'yarn'
+
+      - run: yarn install --forozen-lockfile # optional, --immutable
+
+      - name: build to ${{ env.deploy_target }}
+        run: ${{ env.build_script }}
+
+      - name: set up docker buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: login to the container registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.docker_registry }}
+          username: ${{ env.docker_username }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: extract metadata (tags, labels) for docker
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.docker_registry }}/datauniverse-lab/eventu/${{ env.image_name }}:v${{ github.run_number }}
+
+      - name: build and push docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: ${{ env.docker_registry }}/datauniverse-lab/eventu/${{ env.image_name }}:v${{ github.run_number }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+      - uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_N_CREDENTIALS }}
+
+      - uses: azure/setup-kubectl@v3
+
+      # Set the target AKS cluster.
+      - uses: Azure/aks-set-context@v3
+        with:
+          creds: ${{ secrets.AZURE_N_CREDENTIALS }}
+          cluster-name: ${{ contains(github.ref, 'master') && 'du-service-live-cluster' || 'du-service-dev-cluster' }}
+          resource-group: ${{ contains(github.ref, 'master') && 'RG-DU-SERVICE-LIVE-GROUP' || 'RG-DU-SERVICE-DEV-GROUP' }}
+
+      - uses: Azure/k8s-deploy@v5
+        with:
+          namespace: ${{ env.namespace  }}
+          manifests: ${{ contains(github.ref, 'master') && './deploy/live-dep.yaml' || './deploy/dev-dep.yaml' }}
+          images: ${{ env.docker_registry }}/datauniverse-lab/eventu/${{ env.image_name }}:v${{ github.run_number }}

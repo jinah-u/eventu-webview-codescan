@@ -31,6 +31,10 @@ declare module Event {
     type Interest = {
       interestYn: 'Y' | 'N';
     };
+    type Report = {
+      eventReportSelectionId: number;
+      eventReportComment?: string;
+    };
   }
 
   namespace Response {
@@ -84,6 +88,7 @@ declare module Event {
       eventApplyTypeList: ApplyType[];
       eventApplyPlatformList: ApplyPlatform[];
       keywordCategoryList: KeywordCategory[];
+      reportSelectionList: ReportSelection[];
     };
     type Interest = {
       interests: number;
@@ -117,10 +122,16 @@ declare module Event {
   }
   interface Keyword {
     keywordCategoryId: number;
-    keywordCategoryNm?: string;
-    keywordId?: number;
+    keywordCategoryNm: string;
+    keywordId: number;
     keywordNm: string;
     displayOrder?: number;
+  }
+  interface ReportSelection {
+    eventReportSelectionId: number;
+    selectionDesc: string;
+    displayOrder: number;
+    commentableYn: 'Y' | 'N';
   }
 
   declare namespace Write {
@@ -129,5 +140,12 @@ declare module Event {
     type Step2Values = InferType<typeof detailFormStep2Schema>;
     type Step3Values = InferType<typeof detailFormStep3Schema>;
     type DetailFormValues = InferType<typeof detailFormSchema>;
+  }
+
+  declare namespace Report {
+    type FormValues = {
+      eventReportSelectionId: number;
+      eventReportComment?: string;
+    };
   }
 }
