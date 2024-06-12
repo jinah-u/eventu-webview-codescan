@@ -1,11 +1,11 @@
 import { IsShowProps, SearchEventResponse, SearchKeywordResponse } from 'Search';
-import SearchResultTabs from '../component/SearchResultTabs';
 import React, { useEffect, useState } from 'react';
 import SearchTotalResult from './SearchTotalResult';
 import { styled } from '@mui/material';
 import SearchKeywordResult from './SearchKeywordResult';
 import SearchEventResult from './SearchEventResult';
 import { useSearchParams } from 'react-router-dom';
+import ListTabs from '../../../components/lists/ListTabs';
 
 interface SearchResultSelectorProps {
   totalBrandPrizeResults: Array<SearchKeywordResponse>;
@@ -26,12 +26,6 @@ const ResultContiner = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
 }));
 
-const tabInfo = [
-  { text: '전체', value: 0 },
-  { text: '브랜드/경품', value: 1 },
-  { text: '이벤트', value: 2 },
-];
-
 const SearchResultSelector = ({
   totalBrandPrizeResults,
   totalEventResults,
@@ -40,8 +34,13 @@ const SearchResultSelector = ({
   isResearching,
   isShow,
 }: SearchResultSelectorProps) => {
-  const [searchParams, setSearchParms] = useSearchParams();
+  const tabInfo = [
+    { text: '전체', value: 0 },
+    { text: '브랜드/경품', value: 1, count: totalBrandPrizeCnt },
+    { text: '이벤트', value: 2, count: totalEventCnt },
+  ];
 
+  const [searchParams, setSearchParms] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
 
   const [activeTab, setActiveTab] = useState<number>(0);
@@ -78,12 +77,12 @@ const SearchResultSelector = ({
 
   return (
     <SearchResultSelectorWrapper isShow={isShow}>
-      <SearchResultTabs
+      <ListTabs
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         tabInfo={tabInfo}
-        totalBrandPrizeCnt={totalBrandPrizeCnt}
-        totalEventCnt={totalEventCnt}
+        showCnt
+        tabsWrapperStyle={{ position: 'fixed', margin: 'auto', top: 'auto' }}
       />
       <ResultContiner>
         {activeTab === 0 && (

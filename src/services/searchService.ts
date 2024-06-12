@@ -1,6 +1,17 @@
 import Api from './api';
-import { RecommendKeyword, SearchOptions } from 'Search';
-import { autoSearchQuery, defaultSearchQuery } from '../utils/elasticsearchQuerys';
+import {
+  EventApplyType,
+  RecommendKeyword,
+  SearchOptions,
+  SearchQueryOptions,
+  SearchQueryType,
+} from 'Search';
+import {
+  defaultListQuery,
+  autoKeywordQuery,
+  endlineEventQuery,
+} from '../utils/elasticsearchQuerys';
+import app from '../App';
 
 class SearchService {
   api: Api;
@@ -10,6 +21,14 @@ class SearchService {
     this.api = new Api(`http://localhost:8080/v1`);
   }
 
+  setSearchQuery = (queryType: SearchQueryType, queryOptions: SearchQueryOptions) => {
+    let searchQuery;
+    if (queryType === 'default') searchQuery = defaultListQuery(queryOptions);
+    else if (queryType === 'auto') searchQuery = autoKeywordQuery(queryOptions);
+    else if (queryType === 'endline') searchQuery = endlineEventQuery(queryOptions);
+    return searchQuery;
+  };
+
   getSearchResults = async ({
     index,
     queryType,
@@ -17,19 +36,19 @@ class SearchService {
     resultColumn,
     start,
     searchWord,
+    applyTypeId,
   }: SearchOptions) => {
     const path = `/${index}/search`;
-    const searchQuery =
-      queryType === 'default'
-        ? defaultSearchQuery({
-            size: size,
-            resultColumn: resultColumn,
-            start: start,
-            searchWord: searchWord,
-          })
-        : autoSearchQuery({ size: size, resultColumn: resultColumn, searchWord: searchWord });
 
-    return await this.api.post<any, any>(path, searchQuery, {
+    const queryOptions: SearchQueryOptions = {
+      size: size,
+      resultColumn: resultColumn,
+      start: start,
+      searchWord: searchWord,
+      applyTypeId: applyTypeId,
+    };
+
+    return await this.api.post<any, any>(path, this.setSearchQuery(queryType, queryOptions), {
       'Content-Type': 'application/json',
     });
   };
@@ -41,21 +60,25 @@ class SearchService {
     resultColumn,
     start,
     searchWord,
+    applyTypeId,
   }: SearchOptions) => {
     const path = `/${index}/search`;
-    const searchQuery =
-      queryType === 'default'
-        ? defaultSearchQuery({
-            size: size,
-            resultColumn: resultColumn,
-            start: start,
-            searchWord: searchWord,
-          })
-        : autoSearchQuery({ size: size, resultColumn: resultColumn, searchWord: searchWord });
 
-    const response = await this.api.post<any, any>(path, searchQuery, {
-      'Content-Type': 'application/json',
-    });
+    const queryOptions: SearchQueryOptions = {
+      size: size,
+      resultColumn: resultColumn,
+      start: start,
+      searchWord: searchWord,
+      applyTypeId: applyTypeId,
+    };
+
+    const response = await this.api.post<any, any>(
+      path,
+      this.setSearchQuery(queryType, queryOptions),
+      {
+        'Content-Type': 'application/json',
+      },
+    );
 
     if (response.code === '000000') {
       return response.result.hits;
@@ -67,6 +90,16 @@ class SearchService {
   getRecommendKeywords = async () => {
     const path = `/keyword/recommend`;
     const response = await this.api.get<Array<RecommendKeyword>>(path);
+    if (response.code === '000000') {
+      return response.result;
+    } else {
+      throw new Error(response.messages.join(', '));
+    }
+  };
+
+  getEndlineEventApplyTypes = async () => {
+    const path = `/eventApplyType/endline`;
+    const response = await this.api.get<Array<EventApplyType>>(path);
     if (response.code === '000000') {
       return response.result;
     } else {
