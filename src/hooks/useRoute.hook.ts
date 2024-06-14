@@ -49,9 +49,30 @@ const useRoute = () => {
           isBottomTab: false,
         };
         break;
-      case 'eventWrite':
+      case 'eventRegister':
         returnData = {
-          path: '/event/:eventId/write',
+          path: '/event/0/register',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'eventRegisterDetail':
+        returnData = {
+          path: '/event/0/register/detail',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          rightBtn: { type: 'temp-save', title: '임시 저장' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'eventModify':
+        returnData = {
+          path: '/event/:eventId/modify',
           eventType: 'push',
           direction: 'left',
           leftBtn: { type: 'back' },

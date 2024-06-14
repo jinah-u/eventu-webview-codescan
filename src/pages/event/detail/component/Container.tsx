@@ -1,6 +1,7 @@
 import { Container, styled } from '@mui/material';
 
 export const PageContainer = styled(Container)`
+  position: relative;
   min-height: 100dvh;
   background: ${({ theme }) => theme.palette.white.main};
 `;

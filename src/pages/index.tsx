@@ -4,9 +4,10 @@ import FallbackError from './FallbackError';
 import Search from './search/Search';
 import WebViewInterfaceTest from './WebViewInterfaceTest';
 import EventDetail from './event/detail';
-import EventWrite from './event/write';
+import EventWriteApplyUrl from './event/write/ApplyUrl';
+import EventWriteDetail from './event/write/Detail';
 import EventReport from './event/report';
-import Event from './event/Event';
+import Event from './event/event';
 import Notification from './notification/Notification';
 export {
   Home,
@@ -16,7 +17,8 @@ export {
   WebViewInterfaceTest,
   Event,
   EventDetail,
-  EventWrite,
+  EventWriteApplyUrl,
+  EventWriteDetail,
   EventReport,
   Notification,
 };

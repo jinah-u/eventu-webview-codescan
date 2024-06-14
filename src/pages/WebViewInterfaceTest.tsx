@@ -225,14 +225,14 @@ const WebViewInterfaceTest = () => {
         <li>
           <EventUBtn
             buttontype="primaryOutline"
-            onClick={() => navigate({ pathname: 'eventWrite' })}>
+            onClick={() => navigate({ pathname: 'eventRegister' })}>
             이벤트 글쓰기
           </EventUBtn>
         </li>
         <li>
           <EventUBtn
             buttontype="primaryOutline"
-            onClick={() => navigate({ pathname: 'eventWrite' })}>
+            onClick={() => navigate({ pathname: 'eventRegister' })}>
             interface
           </EventUBtn>
         </li>

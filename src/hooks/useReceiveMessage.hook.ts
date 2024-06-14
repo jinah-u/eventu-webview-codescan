@@ -1,9 +1,9 @@
 import { usePostMessage } from 'hooks';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { PostMessageService } from 'services';
 import { messageStore } from 'stores';
 import useTemporalSave from './useTemporalSave.hook';
+import { PostMessageService } from 'services';
 
 const useReceiveMessage = () => {
   const service = new PostMessageService();
@@ -40,7 +40,12 @@ const useReceiveMessage = () => {
       dataHandler(JSON.parse(data));
     }
   };
-  service.receive(messageEventHandler);
+
+  useEffect(() => {
+    service.receive(messageEventHandler);
+    return () => service.detach(messageEventHandler);
+  });
+
   return { isReceived, data };
 };
 export default useReceiveMessage;

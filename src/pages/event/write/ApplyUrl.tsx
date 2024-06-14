@@ -13,36 +13,49 @@ import ApplyUrlInfoBanner from './component/banner/ApplyUrlInfoBanner';
 import { eventUColor } from 'constants/colors';
 import { ValidationError } from 'yup';
 import { snackbarStore } from 'stores';
+import { useLocation } from 'react-router-dom';
+import { useRoute } from 'hooks';
 
 /**
  * 이벤트 응모 URL 검사 페이지
  */
-interface ApplyUrlFormProps {
-  onSubmit: (applyUrlFormValues: Event.Write.ApplyUrlFormValues) => any;
-}
-const EventWriteApplyUrlForm = ({ onSubmit }: ApplyUrlFormProps) => {
-  const [isInfoBannerHidden, setIsInfoBannerHidden] = useState<boolean>(true);
-
+const EventWriteApplyUrlPage = () => {
+  const navigate = useRoute();
+  const location = useLocation();
   const { openToSnackbar } = snackbarStore();
 
+  const detailFormValues: Event.Write.DetailFormValues = location.state?.detailFormValues;
+
+  const [isInfoBannerHidden, setIsInfoBannerHidden] = useState<boolean>(true);
   const { control, handleSubmit, setError, setFocus } = useForm<Event.Write.ApplyUrlFormValues>({
     resolver: yupResolver(applyUrlFormSchema),
     mode: 'onSubmit',
     reValidateMode: 'onChange',
     defaultValues: { ...applyUrlFormDefaultValues },
   });
-  const onFormValid = (formValues: Event.Write.ApplyUrlFormValues) => {
-    applyUrlApiSchema
-      .validate(formValues.eventApplyUrl)
-      .then(() => {
-        onSubmit(formValues);
-      })
-      .catch(ex => {
-        if (ex instanceof ValidationError) {
-          setError('eventApplyUrl', { message: ex.message });
-        } else throw ex;
+
+  // yup validate 성공 시
+  const onFormValid = async ({ eventApplyUrl }: Event.Write.ApplyUrlFormValues) => {
+    try {
+      // 중복 확인
+      await applyUrlApiSchema.validate(eventApplyUrl);
+
+      // 작성 상세(step) 페이지로 이동
+      navigate({
+        pathname: 'eventRegisterDetail',
+        option: {
+          pathParams: { eventId: 0 },
+          state: { detailFormValues: { ...detailFormValues, eventApplyUrl } },
+        },
       });
+    } catch (ex) {
+      if (ex instanceof ValidationError) {
+        setError('eventApplyUrl', { message: ex.message });
+      } else throw ex;
+    }
   };
+
+  // yup validate 실패 시
   const onFormInvalid = (invalidFields: unknown) => {
     openToSnackbar('필수 항목을 확인해주세요');
     const firstField = Object.keys(invalidFields as object)[0];
@@ -65,6 +78,9 @@ const EventWriteApplyUrlForm = ({ onSubmit }: ApplyUrlFormProps) => {
     callback(newValue);
   };
 
+  const handleClickInfo = () => setIsInfoBannerHidden(false);
+  const handleClickInfoClose = () => setIsInfoBannerHidden(true);
+
   return (
     <Container.ApplyUrlPageContainer>
       <form onSubmit={handleSubmit(onFormValid, onFormInvalid)}>
@@ -78,7 +94,7 @@ const EventWriteApplyUrlForm = ({ onSubmit }: ApplyUrlFormProps) => {
               <EventUTypography typographyKey="subHeadingB" colorKey="black90">
                 이벤트 중복 확인
               </EventUTypography>
-              <InfoIcon onClick={() => setIsInfoBannerHidden(false)} />
+              <InfoIcon onClick={handleClickInfo} />
             </div>
             <EventUTypography typographyKey="body2" colorKey="black80">
               공유하고 싶은 이벤트 URL 주소를 입력해주세요
@@ -88,7 +104,7 @@ const EventWriteApplyUrlForm = ({ onSubmit }: ApplyUrlFormProps) => {
             <Controller
               name="eventApplyUrl"
               control={control}
-              render={({ field: { value, onChange, onBlur, ref }, fieldState: { error } }) => (
+              render={({ field: { value, onChange, ...field }, fieldState: { error } }) => (
                 <EventUField descLeft={error?.message} error={!!error}>
                   <EventUInput
                     style={{
@@ -98,9 +114,8 @@ const EventWriteApplyUrlForm = ({ onSubmit }: ApplyUrlFormProps) => {
                     }}
                     value={value}
                     onChange={e => sanitizeApplyUrl(e.target.value, onChange)}
-                    onBlur={onBlur}
-                    ref={ref}
                     error={!!error}
+                    {...field}
                   />
                 </EventUField>
               )}
@@ -108,7 +123,7 @@ const EventWriteApplyUrlForm = ({ onSubmit }: ApplyUrlFormProps) => {
           </div>
           <div style={{ marginTop: 20 }}>
             <Collapse in={!isInfoBannerHidden}>
-              <ApplyUrlInfoBanner onClickClose={() => setIsInfoBannerHidden(true)} />
+              <ApplyUrlInfoBanner onClickClose={handleClickInfoClose} />
             </Collapse>
           </div>
         </Container.FormContentContainer>
@@ -122,4 +137,4 @@ const EventWriteApplyUrlForm = ({ onSubmit }: ApplyUrlFormProps) => {
   );
 };
 
-export default EventWriteApplyUrlForm;
+export default EventWriteApplyUrlPage;
