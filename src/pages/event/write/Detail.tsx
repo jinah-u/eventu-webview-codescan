@@ -14,7 +14,6 @@ import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Event } from 'types/event';
 import * as Container from './component/Container';
-import { detailFormDefaultValues } from 'constants/eventWrite';
 import {
   applyUrlApiSchema,
   detailFormSchema,
@@ -38,12 +37,15 @@ import useImgCrop from 'hooks/useImgCrop.hook';
 import { AxiosError } from 'axios';
 import KeywordControl from 'components/keywordControl';
 import { useRoute } from 'hooks';
+import { useLocation, useParams } from 'react-router-dom';
+import { detailFormDefaultValues } from 'constants/eventWrite';
 
-interface DetailFormProps {
-  initValues: Event.Write.DetailFormValues;
-  eventId: number;
-}
-const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
+const EventWriteDetailPage = () => {
+  const location = useLocation();
+  const initValues: Event.Write.DetailFormValues = location.state?.detailFormValues;
+  const pathParams = useParams();
+  const eventId = Number(pathParams.eventId) || 0;
+
   const postMessageService = new PostMessageService();
 
   const { openCropBase64 } = useImgCrop(postMessageService);
@@ -60,13 +62,17 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
     openAlertError,
   } = useDetailFormModal(postMessageService);
   const { openToSnackbar } = snackbarStore();
+  const navigate = useRoute();
 
   const isNew = eventId === 0;
-  const navigate = useRoute();
-  const goEventDetailPage = (eventId: number) =>
-    navigate({ pathname: 'eventDetail', option: { pathParams: { eventId } } });
 
-  const { announcementTypes, applyTypes, applyPlatforms, setWriteFormValues } = eventStore();
+  const { announcementTypes, applyTypes, applyPlatforms, setWriteFormValues, fetchCodes } =
+    eventStore();
+  useEffect(() => {
+    if ((announcementTypes.length === 0 || applyTypes.length === 0, applyPlatforms.length === 0)) {
+      fetchCodes();
+    }
+  }, []);
 
   const [currentStep, setCurrentStep] = useState<number>(1);
   const getSchemaByCurrentStep = (step: number) => {
@@ -78,12 +84,13 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
   const registerEvent = useEventQuery.useRegisterEventQuery();
   const modifyEvent = useEventQuery.useModifyEventQuery();
 
-  const { handleSubmit, control, setError, watch } = useForm<Event.Write.DetailFormValues>({
+  const { handleSubmit, control, watch, setError } = useForm<Event.Write.DetailFormValues>({
     resolver: yupResolver(getSchemaByCurrentStep(currentStep)),
     mode: 'onSubmit',
     reValidateMode: 'onChange',
     defaultValues: { ...detailFormDefaultValues, ...initValues },
   });
+
   const formValues = watch();
 
   const onFormValid: SubmitHandler<Event.Write.DetailFormValues> = async submitValues => {
@@ -92,6 +99,7 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
       const isValidApplyUrl = await doApiValidateApplyUrl(submitValues.eventApplyUrl);
       if (!isValidApplyUrl) return;
     }
+
     // 최종 제출이 아니면 다음 스탭으로 이동
     if (currentStep < 3) {
       setCurrentStep(currentStep + 1);
@@ -139,8 +147,16 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
     else if (Object.keys(detailFormStep3Schema.fields).includes(firstField)) setCurrentStep(3);
   };
 
-  const onClickCardHeader = (clickedIndex: number) => {
+  const handleClickCardHeader = (clickedIndex: number) => {
     setCurrentStep(clickedIndex === currentStep ? 0 : clickedIndex);
+  };
+
+  useEffect(() => {
+    setWriteFormValues(formValues);
+  }, [formValues]);
+
+  const goEventDetailPage = (eventId: number) => {
+    navigate({ pathname: 'eventDetail', option: { pathParams: { eventId } } });
   };
 
   const doApiValidateApplyUrl = async (applyUrl: string) => {
@@ -158,10 +174,6 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
     }
   };
 
-  useEffect(() => {
-    setWriteFormValues(formValues);
-  }, [formValues]);
-
   return (
     <Container.FormPageContainer>
       <form onSubmit={handleSubmit(onFormValid, onFormInvalid)}>
@@ -170,23 +182,23 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
             title="기본 정보 입력"
             cardIndex={1}
             isExpanded={currentStep === 1}
-            onClickHeader={onClickCardHeader}>
+            onClickHeader={handleClickCardHeader}>
             <Controller
               name="eventApplyUrl"
               control={control}
-              render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => (
+              render={({ field: { value, onBlur, ...field }, fieldState: { error } }) => (
                 <EventUField title="이벤트 중복 확인" descLeft={error?.message} error={!!error}>
                   <EventUTextarea
                     disabled={isNew}
                     value={value}
-                    onChange={onChange}
-                    onBlur={async () => {
+                    onBlur={() => {
                       onBlur();
                       if (initValues.eventApplyUrl !== value) {
                         doApiValidateApplyUrl(value);
                       }
                     }}
                     error={!!error}
+                    {...field}
                   />
                 </EventUField>
               )}
@@ -295,7 +307,7 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
             title="이벤트 정보"
             cardIndex={2}
             isExpanded={currentStep === 2}
-            onClickHeader={onClickCardHeader}>
+            onClickHeader={handleClickCardHeader}>
             <Controller
               name="eventNm"
               control={control}
@@ -348,7 +360,7 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
             title="경품 및 일정"
             cardIndex={3}
             isExpanded={currentStep === 3}
-            onClickHeader={onClickCardHeader}>
+            onClickHeader={handleClickCardHeader}>
             <Controller
               name="keywordList"
               control={control}
@@ -535,4 +547,4 @@ const EventWriteDetail = ({ initValues, eventId }: DetailFormProps) => {
   );
 };
 
-export default EventWriteDetail;
+export default EventWriteDetailPage;

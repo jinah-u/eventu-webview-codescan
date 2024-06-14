@@ -1,11 +1,13 @@
 /* base 메시지 서비스 인터페이스,
  * isWebView: 클라이언트 작동환경이 웹뷰인지 확인.
  * receive: 웹뷰에서 메시지를 받을 때 사용하는 메서드.
+ * detach: 이벤트 리스너 사용 후 해제.
  * */
 interface MessageServiceInterface {
   isWebView: boolean;
   platform: Platform.DefaultProps;
   receive(eventListener: EventListener): void;
+  detach(eventListener: EventListener): void;
 }
 class MessageService implements MessageServiceInterface {
   isWebView: boolean = false;
@@ -45,6 +47,10 @@ class MessageService implements MessageServiceInterface {
     } else {
       console.log('messageService: is not webView environment.');
     }
+  }
+  detach(eventListener: EventListener) {
+    document.removeEventListener('message', eventListener);
+    window.removeEventListener('message', eventListener);
   }
 }
 

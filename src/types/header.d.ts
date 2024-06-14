@@ -1,5 +1,5 @@
 declare module Header {
-  type BtnType = 'notification' | 'back' | 'search' | 'setting' | 'home' | 'btn';
+  type BtnType = 'notification' | 'back' | 'search' | 'setting' | 'home' | 'btn' | 'temp-save';
   interface Btn {
     type: BtnType;
     path?: string;
