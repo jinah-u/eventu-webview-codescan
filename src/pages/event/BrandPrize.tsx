@@ -1,1 +1,121 @@
 // TODO: 브랜드 경품 페이지 작업자 :강위찬 이나영
+import React, { useEffect, useState } from 'react';
+import useSearchQuery from '../../queries/useSearchQuery';
+import { SearchService } from '../../services/searchService';
+import { SearchOptions, TabInfoItem } from 'Search';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import ListTabs from '../../components/lists/ListTabs';
+import { InfiniteScroll } from '../../components';
+import { styled } from '@mui/material';
+import BrandPrizeItem from '../../components/lists/brandPrizeList/BrandPrizeItem';
+
+const BrandPrizeWrapper = styled('div')(({ theme }) => ({
+  backgroundColor: theme.palette.black2.main,
+}));
+const BrandPrizeListWrapper = styled(InfiniteScroll)({
+  padding: '20px 20px 30px',
+  minHeight: `calc(100vh - 174px)`,
+});
+const BrandPrizeItemsWrapper = styled('div')({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(3, 1fr)',
+  justifyContent: 'space-between',
+  gap: 10,
+  marginBottom: '10px',
+});
+
+const BrandPrize = () => {
+  const [activeTab, setActiveTab] = useState<number>(0);
+  const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
+
+  const eventApplyTypes = useSearchQuery.useGetEventApplyTypes();
+
+  const searchService = new SearchService();
+
+  // 스크롤 제어 [start]
+  useEffect(() => {
+    const handleScroll = () =>
+      sessionStorage.setItem(`search-result-${activeTab}`, window.scrollY.toString());
+
+    window.addEventListener('scroll', handleScroll);
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, [activeTab]);
+
+  useEffect(() => {
+    const yPosition = sessionStorage.getItem(`search-result-${activeTab}`);
+    if (!!yPosition) setTimeout(() => window.scrollTo(0, Number(yPosition)), 0);
+  }, [activeTab]);
+  // 스크롤 제어 [end]
+
+  // 탭바 제어
+  useEffect(() => {
+    const newTabInfoData = eventApplyTypes.data?.map(el => {
+      return {
+        text: el.eventApplyTypeNm,
+        value: el.eventApplyTypeId,
+        count: el.eventCnt || 0,
+      };
+    });
+    !!newTabInfoData && setTabInfo([{ text: '전체', value: 0 }, ...newTabInfoData]);
+  }, [eventApplyTypes.data]);
+
+  const searchBrandPrizes = async (pageParam: number) => {
+    const searchOptions: SearchOptions = {
+      index: 'keyword',
+      queryType: 'brandPrize',
+      resultColumn: ['keyword_id', 'keyword_nm', 'thumbnail_img_url'],
+      applyTypeId: activeTab,
+    };
+    return searchService.getInfinitySearchResults({
+      ...searchOptions,
+      start: pageParam === 1 ? 0 : 21 + (pageParam - 2) * 12,
+      size: pageParam === 1 ? 21 : 12,
+    });
+  };
+
+  const brandPrizes = useInfiniteQuery({
+    queryKey: ['searchBrandPrizes', activeTab],
+    queryFn: ({ pageParam, queryKey }) => searchBrandPrizes(pageParam),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, pages) => {
+      const totalCnt = lastPage.total.value;
+      const totalPageLength = totalCnt <= 21 ? 1 : Math.floor(totalCnt / 12);
+      if (totalPageLength > pages.length) {
+        return pages.length + 1;
+      } else {
+        return undefined;
+      }
+    },
+    staleTime: 1000 * 60 * 10,
+  });
+
+  return (
+    <BrandPrizeWrapper>
+      <ListTabs activeTab={activeTab} setActiveTab={setActiveTab} tabInfo={tabInfo} />
+      <BrandPrizeListWrapper useInfiniteQueryResult={brandPrizes}>
+        {brandPrizes.data?.pages.map((group: any, index: number) => (
+          <BrandPrizeItemsWrapper key={index}>
+            {group.hits.map((el: any) => {
+              const brandPrizeData = el._source;
+              return (
+                <BrandPrizeItem
+                  key={brandPrizeData.keyword_id}
+                  title={brandPrizeData.keyword_nm}
+                  // image={brandPrizeData.thumbnail_img_url}
+                  image={
+                    'https://i.namu.wiki/i/9p8OVxJTce_f2HnuZF1QOU6qMSHqXBHdkcx3q_hlGxvhcyaOXKxBVyoDkeg-Cb4Nx2p60W0AUh6RzjAH59vHwQ.svg'
+                  }
+                />
+              );
+            })}
+          </BrandPrizeItemsWrapper>
+        ))}
+      </BrandPrizeListWrapper>
+    </BrandPrizeWrapper>
+  );
+};
+
+export default BrandPrize;

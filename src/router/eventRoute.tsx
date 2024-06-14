@@ -1,5 +1,7 @@
 import { Event, EventDetail, EventReport, EventWriteApplyUrl, EventWriteDetail } from 'pages';
 import { RouteObject } from 'react-router-dom';
+import EndlineEvent from '../pages/event/EndlineEvent';
+import BrandPrize from '../pages/event/BrandPrize';
 
 const eventRoute: RouteObject = {
   path: 'event',
@@ -10,6 +12,8 @@ const eventRoute: RouteObject = {
     { path: '0/register', element: <EventWriteApplyUrl /> },
     { path: '0/register/detail', element: <EventWriteDetail /> },
     { path: ':eventId/report', element: <EventReport /> },
+    { path: 'endline', element: <EndlineEvent /> },
+    { path: 'brandPrize', element: <BrandPrize /> },
   ],
 };
 export default eventRoute;

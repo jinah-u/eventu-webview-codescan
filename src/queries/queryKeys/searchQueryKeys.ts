@@ -8,6 +8,16 @@ const searchQueryKeys = createQueryKeys('event', {
     queryKey: ['search', 'getRecommendKeywords'],
     queryFn: async () => await searchService.getRecommendKeywords(),
   }),
+
+  getEventApplyTypes: () => ({
+    queryKey: ['search', 'getEventApplyTypes'],
+    queryFn: async () => await searchService.getEventApplyTypes(),
+  }),
+
+  getEndlineEventApplyTypes: () => ({
+    queryKey: ['search', 'getEndlineEventApplyTypes'],
+    queryFn: async () => await searchService.getEndlineEventApplyTypes(),
+  }),
 });
 
 export default searchQueryKeys;

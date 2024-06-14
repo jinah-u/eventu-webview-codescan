@@ -1,13 +1,8 @@
-// 검색 목록 받아오기
 import { SearchQuery } from 'Search';
 import { SearchQueryOptions } from 'Search';
 
-export const defaultSearchQuery = ({
-  size,
-  resultColumn,
-  start,
-  searchWord,
-}: SearchQueryOptions) => {
+// 검색 목록 받아오기
+export const defaultListQuery = ({ size, resultColumn, start, searchWord }: SearchQueryOptions) => {
   const searchQuery: SearchQuery = {
     aggs: {},
     size: size || 20,
@@ -61,7 +56,7 @@ export const defaultSearchQuery = ({
 };
 
 // 단어 입력마다 자동 검색
-export const autoSearchQuery = ({ size, resultColumn, searchWord }: SearchQueryOptions) =>
+export const autoKeywordQuery = ({ size, resultColumn, searchWord }: SearchQueryOptions) =>
   JSON.stringify({
     size: size || 5,
     query: {
@@ -81,3 +76,98 @@ export const autoSearchQuery = ({ size, resultColumn, searchWord }: SearchQueryO
       includes: [...resultColumn],
     },
   });
+
+// 마감임박 이벤트
+export const endlineEventQuery = ({
+  size,
+  resultColumn,
+  start,
+  applyTypeId,
+}: SearchQueryOptions) => {
+  const today = new Date();
+  const startRange = new Date(today).setHours(0, 0, 0, 0) / 1000;
+  const endRange = new Date(today.setDate(today.getDate() + 3)).setHours(0, 0, 0, 0) / 1000;
+  const searchQuery: SearchQuery = {
+    aggs: {},
+    size: size || 20,
+    _source: {
+      includes: [...resultColumn],
+    },
+    from: start || 0,
+    sort: [
+      {
+        event_end_dt: {
+          order: 'asc',
+        },
+      },
+      {
+        _score: 'desc',
+      },
+    ],
+    query: {
+      bool: {
+        must: [
+          {
+            range: {
+              event_end_dt: {
+                gte: startRange,
+                lt: endRange,
+              },
+            },
+          },
+        ],
+      },
+    },
+  };
+  if (!!applyTypeId && applyTypeId > 0) {
+    searchQuery.query.bool.must = [
+      ...searchQuery.query.bool.must,
+      {
+        match: {
+          apply_type_id: applyTypeId,
+        },
+      },
+    ];
+  }
+  return searchQuery;
+};
+
+// 경품별 이벤트 - 브랜드/경품
+export const brandPrizeQuery = ({ size, resultColumn, start, applyTypeId }: SearchQueryOptions) => {
+  const searchQuery: SearchQuery = {
+    aggs: {},
+    size: size || 20,
+    _source: {
+      includes: [...resultColumn],
+    },
+    from: start || 0,
+    sort: [
+      {
+        event_cnt: {
+          order: 'desc',
+        },
+      },
+      {
+        'keyword_nm.keyword': {
+          order: 'asc',
+        },
+      },
+    ],
+    query: {
+      bool: {
+        must: [],
+      },
+    },
+  };
+  if (!!applyTypeId && applyTypeId > 0) {
+    searchQuery.query.bool.must = [
+      ...searchQuery.query.bool.must,
+      {
+        match: {
+          apply_type_ids: applyTypeId,
+        },
+      },
+    ];
+  }
+  return searchQuery;
+};

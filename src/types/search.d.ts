@@ -1,7 +1,7 @@
 declare module 'Search' {
   import dayjs from 'dayjs';
   type SearchIndexType = 'keyword' | 'event';
-  type SearchQueryType = 'default' | 'auto';
+  type SearchQueryType = 'default' | 'auto' | 'endline' | 'brandPrize';
 
   interface Keyword {
     keyword: string;
@@ -10,7 +10,7 @@ declare module 'Search' {
   interface SearchQuery {
     aggs: object;
     size: number;
-    query?: object;
+    query?: any;
     _source: object;
     from: number;
     sort: Array<object>;
@@ -21,6 +21,7 @@ declare module 'Search' {
     resultColumn: Array<string>;
     start?: number;
     searchWord?: string;
+    applyTypeId?: number;
   }
 
   interface SearchOptions extends SearchQueryOptions {
@@ -34,6 +35,7 @@ declare module 'Search' {
     keyword_id: number;
     keyword_nm: string;
     thumbnail_img_url?: string;
+    event_cnt?: number;
   }
 
   interface SearchEventResponse {
@@ -62,5 +64,19 @@ declare module 'Search' {
     displayDate: dayjs | number;
     registerDtm: dayjs | number;
     updateDtm: dayjs | number | undefined;
+  }
+
+  interface EventApplyType {
+    eventApplyTypeId: number;
+    eventApplyTypeNm: string;
+    displayOrder: number;
+    displayYn: string;
+    eventCnt?: number;
+  }
+
+  interface TabInfoItem {
+    text: string;
+    value: number;
+    count?: number;
   }
 }

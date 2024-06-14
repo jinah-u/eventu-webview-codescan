@@ -20,6 +20,7 @@ const ResultTitle = styled('div')(({ theme }) => ({
 const ResultItemsWrapper = styled('div')({
   display: 'grid',
   rowGap: '16px',
+  marginBottom: '16px',
 });
 
 const SearchEventResult = () => {
@@ -76,32 +77,30 @@ const SearchEventResult = () => {
     <SearchResultListWrapper>
       <ResultTitle>이벤트</ResultTitle>
       <InfiniteScroll useInfiniteQueryResult={eventResults}>
-        <ResultItemsWrapper>
-          {eventResults.data?.pages.map((group: any, index: number) => (
-            <ResultItemsWrapper key={index}>
-              {group.hits.map((el: any) => {
-                const eventData = el._source;
-                return (
-                  <EventCard
-                    key={eventData.event_id}
-                    // image={eventData.thumbnail_img_url}
-                    image={'https://thumb.mt.co.kr/06/2023/12/2023122717243956031_2.jpg'}
-                    eventNm={eventData.event_nm}
-                    paticipants={eventData.total_apply_member_cnt || 0}
-                    eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
-                    prizeList={[
-                      eventData.apply_platform_nm || '',
-                      eventData.keyword_nm || '',
-                      eventData.apply_type_nm || '',
-                    ]}
-                    eventApplyType={0}
-                    onClick={() => alert('event card click')}
-                  />
-                );
-              })}
-            </ResultItemsWrapper>
-          ))}
-        </ResultItemsWrapper>
+        {eventResults.data?.pages.map((group: any, index: number) => (
+          <ResultItemsWrapper key={index}>
+            {group.hits.map((el: any) => {
+              const eventData = el._source;
+              return (
+                <EventCard
+                  key={eventData.event_id}
+                  // image={eventData.thumbnail_img_url}
+                  image={'https://thumb.mt.co.kr/06/2023/12/2023122717243956031_2.jpg'}
+                  eventNm={eventData.event_nm}
+                  paticipants={eventData.total_apply_member_cnt || 0}
+                  eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
+                  prizeList={[
+                    eventData.apply_platform_nm || '',
+                    eventData.keyword_nm || '',
+                    eventData.apply_type_nm || '',
+                  ]}
+                  eventApplyType={0}
+                  onClick={() => alert('event card click')}
+                />
+              );
+            })}
+          </ResultItemsWrapper>
+        ))}
       </InfiniteScroll>
     </SearchResultListWrapper>
   );

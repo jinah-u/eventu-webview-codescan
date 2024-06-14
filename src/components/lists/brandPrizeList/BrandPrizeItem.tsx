@@ -19,6 +19,7 @@ const BrandPrizeItemImg = styled('img')({
   minWidth: 100,
   borderRadius: 20,
   textAlign: 'center',
+  boxShadow: '0px 0px 4px 0px rgba(0, 0, 0, 0.10)',
 });
 const BrandPrizeItemKeyword = styled('div')<Pick<BrandPrizeItemProps, 'textAlign'>>(
   ({ theme, textAlign }) => ({

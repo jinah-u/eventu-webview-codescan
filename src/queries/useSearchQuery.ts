@@ -16,6 +16,19 @@ const useGetRecommendKeywords = () => {
   return useQuery({ ...searchQueryKeys.getRecommendKeywords() });
 };
 
-const useSearchQuery = { useGetSearchResultQuery, useGetRecommendKeywords };
+const useGetEventApplyTypes = () => {
+  return useQuery({ ...searchQueryKeys.getEventApplyTypes() });
+};
+
+const useGetEndlineEventApplyTypes = () => {
+  return useQuery({ ...searchQueryKeys.getEndlineEventApplyTypes() });
+};
+
+const useSearchQuery = {
+  useGetSearchResultQuery,
+  useGetRecommendKeywords,
+  useGetEventApplyTypes,
+  useGetEndlineEventApplyTypes,
+};
 
 export default useSearchQuery;
