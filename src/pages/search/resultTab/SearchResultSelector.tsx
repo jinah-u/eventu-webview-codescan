@@ -40,10 +40,13 @@ const SearchResultSelector = ({
     { text: '이벤트', value: 2, count: totalEventCnt },
   ];
 
+  const initialActiveTab =
+    !totalBrandPrizeCnt || !totalEventCnt ? (!totalBrandPrizeCnt ? 2 : 1) : 0;
+
   const [searchParams, setSearchParms] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
 
-  const [activeTab, setActiveTab] = useState<number>(0);
+  const [activeTab, setActiveTab] = useState<number>(initialActiveTab);
 
   useEffect(() => {
     screenReset();
@@ -64,7 +67,7 @@ const SearchResultSelector = ({
 
   useEffect(() => {
     const yPosition = sessionStorage.getItem(`search-result-${activeTab}`);
-    if (!!yPosition && !isResearching) window.scrollTo(0, Number(yPosition));
+    if (!!yPosition && !isResearching) setTimeout(() => window.scrollTo(0, Number(yPosition)), 0);
   }, [activeTab, isResearching]);
 
   const screenReset = () => {

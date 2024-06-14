@@ -20,6 +20,7 @@ const ResultTitle = styled('div')(({ theme }) => ({
 const ResultItemsWrapper = styled('div')({
   display: 'grid',
   rowGap: '36px',
+  marginBottom: '36px',
 });
 
 const SearchKeywordResult = () => {
@@ -63,26 +64,24 @@ const SearchKeywordResult = () => {
     <SearchResultListWrapper>
       <ResultTitle>브랜드/경품</ResultTitle>
       <InfiniteScroll useInfiniteQueryResult={brandPrizeResults}>
-        <ResultItemsWrapper>
-          {brandPrizeResults.data?.pages.map((group: any, index: number) => (
-            <ResultItemsWrapper key={index}>
-              {group.hits.map((el: any) => {
-                const brandPrizeData = el._source;
-                return (
-                  <SearchBrandPrizeItem
-                    key={brandPrizeData.keyword_id}
-                    categoryNm={brandPrizeData.category_nm}
-                    keywordNm={brandPrizeData.keyword_nm}
-                    // thumbnailImgUrl={brandPrizeData.thumbnail_img_url}
-                    thumbnailImgUrl={
-                      'https://i.namu.wiki/i/9p8OVxJTce_f2HnuZF1QOU6qMSHqXBHdkcx3q_hlGxvhcyaOXKxBVyoDkeg-Cb4Nx2p60W0AUh6RzjAH59vHwQ.svg'
-                    }
-                  />
-                );
-              })}
-            </ResultItemsWrapper>
-          ))}
-        </ResultItemsWrapper>
+        {brandPrizeResults.data?.pages.map((group: any, index: number) => (
+          <ResultItemsWrapper key={index}>
+            {group.hits.map((el: any) => {
+              const brandPrizeData = el._source;
+              return (
+                <SearchBrandPrizeItem
+                  key={brandPrizeData.keyword_id}
+                  categoryNm={brandPrizeData.category_nm}
+                  keywordNm={brandPrizeData.keyword_nm}
+                  // thumbnailImgUrl={brandPrizeData.thumbnail_img_url}
+                  thumbnailImgUrl={
+                    'https://i.namu.wiki/i/9p8OVxJTce_f2HnuZF1QOU6qMSHqXBHdkcx3q_hlGxvhcyaOXKxBVyoDkeg-Cb4Nx2p60W0AUh6RzjAH59vHwQ.svg'
+                  }
+                />
+              );
+            })}
+          </ResultItemsWrapper>
+        ))}
       </InfiniteScroll>
     </SearchResultListWrapper>
   );

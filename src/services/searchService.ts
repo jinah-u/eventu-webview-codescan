@@ -10,8 +10,8 @@ import {
   defaultListQuery,
   autoKeywordQuery,
   endlineEventQuery,
+  brandPrizeQuery,
 } from '../utils/elasticsearchQuerys';
-import app from '../App';
 
 class SearchService {
   api: Api;
@@ -26,6 +26,7 @@ class SearchService {
     if (queryType === 'default') searchQuery = defaultListQuery(queryOptions);
     else if (queryType === 'auto') searchQuery = autoKeywordQuery(queryOptions);
     else if (queryType === 'endline') searchQuery = endlineEventQuery(queryOptions);
+    else if (queryType === 'brandPrize') searchQuery = brandPrizeQuery(queryOptions);
     return searchQuery;
   };
 
@@ -90,6 +91,16 @@ class SearchService {
   getRecommendKeywords = async () => {
     const path = `/keyword/recommend`;
     const response = await this.api.get<Array<RecommendKeyword>>(path);
+    if (response.code === '000000') {
+      return response.result;
+    } else {
+      throw new Error(response.messages.join(', '));
+    }
+  };
+
+  getEventApplyTypes = async () => {
+    const path = `/eventApplyType`;
+    const response = await this.api.get<Array<EventApplyType>>(path);
     if (response.code === '000000') {
       return response.result;
     } else {

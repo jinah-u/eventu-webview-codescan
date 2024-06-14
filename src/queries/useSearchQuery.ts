@@ -16,6 +16,10 @@ const useGetRecommendKeywords = () => {
   return useQuery({ ...searchQueryKeys.getRecommendKeywords() });
 };
 
+const useGetEventApplyTypes = () => {
+  return useQuery({ ...searchQueryKeys.getEventApplyTypes() });
+};
+
 const useGetEndlineEventApplyTypes = () => {
   return useQuery({ ...searchQueryKeys.getEndlineEventApplyTypes() });
 };
@@ -23,6 +27,7 @@ const useGetEndlineEventApplyTypes = () => {
 const useSearchQuery = {
   useGetSearchResultQuery,
   useGetRecommendKeywords,
+  useGetEventApplyTypes,
   useGetEndlineEventApplyTypes,
 };
 

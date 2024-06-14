@@ -4,30 +4,26 @@ import EventUTypography from '../../components/typography/EventUTypography';
 import { styled } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import { SearchService } from '../../services/searchService';
-import { SearchOptions } from 'Search';
+import { SearchOptions, TabInfoItem } from 'Search';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { EventCard, InfiniteScroll } from '../../components';
 import dayjs from 'dayjs';
 import useSearchQuery from '../../queries/useSearchQuery';
-
-interface TabInfoItem {
-  text: string;
-  value: number;
-  count?: number;
-}
+import NoEventContainer from '../../components/lists/NoEventContainer';
 
 const EndlineEventWrapper = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
 }));
 const TitleWrapper = styled('div')({
-  padding: '16px 20px 0px',
+  padding: '16px 20px 7px',
 });
 const EventListWrapper = styled(InfiniteScroll)({
-  padding: '0 20px 40px',
+  padding: '7px 20px 24px',
 });
 const EventItemsWrapper = styled('div')({
   display: 'grid',
   rowGap: '16px',
+  marginBottom: '16px',
 });
 
 const EndlineEvent = () => {
@@ -53,16 +49,31 @@ const EndlineEvent = () => {
 
   useEffect(() => {
     const yPosition = sessionStorage.getItem(`search-result-${activeTab}`);
-    if (!!yPosition) window.scrollTo(0, Number(yPosition));
+    if (!!yPosition) setTimeout(() => window.scrollTo(0, Number(yPosition)), 0);
   }, [activeTab]);
   // 스크롤 제어 [end]
 
+  // 탭바 제어
   useEffect(() => {
     const newTabInfoData = eventApplyTypes.data?.map(el => {
-      return { text: el.eventApplyTypeNm, value: el.eventApplyTypeId, count: el.eventCnt };
+      return {
+        text: el.eventApplyTypeNm,
+        value: el.eventApplyTypeId,
+        count: el.eventCnt || 0,
+      };
     });
-    newTabInfoData && setTabInfo([{ text: '전체', value: 0 }, ...newTabInfoData]);
+    const eventCntSum = newTabInfoData
+      ?.map(el => el.count || 0)
+      ?.reduce((acc, cur) => acc + cur, 0);
+    !!newTabInfoData &&
+      setTabInfo([{ text: '전체', value: 0, count: eventCntSum }, ...newTabInfoData]);
   }, [eventApplyTypes.data]);
+
+  // 이벤트 수 표기
+  useEffect(() => {
+    const newTotalEventCnt = tabInfo.filter(el => el.value === activeTab)[0].count;
+    setTotalEventCnt(newTotalEventCnt || 0);
+  }, [activeTab, tabInfo]);
 
   const searchEndlineEvents = async (pageParam: number) => {
     const searchOptions: SearchOptions = {
@@ -97,7 +108,6 @@ const EndlineEvent = () => {
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;
-      if (totalEventCnt === 0) setTotalEventCnt(totalCnt);
       const totalPageLength = totalCnt <= 20 ? 1 : Math.floor(totalCnt / 10);
       if (totalPageLength > pages.length) {
         return pages.length + 1;
@@ -119,8 +129,8 @@ const EndlineEvent = () => {
         </EventUTypography>
       </TitleWrapper>
       <ListTabs activeTab={activeTab} setActiveTab={setActiveTab} tabInfo={tabInfo} />
-      <EventListWrapper useInfiniteQueryResult={endlineEvents}>
-        <EventItemsWrapper>
+      {totalEventCnt > 0 ? (
+        <EventListWrapper useInfiniteQueryResult={endlineEvents}>
           {endlineEvents.data?.pages.map((group: any, index: number) => (
             <EventItemsWrapper key={index}>
               {group.hits.map((el: any) => {
@@ -145,8 +155,10 @@ const EndlineEvent = () => {
               })}
             </EventItemsWrapper>
           ))}
-        </EventItemsWrapper>
-      </EventListWrapper>
+        </EventListWrapper>
+      ) : (
+        <NoEventContainer minusHeight={236} />
+      )}
     </EndlineEventWrapper>
   );
 };

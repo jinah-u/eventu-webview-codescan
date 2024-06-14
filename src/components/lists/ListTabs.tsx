@@ -37,7 +37,7 @@ const ListTabsWrapper = styled('div', {
   position: !!tabsWrapperStyle?.position ? tabsWrapperStyle?.position : 'sticky',
   display: 'flex',
   alignItems: 'center',
-  margin: !!tabsWrapperStyle?.margin ? tabsWrapperStyle?.margin : '7px 0',
+  margin: !!tabsWrapperStyle?.margin ? tabsWrapperStyle?.margin : '0',
   padding: '0 20px',
   width: '100%',
   height: '50px',
@@ -79,15 +79,11 @@ const TabBtnItem = ({
   onClick,
 }: TabBtnItemProps) => (
   <>
-    {(isTotal || (!isTotal && !!count)) && (
-      <>
-        {!isTotal && <TabDivider orientation="vertical" />}
-        <TabBtn isActive={isActive} onClick={onClick}>
-          {text}
-          {!isTotal && showCnt && !!count && ` ${count}${count > 999 ? '+' : ''}`}
-        </TabBtn>
-      </>
-    )}
+    {!isTotal && <TabDivider orientation="vertical" />}
+    <TabBtn isActive={isActive} onClick={onClick}>
+      {text}
+      {!isTotal && showCnt && !!count && ` ${count}${count > 999 ? '+' : ''}`}
+    </TabBtn>
   </>
 );
 

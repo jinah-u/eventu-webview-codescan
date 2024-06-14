@@ -123,8 +123,48 @@ export const endlineEventQuery = ({
     searchQuery.query.bool.must = [
       ...searchQuery.query.bool.must,
       {
-        terms: {
-          apply_type_id: [applyTypeId],
+        match: {
+          apply_type_id: applyTypeId,
+        },
+      },
+    ];
+  }
+  return searchQuery;
+};
+
+// 경품별 이벤트 - 브랜드/경품
+export const brandPrizeQuery = ({ size, resultColumn, start, applyTypeId }: SearchQueryOptions) => {
+  const searchQuery: SearchQuery = {
+    aggs: {},
+    size: size || 20,
+    _source: {
+      includes: [...resultColumn],
+    },
+    from: start || 0,
+    sort: [
+      {
+        event_cnt: {
+          order: 'desc',
+        },
+      },
+      {
+        'keyword_nm.keyword': {
+          order: 'asc',
+        },
+      },
+    ],
+    query: {
+      bool: {
+        must: [],
+      },
+    },
+  };
+  if (!!applyTypeId && applyTypeId > 0) {
+    searchQuery.query.bool.must = [
+      ...searchQuery.query.bool.must,
+      {
+        match: {
+          apply_type_ids: applyTypeId,
         },
       },
     ];
