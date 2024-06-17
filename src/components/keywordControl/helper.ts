@@ -9,9 +9,9 @@ export const getSearchOption: GetSearchOption = searchWord => ({
   searchWord,
 });
 
-type GetGroupedKeywordList = (unGroupedKeywordList: Event.Keyword[]) => Event.Keyword[];
+type GetGroupedKeywordList = (unGroupedKeywordList: Keyword.Keyword[]) => Keyword.Keyword[];
 export const getGroupedKeywordList: GetGroupedKeywordList = list => {
-  let result: Event.Keyword[] = [];
+  let result: Keyword.Keyword[] = [];
 
   const grouped = Object.groupBy(list, ({ keywordCategoryId }) => keywordCategoryId);
   for (let key in grouped) {
@@ -26,6 +26,6 @@ export const getGroupedKeywordList: GetGroupedKeywordList = list => {
   return result;
 };
 
-export const isKeywordEquals = (keyword1: Event.Keyword, keyword2: Event.Keyword) =>
+export const isKeywordEquals = (keyword1: Keyword.Keyword, keyword2: Keyword.Keyword) =>
   keyword1.keywordNm === keyword2.keywordNm &&
   keyword1.keywordCategoryId === keyword2.keywordCategoryId;

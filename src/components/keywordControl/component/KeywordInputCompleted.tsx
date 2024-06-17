@@ -31,8 +31,8 @@ const ContentContainer = styled('div')`
 `;
 
 interface KeywordInputCompletedProps {
-  keyword: Event.Keyword;
-  onClickDelete: (keyword: Event.Keyword) => any;
+  keyword: Keyword.Keyword;
+  onClickDelete: (keyword: Keyword.Keyword) => any;
 }
 const KeywordInputCompleted = ({ keyword, onClickDelete }: KeywordInputCompletedProps) => {
   const onClickCancel = () => {

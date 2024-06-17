@@ -84,7 +84,7 @@ export const detailFormStep2Schema = yup.object({
 
 export const detailFormStep3Schema = yup.object({
   keywordList: yup
-    .array<null, Event.Keyword>()
+    .array<null, Keyword.Keyword>()
     .required('이벤트 키워드를 작성해주세요.')
     .test(
       'keyword-list-01',

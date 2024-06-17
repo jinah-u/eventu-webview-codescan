@@ -41,7 +41,9 @@ declare module Route {
     | 'userProfile'
     | 'userProfileEdit'
     | 'pointHistory'
-    | 'userClass';
+    | 'userClass'
+    | 'brandPrize'
+    | 'interestBrandPrize';
 
   type RouteOptionType = {
     pathParams?: { [key: string]: string | number };

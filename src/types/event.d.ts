@@ -25,7 +25,7 @@ declare module Event {
       eventStartDt: number;
       eventEndDt: number;
       eventImageFileId?: number;
-      keywordList: Keyword[];
+      keywordList: Keyword.Keyword[];
     };
     type Modify = Register;
     type Interest = {
@@ -61,7 +61,7 @@ declare module Event {
       deleteYn: 'Y' | 'N';
       blockYn: 'Y' | 'N';
       eventImageUrl: string;
-      keywordList: Keyword[];
+      keywordList: Keyword.Keyword[];
       eventViews: number;
       eventApplicants: number;
       eventInterests: number;
@@ -87,7 +87,7 @@ declare module Event {
     type Codes = {
       eventApplyTypeList: ApplyType[];
       eventApplyPlatformList: ApplyPlatform[];
-      keywordCategoryList: KeywordCategory[];
+      keywordCategoryList: Keyword.KeywordCategory[];
       reportSelectionList: ReportSelection[];
     };
     type Interest = {
@@ -114,18 +114,6 @@ declare module Event {
     value: number;
     displayOrder: number;
     displayYn: 'Y' | 'N';
-  }
-  interface KeywordCategory {
-    keywordCategoryId: number;
-    keywordCategoryNm: string;
-    displayOrder: number;
-  }
-  interface Keyword {
-    keywordCategoryId: number;
-    keywordCategoryNm: string;
-    keywordId: number;
-    keywordNm: string;
-    displayOrder?: number;
   }
   interface ReportSelection {
     eventReportSelectionId: number;
