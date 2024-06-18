@@ -1,6 +1,19 @@
 import { usePostMessage } from 'hooks';
 import { PostMessageService } from 'services';
 
+export type TakePointModalType =
+  | 'attendance'
+  | 'attendance3'
+  | 'attendance5'
+  | 'attendance7'
+  | 'eachMission'
+  | 'missionAllComplete';
+export interface TakePointModalData {
+  title: Modal.DescriptionType[];
+  description: Modal.DescriptionType[];
+}
+export type RequestTakePointModal = Record<TakePointModalType, TakePointModalData>;
+
 const useModal = (service: PostMessageService) => {
   const { modal } = usePostMessage(service);
   const openAlert = async ({ title, description, btns }: Modal.AlertModalData) => {
@@ -85,6 +98,39 @@ const useModal = (service: PostMessageService) => {
     });
     return result.payload.value ?? 'none';
   };
+  const openTakePoint = async (takePointModalType: TakePointModalType) => {
+    const modalData: RequestTakePointModal = {
+      attendance: {
+        title: [{ content: '출석완료!' }],
+        description: [{ content: '+5P' }, { content: '적립!' }, { content: 'coin1' }],
+      },
+      attendance3: {
+        title: [{ content: '3회연속 출석완료!' }],
+        description: [{ content: '+20P' }, { content: '적립!' }, { content: 'coin2' }],
+      },
+      attendance5: {
+        title: [{ content: '5회연속 출석완료!' }],
+        description: [{ content: '+50P' }, { content: '적립!' }, { content: 'coin3' }],
+      },
+      attendance7: {
+        title: [{ content: '7회연속 출석완료!' }],
+        description: [{ content: '+100P' }, { content: '적립!' }, { content: 'coin4' }],
+      },
+      eachMission: {
+        title: [{ content: '오늘의 미션 추가 적립' }],
+        description: [{ content: '+20P' }, { content: '적립!' }, { content: 'coin2' }],
+      },
+      missionAllComplete: {
+        title: [{ content: '오늘의 미션 추가 적립' }],
+        description: [{ content: '+50P' }, { content: '적립!' }, { content: 'coin2' }],
+      },
+    };
+    return await modal({
+      modalType: 'point',
+      btns: [{ title: '확인', btnType: 'primaryFilled' }],
+      ...modalData[takePointModalType],
+    });
+  };
   return {
     openAlert,
     openConfirm,
@@ -95,6 +141,7 @@ const useModal = (service: PostMessageService) => {
     openAdvertise,
     openLuckPrize,
     openDatePicker,
+    openTakePoint,
   };
 };
 export default useModal;

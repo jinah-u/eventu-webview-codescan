@@ -8,7 +8,8 @@ type EventUListType =
   | 'pointList'
   | 'storyKeywordList'
   | 'notificationList'
-  | 'magazineList';
+  | 'magazineList'
+  | 'benefitHomeList';
 export type ListStyleProps = Pick<
   CSSProperties,
   'display' | 'gap' | 'flexDirection' | 'margin' | 'padding'
@@ -40,6 +41,10 @@ const eventUListStyle: EventUListStyleRecord = {
   },
   notificationList: {
     gap: 12,
+    flexDirection: 'column',
+  },
+  benefitHomeList: {
+    gap: 30,
     flexDirection: 'column',
   },
   magazineList: {},
