@@ -171,3 +171,70 @@ export const brandPrizeQuery = ({ size, resultColumn, start, applyTypeId }: Sear
   }
   return searchQuery;
 };
+
+// 경품별 이벤트
+export const brandPrizeEventQuery = ({
+  size,
+  resultColumn,
+  start,
+  applyTypeId,
+  keywordId,
+}: SearchQueryOptions) => {
+  const today = new Date();
+  const startRange = new Date(today).setHours(0, 0, 0, 0) / 1000;
+  const searchQuery: SearchQuery = {
+    aggs: {},
+    size: size || 20,
+    _source: {
+      includes: [...resultColumn],
+    },
+    from: start || 0,
+    sort: [
+      {
+        event_end_dt: {
+          order: 'asc',
+        },
+      },
+      {
+        'event_nm.event': {
+          order: 'asc',
+        },
+      },
+    ],
+    query: {
+      bool: {
+        must: [
+          {
+            range: {
+              event_end_dt: {
+                gte: startRange,
+              },
+            },
+          },
+        ],
+      },
+    },
+  };
+  if (!!applyTypeId && applyTypeId > 0) {
+    searchQuery.query.bool.must = [
+      ...searchQuery.query.bool.must,
+      {
+        match: {
+          apply_type_id: applyTypeId,
+        },
+      },
+    ];
+  }
+  if (!!keywordId && keywordId > 0) {
+    console.log(keywordId);
+    searchQuery.query.bool.must = [
+      ...searchQuery.query.bool.must,
+      {
+        term: {
+          keyword_id: keywordId,
+        },
+      },
+    ];
+  }
+  return searchQuery;
+};

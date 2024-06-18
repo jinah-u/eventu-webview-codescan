@@ -11,6 +11,7 @@ import {
   autoKeywordQuery,
   endlineEventQuery,
   brandPrizeQuery,
+  brandPrizeEventQuery,
 } from '../utils/elasticsearchQuerys';
 
 class SearchService {
@@ -25,8 +26,9 @@ class SearchService {
     let searchQuery;
     if (queryType === 'default') searchQuery = defaultListQuery(queryOptions);
     else if (queryType === 'auto') searchQuery = autoKeywordQuery(queryOptions);
-    else if (queryType === 'endline') searchQuery = endlineEventQuery(queryOptions);
+    else if (queryType === 'endlineEvent') searchQuery = endlineEventQuery(queryOptions);
     else if (queryType === 'brandPrize') searchQuery = brandPrizeQuery(queryOptions);
+    else if (queryType === 'brandPrizeEvent') searchQuery = brandPrizeEventQuery(queryOptions);
     return searchQuery;
   };
 
@@ -62,6 +64,7 @@ class SearchService {
     start,
     searchWord,
     applyTypeId,
+    keywordId,
   }: SearchOptions) => {
     const path = `/${index}/search`;
 
@@ -71,6 +74,7 @@ class SearchService {
       start: start,
       searchWord: searchWord,
       applyTypeId: applyTypeId,
+      keywordId: keywordId,
     };
 
     const response = await this.api.post<any, any>(
@@ -98,8 +102,8 @@ class SearchService {
     }
   };
 
-  getEventApplyTypes = async () => {
-    const path = `/eventApplyType`;
+  getEventApplyTypes = async (keywordId?: number) => {
+    const path = !!keywordId && keywordId > 0 ? `/eventApplyType/${keywordId}` : `/eventApplyType`;
     const response = await this.api.get<Array<EventApplyType>>(path);
     if (response.code === '000000') {
       return response.result;

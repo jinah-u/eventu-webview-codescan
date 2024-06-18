@@ -15,7 +15,10 @@ const EndlineEventWrapper = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
 }));
 const TitleWrapper = styled('div')({
+  display: 'flex',
+  alignItems: 'center',
   padding: '16px 20px 7px',
+  height: '55px',
 });
 const EventListWrapper = styled(InfiniteScroll)({
   padding: '7px 20px 24px',
@@ -78,7 +81,7 @@ const EndlineEvent = () => {
   const searchEndlineEvents = async (pageParam: number) => {
     const searchOptions: SearchOptions = {
       index: 'event',
-      queryType: 'endline',
+      queryType: 'endlineEvent',
       resultColumn: [
         'event_id',
         'event_nm',
@@ -120,6 +123,8 @@ const EndlineEvent = () => {
 
   return (
     <EndlineEventWrapper>
+      {/* 배너 광고 */}
+      <div style={{ height: '124px', backgroundColor: 'gray' }} />
       <TitleWrapper>
         <EventUTypography typographyKey="body1B" colorKey="black90">
           <EventUTypography typographyKey="body1B" colorKey="brand50">
@@ -157,7 +162,7 @@ const EndlineEvent = () => {
           ))}
         </EventListWrapper>
       ) : (
-        <NoEventContainer minusHeight={236} />
+        <NoEventContainer minusHeight={229} />
       )}
     </EndlineEventWrapper>
   );
