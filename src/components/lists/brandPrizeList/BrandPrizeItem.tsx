@@ -1,6 +1,7 @@
 import { styled } from '@mui/material';
 import defaultImg from 'assets/images/list/default_brand_prize_img.png';
 import { CSSProperties } from 'react';
+import { useNavigate } from 'react-router-dom';
 export interface BrandPrizeItemProps {
   title: string;
   image?: string;
@@ -44,9 +45,13 @@ const BrandPrizeItem = ({
   textAlign = 'center',
   isRank = false,
 }: BrandPrizeItemProps) => {
+  const navigate = useNavigate();
+
   const handleOnClick = () => {
     alert(`${title}클릭 -> ${rank}로 이동`);
+    navigate(link);
   };
+
   return (
     <BrandPrizeItemContainer onClick={handleOnClick}>
       <BrandPrizeItemImg src={image} alt={title} />

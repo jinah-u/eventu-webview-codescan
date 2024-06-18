@@ -6,7 +6,9 @@ import EventUTypography from 'components/typography/EventUTypography';
 const S = {
   Content: styled('div')(({ theme }) => ({ ...theme.typography.body1, ...theme.palette.black90 })),
   NaviButton: styled(EventUBtn)`
-    width: 126px;
+    min-width: 122px;
+    gap: 8px;
+    padding: 0px;
   `,
 };
 

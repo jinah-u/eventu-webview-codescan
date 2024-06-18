@@ -108,6 +108,7 @@ const BrandPrize = () => {
                   image={
                     'https://i.namu.wiki/i/9p8OVxJTce_f2HnuZF1QOU6qMSHqXBHdkcx3q_hlGxvhcyaOXKxBVyoDkeg-Cb4Nx2p60W0AUh6RzjAH59vHwQ.svg'
                   }
+                  link={`/event/brandPrize/${brandPrizeData.keyword_id}`}
                 />
               );
             })}

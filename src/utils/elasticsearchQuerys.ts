@@ -226,7 +226,6 @@ export const brandPrizeEventQuery = ({
     ];
   }
   if (!!keywordId && keywordId > 0) {
-    console.log(keywordId);
     searchQuery.query.bool.must = [
       ...searchQuery.query.bool.must,
       {

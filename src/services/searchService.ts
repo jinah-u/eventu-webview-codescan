@@ -92,6 +92,18 @@ class SearchService {
     }
   };
 
+  //이후 전역으로 바꾸고 삭제 가능성 있음
+  getEventApplyTypes = async (keywordId?: number) => {
+    const path = `/eventApplyType`;
+    const response = await this.api.get<Array<EventApplyType>>(path);
+    if (response.code === '000000') {
+      return response.result;
+    } else {
+      throw new Error(response.messages.join(', '));
+    }
+  };
+
+  //keyword로 위치 이동
   getRecommendKeywords = async () => {
     const path = `/keyword/recommend`;
     const response = await this.api.get<Array<RecommendKeyword>>(path);
@@ -102,21 +114,11 @@ class SearchService {
     }
   };
 
-  getEventApplyTypes = async (keywordId?: number) => {
-    const path = !!keywordId && keywordId > 0 ? `/eventApplyType/${keywordId}` : `/eventApplyType`;
-    const response = await this.api.get<Array<EventApplyType>>(path);
+  getKeywordById = async (keywordId: number) => {
+    const path = `/keyword/${keywordId}`;
+    const response = await this.api.get<Array<Keyword.Keyword>>(path);
     if (response.code === '000000') {
-      return response.result;
-    } else {
-      throw new Error(response.messages.join(', '));
-    }
-  };
-
-  getEndlineEventApplyTypes = async () => {
-    const path = `/eventApplyType/endline`;
-    const response = await this.api.get<Array<EventApplyType>>(path);
-    if (response.code === '000000') {
-      return response.result;
+      return response.result?.[0] as Keyword.Keyword;
     } else {
       throw new Error(response.messages.join(', '));
     }

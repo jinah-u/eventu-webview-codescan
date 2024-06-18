@@ -8,6 +8,11 @@ const keywordQueryKeys = createQueryKeys('keyword', {
     queryKey: ['keyword', 'interest'],
     queryFn: async () => await keywordService.requestGetInterestKeywords(),
   }),
+
+  getIsInterestKeywordById: (keywordId: number) => ({
+    queryKey: ['keyword', 'IsInterestByKeywordId', keywordId],
+    queryFn: async () => await keywordService.requestGetIsInterestKeywordById(keywordId),
+  }),
 });
 
 export default keywordQueryKeys;

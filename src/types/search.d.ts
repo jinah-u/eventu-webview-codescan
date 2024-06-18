@@ -71,7 +71,7 @@ declare module 'Search' {
     eventApplyTypeId: number;
     eventApplyTypeNm: string;
     displayOrder: number;
-    displayYn: string;
+    displayYn: 'Y' | 'N';
     eventCnt?: number;
   }
 
