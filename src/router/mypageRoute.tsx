@@ -1,4 +1,4 @@
-import Mypage from 'pages/mypage/Mypage';
+import { Mypage, InterestBrandPrize } from 'pages';
 import { RouteObject } from 'react-router-dom';
 
 const mypageRoute: RouteObject = {
@@ -7,6 +7,10 @@ const mypageRoute: RouteObject = {
     {
       index: true,
       element: <Mypage />,
+    },
+    {
+      path: 'interest-brand-prize',
+      element: <InterestBrandPrize />,
     },
   ],
 };

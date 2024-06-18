@@ -16,12 +16,12 @@ const Container = styled('div')`
 `;
 
 interface KeywordCandidateListProps {
-  list: Event.Keyword[];
-  onChange?: (item: Event.Keyword) => any;
+  list: Keyword.Keyword[];
+  onChange?: (item: Keyword.Keyword) => any;
 }
 
 const KeywordCandidateList = ({ list, onChange }: KeywordCandidateListProps) => {
-  const [selected, setSelected] = useState<Event.Keyword>();
+  const [selected, setSelected] = useState<Keyword.Keyword>();
 
   useEffect(() => {
     selected && onChange && onChange(selected);

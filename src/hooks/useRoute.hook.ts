@@ -21,6 +21,7 @@ const useRoute = () => {
       case 'mypage':
         returnData = {
           path: '/mypage',
+          title: '마이페이지',
           eventType: 'push',
           direction: 'left',
           isBottomTab: true,
@@ -32,6 +33,7 @@ const useRoute = () => {
       case 'event':
         returnData = {
           path: '/event',
+          title: '이벤트',
           eventType: 'push',
           direction: 'left',
           leftBtn: { type: 'back' },
@@ -52,6 +54,7 @@ const useRoute = () => {
       case 'eventRegister':
         returnData = {
           path: '/event/0/register',
+          title: '이벤트 글쓰기',
           eventType: 'push',
           direction: 'left',
           leftBtn: { type: 'back' },
@@ -62,6 +65,7 @@ const useRoute = () => {
       case 'eventRegisterDetail':
         returnData = {
           path: '/event/0/register/detail',
+          title: '이벤트 글쓰기',
           eventType: 'push',
           direction: 'left',
           leftBtn: { type: 'back' },
@@ -73,6 +77,7 @@ const useRoute = () => {
       case 'eventModify':
         returnData = {
           path: '/event/:eventId/modify',
+          title: '이벤트 글쓰기',
           eventType: 'push',
           direction: 'left',
           leftBtn: { type: 'back' },
@@ -83,6 +88,17 @@ const useRoute = () => {
       case 'eventReport':
         returnData = {
           path: '/event/:eventId/report',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'interestBrandPrize':
+        returnData = {
+          path: '/mypage/interest-brand-prize',
+          title: '관심 브랜드/경품',
           eventType: 'push',
           direction: 'left',
           leftBtn: { type: 'back' },

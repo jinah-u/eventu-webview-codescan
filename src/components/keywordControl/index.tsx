@@ -38,16 +38,16 @@ const InputsContainer = styled('div')`
  * Component
  */
 interface KeywordControlProps {
-  value: Event.Keyword[];
-  onChange?: (v: Event.Keyword[]) => any;
+  value: Keyword.Keyword[];
+  onChange?: (v: Keyword.Keyword[]) => any;
   onBlur?: () => any;
 }
 // todo: refactoring
 const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
   ({ value, onChange, onBlur }, ref) => {
-    const [keywordList, setKeywordList] = useState<Event.Keyword[]>(value);
-    const [candidate, setCandidate] = useState<Event.Keyword>();
-    const [candidateList, setCandidateList] = useState<Event.Keyword[]>([]);
+    const [keywordList, setKeywordList] = useState<Keyword.Keyword[]>(value);
+    const [candidate, setCandidate] = useState<Keyword.Keyword>();
+    const [candidateList, setCandidateList] = useState<Keyword.Keyword[]>([]);
     const [inputValue, setInputValue] = useState<string>('');
     const [isInputShow, setIsInputShow] = useState<boolean>(true);
     const [isAddButtonShow, setIsAddButtonShow] = useState<boolean>(true);
@@ -55,13 +55,13 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
     const { keywordCategories } = eventStore();
     const etcCategory = keywordCategories.find(
       el => el.keywordCategoryId === 1,
-    ) as Event.KeywordCategory;
+    ) as Keyword.KeywordCategory;
 
     const inputRef = useRef<HTMLInputElement>(null);
 
     const searchQuery = useSearchQuery.useGetSearchResultQuery();
 
-    const addKeyword = (newKeyword: Event.Keyword) => {
+    const addKeyword = (newKeyword: Keyword.Keyword) => {
       // 동일한 키워드가 있으면 삽입하지 않음
       const dupItem = keywordList.find(item => isKeywordEquals(item, newKeyword));
       if (!dupItem) setKeywordList([...keywordList, newKeyword]);
@@ -70,7 +70,7 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
       setIsInputShow(false);
     };
 
-    const deleteKeyword = (willDeleteKeyword: Event.Keyword) => {
+    const deleteKeyword = (willDeleteKeyword: Keyword.Keyword) => {
       const newList = keywordList.filter(item => !isKeywordEquals(item, willDeleteKeyword));
       setKeywordList(newList);
     };
@@ -78,7 +78,7 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
     const _search = async (searchWord: string) => {
       const searchOption = getSearchOption(searchWord);
       const result = await searchQuery.mutateAsync(searchOption);
-      const resultList: Event.Keyword[] = result.result.hits.hits
+      const resultList: Keyword.Keyword[] = result.result.hits.hits
         .map((el: any) => el._source)
         .map((el: any) => ({
           keywordCategoryId: el.category_id,
@@ -87,7 +87,7 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
           keywordNm: el.keyword_nm,
         }));
 
-      let newCandidateList: Event.Keyword[] = [];
+      let newCandidateList: Keyword.Keyword[] = [];
       if (resultList.length > 0) {
         newCandidateList = [
           ...getGroupedKeywordList(resultList),
@@ -147,7 +147,7 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
       }
     }, [keywordList]);
 
-    const onSelectCandidate = (selected: Event.Keyword) => setCandidate(selected);
+    const onSelectCandidate = (selected: Keyword.Keyword) => setCandidate(selected);
     const onClickAdd = () => setIsInputShow(true);
     const onInputBlur = () => {
       if (!!candidate) {

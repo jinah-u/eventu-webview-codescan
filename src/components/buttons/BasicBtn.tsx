@@ -9,6 +9,7 @@ type EventUButtonType =
   | 'secondaryFilled'
   | 'secondaryOutlineBrand50'
   | 'secondaryOutlineBlack90'
+  | 'secondaryOutlineBlack30'
   | 'secondaryOutlineGray'
   | 'secondaryRoundSqure'
   | 'text';
@@ -76,6 +77,19 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     borderRadius: '40px',
     padding: '0 16px',
     color: 'black90',
+    variant: 'outlined',
+    disabled: {
+      color: 'black30',
+    },
+    gap: '6px',
+  },
+  secondaryOutlineBlack30: {
+    fontSize: '14px',
+    fontWeight: 500,
+    height: '38px',
+    borderRadius: '40px',
+    padding: '0 16px',
+    color: 'black30',
     variant: 'outlined',
     disabled: {
       color: 'black30',

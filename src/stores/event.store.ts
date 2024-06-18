@@ -10,7 +10,7 @@ export interface EventState {
   // load from server
   applyTypes: Event.ApplyType[];
   applyPlatforms: Event.ApplyPlatform[];
-  keywordCategories: Event.KeywordCategory[];
+  keywordCategories: Keyword.KeywordCategory[];
   reportSelections: Event.ReportSelection[];
 }
 export interface EventAction {

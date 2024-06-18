@@ -9,6 +9,8 @@ import EventWriteDetail from './event/write/Detail';
 import EventReport from './event/report';
 import Event from './event/event';
 import Notification from './notification/Notification';
+import Mypage from './mypage/mypage/Mypage';
+import InterestBrandPrize from './mypage/interestBrandPrize';
 export {
   Home,
   DesignSystem,
@@ -21,4 +23,6 @@ export {
   EventWriteDetail,
   EventReport,
   Notification,
+  Mypage,
+  InterestBrandPrize,
 };
