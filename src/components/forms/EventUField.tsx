@@ -6,18 +6,18 @@ import { Typography, Collapse } from '@mui/material';
 import { eventUColor } from 'constants/colors';
 import { ReactComponent as CheckIcon } from 'assets/icons/ico_check.svg';
 
-const EventUFieldBox = styled.div({
+export const EventUFieldBox = styled.div({
   display: 'flex',
   flexDirection: 'column',
   gap: 8,
   width: '100%',
 });
-const TitleBox = styled.div({
+export const TitleBox = styled.div({
   display: 'flex',
   gap: 4,
   alignItems: 'center',
 });
-const BottomDescBox = styled.div({
+export const BottomDescBox = styled.div({
   display: 'flex',
   gap: 8,
   width: '100%',

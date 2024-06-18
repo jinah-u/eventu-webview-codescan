@@ -106,6 +106,73 @@ const useRoute = () => {
           isBottomTab: false,
         };
         break;
+      case 'attendance':
+        returnData = {
+          path: '/benefit/attendance',
+          title: '출석체크',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'todayOfMission':
+        returnData = {
+          path: '/benefit/today-of-mission',
+          title: '오늘의 미션',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'friendInvite':
+        returnData = {
+          path: '/benefit/invite',
+          title: '친구 초대',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'magazine':
+        returnData = {
+          path: '/benefit/magazine',
+          title: '매거진',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'magazineDetail':
+        returnData = {
+          path: '/benefit/magazine/:magazineId',
+          title: '매거진',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'luckyPrize':
+        returnData = {
+          path: '/benefit/lucky-prize',
+          title: '행운경품',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          rightBtn: { type: 'winning-history' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
       default:
         returnData = {
           path: '/',

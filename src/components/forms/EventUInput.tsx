@@ -1,7 +1,9 @@
 import { EventUInputProps } from './fromType';
 import { styled } from '@mui/material';
 const EventUInput = styled('input')<EventUInputProps>(({ theme, error = false }) => ({
+  ...theme.typography.body1,
   color: theme.palette.black100.main,
+  height: '56px',
   border: `1px solid ${theme.palette.black20.main}`,
   outline: 'none',
   borderRadius: '12px',
