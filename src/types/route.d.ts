@@ -44,6 +44,7 @@ declare module Route {
     | 'pointHistory'
     | 'userClass'
     | 'brandPrize'
+    | 'brandPrizeDetail'
     | 'interestBrandPrize';
 
   type RouteOptionType = {

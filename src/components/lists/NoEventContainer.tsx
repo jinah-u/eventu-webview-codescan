@@ -20,6 +20,10 @@ const Background = styled('div', {
   height: `calc(100vh - ${minusHeight || 0}px)`,
   backgroundColor: theme.palette.black2.main,
   zIndex: -10,
+
+  [theme.breakpoints.up('lg')]: {
+    maxWidth: '884px',
+  },
 }));
 const Contents = styled('div')({
   display: 'flex',

@@ -173,6 +173,18 @@ const useRoute = () => {
           isBottomTab: false,
         };
         break;
+      case 'brandPrizeDetail':
+        returnData = {
+          path: '/event/brandPrize/:keywordId',
+          title: '브랜드/경품',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          rightBtn: { type: 'home' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
       default:
         returnData = {
           path: '/',
