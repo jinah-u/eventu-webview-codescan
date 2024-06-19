@@ -8,6 +8,7 @@ import ListTabs from '../../components/lists/ListTabs';
 import { InfiniteScroll } from '../../components';
 import { styled } from '@mui/material';
 import BrandPrizeItem from '../../components/lists/brandPrizeList/BrandPrizeItem';
+import { useRoute } from '../../hooks';
 
 const BrandPrizeWrapper = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -25,11 +26,12 @@ const BrandPrizeItemsWrapper = styled('div')({
 });
 
 const BrandPrize = () => {
+  const navigate = useRoute();
+
   const [activeTab, setActiveTab] = useState<number>(0);
   const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
 
   const eventApplyTypes = useSearchQuery.useGetEventApplyTypes();
-
   const searchService = new SearchService();
 
   // 스크롤 제어 [start]
@@ -92,6 +94,10 @@ const BrandPrize = () => {
     staleTime: 1000 * 60 * 10,
   });
 
+  const handleClickBrandPrizeItem = (keywordId: number) => {
+    navigate({ pathname: 'brandPrizeDetail', option: { pathParams: { keywordId: keywordId } } });
+  };
+
   return (
     <BrandPrizeWrapper>
       <ListTabs activeTab={activeTab} setActiveTab={setActiveTab} tabInfo={tabInfo} />
@@ -108,6 +114,7 @@ const BrandPrize = () => {
                   image={
                     'https://i.namu.wiki/i/9p8OVxJTce_f2HnuZF1QOU6qMSHqXBHdkcx3q_hlGxvhcyaOXKxBVyoDkeg-Cb4Nx2p60W0AUh6RzjAH59vHwQ.svg'
                   }
+                  onClick={() => handleClickBrandPrizeItem(brandPrizeData.keyword_id)}
                 />
               );
             })}

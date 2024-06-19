@@ -17,7 +17,9 @@ const S = {
     maxWidth: 200,
   })),
   SubscriptionButton: styled(EventUBtn)`
-    width: 126px;
+    min-width: 122px;
+    gap: 8px;
+    padding: 0px;
   `,
 };
 

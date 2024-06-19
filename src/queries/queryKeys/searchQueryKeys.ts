@@ -9,14 +9,14 @@ const searchQueryKeys = createQueryKeys('event', {
     queryFn: async () => await searchService.getRecommendKeywords(),
   }),
 
+  getKeywordById: (keywordId: number) => ({
+    queryKey: ['search', 'getKeywordById', keywordId],
+    queryFn: async () => await searchService.getKeywordById(keywordId),
+  }),
+
   getEventApplyTypes: () => ({
     queryKey: ['search', 'getEventApplyTypes'],
     queryFn: async () => await searchService.getEventApplyTypes(),
-  }),
-
-  getEndlineEventApplyTypes: () => ({
-    queryKey: ['search', 'getEndlineEventApplyTypes'],
-    queryFn: async () => await searchService.getEndlineEventApplyTypes(),
   }),
 });
 

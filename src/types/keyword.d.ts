@@ -11,6 +11,7 @@ declare module Keyword {
     keywordId: number;
     keywordNm: string;
     thumbnailImageUrl?: string;
+    deleteYn?: 'Y' | 'N';
   };
 
   type KeywordCategory = {

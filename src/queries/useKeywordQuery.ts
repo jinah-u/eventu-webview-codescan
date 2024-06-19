@@ -8,6 +8,9 @@ const keywordService = new KeywordService();
 const useGetInterestKeywordsQuery = () =>
   useQuery({ ...keywordQueryKeys.getInterestKeywords(), enabled: false });
 
+const useGetIsInterestKeywordById = (keywordId: number) =>
+  useQuery({ ...keywordQueryKeys.getIsInterestKeywordById(keywordId) });
+
 // mutations
 const useSetInterestQuery = () =>
   useMutation({
@@ -17,6 +20,7 @@ const useSetInterestQuery = () =>
 
 const useKeywordQuery = {
   useGetInterestKeywordsQuery,
+  useGetIsInterestKeywordById,
   useSetInterestQuery,
 };
 

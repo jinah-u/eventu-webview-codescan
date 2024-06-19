@@ -1,13 +1,14 @@
 import { styled } from '@mui/material';
 import defaultImg from 'assets/images/list/default_brand_prize_img.png';
 import { CSSProperties } from 'react';
+
 export interface BrandPrizeItemProps {
   title: string;
   image?: string;
-  link?: string;
   rank?: number;
   textAlign?: CSSProperties['textAlign'];
   isRank?: boolean;
+  onClick?: () => void;
 }
 const BrandPrizeItemContainer = styled('div')(() => ({
   width: '100%',
@@ -40,15 +41,12 @@ const BrandPrizeItem = ({
   rank,
   title = '키워드명',
   image = defaultImg,
-  link = '',
   textAlign = 'center',
   isRank = false,
+  onClick,
 }: BrandPrizeItemProps) => {
-  const handleOnClick = () => {
-    alert(`${title}클릭 -> ${rank}로 이동`);
-  };
   return (
-    <BrandPrizeItemContainer onClick={handleOnClick}>
+    <BrandPrizeItemContainer onClick={onClick}>
       <BrandPrizeItemImg src={image} alt={title} />
       <BrandPrizeItemKeyword textAlign={textAlign}>
         {isRank && <ItemIndex>{rank + '  '}</ItemIndex>}

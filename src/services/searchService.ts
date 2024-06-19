@@ -11,6 +11,7 @@ import {
   autoKeywordQuery,
   endlineEventQuery,
   brandPrizeQuery,
+  brandPrizeEventQuery,
 } from '../utils/elasticsearchQuerys';
 
 class SearchService {
@@ -25,8 +26,9 @@ class SearchService {
     let searchQuery;
     if (queryType === 'default') searchQuery = defaultListQuery(queryOptions);
     else if (queryType === 'auto') searchQuery = autoKeywordQuery(queryOptions);
-    else if (queryType === 'endline') searchQuery = endlineEventQuery(queryOptions);
+    else if (queryType === 'endlineEvent') searchQuery = endlineEventQuery(queryOptions);
     else if (queryType === 'brandPrize') searchQuery = brandPrizeQuery(queryOptions);
+    else if (queryType === 'brandPrizeEvent') searchQuery = brandPrizeEventQuery(queryOptions);
     return searchQuery;
   };
 
@@ -62,6 +64,7 @@ class SearchService {
     start,
     searchWord,
     applyTypeId,
+    keywordId,
   }: SearchOptions) => {
     const path = `/${index}/search`;
 
@@ -71,6 +74,7 @@ class SearchService {
       start: start,
       searchWord: searchWord,
       applyTypeId: applyTypeId,
+      keywordId: keywordId,
     };
 
     const response = await this.api.post<any, any>(
@@ -88,6 +92,18 @@ class SearchService {
     }
   };
 
+  //이후 전역으로 바꾸고 삭제 가능성 있음
+  getEventApplyTypes = async (keywordId?: number) => {
+    const path = `/eventApplyType`;
+    const response = await this.api.get<Array<EventApplyType>>(path);
+    if (response.code === '000000') {
+      return response.result;
+    } else {
+      throw new Error(response.messages.join(', '));
+    }
+  };
+
+  //keyword로 위치 이동
   getRecommendKeywords = async () => {
     const path = `/keyword/recommend`;
     const response = await this.api.get<Array<RecommendKeyword>>(path);
@@ -98,21 +114,11 @@ class SearchService {
     }
   };
 
-  getEventApplyTypes = async () => {
-    const path = `/eventApplyType`;
-    const response = await this.api.get<Array<EventApplyType>>(path);
+  getKeywordById = async (keywordId: number) => {
+    const path = `/keyword/${keywordId}`;
+    const response = await this.api.get<Array<Keyword.Keyword>>(path);
     if (response.code === '000000') {
-      return response.result;
-    } else {
-      throw new Error(response.messages.join(', '));
-    }
-  };
-
-  getEndlineEventApplyTypes = async () => {
-    const path = `/eventApplyType/endline`;
-    const response = await this.api.get<Array<EventApplyType>>(path);
-    if (response.code === '000000') {
-      return response.result;
+      return response.result?.[0] as Keyword.Keyword;
     } else {
       throw new Error(response.messages.join(', '));
     }

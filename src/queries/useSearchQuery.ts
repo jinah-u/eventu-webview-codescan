@@ -12,23 +12,25 @@ const useGetSearchResultQuery = () => {
   });
 };
 
-const useGetRecommendKeywords = () => {
-  return useQuery({ ...searchQueryKeys.getRecommendKeywords() });
-};
-
+//이후 전역으로 바꾸고 삭제 가능성 있음
 const useGetEventApplyTypes = () => {
   return useQuery({ ...searchQueryKeys.getEventApplyTypes() });
 };
 
-const useGetEndlineEventApplyTypes = () => {
-  return useQuery({ ...searchQueryKeys.getEndlineEventApplyTypes() });
+//keyword로 위치 이동
+const useGetRecommendKeywords = () => {
+  return useQuery({ ...searchQueryKeys.getRecommendKeywords() });
+};
+
+const useGetKeywordById = (keywordId: number) => {
+  return useQuery({ ...searchQueryKeys.getKeywordById(keywordId) });
 };
 
 const useSearchQuery = {
   useGetSearchResultQuery,
   useGetRecommendKeywords,
+  useGetKeywordById,
   useGetEventApplyTypes,
-  useGetEndlineEventApplyTypes,
 };
 
 export default useSearchQuery;
