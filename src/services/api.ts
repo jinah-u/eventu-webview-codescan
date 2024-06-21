@@ -13,6 +13,17 @@ interface EventURestResponse<T> {
 }
 type ServerResponse<Response, Request> = AxiosResponse<EventURestResponse<Response>, Request>;
 
+export interface Page<T> {
+  list: T[];
+  pagination: {
+    page: number;
+    perPage: number;
+    totalPage: number;
+    offset: number;
+    total: number;
+  };
+}
+
 class Api {
   instance: AxiosInstance;
   constructor(baseUrl: string) {
