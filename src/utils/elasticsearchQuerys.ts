@@ -25,7 +25,7 @@ const searchQuery = ({
       includes: [...resultColumn],
     },
     from: start || 0,
-    min_score: 0.1,
+    min_score: !!sortQuery?._score ? 0.1 : 0,
     sort: [],
     query: {
       bool: {
