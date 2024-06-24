@@ -1,13 +1,8 @@
 import { Event } from 'types/event';
-import Api from './api';
+import Api, { Page } from './api';
 import dayjs from 'dayjs';
 import { dateTimeUtils } from 'utils';
 
-// todo: Page type 공통 모듈에 추가
-interface Page<T> {
-  list: T[];
-  pagination: any;
-}
 class EventService extends Api {
   constructor() {
     super(`${process.env.REACT_APP_REST_API_URL}/v1/events`);
@@ -140,6 +135,28 @@ class EventService extends Api {
   requestRegisterReport = async (eventId: number, values: Event.Report.FormValues) => {
     const data: Event.Request.Report = values;
     const { result } = await this.post<null, Event.Request.Report>(`${eventId}/reports`, data);
+    return result;
+  };
+
+  // 마이 이벤트 - 관심 목록 조회
+  requestGetMyInterestEventList = async (page: number) => {
+    const { result } = await this.get<Page<Event.Response.Summary>>(
+      `my/interest?page=${page}&perPage=10`,
+    );
+    return result;
+  };
+
+  // 마이 이벤트 - 응모 목록 조회
+  requestGetMyApplyEventList = async (page: number) => {
+    const { result } = await this.get<Page<Event.Response.Summary>>(
+      `my/apply?page=${page}&perPage=10`,
+    );
+    return result;
+  };
+
+  // 마이 이벤트 - 작성 목록 조회
+  requestGetMyWriteEventList = async (page: number) => {
+    const { result } = await this.get<Page<Event.Response.Summary>>(`my?page=${page}&perPage=10`);
     return result;
   };
 

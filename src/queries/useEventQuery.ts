@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import { eventQueryKeys } from './queryKeys';
 import { Event } from 'types/event';
 import eventUQueryClient from './eventUQueryClient';
@@ -18,6 +18,28 @@ const useGetEventApplyHistoryQuery = (eventId: number) => {
 };
 const useGetEventInterestQuery = (eventId: number) => {
   return useQuery({ ...eventQueryKeys.getEventInterest(eventId), enabled: eventId > 0 });
+};
+
+const useMyEventInfiniteQuery = (activeTab: number) => {
+  return useInfiniteQuery({
+    queryKey: ['useMyEventInfiniteQuery', activeTab],
+    queryFn: async ({ pageParam }) => {
+      if (activeTab === 1) {
+        return await eventService.requestGetMyApplyEventList(pageParam);
+      } else if (activeTab === 2) {
+        return await eventService.requestGetMyWriteEventList(pageParam);
+      }
+      return await eventService.requestGetMyInterestEventList(pageParam);
+
+      // todo: service로부터 받은 eventId 리스트로 elastic search에 이벤트 상세를 요청한다.
+    },
+    initialPageParam: 1,
+    getNextPageParam: lastPage => {
+      if (!lastPage) return;
+      if (lastPage.pagination.page === lastPage.pagination.totalPage) return;
+      return lastPage.pagination.page + 1;
+    },
+  });
 };
 
 // useMutations
@@ -93,6 +115,7 @@ const useEventQuery = {
   useGetEventLinkHistoryQuery,
   useGetEventApplyHistoryQuery,
   useGetEventInterestQuery,
+  useMyEventInfiniteQuery,
   useRegisterEventQuery,
   useModifyEventQuery,
   useRegisterEventLinkHistoryQuery,

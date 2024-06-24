@@ -94,6 +94,9 @@ declare module Event {
       interests: number;
       interestYn: 'Y' | 'N';
     };
+    type Summary = {
+      eventId: number;
+    };
   }
 
   interface AnnouncementType {
