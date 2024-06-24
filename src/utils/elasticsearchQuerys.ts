@@ -1,81 +1,118 @@
-import { SearchQuery } from 'Search';
+import {
+  BrandPrizeEventRequest,
+  BrandPrizeRequest,
+  EndlineEventRequest,
+  MatchQueryOptions,
+  MultiMathType,
+  SearchQuery,
+  SortQueryOptions,
+  TermQueryOptions,
+  WordSearchRequest,
+} from 'Search';
 import { SearchQueryOptions } from 'Search';
 
-// 검색 목록 받아오기
-export const defaultListQuery = ({ size, resultColumn, start, searchWord }: SearchQueryOptions) => {
-  const searchQuery: SearchQuery = {
-    aggs: {},
+// 쿼리폼 생성
+const searchQuery = ({
+  size,
+  start,
+  resultColumn,
+  sortQuery,
+  mustQuery,
+  shouldQuery,
+}: SearchQueryOptions) => {
+  const newQuery: SearchQuery = {
     size: size || 20,
     _source: {
       includes: [...resultColumn],
     },
     from: start || 0,
-    sort: [
-      {
-        _score: 'desc',
-      },
-    ],
-  };
-  if (!!searchWord && searchWord.length > 0)
-    searchQuery.query = {
-      bool: {
-        should: [
-          {
-            multi_match: {
-              query: searchWord,
-              fields: [],
-              type: 'best_fields',
-              operator: 'and',
-            },
-          },
-          {
-            multi_match: {
-              query: searchWord,
-              fields: [],
-              type: 'cross_fields',
-            },
-          },
-          {
-            multi_match: {
-              query: searchWord,
-              fields: [],
-              type: 'phrase',
-            },
-          },
-          {
-            multi_match: {
-              query: searchWord,
-              fields: [],
-              type: 'phrase_prefix',
-            },
-          },
-        ],
-      },
-    };
-  return searchQuery;
-};
-
-// 단어 입력마다 자동 검색
-export const autoKeywordQuery = ({ size, resultColumn, searchWord }: SearchQueryOptions) =>
-  JSON.stringify({
-    size: size || 5,
+    min_score: 0.1,
+    sort: [],
     query: {
       bool: {
-        must: [
-          {
-            multi_match: {
-              query: searchWord,
-              type: 'bool_prefix',
-              fields: [],
-            },
-          },
-        ],
+        must: [],
+        should: [],
       },
     },
-    _source: {
-      includes: [...resultColumn],
-    },
-  });
+  };
+
+  if (!!sortQuery) {
+    (Object.keys(sortQuery) as (keyof SortQueryOptions)[]).forEach(key =>
+      newQuery.sort.push({ [key]: sortQuery[key] }),
+    );
+  }
+
+  if (!!mustQuery) {
+    if (!!mustQuery.rangeQuery) newQuery.query.bool.must.push({ range: mustQuery.rangeQuery });
+    if (!!mustQuery.matchQuery)
+      (Object.keys(mustQuery.matchQuery) as (keyof MatchQueryOptions)[]).forEach(key =>
+        newQuery.query.bool.must.push({ match: { [key]: mustQuery.matchQuery?.[key] } }),
+      );
+    if (!!mustQuery.termQuery)
+      (Object.keys(mustQuery.termQuery) as (keyof TermQueryOptions)[]).forEach(key =>
+        newQuery.query.bool.must.push({ term: { [key]: mustQuery.termQuery?.[key] } }),
+      );
+  }
+
+  if (!!shouldQuery) {
+    const multiMatch = (type: MultiMathType) => {
+      const newMultiMatch = { query: shouldQuery.query, type: type, fields: shouldQuery.fields };
+      if (type === 'bool_prefix') return newMultiMatch;
+      else if (type === 'phrase') return { ...newMultiMatch, analyzer: 'synonym_analyzer' };
+      else return { ...newMultiMatch, analyzer: 'synonym_analyzer', operator: 'or' };
+    };
+    newQuery.query.bool.should.push({ multi_match: multiMatch('bool_prefix') });
+    newQuery.query.bool.should.push({ multi_match: multiMatch('phrase') });
+    newQuery.query.bool.should.push({ multi_match: multiMatch('cross_fields') });
+    newQuery.query.bool.should.push({ multi_match: multiMatch('phrase_prefix') });
+  }
+
+  return newQuery;
+};
+
+// 검색
+export const wordSearchQuery = ({
+  size,
+  resultColumn,
+  start,
+  searchWord,
+  index,
+}: WordSearchRequest) => {
+  if (index === 'event') {
+    const today = new Date();
+    const startRange = new Date(today).setHours(0, 0, 0, 0) / 1000;
+    const newQuery: SearchQueryOptions = {
+      size: size,
+      start: start,
+      resultColumn: resultColumn,
+      sortQuery: { _score: 'desc', event_end_dt: 'asc', 'event_nm.event': 'asc' },
+      mustQuery: {
+        rangeQuery: { event_end_dt: { gte: startRange } },
+        matchQuery: { delete_yn: 'N', block_yn: 'N' },
+      },
+      shouldQuery: {
+        query: searchWord,
+        fields: ['event_nm', 'keyword_nm'],
+      },
+    };
+    return searchQuery(newQuery);
+  } else {
+    const newQuery: SearchQueryOptions = {
+      size: size,
+      start: start,
+      resultColumn: resultColumn,
+      sortQuery: { _score: 'desc', event_cnt: 'desc', 'keyword_nm.keyword': 'asc' },
+      mustQuery: {
+        matchQuery: { delete_yn: 'N' },
+      },
+      shouldQuery: {
+        query: searchWord,
+        fields: ['keyword_nm'],
+      },
+    };
+    return searchQuery(newQuery);
+  }
+};
 
 // 마감임박 이벤트
 export const endlineEventQuery = ({
@@ -83,93 +120,39 @@ export const endlineEventQuery = ({
   resultColumn,
   start,
   applyTypeId,
-}: SearchQueryOptions) => {
+}: EndlineEventRequest) => {
   const today = new Date();
   const startRange = new Date(today).setHours(0, 0, 0, 0) / 1000;
   const endRange = new Date(today.setDate(today.getDate() + 3)).setHours(0, 0, 0, 0) / 1000;
-  const searchQuery: SearchQuery = {
-    aggs: {},
-    size: size || 20,
-    _source: {
-      includes: [...resultColumn],
-    },
-    from: start || 0,
-    sort: [
-      {
-        event_end_dt: {
-          order: 'asc',
-        },
-      },
-      {
-        _score: 'desc',
-      },
-    ],
-    query: {
-      bool: {
-        must: [
-          {
-            range: {
-              event_end_dt: {
-                gte: startRange,
-                lt: endRange,
-              },
-            },
-          },
-        ],
-      },
+  const newQuery: SearchQueryOptions = {
+    size: size,
+    start: start,
+    resultColumn: resultColumn,
+    sortQuery: { event_end_dt: 'asc' },
+    mustQuery: {
+      rangeQuery: { event_end_dt: { gte: startRange, lt: endRange } },
+      matchQuery: { delete_yn: 'N', block_yn: 'N' },
     },
   };
-  if (!!applyTypeId && applyTypeId > 0) {
-    searchQuery.query.bool.must = [
-      ...searchQuery.query.bool.must,
-      {
-        match: {
-          apply_type_id: applyTypeId,
-        },
-      },
-    ];
-  }
-  return searchQuery;
+  if (!!applyTypeId && applyTypeId > 0 && newQuery.mustQuery?.matchQuery)
+    newQuery.mustQuery.matchQuery.apply_type_id = applyTypeId;
+  return searchQuery(newQuery);
 };
 
 // 경품별 이벤트 - 브랜드/경품
-export const brandPrizeQuery = ({ size, resultColumn, start, applyTypeId }: SearchQueryOptions) => {
-  const searchQuery: SearchQuery = {
-    aggs: {},
-    size: size || 20,
-    _source: {
-      includes: [...resultColumn],
-    },
-    from: start || 0,
-    sort: [
-      {
-        event_cnt: {
-          order: 'desc',
-        },
-      },
-      {
-        'keyword_nm.keyword': {
-          order: 'asc',
-        },
-      },
-    ],
-    query: {
-      bool: {
-        must: [],
-      },
+export const brandPrizeQuery = ({ size, resultColumn, start, applyTypeId }: BrandPrizeRequest) => {
+  const newQuery: SearchQueryOptions = {
+    size: size,
+    start: start,
+    resultColumn: resultColumn,
+    sortQuery: { event_cnt: 'desc', 'keyword_nm.keyword': 'asc' },
+    mustQuery: {
+      matchQuery: { delete_yn: 'N' },
     },
   };
-  if (!!applyTypeId && applyTypeId > 0) {
-    searchQuery.query.bool.must = [
-      ...searchQuery.query.bool.must,
-      {
-        match: {
-          apply_type_ids: applyTypeId,
-        },
-      },
-    ];
-  }
-  return searchQuery;
+  if (!!applyTypeId && applyTypeId > 0 && newQuery.mustQuery?.matchQuery)
+    newQuery.mustQuery.matchQuery.apply_type_ids = applyTypeId;
+  return searchQuery(newQuery);
 };
 
 // 경품별 이벤트
@@ -179,61 +162,22 @@ export const brandPrizeEventQuery = ({
   start,
   applyTypeId,
   keywordId,
-}: SearchQueryOptions) => {
+}: BrandPrizeEventRequest) => {
   const today = new Date();
   const startRange = new Date(today).setHours(0, 0, 0, 0) / 1000;
-  const searchQuery: SearchQuery = {
-    aggs: {},
-    size: size || 20,
-    _source: {
-      includes: [...resultColumn],
-    },
-    from: start || 0,
-    sort: [
-      {
-        event_end_dt: {
-          order: 'asc',
-        },
-      },
-      {
-        'event_nm.event': {
-          order: 'asc',
-        },
-      },
-    ],
-    query: {
-      bool: {
-        must: [
-          {
-            range: {
-              event_end_dt: {
-                gte: startRange,
-              },
-            },
-          },
-        ],
-      },
+  const newQuery: SearchQueryOptions = {
+    size: size,
+    start: start,
+    resultColumn: resultColumn,
+    sortQuery: { event_end_dt: 'asc', 'event_nm.event': 'asc' },
+    mustQuery: {
+      rangeQuery: { event_end_dt: { gte: startRange } },
+      matchQuery: { delete_yn: 'N', block_yn: 'N' },
     },
   };
-  if (!!applyTypeId && applyTypeId > 0) {
-    searchQuery.query.bool.must = [
-      ...searchQuery.query.bool.must,
-      {
-        match: {
-          apply_type_id: applyTypeId,
-        },
-      },
-    ];
-  }
-  if (!!keywordId && keywordId > 0) {
-    searchQuery.query.bool.must = [
-      ...searchQuery.query.bool.must,
-      {
-        term: {
-          keyword_id: keywordId,
-        },
-      },
-    ];
-  }
-  return searchQuery;
+  if (!!applyTypeId && applyTypeId > 0 && newQuery.mustQuery?.matchQuery)
+    newQuery.mustQuery.matchQuery.apply_type_id = applyTypeId;
+  if (!!keywordId && keywordId > 0 && newQuery.mustQuery?.termQuery)
+    newQuery.mustQuery.termQuery.keyword_id = keywordId;
+  return searchQuery(newQuery);
 };

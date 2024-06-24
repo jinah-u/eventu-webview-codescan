@@ -4,7 +4,7 @@ import { Event } from 'types/event';
 type GetSearchOption = (searchWord: string) => SearchOptions;
 export const getSearchOption: GetSearchOption = searchWord => ({
   index: 'keyword',
-  queryType: 'auto',
+  queryType: 'word',
   resultColumn: ['category_id', 'category_nm', 'keyword_id', 'keyword_nm'],
   searchWord,
 });

@@ -1,14 +1,16 @@
 import Api from './api';
 import {
+  BrandPrizeEventRequest,
+  BrandPrizeRequest,
+  EndlineEventRequest,
   EventApplyType,
   RecommendKeyword,
   SearchOptions,
-  SearchQueryOptions,
   SearchQueryType,
+  WordSearchRequest,
 } from 'Search';
 import {
-  defaultListQuery,
-  autoKeywordQuery,
+  wordSearchQuery,
   endlineEventQuery,
   brandPrizeQuery,
   brandPrizeEventQuery,
@@ -22,13 +24,15 @@ class SearchService {
     this.api = new Api(`http://localhost:8080/v1`);
   }
 
-  setSearchQuery = (queryType: SearchQueryType, queryOptions: SearchQueryOptions) => {
+  setSearchQuery = (queryType: SearchQueryType, queryOptions: any) => {
     let searchQuery;
-    if (queryType === 'default') searchQuery = defaultListQuery(queryOptions);
-    else if (queryType === 'auto') searchQuery = autoKeywordQuery(queryOptions);
-    else if (queryType === 'endlineEvent') searchQuery = endlineEventQuery(queryOptions);
-    else if (queryType === 'brandPrize') searchQuery = brandPrizeQuery(queryOptions);
-    else if (queryType === 'brandPrizeEvent') searchQuery = brandPrizeEventQuery(queryOptions);
+    if (queryType === 'word') searchQuery = wordSearchQuery(queryOptions as WordSearchRequest);
+    else if (queryType === 'endlineEvent')
+      searchQuery = endlineEventQuery(queryOptions as EndlineEventRequest);
+    else if (queryType === 'brandPrize')
+      searchQuery = brandPrizeQuery(queryOptions as BrandPrizeRequest);
+    else if (queryType === 'brandPrizeEvent')
+      searchQuery = brandPrizeEventQuery(queryOptions as BrandPrizeEventRequest);
     return searchQuery;
   };
 
@@ -40,15 +44,18 @@ class SearchService {
     start,
     searchWord,
     applyTypeId,
+    keywordId,
   }: SearchOptions) => {
     const path = `/${index}/search`;
 
-    const queryOptions: SearchQueryOptions = {
+    const queryOptions = {
       size: size,
       resultColumn: resultColumn,
       start: start,
       searchWord: searchWord,
       applyTypeId: applyTypeId,
+      keywordId: keywordId,
+      index: index,
     };
 
     return await this.api.post<any, any>(path, this.setSearchQuery(queryType, queryOptions), {
@@ -68,13 +75,14 @@ class SearchService {
   }: SearchOptions) => {
     const path = `/${index}/search`;
 
-    const queryOptions: SearchQueryOptions = {
+    const queryOptions = {
       size: size,
       resultColumn: resultColumn,
       start: start,
       searchWord: searchWord,
       applyTypeId: applyTypeId,
       keywordId: keywordId,
+      index: index,
     };
 
     const response = await this.api.post<any, any>(
