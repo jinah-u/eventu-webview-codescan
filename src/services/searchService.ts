@@ -1,8 +1,7 @@
 import Api from './api';
 import {
-  BrandPrizeEventRequest,
+  ApplyEventRequest,
   BrandPrizeRequest,
-  EndlineEventRequest,
   EventApplyType,
   RecommendKeyword,
   SearchOptions,
@@ -13,7 +12,7 @@ import {
   wordSearchQuery,
   endlineEventQuery,
   brandPrizeQuery,
-  brandPrizeEventQuery,
+  applyTypeEventQuery,
 } from '../utils/elasticsearchQuerys';
 
 class SearchService {
@@ -28,11 +27,11 @@ class SearchService {
     let searchQuery;
     if (queryType === 'word') searchQuery = wordSearchQuery(queryOptions as WordSearchRequest);
     else if (queryType === 'endlineEvent')
-      searchQuery = endlineEventQuery(queryOptions as EndlineEventRequest);
+      searchQuery = endlineEventQuery(queryOptions as ApplyEventRequest);
     else if (queryType === 'brandPrize')
       searchQuery = brandPrizeQuery(queryOptions as BrandPrizeRequest);
-    else if (queryType === 'brandPrizeEvent')
-      searchQuery = brandPrizeEventQuery(queryOptions as BrandPrizeEventRequest);
+    else if (queryType === 'applyTypeEvent')
+      searchQuery = applyTypeEventQuery(queryOptions as ApplyEventRequest);
     return searchQuery;
   };
 

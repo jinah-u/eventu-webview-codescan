@@ -1,7 +1,6 @@
 import {
-  BrandPrizeEventRequest,
+  ApplyEventRequest,
   BrandPrizeRequest,
-  EndlineEventRequest,
   MatchQueryOptions,
   MultiMathType,
   SearchQuery,
@@ -120,7 +119,7 @@ export const endlineEventQuery = ({
   resultColumn,
   start,
   applyTypeId,
-}: EndlineEventRequest) => {
+}: ApplyEventRequest) => {
   const today = new Date();
   const startRange = new Date(today).setHours(0, 0, 0, 0) / 1000;
   const endRange = new Date(today.setDate(today.getDate() + 3)).setHours(0, 0, 0, 0) / 1000;
@@ -156,13 +155,13 @@ export const brandPrizeQuery = ({ size, resultColumn, start, applyTypeId }: Bran
 };
 
 // 경품별 이벤트
-export const brandPrizeEventQuery = ({
+export const applyTypeEventQuery = ({
   size,
   resultColumn,
   start,
   applyTypeId,
   keywordId,
-}: BrandPrizeEventRequest) => {
+}: ApplyEventRequest) => {
   const today = new Date();
   const startRange = new Date(today).setHours(0, 0, 0, 0) / 1000;
   const newQuery: SearchQueryOptions = {
