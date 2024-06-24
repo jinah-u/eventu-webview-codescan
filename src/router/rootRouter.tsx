@@ -4,6 +4,7 @@ import { Home, DesignSystem, WebViewInterfaceTest, Search, Notification } from '
 import eventRoute from './eventRoute';
 import benefitRoute from './benefitRoute';
 import mypageRoute from './mypageRoute';
+import monthlyEventRoute from './monthlyEventRoute';
 
 const router = createBrowserRouter([
   {
@@ -14,6 +15,7 @@ const router = createBrowserRouter([
       eventRoute,
       benefitRoute,
       mypageRoute,
+      monthlyEventRoute,
       { path: 'search', element: <Search /> },
       { path: 'design-system', element: <DesignSystem /> },
       { path: 'interface-test', element: <WebViewInterfaceTest /> },

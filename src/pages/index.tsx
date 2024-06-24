@@ -11,6 +11,9 @@ import Event from './event/event';
 import Notification from './notification/Notification';
 import Mypage from './mypage/mypage/Mypage';
 import InterestBrandPrize from './mypage/interestBrandPrize/InterestBrandPrize';
+import MonthlyEvent from './monthlyEvent';
+import MonthlyEventAddress from './monthlyEvent/address';
+
 export {
   Home,
   DesignSystem,
@@ -25,4 +28,6 @@ export {
   Notification,
   Mypage,
   InterestBrandPrize,
+  MonthlyEvent,
+  MonthlyEventAddress,
 };

@@ -6,9 +6,10 @@ import {
   HomeTopBanner,
   MagazineCardTitle,
   MagazineList,
-  OneClickEventList,
+  MonthlyEventList,
 } from 'components';
 import dayjs from 'dayjs';
+import { useGetMonthlyEventList } from 'queries/useMonthlyEventQuery';
 
 const HomeContainer = styled(Container)(({ theme }) => ({
   padding: 0,
@@ -16,6 +17,8 @@ const HomeContainer = styled(Container)(({ theme }) => ({
 }));
 const HomeStack = styled(Stack)(() => ({}));
 const Home = () => {
+  const { data: monthlyEventList, refetch: refetchMonthlyEvent } = useGetMonthlyEventList();
+
   return (
     <HomeContainer>
       <HomeTopBanner />
@@ -61,9 +64,21 @@ const Home = () => {
             },
           ]}
         />
-        <OneClickEventList
+        <MonthlyEventList
           listType="home"
-          items={[{ eventNm: '월간 이벤트1', endDt: dayjs().add(14, 'day') }]}
+          onFinish={() => {
+            setTimeout(() => {
+              refetchMonthlyEvent();
+            }, 2000);
+          }}
+          items={monthlyEventList?.result?.list.map(item => {
+            return {
+              eventId: item.eventId,
+              eventNm: item.eventNm,
+              endDt: dayjs(item.eventApplyEndDtm * 1000),
+              image: item.mainImgUrl,
+            };
+          })}
         />
         <MagazineList
           listType="home"
