@@ -33,7 +33,7 @@ const SearchEventResult = () => {
   const searchEventResults = async (pageParam: number) => {
     const searchOptions: SearchOptions = {
       index: 'event',
-      queryType: 'default',
+      queryType: 'word',
       resultColumn: [
         'event_id',
         'event_nm',

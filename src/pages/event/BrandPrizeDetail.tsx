@@ -80,7 +80,7 @@ const BrandPrizeDetail = () => {
   const searchBrandPrizeEvents = async (pageParam: number) => {
     const searchOptions: SearchOptions = {
       index: 'event',
-      queryType: 'brandPrizeEvent',
+      queryType: 'applyTypeEvent',
       resultColumn: [
         'event_id',
         'event_nm',

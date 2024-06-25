@@ -66,7 +66,7 @@ const SearchResult = ({
       searchQuery
         .mutateAsync({
           index: 'keyword',
-          queryType: 'default',
+          queryType: 'word',
           resultColumn: [
             'category_id',
             'category_nm',
@@ -95,7 +95,7 @@ const SearchResult = ({
       searchQuery
         .mutateAsync({
           index: 'event',
-          queryType: 'default',
+          queryType: 'word',
           resultColumn: [
             'event_id',
             'event_nm',

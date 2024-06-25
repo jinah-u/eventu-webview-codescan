@@ -45,9 +45,10 @@ const SearchActive = ({
     searchQuery
       .mutateAsync({
         index: 'keyword',
-        queryType: 'auto',
+        queryType: 'word',
         resultColumn: ['category_id', 'category_nm', 'keyword_id', 'keyword_nm'],
         searchWord: inputText,
+        size: 5,
       })
       .then(response => {
         if (response && response.code === '000000')

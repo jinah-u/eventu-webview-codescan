@@ -33,7 +33,7 @@ const SearchKeywordResult = () => {
   const searchBrandPrizeResults = async (pageParam: number) => {
     const searchOptions: SearchOptions = {
       index: 'keyword',
-      queryType: 'default',
+      queryType: 'word',
       resultColumn: ['category_id', 'category_nm', 'keyword_id', 'keyword_nm', 'thumbnail_img_url'],
       searchWord: searchWordParam || '',
     };
