@@ -2,11 +2,11 @@ declare module Banner {
   type BannerType =
     | 'homeFrontPopup'
     | 'appExitPopup'
-    | 'homeTapLogin360'
-    | 'homeTapLogin100'
-    | 'homeTap360'
-    | 'homeTap100'
-    | 'eventTap'
+    | 'homeTabLogin360'
+    | 'homeTabLogin100'
+    | 'homeTab360'
+    | 'homeTab100'
+    | 'eventTab'
     | 'feedHiddenCard'
     | 'BrandPrize';
   interface Data {

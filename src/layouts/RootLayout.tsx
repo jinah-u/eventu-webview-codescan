@@ -3,7 +3,7 @@ import { useReceiveMessage } from 'hooks';
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { PostMessageService } from 'services';
-import { snackbarStore } from 'stores';
+import { eventStore, snackbarStore } from 'stores';
 const RootLayoutContainer = styled(Container)(() => ({
   minWidth: 360,
   padding: 0,
@@ -11,12 +11,19 @@ const RootLayoutContainer = styled(Container)(() => ({
 const RootLayout = () => {
   const service = new PostMessageService();
   const { onClose, open: snackbar, message: snackbarMsg } = snackbarStore();
+
   let location = useLocation();
   useReceiveMessage();
   useEffect(() => {
     const webViewHeight = Math.max(document.body.offsetHeight, document.body.scrollHeight);
     service.postMessage({ type: 'init', payload: { webViewHeight } });
   }, [location]);
+
+  const { fetchCodes: fetchEventCodes } = eventStore();
+  useEffect(() => {
+    fetchEventCodes();
+  }, []);
+
   return (
     <RootLayoutContainer>
       <Outlet />

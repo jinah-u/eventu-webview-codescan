@@ -66,13 +66,7 @@ const EventWriteDetailPage = () => {
 
   const isNew = eventId === 0;
 
-  const { announcementTypes, applyTypes, applyPlatforms, setWriteFormValues, fetchCodes } =
-    eventStore();
-  useEffect(() => {
-    if ((announcementTypes.length === 0 || applyTypes.length === 0, applyPlatforms.length === 0)) {
-      fetchCodes();
-    }
-  }, []);
+  const { announcementTypes, applyTypes, applyPlatforms } = eventStore();
 
   const [currentStep, setCurrentStep] = useState<number>(1);
   const getSchemaByCurrentStep = (step: number) => {
@@ -150,10 +144,6 @@ const EventWriteDetailPage = () => {
   const handleClickCardHeader = (clickedIndex: number) => {
     setCurrentStep(clickedIndex === currentStep ? 0 : clickedIndex);
   };
-
-  useEffect(() => {
-    setWriteFormValues(formValues);
-  }, [formValues]);
 
   const goEventDetailPage = (eventId: number) => {
     navigate({ pathname: 'eventDetail', option: { pathParams: { eventId } } });

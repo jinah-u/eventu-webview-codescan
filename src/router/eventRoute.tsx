@@ -3,6 +3,7 @@ import { RouteObject } from 'react-router-dom';
 import EndlineEvent from '../pages/event/EndlineEvent';
 import BrandPrize from '../pages/event/BrandPrize';
 import BrandPrizeDetail from '../pages/event/BrandPrizeDetail';
+import ApplyTypeEvent from '../pages/event/ApplyTypeEvent';
 
 const eventRoute: RouteObject = {
   path: 'event',
@@ -16,6 +17,7 @@ const eventRoute: RouteObject = {
     { path: 'endline', element: <EndlineEvent /> },
     { path: 'brandPrize', element: <BrandPrize /> },
     { path: 'brandPrize/:keywordId', element: <BrandPrizeDetail /> },
+    { path: 'applyType', element: <ApplyTypeEvent /> },
   ],
 };
 export default eventRoute;

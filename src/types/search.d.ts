@@ -1,33 +1,93 @@
 declare module 'Search' {
   import dayjs from 'dayjs';
   type SearchIndexType = 'keyword' | 'event';
-  type SearchQueryType = 'default' | 'auto' | 'endlineEvent' | 'brandPrize' | 'brandPrizeEvent';
+  type MultiMathType = 'phrase' | 'bool_prefix' | 'cross_fields' | 'phrase_prefix';
+  type SearchQueryType = 'word' | 'endlineEvent' | 'brandPrize' | 'applyTypeEvent';
 
   interface Keyword {
     keyword: string;
   }
 
+  interface SearchCommonOptions {
+    size?: number;
+    start?: number;
+    resultColumn: Array<string>;
+  }
+
+  interface WordSearchRequest extends SearchCommonOptions {
+    searchWord: string;
+    index: SearchIndexType;
+  }
+
+  interface BrandPrizeRequest extends SearchCommonOptions {
+    applyTypeId: number;
+  }
+
+  interface ApplyEventRequest extends SearchCommonOptions {
+    applyTypeId: number;
+    keywordId?: number;
+  }
+
   interface SearchQuery {
-    aggs: object;
     size: number;
-    query?: any;
+    query: any;
     _source: object;
     from: number;
+    min_score: number;
     sort: Array<object>;
   }
 
-  interface SearchQueryOptions {
-    size?: number;
-    resultColumn: Array<string>;
-    start?: number;
+  interface SearchQueryOptions extends SearchCommonOptions {
+    sortQuery?: SortQueryOptions;
+    mustQuery?: MustQueryOptions;
+    shouldQuery?: ShouldQueryOptions;
+  }
+
+  interface SearchOptions extends SearchCommonOptions {
+    index: SearchIndexType;
+    queryType: SearchQueryType;
     searchWord?: string;
     applyTypeId?: number;
     keywordId?: number;
   }
 
-  interface SearchOptions extends SearchQueryOptions {
-    index: SearchIndexType;
-    queryType: SearchQueryType;
+  interface SortQueryOptions {
+    _score?: 'asc' | 'desc';
+    event_end_dt?: 'asc' | 'desc';
+    event_cnt?: 'asc' | 'desc';
+    'event_nm.event'?: 'asc' | 'desc';
+    'keyword_nm.keyword'?: 'asc' | 'desc';
+  }
+
+  interface MustQueryOptions {
+    rangeQuery?: RangeQueryOptions;
+    matchQuery?: MatchQueryOptions;
+    termQuery?: TermQueryOptions;
+  }
+
+  interface RangeQueryOptions {
+    event_end_dt?: {
+      gt?: number;
+      gte?: number;
+      lt?: number;
+      lte?: number;
+    };
+  }
+
+  interface MatchQueryOptions {
+    delete_yn?: 'Y' | 'N';
+    block_yn?: 'Y' | 'N';
+    apply_type_id?: number;
+    apply_type_ids?: number;
+  }
+
+  interface TermQueryOptions {
+    keyword_id?: number;
+  }
+
+  interface ShouldQueryOptions {
+    query: string;
+    fields: ('keyword_nm' | 'event_nm')[];
   }
 
   interface SearchKeywordResponse {
@@ -37,6 +97,7 @@ declare module 'Search' {
     keyword_nm: string;
     thumbnail_img_url?: string;
     event_cnt?: number;
+    delete_yn?: string;
   }
 
   interface SearchEventResponse {
@@ -52,6 +113,8 @@ declare module 'Search' {
     keyword_nm?: string;
     thumbnail_img_url?: string;
     total_apply_member_cnt?: number;
+    block_yn?: string;
+    delete_yn?: string;
   }
 
   interface IsShowProps {
