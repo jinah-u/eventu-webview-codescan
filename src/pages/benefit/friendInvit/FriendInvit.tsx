@@ -58,11 +58,28 @@ const FriendInvit = () => {
     }
   };
 
+  const copyToClipboard = async (text: string) => {
+    if (navigator.clipboard) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      var textarea = document.createElement('textarea');
+      textarea.textContent = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
+  };
+
   const handleCopyInviteCode = async () => {
     try {
-      data && data.result?.inviteCd && (await navigator.clipboard.writeText(data.result?.inviteCd));
+      // data && data.result?.inviteCd && (await navigator.clipboard.writeText(data.result?.inviteCd));
+      if (data && data.result?.inviteCd) {
+        await copyToClipboard(data.result.inviteCd);
+      }
       openToSnackbar('추천 코드가 복사되었습니다.');
     } catch (err) {
+      console.error(err);
       openToSnackbar('추천 코드가 복사가 실패되었습니다. 다시 시도해주세요.');
     }
   };
@@ -75,7 +92,7 @@ const FriendInvit = () => {
       <S.FormContainer>
         <form onSubmit={handleSubmit(onRegisterInviteCode)}>
           <InputField
-            title={'초대해준 추천인 입력'}
+            title="초대해준 추천인 입력"
             desc="영문, 숫자 임의의 조합 10자리를 입력해주세요">
             <S.InputContainer>
               <EventUInput
@@ -89,7 +106,7 @@ const FriendInvit = () => {
         </form>
         <S.CustomGap height={40} />
         {data && (
-          <InputField title={'내 추천 코드'}>
+          <InputField title="내 추천 코드">
             <S.InputContainer>
               <EventUInput readOnly value={data.result?.inviteCd} />
               <S.Btn onClick={handleCopyInviteCode}>복사</S.Btn>

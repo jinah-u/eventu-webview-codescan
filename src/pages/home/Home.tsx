@@ -10,6 +10,7 @@ import {
 } from 'components';
 import dayjs from 'dayjs';
 import { useGetMonthlyEventList } from 'queries/useMonthlyEventQuery';
+import { useRoute } from '../../hooks';
 
 const HomeContainer = styled(Container)(({ theme }) => ({
   padding: 0,

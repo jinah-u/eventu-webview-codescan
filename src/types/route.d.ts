@@ -46,7 +46,7 @@ declare module Route {
     | 'brandPrize'
     | 'brandPrizeDetail'
     | 'interestBrandPrize'
-    | 'invite';
+    | 'monthlyEvent';
 
   type RouteOptionType = {
     pathParams?: { [key: string]: string | number };
