@@ -3,6 +3,7 @@ import {
   BrandPrizeRequest,
   MatchQueryOptions,
   MultiMathType,
+  SearchByEventIdRequest,
   SearchQuery,
   SortQueryOptions,
   TermQueryOptions,
@@ -179,4 +180,27 @@ export const applyTypeEventQuery = ({
   if (!!keywordId && keywordId > 0 && newQuery.mustQuery?.termQuery)
     newQuery.mustQuery.termQuery.keyword_id = keywordId;
   return searchQuery(newQuery);
+};
+
+export const byEventIdsQuery = ({ resultColumn, eventIds }: SearchByEventIdRequest) => {
+  const searchQuery: SearchQuery = {
+    size: eventIds ? eventIds.length : 20,
+    _source: {
+      includes: [...resultColumn],
+    },
+    from: 0,
+    sort: [],
+    query: {
+      bool: {
+        filter: {
+          terms: {
+            event_id: eventIds,
+          },
+        },
+      },
+    },
+    min_score: 0,
+  };
+
+  return searchQuery;
 };

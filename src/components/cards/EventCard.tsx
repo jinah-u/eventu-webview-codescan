@@ -3,6 +3,7 @@ import { EventUChip, EventUTypography } from 'components';
 import dayjs from 'dayjs';
 import { dateTimeUtils } from 'utils';
 import defaultCardImg from 'assets/images/card/default_event_card.png';
+import { eventStore } from 'stores';
 
 export interface EventCardType {
   eventNm: string;
@@ -63,6 +64,10 @@ const EventCard = ({
   eventApplyType,
   ...props
 }: EventCardProps) => {
+  const { applyPlatforms, applyTypes } = eventStore();
+
+  const applyTypeLabel = applyTypes.find(t => t.value === eventApplyType)?.label;
+
   return (
     <Card {...props}>
       <EventCardContent>
@@ -72,6 +77,7 @@ const EventCard = ({
             {prizeList.map((prize, idx) => (
               <EventUChip key={idx} label={prize} chiptype="filled" />
             ))}
+            {!!applyTypeLabel && <EventUChip label={applyTypeLabel} chiptype="filled" />}
           </EventChipsList>
           <EventCardTitle variant="body1M">{eventNm}</EventCardTitle>
           <DescBottomBox>

@@ -1,13 +1,19 @@
-import { styled } from '@mui/material';
-import defaultImg from 'assets/images/banners/default_one_click_banner.png';
+import BaseBanner from './BaseBanner';
+import mockBannerImg1 from 'assets/images/banners/mock_banner_320_1.png';
 
-const BannerContainer = styled('div')({ margin: '0 0 20px 0', width: '100%' });
-const BannerImg = styled('img')({ width: '100%' });
 const OneClickComponentBanner = () => {
-  return (
-    <BannerContainer>
-      <BannerImg src={defaultImg} />
-    </BannerContainer>
-  );
+  // todo: data fetch
+  const bannerInfo = [
+    {
+      bannerId: 1,
+      bannerImgUrl: mockBannerImg1,
+      bannerNm: '',
+      bannerTypeCd: '',
+      linkUrl: '',
+      orderNum: 1,
+    },
+  ];
+
+  return <BaseBanner ratio={{ x: 640, y: 204 }} bannerInfo={bannerInfo} />;
 };
 export default OneClickComponentBanner;

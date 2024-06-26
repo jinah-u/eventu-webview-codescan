@@ -9,7 +9,7 @@ type HttpHeaders = {
 interface EventURestResponse<T> {
   code: string;
   messages: string[];
-  result: T | null;
+  result: T;
 }
 type ServerResponse<Response, Request> = AxiosResponse<EventURestResponse<Response>, Request>;
 

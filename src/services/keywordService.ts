@@ -3,7 +3,6 @@ import Api from './api';
 class KeywordService extends Api {
   constructor() {
     super(`${process.env.REACT_APP_REST_API_URL}/v1/keywords`);
-    // super(`http://5.0.50.81:8080/v1/keywords`);
   }
 
   requestGetInterestKeywords = async () => {

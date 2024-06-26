@@ -2,7 +2,7 @@ import EventUTypography from 'components/typography/EventUTypography';
 import ListContainer from './ListContainer';
 import MonthlyEventCard, { OneClickEventCardProps } from '../cards/MonthlyEventCard';
 import { styled } from '@mui/material';
-// import OneClickComponentBanner from 'components/banners/OneClickComponentBanner';
+import OneClickComponentBanner from 'components/banners/OneClickComponentBanner';
 
 type MonthlyEventListType = 'default' | 'home';
 interface MonthlyEventListProps {
@@ -33,7 +33,7 @@ const MonthlyEventList = ({ listType = 'default', items, onFinish }: MonthlyEven
             <MonthlyEventCard key={index} {...item} onFinish={handleFinish} />
           ))}
         </MonthlyEventContent>
-        {/*<OneClickComponentBanner />*/}
+        <OneClickComponentBanner />
       </ListContainer>
     )
   );

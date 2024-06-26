@@ -13,6 +13,7 @@ const S = {
   ImageContainer: styled('div')<ImageContainerProps>`
     position: relative;
     padding-bottom: ${({ ratio }) => ((ratio.y / ratio.x) * 100).toFixed(2)}%;
+    overflow: hidden;
   `,
   Image: styled('img')`
     position: absolute;
@@ -30,9 +31,9 @@ const S = {
   `,
 };
 
-const AspectRatioImage = ({ ratio, isLoading, ...props }: ImageProps) => {
+const AspectRatioImage = ({ ratio, isLoading, style, ...props }: ImageProps) => {
   return (
-    <S.ImageContainer ratio={ratio}>
+    <S.ImageContainer ratio={ratio} style={style}>
       {!isLoading ? <S.Image {...props} /> : <S.Skeleton variant="rectangular" />}
     </S.ImageContainer>
   );

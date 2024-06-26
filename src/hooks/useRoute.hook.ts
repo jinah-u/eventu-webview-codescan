@@ -36,7 +36,8 @@ const useRoute = () => {
           title: '이벤트',
           eventType: 'push',
           direction: 'left',
-          leftBtn: { type: 'back' },
+          leftBtn: { type: 'notification' },
+          rightBtn: { type: 'search' },
           isHeader: true,
           isBottomTab: false,
         };

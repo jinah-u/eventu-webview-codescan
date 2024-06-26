@@ -1,13 +1,53 @@
-import { styled } from '@mui/material';
-import defaultImg from 'assets/images/banners/default_home_banner.png';
+import BaseBanner from './BaseBanner';
+import mockBannerImg1 from 'assets/images/banners/mock_banner_360_1.png';
 
-const BannerContainer = styled('div')({ margin: '0 0 20px 0', width: '100%' });
-const BannerImg = styled('img')({ width: '100%' });
 const HomeTopBanner = () => {
+  // todo: data fetch
+  const bannerInfo = [
+    {
+      bannerId: 1,
+      bannerImgUrl: mockBannerImg1,
+      bannerNm: '',
+      bannerTypeCd: '',
+      linkUrl: '',
+      orderNum: 1,
+    },
+    {
+      bannerId: 2,
+      bannerImgUrl: mockBannerImg1,
+      bannerNm: '',
+      bannerTypeCd: '',
+      linkUrl: '',
+      orderNum: 1,
+    },
+    {
+      bannerId: 3,
+      bannerImgUrl: mockBannerImg1,
+      bannerNm: '',
+      bannerTypeCd: '',
+      linkUrl: '',
+      orderNum: 1,
+    },
+    {
+      bannerId: 4,
+      bannerImgUrl: mockBannerImg1,
+      bannerNm: '',
+      bannerTypeCd: '',
+      linkUrl: '',
+      orderNum: 1,
+    },
+    {
+      bannerId: 5,
+      bannerImgUrl: mockBannerImg1,
+      bannerNm: '',
+      bannerTypeCd: '',
+      linkUrl: '',
+      orderNum: 1,
+    },
+  ].sort((a, b) => b.orderNum - a.orderNum);
+
   return (
-    <BannerContainer>
-      <BannerImg src={defaultImg} />
-    </BannerContainer>
+    <BaseBanner ratio={{ x: 720, y: 400 }} bannerInfo={bannerInfo} style={{ marginBottom: 20 }} />
   );
 };
 export default HomeTopBanner;

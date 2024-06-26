@@ -10,7 +10,13 @@ import {
 } from 'components';
 import dayjs from 'dayjs';
 import { useGetMonthlyEventList } from 'queries/useMonthlyEventQuery';
-import { useRoute } from '../../hooks';
+import mockEventCardThumbnail1 from 'assets/images/card/mock_event_card_thumbnail_1.png';
+import mockEventCardThumbnail2 from 'assets/images/card/mock_event_card_thumbnail_2.png';
+import mockEventCardThumbnail3 from 'assets/images/card/mock_event_card_thumbnail_3.png';
+import mockBrandPrize1 from 'assets/images/brandPrizes/mock_brand_prize_1.png';
+import mockBrandPrize2 from 'assets/images/brandPrizes/mock_brand_prize_2.png';
+import mockBrandPrize3 from 'assets/images/brandPrizes/mock_brand_prize_3.png';
+import mockMagazineMain1 from 'assets/images/pages/magazine/image_main_1.png';
 
 const HomeContainer = styled(Container)(({ theme }) => ({
   padding: 0,
@@ -27,41 +33,43 @@ const Home = () => {
         <HomeEventPrizeList
           listType="home"
           items={[
-            { title: '아이패드' },
-            { title: '에어팟' },
-            { title: '맥북' },
-            { title: '스타벅스 1만원권' },
-            { title: '투썸플레이스 1만원권' },
-            { title: '카페베네 1만원권' },
+            { title: '아이패드', image: mockBrandPrize1 },
+            { title: '에어팟', image: mockBrandPrize2 },
+            { title: '맥북', image: mockBrandPrize3 },
+            { title: '스타벅스 1만원권', image: mockBrandPrize1 },
+            { title: '투썸플레이스 1만원권', image: mockBrandPrize2 },
+            { title: '카페베네 1만원권', image: mockBrandPrize3 },
           ]}
         />
         <EventList
           listType="home"
           items={[
             {
-              eventNm:
-                '이트1 2줄이상 글자수 초과 테스트용 2줄이상 글자수 초과 테스트용 2줄이상 글자수 초과 테스트용',
-              paticipants: 30,
-              eventEndDt: dayjs().add(7, 'day'),
+              eventNm: '서울시민과 함께하는 시민참여 따릉이 재배치 이벤트',
+              paticipants: 4,
+              eventEndDt: dayjs(),
               eventApplyType: 1,
               eventContent: '',
-              prizeList: ['test1', 'test2'],
+              prizeList: ['스타벅스'],
+              image: mockEventCardThumbnail1,
             },
             {
-              eventNm: '이벤트2',
-              paticipants: 30,
-              eventEndDt: dayjs().add(7, 'day'),
-              eventApplyType: 1,
+              eventNm: '신메뉴 출시기념 치킨 이벤트',
+              paticipants: 512,
+              eventEndDt: dayjs().add(1, 'day'),
+              eventApplyType: 2,
               eventContent: '',
-              prizeList: ['test1', 'test2'],
+              prizeList: ['노랑통닭', '스타벅스'],
+              image: mockEventCardThumbnail2,
             },
             {
-              eventNm: '이벤트3',
-              paticipants: 30,
-              eventEndDt: dayjs().add(7, 'day'),
-              eventApplyType: 1,
+              eventNm: '겨울 이벤트 참여하고 스키장가자!',
+              paticipants: 32,
+              eventEndDt: dayjs().add(2, 'day'),
+              eventApplyType: 3,
               eventContent: '',
-              prizeList: ['test1', 'test2'],
+              prizeList: ['에어팟', '홍삼'],
+              image: mockEventCardThumbnail3,
             },
           ]}
         />
@@ -81,6 +89,7 @@ const Home = () => {
             };
           })}
         />
+
         <MagazineList
           listType="home"
           title={
@@ -96,7 +105,12 @@ const Home = () => {
           items={[
             {
               title: '추운 겨울, 따뜻하게 만들어줄 이벤트',
-              prizes: [{ title: '상품1' }, { title: '상품2' }, { title: '상품3' }],
+              prizes: [
+                { title: '아이패드', image: mockBrandPrize1 },
+                { title: '에어팟', image: mockBrandPrize2 },
+                { title: '맥북', image: mockBrandPrize3 },
+              ],
+              mainImg: mockMagazineMain1,
             },
           ]}
         />
