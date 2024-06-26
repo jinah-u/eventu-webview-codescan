@@ -186,6 +186,17 @@ const useRoute = () => {
           isBottomTab: false,
         };
         break;
+      case 'monthlyEvent':
+        returnData = {
+          path: '/monthly-event/:status/:eventId',
+          title: '경품이벤트',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
       default:
         returnData = {
           path: '/',

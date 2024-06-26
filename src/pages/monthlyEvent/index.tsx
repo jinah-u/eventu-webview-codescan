@@ -2,7 +2,7 @@ import { Container, styled } from '@mui/material';
 import { EventUBtn } from 'components';
 import { useApplyMonthlyEvent, useGetMonthlyEvent } from '../../queries/useMonthlyEventQuery';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useModal } from 'hooks';
+import { useModal, useRoute } from 'hooks';
 import { PostMessageService } from 'services';
 import { MODAL } from '../../constants/monthlyEvent';
 import { eventUColor } from '../../constants/colors';
@@ -38,7 +38,8 @@ const MonthlyEvent = () => {
   const apply = useApplyMonthlyEvent();
   const { openAlert } = useModal(messageService);
 
-  const navigator = useNavigate();
+  // const navigator = useNavigate();
+  const navigate = useRoute();
 
   const openApplyCompleteModal = async () => {
     if (!messageService.isWebView) {
@@ -57,7 +58,7 @@ const MonthlyEvent = () => {
       .mutateAsync(eventId)
       .then(async response => {
         await openApplyCompleteModal();
-        navigator('/'); // TODO
+        navigate({ pathname: 'back' });
       })
       .catch(async reason => {
         const errorMsg = reason?.response.data.messages.at(0);

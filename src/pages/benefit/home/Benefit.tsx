@@ -25,9 +25,9 @@ const Benefit = () => {
       pathname: 'todayOfMission',
     },
     {
-      description: { top: '친구 1명 초대하면 1000P!', bottom: '친구초대' },
+      description: { top: '친구 1명 초대하면 1000P!', bottom: '친구초대!' },
       icon: <S.FriendInvit />,
-      pathname: 'invite',
+      pathname: 'friendInvite',
     },
     {
       description: { top: '스토리 확인하고 포인트 받기', bottom: '매거진' },

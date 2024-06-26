@@ -3,6 +3,7 @@ import dayjs from 'dayjs';
 import defaultImage from 'assets/images/card/default_one_click_event.png';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useRoute } from '../../hooks';
 
 export interface OneClickEventCardProps extends CardProps {
   eventId: number;
@@ -98,18 +99,23 @@ const MonthlyEventCard = ({
   onFinish,
   ...props
 }: OneClickEventCardProps) => {
-  const navigator = useNavigate();
+  const navigate = useRoute();
 
   const handleFinish = () => {
     onFinish && onFinish();
   };
 
-  const handleMoveDetail = () => {
-    navigator(`/monthly-event/inprogress/${eventId}`); // TODO
+  const handleMoveDetail = (eventId: number) => {
+    navigate({
+      pathname: 'monthlyEvent',
+      option: {
+        pathParams: { status: 'inprogress', eventId: eventId },
+      },
+    });
   };
 
   return (
-    <OneClickEventCardStyle {...props} onClick={handleMoveDetail}>
+    <OneClickEventCardStyle {...props} onClick={() => handleMoveDetail(eventId)}>
       <EventCountdown endDt={endDt} onFinish={handleFinish} />
       <EventImage src={image} />
     </OneClickEventCardStyle>
