@@ -130,6 +130,15 @@ declare module 'Search' {
     updateDtm: dayjs | number | undefined;
   }
 
+  interface PopularKeyword {
+    popularKeywordId: number;
+    keywordId: number;
+    displayOrder: number;
+    displayDate: dayjs | number;
+    registerDtm: dayjs | number;
+    updateDtm: dayjs | number | undefined;
+  }
+
   interface EventApplyType {
     eventApplyTypeId: number;
     eventApplyTypeNm: string;
