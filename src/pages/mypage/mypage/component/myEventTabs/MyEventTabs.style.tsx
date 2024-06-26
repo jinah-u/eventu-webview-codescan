@@ -8,6 +8,7 @@ export const TabsHeader = styled('div')`
   position: sticky;
   top: -1px;
   background-color: ${({ theme }) => theme.palette.black2.main};
+  z-index: 1;
 `;
 
 export const TabsHeaderDesc = styled('div')`

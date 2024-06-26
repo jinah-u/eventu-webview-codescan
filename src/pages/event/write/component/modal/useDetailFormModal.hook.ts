@@ -74,6 +74,25 @@ const useDetailFormModal = (service: PostMessageService) => {
   /**
    * Confirm, Alerts
    */
+  const openConfirmOnBackPress = async () => {
+    if (service.isWebView) {
+      const result = await openConfirm({
+        title: [{ content: '잠깐! 작성 중인 내용이 있어요' }],
+        description: [
+          { content: '임시 저장하지 않고 화면을 벗어나면 지금까지 작성한 내용이 사라져요' },
+        ],
+        btns: [
+          { title: '머무르기', btnType: 'primaryOutline' },
+          { title: '나가기', btnType: 'primaryFilled' },
+        ],
+      });
+
+      return result === 'pressConfirm';
+    } else {
+      return window.confirm('임시 저장하지 않고 화면을 벗어나면 지금까지 작성한 내용이 사라져요');
+    }
+  };
+
   const openConfirmRegister = async () => {
     if (service.isWebView) {
       const result = await openConfirm({
@@ -189,6 +208,7 @@ const useDetailFormModal = (service: PostMessageService) => {
     openPickerEventStartDt,
     openPickerEventEndDt,
     openPickerAnnouncementDt,
+    openConfirmOnBackPress,
     openConfirmRegister,
     openAlertRegisterComplete,
     openConfirmModify,

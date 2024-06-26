@@ -1,8 +1,8 @@
 declare module 'Search' {
   import dayjs from 'dayjs';
   type SearchIndexType = 'keyword' | 'event';
-  type MultiMathType = 'phrase' | 'bool_prefix' | 'cross_fields' | 'phrase_prefix';
-  type SearchQueryType = 'word' | 'endlineEvent' | 'brandPrize' | 'applyTypeEvent';
+  type MultiMatchType = 'phrase' | 'bool_prefix' | 'cross_fields' | 'phrase_prefix';
+  type SearchQueryType = 'word' | 'endlineEvent' | 'brandPrize' | 'applyTypeEvent' | 'byEventIds';
 
   interface Keyword {
     keyword: string;
@@ -28,6 +28,10 @@ declare module 'Search' {
     keywordId?: number;
   }
 
+  interface SearchByEventIdRequest extends SearchCommonOptions {
+    eventIds: number[];
+  }
+
   interface SearchQuery {
     size: number;
     query: any;
@@ -49,6 +53,7 @@ declare module 'Search' {
     searchWord?: string;
     applyTypeId?: number;
     keywordId?: number;
+    eventIds?: number[];
   }
 
   interface SortQueryOptions {
@@ -83,6 +88,7 @@ declare module 'Search' {
 
   interface TermQueryOptions {
     keyword_id?: number;
+    event_ids?: number[];
   }
 
   interface ShouldQueryOptions {

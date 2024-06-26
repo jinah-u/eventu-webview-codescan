@@ -2,25 +2,27 @@ import Api from './api';
 import {
   ApplyEventRequest,
   BrandPrizeRequest,
-  EventApplyType, PopularKeyword,
+  EventApplyType,
+  PopularKeyword,
   RecommendKeyword,
   SearchOptions,
   SearchQueryType,
   WordSearchRequest,
+  SearchByEventIdRequest,
 } from 'Search';
 import {
   wordSearchQuery,
   endlineEventQuery,
   brandPrizeQuery,
   applyTypeEventQuery,
+  byEventIdsQuery,
 } from '../utils/elasticsearchQuerys';
 
 class SearchService {
   api: Api;
 
   constructor() {
-    // this.api = new Api(`${process.env.REACT_APP_REST_API_URL}/v1`);
-    this.api = new Api(`http://localhost:8080/v1`);
+    this.api = new Api(`${process.env.REACT_APP_REST_API_URL}/v1`);
   }
 
   setSearchQuery = (queryType: SearchQueryType, queryOptions: any) => {
@@ -32,6 +34,8 @@ class SearchService {
       searchQuery = brandPrizeQuery(queryOptions as BrandPrizeRequest);
     else if (queryType === 'applyTypeEvent')
       searchQuery = applyTypeEventQuery(queryOptions as ApplyEventRequest);
+    else if (queryType === 'byEventIds')
+      searchQuery = byEventIdsQuery(queryOptions as SearchByEventIdRequest);
     return searchQuery;
   };
 

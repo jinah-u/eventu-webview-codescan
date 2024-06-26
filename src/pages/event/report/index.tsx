@@ -23,7 +23,7 @@ const EventReportPage = () => {
   const service = new PostMessageService();
   const { openConfirmSubmit, openAlertComplete, openAlertError } = useEventReportModal(service);
 
-  const { reportSelections: selections, fetchCodes } = eventStore();
+  const { reportSelections: selections } = eventStore();
 
   const pathParams = useParams();
   const eventId = Number(pathParams.eventId) || 0;
@@ -51,11 +51,6 @@ const EventReportPage = () => {
       navigate({ pathname: 'event' });
     }
   };
-
-  // fetch selectionList from server
-  useEffect(() => {
-    selections.length === 0 && fetchCodes();
-  }, [fetchCodes, selections.length]);
 
   // set canSubmit state
   useEffect(() => {

@@ -32,7 +32,7 @@ import {
   InputWithBtn,
   MagazineCard,
   MessageTooltip,
-  OneClickEventCard,
+  MonthlyEventCard,
   PointCard,
   PointProgressBar,
   ProgressBar,
@@ -72,7 +72,8 @@ const DesignSystem = () => {
             />
           </ListItem>
           <ListItem>
-            <OneClickEventCard
+            <MonthlyEventCard
+              eventId={1}
               endDt={dayjs().add(12, 'days').add(23, 'hours').add(29, 'minutes').add(31, 'seconds')}
               eventNm={'원클릭 이벤트'}
             />

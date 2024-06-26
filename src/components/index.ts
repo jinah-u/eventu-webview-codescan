@@ -13,7 +13,7 @@ import EventUList from './lists/EventUList';
 import InfiniteScroll from './lists/InfinityScroll';
 import ListContainer from './lists/ListContainer';
 import MagazineList from './lists/MagazineList';
-import OneClickEventList from './lists/OneClickEventList';
+import MonthlyEventList from './lists/MonthlyEventList';
 import BrandPrizeList from './lists/brandPrizeList/BrandPrizeList';
 import BrandPrizeListItem from './lists/brandPrizeList/BrandPrizeItem';
 import HomeEventPrizeList from './lists/brandPrizeList/HomeEventPrizeList';
@@ -29,7 +29,7 @@ import EventUCheckbox from './checkbox/EventUCheckbox';
 import EventCard from './cards/EventCard';
 import MagazineCard from './cards/MagazineCard';
 import MagazineCardTitle from './cards/MagazineCardTitle';
-import OneClickEventCard from './cards/OneClickEventCard';
+import MonthlyEventCard from './cards/MonthlyEventCard';
 import PointCard from './cards/PointCard';
 import EventUBtn, { BasicBtn } from './buttons/BasicBtn';
 import EventUIconBtn from './buttons/EventUIconBtn';
@@ -52,7 +52,7 @@ export {
   InfiniteScroll,
   ListContainer,
   MagazineList,
-  OneClickEventList,
+  MonthlyEventList,
   BrandPrizeList,
   BrandPrizeListItem,
   HomeEventPrizeList,
@@ -68,7 +68,7 @@ export {
   EventCard,
   MagazineCard,
   MagazineCardTitle,
-  OneClickEventCard,
+  MonthlyEventCard,
   PointCard,
   EventUBtn,
   BasicBtn,

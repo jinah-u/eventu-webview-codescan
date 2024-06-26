@@ -8,30 +8,28 @@ import TextareaAutosize from 'react-textarea-autosize';
 import { forwardRef } from 'react';
 
 const S = {
-  Wrapper: styled('div')<EventUComponentStyleProps>`
-    & > textarea {
-      color: ${({ theme }) => theme.palette.black100.main};
-      border: 1px solid ${({ theme }) => theme.palette.black20.main};
-      ${props => props.error && `border: 1px solid ${props.theme.palette.red.main};`}
-      border-radius: 12px;
-      padding: 16px;
-      line-height: 24px;
-      resize: none;
-      outline: none;
-      font-family: inherit;
-
-      ::placeholder {
-        color: ${({ theme }) => theme.palette.black40.main};
-      }
-      :focus {
-        border: 1px solid ${({ theme }) => theme.palette.brand50.main};
-      }
-      :disabled {
-        color: ${({ theme }) => theme.palette.black90.main};
-        background-color: ${({ theme }) => theme.palette.black2.main};
-      }
-    }
-  `,
+  Wrapper: styled('div')<EventUComponentStyleProps>(({ theme, error, correct }) => ({
+    '& > textarea': {
+      ...theme.typography.body1,
+      ...theme.palette.black40,
+      border: `1px solid ${theme.palette.black20.main}`,
+      borderRadius: 12,
+      padding: 16,
+      lineHeight: '24px',
+      resize: 'none',
+      outline: 'none',
+      '::placeholder': {
+        color: theme.palette.black40.main,
+      },
+      ':focus': {
+        border: `1px solid ${theme.palette.brand50.main}`,
+      },
+      ':disabled': {
+        color: theme.palette.black90.main,
+        backgroundColor: theme.palette.black2.main,
+      },
+    },
+  })),
 };
 
 const EventUTextarea = forwardRef<HTMLTextAreaElement, EventUTextareaProps>(

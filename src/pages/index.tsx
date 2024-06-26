@@ -7,10 +7,13 @@ import EventDetail from './event/detail';
 import EventWriteApplyUrl from './event/write/ApplyUrl';
 import EventWriteDetail from './event/write/Detail';
 import EventReport from './event/report';
-import Event from './event/event';
+import Event from './event/home/Event';
 import Notification from './notification/Notification';
 import Mypage from './mypage/mypage/Mypage';
 import InterestBrandPrize from './mypage/interestBrandPrize/InterestBrandPrize';
+import MonthlyEvent from './monthlyEvent';
+import MonthlyEventAddress from './monthlyEvent/address';
+
 export {
   Home,
   DesignSystem,
@@ -25,4 +28,6 @@ export {
   Notification,
   Mypage,
   InterestBrandPrize,
+  MonthlyEvent,
+  MonthlyEventAddress,
 };

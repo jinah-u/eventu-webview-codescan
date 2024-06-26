@@ -2,6 +2,7 @@ import EventCard, { EventCardType } from 'components/cards/EventCard';
 import ListContainer from './ListContainer';
 import { styled } from '@mui/material';
 import EventUTypography from 'components/typography/EventUTypography';
+import { useRoute } from '../../hooks';
 
 type EventListType = 'default' | 'home';
 interface EventListProps {
@@ -14,6 +15,8 @@ const EventContents = styled('div')({
   gap: 16,
 });
 const EventList = ({ listType, items }: EventListProps) => {
+  const navigate = useRoute();
+
   return (
     <ListContainer
       isPadding={listType === 'home'}
@@ -27,7 +30,7 @@ const EventList = ({ listType, items }: EventListProps) => {
         </EventUTypography>
       }
       bottomBtnTitle="마감임박 이벤트 보러가기"
-      bottomBtnOnClick={() => alert('마감임박 이동')}>
+      bottomBtnOnClick={() => navigate({ pathname: 'endline' })}>
       <EventContents>
         {items.map((item, index) => (
           <EventCard key={index} {...item} />

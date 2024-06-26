@@ -4,7 +4,7 @@ import EndlineEvent from '../pages/event/EndlineEvent';
 import BrandPrize from '../pages/event/BrandPrize';
 import BrandPrizeDetail from '../pages/event/BrandPrizeDetail';
 import ApplyTypeEvent from '../pages/event/ApplyTypeEvent';
-import PopularBrandPrize from "../pages/event/PopularBrandPrize";
+import PopularBrandPrize from '../pages/event/PopularBrandPrize';
 
 const eventRoute: RouteObject = {
   path: 'event',
@@ -16,9 +16,9 @@ const eventRoute: RouteObject = {
     { path: '0/register/detail', element: <EventWriteDetail /> },
     { path: ':eventId/report', element: <EventReport /> },
     { path: 'endline', element: <EndlineEvent /> },
-    { path: 'brandPrize', element: <BrandPrize /> },
-    { path: 'brandPrize/:keywordId', element: <BrandPrizeDetail /> },
-    { path: 'applyType', element: <ApplyTypeEvent /> },
+    { path: 'brandprize', element: <BrandPrize /> },
+    { path: 'brandprize/:keywordId', element: <BrandPrizeDetail /> },
+    { path: 'applytype', element: <ApplyTypeEvent /> },
     { path: 'popular', element: <PopularBrandPrize /> },
   ],
 };
