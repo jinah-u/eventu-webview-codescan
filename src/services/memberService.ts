@@ -1,13 +1,5 @@
 import Api from './api';
-import {
-  ApplyResponse,
-  MonthlyEventResponse,
-  MyAddress,
-  MyEventAddress,
-  WinningAddress,
-} from 'types/monthlyEvent';
-import { Page } from '../types/pagination';
-import { InviteCodeRequest, InviteCodeResponse } from '../types/member';
+import { InviteCodeRequest, InviteCodeResponse, MemberProfile } from 'types/member';
 
 class MonthlyEventService extends Api {
   constructor() {
@@ -27,6 +19,10 @@ class MonthlyEventService extends Api {
       },
     );
   }
+
+  checkSession = () => {
+    return this.get<MemberProfile>(`/v1/members/check-session`);
+  };
 
   getMyInviteCode = () => {
     return this.get<InviteCodeResponse>(`/v1/members/invite-code`);

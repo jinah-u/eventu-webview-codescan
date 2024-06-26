@@ -18,3 +18,12 @@ export const useRegisterInviteCode = () => {
       await memberService.registerInviteCode({ inviteCd: inviteCode }),
   });
 };
+
+export const useCheckSession = (enabled: boolean) => {
+  return useQuery({
+    queryKey: ['auth', 'checkSession'],
+    queryFn: async () => await memberService.checkSession(),
+    staleTime: 0,
+    enabled,
+  });
+};

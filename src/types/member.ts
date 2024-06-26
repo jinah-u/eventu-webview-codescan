@@ -5,3 +5,13 @@ export interface InviteCodeResponse {
 export interface InviteCodeRequest {
   inviteCd: string;
 }
+
+export interface MemberProfile {
+  memberNm: string;
+  phoneNum: string;
+  marketingYn: string;
+  certYn: string;
+  requiredTermsYn: string;
+  nickname: string;
+  keywordInterestYn: string;
+}
