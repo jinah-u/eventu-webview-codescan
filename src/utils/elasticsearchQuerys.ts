@@ -2,14 +2,14 @@ import {
   ApplyEventRequest,
   BrandPrizeRequest,
   MatchQueryOptions,
-  MultiMathType,
+  MultiMatchType,
   SearchByEventIdRequest,
   SearchQuery,
+  SearchQueryOptions,
   SortQueryOptions,
   TermQueryOptions,
   WordSearchRequest,
 } from 'Search';
-import { SearchQueryOptions } from 'Search';
 
 // 쿼리폼 생성
 const searchQuery = ({
@@ -55,7 +55,7 @@ const searchQuery = ({
   }
 
   if (!!shouldQuery) {
-    const multiMatch = (type: MultiMathType) => {
+    const multiMatch = (type: MultiMatchType) => {
       const newMultiMatch = { query: shouldQuery.query, type: type, fields: shouldQuery.fields };
       if (type === 'bool_prefix') return newMultiMatch;
       else if (type === 'phrase') return { ...newMultiMatch, analyzer: 'synonym_analyzer' };
@@ -183,24 +183,15 @@ export const applyTypeEventQuery = ({
 };
 
 export const byEventIdsQuery = ({ resultColumn, eventIds }: SearchByEventIdRequest) => {
-  const searchQuery: SearchQuery = {
+  const newQuery: SearchQueryOptions = {
     size: eventIds ? eventIds.length : 20,
-    _source: {
-      includes: [...resultColumn],
+    start: 0,
+    resultColumn: resultColumn,
+    mustQuery: {
+      termQuery: {},
     },
-    from: 0,
-    sort: [],
-    query: {
-      bool: {
-        filter: {
-          terms: {
-            event_id: eventIds,
-          },
-        },
-      },
-    },
-    min_score: 0,
   };
-
-  return searchQuery;
+  if (!!eventIds && eventIds.length > 0 && newQuery.mustQuery?.termQuery)
+    newQuery.mustQuery.termQuery.event_ids = eventIds;
+  return searchQuery(newQuery);
 };

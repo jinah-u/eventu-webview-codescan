@@ -3,6 +3,7 @@ import {
   ApplyEventRequest,
   BrandPrizeRequest,
   EventApplyType,
+  PopularKeyword,
   RecommendKeyword,
   SearchOptions,
   SearchQueryType,
@@ -117,6 +118,16 @@ class SearchService {
   getRecommendKeywords = async () => {
     const path = `/keyword/recommend`;
     const response = await this.api.get<Array<RecommendKeyword>>(path);
+    if (response.code === '000000') {
+      return response.result;
+    } else {
+      throw new Error(response.messages.join(', '));
+    }
+  };
+
+  getPopularKeywords = async () => {
+    const path = `/keyword/popular`;
+    const response = await this.api.get<Array<PopularKeyword>>(path);
     if (response.code === '000000') {
       return response.result;
     } else {

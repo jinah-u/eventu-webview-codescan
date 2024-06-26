@@ -22,6 +22,10 @@ const useGetRecommendKeywords = () => {
   return useQuery({ ...searchQueryKeys.getRecommendKeywords() });
 };
 
+const useGetPopularKeywords = () => {
+  return useQuery({ ...searchQueryKeys.getPopularKeywords() });
+};
+
 const useGetKeywordById = (keywordId: number) => {
   return useQuery({ ...searchQueryKeys.getKeywordById(keywordId) });
 };
@@ -29,6 +33,7 @@ const useGetKeywordById = (keywordId: number) => {
 const useSearchQuery = {
   useGetSearchResultQuery,
   useGetRecommendKeywords,
+  useGetPopularKeywords,
   useGetKeywordById,
   useGetEventApplyTypes,
 };

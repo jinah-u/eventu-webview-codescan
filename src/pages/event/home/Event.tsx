@@ -16,13 +16,13 @@ const EventPage = () => {
     isAuthed ? callback() : navigate({ pathname: 'login' });
 
   const handleClickEndline = () => {
-    doAuthNavigate(() => alert('마감임박 이벤트로 이동'));
+    doAuthNavigate(() => navigate({ pathname: 'endline' }));
   };
   const handleClickBrandPrize = () => {
-    doAuthNavigate(() => alert('경품별 이벤트로 이동'));
+    doAuthNavigate(() => navigate({ pathname: 'brandPrize' }));
   };
   const handleClickApplyType = () => {
-    doAuthNavigate(() => alert('참여별 이벤트로 이동'));
+    doAuthNavigate(() => navigate({ pathname: 'applyType' }));
   };
   const handleClickEventWrite = () => {
     doAuthNavigate(() => navigate({ pathname: 'eventRegister' }));
