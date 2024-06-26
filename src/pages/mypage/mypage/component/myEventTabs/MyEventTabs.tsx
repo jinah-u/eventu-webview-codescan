@@ -57,7 +57,6 @@ const MyEventTabs = () => {
     }
   };
 
-  // todo: 엘라스틱서치 연동
   return (
     <>
       <S.TabsHeader>
@@ -74,10 +73,10 @@ const MyEventTabs = () => {
               <S.TabContentGroupContainer key={group?.pagination.page}>
                 {group?.list.map(item => (
                   <EventCard
-                    eventNm={'스타벅스 이벤트' + item.eventId}
-                    paticipants={10}
+                    eventNm={'이벤트 ' + item.eventId}
+                    paticipants={0}
                     eventEndDt={dayjs()}
-                    eventApplyType={0}
+                    eventApplyType={1}
                     prizeList={[]}
                     key={item.eventId}
                     onClick={() => goEventDetailPage(item.eventId)}

@@ -3,8 +3,10 @@ import { eventQueryKeys } from './queryKeys';
 import { Event } from 'types/event';
 import eventUQueryClient from './eventUQueryClient';
 import { EventService } from 'services/eventService';
+import { SearchService } from 'services/searchService';
 
 const eventService = new EventService();
+const searchService = new SearchService();
 
 // useQueries
 const useGetEventDetailQuery = (eventId: number) => {
@@ -24,14 +26,53 @@ const useMyEventInfiniteQuery = (activeTab: number) => {
   return useInfiniteQuery({
     queryKey: ['useMyEventInfiniteQuery', activeTab],
     queryFn: async ({ pageParam }) => {
+      // let listResult;
+      // if (activeTab === 1) {
+      //   listResult = await eventService.requestGetMyApplyEventList(pageParam);
+      // } else if (activeTab === 2) {
+      //   listResult = await eventService.requestGetMyWriteEventList(pageParam);
+      // } else {
+      //   listResult = await eventService.requestGetMyInterestEventList(pageParam);
+      // }
+
+      // const searchResult = await searchService.getSearchResults({
+      //   index: 'event',
+      //   queryType: 'byEventIds',
+      //   resultColumn: [
+      //     'event_id',
+      //     'event_nm',
+      //     'apply_type_id',
+      //     'apply_type_nm',
+      //     'apply_platform_id',
+      //     'apply_platform_nm',
+      //     'event_start_dt',
+      //     'event_end_dt',
+      //     'keyword_id',
+      //     'keyword_nm',
+      //     'thumbnail_img_url',
+      //     'total_apply_member_cnt',
+      //     'delete_yn',
+      //     'block_yn',
+      //   ],
+      //   eventIds: listResult.list.map(e => e.eventId),
+      // });
+
+      // return {
+      //   ...listResult,
+      //   list: listResult.list.map(smry => ({
+      //     ...searchResult.result.hits.hits.find(
+      //       (srch: any) => srch._source.event_id === smry.eventId,
+      //     )?._source,
+      //   })),
+      // };
+
       if (activeTab === 1) {
         return await eventService.requestGetMyApplyEventList(pageParam);
       } else if (activeTab === 2) {
         return await eventService.requestGetMyWriteEventList(pageParam);
+      } else {
+        return await eventService.requestGetMyInterestEventList(pageParam);
       }
-      return await eventService.requestGetMyInterestEventList(pageParam);
-
-      // todo: service로부터 받은 eventId 리스트로 elastic search에 이벤트 상세를 요청한다.
     },
     initialPageParam: 1,
     getNextPageParam: lastPage => {

@@ -6,6 +6,7 @@ import '@fontsource/roboto/700.css';
 import '@fontsource/noto-sans-kr/400.css';
 import '@fontsource/noto-sans-kr/500.css';
 import '@fontsource/noto-sans-kr/700.css';
+import 'swiper/css';
 import { eventUTheme } from 'styles';
 
 import { useQueryErrorResetBoundary } from '@tanstack/react-query';
