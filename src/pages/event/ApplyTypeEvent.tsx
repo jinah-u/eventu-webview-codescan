@@ -78,8 +78,8 @@ const ApplyTypeEvent = () => {
         'apply_platform_nm',
         'event_start_dt',
         'event_end_dt',
-        'keyword_id',
-        'keyword_nm',
+        'keyword_ids',
+        'keyword_nms',
         'thumbnail_img_url',
         'total_apply_member_cnt',
       ],
@@ -138,7 +138,7 @@ const ApplyTypeEvent = () => {
                           eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
                           prizeList={[
                             eventData.apply_platform_nm || '',
-                            eventData.keyword_nm || '',
+                            ...(eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []),
                             eventData.apply_type_nm || '',
                           ]}
                           eventApplyType={0}

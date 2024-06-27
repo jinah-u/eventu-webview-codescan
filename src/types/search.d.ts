@@ -67,7 +67,6 @@ declare module 'Search' {
   interface MustQueryOptions {
     rangeQuery?: RangeQueryOptions;
     matchQuery?: MatchQueryOptions;
-    termQuery?: TermQueryOptions;
     termsQuery?: TermsQueryOptions;
   }
 
@@ -85,11 +84,7 @@ declare module 'Search' {
     block_yn?: 'Y' | 'N';
     apply_type_id?: number;
     apply_type_ids?: number;
-  }
-
-  interface TermQueryOptions {
-    keyword_id?: number;
-    event_ids?: number[];
+    keyword_ids?: number;
   }
 
   interface TermsQueryOptions {
@@ -98,7 +93,7 @@ declare module 'Search' {
 
   interface ShouldQueryOptions {
     query: string;
-    fields: ('keyword_nm' | 'event_nm')[];
+    fields: ('keyword_nm' | 'keyword_nms' | 'event_nm')[];
   }
 
   interface SearchKeywordResponse {
@@ -108,6 +103,7 @@ declare module 'Search' {
     keyword_nm: string;
     thumbnail_img_url?: string;
     event_cnt?: number;
+    apply_type_ids: string; // "[],[],[]"
     delete_yn?: string;
   }
 
@@ -120,8 +116,8 @@ declare module 'Search' {
     apply_platform_nm?: string;
     event_start_dt?: number;
     event_end_dt?: number;
-    keyword_id?: number;
-    keyword_nm?: string;
+    keyword_ids?: string; // "[],[],[]"
+    keyword_nms?: string; // "[],[],[]"
     thumbnail_img_url?: string;
     total_apply_member_cnt?: number;
     block_yn?: string;
