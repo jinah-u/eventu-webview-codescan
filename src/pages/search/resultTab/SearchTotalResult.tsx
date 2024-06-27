@@ -116,7 +116,7 @@ const SearchTotalResult = ({
                   eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
                   prizeList={[
                     eventData.apply_platform_nm || '',
-                    eventData.keyword_nm || '',
+                    ...(eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []),
                     eventData.apply_type_nm || '',
                   ]}
                   eventApplyType={0}

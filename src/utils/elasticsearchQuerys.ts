@@ -7,7 +7,6 @@ import {
   SearchQuery,
   SearchQueryOptions,
   SortQueryOptions,
-  TermQueryOptions,
   TermsQueryOptions,
   WordSearchRequest,
 } from 'Search';
@@ -27,7 +26,7 @@ const searchQuery = ({
       includes: [...resultColumn],
     },
     from: start || 0,
-    min_score: !!sortQuery?._score ? 0.1 : 0,
+    min_score: !!sortQuery?._score ? 2 : 0,
     sort: [],
     query: {
       bool: {
@@ -48,10 +47,6 @@ const searchQuery = ({
     if (!!mustQuery.matchQuery)
       (Object.keys(mustQuery.matchQuery) as (keyof MatchQueryOptions)[]).forEach(key =>
         newQuery.query.bool.must.push({ match: { [key]: mustQuery.matchQuery?.[key] } }),
-      );
-    if (!!mustQuery.termQuery)
-      (Object.keys(mustQuery.termQuery) as (keyof TermQueryOptions)[]).forEach(key =>
-        newQuery.query.bool.must.push({ term: { [key]: mustQuery.termQuery?.[key] } }),
       );
     if (!!mustQuery.termsQuery)
       (Object.keys(mustQuery.termsQuery) as (keyof TermsQueryOptions)[]).forEach(key =>
@@ -97,7 +92,7 @@ export const wordSearchQuery = ({
       },
       shouldQuery: {
         query: searchWord,
-        fields: ['event_nm', 'keyword_nm'],
+        fields: ['event_nm', 'keyword_nms'],
       },
     };
     return searchQuery(newQuery);
@@ -182,8 +177,8 @@ export const applyTypeEventQuery = ({
   };
   if (!!applyTypeId && applyTypeId > 0 && newQuery.mustQuery?.matchQuery)
     newQuery.mustQuery.matchQuery.apply_type_id = applyTypeId;
-  if (!!keywordId && keywordId > 0 && newQuery.mustQuery?.termQuery)
-    newQuery.mustQuery.termQuery.keyword_id = keywordId;
+  if (!!keywordId && keywordId > 0 && newQuery.mustQuery?.matchQuery)
+    newQuery.mustQuery.matchQuery.keyword_ids = keywordId;
   return searchQuery(newQuery);
 };
 
