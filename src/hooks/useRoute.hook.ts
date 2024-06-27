@@ -176,7 +176,7 @@ const useRoute = () => {
         break;
       case 'brandPrize':
         returnData = {
-          path: '/event/brandPrize',
+          path: '/event/brand-prize',
           title: '브랜드/경품',
           eventType: 'push',
           direction: 'left',

@@ -89,6 +89,7 @@ declare module 'Search' {
 
   interface TermQueryOptions {
     keyword_id?: number;
+    event_ids?: number[];
   }
 
   interface TermsQueryOptions {
