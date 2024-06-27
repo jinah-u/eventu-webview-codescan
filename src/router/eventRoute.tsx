@@ -16,9 +16,9 @@ const eventRoute: RouteObject = {
     { path: '0/register/detail', element: <EventWriteDetail /> },
     { path: ':eventId/report', element: <EventReport /> },
     { path: 'endline', element: <EndlineEvent /> },
-    { path: 'brandprize', element: <BrandPrize /> },
-    { path: 'brandprize/:keywordId', element: <BrandPrizeDetail /> },
-    { path: 'applytype', element: <ApplyTypeEvent /> },
+    { path: 'brand-prize', element: <BrandPrize /> },
+    { path: 'brand-prize/:keywordId', element: <BrandPrizeDetail /> },
+    { path: 'apply-type', element: <ApplyTypeEvent /> },
     { path: 'popular', element: <PopularBrandPrize /> },
   ],
 };
