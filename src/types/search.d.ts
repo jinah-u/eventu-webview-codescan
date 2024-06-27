@@ -68,6 +68,7 @@ declare module 'Search' {
     rangeQuery?: RangeQueryOptions;
     matchQuery?: MatchQueryOptions;
     termQuery?: TermQueryOptions;
+    termsQuery?: TermsQueryOptions;
   }
 
   interface RangeQueryOptions {
@@ -89,6 +90,10 @@ declare module 'Search' {
   interface TermQueryOptions {
     keyword_id?: number;
     event_ids?: number[];
+  }
+
+  interface TermsQueryOptions {
+    event_id?: number[];
   }
 
   interface ShouldQueryOptions {

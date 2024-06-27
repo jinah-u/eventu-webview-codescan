@@ -176,7 +176,7 @@ const useRoute = () => {
         break;
       case 'brandPrize':
         returnData = {
-          path: '/event/brandPrize',
+          path: '/event/brand-prize',
           title: '브랜드/경품',
           eventType: 'push',
           direction: 'left',
@@ -188,7 +188,7 @@ const useRoute = () => {
         break;
       case 'brandPrizeDetail':
         returnData = {
-          path: '/event/brandPrize/:keywordId',
+          path: '/event/brand-prize/:keywordId',
           title: '브랜드/경품',
           eventType: 'push',
           direction: 'left',
@@ -211,7 +211,7 @@ const useRoute = () => {
         break;
       case 'applyType':
         returnData = {
-          path: '/event/applyType',
+          path: '/event/apply-type',
           title: '참여별 이벤트',
           eventType: 'push',
           direction: 'left',

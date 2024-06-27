@@ -8,6 +8,7 @@ import {
   SearchQueryOptions,
   SortQueryOptions,
   TermQueryOptions,
+  TermsQueryOptions,
   WordSearchRequest,
 } from 'Search';
 
@@ -51,6 +52,10 @@ const searchQuery = ({
     if (!!mustQuery.termQuery)
       (Object.keys(mustQuery.termQuery) as (keyof TermQueryOptions)[]).forEach(key =>
         newQuery.query.bool.must.push({ term: { [key]: mustQuery.termQuery?.[key] } }),
+      );
+    if (!!mustQuery.termsQuery)
+      (Object.keys(mustQuery.termsQuery) as (keyof TermsQueryOptions)[]).forEach(key =>
+        newQuery.query.bool.must.push({ terms: { [key]: mustQuery.termsQuery?.[key] } }),
       );
   }
 
@@ -188,10 +193,10 @@ export const byEventIdsQuery = ({ resultColumn, eventIds }: SearchByEventIdReque
     start: 0,
     resultColumn: resultColumn,
     mustQuery: {
-      termQuery: {},
+      termsQuery: {},
     },
   };
-  if (!!eventIds && eventIds.length > 0 && newQuery.mustQuery?.termQuery)
-    newQuery.mustQuery.termQuery.event_ids = eventIds;
+  if (!!eventIds && eventIds.length > 0 && newQuery.mustQuery?.termsQuery)
+    newQuery.mustQuery.termsQuery.event_id = eventIds;
   return searchQuery(newQuery);
 };
