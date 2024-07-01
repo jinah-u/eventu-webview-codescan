@@ -9,6 +9,11 @@ const searchQueryKeys = createQueryKeys('event', {
     queryFn: async () => await searchService.getRecommendKeywords(),
   }),
 
+  getPopularKeywords: () => ({
+    queryKey: ['search', 'getPopularKeywords'],
+    queryFn: async () => await searchService.getPopularKeywords(),
+  }),
+
   getKeywordById: (keywordId: number) => ({
     queryKey: ['search', 'getKeywordById', keywordId],
     queryFn: async () => await searchService.getKeywordById(keywordId),

@@ -174,14 +174,49 @@ const useRoute = () => {
           isBottomTab: false,
         };
         break;
-      case 'brandPrizeDetail':
+      case 'brandPrize':
         returnData = {
-          path: '/event/brandPrize/:keywordId',
+          path: '/event/brand-prize',
           title: '브랜드/경품',
           eventType: 'push',
           direction: 'left',
           leftBtn: { type: 'back' },
           rightBtn: { type: 'home' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'brandPrizeDetail':
+        returnData = {
+          path: '/event/brand-prize/:keywordId',
+          title: '브랜드/경품',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          rightBtn: { type: 'home' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'endline':
+        returnData = {
+          path: '/event/endline',
+          title: '마감임박 이벤트',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'applyType':
+        returnData = {
+          path: '/event/apply-type',
+          title: '참여별 이벤트',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          rightBtn: { type: 'search' },
           isHeader: true,
           isBottomTab: false,
         };

@@ -1,7 +1,7 @@
 declare module 'Search' {
   import dayjs from 'dayjs';
   type SearchIndexType = 'keyword' | 'event';
-  type MultiMathType = 'phrase' | 'bool_prefix' | 'cross_fields' | 'phrase_prefix';
+  type MultiMatchType = 'phrase' | 'bool_prefix' | 'cross_fields' | 'phrase_prefix';
   type SearchQueryType = 'word' | 'endlineEvent' | 'brandPrize' | 'applyTypeEvent' | 'byEventIds';
 
   interface Keyword {
@@ -27,6 +27,7 @@ declare module 'Search' {
     applyTypeId: number;
     keywordId?: number;
   }
+
   interface SearchByEventIdRequest extends SearchCommonOptions {
     eventIds: number[];
   }
@@ -66,7 +67,7 @@ declare module 'Search' {
   interface MustQueryOptions {
     rangeQuery?: RangeQueryOptions;
     matchQuery?: MatchQueryOptions;
-    termQuery?: TermQueryOptions;
+    termsQuery?: TermsQueryOptions;
   }
 
   interface RangeQueryOptions {
@@ -83,15 +84,16 @@ declare module 'Search' {
     block_yn?: 'Y' | 'N';
     apply_type_id?: number;
     apply_type_ids?: number;
+    keyword_ids?: number;
   }
 
-  interface TermQueryOptions {
-    keyword_id?: number;
+  interface TermsQueryOptions {
+    event_id?: number[];
   }
 
   interface ShouldQueryOptions {
     query: string;
-    fields: ('keyword_nm' | 'event_nm')[];
+    fields: ('keyword_nm' | 'keyword_nms' | 'event_nm')[];
   }
 
   interface SearchKeywordResponse {
@@ -101,6 +103,7 @@ declare module 'Search' {
     keyword_nm: string;
     thumbnail_img_url?: string;
     event_cnt?: number;
+    apply_type_ids: string; // "[],[],[]"
     delete_yn?: string;
   }
 
@@ -113,8 +116,8 @@ declare module 'Search' {
     apply_platform_nm?: string;
     event_start_dt?: number;
     event_end_dt?: number;
-    keyword_id?: number;
-    keyword_nm?: string;
+    keyword_ids?: string; // "[],[],[]"
+    keyword_nms?: string; // "[],[],[]"
     thumbnail_img_url?: string;
     total_apply_member_cnt?: number;
     block_yn?: string;
@@ -128,6 +131,15 @@ declare module 'Search' {
   interface RecommendKeyword {
     recommendKeywordId: number;
     keywordNm: string;
+    displayOrder: number;
+    displayDate: dayjs | number;
+    registerDtm: dayjs | number;
+    updateDtm: dayjs | number | undefined;
+  }
+
+  interface PopularKeyword {
+    popularKeywordId: number;
+    keywordId: number;
     displayOrder: number;
     displayDate: dayjs | number;
     registerDtm: dayjs | number;

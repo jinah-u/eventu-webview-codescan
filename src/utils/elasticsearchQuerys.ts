@@ -2,14 +2,14 @@ import {
   ApplyEventRequest,
   BrandPrizeRequest,
   MatchQueryOptions,
-  MultiMathType,
+  MultiMatchType,
   SearchByEventIdRequest,
   SearchQuery,
+  SearchQueryOptions,
   SortQueryOptions,
-  TermQueryOptions,
+  TermsQueryOptions,
   WordSearchRequest,
 } from 'Search';
-import { SearchQueryOptions } from 'Search';
 
 // 쿼리폼 생성
 const searchQuery = ({
@@ -26,7 +26,7 @@ const searchQuery = ({
       includes: [...resultColumn],
     },
     from: start || 0,
-    min_score: !!sortQuery?._score ? 0.1 : 0,
+    min_score: !!sortQuery?._score ? 2 : 0,
     sort: [],
     query: {
       bool: {
@@ -48,14 +48,14 @@ const searchQuery = ({
       (Object.keys(mustQuery.matchQuery) as (keyof MatchQueryOptions)[]).forEach(key =>
         newQuery.query.bool.must.push({ match: { [key]: mustQuery.matchQuery?.[key] } }),
       );
-    if (!!mustQuery.termQuery)
-      (Object.keys(mustQuery.termQuery) as (keyof TermQueryOptions)[]).forEach(key =>
-        newQuery.query.bool.must.push({ term: { [key]: mustQuery.termQuery?.[key] } }),
+    if (!!mustQuery.termsQuery)
+      (Object.keys(mustQuery.termsQuery) as (keyof TermsQueryOptions)[]).forEach(key =>
+        newQuery.query.bool.must.push({ terms: { [key]: mustQuery.termsQuery?.[key] } }),
       );
   }
 
   if (!!shouldQuery) {
-    const multiMatch = (type: MultiMathType) => {
+    const multiMatch = (type: MultiMatchType) => {
       const newMultiMatch = { query: shouldQuery.query, type: type, fields: shouldQuery.fields };
       if (type === 'bool_prefix') return newMultiMatch;
       else if (type === 'phrase') return { ...newMultiMatch, analyzer: 'synonym_analyzer' };
@@ -92,7 +92,7 @@ export const wordSearchQuery = ({
       },
       shouldQuery: {
         query: searchWord,
-        fields: ['event_nm', 'keyword_nm'],
+        fields: ['event_nm', 'keyword_nms'],
       },
     };
     return searchQuery(newQuery);
@@ -177,30 +177,21 @@ export const applyTypeEventQuery = ({
   };
   if (!!applyTypeId && applyTypeId > 0 && newQuery.mustQuery?.matchQuery)
     newQuery.mustQuery.matchQuery.apply_type_id = applyTypeId;
-  if (!!keywordId && keywordId > 0 && newQuery.mustQuery?.termQuery)
-    newQuery.mustQuery.termQuery.keyword_id = keywordId;
+  if (!!keywordId && keywordId > 0 && newQuery.mustQuery?.matchQuery)
+    newQuery.mustQuery.matchQuery.keyword_ids = keywordId;
   return searchQuery(newQuery);
 };
 
 export const byEventIdsQuery = ({ resultColumn, eventIds }: SearchByEventIdRequest) => {
-  const searchQuery: SearchQuery = {
+  const newQuery: SearchQueryOptions = {
     size: eventIds ? eventIds.length : 20,
-    _source: {
-      includes: [...resultColumn],
+    start: 0,
+    resultColumn: resultColumn,
+    mustQuery: {
+      termsQuery: {},
     },
-    from: 0,
-    sort: [],
-    query: {
-      bool: {
-        filter: {
-          terms: {
-            event_id: eventIds,
-          },
-        },
-      },
-    },
-    min_score: 0,
   };
-
-  return searchQuery;
+  if (!!eventIds && eventIds.length > 0 && newQuery.mustQuery?.termsQuery)
+    newQuery.mustQuery.termsQuery.event_id = eventIds;
+  return searchQuery(newQuery);
 };
