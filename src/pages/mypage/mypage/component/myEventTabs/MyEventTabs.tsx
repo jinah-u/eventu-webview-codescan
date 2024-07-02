@@ -9,6 +9,7 @@ import { ReactComponent as ImageNoResultInterest } from 'assets/images/pages/myp
 import { ReactComponent as ImageNoResultApply } from 'assets/images/pages/mypage/no_result_apply.svg';
 import { ReactComponent as ImageNoResultWrite } from 'assets/images/pages/mypage/no_result_write.svg';
 import { useRoute } from 'hooks';
+import { snackbarStore } from 'stores';
 
 const MyEventTabs = () => {
   const tabInfo: TabInfoItem[] = [
@@ -22,6 +23,7 @@ const MyEventTabs = () => {
   const total = queryResult.data?.pages.at(-1)?.pagination.total || 0;
 
   const navigate = useRoute();
+  const { openToSnackbar } = snackbarStore();
 
   useEffect(() => {
     const storedValue = sessionStorage.getItem(`my-event-activetab`);
@@ -47,8 +49,16 @@ const MyEventTabs = () => {
   }, [activeTab]);
   // 스크롤 제어 [end]
 
-  const goEventDetailPage = (eventId: number) =>
-    navigate({ pathname: 'eventDetail', option: { pathParams: { eventId } } });
+  const handleClickCard = (cardItem: any) => {
+    if (!!cardItem && cardItem.delete_yn === 'N' && cardItem.block_yn === 'N') {
+      navigate({
+        pathname: 'eventDetail',
+        option: { pathParams: { eventId: cardItem.event_id } },
+      });
+    } else {
+      openToSnackbar('삭제된 이벤트는 열람할 수 없어요.');
+    }
+  };
 
   const handleClickTab = (clickedTab: unknown) => {
     if (typeof clickedTab === 'number') {
@@ -73,13 +83,15 @@ const MyEventTabs = () => {
               <S.TabContentGroupContainer key={group?.pagination.page}>
                 {group?.list.map(item => (
                   <EventCard
-                    eventNm={'이벤트 ' + item.eventId}
-                    participants={0}
-                    eventEndDt={dayjs()}
-                    eventApplyType={1}
+                    key={item.event_id}
+                    eventNm={item.event_nm || ''}
+                    participants={item.total_apply_member_cnt}
+                    eventEndDt={!!item.event_end_dt ? dayjs.unix(item.event_end_dt) : dayjs()}
+                    eventApplyType={item.apply_type_id}
+                    eventApplyPlatform={item.apply_platform_id}
                     prizeList={[]}
-                    key={item.eventId}
-                    onClick={() => goEventDetailPage(item.eventId)}
+                    image={item.thumbnail_img_url}
+                    onClick={() => handleClickCard(item)}
                   />
                 ))}
               </S.TabContentGroupContainer>

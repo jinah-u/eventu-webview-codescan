@@ -1,10 +1,11 @@
-import { styled } from '@mui/material';
+import { Divider, styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
+import { useRoute } from 'hooks';
 import { useNavigate } from 'react-router-dom';
 
 const FooterContainer = styled('footer')({
-  padding: '0',
-  background: eventUColor.black4,
+  padding: 0,
+  borderTop: `1px solid ${eventUColor.black6}`,
   marginTop: 80,
 });
 const FooterContentBox = styled('div')({
@@ -12,6 +13,7 @@ const FooterContentBox = styled('div')({
   display: 'grid',
   gap: 8,
 });
+const TermsDivider = styled(Divider)({ margin: 0 });
 const TermsAnchorBox = styled('div')({
   display: 'flex',
   gap: 8,
@@ -24,31 +26,33 @@ const FooterTable = styled('table')(({ theme }) => ({
   color: theme.palette.black40.main,
 }));
 const TableTd1 = styled('td')({ minWidth: 85 });
+
 const Footer = () => {
-  const navigate = useNavigate();
-  const handleClick = () => {
-    navigate('/design-system');
-    window.ReactNativeWebView.postMessage(
-      JSON.stringify({
-        type: 'ROUTER_EVENT',
-        data: { title: '디자인시스템', navigateUrl: '/design-system' },
-      }),
-    );
-  };
+  const navigate = useRoute();
+
+  const goTermDetailPage = (termId: number) =>
+    navigate({ pathname: 'termsDetail', option: { pathParams: { termId } } });
+
+  // todo: production에서 삭제
+  const reactNavigate = useNavigate();
+  const goDesignSystemPage = () => reactNavigate('design-system');
+  const goInterfaceTestPage = () => reactNavigate('interface-test');
+
   return (
     <FooterContainer>
       <FooterContentBox>
         <TermsAnchorBox>
-          <TermAnchor onClick={handleClick}>이용약관</TermAnchor>|
-          <TermAnchor>개인정보처리방침</TermAnchor>
+          <TermAnchor onClick={() => goTermDetailPage(1)}>서비스이용약관</TermAnchor>
+          <TermsDivider orientation="vertical" />
+          <TermAnchor onClick={() => goTermDetailPage(2)}>개인정보처리방침</TermAnchor>
         </TermsAnchorBox>
         <FooterTable>
           <tbody>
-            <tr>
+            <tr onClick={goDesignSystemPage}>
               <TableTd1>회사명</TableTd1>
               <td>(주)데이터유니버스</td>
             </tr>
-            <tr>
+            <tr onClick={goInterfaceTestPage}>
               <TableTd1>대표</TableTd1>
               <td>강원석</td>
             </tr>

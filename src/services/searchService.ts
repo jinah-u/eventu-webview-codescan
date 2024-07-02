@@ -22,8 +22,8 @@ class SearchService {
   api: Api;
 
   constructor() {
-    // this.api = new Api(`${process.env.REACT_APP_REST_API_URL}/v1`);
-    this.api = new Api(`http://localhost:8080/v1`);
+    this.api = new Api(`${process.env.REACT_APP_REST_API_URL}/v1`);
+    // this.api = new Api(`http://localhost:8080/v1`);
   }
 
   setSearchQuery = (queryType: SearchQueryType, queryOptions: any) => {
@@ -49,6 +49,7 @@ class SearchService {
     searchWord,
     applyTypeId,
     keywordId,
+    eventIds,
   }: SearchOptions) => {
     const path = `/${index}/search`;
 
@@ -59,6 +60,7 @@ class SearchService {
       searchWord: searchWord,
       applyTypeId: applyTypeId,
       keywordId: keywordId,
+      eventIds: eventIds,
       index: index,
     };
 
@@ -76,6 +78,7 @@ class SearchService {
     searchWord,
     applyTypeId,
     keywordId,
+    eventIds,
   }: SearchOptions) => {
     const path = `/${index}/search`;
 
@@ -86,6 +89,7 @@ class SearchService {
       searchWord: searchWord,
       applyTypeId: applyTypeId,
       keywordId: keywordId,
+      eventIds: eventIds,
       index: index,
     };
 

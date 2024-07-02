@@ -1,4 +1,22 @@
-import { Mypage, InterestBrandPrize } from 'pages';
+import {
+  Mypage,
+  InterestBrandPrize,
+  PointHistory,
+  ProfileManage,
+  UserClass,
+  Setting,
+  AccountManage,
+  CellPhoneManage,
+  Faq,
+  Notice,
+  NotificationManage,
+  Qna,
+  QnaDetail,
+  QnaWrite,
+  Terms,
+  TermsDetail,
+  Withdrawal,
+} from 'pages';
 import { RouteObject } from 'react-router-dom';
 
 const mypageRoute: RouteObject = {
@@ -11,6 +29,71 @@ const mypageRoute: RouteObject = {
     {
       path: 'interest-brand-prize',
       element: <InterestBrandPrize />,
+    },
+    {
+      path: 'point-history',
+      element: <PointHistory />,
+    },
+    {
+      path: 'profile-manage',
+      element: <ProfileManage />,
+    },
+    {
+      path: 'user-class',
+      element: <UserClass />,
+    },
+    {
+      path: 'setting',
+      children: [
+        {
+          index: true,
+          element: <Setting />,
+        },
+        {
+          path: 'account-manage',
+          element: <AccountManage />,
+        },
+        {
+          path: 'cell-phone-manage',
+          element: <CellPhoneManage />,
+        },
+        {
+          path: 'faq',
+          element: <Faq />,
+        },
+        {
+          path: 'notice',
+          element: <Notice />,
+        },
+        {
+          path: 'notificationManage',
+          element: <NotificationManage />,
+        },
+        {
+          path: 'qnas',
+          element: <Qna />,
+        },
+        {
+          path: 'qnas/0',
+          element: <QnaWrite />,
+        },
+        {
+          path: 'qnas/:qnaId',
+          element: <QnaDetail />,
+        },
+        {
+          path: 'terms',
+          element: <Terms />,
+        },
+        {
+          path: 'terms/:termId',
+          element: <TermsDetail />,
+        },
+        {
+          path: 'withdrawal',
+          element: <Withdrawal />,
+        },
+      ],
     },
   ],
 };
