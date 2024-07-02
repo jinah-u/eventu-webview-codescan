@@ -13,11 +13,8 @@ interface SearchTotalResultProps {
   totalBrandPrizeCnt: number;
   totalEventCnt: number;
 }
-interface ResultItemsWrapperProps {
-  dataValue: number;
-}
 
-const SearchResultListWrapper = styled('div')({
+const SearchResultListContainer = styled('div')({
   padding: '0 20px 40px',
 });
 const ResultTitle = styled('div')(({ theme }) => ({
@@ -26,9 +23,7 @@ const ResultTitle = styled('div')(({ theme }) => ({
   lineHeight: '24px',
   color: theme.palette.black80.main,
 }));
-const ResultItemsWrapper = styled('div', {
-  shouldForwardProp: prop => prop !== 'dataValue',
-})<ResultItemsWrapperProps>(({ dataValue }) => ({
+const ResultItemsWrapper = styled('div')<{ dataValue: number }>(({ dataValue }) => ({
   display: 'grid',
   rowGap: dataValue === 1 ? '36px' : '16px',
 }));
@@ -72,7 +67,7 @@ const SearchTotalResult = ({
   return (
     <>
       {totalBrandPrizeCnt > 0 && (
-        <SearchResultListWrapper style={{ marginTop: '50px' }}>
+        <SearchResultListContainer style={{ marginTop: '102px', paddingTop: '16px' }}>
           <ResultTitle>브랜드/경품</ResultTitle>
           <ResultItemsWrapper dataValue={1}>
             {totalBrandPrizeResults?.map(result => {
@@ -97,11 +92,11 @@ const SearchTotalResult = ({
               </ViewMoreBtn>
             </ViewMoreBtnWrapper>
           )}
-        </SearchResultListWrapper>
+        </SearchResultListContainer>
       )}
       {totalBrandPrizeCnt > 0 && totalEventCnt > 0 && <Divider style={{ margin: '0 0 32px' }} />}
       {totalEventCnt > 0 && (
-        <SearchResultListWrapper>
+        <SearchResultListContainer>
           <ResultTitle>이벤트</ResultTitle>
           <ResultItemsWrapper dataValue={2}>
             {totalEventResults?.map(result => {
@@ -112,7 +107,7 @@ const SearchTotalResult = ({
                   // image={eventData.thumbnail_img_url}
                   image={'https://thumb.mt.co.kr/06/2023/12/2023122717243956031_2.jpg'}
                   eventNm={eventData.event_nm}
-                  paticipants={eventData.total_apply_member_cnt || 0}
+                  participants={eventData.total_apply_member_cnt || 0}
                   eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
                   prizeList={[
                     eventData.apply_platform_nm || '',
@@ -132,7 +127,7 @@ const SearchTotalResult = ({
               </ViewMoreBtn>
             </ViewMoreBtnWrapper>
           )}
-        </SearchResultListWrapper>
+        </SearchResultListContainer>
       )}
     </>
   );

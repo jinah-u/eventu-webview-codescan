@@ -10,7 +10,7 @@ import { styled } from '@mui/material';
 import BrandPrizeItem from '../../components/lists/brandPrizeList/BrandPrizeItem';
 import { useRoute } from '../../hooks';
 
-const BrandPrizeWrapper = styled('div')(({ theme }) => ({
+const BrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
 }));
 const BrandPrizeListWrapper = styled(InfiniteScroll)({
@@ -79,7 +79,7 @@ const BrandPrize = () => {
   };
 
   const brandPrizes = useInfiniteQuery({
-    queryKey: ['searchBrandPrizes', activeTab],
+    queryKey: ['brandPrizes', activeTab],
     queryFn: ({ pageParam, queryKey }) => searchBrandPrizes(pageParam),
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
@@ -99,7 +99,9 @@ const BrandPrize = () => {
   };
 
   return (
-    <BrandPrizeWrapper>
+    <BrandPrizeContainer>
+      {/* 배너 광고 */}
+      <div style={{ height: '124px', backgroundColor: 'gray' }} />
       <ListTabs activeTab={activeTab} setActiveTab={setActiveTab} tabInfo={tabInfo} />
       <BrandPrizeListWrapper useInfiniteQueryResult={brandPrizes}>
         {brandPrizes.data?.pages.map((group: any, index: number) => (
@@ -121,7 +123,7 @@ const BrandPrize = () => {
           </BrandPrizeItemsWrapper>
         ))}
       </BrandPrizeListWrapper>
-    </BrandPrizeWrapper>
+    </BrandPrizeContainer>
   );
 };
 

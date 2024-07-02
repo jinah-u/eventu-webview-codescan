@@ -11,7 +11,7 @@ import dayjs from 'dayjs';
 import useSearchQuery from '../../queries/useSearchQuery';
 import NoEventContainer from '../../components/lists/NoEventContainer';
 
-const EndlineEventWrapper = styled('div')(({ theme }) => ({
+const EndlineEventContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
 }));
 const TitleWrapper = styled('div')({
@@ -32,6 +32,7 @@ const EventItemsWrapper = styled('div')({
 const EndlineEvent = () => {
   const [activeTab, setActiveTab] = useState<number>(0);
   const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
+  const [totalCnt, setTotalCnt] = useState<number>(0);
 
   const eventApplyTypes = useSearchQuery.useGetEventApplyTypes();
 
@@ -93,7 +94,7 @@ const EndlineEvent = () => {
   };
 
   const endlineEvents = useInfiniteQuery({
-    queryKey: ['searchEndlineEvents', activeTab],
+    queryKey: ['endlineEvents', activeTab],
     queryFn: ({ pageParam, queryKey }) => searchEndlineEvents(pageParam),
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
@@ -108,54 +109,56 @@ const EndlineEvent = () => {
     staleTime: 1000 * 60 * 10,
   });
 
+  useEffect(() => {
+    if (activeTab === 0) setTotalCnt(endlineEvents.data?.pages[0].total.value);
+  }, [endlineEvents.data]);
+
   return (
-    <EndlineEventWrapper>
+    <EndlineEventContainer>
       {/* 배너 광고 */}
       <div style={{ height: '124px', backgroundColor: 'gray' }} />
+      <TitleWrapper>
+        <EventUTypography typographyKey="body1B" colorKey="black90">
+          <EventUTypography typographyKey="body1B" colorKey="brand50">
+            {totalCnt}건
+          </EventUTypography>{' '}
+          이벤트
+        </EventUTypography>
+      </TitleWrapper>
       <ListTabs activeTab={activeTab} setActiveTab={setActiveTab} tabInfo={tabInfo} />
       <InfiniteScroll useInfiniteQueryResult={endlineEvents}>
         {endlineEvents.data?.pages[0].total.value > 0 ? (
-          <>
-            <TitleWrapper>
-              <EventUTypography typographyKey="body1B" colorKey="black90">
-                <EventUTypography typographyKey="body1B" colorKey="brand50">
-                  {endlineEvents.data?.pages[0].total.value}건
-                </EventUTypography>{' '}
-                이벤트
-              </EventUTypography>
-            </TitleWrapper>
-            <EventListWrapper>
-              {endlineEvents.data?.pages.map((group: any, index: number) => (
-                <EventItemsWrapper key={index}>
-                  {group.hits.map((el: any) => {
-                    const eventData = el._source;
-                    return (
-                      <EventCard
-                        key={eventData.event_id}
-                        // image={eventData.thumbnail_img_url}
-                        image={'https://thumb.mt.co.kr/06/2023/12/2023122717243956031_2.jpg'}
-                        eventNm={eventData.event_nm}
-                        paticipants={eventData.total_apply_member_cnt || 0}
-                        eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
-                        prizeList={[
-                          eventData.apply_platform_nm || '',
-                          ...(eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []),
-                          eventData.apply_type_nm || '',
-                        ]}
-                        eventApplyType={0}
-                        onClick={() => alert('event card click')}
-                      />
-                    );
-                  })}
-                </EventItemsWrapper>
-              ))}
-            </EventListWrapper>
-          </>
+          <EventListWrapper>
+            {endlineEvents.data?.pages.map((group: any, index: number) => (
+              <EventItemsWrapper key={index}>
+                {group.hits.map((el: any) => {
+                  const eventData = el._source;
+                  return (
+                    <EventCard
+                      key={eventData.event_id}
+                      // image={eventData.thumbnail_img_url}
+                      image={'https://thumb.mt.co.kr/06/2023/12/2023122717243956031_2.jpg'}
+                      eventNm={eventData.event_nm}
+                      participants={eventData.total_apply_member_cnt || 0}
+                      eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
+                      prizeList={[
+                        eventData.apply_platform_nm || '',
+                        ...(eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []),
+                        eventData.apply_type_nm || '',
+                      ]}
+                      eventApplyType={0}
+                      onClick={() => alert('event card click')}
+                    />
+                  );
+                })}
+              </EventItemsWrapper>
+            ))}
+          </EventListWrapper>
         ) : (
           <NoEventContainer minusHeight={229} />
         )}
       </InfiniteScroll>
-    </EndlineEventWrapper>
+    </EndlineEventContainer>
   );
 };
 

@@ -3,7 +3,7 @@ import { BrandPrizeListProps } from './BrandPrizeList';
 import BrandPrizeItem from './BrandPrizeItem';
 import EventUBtn from 'components/buttons/BasicBtn';
 
-const HomeEventPrizeListConstainer = styled('div')({
+const HomeEventPrizeListContainer = styled('div')({
   display: 'grid',
   gap: 20,
 });
@@ -26,7 +26,7 @@ const ListContents = styled('div')({
 const BtnContainer = styled('div')({ textAlign: 'center' });
 const HomeEventPrizeList = ({ items = [] }: BrandPrizeListProps) => {
   return (
-    <HomeEventPrizeListConstainer>
+    <HomeEventPrizeListContainer>
       <ListTitle>
         요즘 인기있는 <ImpactWord>이벤트 경품</ImpactWord>
       </ListTitle>
@@ -40,7 +40,7 @@ const HomeEventPrizeList = ({ items = [] }: BrandPrizeListProps) => {
           인기경품 순위 보러가기
         </EventUBtn>
       </BtnContainer>
-    </HomeEventPrizeListConstainer>
+    </HomeEventPrizeListContainer>
   );
 };
 export default HomeEventPrizeList;

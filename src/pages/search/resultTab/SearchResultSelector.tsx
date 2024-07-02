@@ -7,23 +7,16 @@ import SearchEventResult from './SearchEventResult';
 import { useSearchParams } from 'react-router-dom';
 import ListTabs from '../../../components/lists/ListTabs';
 
-interface SearchResultSelectorProps {
+interface SearchResultSelectorProps extends IsShowProps {
   totalBrandPrizeResults: Array<SearchKeywordResponse>;
   totalEventResults: Array<SearchEventResponse>;
   totalBrandPrizeCnt: number;
   totalEventCnt: number;
   isResearching: boolean;
-  isShow: boolean;
 }
 
-const SearchResultSelectorWrapper = styled('div', {
-  shouldForwardProp: prop => prop !== 'isShow',
-})<IsShowProps>(({ isShow }) => ({
+const SearchResultSelectorContainer = styled('div')<IsShowProps>(({ isShow }) => ({
   display: isShow ? 'block' : 'none',
-}));
-const ResultContiner = styled('div')(({ theme }) => ({
-  paddingTop: '16px',
-  backgroundColor: theme.palette.black2.main,
 }));
 
 const SearchResultSelector = ({
@@ -40,13 +33,16 @@ const SearchResultSelector = ({
     { text: '이벤트', value: 2, count: totalEventCnt },
   ];
 
-  const initialActiveTab =
-    !totalBrandPrizeCnt || !totalEventCnt ? (!totalBrandPrizeCnt ? 2 : 1) : 0;
-
   const [searchParams, setSearchParms] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
 
-  const [activeTab, setActiveTab] = useState<number>(initialActiveTab);
+  const [activeTab, setActiveTab] = useState<number>(0);
+
+  useEffect(() => {
+    const initialActiveTab =
+      !totalBrandPrizeCnt || !totalEventCnt ? (!totalBrandPrizeCnt ? 2 : 1) : 0;
+    setActiveTab(initialActiveTab);
+  }, [totalBrandPrizeCnt, totalEventCnt]);
 
   useEffect(() => {
     screenReset();
@@ -79,28 +75,26 @@ const SearchResultSelector = ({
   };
 
   return (
-    <SearchResultSelectorWrapper isShow={isShow}>
+    <SearchResultSelectorContainer isShow={isShow}>
       <ListTabs
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         tabInfo={tabInfo}
         showCnt
-        tabsWrapperStyle={{ position: 'fixed', margin: 'auto', top: 'auto' }}
+        tabsWrapperStyle={{ position: 'fixed', margin: 'auto', top: '52px' }}
       />
-      <ResultContiner>
-        {activeTab === 0 && (
-          <SearchTotalResult
-            setActiveTab={setActiveTab}
-            totalBrandPrizeResults={totalBrandPrizeResults}
-            totalEventResults={totalEventResults}
-            totalBrandPrizeCnt={totalBrandPrizeCnt}
-            totalEventCnt={totalEventCnt}
-          />
-        )}
-        {activeTab === 1 && <SearchKeywordResult />}
-        {activeTab === 2 && <SearchEventResult />}
-      </ResultContiner>
-    </SearchResultSelectorWrapper>
+      {activeTab === 0 && (
+        <SearchTotalResult
+          setActiveTab={setActiveTab}
+          totalBrandPrizeResults={totalBrandPrizeResults}
+          totalEventResults={totalEventResults}
+          totalBrandPrizeCnt={totalBrandPrizeCnt}
+          totalEventCnt={totalEventCnt}
+        />
+      )}
+      {activeTab === 1 && <SearchKeywordResult />}
+      {activeTab === 2 && <SearchEventResult />}
+    </SearchResultSelectorContainer>
   );
 };
 

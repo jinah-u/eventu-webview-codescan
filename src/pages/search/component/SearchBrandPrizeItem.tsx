@@ -18,7 +18,7 @@ const BrandPrizeImg = styled('img')({
   borderRadius: '16px',
   boxShadow: '0px 0px 4px 0px rgba(0, 0, 0, 0.10)',
 });
-const BrandPrizeTextWrapper = styled('div')({
+const BrandPrizeTextContainer = styled('div')({
   margin: 'auto 0',
   padding: '8px 0',
   overflow: 'hidden',
@@ -51,12 +51,12 @@ const SearchBrandPrizeItem = ({
   return (
     <SearchBrandPrizeItemContainer>
       <BrandPrizeImg src={thumbnailImgUrl || NoImage} alt={keywordNm} />
-      <BrandPrizeTextWrapper>
+      <BrandPrizeTextContainer>
         <BrandPrizeCategoryText>{categoryNm}</BrandPrizeCategoryText>
         <BrandPrizeKeywordTextWrapper>
           <BrandPrizeKeywordText>{keywordNm}</BrandPrizeKeywordText>
         </BrandPrizeKeywordTextWrapper>
-      </BrandPrizeTextWrapper>
+      </BrandPrizeTextContainer>
     </SearchBrandPrizeItemContainer>
   );
 };

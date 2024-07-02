@@ -3,6 +3,12 @@ import SearchActive from './SearchActive';
 import SearchResult from './SearchResult';
 import { useSearchParams } from 'react-router-dom';
 import SearchHeader from './component/SearchHeader';
+import { styled } from '@mui/material';
+
+const SearchContiner = styled('div')<{ isBackColor: boolean }>(({ isBackColor, theme }) => ({
+  minHeight: 'calc(100vh - 102px)',
+  backgroundColor: isBackColor ? theme.palette.black2.main : 'white',
+}));
 
 const Search = () => {
   const [searchParams, setSearchParms] = useSearchParams();
@@ -34,7 +40,7 @@ const Search = () => {
   };
 
   return (
-    <>
+    <SearchContiner isBackColor={!!searchWordParam && !isResearching}>
       <SearchHeader
         inputText={inputText}
         setInputText={setInputText}
@@ -56,7 +62,7 @@ const Search = () => {
         setIsResearching={setIsResearching}
         addRecentKeyword={addRecentKeyword}
       />
-    </>
+    </SearchContiner>
   );
 };
 export default Search;
