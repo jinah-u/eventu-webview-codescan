@@ -19,9 +19,6 @@ interface SearchResultSelectorProps {
 const SearchResultSelectorContainer = styled('div')<{ isShow: boolean }>(({ isShow }) => ({
   display: isShow ? 'block' : 'none',
 }));
-const ResultContiner = styled('div')(({ theme }) => ({
-  paddingTop: '16px',
-}));
 
 const SearchResultSelector = ({
   totalBrandPrizeResults,
@@ -85,21 +82,19 @@ const SearchResultSelector = ({
         setActiveTab={setActiveTab}
         tabInfo={tabInfo}
         showCnt
-        tabsWrapperStyle={{ position: 'fixed', margin: 'auto', top: 'auto' }}
+        tabsWrapperStyle={{ position: 'fixed', margin: 'auto', top: '52px' }}
       />
-      <ResultContiner>
-        {activeTab === 0 && (
-          <SearchTotalResult
-            setActiveTab={setActiveTab}
-            totalBrandPrizeResults={totalBrandPrizeResults}
-            totalEventResults={totalEventResults}
-            totalBrandPrizeCnt={totalBrandPrizeCnt}
-            totalEventCnt={totalEventCnt}
-          />
-        )}
-        {activeTab === 1 && <SearchKeywordResult />}
-        {activeTab === 2 && <SearchEventResult />}
-      </ResultContiner>
+      {activeTab === 0 && (
+        <SearchTotalResult
+          setActiveTab={setActiveTab}
+          totalBrandPrizeResults={totalBrandPrizeResults}
+          totalEventResults={totalEventResults}
+          totalBrandPrizeCnt={totalBrandPrizeCnt}
+          totalEventCnt={totalEventCnt}
+        />
+      )}
+      {activeTab === 1 && <SearchKeywordResult />}
+      {activeTab === 2 && <SearchEventResult />}
     </SearchResultSelectorContainer>
   );
 };

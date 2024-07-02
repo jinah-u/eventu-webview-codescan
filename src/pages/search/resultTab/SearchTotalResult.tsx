@@ -67,7 +67,7 @@ const SearchTotalResult = ({
   return (
     <>
       {totalBrandPrizeCnt > 0 && (
-        <SearchResultListContainer style={{ marginTop: '50px' }}>
+        <SearchResultListContainer style={{ marginTop: '102px', paddingTop: '16px' }}>
           <ResultTitle>브랜드/경품</ResultTitle>
           <ResultItemsWrapper dataValue={1}>
             {totalBrandPrizeResults?.map(result => {

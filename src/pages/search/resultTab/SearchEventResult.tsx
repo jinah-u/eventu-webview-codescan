@@ -8,8 +8,8 @@ import { SearchService } from '../../../services/searchService';
 import dayjs from 'dayjs';
 
 const SearchResultListContainer = styled('div')({
-  marginTop: '50px',
-  padding: '0 20px 40px',
+  marginTop: '102px',
+  padding: '16px 20px 40px',
 });
 const ResultTitle = styled('div')(({ theme }) => ({
   ...theme.typography.body1B,

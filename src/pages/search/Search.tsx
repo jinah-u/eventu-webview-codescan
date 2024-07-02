@@ -6,7 +6,7 @@ import SearchHeader from './component/SearchHeader';
 import { styled } from '@mui/material';
 
 const SearchContiner = styled('div')<{ isBackColor: boolean }>(({ isBackColor, theme }) => ({
-  height: '100vh',
+  minHeight: 'calc(100vh - 102px)',
   backgroundColor: isBackColor ? theme.palette.black2.main : 'white',
 }));
 

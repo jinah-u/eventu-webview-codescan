@@ -14,7 +14,6 @@ const Background = styled('div')<{ minusHeight: number }>(({ theme, minusHeight 
   width: '100%',
   height: `calc(100vh - ${minusHeight || 0}px)`,
   backgroundColor: theme.palette.black2.main,
-  zIndex: -10,
 
   [theme.breakpoints.up('lg')]: {
     maxWidth: '884px',

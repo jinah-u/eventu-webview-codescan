@@ -15,6 +15,7 @@ interface KeywordLineWrapperProps extends Keyword {
 
 const SearchActiveListWrapper = styled('div')<{ isShow: boolean }>(({ isShow }) => ({
   display: isShow ? 'block' : 'none',
+  marginTop: '52px',
   padding: '20px 20px 0',
 }));
 const KeywordLineWrapper = styled('button')({

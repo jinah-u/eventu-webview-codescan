@@ -19,6 +19,7 @@ interface NoResultItemProps {
 
 const SearchNoDataContainer = styled('div')<{ isShow: boolean }>(({ isShow }) => ({
   display: isShow ? 'block' : 'none',
+  marginTop: '52px',
   padding: '20px 20px 0',
   height: 'calc(100vh - 52px)',
   backgroundColor: 'white',
