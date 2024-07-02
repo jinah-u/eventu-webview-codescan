@@ -2,7 +2,7 @@ declare module 'Search' {
   import dayjs from 'dayjs';
   type SearchIndexType = 'keyword' | 'event';
   type MultiMatchType = 'phrase' | 'bool_prefix' | 'cross_fields' | 'phrase_prefix';
-  type SearchQueryType = 'word' | 'endlineEvent' | 'brandPrize' | 'applyTypeEvent' | 'byEventIds';
+  type SearchQueryType = 'word' | 'endlineEvent' | 'brandPrize' | 'kindsOfEvent' | 'byEventIds';
 
   interface Keyword {
     keyword: string;
@@ -23,7 +23,7 @@ declare module 'Search' {
     applyTypeId: number;
   }
 
-  interface ApplyEventRequest extends SearchCommonOptions {
+  interface EventRequest extends SearchCommonOptions {
     applyTypeId: number;
     keywordId?: number;
   }
@@ -140,6 +140,8 @@ declare module 'Search' {
   interface PopularKeyword {
     popularKeywordId: number;
     keywordId: number;
+    keywordNm: string;
+    thumbnailImgUrl: string;
     displayOrder: number;
     displayDate: dayjs | number;
     registerDtm: dayjs | number;

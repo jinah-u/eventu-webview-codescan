@@ -8,13 +8,17 @@ interface SearchInputProps extends InputBaseProps {
 }
 
 const SearchInputContainer = styled('div')(({ theme }) => ({
-  display: 'grid',
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
   padding: '6px 16px',
   width: '100%',
+  height: '42px',
   minWidth: 280,
   border: `1px solid ${theme.palette.black10.main}`,
   borderRadius: '16px',
   gridTemplateColumns: 'auto 18px',
+  boxSizing: 'border-box',
 }));
 
 const SearchInputBase = styled(InputBase)(({ theme }) => ({

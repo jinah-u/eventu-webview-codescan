@@ -15,9 +15,7 @@ interface SearchActiveProps {
   addRecentKeyword: (searchWord: string) => void;
 }
 
-const SearchActiveWrapper = styled('div', {
-  shouldForwardProp: prop => prop !== 'isShow',
-})<IsShowProps>(({ isShow }) => ({
+const SearchActiveContainer = styled('div')<IsShowProps>(({ isShow }) => ({
   display: isShow ? 'block' : 'none',
 }));
 
@@ -58,7 +56,7 @@ const SearchActive = ({
       });
 
   return (
-    <SearchActiveWrapper isShow={!searchWordParam || (!!searchWordParam && isResearching)}>
+    <SearchActiveContainer isShow={!searchWordParam || (!!searchWordParam && isResearching)}>
       {/* 기본(최근검색어) */}
       <SearchNoData
         recentKeywords={recentKeywords}
@@ -70,6 +68,7 @@ const SearchActive = ({
 
       {/* 검색어입력중 */}
       <SearchActiveList
+        inputText={inputText}
         matchKeywords={matchKeywords}
         setIsResearching={setIsResearching}
         addRecentKeyword={addRecentKeyword}
@@ -85,7 +84,7 @@ const SearchActive = ({
         addRecentKeyword={addRecentKeyword}
         isShow={!!inputText && matchKeywords.length === 0}
       />
-    </SearchActiveWrapper>
+    </SearchActiveContainer>
   );
 };
 export default SearchActive;

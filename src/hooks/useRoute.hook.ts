@@ -221,6 +221,29 @@ const useRoute = () => {
           isBottomTab: false,
         };
         break;
+      case 'popular':
+        returnData = {
+          path: '/event/popular/:keywordId',
+          title: '인기 브랜드/경품',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'popularTotal':
+        returnData = {
+          path: '/event/popular/total',
+          title: '참여별 이벤트',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          rightBtn: { type: 'search' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
       case 'monthlyEvent':
         returnData = {
           path: '/monthly-event/:status/:eventId',

@@ -77,10 +77,10 @@ const BrandPrizeDetail = () => {
     !!newTabInfoData && setTabInfo([{ text: '전체', value: 0 }, ...newTabInfoData]);
   }, [eventApplyTypes.data]);
 
-  const searchBrandPrizeEvents = async (pageParam: number) => {
+  const searchKindsOfEvents = async (pageParam: number) => {
     const searchOptions: SearchOptions = {
       index: 'event',
-      queryType: 'applyTypeEvent',
+      queryType: 'kindsOfEvent',
       resultColumn: [
         'event_id',
         'event_nm',
@@ -106,8 +106,8 @@ const BrandPrizeDetail = () => {
   };
 
   const brandPrizeEvents = useInfiniteQuery({
-    queryKey: ['searchBrandPrizeEvents', activeTab, keywordId],
-    queryFn: ({ pageParam, queryKey }) => searchBrandPrizeEvents(pageParam),
+    queryKey: ['brandPrizeEvents', activeTab, keywordId],
+    queryFn: ({ pageParam, queryKey }) => searchKindsOfEvents(pageParam),
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;
@@ -168,7 +168,7 @@ const BrandPrizeDetail = () => {
                           // image={eventData.thumbnail_img_url}
                           image={'https://thumb.mt.co.kr/06/2023/12/2023122717243956031_2.jpg'}
                           eventNm={eventData.event_nm}
-                          paticipants={eventData.total_apply_member_cnt || 0}
+                          participants={eventData.total_apply_member_cnt || 0}
                           eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
                           prizeList={[
                             eventData.apply_platform_nm || '',

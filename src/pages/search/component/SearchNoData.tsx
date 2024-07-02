@@ -16,19 +16,15 @@ interface SearchNoDataProps extends IsShowProps {
 interface NoResultItemProps {
   noSearchResult: boolean | undefined;
 }
-interface NoResultImgWrapperProps {
-  isWithText: boolean;
-}
 
-const SearchNoDataWrapper = styled('div', {
-  shouldForwardProp: prop => prop !== 'isShow',
-})<IsShowProps>(({ isShow }) => ({
+const SearchNoDataContainer = styled('div')<IsShowProps>(({ isShow }) => ({
   display: isShow ? 'block' : 'none',
+  marginTop: '52px',
   padding: '20px 20px 0',
+  height: 'calc(100vh - 52px)',
+  backgroundColor: 'white',
 }));
-const NoResultImgWrapper = styled('div', {
-  shouldForwardProp: prop => prop !== 'isWithText',
-})<NoResultImgWrapperProps>(({ isWithText }) => ({
+const NoResultImgWrapper = styled('div')<{ isWithText: boolean }>(({ isWithText }) => ({
   display: 'flex',
   justifyContent: 'center',
   alignItems: 'center',
@@ -61,7 +57,7 @@ const SearchNoData = ({
   isShow,
 }: SearchNoDataProps) => {
   return (
-    <SearchNoDataWrapper isShow={isShow}>
+    <SearchNoDataContainer isShow={isShow}>
       {noMatchKeyword || noSearchResult || recentKeywords?.length === 0 ? (
         <NoResultItem noSearchResult={noSearchResult} />
       ) : (
@@ -80,7 +76,7 @@ const SearchNoData = ({
         setIsResearching={setIsResearching}
         addRecentKeyword={addRecentKeyword}
       />
-    </SearchNoDataWrapper>
+    </SearchNoDataContainer>
   );
 };
 

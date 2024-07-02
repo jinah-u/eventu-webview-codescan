@@ -8,6 +8,7 @@ export interface BrandPrizeItemProps {
   rank?: number;
   textAlign?: CSSProperties['textAlign'];
   isRank?: boolean;
+  isSelect?: boolean;
   onClick?: () => void;
 }
 const BrandPrizeItemContainer = styled('div')(() => ({
@@ -15,13 +16,14 @@ const BrandPrizeItemContainer = styled('div')(() => ({
   minWidth: 100,
   display: 'inline-block',
 }));
-const BrandPrizeItemImg = styled('img')({
+const BrandPrizeItemImg = styled('img')<{ isSelect: boolean }>(({ theme, isSelect }) => ({
   width: '100%',
   minWidth: 100,
   borderRadius: 20,
+  border: isSelect ? `1px solid ${theme.palette.brand50.main}` : 'none',
   textAlign: 'center',
   boxShadow: '0px 0px 4px 0px rgba(0, 0, 0, 0.10)',
-});
+}));
 const BrandPrizeItemKeyword = styled('div')<Pick<BrandPrizeItemProps, 'textAlign'>>(
   ({ theme, textAlign }) => ({
     ...theme.typography.body3,
@@ -43,11 +45,12 @@ const BrandPrizeItem = ({
   image = defaultImg,
   textAlign = 'center',
   isRank = false,
+  isSelect = false,
   onClick,
 }: BrandPrizeItemProps) => {
   return (
     <BrandPrizeItemContainer onClick={onClick}>
-      <BrandPrizeItemImg src={image} alt={title} />
+      <BrandPrizeItemImg src={image} alt={title} isSelect={isSelect} />
       <BrandPrizeItemKeyword textAlign={textAlign}>
         {isRank && <ItemIndex>{rank + '  '}</ItemIndex>}
         {title}
