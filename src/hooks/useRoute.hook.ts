@@ -232,6 +232,38 @@ const useRoute = () => {
           isBottomTab: false,
         };
         break;
+      case 'setting':
+        returnData = {
+          path: '/mypage/setting',
+          title: '설정',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'terms':
+        returnData = {
+          path: '/mypage/setting/terms',
+          title: '약관 및 정책',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'termsDetail':
+        returnData = {
+          path: '/mypage/setting/terms/:termId',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: false,
+          isBottomTab: false,
+        };
+        break;
       default:
         returnData = {
           path: '/',
