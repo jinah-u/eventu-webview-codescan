@@ -104,7 +104,7 @@ const DesignSystem = () => {
           <ListItem>
             <EventCard
               eventContent={'이벤트 내용'}
-              paticipants={201}
+              participants={201}
               eventNm={'이벤트 제목'}
               eventEndDt={dayjs().add(7, 'days')}
               eventApplyType={0}
@@ -116,7 +116,7 @@ const DesignSystem = () => {
           <ListItem>
             <EventCard
               eventContent={'이벤트 내용'}
-              paticipants={201}
+              participants={201}
               eventNm={'이벤트 제목'}
               eventEndDt={dayjs().add(7, 'hour')}
               eventApplyType={0}

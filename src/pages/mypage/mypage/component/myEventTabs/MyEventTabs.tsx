@@ -74,7 +74,7 @@ const MyEventTabs = () => {
                 {group?.list.map(item => (
                   <EventCard
                     eventNm={'이벤트 ' + item.eventId}
-                    paticipants={0}
+                    participants={0}
                     eventEndDt={dayjs()}
                     eventApplyType={1}
                     prizeList={[]}

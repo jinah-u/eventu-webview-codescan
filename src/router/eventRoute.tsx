@@ -5,6 +5,7 @@ import BrandPrize from '../pages/event/BrandPrize';
 import BrandPrizeDetail from '../pages/event/BrandPrizeDetail';
 import ApplyTypeEvent from '../pages/event/ApplyTypeEvent';
 import PopularBrandPrize from '../pages/event/PopularBrandPrize';
+import PopularBrandPrizeTotal from '../pages/event/PopularBrandPrizeTotal';
 
 const eventRoute: RouteObject = {
   path: 'event',
@@ -19,7 +20,8 @@ const eventRoute: RouteObject = {
     { path: 'brand-prize', element: <BrandPrize /> },
     { path: 'brand-prize/:keywordId', element: <BrandPrizeDetail /> },
     { path: 'apply-type', element: <ApplyTypeEvent /> },
-    { path: 'popular', element: <PopularBrandPrize /> },
+    { path: 'popular/:keywordId', element: <PopularBrandPrize /> },
+    { path: 'popular/total', element: <PopularBrandPrizeTotal /> },
   ],
 };
 export default eventRoute;

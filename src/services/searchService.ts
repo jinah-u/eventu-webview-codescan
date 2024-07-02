@@ -1,6 +1,5 @@
 import Api from './api';
 import {
-  ApplyEventRequest,
   BrandPrizeRequest,
   EventApplyType,
   PopularKeyword,
@@ -9,32 +8,33 @@ import {
   SearchQueryType,
   WordSearchRequest,
   SearchByEventIdRequest,
+  EventRequest,
 } from 'Search';
 import {
   wordSearchQuery,
   endlineEventQuery,
   brandPrizeQuery,
-  applyTypeEventQuery,
   byEventIdsQuery,
+  kindsOfEventQuery,
 } from '../utils/elasticsearchQuerys';
 
 class SearchService {
   api: Api;
 
   constructor() {
-    this.api = new Api(`${process.env.REACT_APP_REST_API_URL}/v1`);
-    // this.api = new Api(`http://localhost:8080/v1`);
+    // this.api = new Api(`${process.env.REACT_APP_REST_API_URL}/v1`);
+    this.api = new Api(`http://localhost:8080/v1`);
   }
 
   setSearchQuery = (queryType: SearchQueryType, queryOptions: any) => {
     let searchQuery;
     if (queryType === 'word') searchQuery = wordSearchQuery(queryOptions as WordSearchRequest);
     else if (queryType === 'endlineEvent')
-      searchQuery = endlineEventQuery(queryOptions as ApplyEventRequest);
+      searchQuery = endlineEventQuery(queryOptions as EventRequest);
     else if (queryType === 'brandPrize')
       searchQuery = brandPrizeQuery(queryOptions as BrandPrizeRequest);
-    else if (queryType === 'applyTypeEvent')
-      searchQuery = applyTypeEventQuery(queryOptions as ApplyEventRequest);
+    else if (queryType === 'kindsOfEvent')
+      searchQuery = kindsOfEventQuery(queryOptions as EventRequest);
     else if (queryType === 'byEventIds')
       searchQuery = byEventIdsQuery(queryOptions as SearchByEventIdRequest);
     return searchQuery;

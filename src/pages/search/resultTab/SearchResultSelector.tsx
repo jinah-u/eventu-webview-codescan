@@ -16,14 +16,11 @@ interface SearchResultSelectorProps {
   isShow: boolean;
 }
 
-const SearchResultSelectorWrapper = styled('div', {
-  shouldForwardProp: prop => prop !== 'isShow',
-})<IsShowProps>(({ isShow }) => ({
+const SearchResultSelectorContainer = styled('div')<{ isShow: boolean }>(({ isShow }) => ({
   display: isShow ? 'block' : 'none',
 }));
 const ResultContiner = styled('div')(({ theme }) => ({
   paddingTop: '16px',
-  backgroundColor: theme.palette.black2.main,
 }));
 
 const SearchResultSelector = ({
@@ -40,13 +37,16 @@ const SearchResultSelector = ({
     { text: '이벤트', value: 2, count: totalEventCnt },
   ];
 
-  const initialActiveTab =
-    !totalBrandPrizeCnt || !totalEventCnt ? (!totalBrandPrizeCnt ? 2 : 1) : 0;
-
   const [searchParams, setSearchParms] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
 
-  const [activeTab, setActiveTab] = useState<number>(initialActiveTab);
+  const [activeTab, setActiveTab] = useState<number>(0);
+
+  useEffect(() => {
+    const initialActiveTab =
+      !totalBrandPrizeCnt || !totalEventCnt ? (!totalBrandPrizeCnt ? 2 : 1) : 0;
+    setActiveTab(initialActiveTab);
+  }, [totalBrandPrizeCnt, totalEventCnt]);
 
   useEffect(() => {
     screenReset();
@@ -79,7 +79,7 @@ const SearchResultSelector = ({
   };
 
   return (
-    <SearchResultSelectorWrapper isShow={isShow}>
+    <SearchResultSelectorContainer isShow={isShow}>
       <ListTabs
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -100,7 +100,7 @@ const SearchResultSelector = ({
         {activeTab === 1 && <SearchKeywordResult />}
         {activeTab === 2 && <SearchEventResult />}
       </ResultContiner>
-    </SearchResultSelectorWrapper>
+    </SearchResultSelectorContainer>
   );
 };
 

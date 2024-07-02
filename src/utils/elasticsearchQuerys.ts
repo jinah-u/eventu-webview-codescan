@@ -1,6 +1,6 @@
 import {
-  ApplyEventRequest,
   BrandPrizeRequest,
+  EventRequest,
   MatchQueryOptions,
   MultiMatchType,
   SearchByEventIdRequest,
@@ -115,12 +115,7 @@ export const wordSearchQuery = ({
 };
 
 // 마감임박 이벤트
-export const endlineEventQuery = ({
-  size,
-  resultColumn,
-  start,
-  applyTypeId,
-}: ApplyEventRequest) => {
+export const endlineEventQuery = ({ size, resultColumn, start, applyTypeId }: EventRequest) => {
   const today = new Date();
   const startRange = new Date(today).setHours(0, 0, 0, 0) / 1000;
   const endRange = new Date(today.setDate(today.getDate() + 3)).setHours(0, 0, 0, 0) / 1000;
@@ -155,14 +150,14 @@ export const brandPrizeQuery = ({ size, resultColumn, start, applyTypeId }: Bran
   return searchQuery(newQuery);
 };
 
-// 경품별 이벤트
-export const applyTypeEventQuery = ({
+// 조건별 이벤트 목록 (응모타입별, 경품별)
+export const kindsOfEventQuery = ({
   size,
   resultColumn,
   start,
   applyTypeId,
   keywordId,
-}: ApplyEventRequest) => {
+}: EventRequest) => {
   const today = new Date();
   const startRange = new Date(today).setHours(0, 0, 0, 0) / 1000;
   const newQuery: SearchQueryOptions = {

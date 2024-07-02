@@ -7,7 +7,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { SearchService } from '../../../services/searchService';
 import dayjs from 'dayjs';
 
-const SearchResultListWrapper = styled('div')({
+const SearchResultListContainer = styled('div')({
   marginTop: '50px',
   padding: '0 20px 40px',
 });
@@ -74,7 +74,7 @@ const SearchEventResult = () => {
   });
 
   return (
-    <SearchResultListWrapper>
+    <SearchResultListContainer>
       <ResultTitle>이벤트</ResultTitle>
       <InfiniteScroll useInfiniteQueryResult={eventResults}>
         {eventResults.data?.pages.map((group: any, index: number) => (
@@ -87,7 +87,7 @@ const SearchEventResult = () => {
                   // image={eventData.thumbnail_img_url}
                   image={'https://thumb.mt.co.kr/06/2023/12/2023122717243956031_2.jpg'}
                   eventNm={eventData.event_nm}
-                  paticipants={eventData.total_apply_member_cnt || 0}
+                  participants={eventData.total_apply_member_cnt || 0}
                   eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
                   prizeList={[
                     eventData.apply_platform_nm || '',
@@ -102,7 +102,7 @@ const SearchEventResult = () => {
           </ResultItemsWrapper>
         ))}
       </InfiniteScroll>
-    </SearchResultListWrapper>
+    </SearchResultListContainer>
   );
 };
 

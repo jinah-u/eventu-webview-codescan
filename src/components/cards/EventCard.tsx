@@ -7,7 +7,7 @@ import { eventStore } from 'stores';
 
 export interface EventCardType {
   eventNm: string;
-  paticipants: number;
+  participants: number;
   eventEndDt: dayjs.Dayjs;
   eventApplyType: number;
   eventContent?: string;
@@ -16,7 +16,7 @@ export interface EventCardType {
 }
 export interface EventCardProps extends CardProps {
   eventNm: string;
-  paticipants: number;
+  participants: number;
   eventEndDt: dayjs.Dayjs;
   eventApplyType: number;
   eventContent?: string;
@@ -38,6 +38,9 @@ const DescBottomBox = styled(Box)({
 const EventChipsList = styled(Box)({
   display: 'flex',
   gap: '8px',
+  overflowX: 'scroll',
+  scrollbarWidth: 'none',
+  webkitScrollbar: 'none',
 });
 const EventCardContent = styled(CardContent)({
   display: 'grid',
@@ -57,10 +60,10 @@ const EventCardTitle = styled(Typography)(() => ({
 const EventCard = ({
   image = defaultCardImg,
   eventNm,
-  paticipants,
-  eventEndDt,
+  participants = 0,
+  eventEndDt = dayjs.unix(0),
   eventContent,
-  prizeList,
+  prizeList = [],
   eventApplyType,
   ...props
 }: EventCardProps) => {
@@ -85,7 +88,7 @@ const EventCard = ({
               {dateTimeUtils.eventEndDateCalculation(eventEndDt)}
             </EventUTypography>
             <EventUTypography typographyKey="body3" colorKey="black40">
-              {paticipants}명 참여중
+              {participants}명 참여중
             </EventUTypography>
           </DescBottomBox>
         </DescBox>

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { IsShowProps, SearchEventResponse, SearchKeywordResponse } from 'Search';
+import { SearchEventResponse, SearchKeywordResponse } from 'Search';
 import useSearchQuery from '../../queries/useSearchQuery';
 import { useSearchParams } from 'react-router-dom';
 import SearchNoData from './component/SearchNoData';
@@ -15,9 +15,7 @@ interface SearchResultProps {
   addRecentKeyword: (searchWord: string) => void;
 }
 
-const SearchResultWrapper = styled('div', {
-  shouldForwardProp: prop => prop !== 'isShow',
-})<IsShowProps>(({ isShow }) => ({
+const SearchResultContainer = styled('div')<{ isShow: boolean }>(({ isShow }) => ({
   display: isShow ? 'block' : 'none',
 }));
 
@@ -125,7 +123,7 @@ const SearchResult = ({
   );
 
   return (
-    <SearchResultWrapper isShow={!!searchWordParam && !isResearching}>
+    <SearchResultContainer isShow={!!searchWordParam && !isResearching}>
       {/* 검색결과없음 */}
       <SearchNoData
         noSearchResult
@@ -145,7 +143,7 @@ const SearchResult = ({
         isResearching={isResearching}
         isShow={!!searchWordParam && isSearchResult}
       />
-    </SearchResultWrapper>
+    </SearchResultContainer>
   );
 };
 export default SearchResult;

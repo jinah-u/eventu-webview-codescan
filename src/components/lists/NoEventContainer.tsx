@@ -1,16 +1,11 @@
-import { styled, Theme } from '@mui/material';
+import { styled } from '@mui/material';
 import { ReactComponent as EventBox } from 'assets/images/list/gray_event_box.svg';
 
 interface NoEventContainerProps {
   minusHeight?: number;
 }
-interface ThemeProps {
-  theme: Theme;
-}
 
-const Background = styled('div', {
-  shouldForwardProp: prop => prop !== 'minusHeight',
-})<NoEventContainerProps>(({ theme, minusHeight }: NoEventContainerProps & ThemeProps) => ({
+const Background = styled('div')<{ minusHeight: number }>(({ theme, minusHeight }) => ({
   position: 'absolute',
   bottom: 0,
   display: 'flex',
@@ -45,7 +40,7 @@ const Info = styled('p')(({ theme }) => ({
   lineHeight: '24px',
 }));
 
-const NoEventContainer = ({ minusHeight }: NoEventContainerProps) => {
+const NoEventContainer = ({ minusHeight = 0 }: NoEventContainerProps) => {
   return (
     <Background minusHeight={minusHeight}>
       <Contents>

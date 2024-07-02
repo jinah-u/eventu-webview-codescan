@@ -46,7 +46,7 @@ const Home = () => {
           items={[
             {
               eventNm: '서울시민과 함께하는 시민참여 따릉이 재배치 이벤트',
-              paticipants: 4,
+              participants: 4,
               eventEndDt: dayjs(),
               eventApplyType: 1,
               eventContent: '',
@@ -55,7 +55,7 @@ const Home = () => {
             },
             {
               eventNm: '신메뉴 출시기념 치킨 이벤트',
-              paticipants: 512,
+              participants: 512,
               eventEndDt: dayjs().add(1, 'day'),
               eventApplyType: 2,
               eventContent: '',
@@ -64,7 +64,7 @@ const Home = () => {
             },
             {
               eventNm: '겨울 이벤트 참여하고 스키장가자!',
-              paticipants: 32,
+              participants: 32,
               eventEndDt: dayjs().add(2, 'day'),
               eventApplyType: 3,
               eventContent: '',

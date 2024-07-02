@@ -7,7 +7,7 @@ import { SearchOptions } from 'Search';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { SearchService } from '../../../services/searchService';
 
-const SearchResultListWrapper = styled('div')({
+const SearchResultListContainer = styled('div')({
   marginTop: '50px',
   padding: '0 20px 40px',
 });
@@ -61,7 +61,7 @@ const SearchKeywordResult = () => {
   });
 
   return (
-    <SearchResultListWrapper>
+    <SearchResultListContainer>
       <ResultTitle>브랜드/경품</ResultTitle>
       <InfiniteScroll useInfiniteQueryResult={brandPrizeResults}>
         {brandPrizeResults.data?.pages.map((group: any, index: number) => (
@@ -83,7 +83,7 @@ const SearchKeywordResult = () => {
           </ResultItemsWrapper>
         ))}
       </InfiniteScroll>
-    </SearchResultListWrapper>
+    </SearchResultListContainer>
   );
 };
 

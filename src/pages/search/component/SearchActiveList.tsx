@@ -13,9 +13,7 @@ interface KeywordLineWrapperProps extends Keyword {
   onClick: () => void;
 }
 
-const SearchActiveListWrapper = styled('div', {
-  shouldForwardProp: prop => prop !== 'isShow',
-})<IsShowProps>(({ isShow }) => ({
+const SearchActiveListWrapper = styled('div')<{ isShow: boolean }>(({ isShow }) => ({
   display: isShow ? 'block' : 'none',
   padding: '20px 20px 0',
 }));
