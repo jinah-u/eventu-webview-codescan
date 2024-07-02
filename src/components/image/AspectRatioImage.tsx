@@ -1,13 +1,17 @@
 import { Skeleton, styled } from '@mui/material';
+import { CSSProperties } from 'react';
 
-interface ImageProps extends React.ComponentProps<'img'> {
+interface AspectRatioImageProps extends React.ComponentProps<'img'> {
   ratio: {
     x: number;
     y: number;
   };
   isLoading?: boolean;
+  objectFit?: CSSProperties['objectFit'];
+  objectPosition?: CSSProperties['objectPosition'];
 }
-interface ImageContainerProps extends Pick<ImageProps, 'ratio'> {}
+interface ImageContainerProps extends Pick<AspectRatioImageProps, 'ratio'> {}
+interface ImageProps extends Pick<AspectRatioImageProps, 'objectFit' | 'objectPosition'> {}
 
 const S = {
   ImageContainer: styled('div')<ImageContainerProps>`
@@ -15,12 +19,14 @@ const S = {
     padding-bottom: ${({ ratio }) => ((ratio.y / ratio.x) * 100).toFixed(2)}%;
     overflow: hidden;
   `,
-  Image: styled('img')`
+  Image: styled('img')<ImageProps>`
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
+    ${({ objectFit }) => !!objectFit && `object-fit: ${objectFit};`}
+    ${({ objectPosition }) => !!objectPosition && `object-position: ${objectPosition};`}
   `,
   Skeleton: styled(Skeleton)`
     position: absolute;
@@ -31,7 +37,7 @@ const S = {
   `,
 };
 
-const AspectRatioImage = ({ ratio, isLoading, style, ...props }: ImageProps) => {
+const AspectRatioImage = ({ ratio, isLoading, style, ...props }: AspectRatioImageProps) => {
   return (
     <S.ImageContainer ratio={ratio} style={style}>
       {!isLoading ? <S.Image {...props} /> : <S.Skeleton variant="rectangular" />}

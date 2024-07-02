@@ -1,15 +1,18 @@
-import { Box, Card, CardContent, CardMedia, CardProps, Typography, styled } from '@mui/material';
+import { Box, Card, CardContent, CardProps, Typography, styled } from '@mui/material';
 import { EventUChip, EventUTypography } from 'components';
 import dayjs from 'dayjs';
 import { dateTimeUtils } from 'utils';
-import defaultCardImg from 'assets/images/card/default_event_card.png';
+import fallbackCardImg from 'assets/images/card/fallback_event_card.png';
 import { eventStore } from 'stores';
+import AspectRatioImage from 'components/image/AspectRatioImage';
+import { useState } from 'react';
 
 export interface EventCardType {
   eventNm: string;
   paticipants: number;
   eventEndDt: dayjs.Dayjs;
   eventApplyType: number;
+  eventApplyPlatform?: number;
   eventContent?: string;
   prizeList: string[];
   image?: string;
@@ -19,11 +22,28 @@ export interface EventCardProps extends CardProps {
   paticipants: number;
   eventEndDt: dayjs.Dayjs;
   eventApplyType: number;
+  eventApplyPlatform?: number;
   eventContent?: string;
   prizeList: string[];
   image?: string;
 }
-const EventCardImg = styled(CardMedia)({});
+
+const EventCardImg = styled(AspectRatioImage)`
+  border-radius: 12px;
+`;
+const PlatformIconWrapper = styled('div')`
+  width: 32px;
+  height: 32px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: ${({ theme }) => theme.palette.black4.main};
+  border-radius: 100px;
+`;
+const PlatformIcon = styled('img')`
+  width: 20px;
+  height: 20px;
+`;
 const DescBox = styled(Box)({
   display: 'grid',
   gap: '6px',
@@ -54,26 +74,41 @@ const EventCardTitle = styled(Typography)(() => ({
   '-webkit-line-clamp': 2,
   '-webkit-box-orient': 'vertical',
 }));
+
 const EventCard = ({
-  image = defaultCardImg,
+  image,
   eventNm,
   paticipants,
   eventEndDt,
   eventContent,
   prizeList,
   eventApplyType,
+  eventApplyPlatform,
   ...props
 }: EventCardProps) => {
   const { applyPlatforms, applyTypes } = eventStore();
-
   const applyTypeLabel = applyTypes.find(t => t.value === eventApplyType)?.label;
+  const applyPlatformIconUrl = applyPlatforms.find(t => t.value === eventApplyPlatform)?.iconUrl;
+
+  const [cardImg, setCardImg] = useState(image);
 
   return (
     <Card {...props}>
       <EventCardContent>
-        <EventCardImg src={image} />
+        <EventCardImg
+          ratio={{ x: 280, y: 156 }}
+          objectFit="cover"
+          objectPosition="top"
+          src={cardImg}
+          onError={() => setCardImg(fallbackCardImg)}
+        />
         <DescBox>
           <EventChipsList>
+            {!!applyPlatformIconUrl && (
+              <PlatformIconWrapper>
+                <PlatformIcon src={applyPlatformIconUrl} />
+              </PlatformIconWrapper>
+            )}
             {prizeList.map((prize, idx) => (
               <EventUChip key={idx} label={prize} chiptype="filled" />
             ))}

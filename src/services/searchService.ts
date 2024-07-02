@@ -49,6 +49,7 @@ class SearchService {
     searchWord,
     applyTypeId,
     keywordId,
+    eventIds,
   }: SearchOptions) => {
     const path = `/${index}/search`;
 
@@ -59,6 +60,7 @@ class SearchService {
       searchWord: searchWord,
       applyTypeId: applyTypeId,
       keywordId: keywordId,
+      eventIds: eventIds,
       index: index,
     };
 
@@ -76,6 +78,7 @@ class SearchService {
     searchWord,
     applyTypeId,
     keywordId,
+    eventIds,
   }: SearchOptions) => {
     const path = `/${index}/search`;
 
@@ -86,6 +89,7 @@ class SearchService {
       searchWord: searchWord,
       applyTypeId: applyTypeId,
       keywordId: keywordId,
+      eventIds: eventIds,
       index: index,
     };
 
