@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { SearchEventResponse, SearchKeywordResponse } from 'Search';
+import { IsShowProps, SearchEventResponse, SearchKeywordResponse } from 'Search';
 import useSearchQuery from '../../queries/useSearchQuery';
 import { useSearchParams } from 'react-router-dom';
 import SearchNoData from './component/SearchNoData';
@@ -15,7 +15,7 @@ interface SearchResultProps {
   addRecentKeyword: (searchWord: string) => void;
 }
 
-const SearchResultContainer = styled('div')<{ isShow: boolean }>(({ isShow }) => ({
+const SearchResultContainer = styled('div')<IsShowProps>(({ isShow }) => ({
   display: isShow ? 'block' : 'none',
 }));
 

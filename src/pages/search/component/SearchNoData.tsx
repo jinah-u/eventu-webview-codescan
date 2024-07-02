@@ -17,7 +17,7 @@ interface NoResultItemProps {
   noSearchResult: boolean | undefined;
 }
 
-const SearchNoDataContainer = styled('div')<{ isShow: boolean }>(({ isShow }) => ({
+const SearchNoDataContainer = styled('div')<IsShowProps>(({ isShow }) => ({
   display: isShow ? 'block' : 'none',
   marginTop: '52px',
   padding: '20px 20px 0',

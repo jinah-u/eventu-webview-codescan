@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import SearchNoData from './component/SearchNoData';
 import SearchActiveList from './component/SearchActiveList';
-import { SearchKeywordResponse } from 'Search';
+import { IsShowProps, SearchKeywordResponse } from 'Search';
 import useSearchQuery from '../../queries/useSearchQuery';
 import { styled } from '@mui/material';
 import { useSearchParams } from 'react-router-dom';
@@ -15,7 +15,7 @@ interface SearchActiveProps {
   addRecentKeyword: (searchWord: string) => void;
 }
 
-const SearchActiveContainer = styled('div')<{ isShow: boolean }>(({ isShow }) => ({
+const SearchActiveContainer = styled('div')<IsShowProps>(({ isShow }) => ({
   display: isShow ? 'block' : 'none',
 }));
 
@@ -68,6 +68,7 @@ const SearchActive = ({
 
       {/* 검색어입력중 */}
       <SearchActiveList
+        inputText={inputText}
         matchKeywords={matchKeywords}
         setIsResearching={setIsResearching}
         addRecentKeyword={addRecentKeyword}

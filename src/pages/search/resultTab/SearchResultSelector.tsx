@@ -7,16 +7,15 @@ import SearchEventResult from './SearchEventResult';
 import { useSearchParams } from 'react-router-dom';
 import ListTabs from '../../../components/lists/ListTabs';
 
-interface SearchResultSelectorProps {
+interface SearchResultSelectorProps extends IsShowProps {
   totalBrandPrizeResults: Array<SearchKeywordResponse>;
   totalEventResults: Array<SearchEventResponse>;
   totalBrandPrizeCnt: number;
   totalEventCnt: number;
   isResearching: boolean;
-  isShow: boolean;
 }
 
-const SearchResultSelectorContainer = styled('div')<{ isShow: boolean }>(({ isShow }) => ({
+const SearchResultSelectorContainer = styled('div')<IsShowProps>(({ isShow }) => ({
   display: isShow ? 'block' : 'none',
 }));
 

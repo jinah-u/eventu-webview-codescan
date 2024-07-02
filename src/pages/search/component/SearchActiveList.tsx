@@ -5,15 +5,17 @@ import { useNavigate } from 'react-router-dom';
 import React from 'react';
 
 interface SearchActiveListProps extends IsShowProps {
+  inputText: string;
   matchKeywords: Array<SearchKeywordResponse>;
   setIsResearching: React.Dispatch<React.SetStateAction<boolean>>;
   addRecentKeyword: (searchWord: string) => void;
 }
 interface KeywordLineWrapperProps extends Keyword {
+  inputText: string;
   onClick: () => void;
 }
 
-const SearchActiveListWrapper = styled('div')<{ isShow: boolean }>(({ isShow }) => ({
+const SearchActiveListWrapper = styled('div')<IsShowProps>(({ isShow }) => ({
   display: isShow ? 'block' : 'none',
   marginTop: '52px',
   padding: '20px 20px 0',
@@ -42,16 +44,28 @@ const HighLight = styled('span')(({ theme }) => ({
   color: theme.palette.brand50.main,
 }));
 
-const KeywordLine = ({ keyword, onClick }: KeywordLineWrapperProps) => {
+const KeywordLine = ({ keyword, inputText, onClick }: KeywordLineWrapperProps) => {
+  const prefix = keyword.split(inputText)[0];
+  const suffix = keyword.replace(prefix + inputText, '');
+
   return (
     <KeywordLineWrapper onClick={onClick}>
       <IconItem />
-      <KeywordText>{keyword}</KeywordText>
+      {keyword.includes(inputText) ? (
+        <KeywordText>
+          {prefix}
+          <HighLight>{inputText}</HighLight>
+          {suffix}
+        </KeywordText>
+      ) : (
+        <KeywordText>{keyword}</KeywordText>
+      )}
     </KeywordLineWrapper>
   );
 };
 
 const SearchActiveList = ({
+  inputText,
   matchKeywords,
   setIsResearching,
   addRecentKeyword,
@@ -71,6 +85,7 @@ const SearchActiveList = ({
         <KeywordLine
           key={matchKeyword.keyword_id}
           keyword={matchKeyword.keyword_nm}
+          inputText={inputText}
           onClick={() => handleClickKeyword(matchKeyword.keyword_nm)}
         />
       ))}
