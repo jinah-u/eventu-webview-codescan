@@ -1,6 +1,5 @@
 import { styled } from '@mui/material';
 import { useForm } from 'react-hook-form';
-import { ReactComponent as EmptyProfileSvg } from 'assets/images/empty/empty_profile.svg';
 import emptyProfile from 'assets/images/empty/empty_profile.png';
 import { ReactComponent as PenIconSvg } from 'assets/icons/ico_pen.svg';
 import { eventUColor } from 'constants/colors';
@@ -10,15 +9,14 @@ import {
   useCheckSession,
   useUpdateProfile,
   useUploadProfileImage,
-} from '../../../../queries/useMemberQuery';
+} from 'queries/useMemberQuery';
 import { useEffect, useState } from 'react';
 import EventUInput from 'components/forms/EventUInput';
-import { PostMessageService } from '../../../../services';
+import { PostMessageService } from 'services';
 import useImgCrop from 'hooks/useImgCrop.hook';
 import { fileUtils } from 'utils';
-import { ModifyProfile } from '../../../../types/member';
-import { useModal, useRoute } from '../../../../hooks';
-import { useBlocker } from 'react-router-dom';
+import { ModifyProfile } from 'types/member';
+import { useModal, useRoute } from 'hooks';
 
 const Container = styled('div')`
   display: flex;
@@ -33,13 +31,6 @@ const ProfileWrapper = styled('div')`
   width: 148px;
   height: 148px;
   position: relative;
-`;
-
-const EmptyProfileImage = styled(EmptyProfileSvg)`
-  width: 148px;
-  height: 148px;
-  border-radius: 25%;
-  overflow: hidden;
 `;
 
 const ProfileImage = styled('img')`
@@ -256,33 +247,8 @@ const Profile = () => {
   const handleCrop = async () => {
     const base64 = await openCropBase64({ width: 640, height: 640 });
     setProfileImageBase64(base64);
-    const imgFile = base64ToFile(base64, 'profile');
+    const imgFile = fileUtils.convertBase64ToFile(base64, 'profile');
     setValue('file', imgFile);
-  };
-
-  const base64ToFile = (base64: string, filename: string): File => {
-    const arr = base64.split(',');
-    const mime = arr
-      .at(0)
-      ?.match(/:(.*?);/)
-      ?.at(1);
-    let extension = '';
-    const match = base64.match(/^data:(image\/[a-zA-Z]+);base64,/);
-    if (match && match[1]) {
-      const mimeType = match[1];
-      extension = mimeType.split('/')[1];
-    }
-
-    const bstr = atob(arr[1]);
-    let n = bstr.length;
-    const u8arr = new Uint8Array(n);
-    while (n--) {
-      u8arr[n] = bstr.charCodeAt(n);
-    }
-
-    //extension = 'jpg';
-
-    return new File([u8arr], `${filename}.${extension}`, { type: mime });
   };
 
   useEffect(() => {
