@@ -300,6 +300,10 @@ const useRoute = () => {
     }
 
     if (option) {
+      if (option.overrides) {
+        returnData = Object.assign(returnData, option.overrides);
+      }
+
       if (option.pathParams) {
         /**
          * convert /:key to /value
@@ -311,6 +315,7 @@ const useRoute = () => {
           );
         }
       }
+
       if (option.queryParams) {
         const keys = Object.keys(option.queryParams);
         returnData.path += '?' + keys.map(key => key + '=' + option.queryParams![key]).join('&');
@@ -318,7 +323,7 @@ const useRoute = () => {
     }
 
     route(returnData);
-    to(returnData.path, { state: option?.state });
+    to(returnData.path, { state: option?.state, replace: returnData.eventType === 'replace' });
   };
   return navigate;
 };
