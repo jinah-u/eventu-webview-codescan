@@ -1,4 +1,4 @@
-import { Divider, styled, Theme } from '@mui/material';
+import { Divider, styled } from '@mui/material';
 import React, { CSSProperties } from 'react';
 
 interface ListTabsProps extends ListTabsWrapperProps {
@@ -23,16 +23,8 @@ interface TabBtnItemProps {
   showCnt?: boolean;
   onClick: () => void;
 }
-interface TabBtnStyleProps {
-  isActive?: boolean;
-}
-interface ThemeProps {
-  theme: Theme;
-}
 
-const ListTabsWrapper = styled('div', {
-  shouldForwardProp: prop => prop !== 'tabsWrapperStyle',
-})<ListTabsWrapperProps>(({ theme, tabsWrapperStyle }: ListTabsWrapperProps & ThemeProps) => ({
+const ListTabsWrapper = styled('div')<ListTabsWrapperProps>(({ theme, tabsWrapperStyle }) => ({
   ...tabsWrapperStyle,
   position: !!tabsWrapperStyle?.position ? tabsWrapperStyle?.position : 'sticky',
   display: 'flex',
@@ -46,18 +38,14 @@ const ListTabsWrapper = styled('div', {
   overflowX: 'scroll',
   top: !!tabsWrapperStyle?.top ? tabsWrapperStyle?.top : 0,
   zIndex: 10,
-
-  '&::-webkit-scrollbar': {
-    display: 'none',
-  },
+  scrollbarWidth: 'none',
+  webkitScrollbar: 'none',
 
   [theme.breakpoints.up('lg')]: {
     maxWidth: '884px',
   },
 }));
-const TabBtn = styled('button', {
-  shouldForwardProp: prop => prop !== 'isActive',
-})<TabBtnStyleProps>(({ theme, isActive = false }: TabBtnStyleProps & ThemeProps) => ({
+const TabBtn = styled('button')<{ isActive: boolean }>(({ theme, isActive = false }) => ({
   ...theme.typography.body2,
   padding: 0,
   backgroundColor: 'transparent',

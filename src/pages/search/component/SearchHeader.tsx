@@ -2,7 +2,7 @@ import { styled } from '@mui/material';
 import { ReactComponent as SearchleftArrow } from 'assets/icons/ico_search_left_arrow.svg';
 import SearchInput from './SearchInput';
 import { useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useRoute } from 'hooks';
 
 interface SearchHeaderProps {
@@ -12,17 +12,18 @@ interface SearchHeaderProps {
   setIsResearching: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-const SearchHeaderContainer = styled('div')({
-  position: 'sticky',
+const SearchHeaderWrapper = styled('div')({
+  position: 'fixed',
   top: 0,
   display: 'flex',
   justifyContent: 'center',
   alignItems: 'center',
   padding: '5px 20px',
+  width: '100%',
   backgroundColor: 'white',
   zIndex: 10,
 });
-const SearchHeaderWrapper = styled('div')({
+const SearchHeaderContainer = styled('div')({
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
@@ -69,8 +70,8 @@ const SearchHeader = ({
   const resetInputText = () => !!inputText && !!setInputText && setInputText('');
 
   return (
-    <SearchHeaderContainer>
-      <SearchHeaderWrapper>
+    <SearchHeaderWrapper>
+      <SearchHeaderContainer>
         <BackBtn onClick={handleBackBtn} />
         <SearchInput
           ref={inputRef}
@@ -83,8 +84,8 @@ const SearchHeader = ({
           onCompositionEnd={() => setIsComposing(false)}
           onKeyDown={() => setIsComposing(true)}
         />
-      </SearchHeaderWrapper>
-    </SearchHeaderContainer>
+      </SearchHeaderContainer>
+    </SearchHeaderWrapper>
   );
 };
 

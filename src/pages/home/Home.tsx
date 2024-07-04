@@ -10,13 +10,16 @@ import {
 } from 'components';
 import dayjs from 'dayjs';
 import { useGetMonthlyEventList } from 'queries/useMonthlyEventQuery';
-import mockEventCardThumbnail1 from 'assets/images/card/mock_event_card_thumbnail_1.png';
-import mockEventCardThumbnail2 from 'assets/images/card/mock_event_card_thumbnail_2.png';
-import mockEventCardThumbnail3 from 'assets/images/card/mock_event_card_thumbnail_3.png';
 import mockBrandPrize1 from 'assets/images/brandPrizes/mock_brand_prize_1.png';
 import mockBrandPrize2 from 'assets/images/brandPrizes/mock_brand_prize_2.png';
 import mockBrandPrize3 from 'assets/images/brandPrizes/mock_brand_prize_3.png';
 import mockMagazineMain1 from 'assets/images/pages/magazine/image_main_1.png';
+import useSearchQuery from 'queries/useSearchQuery';
+import { useEffect, useState } from 'react';
+import { useRoute } from 'hooks';
+import { SearchEventResponse } from 'Search';
+import useAdvertiseModal from 'hooks/useAdvertiseModal.hook';
+import { PostMessageService } from 'services';
 
 const HomeContainer = styled(Container)(({ theme }) => ({
   padding: 0,
@@ -24,7 +27,51 @@ const HomeContainer = styled(Container)(({ theme }) => ({
 }));
 const HomeStack = styled(Stack)(() => ({}));
 const Home = () => {
+  const messageService = new PostMessageService();
+  const { open: openAdvertiseModal } = useAdvertiseModal(messageService);
+
+  const { mutateAsync: search } = useSearchQuery.useGetSearchResultQuery();
   const { data: monthlyEventList, refetch: refetchMonthlyEvent } = useGetMonthlyEventList();
+
+  const [endlineTotal, setEndlineTotal] = useState<number>(0);
+  const [endlineEventList, setEndlineEventList] = useState<SearchEventResponse[]>();
+
+  const navigate = useRoute();
+
+  useEffect(() => {
+    search({
+      index: 'event',
+      queryType: 'endlineEvent',
+      resultColumn: [
+        'event_id',
+        'event_nm',
+        'apply_type_id',
+        'apply_type_nm',
+        'apply_platform_id',
+        'apply_platform_nm',
+        'event_start_dt',
+        'event_end_dt',
+        'keyword_ids',
+        'keyword_nms',
+        'thumbnail_img_url',
+        'total_apply_member_cnt',
+        'block_yn',
+        'delete_yn',
+      ],
+      size: 3,
+    }).then(res => {
+      setEndlineTotal(res.result.hits.total.value);
+      setEndlineEventList(res.result.hits.hits.map((item: any) => ({ ...item._source })));
+    });
+  }, [search]);
+
+  useEffect(() => {
+    const isHomeVisited = sessionStorage.getItem('is-home-visited-this-session') === 'Y';
+    if (!isHomeVisited) {
+      openAdvertiseModal();
+      sessionStorage.setItem('is-home-visited-this-session', 'Y');
+    }
+  }, [openAdvertiseModal]);
 
   return (
     <HomeContainer>
@@ -41,38 +88,29 @@ const Home = () => {
             { title: '카페베네 1만원권', image: mockBrandPrize3 },
           ]}
         />
+
         <EventList
           listType="home"
-          items={[
-            {
-              eventNm: '서울시민과 함께하는 시민참여 따릉이 재배치 이벤트',
-              paticipants: 4,
-              eventEndDt: dayjs(),
-              eventApplyType: 1,
-              eventContent: '',
-              prizeList: ['스타벅스'],
-              image: mockEventCardThumbnail1,
+          items={endlineEventList?.map(item => ({
+            eventNm: item.event_nm,
+            participants: item.total_apply_member_cnt || 0,
+            eventEndDt: item.event_end_dt ? dayjs.unix(item.event_end_dt) : dayjs(),
+            eventApplyType: item.apply_type_id || 0,
+            eventApplyPlatform: item.apply_platform_id || 0,
+            image: item.thumbnail_img_url,
+            prizeList: !!item.keyword_nms
+              ? item.keyword_nms.split(',').map(nm => nm.substring(1, nm.length - 1))
+              : [],
+            onClick: () => {
+              navigate({
+                pathname: 'eventDetail',
+                option: { pathParams: { eventId: item.event_id } },
+              });
             },
-            {
-              eventNm: '신메뉴 출시기념 치킨 이벤트',
-              paticipants: 512,
-              eventEndDt: dayjs().add(1, 'day'),
-              eventApplyType: 2,
-              eventContent: '',
-              prizeList: ['노랑통닭', '스타벅스'],
-              image: mockEventCardThumbnail2,
-            },
-            {
-              eventNm: '겨울 이벤트 참여하고 스키장가자!',
-              paticipants: 32,
-              eventEndDt: dayjs().add(2, 'day'),
-              eventApplyType: 3,
-              eventContent: '',
-              prizeList: ['에어팟', '홍삼'],
-              image: mockEventCardThumbnail3,
-            },
-          ]}
+          }))}
+          total={endlineTotal}
         />
+
         <MonthlyEventList
           listType="home"
           onFinish={() => {

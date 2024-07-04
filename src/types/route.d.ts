@@ -34,7 +34,8 @@ declare module Route {
     | 'accountManagement'
     | 'notice'
     | 'customerCenter'
-    | 'termsOfService'
+    | 'terms'
+    | 'termsDetail'
     | 'changePhoneNumber'
     | 'qna'
     | 'qnaWrite'
@@ -48,9 +49,12 @@ declare module Route {
     | 'interestBrandPrize'
     | 'monthlyEvent'
     | 'endline'
-    | 'applyType';
+    | 'applyType'
+    | 'popular'
+    | 'popularTotal';
 
   type RouteOptionType = {
+    overrides?: Partial<Message.RouteEvent>;
     pathParams?: { [key: string]: string | number };
     queryParams?: { [key: string]: string | number };
     state?: any;

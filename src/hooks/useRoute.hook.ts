@@ -221,6 +221,29 @@ const useRoute = () => {
           isBottomTab: false,
         };
         break;
+      case 'popular':
+        returnData = {
+          path: '/event/popular/:keywordId',
+          title: '인기 브랜드/경품',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'popularTotal':
+        returnData = {
+          path: '/event/popular/total',
+          title: '참여별 이벤트',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          rightBtn: { type: 'search' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
       case 'monthlyEvent':
         returnData = {
           path: '/monthly-event/:status/:eventId',
@@ -232,14 +255,35 @@ const useRoute = () => {
           isBottomTab: false,
         };
         break;
-      case 'userProfileEdit':
+      case 'setting':
         returnData = {
-          path: '/mypage/profile',
-          title: '프로필 관리',
+          path: '/mypage/setting',
+          title: '설정',
           eventType: 'push',
           direction: 'left',
           leftBtn: { type: 'back' },
           isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'terms':
+        returnData = {
+          path: '/mypage/setting/terms',
+          title: '약관 및 정책',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'termsDetail':
+        returnData = {
+          path: '/mypage/setting/terms/:termId',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: false,
           isBottomTab: false,
         };
         break;
@@ -256,6 +300,10 @@ const useRoute = () => {
     }
 
     if (option) {
+      if (option.overrides) {
+        returnData = Object.assign(returnData, option.overrides);
+      }
+
       if (option.pathParams) {
         /**
          * convert /:key to /value
@@ -267,6 +315,7 @@ const useRoute = () => {
           );
         }
       }
+
       if (option.queryParams) {
         const keys = Object.keys(option.queryParams);
         returnData.path += '?' + keys.map(key => key + '=' + option.queryParams![key]).join('&');
@@ -274,7 +323,7 @@ const useRoute = () => {
     }
 
     route(returnData);
-    to(returnData.path, { state: option?.state });
+    to(returnData.path, { state: option?.state, replace: returnData.eventType === 'replace' });
   };
   return navigate;
 };

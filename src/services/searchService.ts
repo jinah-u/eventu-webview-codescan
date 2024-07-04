@@ -1,6 +1,5 @@
 import Api from './api';
 import {
-  ApplyEventRequest,
   BrandPrizeRequest,
   EventApplyType,
   PopularKeyword,
@@ -9,13 +8,14 @@ import {
   SearchQueryType,
   WordSearchRequest,
   SearchByEventIdRequest,
+  EventRequest,
 } from 'Search';
 import {
   wordSearchQuery,
   endlineEventQuery,
   brandPrizeQuery,
-  applyTypeEventQuery,
   byEventIdsQuery,
+  kindsOfEventQuery,
 } from '../utils/elasticsearchQuerys';
 
 class SearchService {
@@ -30,11 +30,11 @@ class SearchService {
     let searchQuery;
     if (queryType === 'word') searchQuery = wordSearchQuery(queryOptions as WordSearchRequest);
     else if (queryType === 'endlineEvent')
-      searchQuery = endlineEventQuery(queryOptions as ApplyEventRequest);
+      searchQuery = endlineEventQuery(queryOptions as EventRequest);
     else if (queryType === 'brandPrize')
       searchQuery = brandPrizeQuery(queryOptions as BrandPrizeRequest);
-    else if (queryType === 'applyTypeEvent')
-      searchQuery = applyTypeEventQuery(queryOptions as ApplyEventRequest);
+    else if (queryType === 'kindsOfEvent')
+      searchQuery = kindsOfEventQuery(queryOptions as EventRequest);
     else if (queryType === 'byEventIds')
       searchQuery = byEventIdsQuery(queryOptions as SearchByEventIdRequest);
     return searchQuery;
@@ -49,6 +49,7 @@ class SearchService {
     searchWord,
     applyTypeId,
     keywordId,
+    eventIds,
   }: SearchOptions) => {
     const path = `/${index}/search`;
 
@@ -59,6 +60,7 @@ class SearchService {
       searchWord: searchWord,
       applyTypeId: applyTypeId,
       keywordId: keywordId,
+      eventIds: eventIds,
       index: index,
     };
 
@@ -76,6 +78,7 @@ class SearchService {
     searchWord,
     applyTypeId,
     keywordId,
+    eventIds,
   }: SearchOptions) => {
     const path = `/${index}/search`;
 
@@ -86,6 +89,7 @@ class SearchService {
       searchWord: searchWord,
       applyTypeId: applyTypeId,
       keywordId: keywordId,
+      eventIds: eventIds,
       index: index,
     };
 
