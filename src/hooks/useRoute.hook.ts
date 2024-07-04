@@ -232,6 +232,17 @@ const useRoute = () => {
           isBottomTab: false,
         };
         break;
+      case 'userProfileEdit':
+        returnData = {
+          path: '/mypage/profile',
+          title: '프로필 관리',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
       default:
         returnData = {
           path: '/',

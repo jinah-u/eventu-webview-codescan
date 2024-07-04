@@ -14,6 +14,11 @@ class MonthlyEventService extends Api {
     this.instance.interceptors.request.use(config => {
       const accessToken = localStorage.getItem('accessToken');
       config.headers.set('Authorization', `Bearer ${accessToken}`);
+
+      if (process.env.REACT_APP_REST_ENV === 'LOCAL') {
+        config.headers.set('Authorization', 'KJOR756465');
+      }
+
       return config;
     });
 

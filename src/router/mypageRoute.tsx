@@ -1,5 +1,6 @@
 import { Mypage, InterestBrandPrize } from 'pages';
 import { RouteObject } from 'react-router-dom';
+import Profile from 'pages/mypage/mypage/profile';
 
 const mypageRoute: RouteObject = {
   path: 'mypage',
@@ -7,6 +8,10 @@ const mypageRoute: RouteObject = {
     {
       index: true,
       element: <Mypage />,
+    },
+    {
+      path: 'profile',
+      element: <Profile />,
     },
     {
       path: 'interest-brand-prize',

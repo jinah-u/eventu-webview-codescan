@@ -1,9 +1,12 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import MemberService from '../services/memberService';
 import { WinningAddress } from '../types/monthlyEvent';
-import { InviteCodeRequest } from '../types/member';
+import { InviteCodeRequest, ModifyProfile } from '../types/member';
+import FileService from '../services/fileService';
+import { ImageFileRequest } from '../types/ImageFile';
 
 const memberService = new MemberService();
+const fileService = new FileService();
 
 export const useGetMyInviteCode = () => {
   return useQuery({
@@ -25,5 +28,25 @@ export const useCheckSession = (enabled: boolean) => {
     queryFn: async () => await memberService.checkSession(),
     staleTime: 0,
     enabled,
+  });
+};
+
+export const useCheckNickname = () => {
+  return useMutation({
+    mutationFn: async (nickname: string) => await memberService.checkNickname(nickname),
+  });
+};
+
+export const useUpdateProfile = () => {
+  return useMutation({
+    mutationFn: async (param: ModifyProfile) => await memberService.updateProfile(param),
+  });
+};
+
+export const useUploadProfileImage = () => {
+  return useMutation({
+    mutationFn: async (param: ImageFileRequest) => {
+      return await fileService.uploadImage(param);
+    },
   });
 };
