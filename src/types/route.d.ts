@@ -54,6 +54,7 @@ declare module Route {
     | 'popularTotal';
 
   type RouteOptionType = {
+    overrides?: Partial<Message.RouteEvent>;
     pathParams?: { [key: string]: string | number };
     queryParams?: { [key: string]: string | number };
     state?: any;
