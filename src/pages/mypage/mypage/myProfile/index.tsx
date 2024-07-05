@@ -105,7 +105,7 @@ interface NicknameForm {
 
 const postMessageService = new PostMessageService();
 
-const Profile = () => {
+const MyProfile = () => {
   const { data: sessionData } = useCheckSession(true);
   const checkNickname = useCheckNickname();
   const updateProfile = useUpdateProfile();
@@ -187,7 +187,7 @@ const Profile = () => {
     if (!!data.file) {
       const uploadResponse = await uploadProfileImageFile.mutateAsync({
         file: data.file,
-        savePath: '/profile',
+        savePath: '/myProfile',
         height: 640,
         width: 640,
         isDaily: true,
@@ -247,7 +247,7 @@ const Profile = () => {
   const handleCrop = async () => {
     const base64 = await openCropBase64({ width: 640, height: 640 });
     setProfileImageBase64(base64);
-    const imgFile = fileUtils.convertBase64ToFile(base64, 'profile');
+    const imgFile = fileUtils.convertBase64ToFile(base64, 'myProfile');
     setValue('file', imgFile);
   };
 
@@ -313,4 +313,4 @@ const Profile = () => {
   );
 };
 
-export default Profile;
+export default MyProfile;

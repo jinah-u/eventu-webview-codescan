@@ -18,7 +18,8 @@ import {
   Withdrawal,
 } from 'pages';
 import { RouteObject } from 'react-router-dom';
-import Profile from 'pages/mypage/mypage/profile';
+import MyProfile from 'pages/mypage/mypage/myProfile';
+import Account from '../pages/mypage/setting/setting/account';
 
 const mypageRoute: RouteObject = {
   path: 'mypage',
@@ -29,7 +30,7 @@ const mypageRoute: RouteObject = {
     },
     {
       path: 'profile',
-      element: <Profile />,
+      element: <MyProfile />,
     },
     {
       path: 'interest-brand-prize',
@@ -40,7 +41,7 @@ const mypageRoute: RouteObject = {
       element: <PointHistory />,
     },
     {
-      path: 'profile-manage',
+      path: 'myProfile-manage',
       element: <ProfileManage />,
     },
     {
@@ -55,8 +56,8 @@ const mypageRoute: RouteObject = {
           element: <Setting />,
         },
         {
-          path: 'account-manage',
-          element: <AccountManage />,
+          path: 'account',
+          element: <Account />,
         },
         {
           path: 'cell-phone-manage',

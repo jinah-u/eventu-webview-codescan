@@ -1,8 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import MemberService from '../services/memberService';
-import { WinningAddress } from '../types/monthlyEvent';
-import { InviteCodeRequest, ModifyProfile } from '../types/member';
-import FileService from '../services/fileService';
+import MemberService from 'services/memberService';
+import { ModifyProfile } from 'types/member';
+import FileService from 'services/fileService';
 import { ImageFileRequest } from '../types/ImageFile';
 
 const memberService = new MemberService();
