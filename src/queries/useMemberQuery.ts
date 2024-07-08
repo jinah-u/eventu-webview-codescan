@@ -49,3 +49,11 @@ export const useUploadProfileImage = () => {
     },
   });
 };
+
+export const useWithdrawMember = () => {
+  return useMutation({
+    mutationFn: async () => {
+      return await memberService.withdrawMember();
+    },
+  });
+};

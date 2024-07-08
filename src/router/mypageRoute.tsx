@@ -5,8 +5,6 @@ import {
   ProfileManage,
   UserClass,
   Setting,
-  AccountManage,
-  CellPhoneManage,
   Faq,
   Notice,
   NotificationManage,
@@ -19,7 +17,9 @@ import {
 } from 'pages';
 import { RouteObject } from 'react-router-dom';
 import MyProfile from 'pages/mypage/mypage/myProfile';
-import Account from '../pages/mypage/setting/setting/account';
+import Account from '../pages/mypage/setting/account/Account';
+import AccountPhone from '../pages/mypage/setting/account/phone/Phone';
+import AccountWithdraw from '../pages/mypage/setting/account/withdraw/Withdraw';
 
 const mypageRoute: RouteObject = {
   path: 'mypage',
@@ -60,8 +60,8 @@ const mypageRoute: RouteObject = {
           element: <Account />,
         },
         {
-          path: 'cell-phone-manage',
-          element: <CellPhoneManage />,
+          path: 'phone',
+          element: <AccountPhone />,
         },
         {
           path: 'faq',
@@ -96,8 +96,8 @@ const mypageRoute: RouteObject = {
           element: <TermsDetail />,
         },
         {
-          path: 'withdrawal',
-          element: <Withdrawal />,
+          path: 'withdraw',
+          element: <AccountWithdraw />,
         },
       ],
     },

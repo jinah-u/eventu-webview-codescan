@@ -1,5 +1,5 @@
 import { useModal, useRoute } from 'hooks';
-import { MenuItem, MenuList } from './component/MenuComponent';
+import { MenuItem, MenuList } from './component/SettingMenu';
 import { styled } from '@mui/material';
 import { PostMessageService } from 'services';
 

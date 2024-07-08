@@ -45,6 +45,10 @@ class MonthlyEventService extends Api {
     return this.post<undefined, ModifyProfile>(`/v1/members/profile`, request);
   };
 
+  withdrawMember = async () => {
+    return this.delete('/v1/members/withdraw');
+  };
+
   logout = async () => {
     return this.post(`/v1/members/logout`);
   };

@@ -175,7 +175,7 @@ const useRoute = () => {
         break;
       case 'luckyPrize':
         returnData = {
-          path: '/benefit/lucky-prize',
+          path: '/benefit/drawing',
           title: '행운경품',
           eventType: 'push',
           direction: 'left',
@@ -281,6 +281,28 @@ const useRoute = () => {
         returnData = {
           path: '/mypage/setting/account',
           title: '계정관리',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'settingAccountPhone':
+        returnData = {
+          path: '/mypage/setting/phone',
+          title: '휴대폰 번호',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'withdrawAccount':
+        returnData = {
+          path: '/mypage/setting/withdraw',
+          title: '회원탈퇴',
           eventType: 'push',
           direction: 'left',
           leftBtn: { type: 'back' },

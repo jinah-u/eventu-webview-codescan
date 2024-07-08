@@ -1,5 +1,5 @@
 import { Divider, List, ListItem, ListItemButton, ListItemText, styled } from '@mui/material';
-import { eventUColor } from '../../../../../../constants/colors';
+import { eventUColor } from 'constants/colors';
 
 export const MenuList = styled(List)`
   padding: 0;
@@ -46,6 +46,7 @@ export interface Props {
   secondary?: string;
   path?: string;
   onClick?: (path: string) => void;
+  isGray?: boolean;
 }
 
 export const MenuItem = (props: Props) => {

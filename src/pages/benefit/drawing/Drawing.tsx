@@ -1,0 +1,166 @@
+import { Divider, List, ListItem, styled } from '@mui/material';
+import { eventUColor } from 'constants/colors';
+import { ReactComponent as PointIcon } from 'assets/icons/icon_point_black.svg';
+import dayjs from 'dayjs';
+import { ExplainFooter, PointCard } from 'components';
+
+const Container = styled('div')`
+  padding: 20px;
+  background-color: ${eventUColor.black2};
+`;
+
+const ContainerDivider = styled(Divider)`
+  margin: 0;
+`;
+
+const MyPointWrapper = styled('div')`
+  background-color: ${eventUColor.white};
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+`;
+
+const MyPointLabel = styled('span')`
+  color: ${eventUColor.black70};
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 24px;
+`;
+
+const MyPointCnt = styled('span')`
+  color: ${eventUColor.black100};
+  font-family: Roboto;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 24px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+`;
+
+const SubTitle = styled('span')`
+  color: ${eventUColor.black90};
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 32px;
+`;
+
+const PointItem = styled(ListItem)`
+  padding-left: 0;
+  padding-right: 0;
+`;
+
+const Drawing = () => {
+  return (
+    <>
+      <MyPointWrapper>
+        <MyPointLabel>보유포인트</MyPointLabel>
+        <MyPointCnt>
+          <PointIcon />
+          1400
+        </MyPointCnt>
+      </MyPointWrapper>
+      <Container>
+        <SubTitle>
+          적립한 포인트로
+          <br />
+          원하는 경품을 응모해보세요!
+        </SubTitle>
+        <List>
+          <PointItem>
+            <PointCard
+              title={'포인트 카드 타이틀'}
+              nesesaryPoint={50}
+              numberOfApplied={0}
+              numberOfWinners={50}
+              endDt={dayjs().add(1, 'day')}
+              description={'포인트 카드 설명'}
+              onClick={() => alert('point card click')}
+            />
+          </PointItem>
+          <PointItem>
+            <PointCard
+              title={'포인트 카드 타이틀'}
+              nesesaryPoint={50}
+              numberOfApplied={0}
+              numberOfWinners={50}
+              endDt={dayjs().add(7, 'day')}
+              description={'포인트 카드 설명'}
+              onClick={() => alert('point card click')}
+            />
+          </PointItem>
+          <PointItem>
+            <PointCard
+              title={'포인트 카드 타이틀'}
+              nesesaryPoint={50}
+              numberOfApplied={0}
+              numberOfWinners={50}
+              endDt={dayjs().add(7, 'day')}
+              description={'포인트 카드 설명'}
+              onClick={() => alert('point card click')}
+            />
+          </PointItem>
+        </List>
+      </Container>
+      <ContainerDivider />
+      <Container>
+        <ExplainFooter
+          title="설명제목"
+          contents={[
+            <>
+              물품형 교환권을 기재된 상품이 아닌 타 상품으로 교환 시, 쿠폰 가격 이상의 타 상품으로
+              교환이 가능하지만, 초과 금액은 본인이 추가 지불해야 합니다.
+            </>,
+            <>포인트 적립 및 제휴카드 할인 등은 교환처 정책에 의거합니다.</>,
+            <>본 쿠폰은 유효기간 연장 및 환불이 불가합니다.</>,
+          ]}
+        />
+        <ExplainFooter
+          title="포인트 행운경품 유의사항"
+          contents={[
+            <>
+              포인트를 소모하여 경품 추첨에 응모하는 포인트 행운경품 이벤트는 이벤트U 회원이라면
+              모두가 참여 가능한 이벤트입니다.
+            </>,
+            <>
+              포인트 행운경품 이벤트는 제시된 포인트를 소모하여 중복 참여가 가능하나, 경품 1 종류당
+              1인 최대 50회까지 응모 가능하며, 1인 1회 당첨 가능합니다.
+            </>,
+            <>
+              당첨된 경품(쿠폰)은 당첨일 기준 7일 이내 문자메세지(MMS)로 발송되며, 개인 사유로 분실
+              혹은 삭제 시 재발송 되지 않습니다.
+            </>,
+            <>당첨자 선정은 추첨 방식으로 공정히 진행됩니다.</>,
+            <>
+              추첨 및 당첨자 안내는 마감일 기준 7일 이내에 당첨이력 조회 페이지를 통해 확인
+              가능하며,  미당첨일 시 당첨이력 조회 페이지에 노출되지 않습니다.
+            </>,
+            <>
+              당첨 상품이 5만 원을 초과하는 경우, 제세공과금(22%)은 당첨자 본인이 부담합니다.
+              <br />- 미성년자 당첨의 경우 법정 대리인 명의로만  제세공과금 납부가 가능합니다
+            </>,
+            <>
+              제세공과금 납부 및 상품수령 관련 안내를 위해 응모 시 기입된 휴대폰 정보로
+              연락드립니다.
+            </>,
+            <>휴대폰 정보 오입력 시 상품은 재발송되지 않습니다.</>,
+            <>
+              상품의 상세 옵션은 공급사 혹은 당사의 사정으로 인해 별도의 고지 없이 변동될 수 있으며,
+              공급사 사정에 따른 상품 변경 또는 배송 지연 시 교환 및 환불이 불가합니다.
+            </>,
+            <>
+              당사의 사정에 따라 별도의 고지 없이 조기종료 혹은 내용의 변경이 발생할 수 있습니다.
+            </>,
+          ]}
+        />
+      </Container>
+    </>
+  );
+};
+
+export default Drawing;

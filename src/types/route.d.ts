@@ -55,7 +55,9 @@ declare module Route {
     | 'popular'
     | 'popularTotal'
     | 'settingAccount'
-    | 'eventAuthorProfile';
+    | 'eventAuthorProfile'
+    | 'settingAccountPhone'
+    | 'withdrawAccount';
 
   type RouteOptionType = {
     overrides?: Partial<Message.RouteEvent>;

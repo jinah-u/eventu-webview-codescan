@@ -5,12 +5,13 @@ import {
   MenuList,
   MenuText,
   MenuWrapper,
-} from '../component/MenuComponent';
+} from '../setting/component/SettingMenu';
 import { styled } from '@mui/material';
-import { eventUColor } from 'constants/colors';
-import { ReactComponent as KakaoIcon } from 'assets/icons/ico_sns_kakao.svg';
-import { ReactComponent as AppleIcon } from 'assets/icons/ico_sns_apple.svg';
-import { useCheckSession } from 'queries/useMemberQuery';
+import { eventUColor } from '../../../../constants/colors';
+import { ReactComponent as KakaoIcon } from '../../../../assets/icons/ico_sns_kakao.svg';
+import { ReactComponent as AppleIcon } from '../../../../assets/icons/ico_sns_apple.svg';
+import { useCheckSession } from '../../../../queries/useMemberQuery';
+import { useRoute } from '../../../../hooks';
 
 const Container = styled('div')`
   padding: 0;
@@ -55,10 +56,15 @@ const SNSIcon = styled('div')`
 `;
 
 const Account = () => {
+  const navigate = useRoute();
   const { data } = useCheckSession(true);
 
   const SnsIcon = () => {
     return data?.result.snsTypeCd === '104001' ? <KakaoIcon /> : <AppleIcon />;
+  };
+
+  const handleMovePage = (path: string) => {
+    navigate({ pathname: path as any });
   };
 
   return (
@@ -75,8 +81,8 @@ const Account = () => {
             </EmailWrapper>
           </MenuButton>
         </MenuWrapper>
-        <MenuItem title="휴대폰 번호" />
-        <MenuItem title="회원 탈퇴" />
+        <MenuItem title="휴대폰 번호" path="settingAccountPhone" onClick={handleMovePage} />
+        <MenuItem title="회원 탈퇴" path="withdrawAccount" onClick={handleMovePage} />
       </MenuList>
     </Container>
   );

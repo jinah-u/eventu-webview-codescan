@@ -33,7 +33,7 @@ const MonthlyEventList = ({ listType = 'default', items, onFinish }: MonthlyEven
             <MonthlyEventCard key={index} {...item} onFinish={handleFinish} />
           ))}
         </MonthlyEventContent>
-        <OneClickComponentBanner />
+        {/*<OneClickComponentBanner />*/}
       </ListContainer>
     )
   );
