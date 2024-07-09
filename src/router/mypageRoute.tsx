@@ -3,7 +3,6 @@ import {
   InterestBrandPrize,
   PointHistory,
   ProfileManage,
-  UserClass,
   Setting,
   Faq,
   Notice,
@@ -20,6 +19,7 @@ import MyProfile from 'pages/mypage/mypage/myProfile';
 import Account from '../pages/mypage/setting/account/Account';
 import AccountPhone from '../pages/mypage/setting/account/phone/Phone';
 import AccountWithdraw from '../pages/mypage/setting/account/withdraw/Withdraw';
+import MemberClass from '../pages/mypage/memberClass/MemberClass';
 
 const mypageRoute: RouteObject = {
   path: 'mypage',
@@ -45,8 +45,8 @@ const mypageRoute: RouteObject = {
       element: <ProfileManage />,
     },
     {
-      path: 'user-class',
-      element: <UserClass />,
+      path: 'member-class',
+      element: <MemberClass />,
     },
     {
       path: 'setting',
