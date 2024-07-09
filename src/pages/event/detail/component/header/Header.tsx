@@ -2,6 +2,8 @@ import { Menu, MenuItem, styled } from '@mui/material';
 import { UseQueryResult } from '@tanstack/react-query';
 import { ReactComponent as ArrowLeftIcon } from 'assets/icons/secondary_ico_left_arrow.svg';
 import { ReactComponent as MoreIcon } from 'assets/icons/secondary_ico_more.svg';
+import { ReactComponent as SirenIcon } from 'assets/icons/ico_siren.svg';
+import { ReactComponent as PenIcon } from 'assets/icons/ico_pen.svg';
 import dayjs from 'dayjs';
 import { useRoute } from 'hooks';
 import { useState } from 'react';
@@ -9,20 +11,33 @@ import { EventService } from 'services/eventService';
 import { snackbarStore } from 'stores';
 import { Event } from 'types/event';
 
-const BackButton = styled(ArrowLeftIcon)``;
-
-const MoreButton = styled(MoreIcon)``;
-
-const Container = styled('div')`
-  position: absolute;
-  top: 0;
-  left: 0;
-  padding: 10px 20px;
-  z-index: 1000;
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-`;
+const S = {
+  BackIcon: styled(ArrowLeftIcon)(() => ({})),
+  MoreIcon: styled(MoreIcon)(() => ({})),
+  PenIcon: styled(PenIcon)(() => ({})),
+  SirenIcon: styled(SirenIcon)(() => ({ height: 24, width: 24 })),
+  Container: styled('div')`
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 10px 20px;
+    z-index: 1000;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+  `,
+  Menu: styled(Menu)`
+    margin-top: 12px;
+  `,
+  MenuItem: styled(MenuItem)(({ theme }) => ({
+    ...theme.typography.subHeading,
+    color: theme.palette.black90.main,
+    minWidth: 188,
+    padding: 20,
+    display: 'flex',
+    justifyContent: 'space-between',
+  })),
+};
 
 interface EventDetailHeaderProps {
   eventDetail: UseQueryResult<Event.Response.Detail | null>;
@@ -73,18 +88,28 @@ const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
   };
 
   return (
-    <Container>
+    <S.Container>
       {eventDetail.data && (
         <>
-          <BackButton onClick={handleBack} />
-          <MoreButton onClick={handleMore} />
-          <Menu open={!!menuAnchor} anchorEl={menuAnchor} onClose={() => setMenuAnchor(null)}>
-            <MenuItem onClick={handleClickModify}>수정하기</MenuItem>
-            <MenuItem onClick={handleClickReport}>신고하기</MenuItem>
-          </Menu>
+          <S.BackIcon onClick={handleBack} />
+          <S.MoreIcon onClick={handleMore} />
+          <S.Menu
+            open={!!menuAnchor}
+            anchorEl={menuAnchor}
+            onClose={() => setMenuAnchor(null)}
+            autoFocus={false}>
+            <S.MenuItem onClick={handleClickModify}>
+              수정하기
+              <S.PenIcon />
+            </S.MenuItem>
+            <S.MenuItem onClick={handleClickReport}>
+              신고하기
+              <S.SirenIcon />
+            </S.MenuItem>
+          </S.Menu>
         </>
       )}
-    </Container>
+    </S.Container>
   );
 };
 

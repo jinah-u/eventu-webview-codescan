@@ -1,7 +1,7 @@
-import { styled } from '@mui/material';
+import { Skeleton, styled } from '@mui/material';
 import { ReactComponent as AddIcon } from 'assets/icons/ico_add.svg';
 import { ReactComponent as CancelIcon } from 'assets/icons/ico_cancel.svg';
-import { forwardRef, useId, useState } from 'react';
+import { forwardRef, useId } from 'react';
 import { EventUPhotoPickerProps } from './fromType';
 import EventUTypography from 'components/typography/EventUTypography';
 import { fileUtils } from 'utils';
@@ -50,12 +50,9 @@ const S = {
 };
 
 const EventUHtmlPhotoPicker = forwardRef<HTMLDivElement, EventUPhotoPickerProps>(
-  ({ value, onChange, onBlur, error }, ref) => {
-    const [image, setImage] = useState<string>(value || '');
-
+  ({ value, onChange, onBlur, isLoading, error }, ref) => {
     const handleClickClear = (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
       event.stopPropagation();
-      setImage('');
       onChange && onChange('');
       onBlur && onBlur();
     };
@@ -65,15 +62,15 @@ const EventUHtmlPhotoPicker = forwardRef<HTMLDivElement, EventUPhotoPickerProps>
     return (
       <>
         <S.PhotoPickerContainer error={error} tabIndex={0} ref={ref}>
-          {image && (
+          {!isLoading && value && (
             <S.ImageContainer>
-              <S.Image src={image} />
+              <S.Image src={value} />
               <S.CancelButtonContainer onClick={handleClickClear}>
                 <S.CancelIcon />
               </S.CancelButtonContainer>
             </S.ImageContainer>
           )}
-          {!image && (
+          {!isLoading && !value && (
             <>
               <S.DescContainer htmlFor={uniqueId}>
                 <EventUTypography typographyKey="body1" colorKey="black40">
@@ -90,14 +87,14 @@ const EventUHtmlPhotoPicker = forwardRef<HTMLDivElement, EventUPhotoPickerProps>
                   const file = files && files[0];
                   if (!file) return;
 
-                  const base64 = await fileUtils.convertFileToBase64(file);
-                  setImage(base64);
-                  onChange && onChange(base64);
+                  const dataString = await fileUtils.convertFileToBase64(file);
+                  onChange && onChange(dataString);
                   onBlur && onBlur();
                 }}
               />
             </>
           )}
+          {isLoading && <Skeleton variant="rectangular" animation="wave" height="100%" />}
         </S.PhotoPickerContainer>
       </>
     );

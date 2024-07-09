@@ -59,6 +59,7 @@ const ImageEditButton = styled('button')`
 const PenIcon = styled(PenIconSvg)`
   width: 24px;
   height: 24px;
+  color: ${eventUColor.white};
 `;
 
 const NicknameFieldWrapper = styled(InputWithBtn)`

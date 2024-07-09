@@ -1,8 +1,7 @@
 import * as yup from 'yup';
-import { Event } from 'types/event';
 import { EventService } from 'services/eventService';
 import dayjs from 'dayjs';
-import { dateTimeUtils } from 'utils';
+import { dateTimeUtils, parserUtils } from 'utils';
 
 export const applyUrlSchema = yup
   .string()
@@ -48,11 +47,13 @@ export const detailFormStep1Schema = yup.object({
     .min(1, '응모 플랫폼을 선택해 주세요.'),
   eventHost: yup
     .string()
-    .transform(value => value.replaceAll(' ', ''))
+    .transform(value => parserUtils.trimSpaces(value))
     .required('주최사명을 작성해주세요.')
     .min(2, '주최사명은 2자 이상이여야 해요.')
     .max(15, '주최사명은 15자 이하여야 해요.'),
   eventImageFile: yup.string(),
+  eventImageFileId: yup.number(),
+  eventThumbnailImageFileId: yup.number(),
   eventApplyTypeId: yup
     .number()
     .required('응모 유형을 선택해 주세요.')

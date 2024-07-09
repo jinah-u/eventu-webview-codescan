@@ -1,4 +1,4 @@
-import { styled } from '@mui/material';
+import { Skeleton, styled } from '@mui/material';
 import { ReactComponent as AddIcon } from 'assets/icons/ico_add.svg';
 import { ReactComponent as CancelIcon } from 'assets/icons/ico_cancel.svg';
 import { EventUPhotoPickerProps } from './fromType';
@@ -46,7 +46,7 @@ const S = {
 };
 
 const EventUPhotoPicker = forwardRef<HTMLDivElement, EventUPhotoPickerProps>(
-  ({ value, onClick, onChange, onBlur, error }, ref) => {
+  ({ value, onClick, onChange, onBlur, isLoading, error }, ref) => {
     const handleClickClear = (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
       event.stopPropagation();
       onChange && onChange('');
@@ -58,7 +58,7 @@ const EventUPhotoPicker = forwardRef<HTMLDivElement, EventUPhotoPickerProps>(
 
     return (
       <S.PhotoPickerContainer onClick={onClick} error={error} tabIndex={0} ref={ref}>
-        {value && (
+        {!isLoading && value && (
           <S.ImageContainer>
             <S.Image src={value} />
             <S.CancelButtonContainer onClick={handleClickClear}>
@@ -66,7 +66,7 @@ const EventUPhotoPicker = forwardRef<HTMLDivElement, EventUPhotoPickerProps>(
             </S.CancelButtonContainer>
           </S.ImageContainer>
         )}
-        {!value && (
+        {!isLoading && !value && (
           <S.DescContainer>
             <EventUTypography typographyKey="body1" colorKey="black40">
               <S.AddIcon />
@@ -74,6 +74,7 @@ const EventUPhotoPicker = forwardRef<HTMLDivElement, EventUPhotoPickerProps>(
             </EventUTypography>
           </S.DescContainer>
         )}
+        {isLoading && <Skeleton variant="rectangular" animation="wave" height="100%" />}
       </S.PhotoPickerContainer>
     );
   },

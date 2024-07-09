@@ -31,11 +31,12 @@ class EventService extends Api {
 
   // 이벤트 등록
   requestRegisterEvent = async (values: Event.Write.DetailFormValues) => {
-    // todo: 이미지 등록 api, get imageFileId
-    const eventImageFileId = !!values.eventImageFile ? 1 : undefined;
-
     // convert type of fields
     const eventHint = values.eventHint ? values.eventHint : undefined;
+    const eventImageFileId = values.eventImageFileId ? values.eventImageFileId : undefined;
+    const eventThumbnailImageFileId = values.eventThumbnailImageFileId
+      ? values.eventThumbnailImageFileId
+      : undefined;
     const eventStartDt = dayjs(values.eventDtRange.eventStartDt).unix();
     const eventEndDt = dayjs(values.eventDtRange.eventEndDt).unix();
     const eventAnnouncementTypeId = values.eventAnnouncementTypeId
@@ -47,8 +48,9 @@ class EventService extends Api {
 
     const data: Event.Request.Register = {
       ...values,
-      eventImageFileId,
       eventHint,
+      eventImageFileId,
+      eventThumbnailImageFileId,
       eventStartDt,
       eventEndDt,
       eventAnnouncementTypeId,
@@ -61,11 +63,12 @@ class EventService extends Api {
 
   // 이벤트 수정
   requestModifyEvent = async (eventId: number, values: Event.Write.DetailFormValues) => {
-    // todo: 이미지 등록 api, get imageFileId
-    const eventImageFileId = !!values.eventImageFile ? 1 : undefined;
-
     // convert type of fields
     const eventHint = values.eventHint ? values.eventHint : undefined;
+    const eventImageFileId = values.eventImageFileId ? values.eventImageFileId : undefined;
+    const eventThumbnailImageFileId = values.eventThumbnailImageFileId
+      ? values.eventThumbnailImageFileId
+      : undefined;
     const eventStartDt = dayjs(values.eventDtRange.eventStartDt).unix();
     const eventEndDt = dayjs(values.eventDtRange.eventEndDt).unix();
     const eventAnnouncementTypeId = values.eventAnnouncementTypeId
@@ -77,8 +80,9 @@ class EventService extends Api {
 
     const data: Event.Request.Register = {
       ...values,
-      eventImageFileId,
       eventHint,
+      eventImageFileId,
+      eventThumbnailImageFileId,
       eventStartDt,
       eventEndDt,
       eventAnnouncementTypeId,
@@ -170,6 +174,8 @@ class EventService extends Api {
       eventApplyPlatformId: detail.eventApplyPlatformId || 0,
       eventHost: detail.eventHost || '',
       eventImageFile: detail.eventImageUrl || '',
+      eventImageFileId: detail.eventImageFileId || 0,
+      eventThumbnailImageFileId: detail.eventThumbnailImageFileId || 0,
       eventApplyTypeId: detail.eventApplyTypeId || 0,
       // step2
       eventNm: detail.eventNm || '',
@@ -187,7 +193,7 @@ class EventService extends Api {
         ? dateTimeUtils.YYYYMMDD(dayjs.unix(detail.eventAnnouncementDt))
         : '',
       eventAnnouncementTypeId: detail.eventAnnouncementTypeId || 0,
-      isGuidelineChecked: false,
+      isGuidelineChecked: true,
     };
 
     return formValues;

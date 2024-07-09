@@ -25,6 +25,7 @@ declare module Event {
       eventStartDt: number;
       eventEndDt: number;
       eventImageFileId?: number;
+      eventThumbnailImageFileId?: number;
       keywordList: Keyword.Keyword[];
     };
     type Modify = Register;
@@ -53,14 +54,17 @@ declare module Event {
       eventHost: string;
       eventApplyTypeId: number;
       eventApplyPlatformId: number;
-      eventAnnouncementTypeId: number;
-      eventAnnouncementDt: number;
+      eventAnnouncementTypeId: number | null;
+      eventAnnouncementDt: number | null;
       eventStartDt: number;
       eventEndDt: number;
       verifyYn: 'Y' | 'N';
       deleteYn: 'Y' | 'N';
       blockYn: 'Y' | 'N';
+      eventImageFileId: number;
+      eventThumbnailImageFileId: number;
       eventImageUrl: string;
+      eventThumbnailImageUrl: string;
       keywordList: Keyword.Keyword[];
       eventViews: number;
       eventApplicants: number;

@@ -32,7 +32,8 @@ const EventList = ({ listType, items, total }: EventListProps) => {
         </EventUTypography>
       }
       bottomBtnTitle="마감임박 이벤트 보러가기"
-      bottomBtnOnClick={() => navigate({ pathname: 'endline' })}>
+      bottomBtnOnClick={() => navigate({ pathname: 'endline' })}
+      bottomBtnDisabled={total === 0}>
       <EventContents>
         {items?.map(({ onClick, ...item }, index) => (
           <EventCard key={index} onClick={onClick} {...item} />

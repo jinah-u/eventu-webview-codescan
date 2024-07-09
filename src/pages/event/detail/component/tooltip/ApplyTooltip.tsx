@@ -1,6 +1,6 @@
 import { Tooltip, styled } from '@mui/material';
 import { PropsWithChildren } from 'react';
-import { ReactComponent as ApplyTooltipIcon } from 'assets/icons/apply_tooltip.svg';
+import applyTooltipSrc from 'assets/icons/apply_tooltip.png';
 
 const S = {
   TooltipWrapper: styled('div')({}),
@@ -15,7 +15,7 @@ interface ApplyTooltipProps extends PropsWithChildren {
 const ApplyTooltip = ({ open, children }: ApplyTooltipProps) => {
   return (
     <S.TooltipWrapper>
-      <S.ApplyTooltip title={<ApplyTooltipIcon />} open={!!open}>
+      <S.ApplyTooltip title={<img src={applyTooltipSrc} alt="참여 헀다면 꾸욱" />} open={!!open}>
         <S.ChildrenWrapper>{children}</S.ChildrenWrapper>
       </S.ApplyTooltip>
     </S.TooltipWrapper>

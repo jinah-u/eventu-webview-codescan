@@ -9,6 +9,8 @@ export const detailFormDefaultValues: Event.Write.DetailFormValues = {
   eventApplyPlatformId: 0,
   eventHost: '',
   eventImageFile: '',
+  eventImageFileId: 0,
+  eventThumbnailImageFileId: 0,
   eventApplyTypeId: 0,
   eventNm: '',
   eventHint: '',
@@ -21,4 +23,19 @@ export const detailFormDefaultValues: Event.Write.DetailFormValues = {
   eventAnnouncementDt: '',
   eventAnnouncementTypeId: 0,
   isGuidelineChecked: false,
+};
+
+export const UPLOAD = {
+  MAIN: {
+    savePath: '/event/main',
+    width: 720,
+    height: 800,
+    isDaily: true,
+  },
+  THUMBNAIL: {
+    savePath: '/event/thumbnail',
+    width: 360,
+    height: 400,
+    isDaily: true,
+  },
 };

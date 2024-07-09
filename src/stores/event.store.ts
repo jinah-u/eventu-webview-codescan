@@ -23,7 +23,6 @@ const eventStore = create<EventState & EventAction>()(
     persist(
       set => ({
         // states
-        writeFormValues: undefined,
         announcementTypes: [
           {
             label: '홈페이지 발표',

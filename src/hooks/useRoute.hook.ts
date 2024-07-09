@@ -1,16 +1,18 @@
 import { usePostMessage } from 'hooks';
 import { useNavigate } from 'react-router-dom';
 import { PostMessageService } from 'services';
+import useRouteInterceptor from './useRouteInterceptor';
 
 const useRoute = () => {
   const service = new PostMessageService();
   const { route } = usePostMessage(service);
+  const { interceptAsync } = useRouteInterceptor();
+
   const to = useNavigate();
   const navigate = ({ pathname, option }: Route.NavigateProps) => {
     let returnData: Message.RouteEvent;
     switch (pathname) {
       case 'back':
-        to(-1);
         returnData = {
           path: '/',
           eventType: 'pop',
@@ -67,7 +69,7 @@ const useRoute = () => {
         returnData = {
           path: '/event/0/register/detail',
           title: '이벤트 글쓰기',
-          eventType: 'push',
+          eventType: 'replace',
           direction: 'left',
           leftBtn: { type: 'back' },
           rightBtn: { type: 'temp-save', title: '임시 저장' },
@@ -89,6 +91,7 @@ const useRoute = () => {
       case 'eventReport':
         returnData = {
           path: '/event/:eventId/report',
+          title: ' ',
           eventType: 'push',
           direction: 'left',
           leftBtn: { type: 'back' },
@@ -399,8 +402,18 @@ const useRoute = () => {
       }
     }
 
-    route(returnData);
-    to(returnData.path, { state: option?.state, replace: returnData.eventType === 'replace' });
+    interceptAsync(returnData).then(routeData => {
+      if (!!routeData) {
+        const { eventType, path } = routeData;
+        route(routeData);
+        eventType === 'pop'
+          ? to(-1)
+          : to(path, {
+              state: option?.state,
+              replace: eventType === 'replace',
+            });
+      }
+    });
   };
   return navigate;
 };

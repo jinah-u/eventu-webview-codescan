@@ -4,9 +4,13 @@ import { Event } from 'types/event';
 import eventUQueryClient from './eventUQueryClient';
 import { EventService } from 'services/eventService';
 import { SearchService } from 'services/searchService';
+import { SearchEventResponse } from 'Search';
+import { ImageFileRequest } from 'types/ImageFile';
+import FileService from 'services/fileService';
 
 const eventService = new EventService();
 const searchService = new SearchService();
+const fileService = new FileService();
 
 // useQueries
 const useGetEventDetailQuery = (eventId: number) => {
@@ -47,8 +51,8 @@ const useMyEventInfiniteQuery = (activeTab: number) => {
           'apply_platform_nm',
           'event_start_dt',
           'event_end_dt',
-          'keyword_id',
-          'keyword_nm',
+          'keyword_ids',
+          'keyword_nms',
           'thumbnail_img_url',
           'total_apply_member_cnt',
           'delete_yn',
@@ -60,9 +64,9 @@ const useMyEventInfiniteQuery = (activeTab: number) => {
       return {
         ...listResult,
         list: listResult.list.map(smry => ({
-          ...searchResult.result.hits.hits.find(
+          ...(searchResult.result.hits.hits.find(
             (srch: any) => srch._source.event_id === smry.eventId,
-          )?._source,
+          )?._source as SearchEventResponse),
         })),
       };
     },
@@ -91,6 +95,14 @@ const useModifyEventQuery = () => {
       eventId: number;
       formValues: Event.Write.DetailFormValues;
     }) => await eventService.requestModifyEvent(eventId, formValues),
+  });
+};
+const useUploadEventImagesQuery = () => {
+  return useMutation({
+    mutationFn: async (paramList: ImageFileRequest[]) => {
+      const result = await Promise.all(paramList.map(param => fileService.uploadImage(param)));
+      return result;
+    },
   });
 };
 const useRegisterEventLinkHistoryQuery = (eventId: number) => {
@@ -151,6 +163,7 @@ const useEventQuery = {
   useMyEventInfiniteQuery,
   useRegisterEventQuery,
   useModifyEventQuery,
+  useUploadEventImagesQuery,
   useRegisterEventLinkHistoryQuery,
   useRegisterEventApplyHistoryQuery,
   useSetEventInterestQuery,

@@ -1,5 +1,5 @@
 import { Divider, List, ListItem, Snackbar } from '@mui/material';
-import { ReactComponent as Bubble } from 'assets/icons/apply_tooltip.svg';
+import bubbleTooltipSrc from 'assets/icons/apply_tooltip.png';
 import { ReactComponent as CloseIcon } from 'assets/icons/secondary_ico_close.svg';
 import { ReactComponent as Back } from 'assets/icons/secondary_ico_left_arrow.svg';
 import { ReactComponent as MoreIcon } from 'assets/icons/secondary_ico_more.svg';
@@ -308,7 +308,10 @@ const DesignSystem = () => {
           <EventUCheckbox label="disabled" disabled />
         </EventUList>
         <EventUList listType="storyKeywordList">
-          <BubbleTooltip title={<Bubble />} placement="top" open={tooltip}>
+          <BubbleTooltip
+            title={<img src={bubbleTooltipSrc} alt="참여 했다면 꾸욱!" />}
+            placement="top"
+            open={tooltip}>
             <BasicBtn
               buttontype="primaryOutline"
               variant="outlined"
