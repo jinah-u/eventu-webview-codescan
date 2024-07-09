@@ -104,7 +104,9 @@ const Countdown = ({ endDt, onFinish }: CountdownProps) => {
           <span>D-{countdown.days}</span>
         ) : (
           <span>
-            {countdown.hours} : {countdown.minutes} : {countdown.seconds}
+            {String(countdown.hours).padStart(2, '0')} :{' '}
+            {String(countdown.minutes).padStart(2, '0')} :{' '}
+            {String(countdown.seconds).padStart(2, '0')}
           </span>
         )}
       </CoutdownTimeWrapper>

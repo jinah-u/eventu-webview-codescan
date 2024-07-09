@@ -4,6 +4,7 @@ import { ReactComponent as PointIcon } from 'assets/icons/icon_point_black.svg';
 import { ReactComponent as MinusIcon } from 'assets/icons/ico_minus.svg';
 import { ReactComponent as AddIcon } from 'assets/icons/ico_add.svg';
 import { EventUBtn } from 'components';
+import { useEffect, useState } from 'react';
 
 const PointCalculateModal = styled(Modal)``;
 
@@ -27,6 +28,7 @@ const PointCalculateTitle = styled(Box)`
   font-style: normal;
   font-weight: 700;
   line-height: 32px;
+  padding-bottom: 20px;
 `;
 
 const PointWrapper = styled(Box)`
@@ -34,6 +36,15 @@ const PointWrapper = styled(Box)`
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
+`;
+
+const ButtonWrapper = styled(Box)`
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding-top: 20px;
 `;
 
 const PointLabel = styled('span')`
@@ -47,6 +58,19 @@ const PointLabel = styled('span')`
 
 const PointCnt = styled('span')`
   color: ${eventUColor.black100};
+  font-family: Roboto;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 24px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+`;
+
+const PointCntGray = styled('span')`
+  color: ${eventUColor.black60};
   font-family: Roboto;
   font-size: 18px;
   font-style: normal;
@@ -72,6 +96,7 @@ const CntController = styled(Box)`
   justify-content: space-between;
   align-items: center;
   gap: 4px;
+  padding-bottom: 10px;
 `;
 
 const CntButton = styled(EventUBtn)`
@@ -83,6 +108,7 @@ const CntInputWrapper = styled(Box)`
   border: 1px solid ${eventUColor.brand40};
   height: 40px;
   width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: row;
   justify-content: space-around;
@@ -124,35 +150,117 @@ const ApplyPoint = styled('span')`
   line-height: 18px;
 `;
 
-const BottomSheet = () => {
+export interface PotinBottomSheetProps {
+  title: string;
+  myTotalPoint: number;
+  applyPoint: number;
+  maxApplyCnt: number;
+  totalApplyCnt: number;
+  open: boolean;
+  onClose: () => void;
+  onApply: () => void;
+}
+
+const PotinBottomSheet = ({
+  title,
+  myTotalPoint,
+  maxApplyCnt,
+  applyPoint,
+  totalApplyCnt,
+  open,
+  onClose,
+  onApply,
+}: PotinBottomSheetProps) => {
+  const [quantity, setQuantity] = useState(0);
+
+  const addQuantity = () => {
+    if (maxApplyCnt - totalApplyCnt <= quantity) return;
+    if ((quantity + 1) * applyPoint <= myTotalPoint) {
+      setQuantity(quantity + 1);
+    }
+  };
+
+  const decreaseQuantity = () => {
+    quantity > 0 && setQuantity(quantity - 1);
+  };
+
+  const setMaxQuantity = () => {
+    if ((maxApplyCnt - totalApplyCnt) * applyPoint <= myTotalPoint) {
+      setQuantity(maxApplyCnt - totalApplyCnt);
+    } else {
+      setQuantity(Math.floor(myTotalPoint / applyPoint));
+    }
+  };
+
+  const setMinQuantity = () => {
+    setQuantity(1);
+  };
+
+  const handleClose = () => {
+    onClose();
+  };
+
+  const onSubmit = () => {
+    onApply();
+    onClose();
+  };
+
+  useEffect(() => {
+    setQuantity(0);
+  }, [open]);
+
   return (
-    <PointCalculateModal open>
+    <PointCalculateModal open={open}>
       <PointCalculateContainer>
         <PointCalculateWrapper>
-          <PointCalculateTitle>스타벅스 아메리카노(ICE)</PointCalculateTitle>
+          <PointCalculateTitle>{title}</PointCalculateTitle>
           <PointWrapper>
             <PointLabel>보유포인트</PointLabel>
             <PointCnt>
               <PointIcon />
-              8400
+              {myTotalPoint.toLocaleString()}
             </PointCnt>
           </PointWrapper>
           <Divider />
-          <ApplyLimitCnt>최대 응모 가능 수 : 50</ApplyLimitCnt>
+          <ApplyLimitCnt>
+            최대 응모 가능 수 : {(maxApplyCnt - totalApplyCnt).toLocaleString()}
+          </ApplyLimitCnt>
           <CntController>
-            <CntButton buttontype="secondaryFilled">최소</CntButton>
+            <CntButton buttontype="secondaryFilled" onClick={setMinQuantity}>
+              최소
+            </CntButton>
             <CntInputWrapper>
-              <MinusBtn />
-              <CntInput disabled value={1} />
-              <AddBtn />
+              <MinusBtn onClick={decreaseQuantity} />
+              <CntInput disabled value={quantity} />
+              <AddBtn onClick={addQuantity} />
             </CntInputWrapper>
-            <CntButton buttontype="secondaryFilled">최대</CntButton>
+            <CntButton buttontype="secondaryFilled" onClick={setMaxQuantity}>
+              최대
+            </CntButton>
           </CntController>
-          <ApplyPoint>사용포인트</ApplyPoint>
+          <PointWrapper>
+            <PointLabel>사용포인트</PointLabel>
+            <PointCntGray>
+              <PointIcon style={{ color: eventUColor.black60 }} />
+              {(quantity * applyPoint).toLocaleString()}
+            </PointCntGray>
+          </PointWrapper>
+          <ButtonWrapper>
+            <EventUBtn buttontype="primaryOutline" fullWidth onClick={handleClose}>
+              닫기
+            </EventUBtn>
+            <EventUBtn
+              buttontype="primaryFilled"
+              fullWidth
+              disabled={quantity === 0}
+              onClick={onSubmit}>
+              응모하기
+            </EventUBtn>
+          </ButtonWrapper>
         </PointCalculateWrapper>
       </PointCalculateContainer>
     </PointCalculateModal>
   );
 };
 
-export default BottomSheet;
+export default PotinBottomSheet;
