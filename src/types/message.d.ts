@@ -24,8 +24,9 @@ declare module Message {
   type ImageCropRequstEvent = ImageCropPicker.Request;
   type ImageCropResponseEvent = ImageOrVideo;
   interface ImageCropEvent {
-    data?: string;
-    mime?: string;
+    data: string;
+    mime: string;
+    path: string;
   }
   interface ErrorEvent {
     errCode: string;

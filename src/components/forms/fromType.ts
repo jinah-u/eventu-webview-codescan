@@ -22,6 +22,7 @@ export interface EventUPhotoPickerProps extends EventUComponentStyleProps {
   onClick?: (value?: any) => void;
   onChange?: (value?: string) => void;
   onBlur?: () => void;
+  isLoading?: boolean;
 }
 
 export interface EventUHtmlSelectProps extends EventUComponentStyleProps, ComponentProps<'select'> {

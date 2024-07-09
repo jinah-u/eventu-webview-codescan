@@ -1,7 +1,5 @@
-import { Event } from 'types/event';
 import { ReactComponent as CancelIcon } from 'assets/icons/ico_cancel.svg';
 import { styled } from '@mui/material';
-import EventUTypography from 'components/typography/EventUTypography';
 
 const Container = styled('div')`
   display: flex;
@@ -29,6 +27,14 @@ const ContentContainer = styled('div')`
   flex-direction: column;
   width: 100%;
 `;
+const TitleWrapper = styled('div')(({ theme }) => ({
+  ...theme.typography.body2M,
+  color: theme.palette.black100.main,
+}));
+const SubTitleWrapper = styled('div')(({ theme }) => ({
+  ...theme.typography.body3,
+  color: theme.palette.black50.main,
+}));
 
 interface KeywordInputCompletedProps {
   keyword: Keyword.Keyword;
@@ -45,12 +51,8 @@ const KeywordInputCompleted = ({ keyword, onClickDelete }: KeywordInputCompleted
         <CancelIcon width={20} height={20} onClick={onClickCancel} />
       </CancelContainer>
       <ContentContainer>
-        <EventUTypography typographyKey="body2M" colorKey="black100">
-          {keyword.keywordNm}
-        </EventUTypography>
-        <EventUTypography typographyKey="body3" colorKey="black50">
-          {keyword.keywordCategoryNm}
-        </EventUTypography>
+        <TitleWrapper>{keyword.keywordNm}</TitleWrapper>
+        <SubTitleWrapper>{keyword.keywordCategoryNm}</SubTitleWrapper>
       </ContentContainer>
     </Container>
   );

@@ -8,11 +8,13 @@ import TextareaAutosize from 'react-textarea-autosize';
 import { forwardRef } from 'react';
 
 const S = {
-  Wrapper: styled('div')<EventUComponentStyleProps>(({ theme, error, correct }) => ({
+  Wrapper: styled('div')<EventUComponentStyleProps>(({ theme, error }) => ({
     '& > textarea': {
       ...theme.typography.body1,
       ...theme.palette.black40,
-      border: `1px solid ${theme.palette.black20.main}`,
+      border: !error
+        ? `1px solid ${theme.palette.black20.main}`
+        : `1px solid ${theme.palette.red.main}`,
       borderRadius: 12,
       padding: 16,
       lineHeight: '24px',

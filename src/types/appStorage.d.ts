@@ -9,7 +9,7 @@ declare module AppStorage {
     | 'isFirstVisit'
     | 'isFirstLogin'
     | 'dontShowBannerUntil'
-    | 'eventWriteFormValues';
+    | 'tempSave';
   type StorageEventType = 'set' | 'get' | 'remove' | 'clear' | 'temp-save';
   interface Request {
     eventType: StorageEventType;

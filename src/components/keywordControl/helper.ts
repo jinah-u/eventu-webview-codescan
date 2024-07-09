@@ -1,5 +1,4 @@
 import { SearchOptions } from 'Search';
-import { Event } from 'types/event';
 
 type GetSearchOption = (searchWord: string) => SearchOptions;
 export const getSearchOption: GetSearchOption = searchWord => ({
@@ -9,18 +8,15 @@ export const getSearchOption: GetSearchOption = searchWord => ({
   searchWord,
 });
 
-type GetGroupedKeywordList = (unGroupedKeywordList: Keyword.Keyword[]) => Keyword.Keyword[];
-export const getGroupedKeywordList: GetGroupedKeywordList = list => {
+type GetTopKeywordList = (unGroupedKeywordList: Keyword.Keyword[]) => Keyword.Keyword[];
+export const getTopKeywordList: GetTopKeywordList = list => {
   let result: Keyword.Keyword[] = [];
 
   const grouped = Object.groupBy(list, ({ keywordCategoryId }) => keywordCategoryId);
   for (let key in grouped) {
-    const groupedByCategoryId = grouped[key];
-    const firstKeyword = groupedByCategoryId && groupedByCategoryId[0];
-
-    if (!!firstKeyword) {
-      result.push(firstKeyword);
-    }
+    const keywords = grouped[key];
+    const topKeyword = keywords![0];
+    result.push(topKeyword);
   }
 
   return result;

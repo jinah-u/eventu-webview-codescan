@@ -1,5 +1,4 @@
 import { styled } from '@mui/material';
-import EventUTypography from 'components/typography/EventUTypography';
 
 const Container = styled('div')`
   display: flex;
@@ -13,9 +12,11 @@ const Container = styled('div')`
   min-width: 56px;
   height: 56px;
 `;
-const Wrapper = styled('div')`
-  width: 100%;
-`;
+const ContentWrapper = styled('div')(({ theme }) => ({
+  ...theme.typography.subHeading,
+  color: theme.palette.brand50.main,
+  width: '100%',
+}));
 
 interface KeywordAddButtonProps {
   onClick?: () => any;
@@ -23,11 +24,7 @@ interface KeywordAddButtonProps {
 const KeywordAddButton = ({ onClick }: KeywordAddButtonProps) => {
   return (
     <Container onClick={onClick}>
-      <Wrapper>
-        <EventUTypography typographyKey="subHeading" colorKey="brand50">
-          +
-        </EventUTypography>
-      </Wrapper>
+      <ContentWrapper>+</ContentWrapper>
     </Container>
   );
 };

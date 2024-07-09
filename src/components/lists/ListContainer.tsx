@@ -6,6 +6,7 @@ interface ListContainerProps {
   title: ReactNode;
   bottomBtnTitle?: string;
   bottomBtnOnClick?: () => void;
+  bottomBtnDisabled?: boolean;
   isPadding?: boolean;
 }
 const Container = styled('div')<Pick<ListContainerProps, 'isPadding'>>(({ isPadding }) => ({
@@ -17,6 +18,7 @@ const ListContainer = ({
   children,
   bottomBtnTitle,
   bottomBtnOnClick,
+  bottomBtnDisabled,
   isPadding,
 }: PropsWithChildren<ListContainerProps>) => {
   return (
@@ -27,7 +29,7 @@ const ListContainer = ({
         <BtnContainer>
           <EventUBtn
             buttontype="secondaryOutlineBrand50"
-            color="brand50"
+            disabled={bottomBtnDisabled}
             onClick={bottomBtnOnClick}>
             {bottomBtnTitle}
           </EventUBtn>
