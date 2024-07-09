@@ -342,6 +342,28 @@ const useRoute = () => {
           isBottomTab: false,
         };
         break;
+      case 'pointHistory':
+        returnData = {
+          path: '/mypage/point-history',
+          eventType: 'push',
+          title: '포인트',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'userClass':
+        returnData = {
+          path: '/mypage/member-class',
+          eventType: 'push',
+          title: '회원등급',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
       default:
         returnData = {
           path: '/',

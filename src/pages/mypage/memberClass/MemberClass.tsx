@@ -1,0 +1,163 @@
+import * as S from './MemberClass.style';
+import { useEffect, useState } from 'react';
+import CurrentMemberClass from './components/CurrentMemberClass';
+import BenefitOfMemberClass from './components/BenefitOfMemberClass';
+import usePointQuery from 'queries/usePointQuery';
+
+export interface MemberClassType {
+  memberClassId: number;
+  memberClassCode: number;
+  minRequirementPoint: number;
+  writeApplyMultiple: number;
+  registerDtm: string;
+  memberId: number;
+}
+export interface InformationOfMemberClassState {
+  accumulatedPoint: number;
+  memberClasses: MemberClassType[];
+}
+
+interface InformationOfMemberClassInterface extends InformationOfMemberClassState {
+  getCurrentClass(): MemberClassType;
+  getCurrentPoint(): number;
+  getNextLvPoint(): number;
+  getPrevLvPoint(): number;
+  getBenefitMemberClasses(): MemberClassType[];
+}
+export class InformationOfMemberClass implements InformationOfMemberClassInterface {
+  accumulatedPoint: number;
+  memberClasses: MemberClassType[];
+
+  constructor(havePoint: number, memberClasses: MemberClassType[]) {
+    this.accumulatedPoint = havePoint;
+    this.memberClasses = memberClasses;
+  }
+  getCurrentClass(): MemberClassType {
+    let currentClass: MemberClassType = {
+      memberClassId: 0,
+      memberClassCode: 0,
+      minRequirementPoint: 0,
+      writeApplyMultiple: 0,
+      registerDtm: '',
+      memberId: 0,
+    };
+    this.memberClasses.forEach(memberClass =>
+      this.accumulatedPoint >= memberClass.minRequirementPoint
+        ? (currentClass = memberClass)
+        : null,
+    );
+    return currentClass;
+  }
+  getCurrentPoint(): number {
+    return this.accumulatedPoint;
+  }
+  getNextLvPoint(): number {
+    const curIdx = this.memberClasses.findIndex(memberClass => this.getCurrentClass());
+    return this.memberClasses[curIdx + 1].minRequirementPoint;
+  }
+  getPrevLvPoint(): number {
+    return this.getCurrentClass().minRequirementPoint;
+  }
+  getBenefitMemberClasses(): MemberClassType[] {
+    return this.memberClasses;
+  }
+}
+
+const MemberClass = () => {
+  const { useGetInformationOfMemberClass } = usePointQuery();
+  const [information, setInformation] = useState<InformationOfMemberClass>(
+    new InformationOfMemberClass(500, [
+      {
+        memberClassId: 1,
+        memberClassCode: 1,
+        minRequirementPoint: 0,
+        writeApplyMultiple: 1.0,
+        registerDtm: '2021-01-01',
+        memberId: 1,
+      },
+      {
+        memberClassId: 2,
+        memberClassCode: 2,
+        minRequirementPoint: 2000,
+        writeApplyMultiple: 1.1,
+        registerDtm: '2021-01-01',
+        memberId: 1,
+      },
+      {
+        memberClassId: 3,
+        memberClassCode: 3,
+        minRequirementPoint: 5000,
+        writeApplyMultiple: 1.2,
+        registerDtm: '2021-01-01',
+        memberId: 1,
+      },
+      {
+        memberClassId: 4,
+        memberClassCode: 4,
+        minRequirementPoint: 10000,
+        writeApplyMultiple: 1.3,
+        registerDtm: '2021-01-01',
+        memberId: 1,
+      },
+      {
+        memberClassId: 5,
+        memberClassCode: 5,
+        minRequirementPoint: 20000,
+        writeApplyMultiple: 1.4,
+        registerDtm: '2021-01-01',
+        memberId: 1,
+      },
+      {
+        memberClassId: 6,
+        memberClassCode: 6,
+        minRequirementPoint: 50000,
+        writeApplyMultiple: 1.5,
+        registerDtm: '2021-01-01',
+        memberId: 1,
+      },
+      {
+        memberClassId: 7,
+        memberClassCode: 7,
+        minRequirementPoint: 100000,
+        writeApplyMultiple: 1.6,
+        registerDtm: '2021-01-01',
+        memberId: 1,
+      },
+      {
+        memberClassId: 8,
+        memberClassCode: 8,
+        minRequirementPoint: 200000,
+        writeApplyMultiple: 1.7,
+        registerDtm: '2021-01-01',
+        memberId: 1,
+      },
+      {
+        memberClassId: 9,
+        memberClassCode: 9,
+        minRequirementPoint: 500000,
+        writeApplyMultiple: 1.8,
+        registerDtm: '2021-01-01',
+        memberId: 1,
+      },
+    ]),
+  );
+  const { data, isSuccess } = useGetInformationOfMemberClass();
+  useEffect(() => {
+    if (data && data.code === '000000') {
+      setInformation(
+        new InformationOfMemberClass(data.result.accumulatedPoint, data.result.memberClasses),
+      );
+    }
+  }, [data, isSuccess]);
+  return (
+    <S.Container>
+      {information && (
+        <>
+          <CurrentMemberClass information={information} />
+          <BenefitOfMemberClass informationOfMemberClass={information} />
+        </>
+      )}
+    </S.Container>
+  );
+};
+export default MemberClass;

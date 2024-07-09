@@ -43,14 +43,18 @@ export const ProfilePointWrapper = styled('div')`
   display: flex;
   align-items: center;
   justify-content: space-around;
+  gap: 14px;
 `;
 
-export const ProfilePoint = styled('div')`
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-`;
+export const ProfilePoint = styled('div')(({ theme }) => ({
+  width: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 4,
+  background: theme.palette.black2.main,
+  borderRadius: 16,
+  padding: '12px 20px',
+}));
 
 export const ProfilePointLabel = styled('span')`
   color: ${eventUColor.black60};

@@ -16,7 +16,7 @@ import Mypage from './mypage/mypage/Mypage';
 import InterestBrandPrize from './mypage/interestBrandPrize/InterestBrandPrize';
 import PointHistory from './mypage/pointHistory/PointHistory';
 import ProfileManage from './mypage/profileManage/ProfileManage';
-import UserClass from './mypage/userClass/UserClass';
+import MemberClass from './mypage/memberClass/MemberClass';
 import Setting from './mypage/setting/setting/Setting';
 import Faq from './mypage/setting/faq/Faq';
 import Notice from './mypage/setting/notice/Notice';
@@ -47,7 +47,7 @@ export {
   InterestBrandPrize,
   PointHistory,
   ProfileManage,
-  UserClass,
+  MemberClass,
   Setting,
   Faq,
   Notice,
