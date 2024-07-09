@@ -3,6 +3,7 @@ import { eventUColor } from 'constants/colors';
 import { ReactComponent as PointIcon } from 'assets/icons/icon_point_black.svg';
 import dayjs from 'dayjs';
 import { ExplainFooter, PointCard } from 'components';
+import BottomSheet from './component/BottomSheet';
 
 const Container = styled('div')`
   padding: 20px;
@@ -159,6 +160,7 @@ const Drawing = () => {
           ]}
         />
       </Container>
+      <BottomSheet />
     </>
   );
 };
