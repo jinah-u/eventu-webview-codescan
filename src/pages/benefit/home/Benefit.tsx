@@ -4,6 +4,10 @@ import HavePoint from './HavePoint';
 import { EventUList } from 'components';
 import HomeListItem from './HomeListItem';
 import { useRoute } from 'hooks';
+import attendance from 'assets/images/pages/benefit/item_attendance.png';
+import mission from 'assets/images/pages/benefit/item_mission.png';
+import invite from 'assets/images/pages/benefit/item_invite.png';
+import magazine from 'assets/images/pages/benefit/item_magazine.png';
 
 export interface BenefitHomeMenuItem {
   description: { top: string; bottom: string };
@@ -16,22 +20,22 @@ const Benefit = () => {
   const menuList: BenefitHomeList = [
     {
       description: { top: '하루에 2번! 잊지말고', bottom: '출석체크' },
-      icon: <S.Attendance />,
+      icon: <S.ItemImg src={attendance} />,
       pathname: 'attendance',
     },
     {
       description: { top: '미션 수행하고 포인트 받기', bottom: '오늘의 미션' },
-      icon: <S.TodayOfMission />,
+      icon: <S.ItemImg src={mission} />,
       pathname: 'todayOfMission',
     },
     {
       description: { top: '친구 1명 초대하면 1000P!', bottom: '친구초대!' },
-      icon: <S.FriendInvit />,
+      icon: <S.ItemImg src={invite} />,
       pathname: 'friendInvite',
     },
     {
       description: { top: '스토리 확인하고 포인트 받기', bottom: '매거진' },
-      icon: <S.Magazine />,
+      icon: <S.ItemImg src={magazine} />,
       pathname: 'magazine',
     },
   ];

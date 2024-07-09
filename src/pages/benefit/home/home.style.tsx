@@ -1,9 +1,5 @@
 import { styled } from '@mui/material';
 import { ReactComponent as RightArrowIcon } from 'assets/icons/primary_outline2_right_arrow.svg';
-import { ReactComponent as AttendanceIcon } from 'assets/icons/ico_attendance.svg';
-import { ReactComponent as Mission } from 'assets/icons/ico_today_of_mission.svg';
-import { ReactComponent as Invite } from 'assets/icons/ico_friend_invit.svg';
-import { ReactComponent as MagazineIcon } from 'assets/icons/ico_magazine.svg';
 
 export const Container = styled('div')(() => ({ padding: '0 20px' }));
 export const HavePointBox = styled('div')(() => ({
@@ -31,13 +27,13 @@ export const LuckyPrizeButton = styled('button')(({ theme }) => ({
   padding: '16px 20px',
   cursor: 'pointer',
 }));
-export const ButtonLabelBox = styled('div')(({ theme }) => ({
+export const ButtonLabelBox = styled('div')(() => ({
   width: '100%',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
 }));
-export const LabelTextBox = styled('div')(({ theme }) => ({
+export const LabelTextBox = styled('div')(() => ({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'flex-start',
@@ -60,10 +56,7 @@ export const ListHeader = styled('div')(({ theme }) => ({
   color: theme.palette.black50.main,
   marginBottom: 20,
 }));
-export const Attendance = AttendanceIcon;
-export const TodayOfMission = Mission;
-export const FriendInvit = Invite;
-export const Magazine = MagazineIcon;
+export const ItemImg = styled('img')(() => ({}));
 export const ListItemBox = styled('button')(() => ({
   display: 'grid',
   gridTemplateColumns: '64px auto 24px',

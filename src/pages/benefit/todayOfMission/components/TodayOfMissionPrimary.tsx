@@ -1,6 +1,7 @@
 import * as C from 'pages/benefit/benefit.style';
 import * as S from '../todayOfMission.style';
 import { EventUBtn } from 'components';
+import calendar from 'assets/images/pages/benefit/today_of_mission_calender.png';
 
 interface TodayOfMissionPrimaryProps {
   disabled: boolean;
@@ -20,7 +21,7 @@ const TodayOfMissionPrimary = ({
         </S.HeadTitle>
       </C.HeadBox>
       <C.PrimaryInteractionContainer>
-        <S.PrimaryMissionIcon />
+        <S.ItemImg src={calendar} />
         <EventUBtn
           buttontype="primaryFilled"
           fullWidth
