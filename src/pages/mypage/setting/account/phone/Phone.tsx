@@ -1,0 +1,79 @@
+import { Container, styled } from '@mui/material';
+import { EventUBtn, EventUField, EventUInput } from 'components';
+import { useForm } from 'react-hook-form';
+import { useCheckSession } from 'queries/useMemberQuery';
+import { useEffect } from 'react';
+import { eventUColor } from '../../../../../constants/colors';
+
+const InputPhone = styled(EventUInput)`
+  &:disabled {
+      color: ${eventUColor.black90};
+  },     
+`;
+
+const PhoneForm = styled('form')`
+  display: flex;
+  padding: 20px 20px 4px 20px;
+  height: 100vh;
+  flex-direction: column;
+  justify-content: space-between;
+`;
+
+interface AccountPhoneForm {
+  phoneNum: string;
+}
+
+const AccountPhone = () => {
+  const { data, isLoading } = useCheckSession(true);
+
+  const {
+    setValue,
+    register,
+    handleSubmit,
+    formState: { errors, isValid },
+  } = useForm<AccountPhoneForm>({
+    mode: 'onBlur',
+  });
+
+  const addHyphen = (str: string | null | undefined): string => {
+    if (!str) {
+      return '';
+    }
+    const regex = /^(\d{0,3})(\S{0,4})(\d{0,4})$/;
+    return str.replace(regex, (_, $1, $2, $3) => [$1, $2, $3].join('-'));
+  };
+
+  const onSubmit = async (data: AccountPhoneForm) => {
+    // TODO
+  };
+
+  useEffect(() => {
+    data?.result && setValue('phoneNum', addHyphen(data.result.phoneNum));
+  }, [isLoading, data]);
+
+  return (
+    <Container fixed>
+      <PhoneForm onSubmit={handleSubmit(onSubmit)}>
+        <EventUField
+          title="휴대폰번호"
+          descTop="현재 계정 내 등록된 휴대폰 번호에요. 해당 번호로 이벤트 안내 및 경품이 발송되니 확인해주세요."
+          descLeft={errors.phoneNum?.message}
+          error={!!errors.phoneNum}>
+          <InputPhone
+            {...register('phoneNum', {
+              required: '휴대폰 번호를 입력',
+            })}
+            disabled
+            placeholder="휴대폰 번호 입력"
+            error={!!errors.phoneNum}
+          />
+        </EventUField>
+        <EventUBtn fullWidth buttontype="primaryFilled" type="submit">
+          번호 변경하기
+        </EventUBtn>
+      </PhoneForm>
+    </Container>
+  );
+};
+
+export default AccountPhone;

@@ -18,8 +18,6 @@ import PointHistory from './mypage/pointHistory/PointHistory';
 import ProfileManage from './mypage/profileManage/ProfileManage';
 import UserClass from './mypage/userClass/UserClass';
 import Setting from './mypage/setting/setting/Setting';
-import AccountManage from './mypage/setting/accountManage/AccountManage';
-import CellPhoneManage from './mypage/setting/cellPhoneManage/CellPhoneManage';
 import Faq from './mypage/setting/faq/Faq';
 import Notice from './mypage/setting/notice/Notice';
 import NotificationManage from './mypage/setting/notificationManage/NotificationManage';
@@ -51,8 +49,6 @@ export {
   ProfileManage,
   UserClass,
   Setting,
-  AccountManage,
-  CellPhoneManage,
   Faq,
   Notice,
   NotificationManage,

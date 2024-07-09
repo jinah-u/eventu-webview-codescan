@@ -2,7 +2,7 @@ import { Card, CardContent, CardProps, styled } from '@mui/material';
 import EventUTypography from 'components/typography/EventUTypography';
 import dayjs from 'dayjs';
 import defaultCardImg from 'assets/images/card/default_event_card.png';
-import { dateTimeUtils } from 'utils';
+import { useEffect, useState } from 'react';
 
 interface PointCardProps extends CardProps {
   title: string;
@@ -44,6 +44,74 @@ const NesesaryPointDisplay = styled('span')(({ theme }) => ({
   padding: '5px 12px',
   borderRadius: '16px',
 }));
+
+const CountdownContainer = styled('span')({
+  textAlign: 'center',
+  justifyContent: 'center',
+  gap: 6,
+});
+
+const CoutdownTimeWrapper = styled(EventUTypography)`
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
+  justify-content: space-between;
+`;
+
+interface CountdownProps {
+  endDt: dayjs.Dayjs;
+  onFinish?: () => void;
+}
+
+const Countdown = ({ endDt, onFinish }: CountdownProps) => {
+  const [countdown, setCountdown] = useState({
+    days: 0,
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
+  });
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const now = dayjs();
+      const diff = endDt.diff(now);
+
+      if (diff <= 0) {
+        clearInterval(interval);
+        onFinish && onFinish();
+        setCountdown({
+          days: 0,
+          hours: 0,
+          minutes: 0,
+          seconds: 0,
+        });
+      } else {
+        const duration = dayjs.duration(diff);
+        setCountdown({
+          days: duration.days(),
+          hours: duration.hours(),
+          minutes: duration.minutes(),
+          seconds: duration.seconds(),
+        });
+      }
+    }, 1000);
+  }, [endDt, onFinish]);
+
+  return (
+    <CountdownContainer>
+      <CoutdownTimeWrapper typographyKey="number6">
+        {countdown.days > 0 ? (
+          <span>D-{countdown.days}</span>
+        ) : (
+          <span>
+            {countdown.hours} : {countdown.minutes} : {countdown.seconds}
+          </span>
+        )}
+      </CoutdownTimeWrapper>
+    </CountdownContainer>
+  );
+};
+
 const PointCard = ({
   title,
   image = defaultCardImg,
@@ -66,9 +134,7 @@ const PointCard = ({
         </PointCardImg>
         <PointCardBottomBox>
           <PointCardBotTopBox>
-            <EventUTypography typographyKey="number6">
-              {dateTimeUtils.luckyPrizeDateCalculation(dayjs(endDt))}
-            </EventUTypography>
+            <Countdown endDt={endDt} />
             <NesesaryPointDisplay>
               <EventUTypography typographyKey="body2B" colorKey="white">
                 {nesesaryPoint.toLocaleString()}P
@@ -76,7 +142,7 @@ const PointCard = ({
             </NesesaryPointDisplay>
           </PointCardBotTopBox>
           <PointCardBotBottomBox>
-            {numberOfWinners > 0 && (
+            {numberOfApplied > 0 && (
               <EventUTypography typographyKey="body3" colorKey="black40">
                 {numberOfApplied.toLocaleString()}회 응모
               </EventUTypography>

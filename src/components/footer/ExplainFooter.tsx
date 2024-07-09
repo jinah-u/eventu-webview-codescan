@@ -1,10 +1,11 @@
 import { Box, styled } from '@mui/material';
 import EventUTypography from 'components/typography/EventUTypography';
 import { eventUColor } from 'constants/colors';
+import { ReactNode } from 'react';
 
 interface ExplainFooterProps {
   title?: string;
-  contents?: string[];
+  contents?: ReactNode[];
 }
 const FooterBox = styled(Box)(() => ({
   borderRadius: '8px 8px 0 0',
