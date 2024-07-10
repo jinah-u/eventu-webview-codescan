@@ -8,5 +8,13 @@ const benefitQueryKeys = createQueryKeys('benefit', {
     queryKey: ['benefit', 'getInformationOfAttendance'],
     queryFn: async () => await service.getInformationOfAttendance(),
   }),
+  getInformationOfMission: () => ({
+    queryKey: ['benefit', 'getInformationOfMission'],
+    queryFn: async () => await service.getInformationOfMission(),
+  }),
+  checkViewFeedToday: () => ({
+    queryKey: ['benefit', 'checkViewFeedToday'],
+    queryFn: async () => await service.checkViewFeedToday(),
+  }),
 });
 export default benefitQueryKeys;
