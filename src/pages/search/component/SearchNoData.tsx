@@ -1,7 +1,7 @@
 import RecentKeywords from './RecentKeywords';
 import { Divider, styled } from '@mui/material';
 import RecommendKeywords from './RecommendKeywords';
-import { ReactComponent as NoResultImg } from 'assets/images/list/no_result.svg';
+import noResultImg from 'assets/images/list/no_result.png';
 import React from 'react';
 import { IsShowProps } from 'Search';
 
@@ -30,6 +30,7 @@ const NoResultImgWrapper = styled('div')<{ isWithText: boolean }>(({ isWithText 
   alignItems: 'center',
   height: isWithText ? '152px' : '165px',
 }));
+const NoResultImg = styled('img')({ width: '180px', height: '122px' });
 const NoResultText = styled('div')(({ theme }) => ({
   ...theme.typography.subHeading,
   marginBottom: '32px',
@@ -41,7 +42,7 @@ const NoResultText = styled('div')(({ theme }) => ({
 const NoResultItem = ({ noSearchResult }: NoResultItemProps) => (
   <>
     <NoResultImgWrapper isWithText={!!noSearchResult}>
-      <NoResultImg />
+      <NoResultImg src={noResultImg} alt={'no search result'} />
     </NoResultImgWrapper>
     {noSearchResult && <NoResultText>검색결과가 없어요.</NoResultText>}
   </>

@@ -45,6 +45,7 @@ declare module 'Search' {
     sortQuery?: SortQueryOptions;
     mustQuery?: MustQueryOptions;
     shouldQuery?: ShouldQueryOptions;
+    isRandom?: boolean;
   }
 
   interface SearchOptions extends SearchCommonOptions {

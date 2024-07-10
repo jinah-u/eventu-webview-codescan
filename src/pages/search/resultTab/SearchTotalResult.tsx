@@ -5,6 +5,7 @@ import { SearchEventResponse, SearchKeywordResponse } from 'Search';
 import { EventCard } from '../../../components';
 import dayjs from 'dayjs';
 import { useSearchParams } from 'react-router-dom';
+import { useRoute } from '../../../hooks';
 
 interface SearchTotalResultProps {
   setActiveTab: React.Dispatch<React.SetStateAction<number>>;
@@ -56,12 +57,17 @@ const SearchTotalResult = ({
   totalBrandPrizeCnt,
   totalEventCnt,
 }: SearchTotalResultProps) => {
-  const [searchParams, setSearchParms] = useSearchParams();
+  const navigate = useRoute();
 
+  const [searchParams, setSearchParms] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
 
   const handleClickViewMoreBtn = (value: number) => {
     !!setActiveTab && setActiveTab(value);
+  };
+
+  const goEventDetailPage = (eventId: number) => {
+    navigate({ pathname: 'eventDetail', option: { pathParams: { eventId } } });
   };
 
   return (
@@ -115,7 +121,7 @@ const SearchTotalResult = ({
                     eventData.apply_type_nm || '',
                   ]}
                   eventApplyType={0}
-                  onClick={() => alert('event card click')}
+                  onClick={() => goEventDetailPage(eventData.event_id)}
                 />
               );
             })}

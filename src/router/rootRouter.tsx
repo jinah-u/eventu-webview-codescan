@@ -5,6 +5,7 @@ import eventRoute from './eventRoute';
 import benefitRoute from './benefitRoute';
 import mypageRoute from './mypageRoute';
 import monthlyEventRoute from './monthlyEventRoute';
+import Feed from '../pages/feed/Feed';
 
 const router = createBrowserRouter([
   {
@@ -20,7 +21,7 @@ const router = createBrowserRouter([
       { path: 'design-system', element: <DesignSystem /> },
       { path: 'interface-test', element: <WebViewInterfaceTest /> },
       { path: 'notification', element: <Notification /> },
-      { path: 'feed', element: <div>Feed</div> },
+      { path: 'feed', element: <Feed /> },
     ],
   },
 ]);
