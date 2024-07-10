@@ -1,0 +1,36 @@
+import { NoticeResponse } from 'types/cs';
+import Api from './api';
+import { Page } from 'types/pagination';
+
+class CsService extends Api {
+  constructor() {
+    super(`${process.env.REACT_APP_REST_API_URL}/v1/cs`);
+
+    this.instance.interceptors.request.use(config => {
+      const accessToken = localStorage.getItem('accessToken');
+      config.headers.set('Authorization', `Bearer ${accessToken}`);
+
+      if (process.env.REACT_APP_REST_ENV === 'LOCAL') {
+        config.headers.set('Authorization', 'KJOR756465');
+      }
+
+      return config;
+    });
+
+    this.instance.interceptors.response.use(
+      response => {
+        return response;
+      },
+      error => {
+        return Promise.reject(error);
+      },
+    );
+  }
+
+  getNoticeList = async (page: number) => {
+    const { result } = await this.get<Page<NoticeResponse>>(`/notices?page=${page}&perPage=10`);
+    return result;
+  };
+}
+
+export { CsService };
