@@ -23,7 +23,6 @@ class SearchService {
 
   constructor() {
     this.api = new Api(`${process.env.REACT_APP_REST_API_URL}/v1`);
-    // this.api = new Api(`http://localhost:8080/v1`);
   }
 
   setSearchQuery = (queryType: SearchQueryType, queryOptions: any) => {

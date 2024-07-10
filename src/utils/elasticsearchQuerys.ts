@@ -19,6 +19,7 @@ const searchQuery = ({
   sortQuery,
   mustQuery,
   shouldQuery,
+  isRandom = false,
 }: SearchQueryOptions) => {
   const newQuery: SearchQuery = {
     size: size || 20,
@@ -29,12 +30,19 @@ const searchQuery = ({
     min_score: !!sortQuery?._score ? 2 : 0,
     sort: [],
     query: {
-      bool: {
-        must: [],
-        should: [],
+      function_score: {
+        query: {
+          bool: {
+            must: [],
+            should: [],
+          },
+        },
+        functions: [],
       },
     },
   };
+
+  const boolQuery = newQuery.query.function_score.query.bool;
 
   if (!!sortQuery) {
     (Object.keys(sortQuery) as (keyof SortQueryOptions)[]).forEach(key =>
@@ -43,14 +51,14 @@ const searchQuery = ({
   }
 
   if (!!mustQuery) {
-    if (!!mustQuery.rangeQuery) newQuery.query.bool.must.push({ range: mustQuery.rangeQuery });
+    if (!!mustQuery.rangeQuery) boolQuery.must.push({ range: mustQuery.rangeQuery });
     if (!!mustQuery.matchQuery)
       (Object.keys(mustQuery.matchQuery) as (keyof MatchQueryOptions)[]).forEach(key =>
-        newQuery.query.bool.must.push({ match: { [key]: mustQuery.matchQuery?.[key] } }),
+        boolQuery.must.push({ match: { [key]: mustQuery.matchQuery?.[key] } }),
       );
     if (!!mustQuery.termsQuery)
       (Object.keys(mustQuery.termsQuery) as (keyof TermsQueryOptions)[]).forEach(key =>
-        newQuery.query.bool.must.push({ terms: { [key]: mustQuery.termsQuery?.[key] } }),
+        boolQuery.must.push({ terms: { [key]: mustQuery.termsQuery?.[key] } }),
       );
   }
 
@@ -61,10 +69,14 @@ const searchQuery = ({
       else if (type === 'phrase') return { ...newMultiMatch, analyzer: 'synonym_analyzer' };
       else return { ...newMultiMatch, analyzer: 'synonym_analyzer', operator: 'or' };
     };
-    newQuery.query.bool.should.push({ multi_match: multiMatch('bool_prefix') });
-    newQuery.query.bool.should.push({ multi_match: multiMatch('phrase') });
-    newQuery.query.bool.should.push({ multi_match: multiMatch('cross_fields') });
-    newQuery.query.bool.should.push({ multi_match: multiMatch('phrase_prefix') });
+    boolQuery.should.push({ multi_match: multiMatch('bool_prefix') });
+    boolQuery.should.push({ multi_match: multiMatch('phrase') });
+    boolQuery.should.push({ multi_match: multiMatch('cross_fields') });
+    boolQuery.should.push({ multi_match: multiMatch('phrase_prefix') });
+  }
+
+  if (!!isRandom) {
+    newQuery.query.function_score.functions.push({ random_score: {} });
   }
 
   return newQuery;
@@ -174,6 +186,23 @@ export const kindsOfEventQuery = ({
     newQuery.mustQuery.matchQuery.apply_type_id = applyTypeId;
   if (!!keywordId && keywordId > 0 && newQuery.mustQuery?.matchQuery)
     newQuery.mustQuery.matchQuery.keyword_ids = keywordId;
+  return searchQuery(newQuery);
+};
+
+// 피드
+export const feedQuery = ({ size, resultColumn, start }: EventRequest) => {
+  const today = new Date();
+  const startRange = new Date(today).setHours(0, 0, 0, 0) / 1000;
+  const newQuery: SearchQueryOptions = {
+    size: size,
+    start: start,
+    resultColumn: resultColumn,
+    mustQuery: {
+      rangeQuery: { event_end_dt: { gte: startRange } },
+      matchQuery: { delete_yn: 'N', block_yn: 'N' },
+    },
+    isRandom: true,
+  };
   return searchQuery(newQuery);
 };
 

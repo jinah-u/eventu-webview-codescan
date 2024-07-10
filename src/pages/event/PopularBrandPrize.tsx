@@ -103,6 +103,10 @@ const PopularBrandPrize = () => {
     navigate({ pathname: 'popularTotal' });
   };
 
+  const goEventDetailPage = (eventId: number) => {
+    navigate({ pathname: 'eventDetail', option: { pathParams: { eventId } } });
+  };
+
   return (
     <PopularBrandPrizeContainer>
       <>
@@ -160,7 +164,7 @@ const PopularBrandPrize = () => {
                           eventData.apply_type_nm || '',
                         ]}
                         eventApplyType={0}
-                        onClick={() => alert('event card click')}
+                        onClick={() => goEventDetailPage(eventData.event_id)}
                       />
                     );
                   })}

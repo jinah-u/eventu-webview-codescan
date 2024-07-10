@@ -10,6 +10,7 @@ import EventUTypography from '../../components/typography/EventUTypography';
 import ListTabs from '../../components/lists/ListTabs';
 import dayjs from 'dayjs';
 import NoEventContainer from '../../components/lists/NoEventContainer';
+import { useRoute } from '../../hooks';
 
 const EventListContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -30,6 +31,8 @@ const EventItemsWrapper = styled('div')({
 });
 
 const ApplyTypeEvent = () => {
+  const navigate = useRoute();
+
   const [activeTab, setActiveTab] = useState<number>(0);
   const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
 
@@ -108,6 +111,10 @@ const ApplyTypeEvent = () => {
     staleTime: 1000 * 60 * 10,
   });
 
+  const goEventDetailPage = (eventId: number) => {
+    navigate({ pathname: 'eventDetail', option: { pathParams: { eventId } } });
+  };
+
   return (
     <EventListContainer>
       <ListTabs activeTab={activeTab} setActiveTab={setActiveTab} tabInfo={tabInfo} />
@@ -141,7 +148,7 @@ const ApplyTypeEvent = () => {
                           eventData.apply_type_nm || '',
                         ]}
                         eventApplyType={0}
-                        onClick={() => alert('event card click')}
+                        onClick={() => goEventDetailPage(eventData.event_id)}
                       />
                     );
                   })}
