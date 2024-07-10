@@ -6,11 +6,13 @@ const utfBase64Serialize = (rawString: string): string => {
 };
 
 /**
- * base64, utf-8로 인코딩된 js object를 복원합니다.
+ * base64, utf-8로 인코딩된 string을 복원합니다.
  */
 const utfBase64Deserialize = (utf8base64encoded: string): string => {
   return decodeURIComponent(window.atob(utf8base64encoded));
 };
 
-const utils = { utfBase64Serialize, utfBase64Deserialize };
+const trimSpaces = (str: string) => str.replaceAll(' ', '');
+
+const utils = { utfBase64Serialize, utfBase64Deserialize, trimSpaces };
 export default utils;

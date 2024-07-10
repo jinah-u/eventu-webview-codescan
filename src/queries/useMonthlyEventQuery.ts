@@ -12,6 +12,14 @@ export const useGetMonthlyEventList = () => {
   });
 };
 
+export const useGetHomeMonthlyEventList = () => {
+  return useQuery({
+    queryKey: ['homeMonthlyEvent', 'list'],
+    queryFn: async () => await monthlyEventService.getHomeMonthlyEventList(),
+    staleTime: 0,
+  });
+};
+
 export const useGetMonthlyEvent = (status: string, eventId: number) => {
   return useQuery({
     queryKey: ['monthlyEvent', 'detail', eventId],

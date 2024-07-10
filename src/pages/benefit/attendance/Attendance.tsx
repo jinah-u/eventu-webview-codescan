@@ -4,14 +4,24 @@ import * as S from './attendance.style';
 import ThisWeekAttendance from './components/ThisWeekAttendance';
 import { ExplainFooter } from 'components';
 import explainFooterText from 'assets/texts/explainFooterText.json';
-import ContinualAttendance from './components/ContinualAttendance';
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { useModal } from 'hooks';
 import { PostMessageService } from 'services';
+import useAttendanceQuery from 'queries/useAttendanceQuery';
+import ContinualAttendance from './components/ContinualAttendance';
+import { attendanceStore } from 'stores';
 const Attendance = () => {
   const service = new PostMessageService();
   const { openTakePoint } = useModal(service);
-  const [attendanceCount, setAttendanceCount] = useState(0);
+  const { informationOfAttendance, setAttendance } = attendanceStore(state => state);
+  const { useGetInformationOfAttendance, useRequestTodayOfAttendance } = useAttendanceQuery();
+  const { data } = useGetInformationOfAttendance();
+  useEffect(() => {
+    if (data?.result) {
+      setAttendance(data.result);
+    }
+  }, [data]);
+  const { mutateAsync } = useRequestTodayOfAttendance();
   const dateRange = () => {
     const today = dayjs();
     const startDate = today.startOf('week').add(1, 'day').format('YY.MM.DD (ddd)');
@@ -19,10 +29,12 @@ const Attendance = () => {
     return `${startDate} ~ ${endDate}`;
   };
   const handleAttendanceClick = async () => {
-    // TODO: 출석하기 API 호출
-    await openTakePoint('attendance');
-    if (attendanceCount === 7) return;
-    setAttendanceCount(prev => prev + 1);
+    if (informationOfAttendance.attendanceCount === 7) return;
+    const { code, result } = await mutateAsync();
+    if (code === '000000') {
+      setAttendance(result);
+      await openTakePoint('attendance');
+    }
   };
   return (
     <C.Container>
@@ -31,10 +43,11 @@ const Attendance = () => {
         <S.HeadDateRange>{dateRange()}</S.HeadDateRange>
       </C.HeadBox>
       <ThisWeekAttendance
-        attendanceCount={attendanceCount}
+        attendanceCount={informationOfAttendance.attendanceCount}
+        isTodayCompleted={informationOfAttendance.attendanceToday}
         attendanceClick={handleAttendanceClick}
       />
-      <ContinualAttendance attendanceCount={attendanceCount} handleModalOpen={openTakePoint} />
+      <ContinualAttendance handleModalOpen={openTakePoint} />
       <ExplainFooter
         title={explainFooterText['attendance'].title}
         contents={explainFooterText['attendance'].contents}

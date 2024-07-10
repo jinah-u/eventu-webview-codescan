@@ -3,10 +3,7 @@ import {
   InterestBrandPrize,
   PointHistory,
   ProfileManage,
-  UserClass,
   Setting,
-  AccountManage,
-  CellPhoneManage,
   Faq,
   Notice,
   NotificationManage,
@@ -18,6 +15,11 @@ import {
   Withdrawal,
 } from 'pages';
 import { RouteObject } from 'react-router-dom';
+import MyProfile from 'pages/mypage/mypage/myProfile';
+import Account from '../pages/mypage/setting/account/Account';
+import AccountPhone from '../pages/mypage/setting/account/phone/Phone';
+import AccountWithdraw from '../pages/mypage/setting/account/withdraw/Withdraw';
+import MemberClass from '../pages/mypage/memberClass/MemberClass';
 
 const mypageRoute: RouteObject = {
   path: 'mypage',
@@ -25,6 +27,10 @@ const mypageRoute: RouteObject = {
     {
       index: true,
       element: <Mypage />,
+    },
+    {
+      path: 'profile',
+      element: <MyProfile />,
     },
     {
       path: 'interest-brand-prize',
@@ -35,12 +41,12 @@ const mypageRoute: RouteObject = {
       element: <PointHistory />,
     },
     {
-      path: 'profile-manage',
+      path: 'myProfile-manage',
       element: <ProfileManage />,
     },
     {
-      path: 'user-class',
-      element: <UserClass />,
+      path: 'member-class',
+      element: <MemberClass />,
     },
     {
       path: 'setting',
@@ -50,12 +56,12 @@ const mypageRoute: RouteObject = {
           element: <Setting />,
         },
         {
-          path: 'account-manage',
-          element: <AccountManage />,
+          path: 'account',
+          element: <Account />,
         },
         {
-          path: 'cell-phone-manage',
-          element: <CellPhoneManage />,
+          path: 'phone',
+          element: <AccountPhone />,
         },
         {
           path: 'faq',
@@ -90,8 +96,8 @@ const mypageRoute: RouteObject = {
           element: <TermsDetail />,
         },
         {
-          path: 'withdrawal',
-          element: <Withdrawal />,
+          path: 'withdraw',
+          element: <AccountWithdraw />,
         },
       ],
     },

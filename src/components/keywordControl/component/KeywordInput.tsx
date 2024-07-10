@@ -2,27 +2,26 @@ import { styled } from '@mui/material';
 import EventUInput from 'components/forms/EventUInput';
 import { ComponentProps, forwardRef, useState } from 'react';
 
-const InputStyle = styled(EventUInput)`
+const InputStyle = styled(EventUInput, { shouldForwardProp: propName => propName !== 'error' })`
   text-align: center;
   width: 96px;
   height: 56px;
 `;
 
-const KeywordInputActivated = forwardRef<HTMLInputElement, ComponentProps<'input'>>(
-  ({ onChange, onKeyDown, ...props }, ref) => {
+const KeywordInput = forwardRef<HTMLInputElement, ComponentProps<typeof EventUInput>>(
+  ({ onChange, onKeyDown, error, ...props }, ref) => {
     const [isComposing, setIsComposing] = useState(false);
 
     return (
       <InputStyle
-        onChange={e => {
-          if (isComposing) onChange && onChange(e);
-        }}
+        onChange={ev => isComposing && onChange && onChange(ev)}
         onCompositionStart={() => setIsComposing(true)}
         onCompositionEnd={() => setIsComposing(false)}
-        onKeyDown={e => {
+        onKeyDown={ev => {
           setIsComposing(true);
-          onKeyDown && onKeyDown(e);
+          onKeyDown && onKeyDown(ev);
         }}
+        error={error}
         ref={ref}
         {...props}
       />
@@ -30,4 +29,4 @@ const KeywordInputActivated = forwardRef<HTMLInputElement, ComponentProps<'input
   },
 );
 
-export default KeywordInputActivated;
+export default KeywordInput;

@@ -5,7 +5,9 @@ import EventUInput from './EventUInput';
 
 interface InputWithBtnProps extends EventUInputProps {
   btnComponent: ReactNode;
+  inputComponent?: ReactNode;
 }
+
 const InputContainer = styled('div')<EventUInputProps>(({ theme, error }) => ({
   display: 'flex',
   alignItems: 'center',
@@ -27,10 +29,11 @@ const InputBaseWithBtn = styled(EventUInput)({
     outline: 'none',
   },
 });
-const InputWithBtn = ({ btnComponent, ...props }: InputWithBtnProps) => {
+
+const InputWithBtn = ({ btnComponent, inputComponent, ...props }: InputWithBtnProps) => {
   return (
     <InputContainer>
-      <InputBaseWithBtn {...props} />
+      {inputComponent ? inputComponent : <InputBaseWithBtn {...props} />}
       {btnComponent}
     </InputContainer>
   );

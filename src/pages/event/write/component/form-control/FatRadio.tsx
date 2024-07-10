@@ -15,8 +15,7 @@ const LabelStyle = styled('label')<LabelStyleProps>`
     ${({ checked, theme }) => (checked ? theme.palette.brand50.main : theme.palette.black20.main)};
 `;
 const InputStyle = styled('input')`
-  width: 0;
-  height: 0;
+  display: none;
 `;
 
 interface FatRadioProps {

@@ -1,7 +1,7 @@
 import RecentKeywords from './RecentKeywords';
 import { Divider, styled } from '@mui/material';
 import RecommendKeywords from './RecommendKeywords';
-import noResultImg from 'assets/images/list/no_result.png';
+import noResultImg from '../../../assets/images/list/no_result_search.png';
 import React from 'react';
 import { IsShowProps } from 'Search';
 

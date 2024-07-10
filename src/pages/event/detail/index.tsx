@@ -6,7 +6,6 @@ import { Divider } from '@mui/material';
 import { EventDetailStack } from './component/Stack';
 import AspectRatioImage from 'components/image/AspectRatioImage';
 import InfoBanner from './component/content/InfoBanner';
-import { imgSrc } from 'constants/eventDetail';
 import Title from './component/content/Title';
 import Content from './component/content/Content';
 import Profile from './component/content/Profile';
@@ -111,7 +110,7 @@ const EventDetailPage = () => {
       <Container.ContentContainer>
         <EventDetailHeader eventDetail={eventDetail} />
         <AspectRatioImage
-          src={imgSrc}
+          src={eventDetail.data?.eventImageUrl}
           ratio={{ x: 360, y: 400 }}
           isLoading={eventDetail.isLoading}
         />

@@ -5,9 +5,6 @@ import dayjs from 'dayjs';
 import useEventQuery from 'queries/useEventQuery';
 import { useEffect, useState } from 'react';
 import * as S from './MyEventTabs.style';
-import { ReactComponent as ImageNoResultInterest } from 'assets/images/pages/mypage/no_result_interest.svg';
-import { ReactComponent as ImageNoResultApply } from 'assets/images/pages/mypage/no_result_apply.svg';
-import { ReactComponent as ImageNoResultWrite } from 'assets/images/pages/mypage/no_result_write.svg';
 import { useRoute } from 'hooks';
 import { snackbarStore } from 'stores';
 
@@ -85,11 +82,11 @@ const MyEventTabs = () => {
                   <EventCard
                     key={item.event_id}
                     eventNm={item.event_nm || ''}
-                    participants={item.total_apply_member_cnt}
+                    participants={item.total_apply_member_cnt || 0}
                     eventEndDt={!!item.event_end_dt ? dayjs.unix(item.event_end_dt) : dayjs()}
-                    eventApplyType={item.apply_type_id}
+                    eventApplyType={item.apply_type_id || 0}
                     eventApplyPlatform={item.apply_platform_id}
-                    prizeList={[]}
+                    prizeList={item.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []}
                     image={item.thumbnail_img_url}
                     onClick={() => handleClickCard(item)}
                   />
@@ -102,7 +99,7 @@ const MyEventTabs = () => {
             <S.NoResultContentContainer>
               {activeTab === 0 && (
                 <>
-                  <ImageNoResultInterest />
+                  <S.NoResultInterestIcon />
                   <EventUTypography typographyKey="body2" colorKey="black50">
                     관심 이벤트가 없어요.
                     <br />
@@ -112,7 +109,7 @@ const MyEventTabs = () => {
               )}
               {activeTab === 1 && (
                 <>
-                  <ImageNoResultApply />
+                  <S.NoResultApplyIcon />
                   <EventUTypography typographyKey="body2" colorKey="black50">
                     참여한 이벤트가 없어요.
                     <br />
@@ -122,7 +119,7 @@ const MyEventTabs = () => {
               )}
               {activeTab === 2 && (
                 <>
-                  <ImageNoResultWrite />
+                  <S.NoResultWriteIcon />
                   <EventUTypography typographyKey="body2" colorKey="black50">
                     작성 이벤트가 없어요.
                     <br />

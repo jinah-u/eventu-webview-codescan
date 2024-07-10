@@ -9,7 +9,7 @@ import {
   MonthlyEventList,
 } from 'components';
 import dayjs from 'dayjs';
-import { useGetMonthlyEventList } from 'queries/useMonthlyEventQuery';
+import { useGetHomeMonthlyEventList } from 'queries/useMonthlyEventQuery';
 import mockBrandPrize1 from 'assets/images/brandPrizes/mock_brand_prize_1.png';
 import mockBrandPrize2 from 'assets/images/brandPrizes/mock_brand_prize_2.png';
 import mockBrandPrize3 from 'assets/images/brandPrizes/mock_brand_prize_3.png';
@@ -31,7 +31,7 @@ const Home = () => {
   const { open: openAdvertiseModal } = useAdvertiseModal(messageService);
 
   const { mutateAsync: search } = useSearchQuery.useGetSearchResultQuery();
-  const { data: monthlyEventList, refetch: refetchMonthlyEvent } = useGetMonthlyEventList();
+  const { data: monthlyEvent, refetch: refetchMonthlyEvent } = useGetHomeMonthlyEventList();
 
   const [endlineTotal, setEndlineTotal] = useState<number>(0);
   const [endlineEventList, setEndlineEventList] = useState<SearchEventResponse[]>();
@@ -118,14 +118,16 @@ const Home = () => {
               refetchMonthlyEvent();
             }, 2000);
           }}
-          items={monthlyEventList?.result?.list.map(item => {
-            return {
-              eventId: item.eventId,
-              eventNm: item.eventNm,
-              endDt: dayjs(item.eventApplyEndDtm * 1000),
-              image: item.mainImgUrl,
-            };
-          })}
+          items={
+            monthlyEvent?.result && [
+              {
+                eventId: monthlyEvent?.result.eventId,
+                eventNm: monthlyEvent?.result.eventNm,
+                endDt: dayjs(monthlyEvent?.result.eventApplyEndDtm * 1000),
+                image: monthlyEvent?.result.mainImgUrl,
+              },
+            ]
+          }
         />
 
         <MagazineList

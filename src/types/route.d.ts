@@ -1,6 +1,7 @@
 declare module Route {
   type DirectionType = 'left' | 'right' | 'up' | 'down' | 'none';
   type EventType = 'push' | 'replace' | 'pop';
+
   interface Data extends Header.State {
     eventType: EventType;
     path: string;
@@ -8,6 +9,7 @@ declare module Route {
     isBottomTab?: boolean;
     title?: string;
   }
+
   type RouteNameType =
     | 'back'
     | 'home'
@@ -51,9 +53,14 @@ declare module Route {
     | 'endline'
     | 'applyType'
     | 'popular'
-    | 'popularTotal';
+    | 'popularTotal'
+    | 'settingAccount'
+    | 'eventAuthorProfile'
+    | 'settingAccountPhone'
+    | 'withdrawAccount';
 
   type RouteOptionType = {
+    overrides?: Partial<Message.RouteEvent>;
     pathParams?: { [key: string]: string | number };
     queryParams?: { [key: string]: string | number };
     state?: any;

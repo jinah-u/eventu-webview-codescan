@@ -14,4 +14,12 @@ export interface MemberProfile {
   requiredTermsYn: string;
   nickname: string;
   keywordInterestYn: string;
+  profileImgUrl: string;
+  snsTypeCd: string;
+  email: string;
+}
+
+export interface ModifyProfile {
+  profileFileId?: number;
+  nickname?: string;
 }

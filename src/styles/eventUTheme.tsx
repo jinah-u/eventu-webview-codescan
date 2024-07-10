@@ -752,6 +752,16 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
         },
       },
     },
+    MuiMenu: {
+      styleOverrides: {
+        paper: {
+          borderRadius: 20,
+        },
+        list: {
+          padding: 0,
+        },
+      },
+    },
   },
   // 화면분기점 기준
   breakpoints: {

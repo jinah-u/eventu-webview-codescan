@@ -8,6 +8,7 @@ import {
   MagazineDetail,
 } from 'pages/benefit';
 import { RouteObject } from 'react-router-dom';
+import Drawing from 'pages/benefit/drawing/Drawing';
 
 const benefitRoute: RouteObject = {
   path: 'benefit',
@@ -42,11 +43,11 @@ const benefitRoute: RouteObject = {
       ],
     },
     {
-      path: 'lucky-prize',
+      path: 'drawing',
       children: [
         {
           index: true,
-          element: <LuckyPrize />,
+          element: <Drawing />,
         },
       ],
     },

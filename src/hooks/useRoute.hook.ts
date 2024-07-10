@@ -1,16 +1,18 @@
 import { usePostMessage } from 'hooks';
 import { useNavigate } from 'react-router-dom';
 import { PostMessageService } from 'services';
+import useRouteInterceptor from './useRouteInterceptor';
 
 const useRoute = () => {
   const service = new PostMessageService();
   const { route } = usePostMessage(service);
+  const { interceptAsync } = useRouteInterceptor();
+
   const to = useNavigate();
   const navigate = ({ pathname, option }: Route.NavigateProps) => {
     let returnData: Message.RouteEvent;
     switch (pathname) {
       case 'back':
-        to(-1);
         returnData = {
           path: '/',
           eventType: 'pop',
@@ -39,7 +41,7 @@ const useRoute = () => {
           leftBtn: { type: 'notification' },
           rightBtn: { type: 'search' },
           isHeader: true,
-          isBottomTab: false,
+          isBottomTab: true,
         };
         break;
       case 'eventDetail':
@@ -67,7 +69,7 @@ const useRoute = () => {
         returnData = {
           path: '/event/0/register/detail',
           title: '이벤트 글쓰기',
-          eventType: 'push',
+          eventType: 'replace',
           direction: 'left',
           leftBtn: { type: 'back' },
           rightBtn: { type: 'temp-save', title: '임시 저장' },
@@ -89,8 +91,20 @@ const useRoute = () => {
       case 'eventReport':
         returnData = {
           path: '/event/:eventId/report',
+          title: ' ',
           eventType: 'push',
           direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'eventAuthorProfile':
+        returnData = {
+          path: '/event/author/:memberId',
+          eventType: 'push',
+          direction: 'left',
+          title: '&nbsp;',
           leftBtn: { type: 'back' },
           isHeader: true,
           isBottomTab: false,
@@ -164,7 +178,7 @@ const useRoute = () => {
         break;
       case 'luckyPrize':
         returnData = {
-          path: '/benefit/lucky-prize',
+          path: '/benefit/drawing',
           title: '행운경품',
           eventType: 'push',
           direction: 'left',
@@ -266,6 +280,50 @@ const useRoute = () => {
           isBottomTab: false,
         };
         break;
+      case 'settingAccount':
+        returnData = {
+          path: '/mypage/setting/account',
+          title: '계정관리',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'settingAccountPhone':
+        returnData = {
+          path: '/mypage/setting/phone',
+          title: '휴대폰 번호',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'withdrawAccount':
+        returnData = {
+          path: '/mypage/setting/withdraw',
+          title: '회원탈퇴',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'notice':
+        returnData = {
+          path: '/mypage/setting/notice',
+          title: '공지사항',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
       case 'terms':
         returnData = {
           path: '/mypage/setting/terms',
@@ -287,6 +345,39 @@ const useRoute = () => {
           isBottomTab: false,
         };
         break;
+      case 'userProfileEdit':
+        returnData = {
+          path: '/mypage/profile',
+          eventType: 'push',
+          title: '프로필 관리',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'pointHistory':
+        returnData = {
+          path: '/mypage/point-history',
+          eventType: 'push',
+          title: '포인트',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'userClass':
+        returnData = {
+          path: '/mypage/member-class',
+          eventType: 'push',
+          title: '회원등급',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
       default:
         returnData = {
           path: '/',
@@ -300,6 +391,10 @@ const useRoute = () => {
     }
 
     if (option) {
+      if (option.overrides) {
+        returnData = Object.assign(returnData, option.overrides);
+      }
+
       if (option.pathParams) {
         /**
          * convert /:key to /value
@@ -311,14 +406,25 @@ const useRoute = () => {
           );
         }
       }
+
       if (option.queryParams) {
         const keys = Object.keys(option.queryParams);
         returnData.path += '?' + keys.map(key => key + '=' + option.queryParams![key]).join('&');
       }
     }
 
-    route(returnData);
-    to(returnData.path, { state: option?.state });
+    interceptAsync(returnData).then(routeData => {
+      if (!!routeData) {
+        const { eventType, path } = routeData;
+        route(routeData);
+        eventType === 'pop'
+          ? to(-1)
+          : to(path, {
+              state: option?.state,
+              replace: eventType === 'replace',
+            });
+      }
+    });
   };
   return navigate;
 };

@@ -32,7 +32,13 @@ const Profile = ({ member, isLoading }: ProfileProps) => {
   const navigate = useRoute();
 
   const onClickProfileImage = () => {
-    alert(`navigate /member/${member?.memberId}`);
+    //alert(`navigate /author/${member?.memberId}`);
+    navigate({
+      pathname: 'eventAuthorProfile',
+      option: {
+        pathParams: { memberId: member?.memberId || 0 },
+      },
+    });
   };
 
   return (

@@ -7,6 +7,7 @@ const LabelStyle = styled('label')``;
 const InputStyle = styled('input')`
   width: 0;
   height: 0;
+  margin: 0;
 `;
 interface StyledChipProps extends EventUChipProps {
   selected?: boolean;
@@ -29,8 +30,8 @@ const ChipRadio = forwardRef<HTMLInputElement, ChipRadioProps>(
   ({ style, label, selected, error, ...props }, ref) => {
     return (
       <LabelStyle style={style}>
-        <ChipStyle chiptype="filled" label={label} selected={selected} error={error} />
         <InputStyle type="radio" {...props} ref={ref} />
+        <ChipStyle chiptype="filled" label={label} selected={selected} error={error} />
       </LabelStyle>
     );
   },

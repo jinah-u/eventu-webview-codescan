@@ -1,12 +1,22 @@
-import { useQuery } from '@tanstack/react-query';
-import { missionQueryKeys } from './queryKeys';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import benefitQueryKeys from './queryKeys/benefitQueryKeys';
+import BenefitService, { RecordHistoryRequest } from '../services/benefitService';
 
-const useMissionListQuery = () => {
-  return useQuery({ ...missionQueryKeys.list });
+const useMissionQuery = () => {
+  const service = new BenefitService();
+  const useGetInformationOfMission = () => {
+    return useQuery({ ...benefitQueryKeys.getInformationOfMission() });
+  };
+  const useRequestMissionReward = () => {
+    return useMutation({
+      mutationKey: ['benefit', 'requestMissionReward'],
+      mutationFn: async (request: RecordHistoryRequest) =>
+        await service.requestMissionReward(request),
+    });
+  };
+  return {
+    useGetInformationOfMission,
+    useRequestMissionReward,
+  };
 };
-const useMissionDetailQuery = (missionId: number) => {
-  return useQuery({ ...missionQueryKeys.detail(missionId) });
-};
-
-const useMissionQuery = { useMissionListQuery, useMissionDetailQuery };
 export default useMissionQuery;
