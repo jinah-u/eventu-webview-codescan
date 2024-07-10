@@ -2,53 +2,117 @@ import { Divider, Stack } from '@mui/material';
 import { ItemImg } from './todayOfMission.style';
 import TodayOfMissionPrimary from './components/TodayOfMissionPrimary';
 import MissionListItem, { MissionListItemProps } from './components/MissionListItem';
-import { useState } from 'react';
-import { useModal } from 'hooks';
+import { useEffect, useState } from 'react';
+import { useModal, useRoute } from 'hooks';
 import { PostMessageService } from 'services';
 import attendance from 'assets/images/pages/benefit/item_attendance.png';
 import eventApply from 'assets/images/pages/benefit/item_event_apply.png';
 import feed from 'assets/images/pages/benefit/item_feed.png';
+import { missionStore } from '../../../stores';
+import useMissionQuery from '../../../queries/useMissionQuery';
 
 type MissionList = MissionListItemProps[];
 const TodayOfMission = () => {
   const service = new PostMessageService();
+  const { useGetInformationOfMission, useRequestMissionReward } = useMissionQuery();
+  const { informationOfMission, setInformationOfMission } = missionStore(state => state);
   const { openTakePoint } = useModal(service);
-  const [allMissionCompletedBenefit, setAllMissionCompletedBenefit] = useState<boolean>(false);
   const [list, setList] = useState<MissionList>([
     {
       icon: <ItemImg src={attendance} />,
       description: { top: '오늘도 이벤트U 출석!', bottom: '출석하기' },
+      rewardReceived: false,
       completed: false,
     },
     {
       icon: <ItemImg src={eventApply} />,
       description: { top: '경품이 쏟아진다!', bottom: '이벤트 참여하기' },
+      rewardReceived: false,
       completed: false,
     },
     {
       icon: <ItemImg src={feed} />,
       description: { top: '새로운 이벤트 발견!', bottom: '피드 구경하기' },
+      rewardReceived: false,
       completed: false,
     },
   ]);
-  const isAllCompleted = !list.every(mission => mission.completed);
+  const { data } = useGetInformationOfMission();
+  const { mutateAsync } = useRequestMissionReward();
+  useEffect(() => {
+    if (data) {
+      setInformationOfMission(data.result);
+    }
+  }, [data, setInformationOfMission]);
+  useEffect(() => {
+    setList(prev =>
+      prev.map((item, index) => {
+        return {
+          ...item,
+          rewardReceived:
+            index === 0
+              ? informationOfMission.attendance.rewardReceived
+              : index === 1
+                ? informationOfMission.event.rewardReceived
+                : index === 2
+                  ? informationOfMission.feed.rewardReceived
+                  : false,
+          completed:
+            index === 0
+              ? informationOfMission.attendance.completed
+              : index === 1
+                ? informationOfMission.event.completed
+                : index === 2
+                  ? informationOfMission.feed.completed
+                  : false,
+        };
+      }),
+    );
+  }, [informationOfMission]);
+  useEffect(() => {
+    console.log(list);
+  }, [list]);
+  const navigate = useRoute();
   const handleComplete = async (index: number) => {
-    await openTakePoint('eachMission');
-    setList(prevList => {
-      const newList = [...prevList];
-      newList[index].completed = true;
-      return newList;
-    });
+    let pointTypeCode = 10;
+    if (!list[index].completed) {
+      console.log('이동');
+      switch (index) {
+        case 0:
+          navigate({ pathname: 'attendance' });
+          break;
+        case 1:
+          navigate({ pathname: 'event' });
+          break;
+        case 2:
+          navigate({ pathname: 'feed' });
+          break;
+      }
+      return;
+    }
+    const { code, result } = await mutateAsync({ pointTypeCode: pointTypeCode + index });
+    if (code === '000000') {
+      setInformationOfMission(result);
+      await openTakePoint('eachMission');
+      setList(prevList => {
+        const newList = [...prevList];
+        newList[index].completed = true;
+        return newList;
+      });
+    }
   };
   const handleCompleteAll = async () => {
-    await openTakePoint('missionAllComplete');
-    setAllMissionCompletedBenefit(true);
+    const { code, result } = await mutateAsync({ pointTypeCode: 13 });
+    if (code === '000000') {
+      setInformationOfMission(result);
+      await openTakePoint('missionAllComplete');
+    }
   };
   return (
     <Stack divider={<Divider style={{ margin: 0 }} />}>
       <TodayOfMissionPrimary
-        disabled={isAllCompleted}
-        completed={allMissionCompletedBenefit}
+        disabled={!informationOfMission.todayOfMission.completed}
+        completed={informationOfMission.todayOfMission.rewardReceived}
         handleOnClick={handleCompleteAll}
       />
       {list.map((mission, index) => (

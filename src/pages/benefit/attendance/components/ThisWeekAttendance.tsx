@@ -10,7 +10,7 @@ interface ThisWeekAttendanceProps {
 }
 const ThisWeekAttendance = ({
   attendanceCount = 0,
-  isTodayCompleted = false,
+  isTodayCompleted = true,
   attendanceClick,
 }: ThisWeekAttendanceProps) => {
   return (

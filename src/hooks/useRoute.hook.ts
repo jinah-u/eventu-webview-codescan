@@ -41,7 +41,7 @@ const useRoute = () => {
           leftBtn: { type: 'notification' },
           rightBtn: { type: 'search' },
           isHeader: true,
-          isBottomTab: false,
+          isBottomTab: true,
         };
         break;
       case 'eventDetail':
@@ -329,6 +329,17 @@ const useRoute = () => {
         returnData = {
           path: '/mypage/setting/withdraw',
           title: '회원탈퇴',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'notice':
+        returnData = {
+          path: '/mypage/setting/notice',
+          title: '공지사항',
           eventType: 'push',
           direction: 'left',
           leftBtn: { type: 'back' },

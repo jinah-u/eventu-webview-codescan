@@ -10,6 +10,7 @@ import { EventCard, InfiniteScroll } from '../../components';
 import dayjs from 'dayjs';
 import useSearchQuery from '../../queries/useSearchQuery';
 import NoEventContainer from '../../components/lists/NoEventContainer';
+import { useRoute } from '../../hooks';
 
 const EndlineEventContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -30,6 +31,8 @@ const EventItemsWrapper = styled('div')({
 });
 
 const EndlineEvent = () => {
+  const navigate = useRoute();
+
   const [activeTab, setActiveTab] = useState<number>(0);
   const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
   const [totalCnt, setTotalCnt] = useState<number>(0);
@@ -113,6 +116,10 @@ const EndlineEvent = () => {
     if (activeTab === 0) setTotalCnt(endlineEvents.data?.pages[0].total.value);
   }, [endlineEvents.data]);
 
+  const goEventDetailPage = (eventId: number) => {
+    navigate({ pathname: 'eventDetail', option: { pathParams: { eventId } } });
+  };
+
   return (
     <EndlineEventContainer>
       {/* 배너 광고 */}
@@ -147,7 +154,7 @@ const EndlineEvent = () => {
                         eventData.apply_type_nm || '',
                       ]}
                       eventApplyType={0}
-                      onClick={() => alert('event card click')}
+                      onClick={() => goEventDetailPage(eventData.event_id)}
                     />
                   );
                 })}

@@ -13,6 +13,7 @@ import NoEventContainer from '../../components/lists/NoEventContainer';
 import { useParams } from 'react-router-dom';
 import BrandPrizeNameTag from '../../components/nameTag/BrandPrizeNameTag';
 import useKeywordQuery from '../../queries/useKeywordQuery';
+import { useRoute } from '../../hooks';
 
 const NameTagWrapper = styled('div')(({ theme }) => ({
   padding: '20px',
@@ -37,6 +38,8 @@ const EventItemsWrapper = styled('div')({
 
 const BrandPrizeDetail = () => {
   const params = useParams();
+  const navigate = useRoute();
+
   const keywordId = Number(params.keywordId);
 
   const [activeTab, setActiveTab] = useState<number>(0);
@@ -133,6 +136,10 @@ const BrandPrizeDetail = () => {
       });
   };
 
+  const goEventDetailPage = (eventId: number) => {
+    navigate({ pathname: 'eventDetail', option: { pathParams: { eventId } } });
+  };
+
   return (
     <>
       <NameTagWrapper>
@@ -176,7 +183,7 @@ const BrandPrizeDetail = () => {
                             eventData.apply_type_nm || '',
                           ]}
                           eventApplyType={0}
-                          onClick={() => alert('event card click')}
+                          onClick={() => goEventDetailPage(eventData.event_id)}
                         />
                       );
                     })}

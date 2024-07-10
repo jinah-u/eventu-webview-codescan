@@ -4,6 +4,7 @@ import {
   TodayOfMission,
   FriendInvit,
   Magazine,
+  LuckyPrize,
   MagazineDetail,
 } from 'pages/benefit';
 import { RouteObject } from 'react-router-dom';

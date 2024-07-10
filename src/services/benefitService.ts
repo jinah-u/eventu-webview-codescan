@@ -1,4 +1,5 @@
 import Api from './api';
+import { HavePointResponse } from './pointService';
 
 export interface InformationOfAttendance {
   attendanceCount: number;
@@ -10,6 +11,31 @@ export interface InformationOfAttendance {
 
 export interface RecordHistoryRequest {
   pointTypeCode: number;
+}
+
+export interface Mission {
+  rewardReceived: boolean;
+  completed: boolean;
+}
+export interface InformationOfMission {
+  attendance: Mission;
+  event: Mission;
+  feed: Mission;
+  todayOfMission: Mission;
+}
+
+interface FindHiddenCardRequest {
+  feedId: number;
+  pointTypeCode: number;
+}
+
+interface ViewMagazineRequest {
+  magazineId: number;
+  pointTypeCode: number;
+}
+
+interface FeedCheckResponse {
+  feedCheck: boolean;
 }
 
 class BenefitService extends Api {
@@ -35,6 +61,18 @@ class BenefitService extends Api {
       pointTypeCode: 6,
     });
   requestConsecutiveReward = async (request: RecordHistoryRequest) =>
-    this.post<InformationOfAttendance, RecordHistoryRequest>('attendance/reward', request);
+    this.post<InformationOfAttendance, RecordHistoryRequest>('attendance/consecutive', request);
+
+  getInformationOfMission = async () => this.get<InformationOfMission>('/mission');
+
+  requestMissionReward = async (request: RecordHistoryRequest) =>
+    this.post<InformationOfMission, RecordHistoryRequest>('/mission/reward', request);
+  checkViewFeedToday = async () => this.get<FeedCheckResponse>(`/feed/check`);
+  viewFeed = async () => this.post<HavePointResponse, unknown>('/feed');
+
+  findHiddenCard = async (request: FindHiddenCardRequest) =>
+    this.post<HavePointResponse, FindHiddenCardRequest>(`/feed/hidden-card`, request);
+  viewMagazine = async (request: ViewMagazineRequest) =>
+    this.get<HavePointResponse>(`/magazine`, request);
 }
 export default BenefitService;

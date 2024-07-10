@@ -4,27 +4,21 @@ import * as S from './attendance.style';
 import ThisWeekAttendance from './components/ThisWeekAttendance';
 import { ExplainFooter } from 'components';
 import explainFooterText from 'assets/texts/explainFooterText.json';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useModal } from 'hooks';
 import { PostMessageService } from 'services';
 import useAttendanceQuery from 'queries/useAttendanceQuery';
-import { InformationOfAttendance } from '../../../services/benefitService';
 import ContinualAttendance from './components/ContinualAttendance';
+import { attendanceStore } from 'stores';
 const Attendance = () => {
   const service = new PostMessageService();
   const { openTakePoint } = useModal(service);
-  const [informationOfAttendance, setInformation] = useState<InformationOfAttendance>({
-    attendanceCount: 0,
-    attendanceToday: false,
-    attendance3Days: false,
-    attendance5Days: false,
-    attendance7Days: false,
-  });
+  const { informationOfAttendance, setAttendance } = attendanceStore(state => state);
   const { useGetInformationOfAttendance, useRequestTodayOfAttendance } = useAttendanceQuery();
   const { data } = useGetInformationOfAttendance();
   useEffect(() => {
     if (data?.result) {
-      setInformation(data.result);
+      setAttendance(data.result);
     }
   }, [data]);
   const { mutateAsync } = useRequestTodayOfAttendance();
@@ -38,8 +32,8 @@ const Attendance = () => {
     if (informationOfAttendance.attendanceCount === 7) return;
     const { code, result } = await mutateAsync();
     if (code === '000000') {
+      setAttendance(result);
       await openTakePoint('attendance');
-      setInformation(result);
     }
   };
   return (
@@ -53,10 +47,7 @@ const Attendance = () => {
         isTodayCompleted={informationOfAttendance.attendanceToday}
         attendanceClick={handleAttendanceClick}
       />
-      <ContinualAttendance
-        informationOfAttendance={informationOfAttendance}
-        handleModalOpen={openTakePoint}
-      />
+      <ContinualAttendance handleModalOpen={openTakePoint} />
       <ExplainFooter
         title={explainFooterText['attendance'].title}
         contents={explainFooterText['attendance'].contents}
