@@ -100,7 +100,7 @@ const Countdown = ({ endDt, onFinish }: CountdownProps) => {
   return (
     <CountdownContainer>
       <CoutdownTimeWrapper typographyKey="number6">
-        {countdown.days > 0 ? (
+        {countdown.days <= 0 ? (
           <span>D-{countdown.days}</span>
         ) : (
           <span>

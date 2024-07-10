@@ -118,6 +118,7 @@ const CntInputWrapper = styled(Box)`
 
 const CntInput = styled('input')`
   border: 0;
+  width: 100%;
   color: ${eventUColor.black100};
   text-align: center;
   font-size: 16px;

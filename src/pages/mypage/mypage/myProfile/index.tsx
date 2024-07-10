@@ -17,6 +17,7 @@ import useImgCrop from 'hooks/useImgCrop.hook';
 import { fileUtils } from 'utils';
 import { ModifyProfile } from 'types/member';
 import { useModal, useRoute } from 'hooks';
+import ProfileImageModal from '../component/profileImageModal/ProfileImageModal';
 
 const Container = styled('div')`
   display: flex;
@@ -102,6 +103,7 @@ const SaveButton = styled(EventUBtn)`
 interface NicknameForm {
   nickname: string;
   file: File;
+  defaultImgYn: 'Y' | 'N';
 }
 
 const postMessageService = new PostMessageService();
@@ -120,12 +122,14 @@ const MyProfile = () => {
 
   const [profileImageBase64, setProfileImageBase64] = useState<string | null>(null);
   const [availableNickname, setAvailableNickname] = useState<boolean>(false);
+  const [isOpenModal, setIsOpenModal] = useState(false);
   const {
     getValues,
     register,
     handleSubmit,
     setError,
     setValue,
+    resetField,
     watch,
     formState: { errors, isValid },
   } = useForm<NicknameForm>({
@@ -133,10 +137,12 @@ const MyProfile = () => {
     defaultValues: {
       nickname: '',
       file: undefined,
+      defaultImgYn: 'N',
     },
   });
 
   const inputNickname = watch('nickname');
+  const defaultImgYn = watch('defaultImgYn');
 
   const handleDuplicatedNickname = () => {
     const nickname = getValues('nickname');
@@ -197,8 +203,20 @@ const MyProfile = () => {
       if (uploadResponse.code === '000000') {
         requestParam.profileFileId = uploadResponse.result.fileId;
       } else {
-        // TODO Error
+        await openAlert({
+          title: [],
+          description: [
+            { content: uploadResponse.messages.at(0) || '일시적인 에러가 발생했습니다.' },
+          ],
+          btns: [{ title: '확인', btnType: 'primaryFilled' }],
+        });
       }
+    }
+
+    requestParam.defaultImgYn = data.defaultImgYn;
+
+    if (data.defaultImgYn === 'Y') {
+      requestParam.profileFileId = -1;
     }
 
     updateProfile
@@ -247,9 +265,26 @@ const MyProfile = () => {
 
   const handleCrop = async () => {
     const base64 = await openCropBase64({ width: 640, height: 640 });
+    console.warn('base64 :: ', base64);
+    if (!base64) return;
     setProfileImageBase64(base64);
     const imgFile = fileUtils.convertBase64ToFile(base64, 'myProfile');
     setValue('file', imgFile);
+    setValue('defaultImgYn', 'N');
+  };
+
+  const handleDefaultProfile = () => {
+    setProfileImageBase64(null);
+    resetField('file');
+    setValue('defaultImgYn', 'Y');
+  };
+
+  const handleSelectPhoto = () => {
+    if (profileImageBase64 || sessionData?.result.profileImgUrl) {
+      setIsOpenModal(true);
+    } else {
+      handleCrop();
+    }
   };
 
   useEffect(() => {
@@ -259,20 +294,18 @@ const MyProfile = () => {
   return (
     <Container>
       <ProfileWrapper>
-        {/*{
-          profileImageBase64 ? <ProfileImage src={`${profileImageBase64}`} loading="lazy" srcSet={emptyProfile}/> : <EmptyProfileImage/>
-        }*/}
         <ProfileImage
           src={emptyProfile}
           loading="lazy"
-          srcSet={`${profileImageBase64 || sessionData?.result.profileImgUrl}`}
+          srcSet={`${defaultImgYn === 'N' ? profileImageBase64 || sessionData?.result.profileImgUrl : emptyProfile}`}
         />
-        <ImageEditButton onClick={() => handleCrop()}>
+        <ImageEditButton onClick={handleSelectPhoto}>
           <PenIcon />
         </ImageEditButton>
       </ProfileWrapper>
       <ProfileForm onSubmit={handleSubmit(onSubmit)}>
         <input type="hidden" {...register('file')} />
+        <input type="hidden" {...register('defaultImgYn')} />
         <EventUField
           title=""
           descLeft={availableNickname ? '사용 가능한 닉네임이에요' : errors.nickname?.message}
@@ -306,10 +339,16 @@ const MyProfile = () => {
         <SaveButton
           buttontype="primaryFilled"
           type="submit"
-          disabled={!(availableNickname || profileImageBase64)}>
+          disabled={!(availableNickname || profileImageBase64 || defaultImgYn === 'Y')}>
           저장
         </SaveButton>
       </ProfileForm>
+      <ProfileImageModal
+        onDefault={handleDefaultProfile}
+        onSelectPhoto={handleCrop}
+        open={isOpenModal}
+        onClose={() => setIsOpenModal(false)}
+      />
     </Container>
   );
 };
