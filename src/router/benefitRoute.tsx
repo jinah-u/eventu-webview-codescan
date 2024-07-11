@@ -9,6 +9,8 @@ import {
 } from 'pages/benefit';
 import { RouteObject } from 'react-router-dom';
 import Drawing from 'pages/benefit/drawing/Drawing';
+import WinningList from '../pages/benefit/drawing/winning/WinningList';
+import WinningDetail from '../pages/benefit/drawing/winning/WinningDetail';
 
 const benefitRoute: RouteObject = {
   path: 'benefit',
@@ -48,6 +50,14 @@ const benefitRoute: RouteObject = {
         {
           index: true,
           element: <Drawing />,
+        },
+        {
+          path: 'winning',
+          element: <WinningList />,
+        },
+        {
+          path: 'winning/:winningId',
+          element: <WinningDetail />,
         },
       ],
     },

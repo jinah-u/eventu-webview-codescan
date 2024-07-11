@@ -13,6 +13,7 @@ declare module Message {
     | 'deep-link'
     | 'loading'
     | 'notification'
+    | 'file-down'
     | 'share-sheet';
   interface InitEvent {
     webViewHeight: number;

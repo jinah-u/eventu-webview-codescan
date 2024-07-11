@@ -3,7 +3,12 @@ import { eventUColor } from 'constants/colors';
 import { ReactComponent as PointIcon } from 'assets/icons/icon_point_black.svg';
 import dayjs from 'dayjs';
 import { ExplainFooter, PointCard } from 'components';
-import BottomSheet from './component/BottomSheet';
+import PotinBottomSheet from './component/PotinBottomSheet';
+import { useState } from 'react';
+import { useGetDrawing } from '../../../queries/useDrawingQuery';
+import usePointQuery from '../../../queries/usePointQuery';
+import { DrawingResponse } from '../../../types/drawing';
+import CompleteBottomSheet from './component/CompleteBottomSheet';
 
 const Container = styled('div')`
   padding: 20px;
@@ -57,13 +62,37 @@ const PointItem = styled(ListItem)`
 `;
 
 const Drawing = () => {
+  const { data } = useGetDrawing();
+  const { useGetCurrentHavePoint } = usePointQuery();
+  const { data: myPoint } = useGetCurrentHavePoint();
+  const [isOpenBottom, setIsOpenBottom] = useState(false);
+  const [isOpenComplete, setIsOpenComplete] = useState(false);
+  const [drawingItem, setDrawingItem] = useState<DrawingResponse>();
+
+  const openPointBottomSheet = (item: DrawingResponse) => {
+    setDrawingItem(item);
+    setIsOpenBottom(true);
+  };
+
+  const closePointBottomSheet = () => {
+    setIsOpenBottom(false);
+  };
+
+  const openComplete = () => {
+    setIsOpenComplete(true);
+  };
+
+  const closeComplete = () => {
+    setIsOpenComplete(false);
+  };
+
   return (
     <>
       <MyPointWrapper>
         <MyPointLabel>보유포인트</MyPointLabel>
         <MyPointCnt>
           <PointIcon />
-          1400
+          {(myPoint?.result.point || 0).toLocaleString()}
         </MyPointCnt>
       </MyPointWrapper>
       <Container>
@@ -73,39 +102,20 @@ const Drawing = () => {
           원하는 경품을 응모해보세요!
         </SubTitle>
         <List>
-          <PointItem>
-            <PointCard
-              title={'포인트 카드 타이틀'}
-              nesesaryPoint={50}
-              numberOfApplied={0}
-              numberOfWinners={50}
-              endDt={dayjs().add(1, 'day')}
-              description={'포인트 카드 설명'}
-              onClick={() => alert('point card click')}
-            />
-          </PointItem>
-          <PointItem>
-            <PointCard
-              title={'포인트 카드 타이틀'}
-              nesesaryPoint={50}
-              numberOfApplied={0}
-              numberOfWinners={50}
-              endDt={dayjs().add(7, 'day')}
-              description={'포인트 카드 설명'}
-              onClick={() => alert('point card click')}
-            />
-          </PointItem>
-          <PointItem>
-            <PointCard
-              title={'포인트 카드 타이틀'}
-              nesesaryPoint={50}
-              numberOfApplied={0}
-              numberOfWinners={50}
-              endDt={dayjs().add(7, 'day')}
-              description={'포인트 카드 설명'}
-              onClick={() => alert('point card click')}
-            />
-          </PointItem>
+          {data?.result.list.map(item => (
+            <PointItem>
+              <PointCard
+                title={item.drawingNm}
+                nesesaryPoint={item.applyPoint}
+                numberOfApplied={item.totalApplyQuantity}
+                numberOfWinners={item.applyLimitQuantity}
+                endDt={dayjs(item.endDtm * 1000)}
+                image={item.imgUrl}
+                description={item.drawingNm}
+                onClick={() => openPointBottomSheet(item)}
+              />
+            </PointItem>
+          ))}
         </List>
       </Container>
       <ContainerDivider />
@@ -160,7 +170,17 @@ const Drawing = () => {
           ]}
         />
       </Container>
-      <BottomSheet />
+      <PotinBottomSheet
+        title={drawingItem?.drawingNm || ''}
+        myTotalPoint={myPoint?.result.point || 0}
+        maxApplyCnt={drawingItem?.applyLimitQuantity || 0}
+        totalApplyCnt={drawingItem?.totalApplyQuantity || 0}
+        applyPoint={drawingItem?.applyPoint || 0}
+        open={isOpenBottom}
+        onApply={openComplete}
+        onClose={closePointBottomSheet}
+      />
+      <CompleteBottomSheet open={isOpenComplete} onClose={closeComplete} />
     </>
   );
 };

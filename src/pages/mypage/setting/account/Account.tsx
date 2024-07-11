@@ -8,10 +8,10 @@ import {
 } from '../setting/component/SettingMenu';
 import { styled } from '@mui/material';
 import { eventUColor } from '../../../../constants/colors';
-import { ReactComponent as KakaoIcon } from '../../../../assets/icons/ico_sns_kakao.svg';
-import { ReactComponent as AppleIcon } from '../../../../assets/icons/ico_sns_apple.svg';
-import { useCheckSession } from '../../../../queries/useMemberQuery';
-import { useRoute } from '../../../../hooks';
+import { ReactComponent as KakaoIcon } from 'assets/icons/ico_sns_kakao.svg';
+import { ReactComponent as AppleIcon } from 'assets/icons/ico_sns_apple.svg';
+import { useCheckSession } from 'queries/useMemberQuery';
+import { useRoute } from 'hooks';
 
 const Container = styled('div')`
   padding: 0;

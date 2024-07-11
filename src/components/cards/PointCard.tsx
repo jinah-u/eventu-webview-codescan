@@ -100,11 +100,13 @@ const Countdown = ({ endDt, onFinish }: CountdownProps) => {
   return (
     <CountdownContainer>
       <CoutdownTimeWrapper typographyKey="number6">
-        {countdown.days > 0 ? (
+        {countdown.days <= 0 ? (
           <span>D-{countdown.days}</span>
         ) : (
           <span>
-            {countdown.hours} : {countdown.minutes} : {countdown.seconds}
+            {String(countdown.hours).padStart(2, '0')} :{' '}
+            {String(countdown.minutes).padStart(2, '0')} :{' '}
+            {String(countdown.seconds).padStart(2, '0')}
           </span>
         )}
       </CoutdownTimeWrapper>

@@ -22,4 +22,5 @@ export interface MemberProfile {
 export interface ModifyProfile {
   profileFileId?: number;
   nickname?: string;
+  defaultImgYn?: string;
 }
