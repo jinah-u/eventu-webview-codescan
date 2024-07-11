@@ -10,7 +10,7 @@ class DrawingService extends Api {
       const accessToken = localStorage.getItem('accessToken');
       config.headers.set('Authorization', `Bearer ${accessToken}`);
 
-      if (process.env.REACT_APP_REST_ENV === 'LOCAL') {
+      if (process.env.REACT_APP_REST_ENV === 'DEV') {
         config.headers.set('Authorization', 'KJOR756465');
       }
 

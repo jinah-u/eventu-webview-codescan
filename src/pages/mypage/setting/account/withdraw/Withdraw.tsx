@@ -23,7 +23,7 @@ const MainSubject = styled(Box)`
   font-style: normal;
   font-weight: 700;
   line-height: 40px;
-  padding-top: 30px;
+  padding-top: 10px;
   padding-bottom: 40px;
 `;
 
@@ -117,7 +117,7 @@ const AccountWithdraw = () => {
   };
 
   return (
-    <Container fixed>
+    <Container fixed style={{ padding: '20px' }}>
       <MainSubject>
         탈퇴하시면
         <br />
