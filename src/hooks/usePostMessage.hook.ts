@@ -47,6 +47,23 @@ const usePostMessage = (service: PostMessageService) => {
   const shareSheet = (payload: Message.ShareSheetEvent) => {
     service.postMessage({ type: 'share-sheet', payload });
   };
-  return { route, modal, imgCrop, storage, loading, externalBrowser, notification, shareSheet };
+  const fileDown = (url: string) => {
+    const payload: Message.ShareSheetEvent = {
+      message: url,
+    };
+    service.postMessage({ type: 'file-down', payload });
+    return createDeferredMessage<{ isSuccess: boolean }>();
+  };
+  return {
+    route,
+    modal,
+    imgCrop,
+    storage,
+    loading,
+    externalBrowser,
+    notification,
+    shareSheet,
+    fileDown,
+  };
 };
 export default usePostMessage;

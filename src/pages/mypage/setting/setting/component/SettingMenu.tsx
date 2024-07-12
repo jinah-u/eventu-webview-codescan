@@ -46,7 +46,6 @@ export interface Props {
   secondary?: string;
   path?: string;
   onClick?: (path: string) => void;
-  isGray?: boolean;
 }
 
 export const MenuItem = (props: Props) => {
@@ -56,6 +55,8 @@ export const MenuItem = (props: Props) => {
         <MenuButton
           onClick={() => props.onClick && props.onClick(props.path || '')}
           divider
+          autoFocus={false}
+          focusRipple={false}
           disabled={!props.onClick}>
           <MenuText primary={props.title} secondary={props.secondary} />
         </MenuButton>
