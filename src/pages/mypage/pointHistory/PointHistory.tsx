@@ -5,6 +5,7 @@ import { InformationOfPointState, PointHistory, PointType } from 'services/point
 import CurrentPoint from './components/CurrentPoint';
 import SchedulePoints from './components/SchedulePoints';
 import PointHistoryList from './components/PointHistoryList';
+import dayjs from 'dayjs';
 interface InformationOfPointInterface extends InformationOfPointState {
   getVisiblePointHistory(): PointHistory[];
 }
@@ -27,7 +28,7 @@ class InformationOfPoint implements InformationOfPointInterface {
   }
 
   getVisiblePointHistory(): PointHistory[] {
-    return this.pointHistoryList.filter(history => history.getScheduleDtm == null);
+    return this.pointHistoryList.filter(history => dayjs().isAfter(dayjs(history.getScheduleDtm)));
   }
 }
 
