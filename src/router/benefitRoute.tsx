@@ -11,8 +11,9 @@ import { RouteObject } from 'react-router-dom';
 import Drawing from 'pages/benefit/drawing/Drawing';
 import WinningList from '../pages/benefit/drawing/winning/WinningList';
 import WinningDetail from '../pages/benefit/drawing/winning/WinningDetail';
+import { CustomRouteObject } from './rootRouter';
 
-const benefitRoute: RouteObject = {
+const benefitRoute: CustomRouteObject = {
   path: 'benefit',
   children: [
     {
@@ -46,20 +47,25 @@ const benefitRoute: RouteObject = {
     },
     {
       path: 'drawing',
-      children: [
-        {
-          index: true,
-          element: <Drawing />,
-        },
-        {
-          path: 'winning',
-          element: <WinningList />,
-        },
-        {
-          path: 'winning/:winningId',
-          element: <WinningDetail />,
-        },
-      ],
+      element: <Drawing />,
+    },
+    {
+      path: 'drawing/winning',
+      routeEvent: {
+        path: '/benefit/drawing/winning',
+        title: '당첨내역',
+        eventType: 'push',
+        direction: 'left',
+        leftBtn: { type: 'back' },
+        rightBtn: { type: 'home' },
+        isHeader: true,
+        isBottomTab: false,
+      },
+      element: <WinningList />,
+    },
+    {
+      path: 'drawing/winning/:winningId',
+      element: <WinningDetail />,
     },
   ],
 };

@@ -16,6 +16,9 @@ const useReceiveMessage = () => {
   const { interceptAsync } = useRouteInterceptor();
   const tempSave = useTempSave();
 
+  const eventTarget = new EventTarget();
+  window.eventTarget = eventTarget;
+
   /* message store */
   const { messageProps } = messageStore(state => state);
   /* 수신된 메시지를 처리하는 함수 */
@@ -30,16 +33,31 @@ const useReceiveMessage = () => {
       interceptAsync(routeData).then(routeData => {
         if (!!routeData) {
           const { eventType, path } = routeData;
+          console.warn('path :: ', path);
+          console.warn('eventType :: ', eventType);
           route(routeData);
           eventType === 'pop' ? navigate(-1) : navigate(path, { replace: eventType === 'replace' });
+          //eventType === 'pop' ? navigate(path, { replace: true, relative: 'route' }) : navigate(path, { replace: eventType === 'replace' });
+          // navigate(path, { replace: true, relative: 'route' })
         }
       });
     }
     if (type === 'storage') {
       const { eventType } = payload as unknown as Message.ResponseStorageEvent;
       if (eventType === 'temp-save') {
-        tempSave.setValue();
+        // tempSave.setValue();
       }
+    }
+
+    if (type === 'access-token') {
+      eventTarget.dispatchEvent(
+        new CustomEvent<{ key: string; value: string }>('access-token', {
+          detail: {
+            key: 'access-token',
+            value: payload.toString(),
+          },
+        }),
+      );
     }
   };
   const messageEventHandler = (event: any) => {

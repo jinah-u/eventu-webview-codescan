@@ -2,6 +2,7 @@ import { styled } from '@mui/material';
 import { BrandPrizeListProps } from './BrandPrizeList';
 import BrandPrizeItem from './BrandPrizeItem';
 import EventUBtn from 'components/buttons/BasicBtn';
+import { useRoute } from '../../../hooks';
 
 const HomeEventPrizeListContainer = styled('div')({
   display: 'grid',
@@ -25,6 +26,10 @@ const ListContents = styled('div')({
 });
 const BtnContainer = styled('div')({ textAlign: 'center' });
 const HomeEventPrizeList = ({ items = [] }: BrandPrizeListProps) => {
+  const navigate = useRoute();
+  const goEventPopluty = () => {
+    navigate({ pathname: 'popular', option: { pathParams: { keywordId: 1 } } });
+  };
   return (
     <HomeEventPrizeListContainer>
       <ListTitle>
@@ -36,7 +41,7 @@ const HomeEventPrizeList = ({ items = [] }: BrandPrizeListProps) => {
         ))}
       </ListContents>
       <BtnContainer>
-        <EventUBtn buttontype="secondaryOutlineBrand50" color="brand50">
+        <EventUBtn buttontype="secondaryOutlineBrand50" color="brand50" onClick={goEventPopluty}>
           인기경품 순위 보러가기
         </EventUBtn>
       </BtnContainer>

@@ -124,62 +124,6 @@ const WinningList = () => {
             <ProductNm>꼬깔콘 고소한맛</ProductNm>
           </ProductWrapper>
         </ProductListItem>
-        <ProductListItem>
-          <ProductImage src="https://www.giftsmartcon.com/shop/data/sum/withme_113.jpg" />
-          <ProductWrapper>
-            <WinningDtm>당첨일자 2024/03/20</WinningDtm>
-            <ProductNm>꼬깔콘 고소한맛</ProductNm>
-          </ProductWrapper>
-        </ProductListItem>
-        <ProductListItem>
-          <ProductImage src="https://www.giftsmartcon.com/shop/data/sum/withme_113.jpg" />
-          <ProductWrapper>
-            <WinningDtm>당첨일자 2024/03/20</WinningDtm>
-            <ProductNm>꼬깔콘 고소한맛</ProductNm>
-          </ProductWrapper>
-        </ProductListItem>
-        <ProductListItem>
-          <ProductImage src="https://www.giftsmartcon.com/shop/data/sum/withme_113.jpg" />
-          <ProductWrapper>
-            <WinningDtm>당첨일자 2024/03/20</WinningDtm>
-            <ProductNm>꼬깔콘 고소한맛</ProductNm>
-          </ProductWrapper>
-        </ProductListItem>
-        <ProductListItem>
-          <ProductImage src="https://www.giftsmartcon.com/shop/data/sum/withme_113.jpg" />
-          <ProductWrapper>
-            <WinningDtm>당첨일자 2024/03/20</WinningDtm>
-            <ProductNm>꼬깔콘 고소한맛</ProductNm>
-          </ProductWrapper>
-        </ProductListItem>
-        <ProductListItem>
-          <ProductImage src="https://www.giftsmartcon.com/shop/data/sum/withme_113.jpg" />
-          <ProductWrapper>
-            <WinningDtm>당첨일자 2024/03/20</WinningDtm>
-            <ProductNm>꼬깔콘 고소한맛</ProductNm>
-          </ProductWrapper>
-        </ProductListItem>
-        <ProductListItem>
-          <ProductImage src="https://www.giftsmartcon.com/shop/data/sum/withme_113.jpg" />
-          <ProductWrapper>
-            <WinningDtm>당첨일자 2024/03/20</WinningDtm>
-            <ProductNm>꼬깔콘 고소한맛</ProductNm>
-          </ProductWrapper>
-        </ProductListItem>
-        <ProductListItem>
-          <ProductImage src="https://www.giftsmartcon.com/shop/data/sum/withme_113.jpg" />
-          <ProductWrapper>
-            <WinningDtm>당첨일자 2024/03/20</WinningDtm>
-            <ProductNm>꼬깔콘 고소한맛</ProductNm>
-          </ProductWrapper>
-        </ProductListItem>
-        <ProductListItem>
-          <ProductImage src="https://www.giftsmartcon.com/shop/data/sum/withme_113.jpg" />
-          <ProductWrapper>
-            <WinningDtm>당첨일자 2024/03/20</WinningDtm>
-            <ProductNm>꼬깔콘 고소한맛</ProductNm>
-          </ProductWrapper>
-        </ProductListItem>
       </ProductList>
       <Footer>최대 50개까지만 조회 가능해요</Footer>
     </WinningHistoryContainer>

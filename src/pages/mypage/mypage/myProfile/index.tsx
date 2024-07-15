@@ -18,6 +18,7 @@ import { fileUtils } from 'utils';
 import { ModifyProfile } from 'types/member';
 import { useModal, useRoute } from 'hooks';
 import ProfileImageModal from '../component/profileImageModal/ProfileImageModal';
+import { useBlocker, useNavigate } from 'react-router-dom';
 
 const Container = styled('div')`
   display: flex;
@@ -113,13 +114,9 @@ const MyProfile = () => {
   const checkNickname = useCheckNickname();
   const updateProfile = useUpdateProfile();
   const uploadProfileImageFile = useUploadProfileImage();
-
   const { openConfirm, openAlert } = useModal(postMessageService);
   const { openCropBase64 } = useImgCrop(postMessageService);
-  const navigate = useRoute();
-
-  // const blocker = useBlocker(false);
-
+  const route = useRoute();
   const [profileImageBase64, setProfileImageBase64] = useState<string | null>(null);
   const [availableNickname, setAvailableNickname] = useState<boolean>(false);
   const [isOpenModal, setIsOpenModal] = useState(false);
@@ -144,6 +141,17 @@ const MyProfile = () => {
   const inputNickname = watch('nickname');
   const defaultImgYn = watch('defaultImgYn');
 
+  const isModify = !!(availableNickname || profileImageBase64 || defaultImgYn === 'Y');
+  const navigate = useNavigate();
+  /*const blocker = useBlocker((args) => {
+    const isBlock = isModify && args.historyAction === 'POP';
+    if(isBlock) {
+      openConfirmBackMove();
+    }
+
+    return isBlock;
+  });*/
+
   const handleDuplicatedNickname = () => {
     const nickname = getValues('nickname');
     checkNickname
@@ -166,9 +174,9 @@ const MyProfile = () => {
       });
   };
 
-  const isActivityDuplicateButton = sessionData?.result.nickname !== inputNickname;
+  const isActivityDuplicateButton = sessionData?.result?.nickname !== inputNickname;
 
-  const handleBackMove = async () => {
+  const openConfirmBackMove = async () => {
     let confirm = false;
     if (postMessageService.isWebView) {
       confirm =
@@ -182,6 +190,12 @@ const MyProfile = () => {
         })) === 'pressConfirm';
     } else {
       confirm = window.confirm('저장 버튼을 누루지 않으면 \n 변경사항이 반영되지 않아요');
+    }
+
+    if (!confirm) {
+      /*console.warn(blocker);
+      blocker.proceed && blocker.proceed();*/
+      navigate(-1);
     }
   };
 
@@ -229,13 +243,13 @@ const MyProfile = () => {
               description: [{ content: '변경사항이 적용되었어요' }],
               btns: [{ title: '확인', btnType: 'primaryFilled' }],
             });
-
-            navigate({
-              pathname: 'mypage',
-            });
           } else {
             alert('변경사항이 적용되었어요');
           }
+
+          navigate({
+            pathname: '/mypage',
+          });
         } else {
           const errorMsg = response.messages.at(0) || '일시적인 에러가 발생했습니다.';
           if (postMessageService.isWebView) {
@@ -280,15 +294,17 @@ const MyProfile = () => {
   };
 
   const handleSelectPhoto = () => {
-    if (profileImageBase64 || sessionData?.result.profileImgUrl) {
+    if (profileImageBase64 || sessionData?.result?.profileImgUrl) {
       setIsOpenModal(true);
     } else {
       handleCrop();
     }
   };
 
+  const handleOpenProfileIamge = () => {};
+
   useEffect(() => {
-    sessionData && setValue('nickname', sessionData.result.nickname);
+    sessionData?.result && setValue('nickname', sessionData.result.nickname);
   }, [sessionData]);
 
   return (
@@ -297,7 +313,8 @@ const MyProfile = () => {
         <ProfileImage
           src={emptyProfile}
           loading="lazy"
-          srcSet={`${defaultImgYn === 'N' ? profileImageBase64 || sessionData?.result.profileImgUrl : emptyProfile}`}
+          srcSet={`${defaultImgYn === 'N' ? profileImageBase64 || sessionData?.result?.profileImgUrl : emptyProfile}`}
+          onClick={handleOpenProfileIamge}
         />
         <ImageEditButton onClick={handleSelectPhoto}>
           <PenIcon />
@@ -336,10 +353,7 @@ const MyProfile = () => {
             }
           />
         </EventUField>
-        <SaveButton
-          buttontype="primaryFilled"
-          type="submit"
-          disabled={!(availableNickname || profileImageBase64 || defaultImgYn === 'Y')}>
+        <SaveButton buttontype="primaryFilled" type="submit" disabled={!isModify}>
           저장
         </SaveButton>
       </ProfileForm>

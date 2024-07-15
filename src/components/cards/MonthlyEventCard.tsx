@@ -99,19 +99,15 @@ const MonthlyEventCard = ({
   onFinish,
   ...props
 }: OneClickEventCardProps) => {
-  const navigate = useRoute();
+  //const navigate = useRoute();
+  const navigate = useNavigate();
 
   const handleFinish = () => {
     onFinish && onFinish();
   };
 
   const handleMoveDetail = (eventId: number) => {
-    navigate({
-      pathname: 'monthlyEvent',
-      option: {
-        pathParams: { status: 'inprogress', eventId: eventId },
-      },
-    });
+    navigate(`/monthly-event/inprogress/${eventId}`);
   };
 
   return (

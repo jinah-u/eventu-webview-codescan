@@ -14,6 +14,8 @@ declare module Message {
     | 'loading'
     | 'notification'
     | 'file-down'
+    | 'log-in'
+    | 'access-token'
     | 'share-sheet';
   interface InitEvent {
     webViewHeight: number;
@@ -61,6 +63,9 @@ declare module Message {
   }
   interface ShareSheetEvent {
     message: string;
+  }
+  interface FileDownEvent {
+    url: string;
   }
   type MessagePayloadType =
     | InitEvent

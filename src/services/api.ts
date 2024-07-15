@@ -6,12 +6,18 @@ type RequestQueryParams = {
 type HttpHeaders = {
   [key: string]: string;
 };
-interface EventURestResponse<T> {
+export interface EventURestResponse<T> {
   code: string;
   messages: string[];
   result: T;
 }
 type ServerResponse<Response, Request> = AxiosResponse<EventURestResponse<Response>, Request>;
+
+export const ERROR_CODE = {
+  INVALID_ACCESS_TOKEN: '900201',
+  INVALID_REFRESH_TOKEN: '900202',
+  INVALID_TOKEN: '100001',
+} as const;
 
 export interface Page<T> {
   list: T[];

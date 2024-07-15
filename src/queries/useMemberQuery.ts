@@ -30,6 +30,15 @@ export const useCheckSession = (enabled: boolean) => {
   });
 };
 
+export const useGetMemberProfile = (memberId: number) => {
+  return useQuery({
+    queryKey: ['auth', 'useGetMemberProfile', memberId],
+    queryFn: async () => await memberService.getMemberProfile(memberId),
+    staleTime: 0,
+    enabled: !!memberId,
+  });
+};
+
 export const useCheckNickname = () => {
   return useMutation({
     mutationFn: async (nickname: string) => await memberService.checkNickname(nickname),

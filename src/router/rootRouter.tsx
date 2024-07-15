@@ -1,18 +1,44 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, IndexRouteObject, RouteObject } from 'react-router-dom';
 import { RootLayout } from 'layouts';
-import { Home, DesignSystem, WebViewInterfaceTest, Search, Notification } from 'pages';
+import { DesignSystem, Home, Notification, Search, WebViewInterfaceTest } from 'pages';
 import eventRoute from './eventRoute';
 import benefitRoute from './benefitRoute';
 import mypageRoute from './mypageRoute';
 import monthlyEventRoute from './monthlyEventRoute';
 import Feed from '../pages/feed/Feed';
+import { PostMessageService } from '../services';
 
-const router = createBrowserRouter([
+const service = new PostMessageService();
+
+const handleRouteEvent = async (routeEvent: Message.RouteEvent) => {
+  console.warn(routeEvent);
+  service.postMessage({ type: 'route', payload: routeEvent });
+  return true;
+};
+
+export type CustomRouteObject = RouteObject & {
+  routeEvent?: Message.RouteEvent;
+  children?: CustomRouteObject[];
+};
+
+const customRouteList: CustomRouteObject[] = [
   {
     path: '/',
     element: <RootLayout />,
     children: [
-      { index: true, element: <Home /> },
+      {
+        index: true,
+        element: <Home />,
+        routeEvent: {
+          path: '/',
+          eventType: 'push',
+          direction: 'left',
+          isBottomTab: true,
+          isHeader: true,
+          leftBtn: { type: 'notification' },
+          rightBtn: { type: 'search' },
+        },
+      },
       eventRoute,
       benefitRoute,
       mypageRoute,
@@ -24,6 +50,26 @@ const router = createBrowserRouter([
       { path: 'feed', element: <Feed /> },
     ],
   },
-]);
+];
+
+const convertRouteObjectList = (routeList: CustomRouteObject[]): RouteObject[] => {
+  return routeList.map(route => {
+    return {
+      ...route,
+      children: !!route.children ? convertRouteObjectList(route.children) : undefined,
+      loader: async (args, handlerCtx) => {
+        console.warn(route.routeEvent);
+        return route.routeEvent ? handleRouteEvent(route.routeEvent) : () => {};
+      },
+    } as RouteObject;
+  });
+};
+
+const createCustomBrowserRouter = (routeList: CustomRouteObject[]): any => {
+  return createBrowserRouter(convertRouteObjectList(routeList));
+};
+
+//const router = createCustomBrowserRouter(customRouteList);
+const router = createBrowserRouter(customRouteList);
 
 export default router;

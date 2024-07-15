@@ -6,7 +6,7 @@ export interface InviteCodeRequest {
   inviteCd: string;
 }
 
-export interface MemberProfile {
+export interface MyProfile {
   memberNm: string;
   phoneNum: string;
   marketingYn: string;
@@ -23,4 +23,9 @@ export interface ModifyProfile {
   profileFileId?: number;
   nickname?: string;
   defaultImgYn?: string;
+}
+
+export interface MemberProfile {
+  nickname: string;
+  profileImgUrl: string;
 }

@@ -9,6 +9,7 @@ declare global {
      */
     ReactNativeWebView: { postMessage: (message: string) => void };
     injectObjectJson: () => string;
+    eventTarget: EventTarget;
   }
 }
 export {};

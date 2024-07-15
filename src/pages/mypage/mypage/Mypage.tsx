@@ -7,12 +7,16 @@ import * as S from './Mypage.style';
 import { useEffect, useState } from 'react';
 import { InformationOfMemberClass } from '../memberClass/MemberClass';
 import usePointQuery from '../../../queries/usePointQuery';
+import { useNavigate } from 'react-router-dom';
 
 const Mypage = () => {
-  const navigate = useRoute();
-  const goInterestBrandPrize = () => navigate({ pathname: 'interestBrandPrize' });
+  const navigate = useNavigate();
+  //const navigate = useRoute();
+  const goInterestBrandPrize = () => navigate('/mypage/interest-brand-prize');
   const { data } = useCheckSession(true);
-  const goModifyProfile = () => navigate({ pathname: 'userProfileEdit' });
+  const goModifyProfile = () => navigate('/mypage/profile');
+  const goMemberClass = () => navigate('/mypage/member-class');
+  // const goModifyProfile = () => to("/event");
   const { useGetInformationOfMemberClass, useGetCurrentHavePoint } = usePointQuery();
   const [userClass, setUserClass] = useState<InformationOfMemberClass>(
     new InformationOfMemberClass(0, []),
@@ -37,13 +41,13 @@ const Mypage = () => {
           <S.ProfileBtn chiptype="outlined" label="프로필관리" onClick={goModifyProfile} />
         </S.ProfileRow>
         <S.ProfilePointWrapper>
-          <S.ProfilePoint onClick={() => navigate({ pathname: 'pointHistory' })}>
+          <S.ProfilePoint onClick={() => navigate({ pathname: 'point-history' })}>
             <S.ProfilePointLabel>보유포인트 &gt;</S.ProfilePointLabel>
             <S.ProfilePointNumber>
               <PointIcon /> {hp?.result?.point ? hp.result.point.toLocaleString() : 0}
             </S.ProfilePointNumber>
           </S.ProfilePoint>
-          <S.ProfilePoint onClick={() => navigate({ pathname: 'userClass' })}>
+          <S.ProfilePoint onClick={goMemberClass}>
             <S.ProfilePointLabel>나의 등급 &gt;</S.ProfilePointLabel>
             <S.ProfilePointNumber>
               Lv.{userClass.getCurrentClass().memberClassCode}

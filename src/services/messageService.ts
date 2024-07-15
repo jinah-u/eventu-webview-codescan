@@ -26,6 +26,7 @@ class MessageService implements MessageServiceInterface {
       this.platform = window.Platform;
     }
   }
+
   protected send(message: string) {
     // webView환경에서는 window.ReactNativeWebView.postMessage로 메시지를 보냄.
     if (this.isWebView) {
