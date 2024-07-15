@@ -104,7 +104,7 @@ const useRoute = () => {
           path: '/event/author/:memberId',
           eventType: 'push',
           direction: 'left',
-          title: '&nbsp;',
+          title: ' ',
           leftBtn: { type: 'back' },
           isHeader: true,
           isBottomTab: false,
@@ -184,6 +184,29 @@ const useRoute = () => {
           direction: 'left',
           leftBtn: { type: 'back' },
           rightBtn: { type: 'winning-history' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'luckyPrizeWinning':
+        returnData = {
+          path: '/benefit/drawing/winning',
+          title: '당첨내역',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          rightBtn: { type: 'home' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'luckyPrizeWinningDetail':
+        returnData = {
+          path: '/benefit/drawing/winning/:winningId',
+          title: ' ',
+          eventType: 'push',
+          direction: 'left',
+          leftBtn: { type: 'back' },
           isHeader: true,
           isBottomTab: false,
         };

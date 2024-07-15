@@ -6,6 +6,7 @@ import { dateTimeUtils } from 'utils';
 class EventService extends Api {
   constructor() {
     super(`${process.env.REACT_APP_REST_API_URL}/v1/events`);
+    // super(`http://localhost:8081/v1/events`);
   }
 
   // 코드성 데이터 조회

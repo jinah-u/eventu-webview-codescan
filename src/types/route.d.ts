@@ -25,6 +25,8 @@ declare module Route {
     | 'eventModify'
     | 'notification'
     | 'luckyPrize'
+    | 'luckyPrizeWinning'
+    | 'luckyPrizeWinningDetail'
     | 'benefit'
     | 'attendance'
     | 'magazine'

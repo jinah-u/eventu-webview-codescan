@@ -58,7 +58,7 @@ class BenefitService extends Api {
   getInformationOfAttendance = async () => this.get<InformationOfAttendance>(`/attendance`);
   requestTodayOfAttendance = async () =>
     this.post<InformationOfAttendance, RecordHistoryRequest>('attendance/check', {
-      pointTypeCode: 6,
+      pointTypeCode: 5,
     });
   requestConsecutiveReward = async (request: RecordHistoryRequest) =>
     this.post<InformationOfAttendance, RecordHistoryRequest>('attendance/consecutive', request);

@@ -35,5 +35,39 @@ const convertBase64ToFile = (base64: string, filename: string): File => {
   return new File([u8arr], `${filename}.${extension}`, { type: mime });
 };
 
-const utils = { convertFileToBase64, convertBase64ToFile };
+const toDataURL = (url: string) => {
+  return fetch(url)
+    .then(response => {
+      return response.blob();
+    })
+    .then(blob => {
+      return URL.createObjectURL(blob);
+    });
+};
+
+const downloadFile = async (url: string, fileName?: string) => {
+  const a = document.createElement('a');
+  a.href = await toDataURL(url);
+  a.download = fileName ?? 'download';
+
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+};
+
+const toDataUrl2 = (url: string, callback: (result: any) => void) => {
+  var xhr = new XMLHttpRequest();
+  xhr.onload = function () {
+    var reader = new FileReader();
+    reader.onloadend = function () {
+      callback(reader.result);
+    };
+    reader.readAsDataURL(xhr.response);
+  };
+  xhr.open('GET', url);
+  xhr.responseType = 'blob';
+  xhr.send();
+};
+
+const utils = { convertFileToBase64, convertBase64ToFile, toDataURL, toDataUrl2, downloadFile };
 export default utils;
