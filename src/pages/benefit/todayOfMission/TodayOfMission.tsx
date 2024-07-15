@@ -102,7 +102,7 @@ const TodayOfMission = () => {
     }
   };
   const handleCompleteAll = async () => {
-    const { code, result } = await mutateAsync({ pointTypeCode: 13 });
+    const { code, result } = await mutateAsync({ pointTypeCode: 12 });
     if (code === '000000') {
       setInformationOfMission(result);
       await openTakePoint('missionAllComplete');

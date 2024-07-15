@@ -50,8 +50,9 @@ const ContinualAttendance = ({ handleModalOpen }: ContinualAttendanceProps) => {
     },
   ]);
   const handleContinualAttendanceClick = async (index: number) => {
+    let pointTypeCode = 6;
     if (index === 0 && attendanceCount >= 3 && !list[0].completed) {
-      const { code, result } = await mutateAsync({ pointTypeCode: 7 });
+      const { code, result } = await mutateAsync({ pointTypeCode: pointTypeCode + index });
       if (code === '000000') {
         setAttendance(result);
         await handleModalOpen('attendance3');
@@ -62,7 +63,7 @@ const ContinualAttendance = ({ handleModalOpen }: ContinualAttendanceProps) => {
         );
       }
     } else if (index === 1 && attendanceCount >= 5 && !list[1].completed) {
-      const { code, result } = await mutateAsync({ pointTypeCode: 8 });
+      const { code, result } = await mutateAsync({ pointTypeCode: pointTypeCode + index });
       if (code === '000000') {
         setAttendance(result);
         await handleModalOpen('attendance5');
@@ -73,7 +74,7 @@ const ContinualAttendance = ({ handleModalOpen }: ContinualAttendanceProps) => {
         );
       }
     } else if (index === 2 && attendanceCount >= 7 && !list[2].completed) {
-      const { code, result } = await mutateAsync({ pointTypeCode: 9 });
+      const { code, result } = await mutateAsync({ pointTypeCode: pointTypeCode + index });
       if (code === '000000') {
         setAttendance(result);
         await handleModalOpen('attendance7');
