@@ -15,13 +15,13 @@ interface ContinualAttendanceProps {
     takePointModalType: TakePointModalType,
   ) => Promise<Message.MessageData<Modal.ModalData>>;
 }
-interface ContinualAttendance {
+interface ContinualAttendanceType {
   label: string;
   icon: { complete: React.ReactNode; incomplete: React.ReactNode };
   completed: boolean;
   activate: boolean;
 }
-type ContinualAttendanceList = ContinualAttendance[];
+type ContinualAttendanceList = ContinualAttendanceType[];
 const ContinualAttendance = ({ handleModalOpen }: ContinualAttendanceProps) => {
   const {
     informationOfAttendance: { attendanceCount, attendance3Days, attendance5Days, attendance7Days },
