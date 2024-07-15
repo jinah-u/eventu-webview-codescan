@@ -30,6 +30,7 @@ const Home = () => {
   const messageService = new PostMessageService();
   const { open: openAdvertiseModal } = useAdvertiseModal(messageService);
 
+  const popularKeywords = useSearchQuery.useGetPopularKeywords();
   const { mutateAsync: search } = useSearchQuery.useGetSearchResultQuery();
   const { data: monthlyEvent, refetch: refetchMonthlyEvent } = useGetHomeMonthlyEventList();
 
@@ -73,20 +74,26 @@ const Home = () => {
     }
   }, [openAdvertiseModal]);
 
+  const handleClickBrandPrize = (keywordId: number) => {
+    navigate({ pathname: 'popular', option: { pathParams: { keywordId: keywordId } } });
+  };
+
   return (
     <HomeContainer>
       <HomeTopBanner />
       <HomeStack divider={<Divider />}>
         <HomeEventPrizeList
           listType="home"
-          items={[
-            { title: '아이패드', image: mockBrandPrize1 },
-            { title: '에어팟', image: mockBrandPrize2 },
-            { title: '맥북', image: mockBrandPrize3 },
-            { title: '스타벅스 1만원권', image: mockBrandPrize1 },
-            { title: '투썸플레이스 1만원권', image: mockBrandPrize2 },
-            { title: '카페베네 1만원권', image: mockBrandPrize3 },
-          ]}
+          items={
+            !!popularKeywords.data
+              ? popularKeywords.data.slice(0, 7).map((popularKeyword, idx) => ({
+                  title: popularKeyword.keywordNm,
+                  // image: popularKeyword.thumbnailImgUrl,
+                  image: [mockBrandPrize1, mockBrandPrize2, mockBrandPrize3][idx % 3],
+                  onClick: () => handleClickBrandPrize(popularKeyword.keywordId),
+                }))
+              : []
+          }
         />
 
         <EventList
