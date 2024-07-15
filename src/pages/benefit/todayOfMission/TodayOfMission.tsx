@@ -74,7 +74,7 @@ const TodayOfMission = () => {
   }, [list]);
   const navigate = useRoute();
   const handleComplete = async (index: number) => {
-    let pointTypeCode = 10;
+    let pointTypeCode = 9;
     if (!list[index].completed) {
       console.log('이동');
       switch (index) {
