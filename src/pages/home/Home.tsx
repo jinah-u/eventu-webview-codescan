@@ -55,7 +55,6 @@ const Home = () => {
         'keyword_ids',
         'keyword_nms',
         'thumbnail_img_url',
-        'total_apply_member_cnt',
         'block_yn',
         'delete_yn',
       ],
@@ -100,7 +99,7 @@ const Home = () => {
           listType="home"
           items={endlineEventList?.map(item => ({
             eventNm: item.event_nm,
-            participants: item.total_apply_member_cnt || 0,
+            participants: 0,
             eventEndDt: item.event_end_dt ? dayjs.unix(item.event_end_dt) : dayjs(),
             eventApplyType: item.apply_type_id || 0,
             eventApplyPlatform: item.apply_platform_id || 0,
