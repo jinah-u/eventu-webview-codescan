@@ -139,7 +139,7 @@ const ApplyTypeEvent = () => {
                         // image={eventData.thumbnail_img_url}
                         image={'https://thumb.mt.co.kr/06/2023/12/2023122717243956031_2.jpg'}
                         eventNm={eventData.event_nm}
-                        participants={eventData.total_apply_member_cnt || 0}
+                        participants={0}
                         eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
                         prizeList={[
                           eventData.apply_platform_nm || '',
