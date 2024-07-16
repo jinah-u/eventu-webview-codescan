@@ -74,7 +74,7 @@ const TodayOfMission = () => {
   }, [list]);
   const navigate = useRoute();
   const handleComplete = async (index: number) => {
-    let pointTypeCode = 10;
+    let pointTypeCode = 9;
     if (!list[index].completed) {
       console.log('이동');
       switch (index) {
@@ -102,7 +102,7 @@ const TodayOfMission = () => {
     }
   };
   const handleCompleteAll = async () => {
-    const { code, result } = await mutateAsync({ pointTypeCode: 13 });
+    const { code, result } = await mutateAsync({ pointTypeCode: 12 });
     if (code === '000000') {
       setInformationOfMission(result);
       await openTakePoint('missionAllComplete');

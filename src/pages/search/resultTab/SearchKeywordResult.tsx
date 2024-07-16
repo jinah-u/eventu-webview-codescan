@@ -50,7 +50,7 @@ const SearchKeywordResult = () => {
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;
-      const totalPageLength = totalCnt <= 20 ? 1 : Math.floor(totalCnt / 10);
+      const totalPageLength = totalCnt <= 20 ? 1 : Math.ceil(totalCnt / 10);
       if (totalPageLength > pages.length) {
         return pages.length + 1;
       } else {

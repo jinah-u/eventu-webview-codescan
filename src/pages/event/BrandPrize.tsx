@@ -84,7 +84,7 @@ const BrandPrize = () => {
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;
-      const totalPageLength = totalCnt <= 30 ? 1 : Math.floor(totalCnt / 9);
+      const totalPageLength = totalCnt <= 30 ? 1 : Math.ceil(totalCnt / 9);
       if (totalPageLength > pages.length) {
         return pages.length + 1;
       } else {

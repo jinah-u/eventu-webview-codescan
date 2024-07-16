@@ -44,6 +44,9 @@ class BenefitService extends Api {
     this.instance.interceptors.request.use(config => {
       const accessToken = localStorage.getItem('accessToken');
       config.headers.set('Authorization', `Bearer ${accessToken}`);
+      if (process.env.REACT_APP_REST_ENV === 'DEV') {
+        config.headers.set('Authorization', 'KJOR756465');
+      }
       return config;
     });
     this.instance.interceptors.response.use(
@@ -58,7 +61,7 @@ class BenefitService extends Api {
   getInformationOfAttendance = async () => this.get<InformationOfAttendance>(`/attendance`);
   requestTodayOfAttendance = async () =>
     this.post<InformationOfAttendance, RecordHistoryRequest>('attendance/check', {
-      pointTypeCode: 6,
+      pointTypeCode: 5,
     });
   requestConsecutiveReward = async (request: RecordHistoryRequest) =>
     this.post<InformationOfAttendance, RecordHistoryRequest>('attendance/consecutive', request);
