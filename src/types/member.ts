@@ -29,3 +29,15 @@ export interface MemberProfile {
   nickname: string;
   profileImgUrl: string;
 }
+
+export interface ReportSelections {
+  selectionId: number;
+  selectionDesc: string;
+  inputYn: string;
+}
+
+export interface Report {
+  reportMemberId: number;
+  selectionId: number;
+  inputContent: string;
+}

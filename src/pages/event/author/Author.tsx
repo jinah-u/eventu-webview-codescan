@@ -1,7 +1,7 @@
 import * as S from './Author.style';
 import emptyProfile from 'assets/images/empty/empty_profile.png';
-import { useGetMemberProfile } from '../../../queries/useMemberQuery';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useGetMemberProfile, useGetReportSelections } from 'queries/useMemberQuery';
+import { useParams } from 'react-router-dom';
 import { useRoute } from '../../../hooks';
 
 const AuthorProfile = () => {

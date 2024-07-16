@@ -7,6 +7,7 @@ import PopularBrandPrize from '../pages/event/PopularBrandPrize';
 import PopularBrandPrizeTotal from '../pages/event/PopularBrandPrizeTotal';
 import AuthorProfile from '../pages/event/author/Author';
 import { CustomRouteObject } from './rootRouter';
+import AuthorReport from '../pages/event/author/report/Report';
 
 const eventRoute: CustomRouteObject = {
   path: 'event',
@@ -176,6 +177,19 @@ const eventRoute: CustomRouteObject = {
       element: <AuthorProfile />,
       routeEvent: {
         path: '/event/author/:memberId',
+        eventType: 'push',
+        direction: 'left',
+        title: ' ',
+        leftBtn: { type: 'back' },
+        isHeader: true,
+        isBottomTab: false,
+      },
+    },
+    {
+      path: 'author/:memberId/report',
+      element: <AuthorReport />,
+      routeEvent: {
+        path: '/event/author/:memberId/report',
         eventType: 'push',
         direction: 'left',
         title: ' ',

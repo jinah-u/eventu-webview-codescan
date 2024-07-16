@@ -5,12 +5,15 @@ import {
   MyProfile,
   ModifyProfile,
   MemberProfile,
+  ReportSelections,
+  Report,
 } from 'types/member';
 import RequestQueue, { TokenType } from './RequestQueue';
 import { AxiosError } from 'axios';
 import { PostMessageService } from './messageService';
 import { messageStore } from '../stores';
 import { deferred } from '../utils';
+import { Page } from 'types/pagination';
 
 let isRefreshing = false;
 const requestQueue = new RequestQueue();
@@ -112,6 +115,14 @@ class MonthlyEventService extends Api {
 
   getMemberProfile = async (memberId: number) => {
     return this.get<MemberProfile>(`/v1/members/profile/${memberId}`);
+  };
+
+  getReportSelections = async () => {
+    return this.get<Page<ReportSelections>>(`/v1/members/report/selections`);
+  };
+
+  reportMember = async (report: Report) => {
+    return this.post<undefined, Report>(`/v1/members/report`, report);
   };
 
   withdrawMember = async () => {
