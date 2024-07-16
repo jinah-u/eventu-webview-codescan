@@ -7,7 +7,8 @@ declare module Header {
     | 'home'
     | 'btn'
     | 'temp-save'
-    | 'winning-history';
+    | 'winning-history'
+    | 'more';
   interface Btn {
     type: BtnType;
     path?: string;

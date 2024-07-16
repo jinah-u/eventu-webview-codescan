@@ -16,7 +16,8 @@ declare module Message {
     | 'file-down'
     | 'log-in'
     | 'access-token'
-    | 'share-sheet';
+    | 'share-sheet'
+    | 'more-menu';
   interface InitEvent {
     webViewHeight: number;
   }

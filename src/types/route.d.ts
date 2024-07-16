@@ -58,6 +58,7 @@ declare module Route {
     | 'popularTotal'
     | 'settingAccount'
     | 'eventAuthorProfile'
+    | 'eventAuthorReport'
     | 'settingAccountPhone'
     | 'withdrawAccount';
 

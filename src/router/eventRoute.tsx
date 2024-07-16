@@ -181,6 +181,7 @@ const eventRoute: CustomRouteObject = {
         direction: 'left',
         title: ' ',
         leftBtn: { type: 'back' },
+        rightBtn: { type: 'more' },
         isHeader: true,
         isBottomTab: false,
       },

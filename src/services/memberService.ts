@@ -125,6 +125,10 @@ class MonthlyEventService extends Api {
     return this.post<undefined, Report>(`/v1/members/report`, report);
   };
 
+  isReportMember = async (reportMemberId: number) => {
+    return this.get(`/v1/members/report`, { reportMemberId: reportMemberId });
+  };
+
   withdrawMember = async () => {
     return this.delete('/v1/members/withdraw');
   };

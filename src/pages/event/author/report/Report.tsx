@@ -3,17 +3,15 @@ import {
   useGetReportSelections,
   useReportMember,
 } from 'queries/useMemberQuery';
-import { useNavigate, useNavigation, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { RadioGroup, styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
 import { EventUBtn, EventUInput, EventURadio } from 'components';
 import { useForm } from 'react-hook-form';
 import { Report } from 'types/member';
 import { useEffect } from 'react';
-import { Simulate } from 'react-dom/test-utils';
-import change = Simulate.change;
-import { PostMessageService } from '../../../../services';
-import { useModal, useRoute } from '../../../../hooks';
+import { PostMessageService } from 'services';
+import { useModal } from 'hooks';
 
 const Container = styled('div')`
   background: ${eventUColor.black2};
@@ -150,7 +148,7 @@ const AuthorReport = () => {
   return (
     <Container>
       <Header>
-        <Title>{data?.result.nickname} 님을 신고하시겠어요?</Title>
+        <Title>{data?.result?.nickname} 님을 신고하시겠어요?</Title>
         <SubTitle>
           사용자 허위 신고 시 서비스 이용제한 등의 불이익을 받을 수 있으니 주의해 주세요
         </SubTitle>
@@ -188,7 +186,7 @@ const AuthorReport = () => {
                   })}
                   key={`input-text-${item.selectionId}`}
                   placeholder="신고 사유를 입력하세요"
-                  maxLength={50}
+                  maxLength={30}
                 />
               )}
             </>

@@ -59,6 +59,17 @@ const useReceiveMessage = () => {
         }),
       );
     }
+
+    if (type === 'more-menu') {
+      const moreMenuEvent = new CustomEvent<{ key: string; value: string }>('more-menu', {
+        detail: {
+          key: 'more-menu',
+          value: payload.toString(),
+        },
+      });
+
+      eventTarget.dispatchEvent(moreMenuEvent);
+    }
   };
   const messageEventHandler = (event: any) => {
     setIsReceived(true);
