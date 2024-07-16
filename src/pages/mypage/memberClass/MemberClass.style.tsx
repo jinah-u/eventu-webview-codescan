@@ -69,7 +69,7 @@ export const ContentFooter = styled('span')(({ theme }) => ({
     color: theme.palette.brand50.main,
   },
 }));
-export const ClassGrid = styled('div')(({ theme }) => ({
+export const ClassGrid = styled('div')(() => ({
   display: 'grid',
   gridTemplateColumns: 'repeat(3, 1fr)',
   gap: 12,
@@ -91,7 +91,9 @@ export const ClassGridItemBox = styled('button')<MemberClassHighlight>(
     padding: 10,
   }),
 );
-export const ClassGridItemImg = styled('img')(({ theme }) => ({}));
+export const ClassGridItemImg = styled('img')(() => ({
+  width: '100%',
+}));
 export const ClassGridItemLv = styled('span')<MemberClassHighlight>(
   ({ theme, active, current }) => ({
     ...theme.typography.body2B,
