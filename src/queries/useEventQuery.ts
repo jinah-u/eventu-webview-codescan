@@ -54,7 +54,6 @@ const useMyEventInfiniteQuery = (activeTab: number) => {
           'keyword_ids',
           'keyword_nms',
           'thumbnail_img_url',
-          'total_apply_member_cnt',
           'delete_yn',
           'block_yn',
         ],

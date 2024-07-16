@@ -120,7 +120,7 @@ declare module 'Search' {
     keyword_ids?: string; // "[],[],[]"
     keyword_nms?: string; // "[],[],[]"
     thumbnail_img_url?: string;
-    total_apply_member_cnt?: number;
+    register_member_id?: number;
     block_yn?: string;
     delete_yn?: string;
   }

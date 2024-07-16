@@ -82,7 +82,7 @@ const MyEventTabs = () => {
                   <EventCard
                     key={item.event_id}
                     eventNm={item.event_nm || ''}
-                    participants={item.total_apply_member_cnt || 0}
+                    participants={0}
                     eventEndDt={!!item.event_end_dt ? dayjs.unix(item.event_end_dt) : dayjs()}
                     eventApplyType={item.apply_type_id || 0}
                     eventApplyPlatform={item.apply_platform_id}
