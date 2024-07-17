@@ -41,12 +41,6 @@ export const TabContentInfiniteScroll = styled(InfiniteScroll)`
   padding: 6px 20px 0 20px;
 `;
 
-export const TabContentGroupContainer = styled('div')`
-  & > * {
-    margin-bottom: 16px;
-  }
-`;
-
 export const NoResultContainer = styled('div')`
   display: flex;
   height: ${TabContentHeight};

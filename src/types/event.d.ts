@@ -98,8 +98,18 @@ declare module Event {
       interests: number;
       interestYn: 'Y' | 'N';
     };
-    type Summary = {
+    type List = {
       eventId: number;
+      eventNm: string;
+      eventApplyTypeId: number;
+      eventApplyPlatformId: number;
+      eventEndDt: number;
+      verifyYn: 'Y' | 'N';
+      deleteYn: 'Y' | 'N';
+      blockYn: 'Y' | 'N';
+      eventThumbnailImageUrl: string;
+      keywordList: Keyword.Keyword[];
+      eventApplicants: number;
     };
   }
 
