@@ -1,33 +1,21 @@
 import FeedCard from './FeedCard';
-import { SearchEventResponse, SearchKeywordResponse, SearchOptions } from 'Search';
-import { styled } from '@mui/material';
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useInfiniteQuery } from '@tanstack/react-query';
-import { SearchService } from '../../../services/searchService';
+import { SearchEventResponse } from 'Search';
+import React, { useEffect, useRef, useState } from 'react';
 import useSearchQuery from '../../../queries/useSearchQuery';
-
-interface FeedScrollProps {
-  events?: { [key: number]: SearchEventResponse };
-}
-
-const FeedScrollWrapper = styled('div')(({ theme }) => ({
-  height: '100vh',
-  overflowY: 'scroll',
-  scrollSnapType: 'y mandatory',
-}));
-const FeedCardWrapper = styled('div')({
-  scrollSnapAlign: 'center',
-  scrollSnapStop: 'always',
-});
+import { Swiper, SwiperSlide } from 'swiper/react';
 
 const FeedScroll = () => {
-  const scrollRef = useRef<HTMLDivElement>(null);
-
   const [twoPoint, setTwoPoint] = useState({ head: 1, tail: 1 });
   const [eventDatas, setEventDatas] = useState<{ [key: string]: SearchEventResponse[] }>({});
   const [pages, setPages] = useState<{ [key: string]: SearchEventResponse[] }>({});
   const [viewingPage, setViewingPage] = useState({ head: -1, tail: 0 });
+  const [viewingEvents, setViewingEvents] = useState<SearchEventResponse[]>([]);
   const [totalEventCnt, setTotalEventCnt] = useState<number>(0);
+  const [activeIndex, setActiveIndex] = useState(0); // 현재 활성화된 슬라이드 인덱스 상태
+
+  const swiperRef = useRef<any>(null); // Swiper 인스턴스 참조
+
+  const [isScrolling, setIsScrolling] = useState<boolean>(false);
 
   const searchQuery = useSearchQuery.useGetSearchResultQuery();
 
@@ -53,16 +41,16 @@ const FeedScroll = () => {
       })
       .then(response => {
         if (response && response.code === '000000') {
-          const newEventDatas = response.result.hits.hits;
+          const newEventDatas = response.result.hits.hits.map((el: any) => el._source);
           setEventDatas({ ...eventDatas, [`${startPoint}`]: newEventDatas });
           return response.result.hits;
         }
       });
 
-  //초기값 세팅 START
+  //초기값 세팅
   useEffect(() => {
     updateEvents(1).then(res => {
-      const newEventDatas = res.hits;
+      const newEventDatas = res.hits.map((el: any) => el._source);
       const newTotalEventCnt = res.total.value;
       setPages({ '0': newEventDatas });
       setTotalEventCnt(newTotalEventCnt);
@@ -70,152 +58,128 @@ const FeedScroll = () => {
   }, []);
 
   useEffect(() => {
-    if (totalEventCnt > 0 && pages['-1'] === undefined) {
-      if (totalEventCnt < 10) {
-        setPages({ ...pages, '-1': eventDatas['1'] });
-      } else {
-        const maxPageNum = Math.ceil(totalEventCnt / 10);
-        if (maxPageNum > 1 && eventDatas[`${maxPageNum}`] === undefined) {
-          updateEvents(maxPageNum).then(res => {
-            setTwoPoint({ ...twoPoint, head: maxPageNum });
-            setPages({ ...pages, '-1': res.hits });
+    const firstPage = pages[`${viewingPage.head}`];
+    const secondPage = pages[`${viewingPage.tail}`];
+
+    const maxPageNum = Math.ceil(totalEventCnt / 10);
+    const pointer = (point: number) =>
+      point < 1 || point > maxPageNum ? Math.abs(maxPageNum - point) : point;
+
+    const makePageDatas = (direction: string) => {
+      const curPage = direction === 'up' ? firstPage : secondPage;
+      const curPoint = direction === 'up' ? twoPoint.head : twoPoint.tail;
+      const nextPoint = curPoint + (direction === 'up' ? -1 : 1);
+      const curViewingPage = direction === 'up' ? viewingPage.head : viewingPage.tail;
+      const nextViewingPage = curViewingPage + (direction === 'up' ? -1 : 1);
+
+      if (curPage === undefined || curPage.length < 10) {
+        let newPageDatas: SearchEventResponse[] = !!curPage ? [...curPage] : [];
+
+        if (totalEventCnt < 10) {
+          const stack = [];
+          while (newPageDatas.length < 10) {
+            stack.push(...eventDatas['1']);
+          }
+          if (direction === 'up') newPageDatas = [...stack, ...newPageDatas];
+          else newPageDatas = [...newPageDatas, ...stack];
+        } else {
+          const existDatas = eventDatas[`${pointer(nextPoint)}`];
+          if (!!existDatas) {
+            if (direction === 'up') {
+              newPageDatas = [...existDatas, ...newPageDatas];
+              setTwoPoint({ ...twoPoint, head: pointer(nextPoint) });
+            } else {
+              newPageDatas = [...newPageDatas, ...existDatas];
+              setTwoPoint({ ...twoPoint, tail: pointer(nextPoint) });
+            }
+          }
+        }
+
+        if (newPageDatas.length > (!!curPage ? curPage.length : 0)) {
+          if (direction === 'up') {
+            setPages({
+              ...pages,
+              [`${nextViewingPage}`]: newPageDatas.slice(0, newPageDatas.length - 10),
+              [`${curViewingPage}`]: newPageDatas.slice(newPageDatas.length - 10),
+            });
+          } else {
+            setPages({
+              ...pages,
+              [`${curViewingPage}`]: newPageDatas.slice(0, 10),
+              [`${nextViewingPage}`]: newPageDatas.slice(10),
+            });
+          }
+        } else {
+          updateEvents(pointer(nextPoint)).then(res => {
+            let addedDatas = [];
+            if (direction === 'up') {
+              addedDatas = [...res.hits.map((el: any) => el._source), ...newPageDatas];
+              setTwoPoint({ ...twoPoint, head: pointer(nextPoint) });
+              setPages({
+                ...pages,
+                [`${nextViewingPage}`]: addedDatas.slice(0, addedDatas.length - 10),
+                [`${curViewingPage}`]: addedDatas.slice(addedDatas.length - 10),
+              });
+            } else {
+              addedDatas = [...newPageDatas, ...res.hits.map((el: any) => el._source)];
+              setTwoPoint({ ...twoPoint, tail: pointer(nextPoint) });
+              setPages({
+                ...pages,
+                [`${curViewingPage}`]: addedDatas.slice(0, 10),
+                [`${nextViewingPage}`]: addedDatas.slice(10),
+              });
+            }
           });
         }
       }
-    } else {
+    };
+
+    if (totalEventCnt > 0) {
+      makePageDatas('up');
+      makePageDatas('down');
     }
-  }, [totalEventCnt, pages]);
+  }, [totalEventCnt, viewingPage, pages]);
 
-  // useEffect(() => {
-  //   if (totalEventCnt > 0 && pages['-1'] === undefined) {
-  //     if (totalEventCnt < 10) {
-  //       setPages({ ...pages, '-1': eventDatas['1'] });
-  //     } else {
-  //       const maxPageNum = Math.ceil(totalEventCnt / 10);
-  //       if (maxPageNum > 1 && eventDatas[`${maxPageNum}`] === undefined) {
-  //         updateEvents(maxPageNum).then(res => {
-  //           setTwoPoint({ ...twoPoint, head: maxPageNum });
-  //           setPages({ ...pages, '-1': res.hits });
-  //         });
-  //       }
-  //     }
-  //   }
-  // }, [totalEventCnt, pages]);
-  //초기값 세팅 END
+  useEffect(() => {
+    const firstPage = pages[`${viewingPage.head}`];
+    const secondPage = pages[`${viewingPage.tail}`];
+    if (firstPage?.length >= 10 && secondPage?.length >= 10)
+      setViewingEvents([...firstPage, ...secondPage]);
+  }, [pages, viewingPage]);
 
-  // useEffect(() => {
-  //   if (totalEventCnt > 0 && !!pages['-1']) {
-  //     const viewingPageHead = pages[`${viewingPage.head}`];
-  //     const viewingPageTail = pages[`${viewingPage.tail}`];
-  //
-  //     const maxPageNum = Math.ceil(totalEventCnt / 10);
-  //     const pointer = (point: number) =>
-  //       point < 1 || point > maxPageNum ? Math.abs(maxPageNum - point) : point;
-  //
-  //     if (viewingPageHead === undefined || viewingPageHead.length < 10) {
-  //       const restLength = 10 - (!!viewingPageHead ? viewingPageHead.length : 0);
-  //       let newPage: SearchEventResponse[] = [];
-  //
-  //       if (totalEventCnt < 10) {
-  //         while (newPage.length < restLength) {
-  //           newPage.push(...eventDatas['1']);
-  //         }
-  //       } else {
-  //         if (!!eventDatas[`${pointer(twoPoint.head - 1)}`]) {
-  //           if (eventDatas[`${pointer(twoPoint.head - 1)}`].length < restLength) {
-  //             if (!!eventDatas[`${pointer(twoPoint.head - 2)}`]) {
-  //               newPage = [
-  //                 ...eventDatas[`${pointer(twoPoint.head - 2)}`],
-  //                 ...eventDatas[`${pointer(twoPoint.head - 1)}`],
-  //               ];
-  //               setTwoPoint({ ...twoPoint, head: pointer(twoPoint.head - 2) });
-  //             } else {
-  //               updateEvents(twoPoint.head - 2).then(res => {
-  //                 newPage = [...res.hits, ...eventDatas[`${pointer(twoPoint.head - 1)}`]];
-  //                 setTwoPoint({ ...twoPoint, head: twoPoint.head - 2 });
-  //               });
-  //             }
-  //           } else {
-  //             newPage = eventDatas[`${pointer(twoPoint.head - 1)}`];
-  //             setTwoPoint({ ...twoPoint, head: pointer(twoPoint.head - 1) });
-  //           }
-  //         } else {
-  //           updateEvents(twoPoint.head - 1).then(res => {
-  //             newPage = res.hits;
-  //             setTwoPoint({ ...twoPoint, head: twoPoint.head - 1 });
-  //           });
-  //         }
-  //       }
-  //       if (!!viewingPageHead) {
-  //         setPages({
-  //           ...pages,
-  //           [viewingPage.head]: [...newPage.slice(newPage.length - restLength), ...viewingPageHead],
-  //           [viewingPage.head - 1]: newPage.slice(0, newPage.length - restLength),
-  //         });
-  //       } else {
-  //         setPages({
-  //           ...pages,
-  //           [viewingPage.head]: newPage.slice(newPage.length - 10),
-  //           [viewingPage.head - 1]: newPage.slice(0, newPage.length - 10),
-  //         });
-  //       }
-  //     }
-  //     if (viewingPageTail === undefined || viewingPageTail.length < 10) {
-  //       const restLength = 10 - (!!viewingPageTail ? viewingPageTail.length : 0);
-  //       let newPage: SearchEventResponse[] = [];
-  //       if (totalEventCnt < 10) {
-  //         while (newPage.length < restLength) {
-  //           newPage.push(...eventDatas['1']);
-  //         }
-  //       } else {
-  //         if (!!eventDatas[`${twoPoint.tail + 1}`]) {
-  //           if (eventDatas[`${twoPoint.tail + 1}`].length < restLength) {
-  //             newPage = [
-  //               ...eventDatas[`${twoPoint.tail - 2}`],
-  //               ...eventDatas[`${twoPoint.tail - 1}`],
-  //             ];
-  //             setTwoPoint({ ...twoPoint, tail: twoPoint.tail - 2 });
-  //           } else {
-  //             newPage = eventDatas[`${twoPoint.tail - 1}`];
-  //             setTwoPoint({ ...twoPoint, tail: twoPoint.tail - 1 });
-  //           }
-  //         } else {
-  //           updateEvents(twoPoint.tail - 1).then(res => {
-  //             newPage = res.hits;
-  //             setTwoPoint({ ...twoPoint, tail: twoPoint.tail - 1 });
-  //           });
-  //         }
-  //       }
-  //       if (!!viewingPageHead) {
-  //         setPages({
-  //           ...pages,
-  //           [viewingPage.head]: [...newPage.slice(newPage.length - restLength), ...viewingPageHead],
-  //           [viewingPage.head - 1]: newPage.slice(0, newPage.length - restLength),
-  //         });
-  //       } else {
-  //         setPages({
-  //           ...pages,
-  //           [viewingPage.head]: newPage.slice(newPage.length - 10),
-  //           [viewingPage.head - 1]: newPage.slice(0, newPage.length - 10),
-  //         });
-  //       }
-  //     }
-  //   }
-  // }, [viewingPage, eventDatas, totalEventCnt, pages]);
+  // 스크롤 제어
+  useEffect(() => {
+    if (!isScrolling) {
+      if (activeIndex === 1) {
+        swiperRef.current.slideTo(11, 0);
+        setViewingPage({ head: viewingPage.head - 1, tail: viewingPage.tail - 1 });
+      }
+      if (activeIndex === 18) {
+        swiperRef.current.slideTo(8, 0);
+        setViewingPage({ head: viewingPage.head + 1, tail: viewingPage.tail + 1 });
+      }
+    }
+  }, [activeIndex, isScrolling]);
 
   return (
-    <FeedScrollWrapper ref={scrollRef}>
-      {pages[viewingPage.head]?.map((event, idx) => (
-        <FeedCardWrapper key={`100${idx}`}>
-          <FeedCard />
-        </FeedCardWrapper>
+    <Swiper
+      direction="vertical"
+      slidesPerView="auto"
+      centeredSlides={true}
+      spaceBetween={4}
+      initialSlide={10}
+      speed={200}
+      onSwiper={swiper => (swiperRef.current = swiper)}
+      onSlideChange={swiper => setActiveIndex(swiper.activeIndex)}
+      onTransitionStart={() => setIsScrolling(true)}
+      onTransitionEnd={() => setIsScrolling(false)}
+      style={{ height: '100vh' }}>
+      {viewingEvents.map((event, idx) => (
+        <SwiperSlide key={idx} style={{ height: 'auto' }}>
+          <FeedCard event={event} />
+        </SwiperSlide>
       ))}
-      {pages[viewingPage.tail]?.map((event, idx) => (
-        <FeedCardWrapper key={`200${idx}`}>
-          <FeedCard />
-        </FeedCardWrapper>
-      ))}
-    </FeedScrollWrapper>
+    </Swiper>
   );
 };
 
