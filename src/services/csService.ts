@@ -1,4 +1,4 @@
-import { NoticeResponse } from 'types/cs';
+import { Notice, TermsCd, TermsDetail } from 'types/cs';
 import Api from './api';
 import { Page } from 'types/pagination';
 
@@ -27,9 +27,12 @@ class CsService extends Api {
     );
   }
 
-  getNoticeList = async (page: number) => {
-    const { result } = await this.get<Page<NoticeResponse>>(`/notices?page=${page}&perPage=10`);
-    return result;
+  getNoticeList = (page: number) => {
+    return this.get<Page<Notice>>(`/notices?page=${page}&perPage=10`);
+  };
+
+  getTermsDetail = (termsCd: TermsCd) => {
+    return this.get<TermsDetail>(`/terms/${termsCd}`);
   };
 }
 

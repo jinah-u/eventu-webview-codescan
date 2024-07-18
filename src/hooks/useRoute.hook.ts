@@ -360,7 +360,7 @@ const useRoute = () => {
         break;
       case 'termsDetail':
         returnData = {
-          path: '/mypage/setting/terms/:termId',
+          path: '/mypage/setting/terms/:termsCd',
           eventType: 'push',
           direction: 'left',
           leftBtn: { type: 'back' },

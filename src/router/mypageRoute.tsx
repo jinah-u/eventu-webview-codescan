@@ -92,7 +92,7 @@ const mypageRoute: RouteObject = {
           element: <Terms />,
         },
         {
-          path: 'terms/:termId',
+          path: 'terms/:termsCd',
           element: <TermsDetail />,
         },
         {

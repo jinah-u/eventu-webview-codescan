@@ -6,7 +6,6 @@ import { dateTimeUtils } from 'utils';
 class EventService extends Api {
   constructor() {
     super(`${process.env.REACT_APP_REST_API_URL}/v1/events`);
-    // super(`http://localhost:8081/v1/events`);
   }
 
   // 코드성 데이터 조회
@@ -143,25 +142,35 @@ class EventService extends Api {
     return result;
   };
 
+  // 사용자 작성 목록 조회
+  requestGetMemberWriteEventList = async (memberId: number, page: number) => {
+    const { result } = await this.get<Page<Event.Response.List>>(
+      `member/${memberId}?page=${page}&perPage=10`,
+    );
+    return result;
+  };
+
   // 마이 이벤트 - 관심 목록 조회
   requestGetMyInterestEventList = async (page: number) => {
-    const { result } = await this.get<Page<Event.Response.Summary>>(
-      `my/interest?page=${page}&perPage=10`,
+    const { result } = await this.get<Page<Event.Response.List>>(
+      `member/my/interest?page=${page}&perPage=10`,
     );
     return result;
   };
 
   // 마이 이벤트 - 응모 목록 조회
   requestGetMyApplyEventList = async (page: number) => {
-    const { result } = await this.get<Page<Event.Response.Summary>>(
-      `my/apply?page=${page}&perPage=10`,
+    const { result } = await this.get<Page<Event.Response.List>>(
+      `member/my/apply?page=${page}&perPage=10`,
     );
     return result;
   };
 
   // 마이 이벤트 - 작성 목록 조회
   requestGetMyWriteEventList = async (page: number) => {
-    const { result } = await this.get<Page<Event.Response.Summary>>(`my?page=${page}&perPage=10`);
+    const { result } = await this.get<Page<Event.Response.List>>(
+      `member/my?page=${page}&perPage=10`,
+    );
     return result;
   };
 

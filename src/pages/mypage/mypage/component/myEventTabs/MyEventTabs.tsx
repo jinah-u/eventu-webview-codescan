@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import * as S from './MyEventTabs.style';
 import { useRoute } from 'hooks';
 import { snackbarStore } from 'stores';
+import { Event } from 'types/event';
 
 const MyEventTabs = () => {
   const tabInfo: TabInfoItem[] = [
@@ -16,7 +17,7 @@ const MyEventTabs = () => {
   ];
   const [activeTab, setActiveTab] = useState<number>(0);
 
-  const queryResult = useEventQuery.useMyEventInfiniteQuery(activeTab);
+  const queryResult = useEventQuery.useMyEventListInfiniteQuery(activeTab);
   const total = queryResult.data?.pages.at(-1)?.pagination.total || 0;
 
   const navigate = useRoute();
@@ -46,11 +47,11 @@ const MyEventTabs = () => {
   }, [activeTab]);
   // 스크롤 제어 [end]
 
-  const handleClickCard = (cardItem: any) => {
-    if (!!cardItem && cardItem.delete_yn === 'N' && cardItem.block_yn === 'N') {
+  const handleClickCard = (item: Event.Response.List) => {
+    if (!!item && item.deleteYn === 'N' && item.blockYn === 'N') {
       navigate({
         pathname: 'eventDetail',
-        option: { pathParams: { eventId: cardItem.event_id } },
+        option: { pathParams: { eventId: item.eventId } },
       });
     } else {
       openToSnackbar('삭제된 이벤트는 열람할 수 없어요.');
@@ -76,23 +77,23 @@ const MyEventTabs = () => {
       <S.TabContentContainer>
         {!!total ? (
           <S.TabContentInfiniteScroll useInfiniteQueryResult={queryResult}>
-            {queryResult.data?.pages.map(group => (
-              <S.TabContentGroupContainer key={group?.pagination.page}>
-                {group?.list.map(item => (
+            {!!queryResult.data &&
+              queryResult.data?.pages.map(page =>
+                page.list.map(item => (
                   <EventCard
-                    key={item.event_id}
-                    eventNm={item.event_nm || ''}
-                    participants={0}
-                    eventEndDt={!!item.event_end_dt ? dayjs.unix(item.event_end_dt) : dayjs()}
-                    eventApplyType={item.apply_type_id || 0}
-                    eventApplyPlatform={item.apply_platform_id}
-                    prizeList={item.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []}
-                    image={item.thumbnail_img_url}
+                    key={item.eventId}
+                    eventNm={item.eventNm}
+                    participants={item.eventApplicants}
+                    eventEndDt={!!item.eventEndDt ? dayjs.unix(item.eventEndDt) : dayjs()}
+                    eventApplyType={item.eventApplyTypeId}
+                    eventApplyPlatform={item.eventApplyPlatformId}
+                    prizeList={item.keywordList.map(keyword => keyword.keywordNm)}
+                    image={item.eventThumbnailImageUrl}
                     onClick={() => handleClickCard(item)}
+                    style={{ marginBottom: 16 }}
                   />
-                ))}
-              </S.TabContentGroupContainer>
-            ))}
+                )),
+              )}
           </S.TabContentInfiniteScroll>
         ) : (
           <S.NoResultContainer>
