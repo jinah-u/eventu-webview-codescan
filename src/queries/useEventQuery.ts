@@ -25,49 +25,31 @@ const useGetEventApplyHistoryQuery = (eventId: number) => {
 const useGetEventInterestQuery = (eventId: number) => {
   return useQuery({ ...eventQueryKeys.getEventInterest(eventId), enabled: eventId > 0 });
 };
-
-const useMyEventInfiniteQuery = (activeTab: number) => {
+const useMemberWriteEventListInfiniteQuery = (memberId: number) => {
+  return useInfiniteQuery({
+    queryKey: ['useEventListInfiniteQuery', memberId],
+    queryFn: async ({ pageParam }) => {
+      return await eventService.requestGetMemberWriteEventList(memberId, pageParam);
+    },
+    initialPageParam: 1,
+    getNextPageParam: lastPage => {
+      if (!lastPage) return;
+      if (lastPage.pagination.page === lastPage.pagination.totalPage) return;
+      return lastPage.pagination.page + 1;
+    },
+  });
+};
+const useMyEventListInfiniteQuery = (activeTab: number) => {
   return useInfiniteQuery({
     queryKey: ['useMyEventInfiniteQuery', activeTab],
     queryFn: async ({ pageParam }) => {
-      let listResult;
       if (activeTab === 1) {
-        listResult = await eventService.requestGetMyApplyEventList(pageParam);
+        return await eventService.requestGetMyApplyEventList(pageParam);
       } else if (activeTab === 2) {
-        listResult = await eventService.requestGetMyWriteEventList(pageParam);
+        return await eventService.requestGetMyWriteEventList(pageParam);
       } else {
-        listResult = await eventService.requestGetMyInterestEventList(pageParam);
+        return await eventService.requestGetMyInterestEventList(pageParam);
       }
-
-      const searchResult = await searchService.getSearchResults({
-        index: 'event',
-        queryType: 'byEventIds',
-        resultColumn: [
-          'event_id',
-          'event_nm',
-          'apply_type_id',
-          'apply_type_nm',
-          'apply_platform_id',
-          'apply_platform_nm',
-          'event_start_dt',
-          'event_end_dt',
-          'keyword_ids',
-          'keyword_nms',
-          'thumbnail_img_url',
-          'delete_yn',
-          'block_yn',
-        ],
-        eventIds: listResult.list.map(e => e.eventId),
-      });
-
-      return {
-        ...listResult,
-        list: listResult.list.map(smry => ({
-          ...(searchResult.result.hits.hits.find(
-            (srch: any) => srch._source.event_id === smry.eventId,
-          )?._source as SearchEventResponse),
-        })),
-      };
     },
     initialPageParam: 1,
     getNextPageParam: lastPage => {
@@ -159,7 +141,8 @@ const useEventQuery = {
   useGetEventLinkHistoryQuery,
   useGetEventApplyHistoryQuery,
   useGetEventInterestQuery,
-  useMyEventInfiniteQuery,
+  useMemberWriteEventListInfiniteQuery,
+  useMyEventListInfiniteQuery,
   useRegisterEventQuery,
   useModifyEventQuery,
   useUploadEventImagesQuery,

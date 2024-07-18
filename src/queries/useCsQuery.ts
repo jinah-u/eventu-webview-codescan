@@ -1,18 +1,27 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { CsService } from 'services/csService';
+import csQueryKeys from './queryKeys/csQueryKey';
+import { TermsCd } from 'types/cs';
 
 const csService = new CsService();
+
+const useTermsDetailQuery = (termsCd: TermsCd) =>
+  useQuery({ ...csQueryKeys.getTermsDetail(termsCd) });
 
 const useNoticeInfiniteQuery = () =>
   useInfiniteQuery({
     queryKey: ['useNoticeInfiniteQuery'],
     queryFn: async ({ pageParam }) => await csService.getNoticeList(pageParam),
     initialPageParam: 1,
-    getNextPageParam: ({ pagination: { page, totalPage } }) =>
-      page === totalPage ? undefined : page + 1,
+    getNextPageParam: ({
+      result: {
+        pagination: { page, totalPage },
+      },
+    }) => (page === totalPage ? undefined : page + 1),
   });
 
 const useCsQuery = {
+  useTermsDetailQuery,
   useNoticeInfiniteQuery,
 };
 

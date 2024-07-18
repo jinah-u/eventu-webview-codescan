@@ -1,32 +1,70 @@
-import * as S from './Notice.style';
 import InfinityScroll from 'components/lists/InfinityScroll';
 import useCsQuery from 'queries/useCsQuery';
-import NoticeListItem from './components/NoticeListItem';
 import { useState } from 'react';
+import { styled } from '@mui/material';
+import { List, ExpandableItem } from 'components/lists/settingList/SettingList';
+import { dateTimeUtils } from 'utils';
+
+const S = {
+  Container: styled('div')``,
+  Title: styled('div')`
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-right: 16px;
+  `,
+  TitleText: styled('span')(({ theme }) => ({
+    ...theme.typography.body1M,
+    color: theme.palette.black90.main,
+    maxHeight: 48,
+    // for ellipsis
+    display: '-webkit-box',
+    wordBreak: 'break-word',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    WebkitLineClamp: 2,
+    WebkitBoxOrient: 'vertical',
+  })),
+  TitleDate: styled('span')(({ theme }) => ({
+    ...theme.typography.body2,
+    color: theme.palette.black50.main,
+  })),
+  Content: styled('div')`
+    padding: 20px;
+  `,
+};
 
 const NoticePage = () => {
   const noticeResult = useCsQuery.useNoticeInfiniteQuery();
   const [activeItemId, setActiveItemId] = useState<number>(0);
 
   return (
-    <S.NoticeContainer>
-      <InfinityScroll useInfiniteQueryResult={noticeResult}>
-        {noticeResult.data?.pages.map(page =>
-          page.list.map(notice => (
-            <S.NoticeListItemContainer key={notice.noticeId}>
-              <NoticeListItem
-                notice={notice}
-                isExpanded={activeItemId === notice.noticeId}
-                onClick={() =>
-                  setActiveItemId(activeItemId === notice.noticeId ? 0 : notice.noticeId)
-                }
-              />
-              <S.NoticeDivider />
-            </S.NoticeListItemContainer>
-          )),
-        )}
-      </InfinityScroll>
-    </S.NoticeContainer>
+    <S.Container>
+      {!!noticeResult.data && (
+        <InfinityScroll useInfiniteQueryResult={noticeResult}>
+          <List>
+            {noticeResult.data.pages.map(page =>
+              page.result.list.map(({ noticeId, noticeTitle, noticeContent, registerDtm }) => (
+                <ExpandableItem
+                  key={noticeId}
+                  title={
+                    <S.Title>
+                      <S.TitleDate>{dateTimeUtils.YYYYMMDD(registerDtm)}</S.TitleDate>
+                      <S.TitleText>{noticeTitle}</S.TitleText>
+                    </S.Title>
+                  }
+                  content={
+                    <S.Content dangerouslySetInnerHTML={{ __html: noticeContent }}></S.Content>
+                  }
+                  isExpanded={noticeId === activeItemId}
+                  onClick={() => setActiveItemId(activeItemId === noticeId ? 0 : noticeId)}
+                />
+              )),
+            )}
+          </List>
+        </InfinityScroll>
+      )}
+    </S.Container>
   );
 };
 

@@ -41,7 +41,7 @@ const SettingPage = () => {
         <MenuItem title="계정관리" path="settingAccount" onClick={handleMovePage} />
         <MenuItem title="알림" />
         <MenuItem title="공지사항" path="notice" onClick={handleMovePage} />
-        <MenuItem title="약관 및 정책" />
+        <MenuItem title="약관 및 정책" path="terms" onClick={handleMovePage} />
         <MenuItem title="고객센터" />
         <MenuItem title="버전" secondary={`v${window.Platform?.version || '0.0'}`} />
         <MenuItem title="로그아웃" onClick={handleLogout} />
