@@ -1,4 +1,4 @@
-import { Faq, Notice, TermsCd, TermsDetail } from 'types/cs';
+import { Faq, Notice, QnaDetail, QnaRegister, QnaSummary, TermsCd, TermsDetail } from 'types/cs';
 import Api from './api';
 import { Page } from 'types/pagination';
 
@@ -37,6 +37,18 @@ class CsService extends Api {
 
   getFaqList = (page: number) => {
     return this.get<Page<Faq>>(`/faqs?page=${page}&perPage=10`);
+  };
+
+  getQnaList = (page: number) => {
+    return this.get<Page<QnaSummary>>(`/qnas?page=${page}&perPage=10`);
+  };
+
+  getQnaDetail = (qnaId: number) => {
+    return this.get<QnaDetail>(`/qnas/${qnaId}`);
+  };
+
+  registerQna = (qna: QnaRegister) => {
+    return this.post<null, QnaRegister>('/qnas', qna);
   };
 }
 

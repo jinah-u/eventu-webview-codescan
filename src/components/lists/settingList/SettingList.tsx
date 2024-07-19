@@ -22,6 +22,7 @@ const S = {
   },
   Item: {
     Container: styled('div')(({ theme }) => ({
+      backgroundColor: theme.palette.white.main,
       borderBottom: `1px solid ${theme.palette.black6.main}`,
       padding: 20,
     })),

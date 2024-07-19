@@ -32,10 +32,23 @@ const useFaqInfiniteQuery = () =>
     }) => (page === totalPage ? undefined : page + 1),
   });
 
+const useQnaInfiniteQuery = () =>
+  useInfiniteQuery({
+    queryKey: ['useQnaInfiniteQuery'],
+    queryFn: async ({ pageParam }) => await csService.getQnaList(pageParam),
+    initialPageParam: 1,
+    getNextPageParam: ({
+      result: {
+        pagination: { page, totalPage },
+      },
+    }) => (page === totalPage ? undefined : page + 1),
+  });
+
 const useCsQuery = {
   useTermsDetailQuery,
   useNoticeInfiniteQuery,
   useFaqInfiniteQuery,
+  useQnaInfiniteQuery,
 };
 
 export default useCsQuery;

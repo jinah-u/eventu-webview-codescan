@@ -76,15 +76,15 @@ const mypageRoute: RouteObject = {
           element: <NotificationManage />,
         },
         {
-          path: 'qnas',
+          path: 'qna',
           element: <Qna />,
         },
         {
-          path: 'qnas/0',
+          path: 'qna/0',
           element: <QnaWrite />,
         },
         {
-          path: 'qnas/:qnaId',
+          path: 'qna/:qnaId',
           element: <QnaDetail />,
         },
         {

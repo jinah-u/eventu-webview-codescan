@@ -368,6 +368,50 @@ const useRoute = () => {
           isBottomTab: false,
         };
         break;
+      case 'faq':
+        returnData = {
+          path: '/mypage/setting/faq',
+          eventType: 'push',
+          title: '자주묻는질문',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: false,
+          isBottomTab: false,
+        };
+        break;
+      case 'qna':
+        returnData = {
+          path: '/mypage/setting/qna',
+          eventType: 'push',
+          title: '1:1 문의',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: false,
+          isBottomTab: false,
+        };
+        break;
+      case 'qnaDetail':
+        returnData = {
+          path: '/mypage/qna/:qnaId',
+          eventType: 'push',
+          title: '1:1 문의',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'qnaWrite':
+        returnData = {
+          path: '/mypage/profile',
+          eventType: 'push',
+          title: '1:1 문의',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
       case 'userProfileEdit':
         returnData = {
           path: '/mypage/profile',
