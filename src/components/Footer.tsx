@@ -2,6 +2,7 @@ import { Divider, styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
 import { useRoute } from 'hooks';
 import { useNavigate } from 'react-router-dom';
+import { TermsCd } from 'types/cs';
 
 const FooterContainer = styled('footer')({
   padding: 0,
@@ -30,8 +31,8 @@ const TableTd1 = styled('td')({ minWidth: 85 });
 const Footer = () => {
   const navigate = useRoute();
 
-  const goTermDetailPage = (termId: number) =>
-    navigate({ pathname: 'termsDetail', option: { pathParams: { termId } } });
+  const goTermDetailPage = (termsCd: TermsCd) =>
+    navigate({ pathname: 'termsDetail', option: { pathParams: { termsCd } } });
 
   // todo: production에서 삭제
   const reactNavigate = useNavigate();
@@ -42,9 +43,9 @@ const Footer = () => {
     <FooterContainer>
       <FooterContentBox>
         <TermsAnchorBox>
-          <TermAnchor onClick={() => goTermDetailPage(1)}>서비스이용약관</TermAnchor>
+          <TermAnchor onClick={() => goTermDetailPage('302001')}>서비스이용약관</TermAnchor>
           <TermsDivider orientation="vertical" />
-          <TermAnchor onClick={() => goTermDetailPage(2)}>개인정보처리방침</TermAnchor>
+          <TermAnchor onClick={() => goTermDetailPage('302002')}>개인정보처리방침</TermAnchor>
         </TermsAnchorBox>
         <FooterTable>
           <tbody>
