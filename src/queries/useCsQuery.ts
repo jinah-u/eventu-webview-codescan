@@ -20,9 +20,22 @@ const useNoticeInfiniteQuery = () =>
     }) => (page === totalPage ? undefined : page + 1),
   });
 
+const useFaqInfiniteQuery = () =>
+  useInfiniteQuery({
+    queryKey: ['useFaqInfiniteQuery'],
+    queryFn: async ({ pageParam }) => await csService.getFaqList(pageParam),
+    initialPageParam: 1,
+    getNextPageParam: ({
+      result: {
+        pagination: { page, totalPage },
+      },
+    }) => (page === totalPage ? undefined : page + 1),
+  });
+
 const useCsQuery = {
   useTermsDetailQuery,
   useNoticeInfiniteQuery,
+  useFaqInfiniteQuery,
 };
 
 export default useCsQuery;

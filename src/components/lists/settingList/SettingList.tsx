@@ -44,6 +44,7 @@ const S = {
       TitleContainer: styled('div')(({ theme }) => ({
         ...theme.typography.body1M,
         color: theme.palette.black90.main,
+        marginRight: 16,
       })),
     },
     Content: {

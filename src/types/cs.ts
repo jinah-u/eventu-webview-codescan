@@ -36,3 +36,15 @@ export type TermsDetail = {
   termsContent: string;
   termsVersion: string;
 };
+
+/**
+ * 자주 묻는 질문
+ */
+export type Faq = {
+  faqId: number;
+  platformId: number;
+  categoryId: number;
+  categoryTitle: string;
+  faqTitle: string;
+  faqContent: string;
+};
