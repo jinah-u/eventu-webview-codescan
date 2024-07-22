@@ -1,6 +1,6 @@
 import { Divider, styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
-import { TERMS_CD } from 'constants/cs';
+import { TERMS_CD, TERMS_CD_DATA } from 'constants/cs';
 import { useRoute } from 'hooks';
 import { useNavigate } from 'react-router-dom';
 import { TermsCd } from 'types/cs';
@@ -32,8 +32,24 @@ const TableTd1 = styled('td')({ minWidth: 85 });
 const Footer = () => {
   const navigate = useRoute();
 
-  const goTermDetailPage = (termsCd: TermsCd) =>
-    navigate({ pathname: 'termsDetail', option: { pathParams: { termsCd } } });
+  const goTermsOfUse = () => {
+    navigate({
+      pathname: 'termsDetail',
+      option: {
+        overrides: { title: TERMS_CD_DATA[TERMS_CD.서비스이용약관].termsTitle },
+        pathParams: { termsCd: TERMS_CD.서비스이용약관 },
+      },
+    });
+  };
+  const goTermsOfPrivacy = () => {
+    navigate({
+      pathname: 'termsDetail',
+      option: {
+        overrides: { title: TERMS_CD_DATA[TERMS_CD.개인정보처리방침].termsTitle },
+        pathParams: { termsCd: TERMS_CD.개인정보처리방침 },
+      },
+    });
+  };
 
   // todo: production에서 삭제
   const reactNavigate = useNavigate();
@@ -44,13 +60,9 @@ const Footer = () => {
     <FooterContainer>
       <FooterContentBox>
         <TermsAnchorBox>
-          <TermAnchor onClick={() => goTermDetailPage(TERMS_CD.서비스이용약관)}>
-            서비스이용약관
-          </TermAnchor>
+          <TermAnchor onClick={goTermsOfUse}>서비스이용약관</TermAnchor>
           <TermsDivider orientation="vertical" />
-          <TermAnchor onClick={() => goTermDetailPage(TERMS_CD.개인정보처리방침)}>
-            개인정보처리방침
-          </TermAnchor>
+          <TermAnchor onClick={goTermsOfPrivacy}>개인정보처리방침</TermAnchor>
         </TermsAnchorBox>
         <FooterTable>
           <tbody>

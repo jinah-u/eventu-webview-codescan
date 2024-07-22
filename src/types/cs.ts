@@ -48,6 +48,11 @@ export type Faq = {
  */
 export type QnaStatusCd = (typeof QNA_STATUS_CD)[keyof typeof QNA_STATUS_CD];
 
+export type QnaStatus = {
+  qnaStatusCd: string;
+  label: string;
+};
+
 export type QnaCategory = {
   categoryId: number;
   categoryTitle: string;

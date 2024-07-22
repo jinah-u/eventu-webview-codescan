@@ -361,10 +361,11 @@ const useRoute = () => {
       case 'termsDetail':
         returnData = {
           path: '/mypage/setting/terms/:termsCd',
+          title: '약관 및 정책',
           eventType: 'push',
           direction: 'left',
           leftBtn: { type: 'back' },
-          isHeader: false,
+          isHeader: true,
           isBottomTab: false,
         };
         break;

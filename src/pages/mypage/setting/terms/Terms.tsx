@@ -19,7 +19,10 @@ const TermsPage = () => {
               key={termsCd}
               title={termsTitle}
               onClick={() =>
-                navigate({ pathname: 'termsDetail', option: { pathParams: { termsCd } } })
+                navigate({
+                  pathname: 'termsDetail',
+                  option: { overrides: { title: termsTitle }, pathParams: { termsCd } },
+                })
               }
             />
           ))}

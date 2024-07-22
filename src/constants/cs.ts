@@ -1,4 +1,4 @@
-import { QnaWrite } from 'types/cs';
+import { QnaStatus, QnaStatusCd, QnaWrite, Terms, TermsCd } from 'types/cs';
 
 export const TERMS_CD = {
   서비스이용약관: '302001',
@@ -7,7 +7,7 @@ export const TERMS_CD = {
   마케팅정보수신동의: '302004',
 } as const;
 
-export const TERMS_CD_DATA = {
+export const TERMS_CD_DATA: { [key in TermsCd]: Terms } = {
   '302001': {
     termsCd: '302001',
     termsTitle: '서비스 이용약관',
@@ -40,7 +40,7 @@ export const QNA_STATUS_CD = {
   답변제외: '301003',
 } as const;
 
-export const QNA_STATUS_CD_DATA = {
+export const QNA_STATUS_CD_DATA: { [key in QnaStatusCd]: QnaStatus } = {
   '301001': {
     qnaStatusCd: '301001',
     label: '답변대기',
