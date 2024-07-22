@@ -373,7 +373,7 @@ const useRoute = () => {
         returnData = {
           path: '/mypage/setting/faq',
           eventType: 'push',
-          title: '자주묻는질문',
+          title: '고객센터',
           direction: 'left',
           leftBtn: { type: 'back' },
           isHeader: true,
