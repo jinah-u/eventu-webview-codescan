@@ -5,14 +5,16 @@ import { ReactComponent as HeartIcon } from 'assets/icons/ico_heart.svg';
 import { ReactComponent as HeartFilledIcon } from 'assets/icons/ico_heart_filled.svg';
 import { CSSProperties, useState } from 'react';
 import { SearchEventResponse } from 'Search';
+import useEventQuery from '../../../queries/useEventQuery';
+import { snackbarStore } from '../../../stores';
 
 interface FeedCardProps {
   event?: SearchEventResponse | null;
 }
 
 const FeedCardWrapper = styled('div')(({ theme }) => ({
-  padding: '2px 8px',
-  width: '100%',
+  padding: '0 8px',
+  // width: '100%',
 }));
 const FeedCardContainer = styled('div')(({ theme }) => ({
   borderRadius: '20px',
@@ -35,6 +37,16 @@ const TextLine = styled('div')(({ theme }) => ({
   display: 'flex',
 }));
 const BrandPrizeText = styled('div')(({ theme }) => ({}));
+const InterestBtn = styled('button')({
+  display: 'flex',
+  padding: 0,
+  background: 'none',
+  border: 'none',
+});
+const InterestIcon = styled(HeartFilledIcon)(({ theme }) => ({
+  width: '28px',
+  height: '28px',
+}));
 const UnInterestIcon = styled(HeartIcon)(({ theme }) => ({
   width: '28px',
   height: '28px',
@@ -42,7 +54,26 @@ const UnInterestIcon = styled(HeartIcon)(({ theme }) => ({
 }));
 
 const FeedCard = ({ event }: FeedCardProps) => {
+  const { openToSnackbar } = snackbarStore();
+
   const [cardImg, setCardImg] = useState(defaultImg);
+
+  const keywords = event?.keyword_nms?.split(',').map(el => el.replace(/\[|\]/g, ''));
+  const eventId = event?.event_id || 0;
+
+  const isInterest = useEventQuery.useGetEventInterestQuery(eventId);
+  const { mutateAsync: setInterest } = useEventQuery.useSetEventInterestQuery(eventId);
+
+  const onClickInterest = async () => {
+    const { interestYn } = isInterest.data!;
+
+    if (interestYn === 'Y') {
+      await setInterest(false);
+    } else {
+      await setInterest(true);
+      openToSnackbar('관심 이벤트로 등록되었어요');
+    }
+  };
 
   return (
     <FeedCardWrapper>
@@ -58,14 +89,16 @@ const FeedCard = ({ event }: FeedCardProps) => {
           <TextContainer>
             <TextLine>{event?.apply_type_nm || '이벤트 참여 유형'}</TextLine>
             <TextLine>
-              <BrandPrizeText>{event?.keyword_nms?.split(',')[0] || '경품'}</BrandPrizeText>
+              <BrandPrizeText>{keywords?.[0] || '경품'}</BrandPrizeText>
               &nbsp;·&nbsp;
-              <BrandPrizeText>{event?.keyword_nms?.split(',')[1] || '경품'}</BrandPrizeText>
+              <BrandPrizeText>{keywords?.[1] || '경품'}</BrandPrizeText>
               &nbsp;·&nbsp;
-              <BrandPrizeText>{event?.keyword_nms?.split(',')[2] || '경품'}</BrandPrizeText>
+              <BrandPrizeText>{keywords?.[2] || '경품'}</BrandPrizeText>
             </TextLine>
           </TextContainer>
-          <UnInterestIcon />
+          <InterestBtn onClick={onClickInterest}>
+            {isInterest.data?.interestYn === 'Y' ? <InterestIcon /> : <UnInterestIcon />}
+          </InterestBtn>
         </BottomContainer>
       </FeedCardContainer>
     </FeedCardWrapper>
