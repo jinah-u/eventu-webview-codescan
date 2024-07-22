@@ -108,6 +108,7 @@ const QnaWritePage = () => {
                   ) : (
                     <EventUHtmlSelect
                       {...field}
+                      value={value}
                       options={qnaCategories.result.list.map(category => ({
                         label: category.categoryTitle,
                         value: category.categoryId,

@@ -1,31 +1,40 @@
-import styled from '@emotion/styled';
 import { PropsWithChildren } from 'react';
 import { EventUFieldProps } from './fromType';
 import EventUTypography from 'components/typography/EventUTypography';
-import { Typography, Collapse } from '@mui/material';
+import { Collapse, styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
 import { ReactComponent as CheckIcon } from 'assets/icons/ico_check.svg';
 
-export const EventUFieldBox = styled.div({
+interface StyleProps {
+  light?: boolean;
+}
+export const EventUFieldBox = styled('div')({
   display: 'flex',
   flexDirection: 'column',
-  gap: 12,
   width: '100%',
 });
-export const TitleBox = styled.div({
+export const TitleBox = styled('div')<StyleProps>(({ theme, light }) => ({
+  ...(light ? theme.typography.body2M : theme.typography.body1B),
+  color: light ? theme.palette.black80.main : theme.palette.black90.main,
   display: 'flex',
   gap: 4,
   alignItems: 'center',
-});
-export const BottomDescBox = styled.div({
+  marginBottom: light ? 12 : 8,
+}));
+export const DescBox = styled('div')<StyleProps>(({ theme, light }) => ({
+  ...theme.typography.body2,
+  color: theme.palette.black40.main,
+  marginBottom: light ? 12 : 8,
+}));
+export const BottomDescBox = styled('div')<StyleProps>(({ light }) => ({
   display: 'flex',
   gap: 8,
   width: '100%',
   justifyContent: 'space-between',
   padding: `0 16px`,
-});
-// BottomDescBox Gap 보정
-const LiftBox = styled.div();
+  marginTop: 8,
+  marginBottom: light ? 12 : 8,
+}));
 
 const EventUField = ({
   children,
@@ -34,7 +43,6 @@ const EventUField = ({
   descTop,
   descLeft,
   descRight,
-  required,
   checked,
   error = false,
   correct = false,
@@ -42,45 +50,30 @@ const EventUField = ({
   return (
     <EventUFieldBox>
       {title && (
-        <TitleBox>
-          <EventUTypography
-            typographyKey={light ? 'body2M' : 'body1B'}
-            colorKey={light ? 'black80' : 'black90'}>
-            {title}
-          </EventUTypography>
-          <EventUTypography typographyKey="body1B" colorKey="black90">
-            {required && (
-              <EventUTypography typographyKey="body1B" colorKey="brand50">
-                {' *'}
-              </EventUTypography>
-            )}
-          </EventUTypography>
+        <TitleBox light={light}>
+          {title}
           {checked !== undefined && (
             <CheckIcon
               width={20}
               height={20}
+              display="block"
               color={checked ? eventUColor.brand50 : eventUColor.black40}
             />
           )}
         </TitleBox>
       )}
-      {descTop && (
-        <EventUTypography typographyKey="body2" colorKey="black40">
-          {descTop}
-        </EventUTypography>
-      )}
+      {descTop && <DescBox light={light}>{descTop}</DescBox>}
       {children}
-      <BottomDescBox>
-        <Typography
-          variant="body2"
-          color={eventUColor[error ? 'red50' : correct ? 'blue50' : 'black40']}>
+      <BottomDescBox light={light}>
+        <EventUTypography
+          typographyKey="body2"
+          colorKey={error ? 'red50' : correct ? 'blue50' : 'black40'}>
           <Collapse in={error || correct}>{descLeft}</Collapse>
-        </Typography>
+        </EventUTypography>
         <EventUTypography typographyKey="body2" colorKey="black40">
           {descRight}
         </EventUTypography>
       </BottomDescBox>
-      {(error || correct) && <LiftBox />}
     </EventUFieldBox>
   );
 };

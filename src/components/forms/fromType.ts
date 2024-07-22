@@ -40,7 +40,6 @@ export interface EventUFieldProps extends EventUComponentStyleProps {
   descTop?: string;
   descLeft?: string;
   descRight?: string;
-  required?: boolean;
   checked?: boolean;
   light?: boolean;
 }

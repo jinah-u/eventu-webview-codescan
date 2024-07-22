@@ -11,6 +11,8 @@ const useTermsDetailQuery = (termsCd: TermsCd) =>
 const useGetQnaCategoriesQuery = () =>
   useQuery({ ...csQueryKeys.getQnaCategories(), staleTime: 1000 * 60 * 10 });
 
+const useGetQnaDetailQuery = (qnaId: number) => useQuery({ ...csQueryKeys.getQnaDetail(qnaId) });
+
 const useNoticeInfiniteQuery = () =>
   useInfiniteQuery({
     queryKey: ['useNoticeInfiniteQuery'],
@@ -53,6 +55,7 @@ const useRegisterQnaQuery = () =>
 const useCsQuery = {
   useTermsDetailQuery,
   useGetQnaCategoriesQuery,
+  useGetQnaDetailQuery,
   useNoticeInfiniteQuery,
   useFaqInfiniteQuery,
   useQnaInfiniteQuery,
