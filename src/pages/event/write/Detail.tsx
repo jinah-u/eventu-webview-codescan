@@ -19,7 +19,7 @@ import {
   detailFormStep1Schema,
   detailFormStep2Schema,
   detailFormStep3Schema,
-} from './formValidator';
+} from './schema';
 import { eventStore, snackbarStore } from 'stores';
 import ChipRadio from '../../../components/radioGroup/ChipRadio';
 import FatRadio from './component/form-control/FatRadio';
@@ -214,7 +214,11 @@ const EventWriteDetailPage = () => {
               name="eventApplyUrl"
               control={control}
               render={({ field: { onBlur, ...field }, fieldState: { error } }) => (
-                <EventUField title="이벤트 중복 확인" descLeft={error?.message} error={!!error}>
+                <EventUField
+                  title="이벤트 중복 확인"
+                  light
+                  descLeft={error?.message}
+                  error={!!error}>
                   <EventUTextarea
                     {...field}
                     disabled={isNew}
@@ -232,7 +236,7 @@ const EventWriteDetailPage = () => {
               name="eventApplyPlatformId"
               control={control}
               render={({ field: { value, ref, onChange, ...field }, fieldState: { error } }) => (
-                <EventUField descLeft={error?.message} error={!!error}>
+                <EventUField light descLeft={error?.message} error={!!error}>
                   <S.ApplyPlatformInputContainer>
                     {applyPlatforms
                       .filter(e => e.displayYn === 'Y')
@@ -256,7 +260,7 @@ const EventWriteDetailPage = () => {
               name="eventHost"
               control={control}
               render={({ field: { onChange, ...field }, fieldState: { error } }) => (
-                <EventUField title="이벤트 주최사" descLeft={error?.message} error={!!error}>
+                <EventUField title="이벤트 주최사" light descLeft={error?.message} error={!!error}>
                   <EventUInput
                     placeholder="이벤트를 진행하는 기업/업체명"
                     error={!!error}
@@ -271,7 +275,7 @@ const EventWriteDetailPage = () => {
               name="eventImageFile"
               control={control}
               render={({ field, fieldState: { error } }) => (
-                <EventUField descLeft={error?.message} error={!!error}>
+                <EventUField light descLeft={error?.message} error={!!error}>
                   {postMessageService.isWebView && (
                     <EventUPhotoPicker
                       {...field}
@@ -332,7 +336,11 @@ const EventWriteDetailPage = () => {
               name="eventApplyTypeId"
               control={control}
               render={({ field: { value, onChange, ...field }, fieldState: { error } }) => (
-                <EventUField title="이벤트 응모 방법" descLeft={error?.message} error={!!error}>
+                <EventUField
+                  title="이벤트 응모 방법"
+                  light
+                  descLeft={error?.message}
+                  error={!!error}>
                   {postMessageService.isWebView && (
                     <EventUSelect
                       placeholder={applyTypes.find(e => e.value === value)?.label}
@@ -371,7 +379,7 @@ const EventWriteDetailPage = () => {
               name="eventNm"
               control={control}
               render={({ field, fieldState: { error } }) => (
-                <EventUField title="이벤트명" descLeft={error?.message} error={!!error}>
+                <EventUField title="이벤트명" light descLeft={error?.message} error={!!error}>
                   <EventUInput
                     placeholder="이벤트 제목을 작성해주세요"
                     error={!!error}
@@ -385,7 +393,7 @@ const EventWriteDetailPage = () => {
               name="eventHint"
               control={control}
               render={({ field, fieldState: { error } }) => (
-                <EventUField title="이벤트 설명" descLeft={error?.message} error={!!error}>
+                <EventUField title="이벤트 설명" light descLeft={error?.message} error={!!error}>
                   <EventUInput
                     placeholder="정답 또는 힌트를 작성해주세요"
                     error={!!error}
@@ -400,6 +408,7 @@ const EventWriteDetailPage = () => {
               control={control}
               render={({ field: { value, ...field }, fieldState: { error } }) => (
                 <EventUField
+                  light
                   descLeft={error?.message}
                   error={!!error}
                   descRight={`${value ? value.length : 0}/${300}`}>
@@ -424,7 +433,7 @@ const EventWriteDetailPage = () => {
               name="keywordList"
               control={control}
               render={({ field, fieldState: { error } }) => (
-                <EventUField title="이벤트 경품" descLeft={error?.message} error={!!error}>
+                <EventUField title="이벤트 경품" light descLeft={error?.message} error={!!error}>
                   <KeywordControl {...field} error={!!error} />
                 </EventUField>
               )}
@@ -435,6 +444,7 @@ const EventWriteDetailPage = () => {
               render={({ field: { value, onChange, onBlur, ref }, fieldState: { error } }) => (
                 <EventUField
                   title="이벤트 기간"
+                  light
                   descLeft={
                     error &&
                     (error.message ||
@@ -511,6 +521,7 @@ const EventWriteDetailPage = () => {
               render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => (
                 <EventUField
                   title="당첨자 발표"
+                  light
                   checked={!!value}
                   descLeft={error?.message}
                   error={!!error}>
@@ -537,7 +548,7 @@ const EventWriteDetailPage = () => {
                 name="eventAnnouncementDt"
                 control={control}
                 render={({ field: { value, onChange, ...field }, fieldState: { error } }) => (
-                  <EventUField descLeft={error?.message} error={!!error}>
+                  <EventUField light descLeft={error?.message} error={!!error}>
                     {postMessageService.isWebView ? (
                       <EventUDatePicker
                         {...field}
@@ -564,7 +575,7 @@ const EventWriteDetailPage = () => {
               name="isGuidelineChecked"
               control={control}
               render={({ field, fieldState: { error } }) => (
-                <EventUField descLeft={error?.message} error={!!error}>
+                <EventUField light descLeft={error?.message} error={!!error}>
                   <EventUCheckbox
                     {...field}
                     label={
