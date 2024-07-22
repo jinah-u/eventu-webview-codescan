@@ -127,12 +127,12 @@ const QnaWritePage = () => {
                   light
                   error={!!error}
                   descLeft={error?.message}
-                  descRight={`${field.value.length}/300`}>
+                  descRight={`${field.value.length}/1000`}>
                   <EventUTextarea
                     {...field}
                     placeholder="내용을 입력해주세요"
                     minRows={3}
-                    maxLength={300}
+                    maxLength={1000}
                   />
                 </EventUField>
               )}

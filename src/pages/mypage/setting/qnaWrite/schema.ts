@@ -10,7 +10,7 @@ export const qnaWriteFormSchema = yup.object({
   questionContent: yup
     .string()
     .min(10, '문의 내용을 10자 이상 입력해주세요')
-    .max(300, '문의 내용을 300자 이하로 입력해주세요')
+    .max(1000, '문의 내용을 1000자 이하로 입력해주세요')
     .required(),
   isAgree: yup.boolean().oneOf([true], '약관을 확인 후 동의해주세요').required(),
 });
