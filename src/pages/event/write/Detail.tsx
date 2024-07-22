@@ -19,7 +19,7 @@ import {
   detailFormStep1Schema,
   detailFormStep2Schema,
   detailFormStep3Schema,
-} from './formValidator';
+} from './schema';
 import { eventStore, snackbarStore } from 'stores';
 import ChipRadio from '../../../components/radioGroup/ChipRadio';
 import FatRadio from './component/form-control/FatRadio';

@@ -1,10 +1,13 @@
 import { Collapse, styled } from '@mui/material';
-import { PropsWithChildren, ReactNode } from 'react';
+import { CSSProperties, PropsWithChildren, ReactNode } from 'react';
 import { ReactComponent as ArrowDownIcon } from 'assets/icons/select_ico_under_arrow.svg';
 import Rotate from 'components/rotate/Rotate';
 
-interface ListProps extends PropsWithChildren {}
+interface ListProps extends PropsWithChildren {
+  style?: CSSProperties;
+}
 interface ItemProps {
+  style?: CSSProperties;
   title: ReactNode;
   onClick?: () => unknown;
 }
@@ -56,13 +59,13 @@ const S = {
   },
 };
 
-export const List = ({ children }: ListProps) => {
-  return <S.List.Container>{children}</S.List.Container>;
+export const List = (props: ListProps) => {
+  return <S.List.Container {...props} />;
 };
 
-export const Item = ({ title, onClick }: ItemProps) => {
+export const Item = ({ title, ...props }: ItemProps) => {
   return (
-    <S.Item.Container onClick={onClick}>
+    <S.Item.Container {...props}>
       <S.Item.TitleContainer>{title}</S.Item.TitleContainer>
     </S.Item.Container>
   );

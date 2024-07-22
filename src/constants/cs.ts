@@ -1,3 +1,5 @@
+import { QnaWrite } from 'types/cs';
+
 export const TERMS_CD = {
   서비스이용약관: '302001',
   개인정보처리방침: '302002',
@@ -52,3 +54,10 @@ export const QNA_STATUS_CD_DATA = {
     label: '답변제외',
   },
 } as const;
+
+export const qnaWriteDefaultValues: QnaWrite = {
+  questionTitle: '',
+  questionContent: '',
+  categoryId: 0,
+  isAgree: false,
+};

@@ -1,4 +1,13 @@
-import { Faq, Notice, QnaDetail, QnaRegister, QnaSummary, TermsCd, TermsDetail } from 'types/cs';
+import {
+  Faq,
+  Notice,
+  QnaCategory,
+  QnaDetail,
+  QnaSummary,
+  QnaWrite,
+  TermsCd,
+  TermsDetail,
+} from 'types/cs';
 import Api from './api';
 import { Page } from 'types/pagination';
 
@@ -47,8 +56,12 @@ class CsService extends Api {
     return this.get<QnaDetail>(`/qnas/${qnaId}`);
   };
 
-  registerQna = (qna: QnaRegister) => {
-    return this.post<null, QnaRegister>('/qnas', qna);
+  registerQna = (qna: QnaWrite) => {
+    return this.post<null, QnaWrite>('/qnas', qna);
+  };
+
+  getQnaCategories = () => {
+    return this.get<Page<QnaCategory>>('/qnas/categories?perPage=100');
   };
 }
 

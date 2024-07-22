@@ -4,7 +4,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { Event } from 'types/event';
 import * as S from './ApplyUrl.style';
 import { applyUrlFormDefaultValues } from 'constants/eventWrite';
-import { applyUrlApiSchema, applyUrlFormSchema } from './formValidator';
+import { applyUrlApiSchema, applyUrlFormSchema } from './schema';
 import { useState } from 'react';
 import { Box, Collapse } from '@mui/material';
 import ApplyUrlInfoBanner from './component/banner/ApplyUrlInfoBanner';

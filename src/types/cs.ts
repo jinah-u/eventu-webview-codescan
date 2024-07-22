@@ -1,4 +1,6 @@
 import { QNA_STATUS_CD, TERMS_CD } from 'constants/cs';
+import { qnaWriteFormSchema } from 'pages/mypage/setting/qnaWrite/schema';
+import { InferType } from 'yup';
 
 /**
  * 공지사항
@@ -68,4 +70,4 @@ export type QnaDetail = {
   categoryId: QnaCategory['categoryId'];
 };
 
-export type QnaRegister = {};
+export type QnaWrite = InferType<typeof qnaWriteFormSchema>;

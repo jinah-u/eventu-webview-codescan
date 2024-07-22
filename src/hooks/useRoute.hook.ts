@@ -375,7 +375,7 @@ const useRoute = () => {
           title: '자주묻는질문',
           direction: 'left',
           leftBtn: { type: 'back' },
-          isHeader: false,
+          isHeader: true,
           isBottomTab: false,
         };
         break;
@@ -386,13 +386,13 @@ const useRoute = () => {
           title: '1:1 문의',
           direction: 'left',
           leftBtn: { type: 'back' },
-          isHeader: false,
+          isHeader: true,
           isBottomTab: false,
         };
         break;
       case 'qnaDetail':
         returnData = {
-          path: '/mypage/qna/:qnaId',
+          path: '/mypage/setting/qna/:qnaId',
           eventType: 'push',
           title: '1:1 문의',
           direction: 'left',
@@ -403,7 +403,7 @@ const useRoute = () => {
         break;
       case 'qnaWrite':
         returnData = {
-          path: '/mypage/profile',
+          path: '/mypage/setting/qna/0',
           eventType: 'push',
           title: '1:1 문의',
           direction: 'left',

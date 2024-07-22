@@ -1,12 +1,15 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import { CsService } from 'services/csService';
 import csQueryKeys from './queryKeys/csQueryKey';
-import { TermsCd } from 'types/cs';
+import { QnaWrite, TermsCd } from 'types/cs';
 
 const csService = new CsService();
 
 const useTermsDetailQuery = (termsCd: TermsCd) =>
   useQuery({ ...csQueryKeys.getTermsDetail(termsCd) });
+
+const useGetQnaCategoriesQuery = () =>
+  useQuery({ ...csQueryKeys.getQnaCategories(), staleTime: 1000 * 60 * 10 });
 
 const useNoticeInfiniteQuery = () =>
   useInfiniteQuery({
@@ -44,11 +47,16 @@ const useQnaInfiniteQuery = () =>
     }) => (page === totalPage ? undefined : page + 1),
   });
 
+const useRegisterQnaQuery = () =>
+  useMutation({ mutationFn: (qna: QnaWrite) => csService.registerQna(qna) });
+
 const useCsQuery = {
   useTermsDetailQuery,
+  useGetQnaCategoriesQuery,
   useNoticeInfiniteQuery,
   useFaqInfiniteQuery,
   useQnaInfiniteQuery,
+  useRegisterQnaQuery,
 };
 
 export default useCsQuery;

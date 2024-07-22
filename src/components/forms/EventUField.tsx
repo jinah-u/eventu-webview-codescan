@@ -9,7 +9,7 @@ import { ReactComponent as CheckIcon } from 'assets/icons/ico_check.svg';
 export const EventUFieldBox = styled.div({
   display: 'flex',
   flexDirection: 'column',
-  gap: 8,
+  gap: 12,
   width: '100%',
 });
 export const TitleBox = styled.div({
@@ -30,6 +30,7 @@ const LiftBox = styled.div();
 const EventUField = ({
   children,
   title,
+  light,
   descTop,
   descLeft,
   descRight,
@@ -42,8 +43,12 @@ const EventUField = ({
     <EventUFieldBox>
       {title && (
         <TitleBox>
-          <EventUTypography typographyKey="body1B" colorKey="black90">
+          <EventUTypography
+            typographyKey={light ? 'body2M' : 'body1B'}
+            colorKey={light ? 'black80' : 'black90'}>
             {title}
+          </EventUTypography>
+          <EventUTypography typographyKey="body1B" colorKey="black90">
             {required && (
               <EventUTypography typographyKey="body1B" colorKey="brand50">
                 {' *'}

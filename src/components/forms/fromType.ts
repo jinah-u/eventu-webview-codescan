@@ -26,7 +26,7 @@ export interface EventUPhotoPickerProps extends EventUComponentStyleProps {
 }
 
 export interface EventUHtmlSelectProps extends EventUComponentStyleProps, ComponentProps<'select'> {
-  options: { label: string; value: string }[];
+  options: { label: string; value: string | number }[];
 }
 export interface EventUHtmlDatePickerProps
   extends EventUComponentStyleProps,
@@ -42,4 +42,5 @@ export interface EventUFieldProps extends EventUComponentStyleProps {
   descRight?: string;
   required?: boolean;
   checked?: boolean;
+  light?: boolean;
 }
