@@ -8,9 +8,7 @@ import { useRoute } from 'hooks';
 
 const S = {
   Container: styled('div')``,
-  Content: styled('div')`
-    padding: 20px;
-  `,
+  Content: styled('div')``,
   FloatButton: styled(EventUBtn)(({ theme }) => ({
     ...theme.typography.body1B,
     backgroundColor: theme.palette.white.main,

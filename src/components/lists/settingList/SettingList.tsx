@@ -54,6 +54,7 @@ const S = {
     Content: {
       Container: styled('div')(({ theme }) => ({
         backgroundColor: theme.palette.black2.main,
+        padding: 20,
       })),
     },
   },
