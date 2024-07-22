@@ -39,9 +39,9 @@ class MonthlyEventService extends Api {
     this.instance.interceptors.request.use(config => {
       const accessToken = localStorage.getItem('accessToken');
       config.headers.set('Authorization', `Bearer ${accessToken}`);
-      if (process.env.REACT_APP_REST_ENV === 'DEV') {
+      /*if (process.env.REACT_APP_REST_ENV === 'DEV') {
         config.headers.set('Authorization', 'KJOR756465');
-      }
+      }*/
 
       return config;
     });
@@ -57,26 +57,37 @@ class MonthlyEventService extends Api {
           : null;
         const originalRequest = error.config;
 
-        if (errorStatus === 401 && errorData?.code === ERROR_CODE.INVALID_REFRESH_TOKEN) {
+        if (
+          (errorStatus === 401 && errorData?.code === ERROR_CODE.INVALID_REFRESH_TOKEN) ||
+          errorData?.code === ERROR_CODE.INVALID_ACCESS_TOKEN
+        ) {
+          console.warn('INVALID_REFRESH_TOKEN!');
           localStorage.removeItem('accessToken');
 
           if (!isRefreshing) {
             isRefreshing = true;
-            // service.postMessage({ type: 'log-in', payload });
-            /*createDeferredMessage<{ accessToken: string }>().then(res => {
-              isRefreshing = false;
-              const _accessToken = res.payload.accessToken;
-              requestQueue.resolveQueue({ accessToken: _accessToken });
-            });*/
+            const payload = {};
+            if (errorData?.code === ERROR_CODE.INVALID_ACCESS_TOKEN) {
+              service.postMessage({ type: 'refresh-token', payload });
+            } else {
+              service.postMessage({ type: 'log-in', payload });
+            }
           }
 
-          window.eventTarget.addEventListener('access-token', e => {
-            console.warn('access-token!');
-            isRefreshing = false;
-            const tokenEvent = e as CustomEvent<{ key: string; value: string }>;
-            const _accessToken = tokenEvent.detail.value;
-            requestQueue.resolveQueue({ accessToken: _accessToken });
-          });
+          window.eventTarget.addEventListener(
+            'access-token',
+            e => {
+              console.warn('access-token!');
+              isRefreshing = false;
+              const tokenEvent = e as CustomEvent<{ key: string; value: string }>;
+              const _accessToken = tokenEvent.detail.value;
+
+              console.warn(_accessToken);
+              localStorage.setItem('accessToken', _accessToken);
+              requestQueue.resolveQueue({ accessToken: _accessToken });
+            },
+            { once: true },
+          );
 
           return new Promise((resolve: (token?: TokenType) => void, reject) => {
             requestQueue.enqueue({ resolve, reject });

@@ -16,6 +16,7 @@ declare module Message {
     | 'file-down'
     | 'log-in'
     | 'access-token'
+    | 'refresh-token'
     | 'share-sheet'
     | 'more-menu';
   interface InitEvent {

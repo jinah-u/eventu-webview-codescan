@@ -50,11 +50,12 @@ const useReceiveMessage = () => {
     }
 
     if (type === 'access-token') {
+      const { accessToken } = payload as unknown as { accessToken: string };
       eventTarget.dispatchEvent(
         new CustomEvent<{ key: string; value: string }>('access-token', {
           detail: {
             key: 'access-token',
-            value: payload.toString(),
+            value: accessToken,
           },
         }),
       );
