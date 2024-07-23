@@ -29,9 +29,7 @@ const S = {
     ...theme.typography.body2,
     color: theme.palette.black50.main,
   })),
-  Content: styled('div')`
-    padding: 20px;
-  `,
+  Content: styled('div')``,
 };
 
 const NoticePage = () => {

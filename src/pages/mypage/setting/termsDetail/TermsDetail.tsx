@@ -36,7 +36,7 @@ const TermsDetailPage = () => {
         navigate({ pathname: 'back' });
       })();
     }
-  }, [termsDetail.error, msgService.isWebView, navigate, openAlert]);
+  }, [termsDetail.error, msgService.isWebView]);
 
   return (
     <Container>

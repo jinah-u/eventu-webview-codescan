@@ -9,5 +9,13 @@ const csQueryKeys = createQueryKeys('cs', {
     queryKey: ['cs', 'getTermsDetail', termsCd],
     queryFn: () => service.getTermsDetail(termsCd),
   }),
+  getQnaCategories: () => ({
+    queryKey: ['cs', 'getQnaCategories'],
+    queryFn: service.getQnaCategories,
+  }),
+  getQnaDetail: (qnaId: number) => ({
+    queryKey: ['cs', 'getQnaDetail', qnaId],
+    queryFn: () => service.getQnaDetail(qnaId),
+  }),
 });
 export default csQueryKeys;
