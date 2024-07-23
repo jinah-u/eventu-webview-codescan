@@ -3,10 +3,14 @@ import defaultImg from 'assets/images/card/default_feed_card.png';
 import AspectRatioImage from '../../../components/image/AspectRatioImage';
 import { ReactComponent as HeartIcon } from 'assets/icons/ico_heart.svg';
 import { ReactComponent as HeartFilledIcon } from 'assets/icons/ico_heart_filled.svg';
-import { CSSProperties, useState } from 'react';
+import React, { useState } from 'react';
 import { SearchEventResponse } from 'Search';
 import useEventQuery from '../../../queries/useEventQuery';
 import { snackbarStore } from '../../../stores';
+import heartOffLottie from 'assets/lotties/event-detail-heart-off.json';
+import heartOnLottie from 'assets/lotties/event-detail-heart-on.json';
+import heartOnEffectLottie from 'assets/lotties/event-detail-heart-on-effect.json';
+import Lottie from 'lottie-react';
 
 interface FeedCardProps {
   event?: SearchEventResponse | null;
@@ -14,7 +18,6 @@ interface FeedCardProps {
 
 const FeedCardWrapper = styled('div')(({ theme }) => ({
   padding: '0 8px',
-  // width: '100%',
 }));
 const FeedCardContainer = styled('div')(({ theme }) => ({
   borderRadius: '20px',
@@ -42,14 +45,24 @@ const InterestBtn = styled('button')({
   padding: 0,
   background: 'none',
   border: 'none',
+  width: '32px',
+  height: '35px',
+  position: 'relative',
 });
-const InterestIcon = styled(HeartFilledIcon)(({ theme }) => ({
-  width: '28px',
-  height: '28px',
-}));
+const InterestLottieWrapper = styled('div')({
+  positon: 'relative',
+});
+const InterestEffectLottie = styled(Lottie)({
+  position: 'absolute',
+  top: '-15px',
+});
+const InterestLottie = styled(Lottie)({});
+const UnInterestLottie = styled(Lottie)({
+  paddingTop: '1.5px',
+  'svg > g > g:first-of-type path': { fill: 'white' },
+});
+const InterestIcon = styled(HeartFilledIcon)(({ theme }) => ({}));
 const UnInterestIcon = styled(HeartIcon)(({ theme }) => ({
-  width: '28px',
-  height: '28px',
   path: { fill: 'white' },
 }));
 
@@ -57,6 +70,7 @@ const FeedCard = ({ event }: FeedCardProps) => {
   const { openToSnackbar } = snackbarStore();
 
   const [cardImg, setCardImg] = useState(defaultImg);
+  const [showDefaultIcon, setShowDefaultIcon] = useState<boolean>(true);
 
   const keywords = event?.keyword_nms?.split(',').map(el => el.replace(/\[|\]/g, ''));
   const eventId = event?.event_id || 0;
@@ -65,8 +79,9 @@ const FeedCard = ({ event }: FeedCardProps) => {
   const { mutateAsync: setInterest } = useEventQuery.useSetEventInterestQuery(eventId);
 
   const onClickInterest = async () => {
-    const { interestYn } = isInterest.data!;
+    if (showDefaultIcon) setShowDefaultIcon(false);
 
+    const { interestYn } = isInterest.data!;
     if (interestYn === 'Y') {
       await setInterest(false);
     } else {
@@ -97,7 +112,20 @@ const FeedCard = ({ event }: FeedCardProps) => {
             </TextLine>
           </TextContainer>
           <InterestBtn onClick={onClickInterest}>
-            {isInterest.data?.interestYn === 'Y' ? <InterestIcon /> : <UnInterestIcon />}
+            {showDefaultIcon ? (
+              isInterest.data?.interestYn === 'Y' ? (
+                <InterestIcon />
+              ) : (
+                <UnInterestIcon />
+              )
+            ) : isInterest.data?.interestYn === 'Y' ? (
+              <InterestLottieWrapper>
+                <InterestEffectLottie animationData={heartOnEffectLottie} loop={false} />
+                <InterestLottie animationData={heartOnLottie} loop={false} />
+              </InterestLottieWrapper>
+            ) : (
+              <UnInterestLottie animationData={heartOffLottie} loop={false} />
+            )}
           </InterestBtn>
         </BottomContainer>
       </FeedCardContainer>

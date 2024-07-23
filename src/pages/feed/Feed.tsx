@@ -1,9 +1,6 @@
 import { styled } from '@mui/material';
-import FeedCard from './component/FeedCard';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import React, { useState } from 'react';
+import React from 'react';
 import FeedScroll from './component/FeedScroll';
-import { SearchEventResponse } from 'Search';
 
 const FeedContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black90.main,

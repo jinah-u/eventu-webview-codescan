@@ -3,19 +3,27 @@ import { SearchEventResponse } from 'Search';
 import React, { useEffect, useRef, useState } from 'react';
 import useSearchQuery from '../../../queries/useSearchQuery';
 import { Swiper, SwiperSlide } from 'swiper/react';
+import { styled } from '@mui/material';
+
+const FeedSwiper = styled(Swiper)({
+  '.swiper-wrapper': {
+    willChange: 'transform',
+    '.swiper-slide': { willChange: 'transform' },
+  },
+});
 
 const FeedScroll = () => {
+  const swiperRef = useRef<any>(null); // Swiper 인스턴스 참조
+
   const [twoPoint, setTwoPoint] = useState({ head: 1, tail: 1 });
   const [eventDatas, setEventDatas] = useState<{ [key: string]: SearchEventResponse[] }>({});
   const [pages, setPages] = useState<{ [key: string]: SearchEventResponse[] }>({});
   const [viewingPage, setViewingPage] = useState({ head: -1, tail: 0 });
   const [viewingEvents, setViewingEvents] = useState<SearchEventResponse[]>([]);
   const [totalEventCnt, setTotalEventCnt] = useState<number>(0);
-  const [activeIndex, setActiveIndex] = useState(0); // 현재 활성화된 슬라이드 인덱스 상태
-
-  const swiperRef = useRef<any>(null); // Swiper 인스턴스 참조
-
+  const [activeIndex, setActiveIndex] = useState(0);
   const [isScrolling, setIsScrolling] = useState<boolean>(false);
+  const [scrollDirection, setScrollDirection] = useState<string | null>(null);
 
   const searchQuery = useSearchQuery.useGetSearchResultQuery();
 
@@ -23,7 +31,7 @@ const FeedScroll = () => {
     searchQuery
       .mutateAsync({
         index: 'event',
-        queryType: 'endlineEvent',
+        queryType: 'kindsOfEvent',
         resultColumn: [
           'event_id',
           'event_nm',
@@ -38,6 +46,8 @@ const FeedScroll = () => {
         ],
         size: 10,
         start: (startPoint - 1) * 10,
+        applyTypeId: 0,
+        keywordId: 0,
       })
       .then(response => {
         if (response && response.code === '000000') {
@@ -77,7 +87,7 @@ const FeedScroll = () => {
 
         if (totalEventCnt < 10) {
           const stack = [];
-          while (newPageDatas.length < 10) {
+          while (stack.length < 10) {
             stack.push(...eventDatas['1']);
           }
           if (direction === 'up') newPageDatas = [...stack, ...newPageDatas];
@@ -143,26 +153,41 @@ const FeedScroll = () => {
   useEffect(() => {
     const firstPage = pages[`${viewingPage.head}`];
     const secondPage = pages[`${viewingPage.tail}`];
-    if (firstPage?.length >= 10 && secondPage?.length >= 10)
-      setViewingEvents([...firstPage, ...secondPage]);
+
+    if (firstPage?.length >= 10 && secondPage?.length >= 10) {
+      if (scrollDirection === 'up') {
+        if (activeIndex <= 1 || activeIndex >= 18) {
+          setViewingEvents([...secondPage, ...secondPage]);
+          swiperRef.current.slideTo(activeIndex + 10, 0);
+        }
+        setViewingEvents([...firstPage, ...secondPage]);
+      } else {
+        if (activeIndex <= 1 || activeIndex >= 18) {
+          setViewingEvents([...firstPage, ...firstPage]);
+          swiperRef.current.slideTo(activeIndex - 10, 0);
+        }
+        setViewingEvents([...firstPage, ...secondPage]);
+      }
+      setScrollDirection(null);
+    }
   }, [pages, viewingPage]);
 
   // 스크롤 제어
   useEffect(() => {
     if (!isScrolling) {
-      if (activeIndex === 1) {
-        swiperRef.current.slideTo(11, 0);
+      if (activeIndex <= 1) {
+        setScrollDirection('up');
         setViewingPage({ head: viewingPage.head - 1, tail: viewingPage.tail - 1 });
       }
-      if (activeIndex === 18) {
-        swiperRef.current.slideTo(8, 0);
+      if (activeIndex >= 18) {
+        setScrollDirection('down');
         setViewingPage({ head: viewingPage.head + 1, tail: viewingPage.tail + 1 });
       }
     }
   }, [activeIndex, isScrolling]);
 
   return (
-    <Swiper
+    <FeedSwiper
       direction="vertical"
       slidesPerView="auto"
       centeredSlides={true}
@@ -179,7 +204,7 @@ const FeedScroll = () => {
           <FeedCard event={event} />
         </SwiperSlide>
       ))}
-    </Swiper>
+    </FeedSwiper>
   );
 };
 
