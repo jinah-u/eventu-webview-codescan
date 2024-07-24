@@ -62,14 +62,25 @@ const useReceiveMessage = () => {
     }
 
     if (type === 'more-menu') {
-      const moreMenuEvent = new CustomEvent<{ key: string; value: string }>('more-menu', {
-        detail: {
-          key: 'more-menu',
-          value: payload.toString(),
-        },
-      });
+      eventTarget.dispatchEvent(
+        new CustomEvent<{ key: string; value: string }>('more-menu', {
+          detail: {
+            key: 'more-menu',
+            value: payload.toString(),
+          },
+        }),
+      );
+    }
 
-      eventTarget.dispatchEvent(moreMenuEvent);
+    if (type === 'pass-phone') {
+      eventTarget.dispatchEvent(
+        new CustomEvent<{ key: string; value: string }>('pass-phone', {
+          detail: {
+            key: 'pass-phone',
+            value: '',
+          },
+        }),
+      );
     }
   };
   const messageEventHandler = (event: any) => {

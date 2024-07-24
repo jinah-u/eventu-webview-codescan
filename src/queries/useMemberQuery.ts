@@ -59,6 +59,12 @@ export const useIsReportMember = () => {
   });
 };
 
+export const useRequestPassPhone = () => {
+  return useMutation({
+    mutationFn: async () => await memberService.requestPassPhone(),
+  });
+};
+
 export const useCheckNickname = () => {
   return useMutation({
     mutationFn: async (nickname: string) => await memberService.checkNickname(nickname),

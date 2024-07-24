@@ -33,6 +33,11 @@ const SettingPage = () => {
     } else {
       confirm = window.confirm('로그아웃 하시겠어요?');
     }
+
+    if (confirm) {
+      const payload = {};
+      postMessageService.postMessage({ type: 'log-out', payload });
+    }
   };
 
   return (

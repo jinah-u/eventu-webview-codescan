@@ -1,10 +1,7 @@
 import * as S from './Author.style';
 import emptyProfile from 'assets/images/empty/empty_profile.png';
-import {
-  useGetMemberProfile,
-  useGetReportSelections,
-  useIsReportMember,
-} from 'queries/useMemberQuery';
+import { useGetMemberProfile, useIsReportMember } from 'queries/useMemberQuery';
+import useEventQuery from 'queries/useEventQuery';
 import { useParams } from 'react-router-dom';
 import { useModal, useRoute } from 'hooks';
 import { useEffect, useRef, useState } from 'react';
@@ -13,12 +10,16 @@ import { eventUColor } from 'constants/colors';
 import { ReactComponent as SirenSvg } from 'assets/icons/ico_siren.svg';
 import { useOnClickOutside } from '../../../hooks/useOnClickOutside';
 import { PostMessageService } from '../../../services';
+import { EventCard, EventUTypography, InfiniteScroll } from 'components';
+import dayjs from 'dayjs';
+import noResultWriteSrc from '../../../assets/images/pages/mypage/no_result_write.png';
 
 const MoreButtonGroup = styled(ButtonGroup)`
   position: fixed;
   top: 0;
   right: 20px;
   width: 188px;
+  z-index: 10;
 `;
 
 const MoreButton = styled(Button)`
@@ -58,6 +59,34 @@ const MoreButton = styled(Button)`
   }
 `;
 
+const EventContentInfiniteScroll = styled(InfiniteScroll)`
+  padding: 6px 20px 30px 20px;
+  background-color: ${eventUColor.black2};
+`;
+
+const EmptyLabel = styled('span')`
+  color: ${eventUColor.black50};
+  text-align: center;
+  /* noto sans/common/body2-r14 */
+  font-family: 'Noto Sans KR';
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 24px; /* 171.429% */
+`;
+
+const EmptyWrapper = styled('div')`
+  background-color: ${eventUColor.black2};
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 13px;
+  height: calc(100vh - 162px);
+  justify-content: center;
+`;
+
+const NoResultWriteIcon = styled(() => <img src={noResultWriteSrc} alt="결과없음 아이콘" />)``;
+
 const SirenIcon = styled(SirenSvg)(() => ({ height: 24, width: 24 }));
 
 const messageService = new PostMessageService();
@@ -70,6 +99,7 @@ const AuthorProfile = () => {
   const memberId = Number(params.memberId);
   const { data, isError } = useGetMemberProfile(memberId);
   const isReport = useIsReportMember();
+  const eventResults = useEventQuery.useMemberWriteEventListInfiniteQuery(memberId);
   const moreMenuRef = useRef<HTMLDivElement>(null);
   useOnClickOutside(moreMenuRef, () => {
     setIsMoreMenu(false);
@@ -92,6 +122,10 @@ const AuthorProfile = () => {
         }
       }
     });
+  };
+
+  const goEventDetailPage = (eventId: number) => {
+    navigate({ pathname: 'eventDetail', option: { pathParams: { eventId } } });
   };
 
   useEffect(() => {
@@ -123,7 +157,34 @@ const AuthorProfile = () => {
             <S.ProfileName>{data?.result?.nickname}</S.ProfileName>
           </S.ProfileRow>
         </S.ProfileContainer>
-        <S.EventContainer>작성이벤트</S.EventContainer>
+        <S.SubTitle>작성이벤트</S.SubTitle>
+
+        <EventContentInfiniteScroll useInfiniteQueryResult={eventResults}>
+          {!!eventResults.data?.pages &&
+          eventResults.data.pages.every(page => page.list.length > 0) ? (
+            eventResults.data.pages.map(page =>
+              page.list.map(item => (
+                <EventCard
+                  key={item.eventId}
+                  eventNm={item.eventNm}
+                  participants={item.eventApplicants}
+                  eventEndDt={!!item.eventEndDt ? dayjs.unix(item.eventEndDt) : dayjs()}
+                  eventApplyType={item.eventApplyTypeId}
+                  eventApplyPlatform={item.eventApplyPlatformId}
+                  prizeList={item.keywordList.map(keyword => keyword.keywordNm)}
+                  image={item.eventThumbnailImageUrl}
+                  style={{ marginBottom: 16 }}
+                  onClick={() => goEventDetailPage(item.eventId)}
+                />
+              )),
+            )
+          ) : (
+            <EmptyWrapper>
+              <NoResultWriteIcon />
+              <EmptyLabel>작성 이벤트가 없어요.</EmptyLabel>
+            </EmptyWrapper>
+          )}
+        </EventContentInfiniteScroll>
       </S.Container>
     )
   );

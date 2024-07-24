@@ -82,6 +82,13 @@ export const KeywordBtn = styled(EventUChip)`
   line-height: 24px;
 `;
 
-export const EventContainer = styled('div')`
+export const SubTitle = styled('div')`
+  color: ${eventUColor.black100};
   background-color: ${eventUColor.black2};
+  font-family: 'Noto Sans KR';
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 32px; /* 177.778% */
+  padding: 20px;
 `;

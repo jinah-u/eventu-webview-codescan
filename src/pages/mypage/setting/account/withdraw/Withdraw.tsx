@@ -110,7 +110,7 @@ const AccountWithdraw = () => {
 
       if (confirm) {
         withdrawMember.mutateAsync().then(() => {
-          // TODO Session remove
+          messageService.postMessage({ type: 'log-out', payload: {} });
         });
       }
     }

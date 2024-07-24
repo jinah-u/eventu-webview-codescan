@@ -41,3 +41,8 @@ export interface Report {
   selectionId: number;
   inputContent: string;
 }
+
+export interface PassCertRequest {
+  openUrl: string;
+  uuid: string;
+}

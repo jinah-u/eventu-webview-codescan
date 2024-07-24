@@ -7,12 +7,11 @@ import {
   MemberProfile,
   ReportSelections,
   Report,
+  PassCertRequest,
 } from 'types/member';
 import RequestQueue, { TokenType } from './RequestQueue';
 import { AxiosError } from 'axios';
 import { PostMessageService } from './messageService';
-import { messageStore } from '../stores';
-import { deferred } from '../utils';
 import { Page } from 'types/pagination';
 
 let isRefreshing = false;
@@ -61,7 +60,7 @@ class MonthlyEventService extends Api {
           (errorStatus === 401 && errorData?.code === ERROR_CODE.INVALID_REFRESH_TOKEN) ||
           errorData?.code === ERROR_CODE.INVALID_ACCESS_TOKEN
         ) {
-          console.warn('INVALID_REFRESH_TOKEN!');
+          console.warn('error code :: ', errorData?.code);
           localStorage.removeItem('accessToken');
 
           if (!isRefreshing) {
@@ -138,6 +137,10 @@ class MonthlyEventService extends Api {
 
   isReportMember = async (reportMemberId: number) => {
     return this.get(`/v1/members/report`, { reportMemberId: reportMemberId });
+  };
+
+  requestPassPhone = async () => {
+    return this.post<PassCertRequest, undefined>('/v1/members/phone');
   };
 
   withdrawMember = async () => {
