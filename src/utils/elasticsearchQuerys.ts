@@ -19,7 +19,7 @@ const searchQuery = ({
   sortQuery,
   mustQuery,
   shouldQuery,
-  isRandom = false,
+  randomSeed,
 }: SearchQueryOptions) => {
   const newQuery: SearchQuery = {
     size: size || 20,
@@ -75,8 +75,10 @@ const searchQuery = ({
     boolQuery.should.push({ multi_match: multiMatch('phrase_prefix') });
   }
 
-  if (!!isRandom) {
-    newQuery.query.function_score.functions.push({ random_score: {} });
+  if (!!randomSeed && randomSeed > 0) {
+    newQuery.query.function_score.functions.push({
+      random_score: { seed: randomSeed, field: 'event_id' },
+    });
   }
 
   return newQuery;
@@ -190,7 +192,7 @@ export const kindsOfEventQuery = ({
 };
 
 // 피드
-export const feedQuery = ({ size, resultColumn, start }: EventRequest) => {
+export const feedQuery = ({ size, resultColumn, start, randomSeed }: EventRequest) => {
   const today = new Date();
   const startRange = new Date(today).setHours(0, 0, 0, 0) / 1000;
   const newQuery: SearchQueryOptions = {
@@ -201,7 +203,7 @@ export const feedQuery = ({ size, resultColumn, start }: EventRequest) => {
       rangeQuery: { event_end_dt: { gte: startRange } },
       matchQuery: { delete_yn: 'N', block_yn: 'N' },
     },
-    isRandom: true,
+    randomSeed: randomSeed,
   };
   return searchQuery(newQuery);
 };

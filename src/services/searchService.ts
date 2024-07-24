@@ -16,6 +16,7 @@ import {
   brandPrizeQuery,
   byEventIdsQuery,
   kindsOfEventQuery,
+  feedQuery,
 } from '../utils/elasticsearchQuerys';
 
 class SearchService {
@@ -35,6 +36,7 @@ class SearchService {
       searchQuery = brandPrizeQuery(queryOptions as BrandPrizeRequest);
     else if (queryType === 'kindsOfEvent')
       searchQuery = kindsOfEventQuery(queryOptions as EventRequest);
+    else if (queryType === 'feedEvent') searchQuery = feedQuery(queryOptions as EventRequest);
     else if (queryType === 'byEventIds')
       searchQuery = byEventIdsQuery(queryOptions as SearchByEventIdRequest);
     return searchQuery;
@@ -50,6 +52,7 @@ class SearchService {
     applyTypeId,
     keywordId,
     eventIds,
+    randomSeed,
   }: SearchOptions) => {
     const path = `/${index}/search`;
 
@@ -62,6 +65,7 @@ class SearchService {
       keywordId: keywordId,
       eventIds: eventIds,
       index: index,
+      randomSeed: randomSeed,
     };
 
     return await this.api.post<any, any>(path, this.setSearchQuery(queryType, queryOptions), {
@@ -79,6 +83,7 @@ class SearchService {
     applyTypeId,
     keywordId,
     eventIds,
+    randomSeed,
   }: SearchOptions) => {
     const path = `/${index}/search`;
 
@@ -91,6 +96,7 @@ class SearchService {
       keywordId: keywordId,
       eventIds: eventIds,
       index: index,
+      randomSeed: randomSeed,
     };
 
     const response = await this.api.post<any, any>(

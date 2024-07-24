@@ -11,9 +11,11 @@ import heartOffLottie from 'assets/lotties/event-detail-heart-off.json';
 import heartOnLottie from 'assets/lotties/event-detail-heart-on.json';
 import heartOnEffectLottie from 'assets/lotties/event-detail-heart-on-effect.json';
 import Lottie from 'lottie-react';
+import { useRoute } from '../../../hooks';
 
 interface FeedCardProps {
-  event?: SearchEventResponse | null;
+  event: SearchEventResponse;
+  onClick: () => void;
 }
 
 const FeedCardWrapper = styled('div')(({ theme }) => ({
@@ -66,19 +68,21 @@ const UnInterestIcon = styled(HeartIcon)(({ theme }) => ({
   path: { fill: 'white' },
 }));
 
-const FeedCard = ({ event }: FeedCardProps) => {
+const FeedCard = ({ event, onClick }: FeedCardProps) => {
   const { openToSnackbar } = snackbarStore();
 
   const [cardImg, setCardImg] = useState(defaultImg);
   const [showDefaultIcon, setShowDefaultIcon] = useState<boolean>(true);
 
-  const keywords = event?.keyword_nms?.split(',').map(el => el.replace(/\[|\]/g, ''));
-  const eventId = event?.event_id || 0;
+  const keywords = event.keyword_nms?.split(',').map(el => el.replace(/\[|\]/g, ''));
+  const eventId = event.event_id || 0;
 
   const isInterest = useEventQuery.useGetEventInterestQuery(eventId);
   const { mutateAsync: setInterest } = useEventQuery.useSetEventInterestQuery(eventId);
 
-  const onClickInterest = async () => {
+  const onClickInterest = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+
     if (showDefaultIcon) setShowDefaultIcon(false);
 
     const { interestYn } = isInterest.data!;
@@ -91,7 +95,7 @@ const FeedCard = ({ event }: FeedCardProps) => {
   };
 
   return (
-    <FeedCardWrapper>
+    <FeedCardWrapper onClick={onClick}>
       <FeedCardContainer>
         <FeedCardImg
           ratio={{ x: 360, y: 400 }}
@@ -102,7 +106,7 @@ const FeedCard = ({ event }: FeedCardProps) => {
         />
         <BottomContainer>
           <TextContainer>
-            <TextLine>{event?.apply_type_nm || '이벤트 참여 유형'}</TextLine>
+            <TextLine>{event.apply_type_nm || '이벤트 참여 유형'}</TextLine>
             <TextLine>
               <BrandPrizeText>{keywords?.[0] || '경품'}</BrandPrizeText>
               &nbsp;·&nbsp;
@@ -111,7 +115,7 @@ const FeedCard = ({ event }: FeedCardProps) => {
               <BrandPrizeText>{keywords?.[2] || '경품'}</BrandPrizeText>
             </TextLine>
           </TextContainer>
-          <InterestBtn onClick={onClickInterest}>
+          <InterestBtn onClick={e => onClickInterest(e)}>
             {showDefaultIcon ? (
               isInterest.data?.interestYn === 'Y' ? (
                 <InterestIcon />
