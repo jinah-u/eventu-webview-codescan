@@ -1,10 +1,9 @@
 import { Tooltip, styled } from '@mui/material';
 import { PropsWithChildren } from 'react';
-import applyTooltipSrc from 'assets/icons/apply_tooltip.png';
+import applyTooltipSrc from 'assets/images/pages/event/apply_tooltip.png';
 
 const S = {
   TooltipWrapper: styled('div')({}),
-  ApplyTooltip: styled(Tooltip)({}),
   ChildrenWrapper: styled('span')({}),
 };
 
@@ -15,9 +14,23 @@ interface ApplyTooltipProps extends PropsWithChildren {
 const ApplyTooltip = ({ open, children }: ApplyTooltipProps) => {
   return (
     <S.TooltipWrapper>
-      <S.ApplyTooltip title={<img src={applyTooltipSrc} alt="참여 헀다면 꾸욱" />} open={!!open}>
+      <Tooltip
+        title={<img src={applyTooltipSrc} alt="참여 헀다면 꾸욱" width={94} height={52} />}
+        open={!!open}
+        slotProps={{
+          popper: {
+            modifiers: [
+              {
+                name: 'offset',
+                options: {
+                  offset: [0, 12],
+                },
+              },
+            ],
+          },
+        }}>
         <S.ChildrenWrapper>{children}</S.ChildrenWrapper>
-      </S.ApplyTooltip>
+      </Tooltip>
     </S.TooltipWrapper>
   );
 };
