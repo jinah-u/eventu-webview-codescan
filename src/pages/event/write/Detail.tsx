@@ -40,7 +40,7 @@ import { useLocation, useParams } from 'react-router-dom';
 import { detailFormDefaultValues, UPLOAD } from 'constants/eventWrite';
 import { Box } from '@mui/material';
 import useRouteInterceptor from 'hooks/useRouteInterceptor';
-import useTempSave from 'hooks/useTempSave.hook';
+import { useTempSave } from 'hooks/useTempSave.hook';
 
 const EventWriteDetailPage = () => {
   const location = useLocation();
@@ -68,7 +68,7 @@ const EventWriteDetailPage = () => {
   } = useDetailFormModal(postMessageService);
   const { openToSnackbar } = snackbarStore();
   const { announcementTypes, applyTypes, applyPlatforms } = eventStore();
-  const tempSave = useTempSave();
+  const tempSave = useTempSave(postMessageService);
 
   const [currentStep, setCurrentStep] = useState<number>(1);
   const getSchemaByCurrentStep = (step: number) => {
@@ -96,12 +96,10 @@ const EventWriteDetailPage = () => {
       const isValidApplyUrl = await doApiValidateApplyUrl(submitValues.eventApplyUrl);
       if (!isValidApplyUrl) return;
     }
-
     // 최종 제출이 아니면 다음 스탭으로 이동
     if (currentStep < 3) {
       return setCurrentStep(currentStep + 1);
     }
-
     // 등록
     if (isNew) {
       const isConfirm = await openConfirmRegister();
@@ -178,32 +176,48 @@ const EventWriteDetailPage = () => {
     }
   }, [watchValues.eventImageFile, setValue]);
 
+  // 임시 저장
+  const [isFormChanged, setIsFormChanged] = useState<boolean>(false);
+  const onFormChange = () => setIsFormChanged(true);
+
+  useEffect(() => {
+    const handler = async () => {
+      const formValues = getValues();
+      const result = await tempSave.set(formValues);
+
+      !!result && setIsFormChanged(false);
+      !!result
+        ? openToSnackbar('임시 저장이 완료되었어요')
+        : openToSnackbar('잠시 후 다시 시도해주세요');
+    };
+
+    window.addEventListener('temp-save', handler);
+    return () => {
+      window.removeEventListener('temp-save', handler);
+    };
+  }, [openToSnackbar, getValues, tempSave]);
+
   // 페이지 이동 요청 시
   const interceptor = useRouteInterceptor();
   useEffect(() => {
-    interceptor.setCallback(async (routeData: Route.Data) => {
-      if (!isNew) return routeData;
-      if (routeData.eventType !== 'pop') return routeData;
-
-      const storageValues = await tempSave.getValue();
-      if (!!storageValues && tempSave.isEqual(storageValues, getValues())) return routeData;
-
-      const isConfirm = await openConfirmOnBackPress();
-      return isConfirm ? routeData : undefined;
-    });
+    (async () => {
+      const callback = async (routeData: Route.Data) => {
+        if (routeData.eventType !== 'pop') return routeData;
+        if (!isFormChanged) return routeData;
+        const isConfirm = await openConfirmOnBackPress();
+        return isConfirm ? routeData : undefined;
+      };
+      interceptor.setCallback(callback);
+    })();
 
     return () => {
       interceptor.clearCallback();
     };
-  }, []);
-
-  useEffect(() => {
-    tempSave.onFormChange(getValues());
-  }, [watchValues]);
+  }, [getValues, isFormChanged]);
 
   return (
     <S.PageContainer>
-      <form onSubmit={handleSubmit(onFormValid, onFormInvalid)}>
+      <form onSubmit={handleSubmit(onFormValid, onFormInvalid)} onChange={onFormChange}>
         <S.FormContentContainer>
           <EventWriteCard
             title="기본 정보 입력"
@@ -598,6 +612,7 @@ const EventWriteDetailPage = () => {
             />
           </EventWriteCard>
         </S.FormContentContainer>
+        <S.Lifter />
         <S.FooterContainer>
           <EventUBtn
             type="submit"

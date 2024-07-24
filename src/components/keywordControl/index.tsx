@@ -16,7 +16,7 @@ const KEYWORD_LIST_MAX_SIZE = 5;
 const SEARCH_DEBOUNCE_INTERVAL = 500;
 
 /**
- * styled components
+ * styles
  */
 const Container = styled('div')`
   white-space: nowrap;
@@ -63,9 +63,19 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
     const searchQuery = useSearchQuery.useGetSearchResultQuery();
 
     const addKeyword = (newKeyword: Keyword.Keyword) => {
-      // 동일한 키워드가 있으면 삽입하지 않음
-      const dupItem = keywordList.find(item => isKeywordEquals(item, newKeyword));
-      if (!dupItem) setKeywordList([...keywordList, newKeyword]);
+      const dupIndex = keywordList.findIndex(item => isKeywordEquals(item, newKeyword));
+      // 동일한 키워드가 없으면 삽입
+      if (dupIndex === -1) {
+        setKeywordList([...keywordList, newKeyword]);
+      }
+      // 동일한 키워드가 있으면 삭제 후 삽입
+      else {
+        setKeywordList([
+          ...keywordList.slice(0, dupIndex),
+          ...keywordList.slice(dupIndex + 1, keywordList.length),
+          newKeyword,
+        ]);
+      }
 
       setInputValue('');
       setIsInputShow(false);
@@ -143,7 +153,7 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
       if (keywordList.length >= KEYWORD_LIST_MAX_SIZE) {
         setIsInputShow(false);
       }
-    }, [keywordList]);
+    }, [keywordList, onBlur, onChange]);
 
     // scroll
     useEffect(() => {
@@ -194,6 +204,7 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
               onChange={onChangeInput}
               onBlur={onBlurInput}
               error={error}
+              maxLength={30}
             />
           )}
           {keywordList.length + (isInputShow ? 1 : 0) < 5 && (
