@@ -27,7 +27,7 @@ declare module Modal {
     btns?: ModalBtn[];
     url?: string;
     value?: string;
-    bannerList?: Banner.List;
+    bannerList?: Banner.Item[];
     luckyPrize?: LuckyPrize.Data;
   };
   type ModalAction =

@@ -6,11 +6,6 @@ import { PostMessageService } from 'services';
 const TEMP_SAVE_STORAGE_KEY = 'tempSave' as const;
 const TEMP_SAVE_STALE_TIME = 60 * 60 * 24 * 30; // seconds
 
-export type TempSaveData = {
-  timestamp: number;
-  value: Event.Write.DetailFormValues;
-};
-
 export const useTempSave = ({ isWebView }: PostMessageService) => {
   const appStorage = useAppStorage();
 
@@ -24,7 +19,7 @@ export const useTempSave = ({ isWebView }: PostMessageService) => {
       return undefined;
     }
 
-    const tempSaveData = JSON.parse(String(storageValue)) as TempSaveData;
+    const tempSaveData = JSON.parse(String(storageValue)) as AppStorage.TempSaveData;
     // 저장된 데이터의 유효기간이 지난 경우
     if (tempSaveData.timestamp + TEMP_SAVE_STALE_TIME < dayjs().unix()) {
       return undefined;
@@ -34,7 +29,7 @@ export const useTempSave = ({ isWebView }: PostMessageService) => {
   };
 
   const set = async (formValues: Event.Write.DetailFormValues) => {
-    const tempSaveData: TempSaveData = {
+    const tempSaveData: AppStorage.TempSaveData = {
       timestamp: dayjs().unix(),
       value: formValues,
     };

@@ -1,4 +1,4 @@
-import { useAppStorage, useRoute } from 'hooks';
+import { useRoute } from 'hooks';
 import EndlineEventBanner from './component/EndlineEventBanner';
 import EventMenu from './component/EventMenu';
 import EventTabBanner from 'components/banners/EventTabBanner';
