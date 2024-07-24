@@ -373,10 +373,55 @@ const useRoute = () => {
       case 'termsDetail':
         returnData = {
           path: '/mypage/setting/terms/:termsCd',
+          title: '약관 및 정책',
           eventType: 'push',
           direction: 'left',
           leftBtn: { type: 'back' },
-          isHeader: false,
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'faq':
+        returnData = {
+          path: '/mypage/setting/faq',
+          eventType: 'push',
+          title: '고객센터',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'qna':
+        returnData = {
+          path: '/mypage/setting/qna',
+          eventType: 'push',
+          title: '1:1 문의',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'qnaDetail':
+        returnData = {
+          path: '/mypage/setting/qna/:qnaId',
+          eventType: 'push',
+          title: '1:1 문의',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'qnaWrite':
+        returnData = {
+          path: '/mypage/setting/qna/0',
+          eventType: 'push',
+          title: '1:1 문의',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isHeader: true,
           isBottomTab: false,
         };
         break;

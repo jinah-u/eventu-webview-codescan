@@ -12,6 +12,7 @@ const S = {
     '& > textarea': {
       ...theme.typography.body1,
       ...theme.palette.black40,
+      display: 'block',
       border: !error
         ? `1px solid ${theme.palette.black20.main}`
         : `1px solid ${theme.palette.red.main}`,

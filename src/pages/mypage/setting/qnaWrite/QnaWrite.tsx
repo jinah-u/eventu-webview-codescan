@@ -1,6 +1,166 @@
-// TODO: 1:1문의 작성 페이지
+import { EventUCheckbox, EventUField, EventUInput, EventUSelect, EventUTextarea } from 'components';
+import EventUHtmlSelect from 'components/forms/EventUHtmlSelect';
+import { Controller, useForm } from 'react-hook-form';
+import { PostMessageService } from 'services';
+import { QnaWrite } from 'types/cs';
+import * as S from './QnaWrite.style';
+import { qnaWriteDefaultValues as defaultValues } from 'constants/cs';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { qnaWriteFormSchema } from './schema';
+import useCsQuery from 'queries/useCsQuery';
+import { useModal, useRoute } from 'hooks';
+
 const QnaWritePage = () => {
-  return <>QnaWritePage</>;
+  const msgService = new PostMessageService();
+  const { isWebView } = msgService;
+
+  const navigate = useRoute();
+  const { openSelect, openConfirm, openAlert } = useModal(msgService);
+
+  const registerQna = useCsQuery.useRegisterQnaQuery();
+  const { data: qnaCategories } = useCsQuery.useGetQnaCategoriesQuery();
+
+  const { control, formState, handleSubmit } = useForm<QnaWrite>({
+    defaultValues,
+    resolver: yupResolver(qnaWriteFormSchema),
+    mode: 'onChange',
+  });
+
+  const onFormSubmit = async (qna: QnaWrite) => {
+    const isConfirm = isWebView
+      ? (await openConfirm({
+          title: [{ content: '1:1 문의를 접수하시겠어요?' }],
+          description: [],
+          btns: [
+            { title: '취소', btnType: 'primaryOutline' },
+            { title: '확인', btnType: 'primaryFilled' },
+          ],
+        })) === 'pressConfirm'
+      : window.confirm('1:1 문의를 접수하시겠어요?');
+
+    if (isConfirm) {
+      registerQna
+        .mutateAsync(qna)
+        .then(async () => {
+          isWebView
+            ? await openAlert({
+                title: [{ content: '문의 접수되었어요\n답변은 1:1 문의에서 확인하세요' }],
+                description: [],
+                btns: [{ title: '확인', btnType: 'primaryFilled' }],
+              })
+            : window.alert('문의 접수되었어요. 답변은 1:1 문의에서 확인하세요');
+
+          navigate({ pathname: 'back' });
+        })
+        .catch(async ex => {
+          await openAlert({
+            title: [{ content: '오류가 발생했습니다' }],
+            description: [{ content: ex }],
+            btns: [{ title: '확인', btnType: 'primaryFilled' }],
+          });
+        });
+    }
+  };
+
+  return (
+    <S.Container>
+      {!!qnaCategories && (
+        <form onSubmit={handleSubmit(onFormSubmit)}>
+          <S.ContentContainer>
+            <Controller
+              name="questionTitle"
+              control={control}
+              render={({ field, fieldState: { error } }) => (
+                <EventUField title="제목" light error={!!error} descLeft={error?.message}>
+                  <EventUInput
+                    {...field}
+                    placeholder="제목을 입력해주세요."
+                    error={!!error}
+                    maxLength={20}
+                  />
+                </EventUField>
+              )}
+            />
+            <Controller
+              name="categoryId"
+              control={control}
+              render={({ field: { value, ...field }, fieldState: { error } }) => (
+                <EventUField title="문의 유형" light error={!!error} descLeft={error?.message}>
+                  {isWebView ? (
+                    <EventUSelect
+                      {...field}
+                      value={value}
+                      selected={!!value}
+                      placeholder={
+                        qnaCategories.result.list.find(category => category.categoryId === value)
+                          ?.categoryTitle || '문의유형을 선택해주세요.'
+                      }
+                      onClick={async () => {
+                        const selectOptions = qnaCategories.result.list.map(category => ({
+                          label: category.categoryTitle,
+                          value: category.categoryId,
+                        }));
+                        const selectedOption = selectOptions.find(option => option.value === value);
+
+                        const result = await openSelect({
+                          selectOptions: selectOptions.map(option => option.label),
+                          selectedOption: selectedOption?.label,
+                        });
+                        const resultOption = selectOptions.find(option => option.label === result);
+                        field.onChange(resultOption?.value || value);
+                      }}
+                    />
+                  ) : (
+                    <EventUHtmlSelect
+                      {...field}
+                      value={value}
+                      options={qnaCategories.result.list.map(category => ({
+                        label: category.categoryTitle,
+                        value: category.categoryId,
+                      }))}
+                    />
+                  )}
+                </EventUField>
+              )}
+            />
+            <Controller
+              name="questionContent"
+              control={control}
+              render={({ field, fieldState: { error } }) => (
+                <EventUField
+                  title="문의 내용"
+                  light
+                  error={!!error}
+                  descLeft={error?.message}
+                  descRight={`${field.value.length}/1000`}>
+                  <EventUTextarea
+                    {...field}
+                    placeholder="내용을 입력해주세요."
+                    minRows={3}
+                    maxLength={1000}
+                  />
+                </EventUField>
+              )}
+            />
+            <Controller
+              name="isAgree"
+              control={control}
+              render={({ field, fieldState: { error } }) => (
+                <EventUField error={!!error} descLeft={error?.message}>
+                  <EventUCheckbox {...field} label="개인정보 약관 동의" />
+                </EventUField>
+              )}
+            />
+          </S.ContentContainer>
+          <S.FooterContainer>
+            <S.BottomButton type="submit" buttontype="primaryFilled" disabled={!formState.isValid}>
+              문의하기
+            </S.BottomButton>
+          </S.FooterContainer>
+        </form>
+      )}
+    </S.Container>
+  );
 };
 
 export default QnaWritePage;

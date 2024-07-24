@@ -24,10 +24,10 @@ const S = {
 
 const EventUHtmlSelect = forwardRef<HTMLSelectElement, EventUHtmlSelectProps>(
   ({ value, options, ...props }, ref) => (
-    <S.EventUHtmlSelect value={value || ''} {...props} ref={ref}>
-      <option value={0}>선택</option>
+    <S.EventUHtmlSelect value={String(value) || ''} {...props} ref={ref}>
+      <option value="0">선택</option>
       {options?.map(o => (
-        <option key={o.value} value={o.value}>
+        <option key={o.value} value={String(o.value)}>
           {o.label}
         </option>
       ))}

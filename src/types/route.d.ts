@@ -41,6 +41,7 @@ declare module Route {
     | 'terms'
     | 'termsDetail'
     | 'changePhoneNumber'
+    | 'faq'
     | 'qna'
     | 'qnaWrite'
     | 'qnaDetail'
