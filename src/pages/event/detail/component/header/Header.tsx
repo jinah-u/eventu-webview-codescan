@@ -69,7 +69,7 @@ const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
     if (detail.verifyYn === 'Y') {
       return openToSnackbar('검수가 완료된 이벤트는 수정할 수 없어요');
     }
-    if (dayjs().diff(dayjs.unix(detail.registerDtm), 's') >= 60 * 60) {
+    if (detail.registerDtm + 60 * 60 < dayjs().unix()) {
       return openToSnackbar('작성 후 1시간 이내로만 수정이 가능해요');
     }
 

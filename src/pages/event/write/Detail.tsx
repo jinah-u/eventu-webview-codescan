@@ -119,7 +119,8 @@ const EventWriteDetailPage = () => {
           .catch(ex => {
             if (!(ex instanceof AxiosError)) throw ex;
             if (!ex.response?.data) throw ex;
-            openAlertError(ex.response.data.messages.at(-1));
+            const response = ex.response.data;
+            openAlertError(response.messages);
           });
     }
     // 수정
@@ -132,10 +133,23 @@ const EventWriteDetailPage = () => {
             await openAlertModifyComplete();
             navigate({ pathname: 'back' });
           })
-          .catch(ex => {
+          .catch(async ex => {
             if (!(ex instanceof AxiosError)) throw ex;
             if (!ex.response?.data) throw ex;
-            openAlertError(ex.response.data.messages.at(-1));
+
+            const response = ex.response.data;
+            /**
+             * 200104: 수정 가능한 시간 초과
+             * 시간이 초과되어 수정하지 못하더라도, 수정에 성공한 것처럼 해달라는 요구사항이 있음.
+             * https://www.notion.so/datau/04-20-fa66dbac15c64f9e95dcf51e4de5c845?pvs=4#bcde4bd1b6934c8e9e362ab882707ea3
+             */
+            if (response.code === '200104') {
+              await openAlertModifyComplete();
+              navigate({ pathname: 'back' });
+              return;
+            }
+
+            openAlertError(response.messages);
           });
     }
   };
@@ -202,6 +216,7 @@ const EventWriteDetailPage = () => {
   useEffect(() => {
     (async () => {
       const callback = async (routeData: Route.Data) => {
+        if (!isNew) return routeData;
         if (routeData.eventType !== 'pop') return routeData;
         if (!isFormChanged) return routeData;
         const isConfirm = await openConfirmOnBackPress();
@@ -213,7 +228,7 @@ const EventWriteDetailPage = () => {
     return () => {
       interceptor.clearCallback();
     };
-  }, [getValues, isFormChanged]);
+  }, [getValues, isFormChanged, isNew]);
 
   return (
     <S.PageContainer>
