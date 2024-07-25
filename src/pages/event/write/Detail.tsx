@@ -34,7 +34,7 @@ import { dateTimeUtils, fileUtils, parserUtils } from 'utils';
 import useDetailFormModal from './hook/useEventWriteModal';
 import useImgCrop from 'hooks/useImgCrop.hook';
 import { AxiosError } from 'axios';
-import KeywordControl from 'components/keywordControl';
+import KeywordControl from 'components/keywordControl/KeywordControl';
 import { useRoute } from 'hooks';
 import { useLocation, useParams } from 'react-router-dom';
 import { detailFormDefaultValues, UPLOAD } from 'constants/eventWrite';

@@ -41,7 +41,7 @@ const InterestBrandPrizePage = () => {
     navigate({ pathname: 'brandPrize' });
   };
   const handleClickSubscribeButton = async (clickedItem: InterestKeyword) => {
-    await setInterest({ keywordId: clickedItem.keywordId, isInterest: !clickedItem.isInterest });
+    await setInterest({ keywordId: clickedItem.keywordId!, isInterest: !clickedItem.isInterest });
 
     const newList = clientInterestList!.map(interest => {
       if (clickedItem.keywordId !== interest.keywordId) {
@@ -68,12 +68,12 @@ const InterestBrandPrizePage = () => {
               <BrandPrizeNameTag
                 key={item.keywordId}
                 imageUrl={item.thumbnailImageUrl}
-                subTitle={item.keywordCategoryNm}
+                subTitle={item.keywordCategoryNm!}
                 title={item.keywordNm}
                 subscribed={item.isInterest}
-                onClickImage={() => goBrandPrizeDetail(item.keywordId)}
-                onClickTitle={() => goBrandPrizeDetail(item.keywordId)}
-                onClickSubTitle={() => goBrandPrizeDetail(item.keywordId)}
+                onClickImage={() => goBrandPrizeDetail(item.keywordId!)}
+                onClickTitle={() => goBrandPrizeDetail(item.keywordId!)}
+                onClickSubTitle={() => goBrandPrizeDetail(item.keywordId!)}
                 onClickButton={() => handleClickSubscribeButton(item)}
               />
             ))}

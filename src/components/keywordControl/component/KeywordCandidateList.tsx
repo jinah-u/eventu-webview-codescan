@@ -31,7 +31,7 @@ const KeywordCandidateList = ({ list, onChange }: KeywordCandidateListProps) => 
       {list.map(item => (
         <ChipRadio
           key={`${item.keywordNm}${item.keywordCategoryId}`}
-          label={item.keywordCategoryNm}
+          label={item.keywordCategoryNm!}
           selected={item.keywordCategoryId === selected?.keywordCategoryId}
           onClick={() => setSelected(item)}
         />
