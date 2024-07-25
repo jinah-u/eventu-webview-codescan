@@ -18,11 +18,6 @@ const InterestBrandPrizePage = () => {
 
   const navigate = useRoute();
 
-  // 페이지 진입 최초에만 리스트를 가져옴
-  useEffect(() => {
-    serverInterestList.refetch();
-  }, []);
-
   // 서버 데이터를 클라이언트 데이터로 변환
   useEffect(() => {
     if (serverInterestList.data) {
@@ -39,6 +34,12 @@ const InterestBrandPrizePage = () => {
     }
   }, [serverInterestList.data, keywordCategories]);
 
+  const goBrandPrizeDetail = (keywordId: number) => {
+    navigate({ pathname: 'brandPrizeDetail', option: { pathParams: { keywordId } } });
+  };
+  const goBrandPrize = () => {
+    navigate({ pathname: 'brandPrize' });
+  };
   const handleClickSubscribeButton = async (clickedItem: InterestKeyword) => {
     await setInterest({ keywordId: clickedItem.keywordId, isInterest: !clickedItem.isInterest });
 
@@ -53,31 +54,32 @@ const InterestBrandPrizePage = () => {
     setClientInterestList(newList);
   };
 
-  // todo: useRoute 페이지 추가 후 올바른 경로로 navigate
-  const goBrandPrizePage = () => alert('brandPrize 페이지로 이동');
-  const goBrandDetailPage = () => alert('brandDetail 페이지로 이동');
-
   return (
     <S.PageContainer>
-      <S.TitleWrapper>
-        관심 브랜드/경품은 이벤트가 등록되면
-        <br />
-        알림을 받아볼 수 있어요!
-      </S.TitleWrapper>
       {!!clientInterestList && (
-        <S.ListContainer>
-          {clientInterestList.map(item => (
-            <BrandPrizeNameTag
-              key={item.keywordId}
-              imageUrl={item.thumbnailImageUrl}
-              subTitle={item.keywordCategoryNm}
-              title={item.keywordNm}
-              subscribed={item.isInterest}
-              onClickButton={() => handleClickSubscribeButton(item)}
-            />
-          ))}
-          {clientInterestList.length < 5 && <NaviNameTag onClickButton={goBrandPrizePage} />}
-        </S.ListContainer>
+        <>
+          <S.TitleWrapper>
+            관심 브랜드/경품은 이벤트가 등록되면
+            <br />
+            알림을 받아볼 수 있어요!
+          </S.TitleWrapper>
+          <S.ListContainer>
+            {clientInterestList.map(item => (
+              <BrandPrizeNameTag
+                key={item.keywordId}
+                imageUrl={item.thumbnailImageUrl}
+                subTitle={item.keywordCategoryNm}
+                title={item.keywordNm}
+                subscribed={item.isInterest}
+                onClickImage={() => goBrandPrizeDetail(item.keywordId)}
+                onClickTitle={() => goBrandPrizeDetail(item.keywordId)}
+                onClickSubTitle={() => goBrandPrizeDetail(item.keywordId)}
+                onClickButton={() => handleClickSubscribeButton(item)}
+              />
+            ))}
+            {clientInterestList.length < 5 && <NaviNameTag onClickButton={goBrandPrize} />}
+          </S.ListContainer>
+        </>
       )}
     </S.PageContainer>
   );
