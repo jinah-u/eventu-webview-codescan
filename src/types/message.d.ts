@@ -20,7 +20,10 @@ declare module Message {
     | 'access-token'
     | 'refresh-token'
     | 'share-sheet'
-    | 'more-menu';
+    | 'more-menu'
+    | 'open-push-setting'
+    | 'open-marketing-push'
+    | 'open-service-push';
   interface InitEvent {
     webViewHeight: number;
   }

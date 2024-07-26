@@ -17,6 +17,10 @@ const SettingPage = () => {
     navigate({ pathname: path as any });
   };
 
+  const handleMovePushPage = (path: string) => {
+    postMessageService.postMessage({ type: 'open-push-setting', payload: {} });
+  };
+
   const handleLogout = async () => {
     let confirm = false;
     console.warn('postMessageService.isWebView :: ', postMessageService.isWebView);
@@ -44,7 +48,7 @@ const SettingPage = () => {
     <Container>
       <MenuList>
         <MenuItem title="계정관리" path="settingAccount" onClick={handleMovePage} />
-        <MenuItem title="알림" />
+        <MenuItem title="알림" onClick={handleMovePushPage} />
         <MenuItem title="공지사항" path="notice" onClick={handleMovePage} />
         <MenuItem title="약관 및 정책" path="terms" onClick={handleMovePage} />
         <MenuItem title="고객센터" path="faq" onClick={handleMovePage} />
