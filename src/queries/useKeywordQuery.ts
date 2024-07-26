@@ -5,8 +5,7 @@ import { KeywordService } from 'services/keywordService';
 const keywordService = new KeywordService();
 
 // queries
-const useGetInterestKeywordsQuery = () =>
-  useQuery({ ...keywordQueryKeys.getInterestKeywords(), enabled: false });
+const useGetInterestKeywordsQuery = () => useQuery({ ...keywordQueryKeys.getInterestKeywords() });
 
 const useGetIsInterestKeywordById = (keywordId: number) =>
   useQuery({ ...keywordQueryKeys.getIsInterestKeywordById(keywordId) });

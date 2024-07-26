@@ -5,7 +5,7 @@ export const PageContainer = styled(Container)`
   background: ${({ theme }) => theme.palette.black2.main};
 `;
 
-export const FormContentContainer = styled(Container)`
+export const FormContentContainer = styled('div')`
   overflow-y: scroll;
   &::-webkit-scrollbar {
     display: none;
@@ -17,8 +17,10 @@ export const FormContentContainer = styled(Container)`
   & > *:first-of-type {
     margin: 20px 20px 12px 20px;
   }
+`;
 
-  margin-bottom: calc(4px + 4px + 56px);
+export const Lifter = styled('div')`
+  height: 64px;
 `;
 
 export const FooterContainer = styled(Container)`

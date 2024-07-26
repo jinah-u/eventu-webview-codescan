@@ -26,10 +26,11 @@ const S = {
 
 export interface BaseNameTagProps extends PropsWithChildren {
   imageUrl?: string;
+  onClickImage?: () => unknown;
 }
-export const BaseNameTag = ({ imageUrl, children }: BaseNameTagProps) => (
+export const BaseNameTag = ({ imageUrl, onClickImage, children }: BaseNameTagProps) => (
   <S.Container>
-    <S.ThumbnailContainer>
+    <S.ThumbnailContainer onClick={onClickImage}>
       {!!imageUrl && <S.Thumbnail ratio={{ x: 1, y: 1 }} src={imageUrl} />}
       {!imageUrl && <GiftImage />}
     </S.ThumbnailContainer>
