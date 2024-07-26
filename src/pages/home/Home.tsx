@@ -1,4 +1,5 @@
-import { Container, Divider, Stack, styled } from '@mui/material';
+import * as S from './Home.style';
+import { Divider } from '@mui/material';
 import {
   EventList,
   Footer,
@@ -16,19 +17,22 @@ import mockBrandPrize3 from 'assets/images/brandPrizes/mock_brand_prize_3.png';
 import mockMagazineMain1 from 'assets/images/pages/magazine/image_main_1.png';
 import useSearchQuery from 'queries/useSearchQuery';
 import { useEffect, useState } from 'react';
-import { useRoute } from 'hooks';
+import { useAppStorage, useRoute } from 'hooks';
 import { SearchEventResponse } from 'Search';
-import useAdvertiseModal from 'hooks/useAdvertiseModal.hook';
 import { PostMessageService } from 'services';
+import useHomeModal from './component/modal/homeModal.hook';
+import {
+  BANNER_LIST,
+  HOME_BANNER_APP_STORAGE_KEY,
+  HOME_BANNER_SESSION_STORAGE_KEY,
+} from 'constants/home';
+import { dateTimeUtils } from 'utils';
 
-const HomeContainer = styled(Container)(({ theme }) => ({
-  padding: 0,
-  background: theme.palette.black2.main,
-}));
-const HomeStack = styled(Stack)(() => ({}));
 const Home = () => {
-  const messageService = new PostMessageService();
-  const { open: openAdvertiseModal } = useAdvertiseModal(messageService);
+  const service = new PostMessageService();
+
+  const { openHomeBanner } = useHomeModal(service);
+  const appStorage = useAppStorage();
 
   const popularKeywords = useSearchQuery.useGetPopularKeywords();
   const { mutateAsync: search } = useSearchQuery.useGetSearchResultQuery();
@@ -39,6 +43,44 @@ const Home = () => {
 
   const navigate = useRoute();
 
+  // 홈 바텀시트 배너
+  useEffect(() => {
+    const isOpened = !!sessionStorage.getItem(HOME_BANNER_SESSION_STORAGE_KEY);
+    if (isOpened) return;
+
+    sessionStorage.setItem(HOME_BANNER_SESSION_STORAGE_KEY, 'true');
+    (async () => {
+      const storageValue = service.isWebView
+        ? await appStorage.getItem(HOME_BANNER_APP_STORAGE_KEY)
+        : localStorage.getItem(HOME_BANNER_APP_STORAGE_KEY);
+      if (storageValue) {
+        const { timestamp } = JSON.parse(String(storageValue)) as AppStorage.HomeBannerData;
+        if (dateTimeUtils.toZero(dayjs()).unix() < timestamp) {
+          return;
+        }
+      }
+
+      const isCancel = await openHomeBanner(BANNER_LIST);
+      if (isCancel) {
+        // appStorage에 저장할 데이터
+        const homeBannerStorageData: AppStorage.HomeBannerData = {
+          timestamp: dayjs().unix(),
+        };
+        // 현재 타임스탬프를 앱스토리지에 저장
+        service.isWebView
+          ? await appStorage.setItem(
+              HOME_BANNER_APP_STORAGE_KEY,
+              JSON.stringify(homeBannerStorageData),
+            )
+          : localStorage.setItem(
+              HOME_BANNER_APP_STORAGE_KEY,
+              JSON.stringify(homeBannerStorageData),
+            );
+      }
+    })();
+  }, [appStorage, openHomeBanner, service.isWebView]);
+
+  // 마감임박 이벤트 조회
   useEffect(() => {
     search({
       index: 'event',
@@ -65,22 +107,14 @@ const Home = () => {
     });
   }, [search]);
 
-  useEffect(() => {
-    const isHomeVisited = sessionStorage.getItem('is-home-visited-this-session') === 'Y';
-    if (!isHomeVisited) {
-      openAdvertiseModal();
-      sessionStorage.setItem('is-home-visited-this-session', 'Y');
-    }
-  }, [openAdvertiseModal]);
-
   const handleClickBrandPrize = (keywordId: number) => {
-    navigate({ pathname: 'popular', option: { pathParams: { keywordId: keywordId } } });
+    navigate({ pathname: 'popular', option: { pathParams: { keywordId } } });
   };
 
   return (
-    <HomeContainer>
+    <S.HomeContainer>
       <HomeTopBanner />
-      <HomeStack divider={<Divider />}>
+      <S.HomeStack divider={<Divider />}>
         <HomeEventPrizeList
           listType="home"
           items={
@@ -160,9 +194,9 @@ const Home = () => {
             },
           ]}
         />
-      </HomeStack>
+      </S.HomeStack>
       <Footer />
-    </HomeContainer>
+    </S.HomeContainer>
   );
 };
 export default Home;

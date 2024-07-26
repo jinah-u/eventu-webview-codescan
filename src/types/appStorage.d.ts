@@ -8,9 +8,10 @@ declare module AppStorage {
     | 'appVersion'
     | 'isFirstVisit'
     | 'isFirstLogin'
-    | 'dontShowBannerUntil'
+    | 'homeBanner'
     | 'tempSave';
   type StorageEventType = 'set' | 'get' | 'remove' | 'clear' | 'temp-save';
+
   interface Request {
     eventType: StorageEventType;
     key: StorageKey;
@@ -22,4 +23,12 @@ declare module AppStorage {
     key: StorageKey;
     value?: boolean | string;
   }
+
+  type Data = { timestamp: number };
+
+  interface TempSaveData extends Data {
+    value: Event.Write.DetailFormValues;
+  }
+
+  interface HomeBannerData extends Data {}
 }

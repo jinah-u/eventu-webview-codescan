@@ -103,10 +103,12 @@ const WebViewInterfaceTest = () => {
       modalType: 'advertise',
       bannerList: [
         {
-          bannerType: 'homeFrontPopup',
           bannerId: 1,
-          imgUrl: 'https://images.eventu.co.kr/01.png',
+          bannerImgUrl: 'https://images.eventu.co.kr/01.png',
           linkUrl: '/',
+          bannerNm: '',
+          bannerTypeCd: '',
+          orderNum: 1,
         },
       ],
       btns: [
