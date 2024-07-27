@@ -4,6 +4,7 @@ import SearchInput from './SearchInput';
 import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useRoute } from 'hooks';
+import { PostMessageService } from '../../../services';
 
 interface SearchHeaderProps {
   inputText: string;
@@ -33,6 +34,8 @@ const SearchHeaderContainer = styled('div')({
 const BackBtn = styled(SearchleftArrow)({
   marginRight: '12px',
 });
+
+const postMessageService = new PostMessageService();
 
 const SearchHeader = ({
   inputText,
@@ -64,7 +67,8 @@ const SearchHeader = ({
 
   const handleBackBtn = () => {
     if (!!searchWordParam && isResearching) setIsResearching(false);
-    else navigate({ pathname: 'back' });
+    //else navigate({ pathname: 'back' });
+    else postMessageService.postMessage({ type: 'close-page', payload: {} });
   };
 
   const resetInputText = () => !!inputText && !!setInputText && setInputText('');

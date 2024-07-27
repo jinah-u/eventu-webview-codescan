@@ -29,8 +29,12 @@ const customRouteList: CustomRouteObject[] = [
       {
         index: true,
         element: <Home />,
+      },
+      {
+        path: 'home',
+        element: <Home />,
         routeEvent: {
-          path: '/',
+          path: '/home',
           eventType: 'push',
           direction: 'left',
           isBottomTab: true,
@@ -43,10 +47,31 @@ const customRouteList: CustomRouteObject[] = [
       benefitRoute,
       mypageRoute,
       monthlyEventRoute,
-      { path: 'search', element: <Search /> },
+      {
+        path: 'search',
+        element: <Search />,
+        routeEvent: {
+          path: '/search',
+          eventType: 'push',
+          direction: 'left',
+          isHeader: false,
+        },
+      },
       { path: 'design-system', element: <DesignSystem /> },
       { path: 'interface-test', element: <WebViewInterfaceTest /> },
-      { path: 'notification', element: <Notification /> },
+      {
+        path: 'notification',
+        element: <Notification />,
+        routeEvent: {
+          path: '/notification',
+          eventType: 'push',
+          isHeader: true,
+          title: '알림',
+          direction: 'left',
+          leftBtn: { type: 'back' },
+          isBottomTab: false,
+        },
+      },
       { path: 'feed', element: <Feed /> },
     ],
   },
@@ -69,7 +94,7 @@ const createCustomBrowserRouter = (routeList: CustomRouteObject[]): any => {
   return createBrowserRouter(convertRouteObjectList(routeList));
 };
 
-//const router = createCustomBrowserRouter(customRouteList);
-const router = createBrowserRouter(customRouteList);
+const router = createCustomBrowserRouter(customRouteList);
+//const router = createBrowserRouter(customRouteList);
 
 export default router;

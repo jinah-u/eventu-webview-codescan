@@ -12,8 +12,33 @@ import { eventUTheme } from 'styles';
 import { useQueryErrorResetBoundary } from '@tanstack/react-query';
 import FallbackError from 'pages/FallbackError';
 import { ErrorBoundary } from 'react-error-boundary';
+import { useEffect } from 'react';
+import { PostMessageService } from './services';
+
+const postMessageService = new PostMessageService();
+
 function App() {
   const { reset } = useQueryErrorResetBoundary();
+  useEffect(() => {
+    window.originalOpen = window.open;
+    if (postMessageService.isWebView) {
+      window.open = (
+        url?: string | URL | undefined,
+        target?: string | undefined,
+        features?: string | undefined,
+      ): Window | null => {
+        postMessageService.postMessage({ type: 'open-window', payload: { url } });
+        return null;
+      };
+    }
+
+    postMessageService.postMessage({ type: 'init', payload: {} });
+
+    return () => {
+      window.open = window.originalOpen;
+    };
+  }, []);
+
   return (
     <ErrorBoundary onReset={reset} fallbackRender={FallbackError}>
       <ThemeProvider theme={eventUTheme}>

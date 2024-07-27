@@ -13,6 +13,7 @@ import { PostMessageService } from '../../../services';
 import { EventCard, EventUTypography, InfiniteScroll } from 'components';
 import dayjs from 'dayjs';
 import noResultWriteSrc from '../../../assets/images/pages/mypage/no_result_write.png';
+import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 
 const MoreButtonGroup = styled(ButtonGroup)`
   position: fixed;
@@ -95,7 +96,8 @@ const AuthorProfile = () => {
   const params = useParams();
   const { openAlert } = useModal(messageService);
   const [isMoreMenu, setIsMoreMenu] = useState(false);
-  const navigate = useRoute();
+  // const navigate = useRoute();
+  const navigate = useCustomNavigate();
   const memberId = Number(params.memberId);
   const { data, isError } = useGetMemberProfile(memberId);
   const isReport = useIsReportMember();
@@ -108,7 +110,8 @@ const AuthorProfile = () => {
   const moveMemberReport = () => {
     isReport.mutateAsync(memberId).then(response => {
       if (response.code === '000000') {
-        navigate({ pathname: 'eventAuthorReport', option: { pathParams: { memberId: memberId } } });
+        // navigate({ pathname: 'eventAuthorReport', option: { pathParams: { memberId: memberId } } });
+        navigate(`/event/author/${memberId}/report`);
       } else {
         const errorMsg = response.messages.at(0) || '';
         if (messageService.isWebView) {
@@ -125,7 +128,8 @@ const AuthorProfile = () => {
   };
 
   const goEventDetailPage = (eventId: number) => {
-    navigate({ pathname: 'eventDetail', option: { pathParams: { eventId } } });
+    // navigate({ pathname: 'eventDetail', option: { pathParams: { eventId } } });
+    navigate(`/event/${eventId}`);
   };
 
   useEffect(() => {

@@ -1,0 +1,29 @@
+import { useNavigate, NavigateOptions } from 'react-router-dom';
+import { PostMessageService } from '../services';
+import { Path } from '@remix-run/router/history';
+
+interface CustomNavigateFunction {
+  (to: string | Partial<Path> | number, options?: NavigateOptions): void;
+}
+
+const postMessageService = new PostMessageService();
+
+export const useCustomNavigate = (): ((
+  to: string | Partial<Path> | number,
+  options?: NavigateOptions,
+) => any) => {
+  const navigate = useNavigate();
+  const customNavigate: CustomNavigateFunction = (to: string | Partial<Path> | number, options) => {
+    if (postMessageService.isWebView) {
+      postMessageService.postMessage({ type: 'navigate', payload: { to } });
+    } else {
+      if (typeof to === 'number') {
+        navigate(to);
+      } else {
+        navigate(to, options);
+      }
+    }
+  };
+
+  return customNavigate;
+};

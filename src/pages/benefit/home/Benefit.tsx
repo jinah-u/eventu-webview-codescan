@@ -8,6 +8,7 @@ import attendance from 'assets/images/pages/benefit/item_attendance.png';
 import mission from 'assets/images/pages/benefit/item_mission.png';
 import invite from 'assets/images/pages/benefit/item_invite.png';
 import magazine from 'assets/images/pages/benefit/item_magazine.png';
+import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 
 export interface BenefitHomeMenuItem {
   description: { top: string; bottom: string };
@@ -16,7 +17,7 @@ export interface BenefitHomeMenuItem {
 }
 type BenefitHomeList = BenefitHomeMenuItem[];
 const Benefit = () => {
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
   const menuList: BenefitHomeList = [
     {
       description: { top: '하루에 2번! 잊지말고', bottom: '출석체크' },
@@ -43,7 +44,7 @@ const Benefit = () => {
     <Stack divider={<Divider />}>
       <S.Container>
         <HavePoint />
-        <S.LuckyPrizeButton onClick={() => navigate({ pathname: 'luckyPrize' })}>
+        <S.LuckyPrizeButton onClick={() => navigate('/benefit/drawing')}>
           <S.ButtonLabelBox>
             <S.LabelTextBox>
               <S.TopText>포인트로 응모하는</S.TopText>

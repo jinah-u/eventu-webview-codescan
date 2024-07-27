@@ -10,7 +10,7 @@ import {
   PassCertRequest,
 } from 'types/member';
 import RequestQueue, { TokenType } from './RequestQueue';
-import { AxiosError } from 'axios';
+import { AxiosError, AxiosResponse } from 'axios';
 import { PostMessageService } from './messageService';
 import { Page } from 'types/pagination';
 
@@ -21,19 +21,6 @@ const service = new PostMessageService();
 
 class MonthlyEventService extends Api {
   constructor() {
-    //const { postMessage, clearMessage } = messageStore(state => state);
-    /*const createDeferredMessage = <T>() => {
-      const d = deferred<Message.MessageData<T>>();
-      postMessage(
-        {
-          resolveMessage: clearMessage,
-          rejectMessage: clearMessage,
-        },
-        d,
-      );
-      return d.promise;
-    };*/
-
     super(`${process.env.REACT_APP_REST_API_URL}`);
     this.instance.interceptors.request.use(config => {
       const accessToken = localStorage.getItem('accessToken');
@@ -46,7 +33,7 @@ class MonthlyEventService extends Api {
     });
 
     this.instance.interceptors.response.use(
-      response => {
+      (response: AxiosResponse) => {
         return response;
       },
       (error: AxiosError) => {

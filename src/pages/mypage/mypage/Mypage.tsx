@@ -6,19 +6,22 @@ import * as S from './Mypage.style';
 import { useEffect, useState } from 'react';
 import { InformationOfMemberClass } from '../memberClass/MemberClass';
 import usePointQuery from '../../../queries/usePointQuery';
-import { useNavigate } from 'react-router-dom';
 import { PostMessageService } from '../../../services';
 import Cookies from 'js-cookie';
 import dayjs from 'dayjs';
+import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 
 const postMessageService = new PostMessageService();
 
 const Mypage = () => {
-  const navigate = useNavigate();
-  //const navigate = useRoute();
+  const navigate = useCustomNavigate();
   const goInterestBrandPrize = () => navigate('/mypage/interest-brand-prize');
-  const { data, isSuccess } = useCheckSession(true);
-  const goModifyProfile = () => navigate('/mypage/profile');
+  const { data, isSuccess, refetch } = useCheckSession(true);
+  const goModifyProfile = () => {
+    window.open('/mypage/profile');
+    //navigate('/mypage/profile');
+  };
+
   const goMemberClass = () => navigate('/mypage/member-class');
   // const goModifyProfile = () => to("/event");
   const { useGetInformationOfMemberClass, useGetCurrentHavePoint } = usePointQuery();
@@ -45,16 +48,28 @@ const Mypage = () => {
     }
   }, [data]);
 
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        refetch();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
+
   return (
     <S.Container>
       <S.ProfileContainer>
         <S.ProfileRow>
           <S.ProfileImg src={emptyProfile} srcSet={data?.result?.profileImgUrl} />
           <S.ProfileName>{data?.result?.nickname}</S.ProfileName>
-          <S.ProfileBtn chiptype="outlined" label="프로필관리" onClick={goModifyProfile} />
+          <S.ProfileBtn chiptype="outlined" label="프로필 관리" onClick={goModifyProfile} />
         </S.ProfileRow>
         <S.ProfilePointWrapper>
-          <S.ProfilePoint onClick={() => navigate({ pathname: 'point-history' })}>
+          <S.ProfilePoint onClick={() => navigate('/mypage/point-history')}>
             <S.ProfilePointLabel>보유포인트 &gt;</S.ProfilePointLabel>
             <S.ProfilePointNumber>
               <PointIcon /> {hp?.result?.point ? hp.result.point.toLocaleString() : 0}

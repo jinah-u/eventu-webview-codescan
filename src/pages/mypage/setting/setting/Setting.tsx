@@ -2,6 +2,8 @@ import { useModal, useRoute } from 'hooks';
 import { MenuItem, MenuList } from './component/SettingMenu';
 import { styled } from '@mui/material';
 import { PostMessageService } from 'services';
+import { eventUColor } from '../../../../constants/colors';
+import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
 
 const Container = styled('div')`
   padding: 0;
@@ -10,11 +12,11 @@ const Container = styled('div')`
 const postMessageService = new PostMessageService();
 
 const SettingPage = () => {
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
   const { openConfirm } = useModal(postMessageService);
 
   const handleMovePage = (path: string) => {
-    navigate({ pathname: path as any });
+    navigate(path);
   };
 
   const handleMovePushPage = (path: string) => {
@@ -23,12 +25,19 @@ const SettingPage = () => {
 
   const handleLogout = async () => {
     let confirm = false;
-    console.warn('postMessageService.isWebView :: ', postMessageService.isWebView);
     if (postMessageService.isWebView) {
       confirm =
         (await openConfirm({
           title: [],
-          description: [{ content: '로그아웃 하시겠어요?' }],
+          description: [
+            {
+              content: '로그아웃 하시겠어요?',
+              fontSize: '18px',
+              color: eventUColor.black90,
+              fontFamily: 'Noto Sans KR',
+              fontWeight: '700',
+            },
+          ],
           btns: [
             { title: '취소', btnType: 'primaryOutline' },
             { title: '확인', btnType: 'primaryFilled' },
@@ -47,11 +56,11 @@ const SettingPage = () => {
   return (
     <Container>
       <MenuList>
-        <MenuItem title="계정관리" path="settingAccount" onClick={handleMovePage} />
+        <MenuItem title="계정관리" path="/mypage/setting/account" onClick={handleMovePage} />
         <MenuItem title="알림" onClick={handleMovePushPage} />
-        <MenuItem title="공지사항" path="notice" onClick={handleMovePage} />
-        <MenuItem title="약관 및 정책" path="terms" onClick={handleMovePage} />
-        <MenuItem title="고객센터" path="faq" onClick={handleMovePage} />
+        <MenuItem title="공지사항" path="/mypage/setting/notice" onClick={handleMovePage} />
+        <MenuItem title="약관 및 정책" path="/mypage/setting/terms" onClick={handleMovePage} />
+        <MenuItem title="고객센터" path="/mypage/setting/faq" onClick={handleMovePage} />
         <MenuItem title="버전" secondary={`v${window.Platform?.version || '0.0'}`} />
         <MenuItem title="로그아웃" onClick={handleLogout} />
       </MenuList>

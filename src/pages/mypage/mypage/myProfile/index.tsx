@@ -18,7 +18,8 @@ import { fileUtils } from 'utils';
 import { ModifyProfile } from 'types/member';
 import { useModal, useRoute } from 'hooks';
 import ProfileImageModal from '../component/profileImageModal/ProfileImageModal';
-import { useBlocker, useNavigate } from 'react-router-dom';
+import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
+//import { useBlocker, useNavigate } from 'react-router-dom';
 
 const Container = styled('div')`
   display: flex;
@@ -142,7 +143,7 @@ const MyProfile = () => {
   const defaultImgYn = watch('defaultImgYn');
 
   const isModify = !!(availableNickname || profileImageBase64 || defaultImgYn === 'Y');
-  const navigate = useNavigate();
+  const navigate = useCustomNavigate();
   /*const blocker = useBlocker((args) => {
     const isBlock = isModify && args.historyAction === 'POP';
     if(isBlock) {
@@ -182,7 +183,15 @@ const MyProfile = () => {
       confirm =
         (await openConfirm({
           title: [],
-          description: [{ content: '저장 버튼을 누루지 않으면 \n 변경사항이 반영되지 않아요' }],
+          description: [
+            {
+              content: '저장 버튼을 누루지 않으면 \n 변경사항이 반영되지 않아요',
+              fontSize: '18px',
+              color: eventUColor.black90,
+              fontFamily: 'Noto Sans KR',
+              fontWeight: '700',
+            },
+          ],
           btns: [
             { title: '취소', btnType: 'primaryOutline' },
             { title: '나가기', btnType: 'primaryFilled' },
@@ -220,7 +229,9 @@ const MyProfile = () => {
         await openAlert({
           title: [],
           description: [
-            { content: uploadResponse.messages.at(0) || '일시적인 에러가 발생했습니다.' },
+            {
+              content: uploadResponse.messages.at(0) || '일시적인 에러가 발생했습니다.',
+            },
           ],
           btns: [{ title: '확인', btnType: 'primaryFilled' }],
         });
@@ -240,22 +251,39 @@ const MyProfile = () => {
           if (postMessageService.isWebView) {
             await openAlert({
               title: [],
-              description: [{ content: '변경사항이 적용되었어요' }],
+              description: [
+                {
+                  content: '변경사항이 적용되었어요',
+                  fontSize: '18px',
+                  color: eventUColor.black90,
+                  fontFamily: 'Noto Sans KR',
+                  fontWeight: '700',
+                },
+              ],
               btns: [{ title: '확인', btnType: 'primaryFilled' }],
             });
           } else {
             alert('변경사항이 적용되었어요');
           }
-
-          navigate({
-            pathname: '/mypage',
-          });
+          if (postMessageService.isWebView) {
+            postMessageService.postMessage({ type: 'close-page', payload: {} });
+          } else {
+            navigate('/mypage');
+          }
         } else {
           const errorMsg = response.messages.at(0) || '일시적인 에러가 발생했습니다.';
           if (postMessageService.isWebView) {
             await openAlert({
               title: [],
-              description: [{ content: errorMsg }],
+              description: [
+                {
+                  content: errorMsg,
+                  fontSize: '18px',
+                  color: eventUColor.black90,
+                  fontFamily: 'Noto Sans KR',
+                  fontWeight: '700',
+                },
+              ],
               btns: [{ title: '확인', btnType: 'primaryFilled' }],
             });
           } else {

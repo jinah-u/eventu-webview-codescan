@@ -10,6 +10,8 @@ import { useState } from 'react';
 import { EventService } from 'services/eventService';
 import { snackbarStore } from 'stores';
 import { Event } from 'types/event';
+import { PostMessageService } from '../../../../../services';
+import { useCustomNavigate } from '../../../../../hooks/useCustomNavigate';
 
 const S = {
   BackIcon: styled(ArrowLeftIcon)(() => ({})),
@@ -42,16 +44,21 @@ const S = {
 interface EventDetailHeaderProps {
   eventDetail: UseQueryResult<Event.Response.Detail | null>;
 }
+
+const postMessageService = new PostMessageService();
+
 const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
   const eventService = new EventService();
 
-  const navigate = useRoute();
+  // const navigate = useRoute();
+  const navigate = useCustomNavigate();
   const { openToSnackbar } = snackbarStore();
 
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 
   const handleBack = () => {
-    navigate({ pathname: 'back' });
+    // navigate({ pathname: 'back' });
+    postMessageService.postMessage({ type: 'close-page', payload: {} });
   };
   const handleMore = (ev: React.MouseEvent<any, MouseEvent>) => {
     setMenuAnchor(ev.currentTarget);
@@ -74,17 +81,21 @@ const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
     }
 
     const detailFormValues = eventService.convertEventDetailToFormValues(detail);
-    navigate({
+    /*navigate({
       pathname: 'eventModify',
       option: { pathParams: { eventId: detail.eventId }, state: { detailFormValues } },
-    });
+    });*/
+
+    navigate(`/event/${detail.eventId}/modify`, { state: { detailFormValues } });
   };
 
   const handleClickReport = () => {
-    navigate({
+    /*navigate({
       pathname: 'eventReport',
       option: { pathParams: { eventId: eventDetail.data!.eventId } },
-    });
+    });*/
+
+    navigate(`/event/${eventDetail.data!.eventId}/report`);
   };
 
   return (

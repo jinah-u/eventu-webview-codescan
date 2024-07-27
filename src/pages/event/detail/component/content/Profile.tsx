@@ -3,6 +3,8 @@ import { ReactComponent as UserProfileIcon } from 'assets/icons/ico_user_profile
 import { EventUTypography } from 'components';
 import AspectRatioImage from 'components/image/AspectRatioImage';
 import { useRoute } from 'hooks';
+import { useNavigate } from 'react-router-dom';
+import { useCustomNavigate } from '../../../../../hooks/useCustomNavigate';
 
 const S = {
   Containers: {
@@ -29,16 +31,19 @@ interface ProfileProps {
   isLoading?: boolean;
 }
 const Profile = ({ member, isLoading }: ProfileProps) => {
-  const navigate = useRoute();
+  //const navigate = useRoute();
+  const navigate = useCustomNavigate();
 
   const onClickProfileImage = () => {
     //alert(`navigate /author/${member?.memberId}`);
-    navigate({
+    /*navigate({
       pathname: 'eventAuthorProfile',
       option: {
         pathParams: { memberId: member?.memberId || 0 },
       },
-    });
+    });*/
+
+    navigate(`/event/author/${member?.memberId || 0}`);
   };
 
   return (

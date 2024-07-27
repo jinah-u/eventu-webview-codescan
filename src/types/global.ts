@@ -10,6 +10,13 @@ declare global {
     ReactNativeWebView: { postMessage: (message: string) => void };
     injectObjectJson: () => string;
     eventTarget: EventTarget;
+
+    originalOpen: typeof window.open;
+    open: (
+      url?: string | URL | undefined,
+      target?: string | undefined,
+      features?: string | undefined,
+    ) => Window | null;
   }
 }
 export {};

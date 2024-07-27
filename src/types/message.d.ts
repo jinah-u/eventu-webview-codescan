@@ -23,7 +23,10 @@ declare module Message {
     | 'more-menu'
     | 'open-push-setting'
     | 'open-marketing-push'
-    | 'open-service-push';
+    | 'open-service-push'
+    | 'open-window'
+    | 'navigate'
+    | 'close-page';
   interface InitEvent {
     webViewHeight: number;
   }

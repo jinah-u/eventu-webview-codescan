@@ -21,7 +21,6 @@ const useReceiveMessage = () => {
   const { messageProps } = messageStore(state => state);
   /* 수신된 메시지를 처리하는 함수 */
   const dataHandler = (data: Message.MessageData<Message.MessagePayloadType>) => {
-    setData(JSON.stringify(data));
     const { type, payload } = data;
     if (messageProps) {
       messageProps.resolveMessage(data);
@@ -31,8 +30,6 @@ const useReceiveMessage = () => {
       interceptAsync(routeData).then(routeData => {
         if (!!routeData) {
           const { eventType, path } = routeData;
-          console.warn('path :: ', path);
-          console.warn('eventType :: ', eventType);
           route(routeData);
           eventType === 'pop' ? navigate(-1) : navigate(path, { replace: eventType === 'replace' });
           //eventType === 'pop' ? navigate(path, { replace: true, relative: 'route' }) : navigate(path, { replace: eventType === 'replace' });

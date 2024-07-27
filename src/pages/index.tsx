@@ -15,7 +15,6 @@ import MonthlyEventAddress from './monthlyEvent/address';
 import Mypage from './mypage/mypage/Mypage';
 import InterestBrandPrize from './mypage/interestBrandPrize/InterestBrandPrize';
 import PointHistory from './mypage/pointHistory/PointHistory';
-import ProfileManage from './mypage/profileManage/ProfileManage';
 import MemberClass from './mypage/memberClass/MemberClass';
 import Setting from './mypage/setting/setting/Setting';
 import Faq from './mypage/setting/faq/Faq';
@@ -46,7 +45,6 @@ export {
   Mypage,
   InterestBrandPrize,
   PointHistory,
-  ProfileManage,
   MemberClass,
   Setting,
   Faq,

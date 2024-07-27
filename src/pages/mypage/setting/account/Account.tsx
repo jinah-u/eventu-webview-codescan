@@ -12,6 +12,7 @@ import { ReactComponent as KakaoIcon } from 'assets/icons/ico_sns_kakao.svg';
 import { ReactComponent as AppleIcon } from 'assets/icons/ico_sns_apple.svg';
 import { useCheckSession } from 'queries/useMemberQuery';
 import { useRoute } from 'hooks';
+import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
 
 const Container = styled('div')`
   padding: 0;
@@ -56,7 +57,8 @@ const SNSIcon = styled('div')`
 `;
 
 const Account = () => {
-  const navigate = useRoute();
+  // const navigate = useRoute();
+  const navigate = useCustomNavigate();
   const { data } = useCheckSession(true);
 
   const SnsIcon = () => {
@@ -64,7 +66,7 @@ const Account = () => {
   };
 
   const handleMovePage = (path: string) => {
-    navigate({ pathname: path as any });
+    navigate(path);
   };
 
   return (
@@ -81,8 +83,8 @@ const Account = () => {
             </EmailWrapper>
           </MenuButton>
         </MenuWrapper>
-        <MenuItem title="휴대폰 번호" path="settingAccountPhone" onClick={handleMovePage} />
-        <MenuItem title="회원 탈퇴" path="withdrawAccount" onClick={handleMovePage} />
+        <MenuItem title="휴대폰 번호" path="/mypage/setting/phone" onClick={handleMovePage} />
+        <MenuItem title="회원 탈퇴" path="/mypage/setting/withdraw" onClick={handleMovePage} />
       </MenuList>
     </Container>
   );
