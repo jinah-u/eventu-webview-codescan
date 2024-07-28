@@ -28,9 +28,8 @@ interface Params {
   applicantId?: number;
 }
 
-const messageService = new PostMessageService();
-
 const MonthlyEvent = () => {
+  const messageService = new PostMessageService();
   const { eventId = 0, status = 'inprogress', applicantId = 0 } = useParams() as Params;
   const { data: event, isLoading } = useGetMonthlyEvent(status, Number(eventId));
   const apply = useApplyMonthlyEvent();
@@ -42,7 +41,7 @@ const MonthlyEvent = () => {
     } else {
       await openAlert({
         title: [{ content: '이벤트 응모 완료!' }],
-        description: MODAL.APPLY_COMPLETE_DESC,
+        description: [...MODAL.APPLY_COMPLETE_DESC],
         btns: [{ title: '확인', btnType: 'primaryFilled' }],
       });
     }

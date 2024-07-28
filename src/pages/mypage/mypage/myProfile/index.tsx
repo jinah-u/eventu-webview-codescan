@@ -108,9 +108,8 @@ interface NicknameForm {
   defaultImgYn: 'Y' | 'N';
 }
 
-const postMessageService = new PostMessageService();
-
 const MyProfile = () => {
+  const postMessageService = new PostMessageService();
   const { data: sessionData } = useCheckSession(true);
   const checkNickname = useCheckNickname();
   const updateProfile = useUpdateProfile();

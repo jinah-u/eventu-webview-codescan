@@ -76,9 +76,8 @@ interface WithdrawFormProp {
   isTermsCheck: boolean;
 }
 
-const messageService = new PostMessageService();
-
 const AccountWithdraw = () => {
+  const messageService = new PostMessageService();
   const { openConfirm } = useModal(messageService);
   const {
     setValue,

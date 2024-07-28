@@ -17,10 +17,9 @@ import { Page } from 'types/pagination';
 let isRefreshing = false;
 const requestQueue = new RequestQueue();
 
-const service = new PostMessageService();
-
 class MonthlyEventService extends Api {
   constructor() {
+    const service = new PostMessageService();
     super(`${process.env.REACT_APP_REST_API_URL}`);
     this.instance.interceptors.request.use(config => {
       const accessToken = localStorage.getItem('accessToken');

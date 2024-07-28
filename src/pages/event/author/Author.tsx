@@ -90,9 +90,8 @@ const NoResultWriteIcon = styled(() => <img src={noResultWriteSrc} alt="결과�
 
 const SirenIcon = styled(SirenSvg)(() => ({ height: 24, width: 24 }));
 
-const messageService = new PostMessageService();
-
 const AuthorProfile = () => {
+  const messageService = new PostMessageService();
   const params = useParams();
   const { openAlert } = useModal(messageService);
   const [isMoreMenu, setIsMoreMenu] = useState(false);
@@ -108,23 +107,28 @@ const AuthorProfile = () => {
   });
 
   const moveMemberReport = () => {
-    isReport.mutateAsync(memberId).then(response => {
-      if (response.code === '000000') {
-        // navigate({ pathname: 'eventAuthorReport', option: { pathParams: { memberId: memberId } } });
-        navigate(`/event/author/${memberId}/report`);
-      } else {
-        const errorMsg = response.messages.at(0) || '';
-        if (messageService.isWebView) {
-          openAlert({
-            title: [],
-            description: [{ content: errorMsg }],
-            btns: [{ title: '확인', btnType: 'primaryFilled' }],
-          });
+    isReport
+      .mutateAsync(memberId)
+      .then(response => {
+        if (response.code === '000000') {
+          // navigate({ pathname: 'eventAuthorReport', option: { pathParams: { memberId: memberId } } });
+          navigate(`/event/author/${memberId}/report`);
         } else {
-          alert(errorMsg);
+          const errorMsg = response.messages.at(0) || '';
+          if (messageService.isWebView) {
+            openAlert({
+              title: [],
+              description: [{ content: errorMsg }],
+              btns: [{ title: '확인', btnType: 'primaryFilled' }],
+            });
+          } else {
+            alert(errorMsg);
+          }
         }
-      }
-    });
+      })
+      .finally(() => {
+        setIsMoreMenu(false);
+      });
   };
 
   const goEventDetailPage = (eventId: number) => {

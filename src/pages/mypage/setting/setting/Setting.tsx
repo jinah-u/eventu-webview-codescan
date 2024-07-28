@@ -9,9 +9,8 @@ const Container = styled('div')`
   padding: 0;
 `;
 
-const postMessageService = new PostMessageService();
-
 const SettingPage = () => {
+  const postMessageService = new PostMessageService();
   const navigate = useCustomNavigate();
   const { openConfirm } = useModal(postMessageService);
 

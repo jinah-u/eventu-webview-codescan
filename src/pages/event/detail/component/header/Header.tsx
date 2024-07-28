@@ -45,9 +45,8 @@ interface EventDetailHeaderProps {
   eventDetail: UseQueryResult<Event.Response.Detail | null>;
 }
 
-const postMessageService = new PostMessageService();
-
 const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
+  const postMessageService = new PostMessageService();
   const eventService = new EventService();
 
   // const navigate = useRoute();

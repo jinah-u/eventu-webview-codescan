@@ -35,14 +35,13 @@ const BackBtn = styled(SearchleftArrow)({
   marginRight: '12px',
 });
 
-const postMessageService = new PostMessageService();
-
 const SearchHeader = ({
   inputText,
   setInputText,
   isResearching,
   setIsResearching,
 }: SearchHeaderProps) => {
+  const postMessageService = new PostMessageService();
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useRoute();
   const [searchParams, setSearchParms] = useSearchParams();

@@ -15,9 +15,12 @@ import { ErrorBoundary } from 'react-error-boundary';
 import { useEffect } from 'react';
 import { PostMessageService } from './services';
 
-const postMessageService = new PostMessageService();
+const eventTarget = new EventTarget();
+window.eventTarget = eventTarget;
 
 function App() {
+  const postMessageService = new PostMessageService();
+
   const { reset } = useQueryErrorResetBoundary();
   useEffect(() => {
     window.originalOpen = window.open;

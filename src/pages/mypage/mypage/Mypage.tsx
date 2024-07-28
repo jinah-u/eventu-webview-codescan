@@ -11,9 +11,8 @@ import Cookies from 'js-cookie';
 import dayjs from 'dayjs';
 import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 
-const postMessageService = new PostMessageService();
-
 const Mypage = () => {
+  const postMessageService = new PostMessageService();
   const navigate = useCustomNavigate();
   const goInterestBrandPrize = () => navigate('/mypage/interest-brand-prize');
   const { data, isSuccess, refetch } = useCheckSession(true);

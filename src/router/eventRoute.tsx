@@ -102,6 +102,7 @@ const eventRoute: CustomRouteObject = {
         leftBtn: { type: 'back' },
         isHeader: true,
         isBottomTab: false,
+        isPullRequestLoading: true,
       },
     },
     {
@@ -129,6 +130,7 @@ const eventRoute: CustomRouteObject = {
         rightBtn: { type: 'home' },
         isHeader: true,
         isBottomTab: false,
+        isPullRequestLoading: true,
       },
     },
     {
@@ -156,6 +158,7 @@ const eventRoute: CustomRouteObject = {
         leftBtn: { type: 'back' },
         isHeader: true,
         isBottomTab: false,
+        isPullRequestLoading: true,
       },
     },
     {

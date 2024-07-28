@@ -6,12 +6,12 @@ interface CustomNavigateFunction {
   (to: string | Partial<Path> | number, options?: NavigateOptions): void;
 }
 
-const postMessageService = new PostMessageService();
-
 export const useCustomNavigate = (): ((
   to: string | Partial<Path> | number,
   options?: NavigateOptions,
 ) => any) => {
+  const postMessageService = new PostMessageService();
+
   const navigate = useNavigate();
   const customNavigate: CustomNavigateFunction = (to: string | Partial<Path> | number, options) => {
     if (postMessageService.isWebView) {

@@ -14,9 +14,6 @@ const useReceiveMessage = () => {
 
   const { interceptAsync } = useRouteInterceptor();
 
-  const eventTarget = new EventTarget();
-  window.eventTarget = eventTarget;
-
   /* message store */
   const { messageProps } = messageStore(state => state);
   /* 수신된 메시지를 처리하는 함수 */
@@ -46,7 +43,7 @@ const useReceiveMessage = () => {
 
     if (type === 'access-token') {
       const { accessToken } = payload as unknown as { accessToken: string };
-      eventTarget.dispatchEvent(
+      window.eventTarget.dispatchEvent(
         new CustomEvent<{ key: string; value: string }>('access-token', {
           detail: {
             key: 'access-token',
@@ -57,7 +54,7 @@ const useReceiveMessage = () => {
     }
 
     if (type === 'more-menu') {
-      eventTarget.dispatchEvent(
+      window.eventTarget.dispatchEvent(
         new CustomEvent<{ key: string; value: string }>('more-menu', {
           detail: {
             key: 'more-menu',
@@ -68,7 +65,7 @@ const useReceiveMessage = () => {
     }
 
     if (type === 'pass-phone') {
-      eventTarget.dispatchEvent(
+      window.eventTarget.dispatchEvent(
         new CustomEvent<{ key: string; value: string }>('pass-phone', {
           detail: {
             key: 'pass-phone',

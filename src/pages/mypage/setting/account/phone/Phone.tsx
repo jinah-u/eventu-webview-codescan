@@ -25,9 +25,8 @@ interface AccountPhoneForm {
   phoneNum: string;
 }
 
-const messageService = new PostMessageService();
-
 const AccountPhone = () => {
+  const messageService = new PostMessageService();
   const { data, isLoading, refetch } = useCheckSession(true);
   const passPhone = useRequestPassPhone();
   const { openAlert } = useModal(messageService);

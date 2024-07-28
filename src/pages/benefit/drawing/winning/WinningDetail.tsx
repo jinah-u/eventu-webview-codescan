@@ -44,9 +44,8 @@ const WarnningText = styled('span')`
   line-height: 18px;
 `;
 
-const service = new PostMessageService();
-
 const WinningDetail = () => {
+  const service = new PostMessageService();
   const { openToSnackbar } = snackbarStore();
   const { fileDown } = usePostMessage(service);
   const [startAnimation, setStartAnimation] = useState(0);

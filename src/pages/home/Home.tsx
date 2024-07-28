@@ -29,9 +29,8 @@ import {
 import { dateTimeUtils } from 'utils';
 import { useCustomNavigate } from '../../hooks/useCustomNavigate';
 
-const service = new PostMessageService();
-
 const Home = () => {
+  const service = new PostMessageService();
   const { openHomeBanner } = useHomeModal(service);
   const appStorage = useAppStorage();
 

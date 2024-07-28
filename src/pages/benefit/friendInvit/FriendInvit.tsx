@@ -12,9 +12,8 @@ import { useModal, usePostMessage } from '../../../hooks';
 import { eventUColor } from '../../../constants/colors';
 import { snackbarStore } from '../../../stores';
 
-const messageService = new PostMessageService();
-
 const FriendInvit = () => {
+  const messageService = new PostMessageService();
   const { data } = useGetMyInviteCode();
   const registerInviteCode = useRegisterInviteCode();
   const { openAlert } = useModal(messageService);

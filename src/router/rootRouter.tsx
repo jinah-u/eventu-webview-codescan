@@ -8,16 +8,13 @@ import monthlyEventRoute from './monthlyEventRoute';
 import Feed from '../pages/feed/Feed';
 import { PostMessageService } from '../services';
 
-const service = new PostMessageService();
-
-const handleRouteEvent = async (routeEvent: Message.RouteEvent) => {
-  console.warn(routeEvent);
+const handleRouteEvent = async (routeEvent: Message.RouteEvent, service: PostMessageService) => {
   service.postMessage({ type: 'route', payload: routeEvent });
   return true;
 };
 
 export type CustomRouteObject = RouteObject & {
-  routeEvent?: Message.RouteEvent;
+  routeEvent?: Message.RouteEvent & { isPullRequestLoading?: boolean };
   children?: CustomRouteObject[];
 };
 
@@ -39,6 +36,7 @@ const customRouteList: CustomRouteObject[] = [
           direction: 'left',
           isBottomTab: true,
           isHeader: true,
+          isPullRequestLoading: true,
           leftBtn: { type: 'notification' },
           rightBtn: { type: 'search' },
         },
@@ -79,13 +77,14 @@ const customRouteList: CustomRouteObject[] = [
 ];
 
 const convertRouteObjectList = (routeList: CustomRouteObject[]): RouteObject[] => {
+  const service = new PostMessageService();
   return routeList.map(route => {
     return {
       ...route,
       children: !!route.children ? convertRouteObjectList(route.children) : undefined,
       loader: async (args, handlerCtx) => {
         console.warn(route.routeEvent);
-        return route.routeEvent ? handleRouteEvent(route.routeEvent) : () => {};
+        return route.routeEvent ? handleRouteEvent(route.routeEvent, service) : () => {};
       },
     } as RouteObject;
   });

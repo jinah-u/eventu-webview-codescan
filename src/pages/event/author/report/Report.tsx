@@ -65,9 +65,8 @@ const Footer = styled('div')`
   padding: 4px 20px;
 `;
 
-const messageService = new PostMessageService();
-
 const AuthorReport = () => {
+  const messageService = new PostMessageService();
   const params = useParams();
   const navigation = useNavigate();
   const { openConfirm, openAlert } = useModal(messageService);
