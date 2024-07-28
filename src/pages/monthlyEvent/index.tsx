@@ -1,12 +1,11 @@
 import { Container, styled } from '@mui/material';
 import { EventUBtn } from 'components';
 import { useApplyMonthlyEvent, useGetMonthlyEvent } from '../../queries/useMonthlyEventQuery';
-import { useNavigate, useParams } from 'react-router-dom';
-import { useModal, useRoute } from 'hooks';
+import { useParams } from 'react-router-dom';
+import { useModal } from 'hooks';
 import { PostMessageService } from 'services';
 import { MODAL } from '../../constants/monthlyEvent';
 import { eventUColor } from '../../constants/colors';
-import dayjs from 'dayjs';
 import { MonthlyEventResponse } from 'types/monthlyEvent';
 
 const EventImage = styled('img')({
@@ -34,12 +33,8 @@ const messageService = new PostMessageService();
 const MonthlyEvent = () => {
   const { eventId = 0, status = 'inprogress', applicantId = 0 } = useParams() as Params;
   const { data: event, isLoading } = useGetMonthlyEvent(status, Number(eventId));
-  // const {data: myEventAddress} = useGetMyEventAddress(applicantId);
   const apply = useApplyMonthlyEvent();
   const { openAlert } = useModal(messageService);
-
-  // const navigator = useNavigate();
-  const navigate = useRoute();
 
   const openApplyCompleteModal = async () => {
     if (!messageService.isWebView) {
@@ -58,7 +53,7 @@ const MonthlyEvent = () => {
       .mutateAsync(eventId)
       .then(async response => {
         await openApplyCompleteModal();
-        navigate({ pathname: 'back' });
+        messageService.postMessage({ type: 'close-page', payload: {} });
       })
       .catch(async reason => {
         const errorMsg = reason?.response.data.messages.at(0);

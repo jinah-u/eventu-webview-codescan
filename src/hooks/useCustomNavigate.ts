@@ -15,8 +15,10 @@ export const useCustomNavigate = (): ((
   const navigate = useNavigate();
   const customNavigate: CustomNavigateFunction = (to: string | Partial<Path> | number, options) => {
     if (postMessageService.isWebView) {
+      console.warn('postMessageService.isWebView :: ', postMessageService.isWebView);
       postMessageService.postMessage({ type: 'navigate', payload: { to } });
     } else {
+      console.warn('postMessageService.isWebView :: ', postMessageService.isWebView);
       if (typeof to === 'number') {
         navigate(to);
       } else {

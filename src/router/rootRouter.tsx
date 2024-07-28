@@ -55,6 +55,7 @@ const customRouteList: CustomRouteObject[] = [
           eventType: 'push',
           direction: 'left',
           isHeader: false,
+          isBottomTab: false,
         },
       },
       { path: 'design-system', element: <DesignSystem /> },

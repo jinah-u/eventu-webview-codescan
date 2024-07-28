@@ -3,6 +3,7 @@ import ListContainer from './ListContainer';
 import { styled } from '@mui/material';
 import EventUTypography from 'components/typography/EventUTypography';
 import { useRoute } from '../../hooks';
+import { useCustomNavigate } from '../../hooks/useCustomNavigate';
 
 type EventListType = 'default' | 'home';
 
@@ -17,7 +18,7 @@ const EventContents = styled('div')({
   gap: 16,
 });
 const EventList = ({ listType, items, total }: EventListProps) => {
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
 
   return (
     <ListContainer
@@ -32,7 +33,7 @@ const EventList = ({ listType, items, total }: EventListProps) => {
         </EventUTypography>
       }
       bottomBtnTitle="마감임박 이벤트 보러가기"
-      bottomBtnOnClick={() => navigate({ pathname: 'endline' })}
+      bottomBtnOnClick={() => navigate('/event/endline')}
       bottomBtnDisabled={total === 0}>
       <EventContents>
         {items?.map(({ onClick, ...item }, index) => (

@@ -4,6 +4,7 @@ import defaultImage from 'assets/images/card/default_one_click_event.png';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useRoute } from '../../hooks';
+import { useCustomNavigate } from '../../hooks/useCustomNavigate';
 
 export interface OneClickEventCardProps extends CardProps {
   eventId: number;
@@ -99,7 +100,7 @@ const MonthlyEventCard = ({
   onFinish,
   ...props
 }: OneClickEventCardProps) => {
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
   //const navigate = useNavigate();
 
   const handleFinish = () => {
@@ -107,8 +108,7 @@ const MonthlyEventCard = ({
   };
 
   const handleMoveDetail = (eventId: number) => {
-    //navigate(`/monthly-event/inprogress/${eventId}`);
-    navigate({ pathname: 'monthlyEvent', option: { pathParams: { eventId } } });
+    navigate(`/monthly-event/inprogress/${eventId}`);
   };
 
   return (

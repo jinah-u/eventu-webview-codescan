@@ -17,7 +17,7 @@ import mockBrandPrize3 from 'assets/images/brandPrizes/mock_brand_prize_3.png';
 import mockMagazineMain1 from 'assets/images/pages/magazine/image_main_1.png';
 import useSearchQuery from 'queries/useSearchQuery';
 import { useEffect, useState } from 'react';
-import { useAppStorage, useRoute } from 'hooks';
+import { useAppStorage } from 'hooks';
 import { SearchEventResponse } from 'Search';
 import { PostMessageService } from 'services';
 import useHomeModal from './component/modal/homeModal.hook';
@@ -27,10 +27,11 @@ import {
   HOME_BANNER_SESSION_STORAGE_KEY,
 } from 'constants/home';
 import { dateTimeUtils } from 'utils';
+import { useCustomNavigate } from '../../hooks/useCustomNavigate';
+
+const service = new PostMessageService();
 
 const Home = () => {
-  const service = new PostMessageService();
-
   const { openHomeBanner } = useHomeModal(service);
   const appStorage = useAppStorage();
 
@@ -41,7 +42,8 @@ const Home = () => {
   const [endlineTotal, setEndlineTotal] = useState<number>(0);
   const [endlineEventList, setEndlineEventList] = useState<SearchEventResponse[]>();
 
-  const navigate = useRoute();
+  // const navigate = useRoute();
+  const navigate = useCustomNavigate();
 
   // 홈 바텀시트 배너
   useEffect(() => {
@@ -108,7 +110,9 @@ const Home = () => {
   }, [search]);
 
   const handleClickBrandPrize = (keywordId: number) => {
-    navigate({ pathname: 'popular', option: { pathParams: { keywordId } } });
+    //navigate({ pathname: 'popular', option: { pathParams: { keywordId } } });
+
+    navigate(`'/event/popular/${keywordId}'`);
   };
 
   return (
@@ -142,10 +146,7 @@ const Home = () => {
               ? item.keyword_nms.split(',').map(nm => nm.substring(1, nm.length - 1))
               : [],
             onClick: () => {
-              navigate({
-                pathname: 'eventDetail',
-                option: { pathParams: { eventId: item.event_id } },
-              });
+              navigate(`/event/${item.event_id}`);
             },
           }))}
           total={endlineTotal}
