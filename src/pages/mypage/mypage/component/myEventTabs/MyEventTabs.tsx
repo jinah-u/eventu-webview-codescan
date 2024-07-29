@@ -42,8 +42,7 @@ const MyEventTabs = () => {
 
   useEffect(() => {
     const yPosition = sessionStorage.getItem(`my-event-scroll-${activeTab}`);
-    if (!!yPosition)
-      setTimeout(() => window.scrollTo({ left: 0, top: Number(yPosition), behavior: 'smooth' }), 0);
+    if (!!yPosition) setTimeout(() => window.scrollTo({ left: 0, top: Number(yPosition) }), 0);
   }, [activeTab]);
   // 스크롤 제어 [end]
 

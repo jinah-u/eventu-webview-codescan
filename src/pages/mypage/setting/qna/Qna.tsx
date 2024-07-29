@@ -2,7 +2,7 @@ import { InfiniteScroll } from 'components';
 import * as S from './Qna.style';
 import { List, Item } from 'components/lists/settingList/SettingList';
 import useCsQuery from 'queries/useCsQuery';
-import { QNA_STATUS_CD_DATA } from 'constants/cs';
+import { QNA_STATUS_CD, QNA_STATUS_CD_DATA } from 'constants/cs';
 import { useRoute } from 'hooks';
 import { useEffect, useState } from 'react';
 import { QnaSummary } from 'types/cs';
@@ -32,42 +32,38 @@ const QnaPage = () => {
 
   return (
     <S.Container>
-      {!qnaResult.isLoading && (
+      {!qnaResult.isLoading && !!qnaResult.data && (
         <>
-          {!!qnaResult.data && (
-            <>
-              <>
-                {qnaList.length > 0 && (
-                  <InfiniteScroll useInfiniteQueryResult={qnaResult}>
-                    <List style={{ marginBottom: 64 }}>
-                      {qnaList.length > 0 &&
-                        qnaList.map(({ qnaId, qnaStatusCd, questionTitle }) => (
-                          <Item
-                            key={qnaId}
-                            onClick={() => handleClickQna(qnaId)}
-                            title={
-                              <S.Title>
-                                <S.TitleText>{questionTitle}</S.TitleText>
-                                <S.StatusText qnaStatusCd={qnaStatusCd}>
-                                  {QNA_STATUS_CD_DATA[qnaStatusCd].label}
-                                </S.StatusText>
-                              </S.Title>
-                            }
-                          />
-                        ))}
-                    </List>
-                  </InfiniteScroll>
-                )}
-              </>
-              {qnaList.length === 0 && (
-                <S.NoResultContainer>
-                  <S.NoResultContentContainer>
-                    <S.NoResultWriteIcon />
-                    문의한 내용이 없어요
-                  </S.NoResultContentContainer>
-                </S.NoResultContainer>
-              )}
-            </>
+          {qnaList.length > 0 && (
+            <InfiniteScroll useInfiniteQueryResult={qnaResult}>
+              <List style={{ marginBottom: 64 }}>
+                {qnaList.length > 0 &&
+                  qnaList.map(({ qnaId, qnaStatusCd, questionTitle }) => (
+                    <Item
+                      key={qnaId}
+                      onClick={() => handleClickQna(qnaId)}
+                      title={
+                        <S.Title>
+                          <S.TitleText>{questionTitle}</S.TitleText>
+                          <S.StatusText qnaStatusCd={qnaStatusCd}>
+                            {qnaStatusCd === QNA_STATUS_CD.답변완료
+                              ? QNA_STATUS_CD_DATA[QNA_STATUS_CD.답변완료].label
+                              : QNA_STATUS_CD_DATA[QNA_STATUS_CD.답변대기].label}
+                          </S.StatusText>
+                        </S.Title>
+                      }
+                    />
+                  ))}
+              </List>
+            </InfiniteScroll>
+          )}
+          {qnaList.length === 0 && (
+            <S.NoResultContainer>
+              <S.NoResultContentContainer>
+                <S.NoResultWriteIcon />
+                문의한 내용이 없어요
+              </S.NoResultContentContainer>
+            </S.NoResultContainer>
           )}
         </>
       )}

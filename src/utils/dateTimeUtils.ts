@@ -6,6 +6,7 @@ import localizedFormat from 'dayjs/plugin/localizedFormat';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import updateLocale from 'dayjs/plugin/updateLocale';
 import duration from 'dayjs/plugin/duration';
+import minMax from 'dayjs/plugin/minMax';
 
 type DifferenceUnit = 'day' | 'hour' | 'minute' | 'second';
 interface DateTimeUtils {
@@ -42,8 +43,8 @@ const dateTimeUtils: DateTimeUtils = {
     // 상대 시간 플러그인 추가
     dayjs.extend(relativeTime);
     console.log(dayjs().add(12, 'days').add(23, 'hours').fromNow(true));
-
     dayjs.extend(duration);
+    dayjs.extend(minMax);
   },
   today() {
     return dayjs();

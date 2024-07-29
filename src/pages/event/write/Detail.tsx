@@ -41,6 +41,7 @@ import { detailFormDefaultValues, UPLOAD } from 'constants/eventWrite';
 import { Box } from '@mui/material';
 import useRouteInterceptor from 'hooks/useRouteInterceptor';
 import { useTempSave } from 'hooks/useTempSave.hook';
+import dayjs from 'dayjs';
 
 const EventWriteDetailPage = () => {
   const location = useLocation();
@@ -55,9 +56,7 @@ const EventWriteDetailPage = () => {
   const { openCropBase64 } = useImgCrop(postMessageService);
   const {
     openSelectEventApplyTypeId,
-    openPickerEventStartDt,
-    openPickerEventEndDt,
-    openPickerAnnouncementDt,
+    openDatePicker,
     openConfirmOnBackPress,
     openConfirmRegister,
     openAlertRegisterComplete,
@@ -493,7 +492,10 @@ const EventWriteDetailPage = () => {
                           selected={!!value.eventStartDt}
                           value={value.eventStartDt}
                           onClick={async () => {
-                            const result = await openPickerEventStartDt(value.eventStartDt);
+                            const result = await openDatePicker({
+                              selectedDate: value.eventStartDt,
+                              enabledToDate: watchValues.eventDtRange?.eventEndDt,
+                            });
                             !!result
                               ? onChange({ ...value, eventStartDt: result })
                               : onChange(value);
@@ -509,7 +511,17 @@ const EventWriteDetailPage = () => {
                           selected={!!value.eventEndDt}
                           value={value.eventEndDt}
                           onClick={async () => {
-                            const result = await openPickerEventEndDt(value.eventEndDt);
+                            const result = await openDatePicker({
+                              selectedDate: value.eventEndDt,
+                              enabledFromDate: watchValues.eventDtRange?.eventStartDt
+                                ? dayjs
+                                    .max(
+                                      dayjs(watchValues.eventDtRange.eventStartDt),
+                                      dateTimeUtils.today(),
+                                    )!
+                                    .format('YYYY.MM.DD')
+                                : dateTimeUtils.toDayYYYYMMDD(),
+                            });
                             !!result ? onChange({ ...value, eventEndDt: result }) : onChange(value);
                           }}
                           onBlur={onBlur}
@@ -584,7 +596,10 @@ const EventWriteDetailPage = () => {
                         placeholder={value}
                         selected={!!value}
                         onClick={async () => {
-                          const result = await openPickerAnnouncementDt(value);
+                          const result = await openDatePicker({
+                            selectedDate: value,
+                            enabledFromDate: dateTimeUtils.toDayYYYYMMDD(),
+                          });
                           !!result ? onChange(result) : onChange(value);
                         }}
                       />
