@@ -21,14 +21,18 @@ const TermsAnchorBox = styled('div')({
   gap: 8,
 });
 const TermAnchor = styled('a')(({ theme }) => ({
-  ...theme.typography.body2,
+  ...theme.typography.body2B,
+  color: theme.palette.black50.main,
 }));
 const FooterTable = styled('table')(({ theme }) => ({
   ...theme.typography.body3,
   color: theme.palette.black40.main,
 }));
 const TableTd1 = styled('td')({ minWidth: 85 });
-
+const MiddleText = styled('div')(({ theme }) => ({
+  ...theme.typography.body3,
+  color: theme.palette.black50.main,
+}));
 const Footer = () => {
   const navigate = useRoute();
 
@@ -64,6 +68,10 @@ const Footer = () => {
           <TermsDivider orientation="vertical" />
           <TermAnchor onClick={goTermsOfPrivacy}>개인정보처리방침</TermAnchor>
         </TermsAnchorBox>
+        <MiddleText>
+          (주)데이터유니버스는 통신판매 당사자가 아닌 통신판매중개자로 입점 판매가 등록한 상품정보
+          및 거래에 대해 일체 책임을 지지 않습니다.
+        </MiddleText>
         <FooterTable>
           <tbody>
             <tr onClick={goDesignSystemPage}>
@@ -83,8 +91,8 @@ const Footer = () => {
               <td>382-86-01230</td>
             </tr>
             <tr>
-              <TableTd1>통신판매업신고</TableTd1>
-              <td>제2020-서울영등포-1315호</td>
+              <TableTd1>통신판매중개업</TableTd1>
+              <td>통신판매중개업 신고번호: 제2020-서울영등포-1315호</td>
             </tr>
           </tbody>
         </FooterTable>
