@@ -6,6 +6,7 @@ export interface HavePointResponse {
 }
 export interface PointType {
   pointTypeId: number;
+  pageCode: string;
   pointTypeCode: number;
   pointTypeName: string;
   occurrenceType: string;
@@ -20,8 +21,6 @@ export interface PointType {
   accumulationPointApplyYn: string;
   registerDtm: string;
   memberId: number;
-  memberClassId: number;
-  eventParticipantAchievePointId: number;
 }
 export interface PointHistory {
   pointHistoryId: number;
