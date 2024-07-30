@@ -34,6 +34,9 @@ spec:
             - name: nfs
               mountPath: /var/log/nginx
               subPath: App/nginx/dev-webview.eventu.co.kr/log/
+            - name: nfs
+              mountPath: /certs
+              subPath: Cert
       imagePullSecrets:
         - name: ghcrsecret
       volumes:
