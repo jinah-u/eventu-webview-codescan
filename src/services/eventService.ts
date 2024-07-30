@@ -6,6 +6,26 @@ import { dateTimeUtils } from 'utils';
 class EventService extends Api {
   constructor() {
     super(`${process.env.REACT_APP_REST_API_URL}/v1/events`);
+
+    this.instance.interceptors.request.use(config => {
+      const accessToken = localStorage.getItem('accessToken');
+      config.headers.set('Authorization', `Bearer ${accessToken}`);
+
+      if (process.env.REACT_APP_REST_ENV === 'DEV') {
+        config.headers.set('Authorization', 'KJOR756465');
+      }
+
+      return config;
+    });
+
+    this.instance.interceptors.response.use(
+      response => {
+        return response;
+      },
+      error => {
+        return Promise.reject(error);
+      },
+    );
   }
 
   // 코드성 데이터 조회
