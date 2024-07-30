@@ -41,7 +41,6 @@ const Home = () => {
   const [endlineTotal, setEndlineTotal] = useState<number>(0);
   const [endlineEventList, setEndlineEventList] = useState<SearchEventResponse[]>();
 
-  // const navigate = useRoute();
   const navigate = useCustomNavigate();
 
   // 홈 바텀시트 배너
@@ -111,7 +110,7 @@ const Home = () => {
   const handleClickBrandPrize = (keywordId: number) => {
     //navigate({ pathname: 'popular', option: { pathParams: { keywordId } } });
 
-    navigate(`'/event/popular/${keywordId}'`);
+    navigate(`/event/popular/${keywordId}`);
   };
 
   return (

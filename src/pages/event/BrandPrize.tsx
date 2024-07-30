@@ -8,7 +8,7 @@ import ListTabs from '../../components/lists/ListTabs';
 import { InfiniteScroll } from '../../components';
 import { styled } from '@mui/material';
 import BrandPrizeItem from '../../components/lists/brandPrizeList/BrandPrizeItem';
-import { useRoute } from '../../hooks';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 const BrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -26,7 +26,7 @@ const BrandPrizeItemsWrapper = styled('div')({
 });
 
 const BrandPrize = () => {
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
 
   const [activeTab, setActiveTab] = useState<number>(0);
   const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
@@ -95,7 +95,7 @@ const BrandPrize = () => {
   });
 
   const handleClickBrandPrizeItem = (keywordId: number) => {
-    navigate({ pathname: 'brandPrizeDetail', option: { pathParams: { keywordId: keywordId } } });
+    navigate(`/event/brand-prize/${keywordId}`);
   };
 
   return (

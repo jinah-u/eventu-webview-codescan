@@ -5,7 +5,6 @@ import dayjs from 'dayjs';
 import useEventQuery from 'queries/useEventQuery';
 import { useEffect, useState } from 'react';
 import * as S from './MyEventTabs.style';
-import { useRoute } from 'hooks';
 import { snackbarStore } from 'stores';
 import { Event } from 'types/event';
 import { useCustomNavigate } from '../../../../../hooks/useCustomNavigate';
@@ -21,7 +20,6 @@ const MyEventTabs = () => {
   const queryResult = useEventQuery.useMyEventListInfiniteQuery(activeTab);
   const total = queryResult.data?.pages.at(-1)?.pagination.total || 0;
 
-  //const navigate = useRoute();
   const navigate = useCustomNavigate();
   const { openToSnackbar } = snackbarStore();
 

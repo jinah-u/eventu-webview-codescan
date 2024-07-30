@@ -3,8 +3,8 @@ import BrandPrizeNameTag from 'components/nameTag/BrandPrizeNameTag';
 import NaviNameTag from 'components/nameTag/NaviNameTag';
 import useKeywordQuery from 'queries/useKeywordQuery';
 import { eventStore } from 'stores';
-import { useRoute } from 'hooks';
 import * as S from './InterestBrandPrize.style';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 interface InterestKeyword extends Keyword.Keyword {
   isInterest: boolean;
@@ -16,7 +16,7 @@ const InterestBrandPrizePage = () => {
   const { keywordCategories } = eventStore();
   const { mutateAsync: setInterest } = useKeywordQuery.useSetInterestQuery();
 
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
 
   // 서버 데이터를 클라이언트 데이터로 변환
   useEffect(() => {
@@ -35,10 +35,10 @@ const InterestBrandPrizePage = () => {
   }, [serverInterestList.data, keywordCategories]);
 
   const goBrandPrizeDetail = (keywordId: number) => {
-    navigate({ pathname: 'brandPrizeDetail', option: { pathParams: { keywordId } } });
+    navigate(`/event/brand-prize/${keywordId}`);
   };
   const goBrandPrize = () => {
-    navigate({ pathname: 'brandPrize' });
+    navigate(`/event/brand-prize`);
   };
   const handleClickSubscribeButton = async (clickedItem: InterestKeyword) => {
     await setInterest({ keywordId: clickedItem.keywordId!, isInterest: !clickedItem.isInterest });

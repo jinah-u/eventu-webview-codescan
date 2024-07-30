@@ -1,6 +1,7 @@
 import { EventUBtn } from 'components';
 import { eventUColor } from 'constants/colors';
-import { useModal, usePostMessage, useRoute } from 'hooks';
+import { useModal, usePostMessage } from 'hooks';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useState } from 'react';
 import { PostMessageService } from 'services';
 import { dateTimeUtils } from 'utils';
@@ -10,7 +11,7 @@ const WebViewInterfaceTest = () => {
   const { modal, imgCrop, storage, loading, externalBrowser, shareSheet } =
     usePostMessage(instance);
   const { openLuckPrize, openDatePicker, openSelect } = useModal(instance);
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
   const [promiseData, setPromiseData] = useState('');
   const [selectedOption, setSelectedOption] = useState('선택2');
   const handleClick = async () => {
@@ -225,16 +226,12 @@ const WebViewInterfaceTest = () => {
         </li>
 
         <li>
-          <EventUBtn
-            buttontype="primaryOutline"
-            onClick={() => navigate({ pathname: 'eventRegister' })}>
+          <EventUBtn buttontype="primaryOutline" onClick={() => navigate('/event/0/register')}>
             이벤트 글쓰기
           </EventUBtn>
         </li>
         <li>
-          <EventUBtn
-            buttontype="primaryOutline"
-            onClick={() => navigate({ pathname: 'eventRegister' })}>
+          <EventUBtn buttontype="primaryOutline" onClick={() => navigate('/event/0/register')}>
             interface
           </EventUBtn>
         </li>

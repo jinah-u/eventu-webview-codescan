@@ -16,7 +16,7 @@ import { PostMessageService } from 'services';
 import useImgCrop from 'hooks/useImgCrop.hook';
 import { fileUtils } from 'utils';
 import { ModifyProfile } from 'types/member';
-import { useModal, useRoute } from 'hooks';
+import { useModal } from 'hooks';
 import ProfileImageModal from '../component/profileImageModal/ProfileImageModal';
 import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
 //import { useBlocker, useNavigate } from 'react-router-dom';
@@ -116,7 +116,6 @@ const MyProfile = () => {
   const uploadProfileImageFile = useUploadProfileImage();
   const { openConfirm, openAlert } = useModal(postMessageService);
   const { openCropBase64 } = useImgCrop(postMessageService);
-  const route = useRoute();
   const [profileImageBase64, setProfileImageBase64] = useState<string | null>(null);
   const [availableNickname, setAvailableNickname] = useState<boolean>(false);
   const [isOpenModal, setIsOpenModal] = useState(false);

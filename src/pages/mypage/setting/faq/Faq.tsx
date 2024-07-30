@@ -4,7 +4,7 @@ import { List, ExpandableItem } from 'components/lists/settingList/SettingList';
 import useCsQuery from 'queries/useCsQuery';
 import { useState } from 'react';
 import { ReactComponent as PenIcon } from 'assets/icons/ico_pen.svg';
-import { useRoute } from 'hooks';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 const S = {
   Container: styled('div')``,
@@ -27,7 +27,7 @@ const S = {
 };
 
 const FaqPage = () => {
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
 
   const faqResult = useCsQuery.useFaqInfiniteQuery();
   const [activeItemId, setActiveItemId] = useState<number>(0);
@@ -36,7 +36,7 @@ const FaqPage = () => {
     setActiveItemId(activeItemId === faqId ? 0 : faqId);
   };
   const handleClickQnaButton = () => {
-    navigate({ pathname: 'qna' });
+    navigate(`/mypage/setting/qna`);
   };
 
   return (

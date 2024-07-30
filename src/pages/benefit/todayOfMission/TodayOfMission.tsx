@@ -3,13 +3,14 @@ import { ItemImg } from './todayOfMission.style';
 import TodayOfMissionPrimary from './components/TodayOfMissionPrimary';
 import MissionListItem, { MissionListItemProps } from './components/MissionListItem';
 import { useEffect, useState } from 'react';
-import { useModal, useRoute } from 'hooks';
+import { useModal } from 'hooks';
 import { PostMessageService } from 'services';
 import attendance from 'assets/images/pages/benefit/item_attendance.png';
 import eventApply from 'assets/images/pages/benefit/item_event_apply.png';
 import feed from 'assets/images/pages/benefit/item_feed.png';
 import { missionStore } from '../../../stores';
 import useMissionQuery from '../../../queries/useMissionQuery';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 type MissionList = MissionListItemProps[];
 const TodayOfMission = () => {
@@ -72,20 +73,20 @@ const TodayOfMission = () => {
   useEffect(() => {
     console.log(list);
   }, [list]);
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
   const handleComplete = async (index: number) => {
     let pointTypeCode = 9;
     if (!list[index].completed) {
       console.log('이동');
       switch (index) {
         case 0:
-          navigate({ pathname: 'attendance' });
+          navigate('/benefit/attendance');
           break;
         case 1:
-          navigate({ pathname: 'event' });
+          navigate('/event');
           break;
         case 2:
-          navigate({ pathname: 'feed' });
+          navigate('feed');
           break;
       }
       return;

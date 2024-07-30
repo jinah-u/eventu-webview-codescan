@@ -1,12 +1,12 @@
 import { styled } from '@mui/material';
 import { List, Item } from 'components/lists/settingList/SettingList';
 import { TERMS_CD_DATA } from 'constants/cs';
-import { useRoute } from 'hooks';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 const Container = styled('div')``;
 
 const TermsPage = () => {
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
 
   return (
     <Container>
@@ -18,12 +18,7 @@ const TermsPage = () => {
             <Item
               key={termsCd}
               title={termsTitle}
-              onClick={() =>
-                navigate({
-                  pathname: 'termsDetail',
-                  option: { overrides: { title: termsTitle }, pathParams: { termsCd } },
-                })
-              }
+              onClick={() => navigate(`/mypage/setting/terms/${termsCd}`)}
             />
           ))}
       </List>

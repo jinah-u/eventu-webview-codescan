@@ -1,5 +1,6 @@
 import { styled } from '@mui/material';
-import { useModal, useRoute } from 'hooks';
+import { useModal } from 'hooks';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import useCsQuery from 'queries/useCsQuery';
 import { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
@@ -19,7 +20,7 @@ const TermsDetailPage = () => {
   const msgService = new PostMessageService();
   const { openAlert } = useModal(msgService);
 
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
 
   useEffect(() => {
     if (termsDetail.error) {
@@ -33,7 +34,7 @@ const TermsDetailPage = () => {
         } else {
           alert('약관을 찾을 수 없었어요');
         }
-        navigate({ pathname: 'back' });
+        navigate(-1);
       })();
     }
   }, [termsDetail.error, msgService.isWebView]);

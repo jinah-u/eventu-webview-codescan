@@ -8,13 +8,14 @@ import { qnaWriteDefaultValues as defaultValues } from 'constants/cs';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { qnaWriteFormSchema } from './schema';
 import useCsQuery from 'queries/useCsQuery';
-import { useModal, useRoute } from 'hooks';
+import { useModal } from 'hooks';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 const QnaWritePage = () => {
   const msgService = new PostMessageService();
   const { isWebView } = msgService;
 
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
   const { openSelect, openConfirm, openAlert } = useModal(msgService);
 
   const registerQna = useCsQuery.useRegisterQnaQuery();
@@ -50,7 +51,7 @@ const QnaWritePage = () => {
               })
             : window.alert('문의 접수되었어요. 답변은 1:1 문의에서 확인하세요');
 
-          navigate({ pathname: 'back' });
+          navigate(-1);
         })
         .catch(async ex => {
           await openAlert({
