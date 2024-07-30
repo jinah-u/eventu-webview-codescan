@@ -5,12 +5,10 @@ import { ReactComponent as MoreIcon } from 'assets/icons/secondary_ico_more.svg'
 import { ReactComponent as SirenIcon } from 'assets/icons/ico_siren.svg';
 import { ReactComponent as PenIcon } from 'assets/icons/ico_pen.svg';
 import dayjs from 'dayjs';
-import { useRoute } from 'hooks';
 import { useState } from 'react';
 import { EventService } from 'services/eventService';
 import { snackbarStore } from 'stores';
 import { Event } from 'types/event';
-import { PostMessageService } from '../../../../../services';
 import { useCustomNavigate } from '../../../../../hooks/useCustomNavigate';
 
 const S = {
@@ -46,18 +44,15 @@ interface EventDetailHeaderProps {
 }
 
 const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
-  const postMessageService = new PostMessageService();
   const eventService = new EventService();
 
-  // const navigate = useRoute();
   const navigate = useCustomNavigate();
   const { openToSnackbar } = snackbarStore();
 
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 
   const handleBack = () => {
-    // navigate({ pathname: 'back' });
-    postMessageService.postMessage({ type: 'close-page', payload: {} });
+    navigate(-1);
   };
   const handleMore = (ev: React.MouseEvent<any, MouseEvent>) => {
     setMenuAnchor(ev.currentTarget);
@@ -85,7 +80,7 @@ const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
       option: { pathParams: { eventId: detail.eventId }, state: { detailFormValues } },
     });*/
 
-    navigate(`/event/${detail.eventId}/modify`, { state: { detailFormValues } });
+    navigate(`/event/${detail.eventId}/modify`);
   };
 
   const handleClickReport = () => {

@@ -10,7 +10,7 @@ import EventUTypography from '../../components/typography/EventUTypography';
 import ListTabs from '../../components/lists/ListTabs';
 import dayjs from 'dayjs';
 import NoEventContainer from '../../components/lists/NoEventContainer';
-import { useRoute } from '../../hooks';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 const EventListContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -31,7 +31,7 @@ const EventItemsWrapper = styled('div')({
 });
 
 const ApplyTypeEvent = () => {
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
 
   const [activeTab, setActiveTab] = useState<number>(0);
   const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
@@ -111,7 +111,7 @@ const ApplyTypeEvent = () => {
   });
 
   const goEventDetailPage = (eventId: number) => {
-    navigate({ pathname: 'eventDetail', option: { pathParams: { eventId } } });
+    navigate(`/event/${eventId}`);
   };
 
   return (

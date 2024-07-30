@@ -3,7 +3,7 @@ import emptyProfile from 'assets/images/empty/empty_profile.png';
 import { useGetMemberProfile, useIsReportMember } from 'queries/useMemberQuery';
 import useEventQuery from 'queries/useEventQuery';
 import { useParams } from 'react-router-dom';
-import { useModal, useRoute } from 'hooks';
+import { useModal } from 'hooks';
 import { useEffect, useRef, useState } from 'react';
 import { Button, ButtonGroup, styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
@@ -95,7 +95,6 @@ const AuthorProfile = () => {
   const params = useParams();
   const { openAlert } = useModal(messageService);
   const [isMoreMenu, setIsMoreMenu] = useState(false);
-  // const navigate = useRoute();
   const navigate = useCustomNavigate();
   const memberId = Number(params.memberId);
   const { data, isError } = useGetMemberProfile(memberId);

@@ -1,7 +1,7 @@
 import mmsNoticeImage from 'assets/images/pages/mms_notice.png';
 import { Box, Container, styled, List, ListItem } from '@mui/material';
 import { eventUColor } from 'constants/colors';
-import { useRoute } from '../../../../hooks';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 const WinningHistoryContainer = styled(Container)`
   position: absolute;
@@ -95,15 +95,10 @@ const ProductListItem = styled(ListItem)`
 `;
 
 const WinningList = () => {
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
 
   const handleClickItem = () => {
-    navigate({
-      pathname: 'luckyPrizeWinningDetail',
-      option: {
-        pathParams: { winningId: 1 },
-      },
-    });
+    navigate(`/benefit/drawing/winning/1`);
   };
 
   return (

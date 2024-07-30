@@ -18,14 +18,15 @@ import { ReactComponent as CheckIcon } from 'assets/icons/ico_check.svg';
 import useTimer from 'hooks/useTimer.hook';
 import ApplyTooltip from './component/tooltip/ApplyTooltip';
 import useVisibilityChange from 'hooks/useVisibilityChange.hook';
-import { usePostMessage, useRoute } from 'hooks';
+import { usePostMessage } from 'hooks';
 import EventDetailHeader from './component/header/Header';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 // TODO: 이벤트 상세 페이지 작업자 : 강위찬
 const EventDetailPage = () => {
   const msgService = new PostMessageService();
 
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
   const pathParams = useParams();
   const eventId = Number(pathParams.eventId) || 0;
 
@@ -80,7 +81,7 @@ const EventDetailPage = () => {
   useEffect(() => {
     if (!eventDetail.isLoading && !eventDetail.data) {
       openAlertNotFound().then(() => {
-        navigate({ pathname: 'back' });
+        navigate(-1);
       });
     }
   }, [eventDetail.data, eventDetail.isLoading]);

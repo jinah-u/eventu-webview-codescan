@@ -4,15 +4,15 @@ import { BrandPrizeList, EventUBtn } from 'components';
 import sub1 from 'assets/images/pages/magazine/image_sub_1.png';
 import sub2 from 'assets/images/pages/magazine/image_sub_2.png';
 import sub3 from 'assets/images/pages/magazine/image_sub_3.png';
-import { useRoute } from 'hooks';
 import { CustomGap } from '../friendInvit/friendInvite.style';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 const MagazineMainImg = styled('img')({});
 const ListContainer = styled('div')({
   padding: '0 20px',
 });
 const MagazineDetail = () => {
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
   return (
     <Stack divider={<Divider />}>
       <MagazineMainImg src={mainImg} />
@@ -28,7 +28,7 @@ const MagazineDetail = () => {
         <CustomGap height={32} />
         <EventUBtn
           buttontype="primaryOutline"
-          onClick={() => navigate({ pathname: 'magazine' })}
+          onClick={() => navigate('/benefit/magazine')}
           fullWidth>
           다른 이야기 보러가기
         </EventUBtn>

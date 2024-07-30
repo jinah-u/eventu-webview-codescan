@@ -2,7 +2,7 @@ import BrandPrizeItem from '../../components/lists/brandPrizeList/BrandPrizeItem
 import { styled } from '@mui/material';
 import React from 'react';
 import useSearchQuery from '../../queries/useSearchQuery';
-import { useRoute } from '../../hooks';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 const PopularBrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -17,12 +17,12 @@ const ListContents = styled('div')({
 });
 
 const PopularBrandPrizeTotal = () => {
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
 
   const popularKeywords = useSearchQuery.useGetPopularKeywords();
 
   const handleClickBrandPrize = (keywordId: number) => {
-    navigate({ pathname: 'popular', option: { pathParams: { keywordId: keywordId } } });
+    navigate(`/event/popular/${keywordId}`);
   };
 
   return (

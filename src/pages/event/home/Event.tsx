@@ -1,4 +1,3 @@
-import { useRoute } from 'hooks';
 import EndlineEventBanner from './component/EndlineEventBanner';
 import EventMenu from './component/EventMenu';
 import EventTabBanner from 'components/banners/EventTabBanner';
@@ -6,32 +5,32 @@ import * as S from './Event.style';
 import useEventModal from './hook/useEventModal';
 import { PostMessageService } from 'services';
 import { useTempSave } from 'hooks/useTempSave.hook';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 const EventPage = () => {
   const msgService = new PostMessageService();
   // todo: check auth
   const isAuthed = true;
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
   const tempSave = useTempSave(msgService);
   const { openConfirmTempSave } = useEventModal(msgService);
 
-  const doAuthNavigate = (callback: () => unknown) =>
-    isAuthed ? callback() : navigate({ pathname: 'login' });
+  const doAuthNavigate = (callback: () => unknown) => (isAuthed ? callback() : navigate('/login'));
 
   const handleClickEndline = () => {
-    doAuthNavigate(() => navigate({ pathname: 'endline' }));
+    doAuthNavigate(() => navigate('/event/endline'));
   };
   const handleClickBrandPrize = () => {
-    doAuthNavigate(() => navigate({ pathname: 'brandPrize' }));
+    doAuthNavigate(() => navigate('/event/brand-prize'));
   };
   const handleClickApplyType = () => {
-    doAuthNavigate(() => navigate({ pathname: 'applyType' }));
+    doAuthNavigate(() => navigate('/event/apply-type'));
   };
   const handleClickEventWrite = async () => {
     const tempSaveData = await tempSave.get();
     if (!tempSaveData) {
       return doAuthNavigate(() => {
-        navigate({ pathname: 'eventRegister' });
+        navigate('/event/0/register');
       });
     }
 
@@ -41,14 +40,11 @@ const EventPage = () => {
 
     if (isConfirm) {
       return doAuthNavigate(() => {
-        navigate({
-          pathname: 'eventRegister',
-          option: { state: { detailFormValues: tempSaveData.value } },
-        });
+        navigate('/event/0/register', { state: { detailFormValues: tempSaveData.value } });
       });
     } else {
       return doAuthNavigate(() => {
-        navigate({ pathname: 'eventRegister' });
+        navigate('/event/0/register');
       });
     }
   };

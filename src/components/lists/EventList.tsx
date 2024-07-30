@@ -2,7 +2,6 @@ import EventCard, { EventCardProps } from 'components/cards/EventCard';
 import ListContainer from './ListContainer';
 import { styled } from '@mui/material';
 import EventUTypography from 'components/typography/EventUTypography';
-import { useRoute } from '../../hooks';
 import { useCustomNavigate } from '../../hooks/useCustomNavigate';
 
 type EventListType = 'default' | 'home';

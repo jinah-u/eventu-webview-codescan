@@ -10,7 +10,7 @@ import { EventCard, InfiniteScroll } from '../../components';
 import dayjs from 'dayjs';
 import useSearchQuery from '../../queries/useSearchQuery';
 import NoEventContainer from '../../components/lists/NoEventContainer';
-import { useRoute } from '../../hooks';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 const EndlineEventContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -31,7 +31,7 @@ const EventItemsWrapper = styled('div')({
 });
 
 const EndlineEvent = () => {
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
 
   const [activeTab, setActiveTab] = useState<number>(0);
   const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
@@ -116,7 +116,7 @@ const EndlineEvent = () => {
   }, [endlineEvents.data]);
 
   const goEventDetailPage = (eventId: number) => {
-    navigate({ pathname: 'eventDetail', option: { pathParams: { eventId } } });
+    navigate(`/event/${eventId}`);
   };
 
   return (
