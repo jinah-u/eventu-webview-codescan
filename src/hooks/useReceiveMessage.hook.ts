@@ -42,12 +42,15 @@ const useReceiveMessage = () => {
     }
 
     if (type === 'access-token') {
-      const { accessToken } = payload as unknown as { accessToken: string };
+      const { accessToken, refreshToken } = payload as unknown as {
+        accessToken: string;
+        refreshToken: string;
+      };
       window.eventTarget.dispatchEvent(
-        new CustomEvent<{ key: string; value: string }>('access-token', {
+        new CustomEvent<{ accessToken: string; refreshToken: string }>('access-token', {
           detail: {
-            key: 'access-token',
-            value: accessToken,
+            accessToken: accessToken,
+            refreshToken: refreshToken,
           },
         }),
       );

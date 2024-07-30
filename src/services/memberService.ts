@@ -24,9 +24,11 @@ class MonthlyEventService extends Api {
     this.instance.interceptors.request.use(config => {
       const accessToken = localStorage.getItem('accessToken');
       config.headers.set('Authorization', `Bearer ${accessToken}`);
-      /*if (process.env.REACT_APP_REST_ENV === 'DEV') {
-        config.headers.set('Authorization', 'KJOR756465');
-      }*/
+
+      if (process.env.REACT_APP_REST_ENV === 'LOCAL') {
+        const refreshToken = localStorage.getItem('refreshToken');
+        refreshToken && config.headers.set('RefreshToken', `${refreshToken}`);
+      }
 
       return config;
     });
@@ -46,8 +48,8 @@ class MonthlyEventService extends Api {
           (errorStatus === 401 && errorData?.code === ERROR_CODE.INVALID_REFRESH_TOKEN) ||
           errorData?.code === ERROR_CODE.INVALID_ACCESS_TOKEN
         ) {
-          console.warn('error code :: ', errorData?.code);
           localStorage.removeItem('accessToken');
+          localStorage.removeItem('refreshToken');
 
           if (!isRefreshing) {
             isRefreshing = true;
@@ -62,13 +64,17 @@ class MonthlyEventService extends Api {
           window.eventTarget.addEventListener(
             'access-token',
             e => {
-              console.warn('access-token!');
               isRefreshing = false;
-              const tokenEvent = e as CustomEvent<{ key: string; value: string }>;
-              const _accessToken = tokenEvent.detail.value;
+              const tokenEvent = e as CustomEvent<{ accessToken: string; refreshToken: string }>;
+              const _accessToken = tokenEvent.detail.accessToken;
+              const _refreshToken = tokenEvent.detail.refreshToken;
 
-              console.warn(_accessToken);
               localStorage.setItem('accessToken', _accessToken);
+              if (process.env.REACT_APP_REST_ENV === 'LOCAL') {
+                localStorage.setItem('refreshToken', _refreshToken);
+              } else {
+                localStorage.removeItem('refreshToken');
+              }
               requestQueue.resolveQueue({ accessToken: _accessToken });
             },
             { once: true },
@@ -79,6 +85,9 @@ class MonthlyEventService extends Api {
           }).then(token => {
             if (!!originalRequest && !!token) {
               originalRequest.headers?.set('Authorization', `Bearer ${token.accessToken}`);
+              if (process.env.REACT_APP_REST_ENV === 'LOCAL' && token.refreshToken) {
+                originalRequest.headers?.set('RefreshToken', `${token.refreshToken}`);
+              }
             }
             return originalRequest && this.instance(originalRequest);
           });

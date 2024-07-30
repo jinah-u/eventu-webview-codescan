@@ -1,4 +1,4 @@
-import { createBrowserRouter, IndexRouteObject, RouteObject } from 'react-router-dom';
+import { createBrowserRouter, RouteObject } from 'react-router-dom';
 import { RootLayout } from 'layouts';
 import { DesignSystem, Home, Notification, Search, WebViewInterfaceTest } from 'pages';
 import eventRoute from './eventRoute';
