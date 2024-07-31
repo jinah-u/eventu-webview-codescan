@@ -75,20 +75,10 @@ const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
     }
 
     const detailFormValues = eventService.convertEventDetailToFormValues(detail);
-    /*navigate({
-      pathname: 'eventModify',
-      option: { pathParams: { eventId: detail.eventId }, state: { detailFormValues } },
-    });*/
-
-    navigate(`/event/${detail.eventId}/modify`);
+    navigate(`/event/${detail.eventId}/modify`, { state: { detailFormValues } });
   };
 
   const handleClickReport = () => {
-    /*navigate({
-      pathname: 'eventReport',
-      option: { pathParams: { eventId: eventDetail.data!.eventId } },
-    });*/
-
     navigate(`/event/${eventDetail.data!.eventId}/report`);
   };
 
