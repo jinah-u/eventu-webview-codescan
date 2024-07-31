@@ -5,6 +5,7 @@ interface SearchBrandPrizeItemProps {
   categoryNm?: string;
   keywordNm: string;
   thumbnailImgUrl?: string;
+  onClick?: () => void;
 }
 
 const SearchBrandPrizeItemContainer = styled('div')({
@@ -47,9 +48,10 @@ const SearchBrandPrizeItem = ({
   categoryNm,
   keywordNm,
   thumbnailImgUrl,
+  onClick,
 }: SearchBrandPrizeItemProps) => {
   return (
-    <SearchBrandPrizeItemContainer>
+    <SearchBrandPrizeItemContainer onClick={onClick}>
       <BrandPrizeImg src={thumbnailImgUrl || NoImage} alt={keywordNm} />
       <BrandPrizeTextContainer>
         <BrandPrizeCategoryText>{categoryNm}</BrandPrizeCategoryText>

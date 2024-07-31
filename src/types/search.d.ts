@@ -17,7 +17,7 @@ declare module 'Search' {
   interface SearchCommonOptions {
     size?: number;
     start?: number;
-    resultColumn: Array<string>;
+    resultColumn: string[];
   }
 
   interface WordSearchRequest extends SearchCommonOptions {
@@ -32,7 +32,11 @@ declare module 'Search' {
   interface EventRequest extends SearchCommonOptions {
     applyTypeId: number;
     keywordId?: number;
-    randomSeed?: number;
+  }
+
+  interface FeedRequest extends SearchCommonOptions {
+    randomSeed: number;
+    eventIds?: number[];
   }
 
   interface SearchByEventIdRequest extends SearchCommonOptions {
@@ -53,6 +57,7 @@ declare module 'Search' {
     mustQuery?: MustQueryOptions;
     shouldQuery?: ShouldQueryOptions;
     randomSeed?: number;
+    filterEventIds?: number[];
   }
 
   interface SearchOptions extends SearchCommonOptions {

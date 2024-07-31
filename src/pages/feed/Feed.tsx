@@ -1,7 +1,6 @@
 import { styled } from '@mui/material';
 import React from 'react';
 import FeedScroll from './component/FeedScroll';
-import FeedScrollCopy from './component/FeedScrollCopy';
 
 const FeedContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black90.main,
@@ -21,8 +20,7 @@ const Feed = () => {
   return (
     <FeedContainer>
       <GradientBox position={'top'} />
-      {/*<FeedScroll />*/}
-      <FeedScrollCopy />
+      <FeedScroll />
       <GradientBox position={'bottom'} />
     </FeedContainer>
   );

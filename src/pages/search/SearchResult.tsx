@@ -8,8 +8,8 @@ import { debounce, styled } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 
 interface SearchResultProps {
-  recentKeywords: Array<string>;
-  setRecentKeywords: React.Dispatch<React.SetStateAction<Array<string>>>;
+  recentKeywords: string[];
+  setRecentKeywords: React.Dispatch<React.SetStateAction<string[]>>;
   isResearching: boolean;
   setIsResearching: React.Dispatch<React.SetStateAction<boolean>>;
   addRecentKeyword: (searchWord: string) => void;
@@ -32,10 +32,8 @@ const SearchResult = ({
   const queryClient = useQueryClient();
   const searchQuery = useSearchQuery.useGetSearchResultQuery();
 
-  const [totalBrandPrizeResults, setTotalBrandPrizeResults] = useState<
-    Array<SearchKeywordResponse>
-  >([]);
-  const [totalEventResults, setTotalEventResults] = useState<Array<SearchEventResponse>>([]);
+  const [totalBrandPrizeResults, setTotalBrandPrizeResults] = useState<SearchKeywordResponse[]>([]);
+  const [totalEventResults, setTotalEventResults] = useState<SearchEventResponse[]>([]);
   const [totalBrandPrizeCnt, setTotalBrandPrizeCnt] = useState<number>(0);
   const [totalEventCnt, setTotalEventCnt] = useState<number>(0);
 
@@ -78,9 +76,7 @@ const SearchResult = ({
         .then(response => {
           if (response && response.code === '000000')
             setTotalBrandPrizeResults(
-              response.result.hits.hits.map(
-                (el: any) => el._source,
-              ) as Array<SearchKeywordResponse>,
+              response.result.hits.hits.map((el: any) => el._source) as SearchKeywordResponse[],
             );
           setTotalBrandPrizeCnt(response.result.hits.total.value);
         });
@@ -113,7 +109,7 @@ const SearchResult = ({
         .then(response => {
           if (response && response.code === '000000')
             setTotalEventResults(
-              response.result.hits.hits.map((el: any) => el._source) as Array<SearchEventResponse>,
+              response.result.hits.hits.map((el: any) => el._source) as SearchEventResponse[],
             );
           setTotalEventCnt(response.result.hits.total.value);
         });

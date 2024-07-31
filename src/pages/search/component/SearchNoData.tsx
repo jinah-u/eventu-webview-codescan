@@ -1,15 +1,15 @@
 import RecentKeywords from './RecentKeywords';
 import { Divider, styled } from '@mui/material';
 import RecommendKeywords from './RecommendKeywords';
-import noResultImg from '../../../assets/images/list/no_result_search.png';
+import noResultImg from 'assets/images/list/no_result_search.png';
 import React from 'react';
 import { IsShowProps } from 'Search';
 
 interface SearchNoDataProps extends IsShowProps {
   noMatchKeyword?: boolean;
   noSearchResult?: boolean;
-  recentKeywords: Array<string>;
-  setRecentKeywords: React.Dispatch<React.SetStateAction<Array<string>>>;
+  recentKeywords: string[];
+  setRecentKeywords: React.Dispatch<React.SetStateAction<string[]>>;
   setIsResearching: React.Dispatch<React.SetStateAction<boolean>>;
   addRecentKeyword: (searchWord: string) => void;
 }

@@ -1,6 +1,7 @@
 import {
   BrandPrizeRequest,
   EventRequest,
+  FeedRequest,
   MatchQueryOptions,
   MultiMatchType,
   SearchByEventIdRequest,
@@ -19,7 +20,8 @@ const searchQuery = ({
   sortQuery,
   mustQuery,
   shouldQuery,
-  randomSeed,
+  randomSeed, //피드용
+  filterEventIds, //피드용
 }: SearchQueryOptions) => {
   const newQuery: SearchQuery = {
     size: size || 20,
@@ -79,6 +81,13 @@ const searchQuery = ({
     newQuery.query.function_score.functions.push({
       random_score: { seed: randomSeed, field: 'event_id' },
     });
+    if (!!filterEventIds && filterEventIds.length > 0) {
+      newQuery.query.function_score.functions.push({
+        filter: { terms: { event_id: filterEventIds } },
+        weight: 0,
+      });
+      newQuery.query.function_score.boost_mode = 'multiply';
+    }
   }
 
   return newQuery;
@@ -192,7 +201,7 @@ export const kindsOfEventQuery = ({
 };
 
 // 피드
-export const feedQuery = ({ size, resultColumn, start, randomSeed }: EventRequest) => {
+export const feedQuery = ({ size, resultColumn, start, randomSeed, eventIds }: FeedRequest) => {
   const today = new Date();
   const startRange = new Date(today).setHours(0, 0, 0, 0) / 1000;
   const newQuery: SearchQueryOptions = {
@@ -204,6 +213,7 @@ export const feedQuery = ({ size, resultColumn, start, randomSeed }: EventReques
       matchQuery: { delete_yn: 'N', block_yn: 'N' },
     },
     randomSeed: randomSeed,
+    filterEventIds: eventIds,
   };
   return searchQuery(newQuery);
 };

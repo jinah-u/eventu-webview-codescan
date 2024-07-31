@@ -6,6 +6,7 @@ import { useSearchParams } from 'react-router-dom';
 import { SearchOptions } from 'Search';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { SearchService } from '../../../services/searchService';
+import { useRoute } from '../../../hooks';
 
 const SearchResultListContainer = styled('div')({
   marginTop: '102px',
@@ -24,8 +25,9 @@ const ResultItemsWrapper = styled('div')({
 });
 
 const SearchKeywordResult = () => {
-  const [searchParams, setSearchParms] = useSearchParams();
+  const navigate = useRoute();
 
+  const [searchParams, setSearchParms] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
 
   const searchService = new SearchService();
@@ -60,6 +62,10 @@ const SearchKeywordResult = () => {
     staleTime: 1000 * 60 * 10,
   });
 
+  const goBrandPrizeDetailPage = (keywordId: number) => {
+    navigate({ pathname: 'brandPrizeDetail', option: { pathParams: { keywordId } } });
+  };
+
   return (
     <SearchResultListContainer>
       <ResultTitle>브랜드/경품</ResultTitle>
@@ -73,10 +79,8 @@ const SearchKeywordResult = () => {
                   key={brandPrizeData.keyword_id}
                   categoryNm={brandPrizeData.category_nm}
                   keywordNm={brandPrizeData.keyword_nm}
-                  // thumbnailImgUrl={brandPrizeData.thumbnail_img_url}
-                  thumbnailImgUrl={
-                    'https://i.namu.wiki/i/9p8OVxJTce_f2HnuZF1QOU6qMSHqXBHdkcx3q_hlGxvhcyaOXKxBVyoDkeg-Cb4Nx2p60W0AUh6RzjAH59vHwQ.svg'
-                  }
+                  thumbnailImgUrl={brandPrizeData.thumbnail_img_url}
+                  onClick={() => goBrandPrizeDetailPage(brandPrizeData.keyword_id)}
                 />
               );
             })}

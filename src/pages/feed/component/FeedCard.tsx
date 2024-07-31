@@ -3,7 +3,7 @@ import defaultImg from 'assets/images/card/default_feed_card.png';
 import AspectRatioImage from '../../../components/image/AspectRatioImage';
 import { ReactComponent as HeartIcon } from 'assets/icons/ico_heart.svg';
 import { ReactComponent as HeartFilledIcon } from 'assets/icons/ico_heart_filled.svg';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SearchEventResponse } from 'Search';
 import useEventQuery from '../../../queries/useEventQuery';
 import { snackbarStore } from '../../../stores';
@@ -71,7 +71,7 @@ const UnInterestIcon = styled(HeartIcon)(({ theme }) => ({
 const FeedCard = ({ event, onClick }: FeedCardProps) => {
   const { openToSnackbar } = snackbarStore();
 
-  const [cardImg, setCardImg] = useState(defaultImg);
+  // const [cardImg, setCardImg] = useState(event.thumbnail_img_url);
   const [showDefaultIcon, setShowDefaultIcon] = useState<boolean>(true);
 
   const keywords = event.keyword_nms?.split(',').map(el => el.replace(/\[|\]/g, ''));
@@ -97,13 +97,21 @@ const FeedCard = ({ event, onClick }: FeedCardProps) => {
   return (
     <FeedCardWrapper onClick={onClick}>
       <FeedCardContainer>
-        <FeedCardImg
-          ratio={{ x: 360, y: 400 }}
-          objectFit="cover"
-          objectPosition="top"
-          src={cardImg}
-          onError={() => setCardImg(defaultImg)}
-        />
+        {!!event?.thumbnail_img_url ? (
+          <FeedCardImg
+            ratio={{ x: 360, y: 400 }}
+            objectFit="cover"
+            objectPosition="top"
+            src={event.thumbnail_img_url}
+          />
+        ) : (
+          <FeedCardImg
+            ratio={{ x: 360, y: 400 }}
+            objectFit="cover"
+            objectPosition="top"
+            src={defaultImg}
+          />
+        )}
         <BottomContainer>
           <TextContainer>
             <TextLine>{event.apply_type_nm || '이벤트 참여 유형'}</TextLine>
