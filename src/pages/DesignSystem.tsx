@@ -1,5 +1,5 @@
 import { Divider, List, ListItem, Snackbar } from '@mui/material';
-import bubbleTooltipSrc from 'assets/icons/apply_tooltip.png';
+import bubbleTooltipSrc from 'assets/images/pages/event/apply_tooltip.png';
 import { ReactComponent as CloseIcon } from 'assets/icons/secondary_ico_close.svg';
 import { ReactComponent as Back } from 'assets/icons/secondary_ico_left_arrow.svg';
 import { ReactComponent as MoreIcon } from 'assets/icons/secondary_ico_more.svg';

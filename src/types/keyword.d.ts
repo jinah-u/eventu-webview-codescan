@@ -7,8 +7,8 @@ declare module Keyword {
 
   type Keyword = {
     keywordCategoryId: number;
-    keywordCategoryNm: string;
-    keywordId: number;
+    keywordCategoryNm?: string;
+    keywordId?: number;
     keywordNm: string;
     thumbnailImageUrl?: string;
     deleteYn?: 'Y' | 'N';

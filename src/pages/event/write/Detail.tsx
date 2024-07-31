@@ -34,13 +34,14 @@ import { dateTimeUtils, fileUtils, parserUtils } from 'utils';
 import useDetailFormModal from './hook/useEventWriteModal';
 import useImgCrop from 'hooks/useImgCrop.hook';
 import { AxiosError } from 'axios';
-import KeywordControl from 'components/keywordControl';
+import KeywordControl from 'components/keywordControl/KeywordControl';
 import { useRoute } from 'hooks';
 import { useLocation, useParams } from 'react-router-dom';
 import { detailFormDefaultValues, UPLOAD } from 'constants/eventWrite';
 import { Box } from '@mui/material';
 import useRouteInterceptor from 'hooks/useRouteInterceptor';
-import useTempSave from 'hooks/useTempSave.hook';
+import { useTempSave } from 'hooks/useTempSave.hook';
+import dayjs from 'dayjs';
 
 const EventWriteDetailPage = () => {
   const location = useLocation();
@@ -55,9 +56,7 @@ const EventWriteDetailPage = () => {
   const { openCropBase64 } = useImgCrop(postMessageService);
   const {
     openSelectEventApplyTypeId,
-    openPickerEventStartDt,
-    openPickerEventEndDt,
-    openPickerAnnouncementDt,
+    openDatePicker,
     openConfirmOnBackPress,
     openConfirmRegister,
     openAlertRegisterComplete,
@@ -68,7 +67,7 @@ const EventWriteDetailPage = () => {
   } = useDetailFormModal(postMessageService);
   const { openToSnackbar } = snackbarStore();
   const { announcementTypes, applyTypes, applyPlatforms } = eventStore();
-  const tempSave = useTempSave();
+  const tempSave = useTempSave(postMessageService);
 
   const [currentStep, setCurrentStep] = useState<number>(1);
   const getSchemaByCurrentStep = (step: number) => {
@@ -96,12 +95,10 @@ const EventWriteDetailPage = () => {
       const isValidApplyUrl = await doApiValidateApplyUrl(submitValues.eventApplyUrl);
       if (!isValidApplyUrl) return;
     }
-
     // 최종 제출이 아니면 다음 스탭으로 이동
     if (currentStep < 3) {
       return setCurrentStep(currentStep + 1);
     }
-
     // 등록
     if (isNew) {
       const isConfirm = await openConfirmRegister();
@@ -121,7 +118,8 @@ const EventWriteDetailPage = () => {
           .catch(ex => {
             if (!(ex instanceof AxiosError)) throw ex;
             if (!ex.response?.data) throw ex;
-            openAlertError(ex.response.data.messages.at(-1));
+            const response = ex.response.data;
+            openAlertError(response.messages);
           });
     }
     // 수정
@@ -134,10 +132,23 @@ const EventWriteDetailPage = () => {
             await openAlertModifyComplete();
             navigate({ pathname: 'back' });
           })
-          .catch(ex => {
+          .catch(async ex => {
             if (!(ex instanceof AxiosError)) throw ex;
             if (!ex.response?.data) throw ex;
-            openAlertError(ex.response.data.messages.at(-1));
+
+            const response = ex.response.data;
+            /**
+             * 200104: 수정 가능한 시간 초과
+             * 시간이 초과되어 수정하지 못하더라도, 수정에 성공한 것처럼 해달라는 요구사항이 있음.
+             * https://www.notion.so/datau/04-20-fa66dbac15c64f9e95dcf51e4de5c845?pvs=4#bcde4bd1b6934c8e9e362ab882707ea3
+             */
+            if (response.code === '200104') {
+              await openAlertModifyComplete();
+              navigate({ pathname: 'back' });
+              return;
+            }
+
+            openAlertError(response.messages);
           });
     }
   };
@@ -178,32 +189,49 @@ const EventWriteDetailPage = () => {
     }
   }, [watchValues.eventImageFile, setValue]);
 
+  // 임시 저장
+  const [isFormChanged, setIsFormChanged] = useState<boolean>(false);
+  const onFormChange = () => setIsFormChanged(true);
+
+  useEffect(() => {
+    const handler = async () => {
+      const formValues = getValues();
+      const result = await tempSave.set(formValues);
+
+      !!result && setIsFormChanged(false);
+      !!result
+        ? openToSnackbar('임시 저장이 완료되었어요')
+        : openToSnackbar('잠시 후 다시 시도해주세요');
+    };
+
+    window.addEventListener('temp-save', handler);
+    return () => {
+      window.removeEventListener('temp-save', handler);
+    };
+  }, [openToSnackbar, getValues, tempSave]);
+
   // 페이지 이동 요청 시
   const interceptor = useRouteInterceptor();
   useEffect(() => {
-    interceptor.setCallback(async (routeData: Route.Data) => {
-      if (!isNew) return routeData;
-      if (routeData.eventType !== 'pop') return routeData;
-
-      const storageValues = await tempSave.getValue();
-      if (!!storageValues && tempSave.isEqual(storageValues, getValues())) return routeData;
-
-      const isConfirm = await openConfirmOnBackPress();
-      return isConfirm ? routeData : undefined;
-    });
+    (async () => {
+      const callback = async (routeData: Route.Data) => {
+        if (!isNew) return routeData;
+        if (routeData.eventType !== 'pop') return routeData;
+        if (!isFormChanged) return routeData;
+        const isConfirm = await openConfirmOnBackPress();
+        return isConfirm ? routeData : undefined;
+      };
+      interceptor.setCallback(callback);
+    })();
 
     return () => {
       interceptor.clearCallback();
     };
-  }, []);
-
-  useEffect(() => {
-    tempSave.onFormChange(getValues());
-  }, [watchValues]);
+  }, [getValues, isFormChanged, isNew]);
 
   return (
     <S.PageContainer>
-      <form onSubmit={handleSubmit(onFormValid, onFormInvalid)}>
+      <form onSubmit={handleSubmit(onFormValid, onFormInvalid)} onChange={onFormChange}>
         <S.FormContentContainer>
           <EventWriteCard
             title="기본 정보 입력"
@@ -464,7 +492,10 @@ const EventWriteDetailPage = () => {
                           selected={!!value.eventStartDt}
                           value={value.eventStartDt}
                           onClick={async () => {
-                            const result = await openPickerEventStartDt(value.eventStartDt);
+                            const result = await openDatePicker({
+                              selectedDate: value.eventStartDt,
+                              enabledToDate: watchValues.eventDtRange?.eventEndDt,
+                            });
                             !!result
                               ? onChange({ ...value, eventStartDt: result })
                               : onChange(value);
@@ -480,7 +511,17 @@ const EventWriteDetailPage = () => {
                           selected={!!value.eventEndDt}
                           value={value.eventEndDt}
                           onClick={async () => {
-                            const result = await openPickerEventEndDt(value.eventEndDt);
+                            const result = await openDatePicker({
+                              selectedDate: value.eventEndDt,
+                              enabledFromDate: watchValues.eventDtRange?.eventStartDt
+                                ? dayjs
+                                    .max(
+                                      dayjs(watchValues.eventDtRange.eventStartDt),
+                                      dateTimeUtils.today(),
+                                    )!
+                                    .format('YYYY.MM.DD')
+                                : dateTimeUtils.toDayYYYYMMDD(),
+                            });
                             !!result ? onChange({ ...value, eventEndDt: result }) : onChange(value);
                           }}
                           onBlur={onBlur}
@@ -555,7 +596,10 @@ const EventWriteDetailPage = () => {
                         placeholder={value}
                         selected={!!value}
                         onClick={async () => {
-                          const result = await openPickerAnnouncementDt(value);
+                          const result = await openDatePicker({
+                            selectedDate: value,
+                            enabledFromDate: dateTimeUtils.toDayYYYYMMDD(),
+                          });
                           !!result ? onChange(result) : onChange(value);
                         }}
                       />
@@ -598,6 +642,7 @@ const EventWriteDetailPage = () => {
             />
           </EventWriteCard>
         </S.FormContentContainer>
+        <S.Lifter />
         <S.FooterContainer>
           <EventUBtn
             type="submit"

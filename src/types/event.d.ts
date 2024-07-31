@@ -4,7 +4,7 @@ import {
   detailFormStep1Schema,
   detailFormStep2Schema,
   detailFormStep3Schema,
-} from 'pages/event/write/formValidator';
+} from 'pages/event/write/schema';
 import { InferType } from 'yup';
 
 declare module Event {

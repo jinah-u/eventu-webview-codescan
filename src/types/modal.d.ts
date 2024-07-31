@@ -27,8 +27,13 @@ declare module Modal {
     btns?: ModalBtn[];
     url?: string;
     value?: string;
-    bannerList?: Banner.List;
+    // for banner
+    bannerList?: Banner.Item[];
+    // for luckyPrize
     luckyPrize?: LuckyPrize.Data;
+    // for datePicker
+    enabledFromDate?: string;
+    enabledToDate?: string;
   };
   type ModalAction =
     | 'pressConfirm'
@@ -68,5 +73,5 @@ declare module Modal {
   type NotificationModalData = Pick<ModalData, 'title' | 'description' | 'mainImg' | 'btns'>;
   type AdvertiseModalData = Pick<ModalData, 'btns' | 'bannerList'>;
   type LuckyPrizeModalData = Pick<ModalData, 'title' | 'luckyPrize'>;
-  type DatePickerModalData = Pick<ModalData, 'value' | 'btns'>;
+  type DatePickerModalData = Pick<ModalData, 'value' | 'btns' | 'enabledFromDate', 'enabledToDate'>;
 }

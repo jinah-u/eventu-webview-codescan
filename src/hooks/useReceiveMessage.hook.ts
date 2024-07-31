@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom';
 import { messageStore } from 'stores';
 import { PostMessageService } from 'services';
 import useRouteInterceptor from './useRouteInterceptor';
-import useTempSave from './useTempSave.hook';
 
 const useReceiveMessage = () => {
   const service = new PostMessageService();
@@ -14,7 +13,6 @@ const useReceiveMessage = () => {
   const navigate = useNavigate();
 
   const { interceptAsync } = useRouteInterceptor();
-  const tempSave = useTempSave();
 
   /* message store */
   const { messageProps } = messageStore(state => state);
@@ -38,7 +36,7 @@ const useReceiveMessage = () => {
     if (type === 'storage') {
       const { eventType } = payload as unknown as Message.ResponseStorageEvent;
       if (eventType === 'temp-save') {
-        tempSave.setValue();
+        window.dispatchEvent(new CustomEvent('temp-save'));
       }
     }
   };

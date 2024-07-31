@@ -27,6 +27,9 @@ interface BrandPrizeNameTagProps extends Omit<BaseNameTagProps, 'children'> {
   subTitle: string;
   title: string;
   subscribed?: boolean;
+  onClickImage?: () => unknown;
+  onClickTitle?: () => unknown;
+  onClickSubTitle?: () => unknown;
   onClickButton?: () => unknown;
 }
 
@@ -35,11 +38,14 @@ const BrandPrizeNameTag = ({
   subTitle,
   title,
   subscribed,
+  onClickImage,
+  onClickTitle,
+  onClickSubTitle,
   onClickButton,
 }: BrandPrizeNameTagProps) => (
-  <BaseNameTag imageUrl={imageUrl}>
-    <S.SubTitle>{subTitle}</S.SubTitle>
-    <S.Title>{title}</S.Title>
+  <BaseNameTag imageUrl={imageUrl} onClickImage={onClickImage}>
+    <S.SubTitle onClick={onClickTitle}>{subTitle}</S.SubTitle>
+    <S.Title onClick={onClickSubTitle}>{title}</S.Title>
     {subscribed ? (
       <S.SubscriptionButton buttontype="secondaryOutlineBlack90" onClick={onClickButton}>
         알림 설정중

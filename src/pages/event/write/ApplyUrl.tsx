@@ -14,7 +14,7 @@ import { snackbarStore } from 'stores';
 import { useLocation } from 'react-router-dom';
 import { useRoute } from 'hooks';
 import { ReactComponent as InfoIcon } from 'assets/icons/ico_info.svg';
-import ShieldImgSrc from 'assets/images/pages/eventWrite/shield_checked.png';
+import ShieldImgSrc from 'assets/images/list/shield_checked.png';
 
 /**
  * 이벤트 응모 URL 검사 페이지
@@ -27,7 +27,7 @@ const EventWriteApplyUrlPage = () => {
   const detailFormValues: Event.Write.DetailFormValues = location.state?.detailFormValues;
 
   const [isInfoBannerHidden, setIsInfoBannerHidden] = useState<boolean>(true);
-  const { control, handleSubmit, setError } = useForm<Event.Write.ApplyUrlFormValues>({
+  const { control, handleSubmit, setError, formState } = useForm<Event.Write.ApplyUrlFormValues>({
     resolver: yupResolver(applyUrlFormSchema),
     mode: 'onChange',
     reValidateMode: 'onChange',
@@ -84,7 +84,7 @@ const EventWriteApplyUrlPage = () => {
       <form onSubmit={handleSubmit(onFormValid, onFormInvalid)}>
         <S.FormContentContainer>
           <Box marginTop="74px">
-            <img src={ShieldImgSrc} />
+            <img src={ShieldImgSrc} width={86} height={86} alt="체크 아이콘" />
           </Box>
           <Box marginTop="32px">
             <Box display="flex" gap="6px" alignItems="center" justifyContent="center">
@@ -121,7 +121,11 @@ const EventWriteApplyUrlPage = () => {
           </Box>
         </S.FormContentContainer>
         <S.FooterContainer>
-          <EventUBtn type="submit" buttontype="primaryFilled" fullWidth>
+          <EventUBtn
+            type="submit"
+            buttontype="primaryFilled"
+            fullWidth
+            disabled={!formState.isValid}>
             다음
           </EventUBtn>
         </S.FooterContainer>

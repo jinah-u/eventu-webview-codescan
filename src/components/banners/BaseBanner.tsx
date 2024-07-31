@@ -1,4 +1,3 @@
-import { BannerItem } from 'types/banner';
 import * as S from './BaseBanner.style';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { CSSProperties, useState } from 'react';
@@ -6,7 +5,7 @@ import { Swiper as SwiperType } from 'swiper/types';
 
 export interface BaseBannerProps {
   ratio: { x: number; y: number };
-  bannerInfo?: BannerItem[];
+  bannerInfo?: Banner.Item[];
   style?: CSSProperties;
 }
 
