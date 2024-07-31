@@ -9,6 +9,7 @@ export const useCustomLocation = () => {
     const state = window.__eventuLocationState__;
     if (state) {
       location.state = state;
+      Object.freeze(location.state);
     }
   }
 
