@@ -54,12 +54,11 @@ const S = {
 };
 
 interface InfoBannerProps {
-  eventDetail?: Event.Response.Detail | null;
-  isLoading?: boolean;
+  eventDetail?: Event.Response.Detail;
 }
-const InfoBanner = ({ eventDetail, isLoading }: InfoBannerProps) => {
+const InfoBanner = ({ eventDetail }: InfoBannerProps) => {
   const InfoBannerContent = () => {
-    if (isLoading || !eventDetail) {
+    if (!eventDetail) {
       return <Skeleton style={{ width: '100%', height: 40 }} />;
     }
     const eventEndDt = dayjs.unix(eventDetail.eventEndDt);

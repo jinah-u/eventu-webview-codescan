@@ -61,6 +61,7 @@ declare module Event {
       verifyYn: 'Y' | 'N';
       deleteYn: 'Y' | 'N';
       blockYn: 'Y' | 'N';
+      isMineYn: 'Y' | 'N';
       eventImageFileId: number;
       eventThumbnailImageFileId: number;
       eventImageUrl: string;

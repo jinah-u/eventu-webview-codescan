@@ -5,6 +5,7 @@ import useEventQuery from 'queries/useEventQuery';
 import { snackbarStore } from 'stores';
 import { Event } from 'types/event';
 import { dateTimeUtils } from 'utils';
+import verifiedBadgeSrc from 'assets/images/pages/event/verified_badge.png';
 
 const S = {
   Containers: {
@@ -34,6 +35,10 @@ const S = {
       height: 20px;
       width: 20px;
     `,
+    VerifiedBadgeIcon: styled('img')`
+      height: 20px;
+      width: 20px;
+    `,
   },
   Dividers: {
     Vertical: styled('div')`
@@ -45,14 +50,10 @@ const S = {
 };
 
 interface TitleProps {
-  eventDetail?: Event.Response.Detail | null;
-  isLoading?: boolean;
+  eventDetail?: Event.Response.Detail;
 }
-const Title = ({ eventDetail, isLoading }: TitleProps) => {
-  const eventHost = eventDetail?.eventHost || '';
-  const eventNm = eventDetail?.eventNm || '';
-  const eventEndDt = eventDetail?.eventEndDt ? dateTimeUtils.YYYYMMDD(eventDetail.eventEndDt) : '';
-  const eventViews = eventDetail?.eventViews || 0;
+const Title = ({ eventDetail }: TitleProps) => {
+  const isLoading = !eventDetail;
   const eventId = eventDetail?.eventId || 0;
 
   const { openToSnackbar } = snackbarStore();
@@ -75,7 +76,7 @@ const Title = ({ eventDetail, isLoading }: TitleProps) => {
     <S.Containers.Title>
       <S.Containers.TitleLine1>
         <EventUTypography typographyKey="body2" colorKey="black90">
-          {!isLoading && eventHost}
+          {!isLoading && eventDetail.eventHost}
           {isLoading && <Skeleton width={40} />}
         </EventUTypography>
         <EventUTypography typographyKey="body2" colorKey="black90">
@@ -94,16 +95,25 @@ const Title = ({ eventDetail, isLoading }: TitleProps) => {
       </S.Containers.TitleLine1>
       <S.Containers.TitleLine2>
         <EventUTypography typographyKey="heading3B" colorKey="black90">
-          {!isLoading && eventNm}
+          {!isLoading && eventDetail.eventNm}
           {isLoading && <Skeleton />}
         </EventUTypography>
       </S.Containers.TitleLine2>
       <S.Containers.TitleLine3>
+        {!isLoading && eventDetail.verifyYn === 'Y' && (
+          <>
+            <S.Wrappers.VerifiedBadgeIcon src={verifiedBadgeSrc} />
+            <EventUTypography typographyKey="body2" colorKey="brandBlue">
+              인증
+            </EventUTypography>
+            <S.Dividers.Vertical />
+          </>
+        )}
         <EventUTypography typographyKey="body2" colorKey="black50">
           마감
         </EventUTypography>
         <EventUTypography typographyKey="body2" colorKey="black90">
-          {!isLoading && eventEndDt}
+          {!isLoading && dateTimeUtils.YYYYMMDD(eventDetail.eventEndDt)}
           {isLoading && <Skeleton width={40} />}
         </EventUTypography>
         <S.Dividers.Vertical />
@@ -111,7 +121,7 @@ const Title = ({ eventDetail, isLoading }: TitleProps) => {
           조회수
         </EventUTypography>
         <EventUTypography typographyKey="body2" colorKey="black90">
-          {!isLoading && eventViews}
+          {!isLoading && eventDetail.eventViews}
           {isLoading && <Skeleton width={40} />}
         </EventUTypography>
       </S.Containers.TitleLine3>

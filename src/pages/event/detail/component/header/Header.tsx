@@ -93,14 +93,18 @@ const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
             anchorEl={menuAnchor}
             onClose={() => setMenuAnchor(null)}
             autoFocus={false}>
-            <S.MenuItem onClick={handleClickModify}>
-              수정하기
-              <S.PenIcon />
-            </S.MenuItem>
-            <S.MenuItem onClick={handleClickReport}>
-              신고하기
-              <S.SirenIcon />
-            </S.MenuItem>
+            {eventDetail.data.isMineYn === 'Y' && (
+              <S.MenuItem onClick={handleClickModify}>
+                수정하기
+                <S.PenIcon />
+              </S.MenuItem>
+            )}
+            {eventDetail.data.isMineYn === 'N' && (
+              <S.MenuItem onClick={handleClickReport}>
+                신고하기
+                <S.SirenIcon />
+              </S.MenuItem>
+            )}
           </S.Menu>
         </>
       )}

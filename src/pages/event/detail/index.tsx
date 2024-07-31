@@ -21,6 +21,7 @@ import useVisibilityChange from 'hooks/useVisibilityChange.hook';
 import { usePostMessage } from 'hooks';
 import EventDetailHeader from './component/header/Header';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import { useGetMemberProfile } from 'queries/useMemberQuery';
 
 // TODO: 이벤트 상세 페이지 작업자 : 강위찬
 const EventDetailPage = () => {
@@ -31,6 +32,7 @@ const EventDetailPage = () => {
   const eventId = Number(pathParams.eventId) || 0;
 
   const eventDetail = useEventQuery.useGetEventDetailQuery(eventId);
+  const memberProfile = useGetMemberProfile(eventDetail.data?.registerMemberId || 0);
   const eventLinkHistory = useEventQuery.useGetEventLinkHistoryQuery(eventId);
   const eventApplyHistory = useEventQuery.useGetEventApplyHistoryQuery(eventId);
   const { mutateAsync: registerLinkHistory } =
@@ -110,18 +112,15 @@ const EventDetailPage = () => {
     <Container.PageContainer>
       <Container.ContentContainer>
         <EventDetailHeader eventDetail={eventDetail} />
-        <AspectRatioImage
-          src={eventDetail.data?.eventImageUrl}
-          ratio={{ x: 360, y: 400 }}
-          isLoading={eventDetail.isLoading}
-        />
-        <InfoBanner eventDetail={eventDetail.data} isLoading={eventDetail.isLoading} />
+        <AspectRatioImage src={eventDetail.data?.eventImageUrl} ratio={{ x: 360, y: 400 }} />
+        <InfoBanner eventDetail={eventDetail.data} />
         <EventDetailStack divider={<Divider />}>
-          <Title eventDetail={eventDetail.data} isLoading={eventDetail.isLoading} />
-          <Content eventDetail={eventDetail.data} isLoading={eventDetail.isLoading} />
+          <Title eventDetail={eventDetail.data} />
+          <Content eventDetail={eventDetail.data} />
           <Profile
-            member={{ memberId: 1, profileImageUrl: '', profileName: '작성자' }}
-            isLoading={eventDetail.isLoading}
+            member={memberProfile.data?.result}
+            memberId={eventDetail.data?.registerMemberId}
+            isMineYn={eventDetail.data?.isMineYn}
           />
         </EventDetailStack>
       </Container.ContentContainer>

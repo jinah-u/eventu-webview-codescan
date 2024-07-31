@@ -28,16 +28,14 @@ const S = {
 };
 
 interface ContentProps {
-  eventDetail?: Event.Response.Detail | null;
-  isLoading?: boolean;
+  eventDetail?: Event.Response.Detail;
 }
-const Content = ({ eventDetail, isLoading }: ContentProps) => {
-  const eventContent = eventDetail?.eventContent || '';
-  const eventHint = eventDetail?.eventHint || '';
-  const keywordList = eventDetail?.keywordList || [];
+const Content = ({ eventDetail }: ContentProps) => {
+  const isLoading = !eventDetail;
 
   const { applyTypes, announcementTypes } = eventStore();
 
+  const keywordList = eventDetail?.keywordList || [];
   const chipList = [
     // 이벤트 경품
     ...keywordList.map(k => k.keywordNm),
@@ -51,7 +49,7 @@ const Content = ({ eventDetail, isLoading }: ContentProps) => {
     <S.Containers.Content>
       <S.Containers.ContentLine1>
         <EventUTypography typographyKey="body1" colorKey="black90">
-          {!isLoading && eventContent}
+          {!isLoading && eventDetail.eventContent}
           {isLoading && (
             <>
               <Skeleton />
@@ -60,10 +58,10 @@ const Content = ({ eventDetail, isLoading }: ContentProps) => {
           )}
         </EventUTypography>
       </S.Containers.ContentLine1>
-      {eventHint && (
+      {!isLoading && !!eventDetail.eventHint && (
         <S.Containers.ContentLine2>
           <EventUTypography typographyKey="body1" colorKey="black90">
-            {eventHint}
+            {eventDetail.eventHint}
           </EventUTypography>
         </S.Containers.ContentLine2>
       )}
