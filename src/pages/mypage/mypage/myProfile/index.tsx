@@ -327,7 +327,9 @@ const MyProfile = () => {
     }
   };
 
-  const handleOpenProfileIamge = () => {};
+  const handleOpenProfileIamge = (url: string) => {
+    url && postMessageService.postMessage({ type: 'open-image', payload: { url: url } });
+  };
 
   useEffect(() => {
     sessionData?.result && setValue('nickname', sessionData.result.nickname);
@@ -340,7 +342,11 @@ const MyProfile = () => {
           src={emptyProfile}
           loading="lazy"
           srcSet={`${defaultImgYn === 'N' ? profileImageBase64 || sessionData?.result?.profileImgUrl : emptyProfile}`}
-          onClick={handleOpenProfileIamge}
+          onClick={() =>
+            handleOpenProfileIamge(
+              `${defaultImgYn === 'N' ? profileImageBase64 || sessionData?.result?.profileImgUrl : emptyProfile}`,
+            )
+          }
         />
         <ImageEditButton onClick={handleSelectPhoto}>
           <PenIcon />

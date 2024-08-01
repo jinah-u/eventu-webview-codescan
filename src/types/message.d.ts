@@ -26,7 +26,8 @@ declare module Message {
     | 'open-service-push'
     | 'open-window'
     | 'navigate'
-    | 'close-page';
+    | 'close-page'
+    | 'open-image';
   interface InitEvent {
     webViewHeight: number;
   }

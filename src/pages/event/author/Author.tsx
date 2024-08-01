@@ -117,7 +117,15 @@ const AuthorProfile = () => {
           if (messageService.isWebView) {
             openAlert({
               title: [],
-              description: [{ content: errorMsg }],
+              description: [
+                {
+                  content: errorMsg,
+                  fontSize: '18px',
+                  color: eventUColor.black90,
+                  fontFamily: 'Noto Sans KR',
+                  fontWeight: '700',
+                },
+              ],
               btns: [{ title: '확인', btnType: 'primaryFilled' }],
             });
           } else {
