@@ -42,6 +42,7 @@ import { useTempSave } from 'hooks/useTempSave.hook';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useCustomLocation } from 'hooks/useCustomLocation';
 import dayjs from 'dayjs';
+import { TERMS_CD } from 'constants/cs';
 
 const EventWriteDetailPage = () => {
   const location = useCustomLocation();
@@ -601,8 +602,7 @@ const EventWriteDetailPage = () => {
                         <S.GuidelineBlue
                           onClick={async ev => {
                             ev.preventDefault();
-                            const isAgree = await openConfirmEventWritePolicy();
-                            field.onChange(isAgree);
+                            window.open(`/mypage/setting/terms/${TERMS_CD.이벤트작성등록약관}`);
                           }}>
                           이벤트 작성 가이드 라인
                         </S.GuidelineBlue>

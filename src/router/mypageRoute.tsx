@@ -10,15 +10,14 @@ import {
   QnaWrite,
   Terms,
   TermsDetail,
-  Withdrawal,
 } from 'pages';
-import { RouteObject } from 'react-router-dom';
 import MyProfile from 'pages/mypage/mypage/myProfile';
 import Account from '../pages/mypage/setting/account/Account';
 import AccountPhone from '../pages/mypage/setting/account/phone/Phone';
 import AccountWithdraw from '../pages/mypage/setting/account/withdraw/Withdraw';
 import MemberClass from '../pages/mypage/memberClass/MemberClass';
 import { CustomRouteObject } from './rootRouter';
+import { TERMS_CD, TERMS_CD_DATA } from 'constants/cs';
 
 const mypageRoute: CustomRouteObject = {
   path: 'mypage',
@@ -210,11 +209,50 @@ const mypageRoute: CustomRouteObject = {
           },
         },
         {
-          path: 'terms/:termsCd',
+          path: `terms/${TERMS_CD.서비스이용약관}`,
           element: <TermsDetail />,
           routeEvent: {
-            path: '/terms/:termsCd',
-            title: '약관 및 정책',
+            path: `/terms/${TERMS_CD.서비스이용약관}`,
+            title: TERMS_CD_DATA[TERMS_CD.서비스이용약관].termsTitle,
+            eventType: 'push',
+            direction: 'left',
+            leftBtn: { type: 'back' },
+            isHeader: true,
+            isBottomTab: false,
+          },
+        },
+        {
+          path: `terms/${TERMS_CD.개인정보처리방침}`,
+          element: <TermsDetail />,
+          routeEvent: {
+            path: `/terms/${TERMS_CD.개인정보처리방침}`,
+            title: TERMS_CD_DATA[TERMS_CD.개인정보처리방침].termsTitle,
+            eventType: 'push',
+            direction: 'left',
+            leftBtn: { type: 'back' },
+            isHeader: true,
+            isBottomTab: false,
+          },
+        },
+        {
+          path: `terms/${TERMS_CD.마케팅정보수신동의}`,
+          element: <TermsDetail />,
+          routeEvent: {
+            path: `/terms/${TERMS_CD.마케팅정보수신동의}`,
+            title: TERMS_CD_DATA[TERMS_CD.마케팅정보수신동의].termsTitle,
+            eventType: 'push',
+            direction: 'left',
+            leftBtn: { type: 'back' },
+            isHeader: true,
+            isBottomTab: false,
+          },
+        },
+        {
+          path: `terms/${TERMS_CD.이벤트작성등록약관}`,
+          element: <TermsDetail />,
+          routeEvent: {
+            path: `/terms/${TERMS_CD.이벤트작성등록약관}`,
+            title: TERMS_CD_DATA[TERMS_CD.이벤트작성등록약관].termsTitle,
             eventType: 'push',
             direction: 'left',
             leftBtn: { type: 'back' },

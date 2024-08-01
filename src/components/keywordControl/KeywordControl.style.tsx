@@ -6,6 +6,9 @@ export const Container = styled('div')`
   &::-webkit-scrollbar {
     display: none;
   }
+  &:focus {
+    border: none;
+  }
 `;
 
 export const KeywordListContainer = styled('div')`
