@@ -51,14 +51,15 @@ const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
 
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 
-  const handleBack = () => {
+  const handleClickBack = () => {
     navigate(-1);
   };
-  const handleMore = (ev: React.MouseEvent<any, MouseEvent>) => {
+  const handleClickMore = (ev: React.MouseEvent<any, MouseEvent>) => {
     setMenuAnchor(ev.currentTarget);
   };
 
   const handleClickModify = () => {
+    setMenuAnchor(null);
     const detail = eventDetail.data;
 
     if (!detail) {
@@ -79,6 +80,7 @@ const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
   };
 
   const handleClickReport = () => {
+    setMenuAnchor(null);
     navigate(`/event/${eventDetail.data!.eventId}/report`);
   };
 
@@ -86,12 +88,13 @@ const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
     <S.Container>
       {eventDetail.data && (
         <>
-          <S.BackIcon onClick={handleBack} />
-          <S.MoreIcon onClick={handleMore} />
+          <S.BackIcon onClick={handleClickBack} />
+          <S.MoreIcon onClick={handleClickMore} />
           <S.Menu
             open={!!menuAnchor}
             anchorEl={menuAnchor}
             onClose={() => setMenuAnchor(null)}
+            onClick={() => setMenuAnchor(null)}
             autoFocus={false}>
             {eventDetail.data.isMineYn === 'Y' && (
               <S.MenuItem onClick={handleClickModify}>

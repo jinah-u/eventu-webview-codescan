@@ -2,8 +2,6 @@ import { Container, Skeleton, styled } from '@mui/material';
 import { ReactComponent as UserProfileIcon } from 'assets/icons/ico_user_profile.svg';
 import { EventUTypography } from 'components';
 import AspectRatioImage from 'components/image/AspectRatioImage';
-import { useCustomNavigate } from '../../../../../hooks/useCustomNavigate';
-import { MemberProfile } from 'types/member';
 
 const S = {
   Containers: {
@@ -17,37 +15,30 @@ const S = {
     ProfileImage: styled('div')`
       width: 40px;
       height: 40px;
-      border: 16px;
+      border-radius: 16px;
       overflow: hidden;
     `,
   },
 };
 
 interface ProfileProps {
-  member?: MemberProfile;
-  memberId?: number;
-  isMineYn?: 'Y' | 'N';
+  nickname?: string;
+  profileImgUrl?: string;
+  isLoading?: boolean;
+  onClick?: () => unknown;
 }
-const Profile = ({ member, memberId, isMineYn }: ProfileProps) => {
-  const navigate = useCustomNavigate();
-
-  const onClickProfileImage = () => {
-    isMineYn === 'Y' ? navigate(`/mypage`) : navigate(`/event/author/${memberId || 0}`);
-  };
-
-  const isLoading = !member || !memberId;
-
+const Profile = ({ nickname, profileImgUrl, isLoading, onClick }: ProfileProps) => {
   return (
-    <S.Containers.Profile>
-      <S.Wrappers.ProfileImage onClick={onClickProfileImage}>
-        {!isLoading && member.profileImgUrl ? (
-          <AspectRatioImage ratio={{ x: 1, y: 1 }} src={member.profileImgUrl} />
+    <S.Containers.Profile onClick={onClick}>
+      <S.Wrappers.ProfileImage>
+        {!isLoading && profileImgUrl ? (
+          <AspectRatioImage ratio={{ x: 1, y: 1 }} src={profileImgUrl} />
         ) : (
           <UserProfileIcon />
         )}
       </S.Wrappers.ProfileImage>
       <EventUTypography typographyKey="body1M" colorKey="black90">
-        {!isLoading && member.nickname}
+        {!isLoading && nickname}
         {isLoading && <Skeleton width={40} />}
       </EventUTypography>
     </S.Containers.Profile>

@@ -23,7 +23,6 @@ import EventDetailHeader from './component/header/Header';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useGetMemberProfile } from 'queries/useMemberQuery';
 
-// TODO: 이벤트 상세 페이지 작업자 : 강위찬
 const EventDetailPage = () => {
   const msgService = new PostMessageService();
 
@@ -89,23 +88,34 @@ const EventDetailPage = () => {
   }, [eventDetail.data, eventDetail.isLoading]);
 
   // handlers
-  const onClickApply = async () => {
+  const handleClickLink = async () => {
     await registerLinkHistory();
     await openModalEventLink(eventDetail.data!.eventApplyUrl);
 
     setIsLinkedThisTime(true);
   };
 
-  const onClickApplyComplete = async () => {
+  const handleClickApply = async () => {
     const result = await registerApplyHistory();
     result?.pointHistoryId && openToSnackbar('이벤트 참여완료 포인트를 획득했어요');
   };
 
-  const onClickShare = async () => {
+  const handleClickShare = async () => {
     const content = '[이벤트U] 세상의 모든 이벤트';
     const url = `${process.env.REACT_APP_DEEPLINK_SERVICE_URL}/event/${eventId}`;
 
     shareSheet({ message: [content, url].join('\n') });
+  };
+
+  const handleClickProfile = () => {
+    if (eventDetail.isLoading || memberProfile.isLoading) return;
+
+    const isMine = eventDetail.data?.isMineYn === 'Y';
+    const isInvalidMember = memberProfile.data?.code === '100101';
+    if (isMine || isInvalidMember) return;
+
+    const memberId = eventDetail.data?.registerMemberId;
+    navigate(`/event/author/${memberId}`);
   };
 
   return (
@@ -118,20 +128,25 @@ const EventDetailPage = () => {
           <Title eventDetail={eventDetail.data} />
           <Content eventDetail={eventDetail.data} />
           <Profile
-            member={memberProfile.data?.result}
-            memberId={eventDetail.data?.registerMemberId}
-            isMineYn={eventDetail.data?.isMineYn}
+            nickname={
+              memberProfile.data?.code === '100101'
+                ? '탈퇴한 사용자'
+                : memberProfile.data?.result?.nickname
+            }
+            profileImgUrl={memberProfile.data?.result?.profileImgUrl}
+            isLoading={memberProfile.isLoading || eventDetail.isLoading}
+            onClick={handleClickProfile}
           />
         </EventDetailStack>
       </Container.ContentContainer>
       <Container.FooterContainer>
-        <EventUIconBtn onClick={onClickShare} outline style={{ width: 56, height: 56 }}>
+        <EventUIconBtn onClick={handleClickShare} outline style={{ width: 56, height: 56 }}>
           <ShareIcon />
         </EventUIconBtn>
         <ApplyTooltip open={isTooltipOpen}>
           <EventUBtn
             disabled={!isLinked || isApplied}
-            onClick={onClickApplyComplete}
+            onClick={handleClickApply}
             buttontype="primaryOutline"
             fullWidth>
             참여완료
@@ -140,7 +155,7 @@ const EventDetailPage = () => {
         </ApplyTooltip>
         <EventUBtn
           disabled={!eventDetail.data}
-          onClick={onClickApply}
+          onClick={handleClickLink}
           buttontype="primaryFilled"
           fullWidth>
           참여하기
