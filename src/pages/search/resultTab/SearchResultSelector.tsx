@@ -8,8 +8,8 @@ import { useSearchParams } from 'react-router-dom';
 import ListTabs from '../../../components/lists/ListTabs';
 
 interface SearchResultSelectorProps extends IsShowProps {
-  totalBrandPrizeResults: Array<SearchKeywordResponse>;
-  totalEventResults: Array<SearchEventResponse>;
+  totalBrandPrizeResults: SearchKeywordResponse[];
+  totalEventResults: SearchEventResponse[];
   totalBrandPrizeCnt: number;
   totalEventCnt: number;
   isResearching: boolean;
@@ -42,7 +42,7 @@ const SearchResultSelector = ({
     const initialActiveTab =
       !totalBrandPrizeCnt || !totalEventCnt ? (!totalBrandPrizeCnt ? 2 : 1) : 0;
     setActiveTab(initialActiveTab);
-  }, [totalBrandPrizeCnt, totalEventCnt]);
+  }, [totalBrandPrizeResults, totalEventResults]);
 
   useEffect(() => {
     screenReset();

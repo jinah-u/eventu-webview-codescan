@@ -6,7 +6,7 @@ import React from 'react';
 
 interface SearchActiveListProps extends IsShowProps {
   inputText: string;
-  matchKeywords: Array<SearchKeywordResponse>;
+  matchKeywords: SearchKeywordResponse[];
   setIsResearching: React.Dispatch<React.SetStateAction<boolean>>;
   addRecentKeyword: (searchWord: string) => void;
 }

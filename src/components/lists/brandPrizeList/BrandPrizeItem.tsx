@@ -16,14 +16,24 @@ const BrandPrizeItemContainer = styled('div')(() => ({
   minWidth: 100,
   display: 'inline-block',
 }));
-const BrandPrizeItemImg = styled('img')<{ isSelect: boolean }>(({ theme, isSelect }) => ({
+const BrandPrizeImgContainer = styled('div')<{ isSelect: boolean }>(({ theme, isSelect }) => ({
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+  marginBottom: '8px',
   width: '100%',
   minWidth: 100,
   borderRadius: 20,
   border: isSelect ? `1px solid ${theme.palette.brand50.main}` : 'none',
-  textAlign: 'center',
   boxShadow: '0px 0px 4px 0px rgba(0, 0, 0, 0.10)',
+  aspectRatio: '1 / 1',
+  overflow: 'hidden',
+  // backgroundColor: 'white'
 }));
+const BrandPrizeItemImg = styled('img')({
+  maxWidth: '100%',
+  maxHeight: '100%',
+});
 const BrandPrizeItemKeyword = styled('div')<Pick<BrandPrizeItemProps, 'textAlign'>>(
   ({ theme, textAlign }) => ({
     ...theme.typography.body3,
@@ -50,7 +60,9 @@ const BrandPrizeItem = ({
 }: BrandPrizeItemProps) => {
   return (
     <BrandPrizeItemContainer onClick={onClick}>
-      <BrandPrizeItemImg src={image} alt={title} isSelect={isSelect} />
+      <BrandPrizeImgContainer isSelect={isSelect}>
+        <BrandPrizeItemImg src={image || defaultImg} alt={title} />
+      </BrandPrizeImgContainer>
       <BrandPrizeItemKeyword textAlign={textAlign}>
         {isRank && <ItemIndex>{rank + '  '}</ItemIndex>}
         {title}

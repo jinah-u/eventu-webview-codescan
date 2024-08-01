@@ -9,6 +9,7 @@ import {
   WordSearchRequest,
   SearchByEventIdRequest,
   EventRequest,
+  FeedRequest,
 } from 'Search';
 import {
   wordSearchQuery,
@@ -16,6 +17,7 @@ import {
   brandPrizeQuery,
   byEventIdsQuery,
   kindsOfEventQuery,
+  feedQuery,
 } from '../utils/elasticsearchQuerys';
 
 class SearchService {
@@ -35,6 +37,7 @@ class SearchService {
       searchQuery = brandPrizeQuery(queryOptions as BrandPrizeRequest);
     else if (queryType === 'kindsOfEvent')
       searchQuery = kindsOfEventQuery(queryOptions as EventRequest);
+    else if (queryType === 'feedEvent') searchQuery = feedQuery(queryOptions as FeedRequest);
     else if (queryType === 'byEventIds')
       searchQuery = byEventIdsQuery(queryOptions as SearchByEventIdRequest);
     return searchQuery;
@@ -50,6 +53,7 @@ class SearchService {
     applyTypeId,
     keywordId,
     eventIds,
+    randomSeed,
   }: SearchOptions) => {
     const path = `/${index}/search`;
 
@@ -62,6 +66,7 @@ class SearchService {
       keywordId: keywordId,
       eventIds: eventIds,
       index: index,
+      randomSeed: randomSeed,
     };
 
     return await this.api.post<any, any>(path, this.setSearchQuery(queryType, queryOptions), {
@@ -79,6 +84,7 @@ class SearchService {
     applyTypeId,
     keywordId,
     eventIds,
+    randomSeed,
   }: SearchOptions) => {
     const path = `/${index}/search`;
 
@@ -91,6 +97,7 @@ class SearchService {
       keywordId: keywordId,
       eventIds: eventIds,
       index: index,
+      randomSeed: randomSeed,
     };
 
     const response = await this.api.post<any, any>(
@@ -111,7 +118,7 @@ class SearchService {
   //이후 전역으로 바꾸고 삭제 가능성 있음
   getEventApplyTypes = async (keywordId?: number) => {
     const path = `/eventApplyType`;
-    const response = await this.api.get<Array<EventApplyType>>(path);
+    const response = await this.api.get<EventApplyType[]>(path);
     if (response.code === '000000') {
       return response.result;
     } else {
@@ -122,7 +129,7 @@ class SearchService {
   //keyword로 위치 이동
   getRecommendKeywords = async () => {
     const path = `/keyword/recommend`;
-    const response = await this.api.get<Array<RecommendKeyword>>(path);
+    const response = await this.api.get<RecommendKeyword[]>(path);
     if (response.code === '000000') {
       return response.result;
     } else {
@@ -132,7 +139,7 @@ class SearchService {
 
   getPopularKeywords = async () => {
     const path = `/keyword/popular`;
-    const response = await this.api.get<Array<PopularKeyword>>(path);
+    const response = await this.api.get<PopularKeyword[]>(path);
     if (response.code === '000000') {
       return response.result;
     } else {
@@ -142,7 +149,7 @@ class SearchService {
 
   getKeywordById = async (keywordId: number) => {
     const path = `/keyword/${keywordId}`;
-    const response = await this.api.get<Array<Keyword.Keyword>>(path);
+    const response = await this.api.get<Keyword.Keyword[]>(path);
     if (response.code === '000000') {
       return response.result?.[0] as Keyword.Keyword;
     } else {
