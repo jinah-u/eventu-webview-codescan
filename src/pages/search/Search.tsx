@@ -15,12 +15,11 @@ const Search = () => {
 
   const searchWordParam = searchParams.get('searchWord');
   const recentRecords = localStorage.getItem('recent-keywords');
+  const allRecentKeywords: string[] = !!recentRecords ? JSON.parse(recentRecords) : [];
 
   const [inputText, setInputText] = useState<string>(!!searchWordParam ? searchWordParam : '');
   const [isResearching, setIsResearching] = useState<boolean>(false);
-  const [recentKeywords, setRecentKeywords] = useState<Array<string>>(
-    !!recentRecords ? JSON.parse(recentRecords) : [],
-  );
+  const [recentKeywords, setRecentKeywords] = useState<string[]>(allRecentKeywords.slice(0, 10));
 
   useEffect(() => {
     if (!!searchWordParam && !isResearching) {
@@ -30,13 +29,13 @@ const Search = () => {
 
   const addRecentKeyword = (searchWord: string) => {
     let newRecords = [];
-    if (recentKeywords.includes(searchWord)) {
-      newRecords = [searchWord, ...recentKeywords.filter(keyword => keyword !== searchWord)];
+    if (allRecentKeywords.includes(searchWord)) {
+      newRecords = [searchWord, ...allRecentKeywords.filter(keyword => keyword !== searchWord)];
     } else {
-      newRecords = [searchWord, ...recentKeywords];
+      newRecords = [searchWord, ...allRecentKeywords];
     }
     setRecentKeywords(newRecords.slice(0, 10));
-    localStorage.setItem('recent-keywords', JSON.stringify(newRecords.slice(0, 10)));
+    localStorage.setItem('recent-keywords', JSON.stringify(newRecords.slice(0, 20)));
   };
 
   return (

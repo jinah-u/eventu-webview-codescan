@@ -13,7 +13,7 @@ const QnaDetailPage = () => {
   const { data: qnaCategories } = useCsQuery.useGetQnaCategoriesQuery();
   const { data: qnaDetail } = useCsQuery.useGetQnaDetailQuery(qnaId);
 
-  const isWaitingForAnswer = qnaDetail?.result.qnaStatusCd === QNA_STATUS_CD.답변대기;
+  const isWaitingForAnswer = qnaDetail?.result.qnaStatusCd !== QNA_STATUS_CD.답변완료;
 
   const navigate = useCustomNavigate();
   const handleButtonClick = () => navigate(-1);

@@ -9,8 +9,8 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 interface SearchTotalResultProps {
   setActiveTab: React.Dispatch<React.SetStateAction<number>>;
-  totalBrandPrizeResults: Array<SearchKeywordResponse>;
-  totalEventResults: Array<SearchEventResponse>;
+  totalBrandPrizeResults: SearchKeywordResponse[];
+  totalEventResults: SearchEventResponse[];
   totalBrandPrizeCnt: number;
   totalEventCnt: number;
 }
@@ -66,6 +66,10 @@ const SearchTotalResult = ({
     !!setActiveTab && setActiveTab(value);
   };
 
+  const goBrandPrizeDetailPage = (keywordId: number) => {
+    navigate(`/event/brand-prize/${keywordId}`);
+  };
+
   const goEventDetailPage = (eventId: number) => {
     navigate(`/event/${eventId}`);
   };
@@ -83,10 +87,8 @@ const SearchTotalResult = ({
                   key={brandPrizeData.keyword_id}
                   categoryNm={brandPrizeData.category_nm}
                   keywordNm={brandPrizeData.keyword_nm}
-                  // thumbnailImgUrl={brandPrizeData.thumbnail_img_url}
-                  thumbnailImgUrl={
-                    'https://i.namu.wiki/i/9p8OVxJTce_f2HnuZF1QOU6qMSHqXBHdkcx3q_hlGxvhcyaOXKxBVyoDkeg-Cb4Nx2p60W0AUh6RzjAH59vHwQ.svg'
-                  }
+                  thumbnailImgUrl={brandPrizeData.thumbnail_img_url}
+                  onClick={() => goBrandPrizeDetailPage(brandPrizeData.keyword_id)}
                 />
               );
             })}
@@ -110,8 +112,7 @@ const SearchTotalResult = ({
               return (
                 <EventCard
                   key={eventData.event_id}
-                  // image={eventData.thumbnail_img_url}
-                  image={'https://thumb.mt.co.kr/06/2023/12/2023122717243956031_2.jpg'}
+                  image={eventData.thumbnail_img_url}
                   eventNm={eventData.event_nm}
                   participants={0}
                   eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}

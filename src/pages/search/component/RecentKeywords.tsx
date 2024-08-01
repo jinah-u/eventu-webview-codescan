@@ -3,8 +3,8 @@ import { ReactComponent as CloseIcon } from 'assets/icons/ico_close_angular.svg'
 import { useNavigate } from 'react-router-dom';
 
 interface RecentKeywordsProps {
-  recentKeywords: Array<string>;
-  setRecentKeywords: React.Dispatch<React.SetStateAction<Array<string>>>;
+  recentKeywords: string[];
+  setRecentKeywords: React.Dispatch<React.SetStateAction<string[]>>;
   setIsResearching: React.Dispatch<React.SetStateAction<boolean>>;
   addRecentKeyword: (searchWord: string) => void;
 }
@@ -77,8 +77,11 @@ const RecentKeywords = ({
   const handleDeleteBtn = (e: any, selectKeyword: string) => {
     e.stopPropagation();
 
-    const newRecords: Array<string> = recentKeywords.filter(keyword => keyword !== selectKeyword);
-    setRecentKeywords(newRecords);
+    const recentRecords = localStorage.getItem('recent-keywords');
+    const allRecentKeywords: string[] = !!recentRecords ? JSON.parse(recentRecords) : [];
+
+    const newRecords: string[] = allRecentKeywords.filter(keyword => keyword !== selectKeyword);
+    setRecentKeywords(newRecords.slice(0, 10));
     localStorage.setItem('recent-keywords', JSON.stringify(newRecords));
   };
 

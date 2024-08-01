@@ -34,23 +34,30 @@ const BrandPrize = () => {
   const eventApplyTypes = useSearchQuery.useGetEventApplyTypes();
   const searchService = new SearchService();
 
-  // 스크롤 제어 [start]
+  // 스크롤 제어
   useEffect(() => {
-    const handleScroll = () =>
-      sessionStorage.setItem(`search-result-${activeTab}`, window.scrollY.toString());
+    // 상세페이지 스크롤 정보 초기화
+    resetAllDetailScrollPosition();
 
+    // 불러오기
+    const yPosition = sessionStorage.getItem(`list-scroll-${activeTab}`);
+    if (!!yPosition) setTimeout(() => window.scrollTo(0, Number(yPosition)), 0);
+
+    const prevActiveTab = sessionStorage.getItem('list-tab-0');
+    if (!!prevActiveTab) {
+      setActiveTab(Number(prevActiveTab));
+      sessionStorage.removeItem('list-tab-0');
+    }
+
+    // 저장
+    const handleScroll = () =>
+      sessionStorage.setItem(`list-scroll-${activeTab}`, window.scrollY.toString());
     window.addEventListener('scroll', handleScroll);
 
     return () => {
       window.removeEventListener('scroll', handleScroll);
     };
   }, [activeTab]);
-
-  useEffect(() => {
-    const yPosition = sessionStorage.getItem(`search-result-${activeTab}`);
-    if (!!yPosition) setTimeout(() => window.scrollTo(0, Number(yPosition)), 0);
-  }, [activeTab]);
-  // 스크롤 제어 [end]
 
   // 탭바 제어
   useEffect(() => {
@@ -94,7 +101,15 @@ const BrandPrize = () => {
     staleTime: 1000 * 60 * 10,
   });
 
+  const resetAllDetailScrollPosition = () => {
+    for (let i = 0; i < 14; i++) {
+      const data = sessionStorage.getItem(`list-scroll-detail-${i}`);
+      if (!!data) sessionStorage.removeItem(`list-scroll-detail-${i}`);
+    }
+  };
+
   const handleClickBrandPrizeItem = (keywordId: number) => {
+    sessionStorage.setItem('list-tab-0', activeTab.toString());
     navigate(`/event/brand-prize/${keywordId}`);
   };
 
@@ -112,10 +127,7 @@ const BrandPrize = () => {
                 <BrandPrizeItem
                   key={brandPrizeData.keyword_id}
                   title={brandPrizeData.keyword_nm}
-                  // image={brandPrizeData.thumbnail_img_url}
-                  image={
-                    'https://i.namu.wiki/i/9p8OVxJTce_f2HnuZF1QOU6qMSHqXBHdkcx3q_hlGxvhcyaOXKxBVyoDkeg-Cb4Nx2p60W0AUh6RzjAH59vHwQ.svg'
-                  }
+                  image={brandPrizeData.thumbnail_img_url}
                   onClick={() => handleClickBrandPrizeItem(brandPrizeData.keyword_id)}
                 />
               );

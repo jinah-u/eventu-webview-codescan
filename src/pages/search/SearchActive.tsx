@@ -8,8 +8,8 @@ import { useSearchParams } from 'react-router-dom';
 
 interface SearchActiveProps {
   inputText: string;
-  recentKeywords: Array<string>;
-  setRecentKeywords: React.Dispatch<React.SetStateAction<Array<string>>>;
+  recentKeywords: string[];
+  setRecentKeywords: React.Dispatch<React.SetStateAction<string[]>>;
   isResearching: boolean;
   setIsResearching: React.Dispatch<React.SetStateAction<boolean>>;
   addRecentKeyword: (searchWord: string) => void;
@@ -31,7 +31,7 @@ const SearchActive = ({
 
   const searchWordParam = searchParams.get('searchWord');
 
-  const [matchKeywords, setMatchKeywords] = useState<Array<SearchKeywordResponse>>([]);
+  const [matchKeywords, setMatchKeywords] = useState<SearchKeywordResponse[]>([]);
 
   const searchQuery = useSearchQuery.useGetSearchResultQuery();
 
@@ -51,7 +51,7 @@ const SearchActive = ({
       .then(response => {
         if (response && response.code === '000000')
           setMatchKeywords(
-            response.result.hits.hits.map((el: any) => el._source) as Array<SearchKeywordResponse>,
+            response.result.hits.hits.map((el: any) => el._source) as SearchKeywordResponse[],
           );
       });
 

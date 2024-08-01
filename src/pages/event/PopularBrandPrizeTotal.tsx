@@ -22,6 +22,7 @@ const PopularBrandPrizeTotal = () => {
   const popularKeywords = useSearchQuery.useGetPopularKeywords();
 
   const handleClickBrandPrize = (keywordId: number) => {
+    sessionStorage.setItem(`list-scroll-x`, `${(keywordId - 1) * 110}`);
     navigate(`/event/popular/${keywordId}`);
   };
 
@@ -33,7 +34,7 @@ const PopularBrandPrizeTotal = () => {
             key={popularKeyword.popularKeywordId}
             rank={index + 1}
             title={popularKeyword.keywordNm}
-            // image={popularKeyword.thumbnailImgUrl}
+            image={popularKeyword.thumbnailImgUrl}
             textAlign={'left'}
             isRank
             onClick={() => handleClickBrandPrize(popularKeyword.keywordId)}

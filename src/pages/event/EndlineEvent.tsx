@@ -13,6 +13,7 @@ import NoEventContainer from '../../components/lists/NoEventContainer';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 const EndlineEventContainer = styled('div')(({ theme }) => ({
+  minHeight: '100vh',
   backgroundColor: theme.palette.black2.main,
 }));
 const TitleWrapper = styled('div')({
@@ -41,23 +42,27 @@ const EndlineEvent = () => {
 
   const searchService = new SearchService();
 
-  // 스크롤 제어 [start]
+  // 스크롤 제어
   useEffect(() => {
-    const handleScroll = () =>
-      sessionStorage.setItem(`search-result-${activeTab}`, window.scrollY.toString());
+    // 불러오기
+    const yPosition = sessionStorage.getItem(`list-scroll-${activeTab}`);
+    if (!!yPosition) setTimeout(() => window.scrollTo(0, Number(yPosition)), 0);
 
+    const prevActiveTab = sessionStorage.getItem('list-tab-0');
+    if (!!prevActiveTab) {
+      setActiveTab(Number(prevActiveTab));
+      sessionStorage.removeItem('list-tab-0');
+    }
+
+    // 저장
+    const handleScroll = () =>
+      sessionStorage.setItem(`list-scroll-${activeTab}`, window.scrollY.toString());
     window.addEventListener('scroll', handleScroll);
 
     return () => {
       window.removeEventListener('scroll', handleScroll);
     };
   }, [activeTab]);
-
-  useEffect(() => {
-    const yPosition = sessionStorage.getItem(`search-result-${activeTab}`);
-    if (!!yPosition) setTimeout(() => window.scrollTo(0, Number(yPosition)), 0);
-  }, [activeTab]);
-  // 스크롤 제어 [end]
 
   // 탭바 제어
   useEffect(() => {
@@ -116,6 +121,7 @@ const EndlineEvent = () => {
   }, [endlineEvents.data]);
 
   const goEventDetailPage = (eventId: number) => {
+    sessionStorage.setItem('list-tab-0', activeTab.toString());
     navigate(`/event/${eventId}`);
   };
 
@@ -142,8 +148,7 @@ const EndlineEvent = () => {
                   return (
                     <EventCard
                       key={eventData.event_id}
-                      // image={eventData.thumbnail_img_url}
-                      image={'https://thumb.mt.co.kr/06/2023/12/2023122717243956031_2.jpg'}
+                      image={eventData.thumbnail_img_url}
                       eventNm={eventData.event_nm}
                       participants={0}
                       eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}

@@ -1,5 +1,5 @@
 import { styled } from '@mui/material';
-import { ReactComponent as EventBox } from 'assets/images/list/gray_event_box.svg';
+import eventBox from 'assets/images/list/event_box.png';
 
 interface NoEventContainerProps {
   minusHeight?: number;
@@ -31,6 +31,13 @@ const ImageWrapper = styled('div')({
   alignItems: 'center',
   width: '70px',
   height: '70px',
+  opacity: 0.3,
+});
+const EventBoxImg = styled('img')({
+  width: '54px',
+  height: '54px',
+  filter: 'grayScale(1)',
+  opacity: 0.5,
 });
 const Info = styled('p')(({ theme }) => ({
   ...theme.typography.body2,
@@ -44,7 +51,7 @@ const NoEventContainer = ({ minusHeight = 0 }: NoEventContainerProps) => {
     <Background minusHeight={minusHeight}>
       <Contents>
         <ImageWrapper>
-          <EventBox width={54} height={54} />
+          <EventBoxImg src={eventBox} alt={'no events'} />
         </ImageWrapper>
         <Info>
           이벤트가 없어요

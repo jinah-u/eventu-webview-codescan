@@ -5,7 +5,7 @@ import { Event } from 'types/event';
 import { dateTimeUtils } from 'utils';
 
 const useDetailFormModal = (service: PostMessageService) => {
-  const { openSelect, openDatePicker, openConfirm, openAlert } = useModal(service);
+  const { openSelect, openDatePicker: _openDatePicker, openConfirm, openAlert } = useModal(service);
 
   /**
    * Selects
@@ -21,43 +21,21 @@ const useDetailFormModal = (service: PostMessageService) => {
   };
 
   /**
-   * DatePickers
+   * DatePicker
    */
-  const openPickerEventStartDt = async (dateString?: string) => {
-    const result = await openDatePicker({
-      value: dateString ? dateTimeUtils.dashedYYYYMMDD(dateString) : undefined,
-      btns: [
-        { title: '취소', btnType: 'primaryOutline' },
-        { title: '확인', btnType: 'primaryFilled' },
-      ],
-    });
-
-    if (['pressCancel', 'pressBackground'].includes(result)) {
-      return false;
-    }
-
-    return dateTimeUtils.YYYYMMDD(result);
-  };
-
-  const openPickerEventEndDt = async (dateString?: string) => {
-    const result = await openDatePicker({
-      value: dateString ? dateTimeUtils.dashedYYYYMMDD(dateString) : undefined,
-      btns: [
-        { title: '취소', btnType: 'primaryOutline' },
-        { title: '확인', btnType: 'primaryFilled' },
-      ],
-    });
-
-    if (['pressCancel', 'pressBackground'].includes(result)) {
-      return false;
-    }
-
-    return dateTimeUtils.YYYYMMDD(result);
-  };
-
-  const openPickerAnnouncementDt = async (dateString?: string) => {
-    const result = await openDatePicker({
-      value: dateString ? dateTimeUtils.dashedYYYYMMDD(dateString) : undefined,
+  const openDatePicker = async ({
+    selectedDate,
+    enabledFromDate,
+    enabledToDate,
+  }: {
+    selectedDate?: string;
+    enabledFromDate?: string;
+    enabledToDate?: string;
+  }) => {
+    const result = await _openDatePicker({
+      value: selectedDate,
+      enabledFromDate,
+      enabledToDate,
       btns: [
         { title: '취소', btnType: 'primaryOutline' },
         { title: '확인', btnType: 'primaryFilled' },
@@ -205,9 +183,7 @@ const useDetailFormModal = (service: PostMessageService) => {
 
   return {
     openSelectEventApplyTypeId,
-    openPickerEventStartDt,
-    openPickerEventEndDt,
-    openPickerAnnouncementDt,
+    openDatePicker,
     openConfirmOnBackPress,
     openConfirmRegister,
     openAlertRegisterComplete,
