@@ -8,7 +8,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useRoute } from '../../../hooks';
 
 interface SearchTotalResultProps {
-  setActiveTab: React.Dispatch<React.SetStateAction<number>>;
+  handleClickTab: (activeTab: number) => void;
   totalBrandPrizeResults: SearchKeywordResponse[];
   totalEventResults: SearchEventResponse[];
   totalBrandPrizeCnt: number;
@@ -51,7 +51,7 @@ const HighLight = styled('span')(({ theme }) => ({
 }));
 
 const SearchTotalResult = ({
-  setActiveTab,
+  handleClickTab,
   totalBrandPrizeResults,
   totalEventResults,
   totalBrandPrizeCnt,
@@ -63,7 +63,7 @@ const SearchTotalResult = ({
   const searchWordParam = searchParams.get('searchWord');
 
   const handleClickViewMoreBtn = (value: number) => {
-    !!setActiveTab && setActiveTab(value);
+    handleClickTab(value);
   };
 
   const goBrandPrizeDetailPage = (keywordId: number) => {

@@ -8,6 +8,10 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { SearchService } from '../../../services/searchService';
 import { useRoute } from '../../../hooks';
 
+interface SearchKeywordResultProps {
+  timestamp: number;
+}
+
 const SearchResultListContainer = styled('div')({
   marginTop: '102px',
   padding: '16px 20px 40px',
@@ -24,7 +28,7 @@ const ResultItemsWrapper = styled('div')({
   marginBottom: '36px',
 });
 
-const SearchKeywordResult = () => {
+const SearchKeywordResult = ({ timestamp }: SearchKeywordResultProps) => {
   const navigate = useRoute();
 
   const [searchParams, setSearchParms] = useSearchParams();
@@ -38,6 +42,7 @@ const SearchKeywordResult = () => {
       queryType: 'word',
       resultColumn: ['category_id', 'category_nm', 'keyword_id', 'keyword_nm', 'thumbnail_img_url'],
       searchWord: searchWordParam || '',
+      timestamp: timestamp,
     };
     return searchService.getInfinitySearchResults({
       ...searchOptions,
@@ -47,7 +52,7 @@ const SearchKeywordResult = () => {
   };
 
   const brandPrizeResults = useInfiniteQuery({
-    queryKey: ['searchBrandPrizeResults', searchWordParam],
+    queryKey: ['searchBrandPrizeResults', searchWordParam, timestamp],
     queryFn: ({ pageParam, queryKey }) => searchBrandPrizeResults(pageParam),
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {

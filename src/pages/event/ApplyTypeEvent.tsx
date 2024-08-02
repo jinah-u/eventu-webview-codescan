@@ -3,7 +3,6 @@ import { styled } from '@mui/material';
 import { EventCard, InfiniteScroll } from '../../components';
 import React, { useEffect, useState } from 'react';
 import { SearchOptions, TabInfoItem } from 'Search';
-import useSearchQuery from '../../queries/useSearchQuery';
 import { SearchService } from '../../services/searchService';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import EventUTypography from '../../components/typography/EventUTypography';
@@ -11,6 +10,8 @@ import ListTabs from '../../components/lists/ListTabs';
 import dayjs from 'dayjs';
 import NoEventContainer from '../../components/lists/NoEventContainer';
 import { useRoute } from '../../hooks';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { eventStore } from '../../stores';
 
 const EventListContainer = styled('div')(({ theme }) => ({
   minHeight: '100vh',
@@ -32,46 +33,34 @@ const EventItemsWrapper = styled('div')({
 });
 
 const ApplyTypeEvent = () => {
+  const [searchParmas] = useSearchParams();
   const navigate = useRoute();
+  const webNavigate = useNavigate();
 
-  const [activeTab, setActiveTab] = useState<number>(0);
+  const applyTypeId = Number(searchParmas.get('applyTypeId')) || 0;
+
   const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
+  const [timestamp, setTimestamp] = useState<number>(Date.now());
 
-  const eventApplyTypes = useSearchQuery.useGetEventApplyTypes();
+  const { applyTypes } = eventStore();
+
   const searchService = new SearchService();
 
-  // 스크롤 제어
+  // 스크롤 초기화
   useEffect(() => {
-    // 불러오기
-    const yPosition = sessionStorage.getItem(`list-scroll-${activeTab}`);
-    if (!!yPosition) setTimeout(() => window.scrollTo(0, Number(yPosition)), 0);
-
-    const prevActiveTab = sessionStorage.getItem('list-tab-0');
-    if (!!prevActiveTab) {
-      setActiveTab(Number(prevActiveTab));
-      sessionStorage.removeItem('list-tab-0');
-    }
-
-    // 저장
-    const handleScroll = () =>
-      sessionStorage.setItem(`list-scroll-${activeTab}`, window.scrollY.toString());
-    window.addEventListener('scroll', handleScroll);
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, [activeTab]);
+    setTimeout(() => window.scrollTo(0, 0), 0);
+  }, [applyTypeId]);
 
   // 탭바 제어
   useEffect(() => {
-    const newTabInfoData = eventApplyTypes.data?.map(el => {
-      return {
-        text: el.eventApplyTypeNm,
-        value: el.eventApplyTypeId,
-      };
+    const sortedApplyTypes = applyTypes
+      .filter(el => el.displayYn === 'Y')
+      .sort((a, b) => b.displayOrder - a.displayOrder);
+    const newTabInfoData = sortedApplyTypes.map(el => {
+      return { text: el.label, value: el.value };
     });
     !!newTabInfoData && setTabInfo([{ text: '전체', value: 0 }, ...newTabInfoData]);
-  }, [eventApplyTypes.data]);
+  }, [applyTypes]);
 
   const searchKindsOfEvents = async (pageParam: number) => {
     const searchOptions: SearchOptions = {
@@ -90,7 +79,8 @@ const ApplyTypeEvent = () => {
         'keyword_nms',
         'thumbnail_img_url',
       ],
-      applyTypeId: activeTab,
+      timestamp: timestamp,
+      applyTypeId: applyTypeId,
     };
     return searchService.getInfinitySearchResults({
       ...searchOptions,
@@ -100,7 +90,7 @@ const ApplyTypeEvent = () => {
   };
 
   const applyTypeEvents = useInfiniteQuery({
-    queryKey: ['applyTypeEvents', activeTab],
+    queryKey: ['applyTypeEvents', applyTypeId, timestamp],
     queryFn: ({ pageParam, queryKey }) => searchKindsOfEvents(pageParam),
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
@@ -115,14 +105,17 @@ const ApplyTypeEvent = () => {
     staleTime: 1000 * 60 * 10,
   });
 
+  const handleClickTab = (applyTypeId: number) => {
+    webNavigate(`/event/apply-type?applyTypeId=${applyTypeId}`);
+  };
+
   const goEventDetailPage = (eventId: number) => {
-    sessionStorage.setItem('list-tab-0', activeTab.toString());
     navigate({ pathname: 'eventDetail', option: { pathParams: { eventId } } });
   };
 
   return (
     <EventListContainer>
-      <ListTabs activeTab={activeTab} setActiveTab={setActiveTab} tabInfo={tabInfo} />
+      <ListTabs activeTab={applyTypeId} tabInfo={tabInfo} onClick={handleClickTab} />
       <InfiniteScroll useInfiniteQueryResult={applyTypeEvents}>
         {applyTypeEvents.data?.pages[0].total.value > 0 ? (
           <>

@@ -7,10 +7,10 @@ import { SearchService } from '../../services/searchService';
 import { SearchOptions, TabInfoItem } from 'Search';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { EventCard, InfiniteScroll } from '../../components';
-import dayjs, { Dayjs } from 'dayjs';
+import dayjs from 'dayjs';
 import NoEventContainer from '../../components/lists/NoEventContainer';
 import { useRoute } from '../../hooks';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { eventStore } from '../../stores';
 
 const EndlineEventContainer = styled('div')(({ theme }) => ({
@@ -33,10 +33,11 @@ const EventItemsWrapper = styled('div')({
 });
 
 const EndlineEvent = () => {
-  const params = useParams();
+  const [searchParmas] = useSearchParams();
   const navigate = useRoute();
+  const webNavigate = useNavigate();
 
-  const applyTypeId = Number(params.applyTypeId) || 0;
+  const applyTypeId = Number(searchParmas.get('applyTypeId')) || 0;
 
   const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
   const [timestamp, setTimestamp] = useState<number>(Date.now());
@@ -44,6 +45,11 @@ const EndlineEvent = () => {
   const { applyTypes } = eventStore();
 
   const searchService = new SearchService();
+
+  // 스크롤 초기화
+  useEffect(() => {
+    setTimeout(() => window.scrollTo(0, 0), 0);
+  }, [applyTypeId]);
 
   // 탭바 제어
   useEffect(() => {
@@ -77,8 +83,8 @@ const EndlineEvent = () => {
     };
     return searchService.getInfinitySearchResults({
       ...searchOptions,
-      start: pageParam === 1 ? 0 : 10 + (pageParam - 2) * 10,
-      size: pageParam === 1 ? 10 : 10,
+      start: pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10,
+      size: pageParam === 1 ? 20 : 10,
     });
   };
 
@@ -88,17 +94,18 @@ const EndlineEvent = () => {
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;
-      const totalPageLength = totalCnt <= 10 ? 1 : Math.ceil(totalCnt / 10);
+      const totalPageLength = totalCnt <= 20 ? 1 : Math.ceil(totalCnt / 10);
       if (totalPageLength > pages.length) {
         return pages.length + 1;
       } else {
         return undefined;
       }
     },
+    staleTime: 1000 * 60 * 10,
   });
 
   const handleClickTab = (applyTypeId: number) => {
-    navigate({ pathname: 'endline', option: { pathParams: { applyTypeId } } });
+    webNavigate(`/event/endline?applyTypeId=${applyTypeId}`);
   };
 
   const goEventDetailPage = (eventId: number) => {

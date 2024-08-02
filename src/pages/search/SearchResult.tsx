@@ -36,6 +36,7 @@ const SearchResult = ({
   const [totalEventResults, setTotalEventResults] = useState<SearchEventResponse[]>([]);
   const [totalBrandPrizeCnt, setTotalBrandPrizeCnt] = useState<number>(0);
   const [totalEventCnt, setTotalEventCnt] = useState<number>(0);
+  const [timestamp, setTimestamp] = useState<number>(Date.now());
 
   const isSearchResult = totalBrandPrizeCnt > 0 || totalEventCnt > 0;
 
@@ -70,6 +71,7 @@ const SearchResult = ({
             'keyword_nm',
             'thumbnail_img_url',
           ],
+          timestamp: timestamp,
           searchWord: searchWord,
           size: 4,
         })
@@ -103,6 +105,7 @@ const SearchResult = ({
             'keyword_nms',
             'thumbnail_img_url',
           ],
+          timestamp: timestamp,
           searchWord: searchWord,
           size: 4,
         })
@@ -135,8 +138,8 @@ const SearchResult = ({
         totalEventResults={totalEventResults}
         totalBrandPrizeCnt={totalBrandPrizeCnt}
         totalEventCnt={totalEventCnt}
-        isResearching={isResearching}
         isShow={!!searchWordParam && isSearchResult}
+        timestamp={timestamp}
       />
     </SearchResultContainer>
   );

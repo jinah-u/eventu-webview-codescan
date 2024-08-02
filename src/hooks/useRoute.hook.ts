@@ -237,7 +237,7 @@ const useRoute = () => {
         break;
       case 'endline':
         returnData = {
-          path: '/event/endline/:applyTypeId',
+          path: '/event/endline',
           title: '마감임박 이벤트',
           eventType: 'push',
           direction: 'left',
@@ -260,7 +260,7 @@ const useRoute = () => {
         break;
       case 'popular':
         returnData = {
-          path: '/event/popular/:keywordId',
+          path: '/event/popular',
           title: '인기 브랜드/경품',
           eventType: 'push',
           direction: 'left',

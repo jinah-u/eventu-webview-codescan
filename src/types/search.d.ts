@@ -121,6 +121,7 @@ declare module 'Search' {
     event_cnt?: number;
     apply_type_ids: string; // "[],[],[]"
     delete_yn?: string;
+    register_dtm?: number; //unixtime
     update_dtm?: number; //unixtime
   }
 

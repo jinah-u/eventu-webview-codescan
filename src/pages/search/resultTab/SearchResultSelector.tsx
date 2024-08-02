@@ -4,7 +4,7 @@ import SearchTotalResult from './SearchTotalResult';
 import { styled } from '@mui/material';
 import SearchKeywordResult from './SearchKeywordResult';
 import SearchEventResult from './SearchEventResult';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import ListTabs from '../../../components/lists/ListTabs';
 
 interface SearchResultSelectorProps extends IsShowProps {
@@ -12,7 +12,7 @@ interface SearchResultSelectorProps extends IsShowProps {
   totalEventResults: SearchEventResponse[];
   totalBrandPrizeCnt: number;
   totalEventCnt: number;
-  isResearching: boolean;
+  timestamp: number;
 }
 
 const SearchResultSelectorContainer = styled('div')<IsShowProps>(({ isShow }) => ({
@@ -24,8 +24,8 @@ const SearchResultSelector = ({
   totalEventResults,
   totalBrandPrizeCnt,
   totalEventCnt,
-  isResearching,
   isShow,
+  timestamp,
 }: SearchResultSelectorProps) => {
   const tabInfo = [
     { text: '전체', value: 0 },
@@ -34,66 +34,46 @@ const SearchResultSelector = ({
   ];
 
   const [searchParams, setSearchParms] = useSearchParams();
+  const webNavigate = useNavigate();
+
   const searchWordParam = searchParams.get('searchWord');
+  const activeTab = Number(searchParams.get('activeTab')) || 0;
 
-  const [activeTab, setActiveTab] = useState<number>(0);
+  // useEffect(() => {
+  //   const initialActiveTab =
+  //     !totalBrandPrizeCnt || !totalEventCnt ? (!totalBrandPrizeCnt ? 2 : 1) : 0;
+  //   setActiveTab(initialActiveTab);
+  // }, [totalBrandPrizeResults, totalEventResults]);
 
+  // 스크롤 초기화
   useEffect(() => {
-    const initialActiveTab =
-      !totalBrandPrizeCnt || !totalEventCnt ? (!totalBrandPrizeCnt ? 2 : 1) : 0;
-    setActiveTab(initialActiveTab);
-  }, [totalBrandPrizeResults, totalEventResults]);
+    setTimeout(() => window.scrollTo(0, 0), 0);
+  }, [activeTab]);
 
-  useEffect(() => {
-    screenReset();
-  }, [searchWordParam]);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      if (!isResearching)
-        sessionStorage.setItem(`search-result-${activeTab}`, window.scrollY.toString());
-    };
-
-    window.addEventListener('scroll', handleScroll);
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, [activeTab, isResearching]);
-
-  useEffect(() => {
-    const yPosition = sessionStorage.getItem(`search-result-${activeTab}`);
-    if (!!yPosition && !isResearching) setTimeout(() => window.scrollTo(0, Number(yPosition)), 0);
-  }, [activeTab, isResearching]);
-
-  const screenReset = () => {
-    window.scrollTo(0, 0);
-    sessionStorage.removeItem(`search-result-0`);
-    sessionStorage.removeItem(`search-result-1`);
-    sessionStorage.removeItem(`search-result-2`);
-    setActiveTab(0);
+  const handleClickTab = (activeTab: number) => {
+    webNavigate(`/search?searchWord=${searchWordParam}&activeTab=${activeTab}`);
   };
 
   return (
     <SearchResultSelectorContainer isShow={isShow}>
       <ListTabs
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        onClick={handleClickTab}
         tabInfo={tabInfo}
         showCnt
         tabsWrapperStyle={{ position: 'fixed', margin: 'auto', top: '52px' }}
       />
       {activeTab === 0 && (
         <SearchTotalResult
-          setActiveTab={setActiveTab}
+          handleClickTab={handleClickTab}
           totalBrandPrizeResults={totalBrandPrizeResults}
           totalEventResults={totalEventResults}
           totalBrandPrizeCnt={totalBrandPrizeCnt}
           totalEventCnt={totalEventCnt}
         />
       )}
-      {activeTab === 1 && <SearchKeywordResult />}
-      {activeTab === 2 && <SearchEventResult />}
+      {activeTab === 1 && <SearchKeywordResult timestamp={timestamp} />}
+      {activeTab === 2 && <SearchEventResult timestamp={timestamp} />}
     </SearchResultSelectorContainer>
   );
 };
