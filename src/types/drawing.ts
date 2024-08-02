@@ -24,3 +24,8 @@ export interface DrawingResponse {
   validDt: number;
   registerDtm: number;
 }
+
+export interface DrawingApplyRequest {
+  drawingId: number;
+  applyQuantity: number;
+}

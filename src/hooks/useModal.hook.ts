@@ -116,7 +116,7 @@ const useModal = (service: PostMessageService) => {
     const modalData: RequestTakePointModal = {
       attendance: {
         title: [{ content: '출석완료!' }],
-        description: [{ content: '+5P' }, { content: '적립!' }, { content: 'coin1' }],
+        description: [{ content: '+3P' }, { content: '적립!' }, { content: 'coin1' }],
       },
       attendance3: {
         title: [{ content: '3회연속 출석완료!' }],
@@ -132,7 +132,7 @@ const useModal = (service: PostMessageService) => {
       },
       eachMission: {
         title: [{ content: '오늘의 미션 추가 적립' }],
-        description: [{ content: '+20P' }, { content: '적립!' }, { content: 'coin2' }],
+        description: [{ content: '+10P' }, { content: '적립!' }, { content: 'coin2' }],
       },
       missionAllComplete: {
         title: [{ content: '오늘의 미션 추가 적립' }],

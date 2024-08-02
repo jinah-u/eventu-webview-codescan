@@ -170,7 +170,7 @@ export interface PotinBottomSheetProps {
   totalApplyCnt: number;
   open: boolean;
   onClose: () => void;
-  onApply: () => void;
+  onApply: (quantity: number) => void;
 }
 
 const PotinBottomSheet = ({
@@ -213,7 +213,7 @@ const PotinBottomSheet = ({
   };
 
   const onSubmit = () => {
-    onApply();
+    onApply(quantity);
     onClose();
   };
 
