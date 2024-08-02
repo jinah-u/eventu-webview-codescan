@@ -31,7 +31,7 @@ const searchQuery = ({
       includes: [...resultColumn],
     },
     from: start || 0,
-    min_score: !!sortQuery?._score ? 2 : 0,
+    min_score: !!sortQuery?._score ? 3 : 0,
     sort: [],
     query: {
       function_score: {

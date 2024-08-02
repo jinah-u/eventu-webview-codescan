@@ -1,5 +1,5 @@
 import { IsShowProps, SearchEventResponse, SearchKeywordResponse } from 'Search';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import SearchTotalResult from './SearchTotalResult';
 import { styled } from '@mui/material';
 import SearchKeywordResult from './SearchKeywordResult';
@@ -39,11 +39,11 @@ const SearchResultSelector = ({
   const searchWordParam = searchParams.get('searchWord');
   const activeTab = Number(searchParams.get('activeTab')) || 0;
 
-  // useEffect(() => {
-  //   const initialActiveTab =
-  //     !totalBrandPrizeCnt || !totalEventCnt ? (!totalBrandPrizeCnt ? 2 : 1) : 0;
-  //   setActiveTab(initialActiveTab);
-  // }, [totalBrandPrizeResults, totalEventResults]);
+  useEffect(() => {
+    const initialActiveTab =
+      !totalBrandPrizeCnt || !totalEventCnt ? (!totalBrandPrizeCnt ? 2 : 1) : 0;
+    handleClickTab(initialActiveTab);
+  }, [totalBrandPrizeResults, totalEventResults]);
 
   // 스크롤 초기화
   useEffect(() => {
