@@ -3,13 +3,10 @@ import { eventQueryKeys } from './queryKeys';
 import { Event } from 'types/event';
 import eventUQueryClient from './eventUQueryClient';
 import { EventService } from 'services/eventService';
-import { SearchService } from 'services/searchService';
-import { SearchEventResponse } from 'Search';
 import { ImageFileRequest } from 'types/ImageFile';
 import FileService from 'services/fileService';
 
 const eventService = new EventService();
-const searchService = new SearchService();
 const fileService = new FileService();
 
 // useQueries
@@ -19,11 +16,17 @@ const useGetEventDetailQuery = (eventId: number) => {
 const useGetEventLinkHistoryQuery = (eventId: number) => {
   return useQuery({ ...eventQueryKeys.getEventLinkHistory(eventId) });
 };
+const useGetIsApply = (eventId: number) => {
+  return useQuery({ ...eventQueryKeys.getIsApply(eventId) });
+};
 const useGetEventApplyHistoryQuery = (eventId: number) => {
   return useQuery({ ...eventQueryKeys.getEventApplyHistory(eventId) });
 };
 const useGetEventInterestQuery = (eventId: number) => {
   return useQuery({ ...eventQueryKeys.getEventInterest(eventId), enabled: eventId > 0 });
+};
+const useGetIsReportQuery = (eventId: number) => {
+  return useQuery({ ...eventQueryKeys.getIsReport(eventId), enabled: eventId > 0 });
 };
 const useMemberWriteEventListInfiniteQuery = (memberId: number) => {
   return useInfiniteQuery({
@@ -96,6 +99,12 @@ const useRegisterEventLinkHistoryQuery = (eventId: number) => {
     },
   });
 };
+const useSetIsApplyQuery = () => {
+  return useMutation({
+    mutationFn: ({ eventId, isApply }: { eventId: number; isApply: boolean }) =>
+      eventService.requestSetIsApply(eventId, isApply),
+  });
+};
 const useRegisterEventApplyHistoryQuery = (eventId: number) => {
   const queryKey = eventQueryKeys.getEventApplyHistory(eventId).queryKey;
 
@@ -139,13 +148,16 @@ const useRegisterEventReportQuery = () => {
 const useEventQuery = {
   useGetEventDetailQuery,
   useGetEventLinkHistoryQuery,
+  useGetIsApply,
   useGetEventApplyHistoryQuery,
   useGetEventInterestQuery,
+  useGetIsReportQuery,
   useMemberWriteEventListInfiniteQuery,
   useMyEventListInfiniteQuery,
   useRegisterEventQuery,
   useModifyEventQuery,
   useUploadEventImagesQuery,
+  useSetIsApplyQuery,
   useRegisterEventLinkHistoryQuery,
   useRegisterEventApplyHistoryQuery,
   useSetEventInterestQuery,

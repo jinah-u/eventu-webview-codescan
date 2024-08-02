@@ -29,8 +29,11 @@ declare module Event {
       keywordList: Keyword.Keyword[];
     };
     type Modify = Register;
-    type Interest = {
+    type SetInterest = {
       interestYn: 'Y' | 'N';
+    };
+    type SetApply = {
+      applyYn: 'Y' | 'N';
     };
     type Report = {
       eventReportSelectionId: number;
@@ -111,6 +114,12 @@ declare module Event {
       eventThumbnailImageUrl: string;
       keywordList: Keyword.Keyword[];
       eventApplicants: number;
+    };
+    type ApplyYn = {
+      applyYn: 'Y' | 'N';
+    };
+    type ReportYn = {
+      reportYn: 'Y' | 'N';
     };
   }
 
