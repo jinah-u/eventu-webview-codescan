@@ -15,7 +15,7 @@ import {
   wordSearchQuery,
   endlineEventQuery,
   brandPrizeQuery,
-  byEventIdsQuery,
+  // byEventIdsQuery,
   kindsOfEventQuery,
   feedQuery,
 } from '../utils/elasticsearchQuerys';
@@ -38,8 +38,8 @@ class SearchService {
     else if (queryType === 'kindsOfEvent')
       searchQuery = kindsOfEventQuery(queryOptions as EventRequest);
     else if (queryType === 'feedEvent') searchQuery = feedQuery(queryOptions as FeedRequest);
-    else if (queryType === 'byEventIds')
-      searchQuery = byEventIdsQuery(queryOptions as SearchByEventIdRequest);
+    // else if (queryType === 'byEventIds')
+    //   searchQuery = byEventIdsQuery(queryOptions as SearchByEventIdRequest);
     return searchQuery;
   };
 

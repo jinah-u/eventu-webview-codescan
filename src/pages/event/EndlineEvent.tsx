@@ -7,7 +7,7 @@ import { SearchService } from '../../services/searchService';
 import { SearchOptions, TabInfoItem } from 'Search';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { EventCard, InfiniteScroll } from '../../components';
-import dayjs from 'dayjs';
+import dayjs, { Dayjs } from 'dayjs';
 import useSearchQuery from '../../queries/useSearchQuery';
 import NoEventContainer from '../../components/lists/NoEventContainer';
 import { useRoute } from '../../hooks';
@@ -37,11 +37,17 @@ const EndlineEvent = () => {
   const [activeTab, setActiveTab] = useState<number>(0);
   const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
   const [totalCnt, setTotalCnt] = useState<number>(0);
+  const [timestamp, setTimestamp] = useState<number>(Date.now());
 
   const eventApplyTypes = useSearchQuery.useGetEventApplyTypes();
 
   const searchService = new SearchService();
 
+  // useEffect(() => {
+  //   setTimestamp(Date.now());
+  // }, []);
+
+  console.log(timestamp, Date.now());
   // 스크롤 제어
   useEffect(() => {
     // 불러오기
@@ -91,12 +97,13 @@ const EndlineEvent = () => {
         'keyword_nms',
         'thumbnail_img_url',
       ],
+
       applyTypeId: activeTab,
     };
     return searchService.getInfinitySearchResults({
       ...searchOptions,
-      start: pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10,
-      size: pageParam === 1 ? 20 : 10,
+      start: pageParam === 1 ? 0 : 10 + (pageParam - 2) * 10,
+      size: pageParam === 1 ? 10 : 10,
     });
   };
 
@@ -106,7 +113,7 @@ const EndlineEvent = () => {
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;
-      const totalPageLength = totalCnt <= 20 ? 1 : Math.ceil(totalCnt / 10);
+      const totalPageLength = totalCnt <= 10 ? 1 : Math.ceil(totalCnt / 10);
       if (totalPageLength > pages.length) {
         return pages.length + 1;
       } else {

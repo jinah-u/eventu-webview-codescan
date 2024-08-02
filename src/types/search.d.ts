@@ -18,6 +18,7 @@ declare module 'Search' {
     size?: number;
     start?: number;
     resultColumn: string[];
+    timestamp?: number;
   }
 
   interface WordSearchRequest extends SearchCommonOptions {
@@ -91,6 +92,7 @@ declare module 'Search' {
       lt?: number;
       lte?: number;
     };
+    register_dtm?: { lte?: number };
   }
 
   interface MatchQueryOptions {
@@ -136,6 +138,7 @@ declare module 'Search' {
     register_member_id?: number;
     block_yn?: string;
     delete_yn?: string;
+    register_dtm?: number;
   }
 
   interface IsShowProps {
