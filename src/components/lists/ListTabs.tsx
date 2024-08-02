@@ -3,9 +3,10 @@ import React, { CSSProperties } from 'react';
 
 interface ListTabsProps extends ListTabsWrapperProps {
   activeTab: number;
-  setActiveTab: React.Dispatch<React.SetStateAction<number>>;
+  setActiveTab?: React.Dispatch<React.SetStateAction<number>>;
   tabInfo: TabInfo[];
   showCnt?: boolean;
+  onClick?: (value: number) => void;
 }
 interface ListTabsWrapperProps {
   tabsWrapperStyle?: CSSProperties;
@@ -77,10 +78,10 @@ const TabBtnItem = ({
 
 const ListTabs = ({
   activeTab,
-  setActiveTab,
   tabInfo,
   showCnt = false,
   tabsWrapperStyle,
+  onClick,
 }: ListTabsProps) => {
   return (
     <ListTabsWrapper tabsWrapperStyle={tabsWrapperStyle}>
@@ -92,7 +93,7 @@ const ListTabs = ({
           text={info.text}
           showCnt={showCnt}
           count={info.value !== 0 && info.count ? info.count : 0}
-          onClick={() => setActiveTab(info.value)}
+          onClick={!!onClick ? () => onClick(info.value) : () => console.log('11')}
         />
       ))}
     </ListTabsWrapper>

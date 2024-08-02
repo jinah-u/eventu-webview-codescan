@@ -47,8 +47,9 @@ class SearchService {
     index,
     queryType,
     size,
-    resultColumn,
     start,
+    resultColumn,
+    timestamp,
     searchWord,
     applyTypeId,
     keywordId,
@@ -59,8 +60,9 @@ class SearchService {
 
     const queryOptions = {
       size: size,
-      resultColumn: resultColumn,
       start: start,
+      resultColumn: resultColumn,
+      timestamp: timestamp,
       searchWord: searchWord,
       applyTypeId: applyTypeId,
       keywordId: keywordId,
@@ -78,8 +80,9 @@ class SearchService {
     index,
     queryType,
     size,
-    resultColumn,
     start,
+    resultColumn,
+    timestamp,
     searchWord,
     applyTypeId,
     keywordId,
@@ -90,8 +93,9 @@ class SearchService {
 
     const queryOptions = {
       size: size,
-      resultColumn: resultColumn,
       start: start,
+      resultColumn: resultColumn,
+      timestamp: timestamp,
       searchWord: searchWord,
       applyTypeId: applyTypeId,
       keywordId: keywordId,

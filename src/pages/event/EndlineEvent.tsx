@@ -8,9 +8,10 @@ import { SearchOptions, TabInfoItem } from 'Search';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { EventCard, InfiniteScroll } from '../../components';
 import dayjs, { Dayjs } from 'dayjs';
-import useSearchQuery from '../../queries/useSearchQuery';
 import NoEventContainer from '../../components/lists/NoEventContainer';
 import { useRoute } from '../../hooks';
+import { useParams } from 'react-router-dom';
+import { eventStore } from '../../stores';
 
 const EndlineEventContainer = styled('div')(({ theme }) => ({
   minHeight: '100vh',
@@ -32,54 +33,28 @@ const EventItemsWrapper = styled('div')({
 });
 
 const EndlineEvent = () => {
+  const params = useParams();
   const navigate = useRoute();
 
-  const [activeTab, setActiveTab] = useState<number>(0);
+  const applyTypeId = Number(params.applyTypeId) || 0;
+
   const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
-  const [totalCnt, setTotalCnt] = useState<number>(0);
   const [timestamp, setTimestamp] = useState<number>(Date.now());
 
-  const eventApplyTypes = useSearchQuery.useGetEventApplyTypes();
+  const { applyTypes } = eventStore();
 
   const searchService = new SearchService();
 
-  // useEffect(() => {
-  //   setTimestamp(Date.now());
-  // }, []);
-
-  console.log(timestamp, Date.now());
-  // 스크롤 제어
-  useEffect(() => {
-    // 불러오기
-    const yPosition = sessionStorage.getItem(`list-scroll-${activeTab}`);
-    if (!!yPosition) setTimeout(() => window.scrollTo(0, Number(yPosition)), 0);
-
-    const prevActiveTab = sessionStorage.getItem('list-tab-0');
-    if (!!prevActiveTab) {
-      setActiveTab(Number(prevActiveTab));
-      sessionStorage.removeItem('list-tab-0');
-    }
-
-    // 저장
-    const handleScroll = () =>
-      sessionStorage.setItem(`list-scroll-${activeTab}`, window.scrollY.toString());
-    window.addEventListener('scroll', handleScroll);
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, [activeTab]);
-
   // 탭바 제어
   useEffect(() => {
-    const newTabInfoData = eventApplyTypes.data?.map(el => {
-      return {
-        text: el.eventApplyTypeNm,
-        value: el.eventApplyTypeId,
-      };
+    const sortedApplyTypes = applyTypes
+      .filter(el => el.displayYn === 'Y')
+      .sort((a, b) => b.displayOrder - a.displayOrder);
+    const newTabInfoData = sortedApplyTypes.map(el => {
+      return { text: el.label, value: el.value };
     });
     !!newTabInfoData && setTabInfo([{ text: '전체', value: 0 }, ...newTabInfoData]);
-  }, [eventApplyTypes.data]);
+  }, [applyTypes]);
 
   const searchEndlineEvents = async (pageParam: number) => {
     const searchOptions: SearchOptions = {
@@ -97,8 +72,8 @@ const EndlineEvent = () => {
         'keyword_nms',
         'thumbnail_img_url',
       ],
-
-      applyTypeId: activeTab,
+      timestamp: timestamp,
+      applyTypeId: applyTypeId,
     };
     return searchService.getInfinitySearchResults({
       ...searchOptions,
@@ -108,7 +83,7 @@ const EndlineEvent = () => {
   };
 
   const endlineEvents = useInfiniteQuery({
-    queryKey: ['endlineEvents', activeTab],
+    queryKey: ['endlineEvents', applyTypeId, timestamp],
     queryFn: ({ pageParam, queryKey }) => searchEndlineEvents(pageParam),
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
@@ -120,15 +95,13 @@ const EndlineEvent = () => {
         return undefined;
       }
     },
-    staleTime: 1000 * 60 * 10,
   });
 
-  useEffect(() => {
-    if (activeTab === 0) setTotalCnt(endlineEvents.data?.pages[0].total.value);
-  }, [endlineEvents.data]);
+  const handleClickTab = (applyTypeId: number) => {
+    navigate({ pathname: 'endline', option: { pathParams: { applyTypeId } } });
+  };
 
   const goEventDetailPage = (eventId: number) => {
-    sessionStorage.setItem('list-tab-0', activeTab.toString());
     navigate({ pathname: 'eventDetail', option: { pathParams: { eventId } } });
   };
 
@@ -139,12 +112,12 @@ const EndlineEvent = () => {
       <TitleWrapper>
         <EventUTypography typographyKey="body1B" colorKey="black90">
           <EventUTypography typographyKey="body1B" colorKey="brand50">
-            {totalCnt}건
+            {endlineEvents.data?.pages[0].total.value || 0}건
           </EventUTypography>{' '}
           이벤트
         </EventUTypography>
       </TitleWrapper>
-      <ListTabs activeTab={activeTab} setActiveTab={setActiveTab} tabInfo={tabInfo} />
+      <ListTabs activeTab={applyTypeId} tabInfo={tabInfo} onClick={handleClickTab} />
       <InfiniteScroll useInfiniteQueryResult={endlineEvents}>
         {endlineEvents.data?.pages[0].total.value > 0 ? (
           <EventListWrapper>

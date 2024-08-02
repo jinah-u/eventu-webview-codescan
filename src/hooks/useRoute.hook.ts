@@ -237,7 +237,7 @@ const useRoute = () => {
         break;
       case 'endline':
         returnData = {
-          path: '/event/endline',
+          path: '/event/endline/:applyTypeId',
           title: '마감임박 이벤트',
           eventType: 'push',
           direction: 'left',
