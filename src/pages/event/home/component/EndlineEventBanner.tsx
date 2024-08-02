@@ -43,7 +43,8 @@ const EndlineEventBanner = ({ onClickButton }: EndlineEventBannerProps) => {
     start: 0,
     size: 9999,
   };
-  const endlineEventTotal = !!search.data ? Number(search.data?.result.hits.total.value) : 0;
+  const endlineEventTotal =
+    search.data && search.data.result ? Number(search.data.result.hits.total.value) : 0;
 
   useEffect(() => {
     search.mutate(searchOptions);
