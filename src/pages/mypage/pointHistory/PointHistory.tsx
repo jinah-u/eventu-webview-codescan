@@ -28,7 +28,9 @@ class InformationOfPoint implements InformationOfPointInterface {
   }
 
   getVisiblePointHistory(): PointHistory[] {
-    return this.pointHistoryList.filter(history => dayjs().isAfter(dayjs(history.getScheduleDtm)));
+    return this.pointHistoryList.filter(history =>
+      history.getScheduleDtm ? dayjs().isAfter(dayjs(history.getScheduleDtm)) : true,
+    );
   }
 }
 
