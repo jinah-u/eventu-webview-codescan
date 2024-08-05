@@ -65,7 +65,7 @@ const Drawing = () => {
   const { data } = useGetDrawing();
   const apply = useApplyDrawing();
   const { useGetCurrentHavePoint } = usePointQuery();
-  const { data: myPoint } = useGetCurrentHavePoint();
+  const { data: myPoint, refetch: refetchHavePoint } = useGetCurrentHavePoint();
   const [isOpenBottom, setIsOpenBottom] = useState(false);
   const [isOpenComplete, setIsOpenComplete] = useState(false);
   const [drawingItem, setDrawingItem] = useState<DrawingResponse>();
@@ -90,6 +90,9 @@ const Drawing = () => {
       })
       .then(response => {
         console.warn(response);
+      })
+      .finally(() => {
+        refetchHavePoint();
       });
   };
 
