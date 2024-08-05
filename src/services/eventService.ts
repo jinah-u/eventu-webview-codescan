@@ -125,18 +125,18 @@ class EventService extends Api {
     return result;
   };
 
-  // 이벤트 응모완료 이력 조회
-  requestGetEventApplyHistory = async (eventId: number) => {
-    const { result } = await this.get<Page<Event.Response.ApplyHistory>>(
-      `/${eventId}/apply-history`,
-    );
-    return result?.list;
+  // 이벤트 응모 조회
+  requestGetIsApply = async (eventId: number) => {
+    const { result } = await this.get<Event.Response.Apply>(`/${eventId}/apply`);
+    return result;
   };
 
-  // 이벤트 응모완료 이력 삽입
-  requestRegisterApplyHistory = async (eventId: number) => {
-    const { result } = await this.post<Event.Response.RegisterApplyHistory, null>(
-      `/${eventId}/apply-history`,
+  // 이벤트 응모 설정
+  requestSetIsApply = async (eventId: number, isApply: boolean) => {
+    const data: Event.Request.SetApply = { applyYn: isApply ? 'Y' : 'N' };
+    const { result } = await this.post<Event.Response.SetApply, Event.Request.SetApply>(
+      `/${eventId}/apply`,
+      data,
     );
     return result;
   };
@@ -149,9 +149,18 @@ class EventService extends Api {
 
   // 이벤트 관심 설정
   requestSetEventInterest = async (eventId: number, isInterest: boolean) => {
-    const data: Event.Request.Interest = { interestYn: isInterest ? 'Y' : 'N' };
-    const { result } = await this.post<null, Event.Request.Interest>(`${eventId}/interest`, data);
+    const data: Event.Request.SetInterest = { interestYn: isInterest ? 'Y' : 'N' };
+    const { result } = await this.post<null, Event.Request.SetInterest>(
+      `${eventId}/interest`,
+      data,
+    );
 
+    return result;
+  };
+
+  // 이벤트 신고 조회
+  requestGetIsReport = async (eventId: number) => {
+    const { result } = await this.get<Event.Response.Report>(`${eventId}/report`);
     return result;
   };
 

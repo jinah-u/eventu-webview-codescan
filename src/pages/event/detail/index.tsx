@@ -30,15 +30,6 @@ const EventDetailPage = () => {
   const pathParams = useParams();
   const eventId = Number(pathParams.eventId) || 0;
 
-  const eventDetail = useEventQuery.useGetEventDetailQuery(eventId);
-  const memberProfile = useGetMemberProfile(eventDetail.data?.registerMemberId || 0);
-  const eventLinkHistory = useEventQuery.useGetEventLinkHistoryQuery(eventId);
-  const eventApplyHistory = useEventQuery.useGetEventApplyHistoryQuery(eventId);
-  const { mutateAsync: registerLinkHistory } =
-    useEventQuery.useRegisterEventLinkHistoryQuery(eventId);
-  const { mutateAsync: registerApplyHistory } =
-    useEventQuery.useRegisterEventApplyHistoryQuery(eventId);
-
   const { openToSnackbar } = snackbarStore();
   const { shareSheet } = usePostMessage(msgService);
   const { openAlertNotFound, openModalEventLink } = useDetailModal(msgService);
@@ -47,37 +38,31 @@ const EventDetailPage = () => {
   });
   const { visibleCount, hideCount } = useVisibilityChange({});
 
-  const [isLinked, setIsLinked] = useState(false);
+  const eventDetail = useEventQuery.useGetEventDetailQuery(eventId);
+  const isApplyStatus = useEventQuery.useGetIsEventApplyQuery(eventId);
+  const { mutateAsync: setApplyStatus } = useEventQuery.useSetIsApplyQuery(eventId);
+  const eventLinkHistory = useEventQuery.useGetEventLinkHistoryQuery(eventId);
+  const { mutateAsync: registerLinkHistory } =
+    useEventQuery.useRegisterEventLinkHistoryQuery(eventId);
+  const memberProfile = useGetMemberProfile(eventDetail.data?.registerMemberId || 0);
+
+  const isLinked = !!eventLinkHistory.data && eventLinkHistory.data.length > 0;
   const [isLinkedThisTime, setIsLinkedThisTime] = useState(false);
-  const [isApplied, setIsApplied] = useState(false);
-
-  // setIsLinked
-  useEffect(() => {
-    const hist = eventLinkHistory.data;
-    if (hist && hist.length > 0) {
-      setIsLinked(true);
-    }
-  }, [eventLinkHistory.data]);
-
-  // setIsApplied
-  useEffect(() => {
-    const hist = eventApplyHistory.data;
-    if (hist && hist.length > 0) {
-      setIsApplied(true);
-    }
-  }, [eventApplyHistory.data]);
+  const isApplied = isApplyStatus.data?.applyYn === 'Y';
+  const [isAppliedThisTime, setIsAppliedThisTime] = useState(false);
 
   // open tooltip
   useEffect(() => {
     (() => {
       if (isApplied) return;
+      if (isAppliedThisTime) return;
       if (!isLinkedThisTime) return;
       if (visibleCount === 0 || hideCount === 0) return;
       if (visibleCount !== hideCount) return;
 
       startTooltipTimer();
     })();
-  }, [isApplied, isLinkedThisTime, visibleCount, hideCount]);
+  }, [isApplied, isAppliedThisTime, isLinkedThisTime, visibleCount, hideCount, startTooltipTimer]);
 
   useEffect(() => {
     if (!eventDetail.isLoading && !eventDetail.data) {
@@ -85,7 +70,7 @@ const EventDetailPage = () => {
         navigate(-1);
       });
     }
-  }, [eventDetail.data, eventDetail.isLoading]);
+  }, [eventDetail.data, eventDetail.isLoading, navigate, openAlertNotFound]);
 
   // handlers
   const handleClickLink = async () => {
@@ -96,8 +81,15 @@ const EventDetailPage = () => {
   };
 
   const handleClickApply = async () => {
-    const result = await registerApplyHistory();
-    result?.pointHistoryId && openToSnackbar('이벤트 참여완료 포인트를 획득했어요');
+    const result = await setApplyStatus(!isApplied);
+    const earnedPoint = result.earnedPoint;
+
+    if (result.applyYn === 'Y') {
+      setIsAppliedThisTime(true);
+      openToSnackbar(
+        earnedPoint ? `이벤트 참여완료! ${earnedPoint}P 적립되었어요` : `이벤트 참여완료!`,
+      );
+    }
   };
 
   const handleClickShare = async () => {
@@ -107,61 +99,45 @@ const EventDetailPage = () => {
     shareSheet({ message: [content, url].join('\n') });
   };
 
-  const handleClickProfile = () => {
-    if (eventDetail.isLoading || memberProfile.isLoading) return;
-
-    const isMine = eventDetail.data?.isMineYn === 'Y';
-    const isInvalidMember = memberProfile.data?.code === '100101';
-    if (isMine || isInvalidMember) return;
-
-    const memberId = eventDetail.data?.registerMemberId;
-    navigate(`/event/author/${memberId}`);
-  };
-
   return (
-    <Container.PageContainer>
-      <Container.ContentContainer>
-        <EventDetailHeader eventDetail={eventDetail} />
-        <AspectRatioImage src={eventDetail.data?.eventImageUrl} ratio={{ x: 360, y: 400 }} />
-        <InfoBanner eventDetail={eventDetail.data} />
-        <EventDetailStack divider={<Divider />}>
-          <Title eventDetail={eventDetail.data} />
-          <Content eventDetail={eventDetail.data} />
-          <Profile
-            nickname={
-              memberProfile.data?.code === '100101'
-                ? '탈퇴한 사용자'
-                : memberProfile.data?.result?.nickname
-            }
-            profileImgUrl={memberProfile.data?.result?.profileImgUrl}
-            isLoading={memberProfile.isLoading || eventDetail.isLoading}
-            onClick={handleClickProfile}
-          />
-        </EventDetailStack>
-      </Container.ContentContainer>
-      <Container.FooterContainer>
-        <EventUIconBtn onClick={handleClickShare} outline style={{ width: 56, height: 56 }}>
-          <ShareIcon />
-        </EventUIconBtn>
-        <ApplyTooltip open={isTooltipOpen}>
-          <EventUBtn
-            disabled={!isLinked || isApplied}
-            onClick={handleClickApply}
-            buttontype="primaryOutline"
-            fullWidth>
-            참여완료
-            {isApplied && <CheckIcon width={20} height={20} />}
-          </EventUBtn>
-        </ApplyTooltip>
-        <EventUBtn
-          disabled={!eventDetail.data}
-          onClick={handleClickLink}
-          buttontype="primaryFilled"
-          fullWidth>
-          참여하기
-        </EventUBtn>
-      </Container.FooterContainer>
-    </Container.PageContainer>
+    <>
+      {!eventDetail.isLoading && (
+        <Container.PageContainer>
+          <Container.ContentContainer>
+            <EventDetailHeader eventDetail={eventDetail} />
+            <AspectRatioImage src={eventDetail.data?.eventImageUrl} ratio={{ x: 360, y: 400 }} />
+            <InfoBanner eventDetail={eventDetail} />
+            <EventDetailStack divider={<Divider />}>
+              <Title eventDetail={eventDetail} />
+              <Content eventDetail={eventDetail} />
+              <Profile eventDetail={eventDetail} />
+            </EventDetailStack>
+          </Container.ContentContainer>
+          <Container.FooterContainer>
+            <EventUIconBtn onClick={handleClickShare} outline style={{ width: 56, height: 56 }}>
+              <ShareIcon />
+            </EventUIconBtn>
+            <ApplyTooltip open={isTooltipOpen}>
+              <EventUBtn
+                disabled={!isLinked}
+                onClick={handleClickApply}
+                buttontype="primaryOutline"
+                fullWidth>
+                참여완료
+                {isApplied && <CheckIcon width={20} height={20} />}
+              </EventUBtn>
+            </ApplyTooltip>
+            <EventUBtn
+              disabled={!eventDetail.data}
+              onClick={handleClickLink}
+              buttontype="primaryFilled"
+              fullWidth>
+              참여하기
+            </EventUBtn>
+          </Container.FooterContainer>
+        </Container.PageContainer>
+      )}
+    </>
   );
 };
 
