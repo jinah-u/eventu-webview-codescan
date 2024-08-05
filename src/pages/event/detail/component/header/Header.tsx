@@ -40,7 +40,7 @@ const S = {
 };
 
 interface EventDetailHeaderProps {
-  eventDetail: UseQueryResult<Event.Response.Detail | null>;
+  eventDetail: UseQueryResult<Event.Response.Detail, Error>;
 }
 
 const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {

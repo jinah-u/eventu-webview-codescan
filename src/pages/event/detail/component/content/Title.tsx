@@ -1,4 +1,4 @@
-import { Container, Skeleton, styled } from '@mui/material';
+import { Container, styled } from '@mui/material';
 import EventDetailHeartLottie from 'assets/lotties/EventDetailHeartLottie';
 import { EventUTypography } from 'components';
 import useEventQuery from 'queries/useEventQuery';
@@ -6,6 +6,7 @@ import { snackbarStore } from 'stores';
 import { Event } from 'types/event';
 import { dateTimeUtils } from 'utils';
 import verifiedBadgeSrc from 'assets/images/pages/event/verified_badge.png';
+import { UseQueryResult } from '@tanstack/react-query';
 
 const S = {
   Containers: {
@@ -50,12 +51,10 @@ const S = {
 };
 
 interface TitleProps {
-  eventDetail?: Event.Response.Detail;
+  eventDetail: UseQueryResult<Event.Response.Detail, Error>;
 }
 const Title = ({ eventDetail }: TitleProps) => {
-  const isLoading = !eventDetail;
-  const eventId = eventDetail?.eventId || 0;
-
+  const eventId = eventDetail.data?.eventId || 0;
   const { openToSnackbar } = snackbarStore();
 
   const interest = useEventQuery.useGetEventInterestQuery(eventId);
@@ -74,57 +73,52 @@ const Title = ({ eventDetail }: TitleProps) => {
 
   return (
     <S.Containers.Title>
-      <S.Containers.TitleLine1>
-        <EventUTypography typographyKey="body2" colorKey="black90">
-          {!isLoading && eventDetail.eventHost}
-          {isLoading && <Skeleton width={40} />}
-        </EventUTypography>
-        <EventUTypography typographyKey="body2" colorKey="black90">
-          <S.Containers.Interests>
-            {interest.data && (
-              <>
+      {!!eventDetail.data && !!interest.data && (
+        <>
+          <S.Containers.TitleLine1>
+            <EventUTypography typographyKey="body2" colorKey="black90">
+              {eventDetail.data.eventHost}
+            </EventUTypography>
+            <EventUTypography typographyKey="body2" colorKey="black90">
+              <S.Containers.Interests>
                 <S.Wrappers.HeartIcon onClick={onClickInterest}>
                   <EventDetailHeartLottie isPressed={interest.data.interestYn === 'Y'} />
                 </S.Wrappers.HeartIcon>
-                {interest.data.interests}
+                {eventDetail.data.eventInterests}
+              </S.Containers.Interests>
+            </EventUTypography>
+          </S.Containers.TitleLine1>
+          <S.Containers.TitleLine2>
+            <EventUTypography typographyKey="heading3B" colorKey="black90">
+              {eventDetail.data.eventNm}
+            </EventUTypography>
+          </S.Containers.TitleLine2>
+          <S.Containers.TitleLine3>
+            {eventDetail.data.verifyYn === 'Y' && (
+              <>
+                <S.Wrappers.VerifiedBadgeIcon src={verifiedBadgeSrc} />
+                <EventUTypography typographyKey="body2" colorKey="brandBlue">
+                  인증
+                </EventUTypography>
+                <S.Dividers.Vertical />
               </>
             )}
-            {!interest.data && <Skeleton width={40} />}
-          </S.Containers.Interests>
-        </EventUTypography>
-      </S.Containers.TitleLine1>
-      <S.Containers.TitleLine2>
-        <EventUTypography typographyKey="heading3B" colorKey="black90">
-          {!isLoading && eventDetail.eventNm}
-          {isLoading && <Skeleton />}
-        </EventUTypography>
-      </S.Containers.TitleLine2>
-      <S.Containers.TitleLine3>
-        {!isLoading && eventDetail.verifyYn === 'Y' && (
-          <>
-            <S.Wrappers.VerifiedBadgeIcon src={verifiedBadgeSrc} />
-            <EventUTypography typographyKey="body2" colorKey="brandBlue">
-              인증
+            <EventUTypography typographyKey="body2" colorKey="black50">
+              마감
+            </EventUTypography>
+            <EventUTypography typographyKey="body2" colorKey="black90">
+              {dateTimeUtils.YYYYMMDD(eventDetail.data.eventEndDt)}
             </EventUTypography>
             <S.Dividers.Vertical />
-          </>
-        )}
-        <EventUTypography typographyKey="body2" colorKey="black50">
-          마감
-        </EventUTypography>
-        <EventUTypography typographyKey="body2" colorKey="black90">
-          {!isLoading && dateTimeUtils.YYYYMMDD(eventDetail.eventEndDt)}
-          {isLoading && <Skeleton width={40} />}
-        </EventUTypography>
-        <S.Dividers.Vertical />
-        <EventUTypography typographyKey="body2" colorKey="black50">
-          조회수
-        </EventUTypography>
-        <EventUTypography typographyKey="body2" colorKey="black90">
-          {!isLoading && eventDetail.eventViews}
-          {isLoading && <Skeleton width={40} />}
-        </EventUTypography>
-      </S.Containers.TitleLine3>
+            <EventUTypography typographyKey="body2" colorKey="black50">
+              조회수
+            </EventUTypography>
+            <EventUTypography typographyKey="body2" colorKey="black90">
+              {eventDetail.data.eventViews}
+            </EventUTypography>
+          </S.Containers.TitleLine3>
+        </>
+      )}
     </S.Containers.Title>
   );
 };

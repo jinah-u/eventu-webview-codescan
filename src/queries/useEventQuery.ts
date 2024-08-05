@@ -11,16 +11,13 @@ const fileService = new FileService();
 
 // useQueries
 const useGetEventDetailQuery = (eventId: number) => {
-  return useQuery({ ...eventQueryKeys.getEventDetail(eventId) });
+  return useQuery({ ...eventQueryKeys.getEventDetail(eventId), refetchOnWindowFocus: false });
 };
 const useGetEventLinkHistoryQuery = (eventId: number) => {
   return useQuery({ ...eventQueryKeys.getEventLinkHistory(eventId) });
 };
-const useGetIsApply = (eventId: number) => {
+const useGetIsEventApplyQuery = (eventId: number) => {
   return useQuery({ ...eventQueryKeys.getIsApply(eventId) });
-};
-const useGetEventApplyHistoryQuery = (eventId: number) => {
-  return useQuery({ ...eventQueryKeys.getEventApplyHistory(eventId) });
 };
 const useGetEventInterestQuery = (eventId: number) => {
   return useQuery({ ...eventQueryKeys.getEventInterest(eventId), enabled: eventId > 0 });
@@ -99,43 +96,62 @@ const useRegisterEventLinkHistoryQuery = (eventId: number) => {
     },
   });
 };
-const useSetIsApplyQuery = () => {
-  return useMutation({
-    mutationFn: ({ eventId, isApply }: { eventId: number; isApply: boolean }) =>
-      eventService.requestSetIsApply(eventId, isApply),
-  });
-};
-const useRegisterEventApplyHistoryQuery = (eventId: number) => {
-  const queryKey = eventQueryKeys.getEventApplyHistory(eventId).queryKey;
+const useSetIsApplyQuery = (eventId: number) => {
+  const queryKey = eventQueryKeys.getIsApply(eventId).queryKey;
 
   return useMutation({
-    mutationFn: async () => await eventService.requestRegisterApplyHistory(eventId),
-    onSettled: () => {
-      eventUQueryClient.invalidateQueries({ queryKey });
-    },
-  });
-};
-const useSetEventInterestQuery = (eventId: number) => {
-  const queryKey = eventQueryKeys.getEventInterest(eventId).queryKey;
-
-  // optimistic update
-  return useMutation({
-    mutationFn: async (isInterest: boolean) =>
-      await eventService.requestSetEventInterest(eventId, isInterest),
-    onMutate: async willInterest => {
+    mutationFn: (isApply: boolean) => eventService.requestSetIsApply(eventId, isApply),
+    onMutate: async isApply => {
       await eventUQueryClient.cancelQueries({ queryKey });
 
-      const prev = eventUQueryClient.getQueryData(queryKey) as Event.Response.Interest;
-      const predict = willInterest
-        ? { interestYn: 'Y', interests: prev.interests + 1 }
-        : { interestYn: 'N', interests: prev.interests - 1 };
-
+      const prev = eventUQueryClient.getQueryData(queryKey) as Event.Response.Apply;
+      const predict = { applyYn: isApply ? 'Y' : 'N' };
       eventUQueryClient.setQueryData(queryKey, predict);
 
       return { prev, predict };
     },
     onError: (_, __, context) => eventUQueryClient.setQueryData(queryKey, context?.prev),
     onSettled: () => eventUQueryClient.invalidateQueries({ queryKey }),
+  });
+};
+const useSetEventInterestQuery = (eventId: number) => {
+  const interestQueryKey = eventQueryKeys.getEventInterest(eventId).queryKey;
+  const detailQueryKey = eventQueryKeys.getEventDetail(eventId).queryKey;
+
+  return useMutation({
+    mutationFn: async (isInterest: boolean) =>
+      await eventService.requestSetEventInterest(eventId, isInterest),
+    onMutate: async isInterest => {
+      const oldInterest = eventUQueryClient.getQueryData(
+        interestQueryKey,
+      ) as Event.Response.Interest;
+      const newInterest = {
+        ...oldInterest,
+        interestYn: isInterest ? 'Y' : 'N',
+      } as Event.Response.Interest;
+
+      const oldDetail = eventUQueryClient.getQueryData(detailQueryKey) as
+        | Event.Response.Detail
+        | undefined;
+      const newDetail =
+        oldDetail &&
+        (() =>
+          isInterest
+            ? { ...oldDetail, eventInterests: oldDetail.eventInterests + 1 }
+            : { ...oldDetail, eventInterests: oldDetail.eventInterests - 1 })();
+
+      eventUQueryClient.setQueryData(interestQueryKey, newInterest);
+      eventUQueryClient.setQueryData(detailQueryKey, newDetail);
+
+      return { oldInterest, newInterest, oldDetail, newDetail };
+    },
+    onError: (_, __, context) => {
+      eventUQueryClient.setQueryData(interestQueryKey, context?.oldInterest);
+      eventUQueryClient.setQueryData(detailQueryKey, context?.oldDetail);
+    },
+    onSettled: () => {
+      eventUQueryClient.invalidateQueries({ queryKey: interestQueryKey });
+    },
   });
 };
 const useRegisterEventReportQuery = () => {
@@ -148,8 +164,7 @@ const useRegisterEventReportQuery = () => {
 const useEventQuery = {
   useGetEventDetailQuery,
   useGetEventLinkHistoryQuery,
-  useGetIsApply,
-  useGetEventApplyHistoryQuery,
+  useGetIsEventApplyQuery,
   useGetEventInterestQuery,
   useGetIsReportQuery,
   useMemberWriteEventListInfiniteQuery,
@@ -159,7 +174,6 @@ const useEventQuery = {
   useUploadEventImagesQuery,
   useSetIsApplyQuery,
   useRegisterEventLinkHistoryQuery,
-  useRegisterEventApplyHistoryQuery,
   useSetEventInterestQuery,
   useRegisterEventReportQuery,
 };

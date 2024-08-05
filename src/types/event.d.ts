@@ -99,7 +99,6 @@ declare module Event {
       reportSelectionList: ReportSelection[];
     };
     type Interest = {
-      interests: number;
       interestYn: 'Y' | 'N';
     };
     type List = {
@@ -115,10 +114,14 @@ declare module Event {
       keywordList: Keyword.Keyword[];
       eventApplicants: number;
     };
-    type ApplyYn = {
+    type Apply = {
       applyYn: 'Y' | 'N';
     };
-    type ReportYn = {
+    type SetApply = {
+      applyYn: 'Y' | 'N';
+      earnedPoint: number;
+    };
+    type Report = {
       reportYn: 'Y' | 'N';
     };
   }
