@@ -10,6 +10,7 @@ import { EventService } from 'services/eventService';
 import { snackbarStore } from 'stores';
 import { Event } from 'types/event';
 import { useCustomNavigate } from '../../../../../hooks/useCustomNavigate';
+import useEventQuery from 'queries/useEventQuery';
 
 const S = {
   BackIcon: styled(ArrowLeftIcon)(() => ({})),
@@ -49,6 +50,8 @@ const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
   const navigate = useCustomNavigate();
   const { openToSnackbar } = snackbarStore();
 
+  const isReportedEvent = useEventQuery.useGetIsReportQuery(eventDetail.data?.eventId || 0);
+
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 
   const handleClickBack = () => {
@@ -81,12 +84,16 @@ const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
 
   const handleClickReport = () => {
     setMenuAnchor(null);
+    if (isReportedEvent.data!.reportYn === 'Y') {
+      return openToSnackbar('이미 신고 접수된 게시글이에요');
+    }
+
     navigate(`/event/${eventDetail.data!.eventId}/report`);
   };
 
   return (
     <S.Container>
-      {eventDetail.data && (
+      {eventDetail.data && isReportedEvent.data && (
         <>
           <S.BackIcon onClick={handleClickBack} />
           <S.MoreIcon onClick={handleClickMore} />
