@@ -21,16 +21,6 @@ export const ERROR_CODE = {
   INVALID_TOKEN: '100001',
 } as const;
 
-export interface Page<T> {
-  list: T[];
-  pagination: {
-    page: number;
-    perPage: number;
-    totalPage: number;
-    offset: number;
-    total: number;
-  };
-}
 let isRefreshing = false;
 const requestQueue = new RequestQueue();
 
