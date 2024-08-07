@@ -73,7 +73,7 @@ const EventWriteApplyUrlPage = () => {
     callback(newValue);
   };
 
-  const handleClickInfo = () => setIsInfoBannerHidden(false);
+  const handleClickInfoOpen = () => setIsInfoBannerHidden(false);
   const handleClickInfoClose = () => setIsInfoBannerHidden(true);
 
   return (
@@ -86,7 +86,7 @@ const EventWriteApplyUrlPage = () => {
           <Box marginTop="32px">
             <Box display="flex" gap="6px" alignItems="center" justifyContent="center">
               <S.Title>이벤트 중복 확인</S.Title>
-              <InfoIcon onClick={handleClickInfo} />
+              <InfoIcon onClick={handleClickInfoOpen} />
             </Box>
             <S.Desc>공유하고 싶은 이벤트 URL 주소를 입력해주세요</S.Desc>
           </Box>
