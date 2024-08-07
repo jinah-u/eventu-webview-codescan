@@ -2,6 +2,7 @@ import * as S from './BaseBanner.style';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { CSSProperties, useState } from 'react';
 import { Swiper as SwiperType } from 'swiper/types';
+import { Autoplay } from 'swiper/modules';
 
 export interface BaseBannerProps {
   ratio: { x: number; y: number };
@@ -10,15 +11,15 @@ export interface BaseBannerProps {
 }
 
 const BaseBanner = ({ ratio, bannerInfo, style }: BaseBannerProps) => {
-  const total = bannerInfo?.length;
   const [page, setPage] = useState<number>(0);
+  const total = bannerInfo?.length;
 
-  const onSlideChange = (swiper: SwiperType) => setPage(swiper.activeIndex);
+  const onSlideChange = (swiper: SwiperType) => setPage(swiper.realIndex);
 
   return (
     <S.Container style={style}>
       {!!bannerInfo && (
-        <Swiper onSlideChange={onSlideChange}>
+        <Swiper onSlideChange={onSlideChange} loop autoplay={{ delay: 3000 }} modules={[Autoplay]}>
           {bannerInfo.map(info => (
             <SwiperSlide key={info.bannerId}>
               <S.Image ratio={ratio} src={info.bannerImgUrl} />
