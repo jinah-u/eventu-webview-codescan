@@ -1,4 +1,5 @@
-import Api from './api';
+import axios, { AxiosRequestConfig } from 'axios';
+import Api, { EventURestResponse } from './api';
 import {
   InviteCodeRequest,
   InviteCodeResponse,
@@ -18,6 +19,27 @@ class MonthlyEventService extends Api {
 
   checkSession = () => {
     return this.get<MyProfile>(`/v1/members/check-session`);
+  };
+
+  checkSessionWithoutIntercept = () => {
+    const headers: { [key: string]: string } = {};
+    const accessToken = localStorage.getItem('accessToken');
+    headers['Authorization'] = `Bearer ${accessToken}`;
+    if (process.env.REACT_APP_REST_ENV === 'LOCAL') {
+      const refreshToken = localStorage.getItem('refreshToken');
+      if (refreshToken) {
+        headers['RefreshToken'] = refreshToken;
+      }
+    }
+
+    const config: AxiosRequestConfig = {
+      withCredentials: true,
+      headers,
+    };
+    return axios.get<EventURestResponse<MyProfile>>(
+      `${process.env.REACT_APP_REST_API_URL}/v1/members/check-session`,
+      config,
+    );
   };
 
   getMyInviteCode = () => {

@@ -1,10 +1,5 @@
-import { CSSProperties } from 'react';
 import BaseBanner from './BaseBanner';
 import mockBannerImg1 from 'assets/images/banners/mock_banner_360_1.png';
-
-const style: CSSProperties = {
-  marginBottom: 20,
-};
 
 const HomeTopBanner = () => {
   // todo: data fetch
@@ -51,6 +46,6 @@ const HomeTopBanner = () => {
     },
   ].sort((a, b) => b.orderNum - a.orderNum);
 
-  return <BaseBanner ratio={{ x: 720, y: 400 }} bannerInfo={bannerInfo} style={style} />;
+  return <BaseBanner ratio={{ x: 720, y: 400 }} bannerInfo={bannerInfo} />;
 };
 export default HomeTopBanner;

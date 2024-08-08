@@ -30,6 +30,15 @@ export const useCheckSession = (enabled: boolean) => {
   });
 };
 
+export const useCheckSessionWithoutIntercept = (enabled: boolean) => {
+  return useQuery({
+    queryKey: ['auth', 'checkSessionWithoutIntercept'],
+    queryFn: async () => await memberService.checkSessionWithoutIntercept(),
+    staleTime: 0,
+    enabled,
+  });
+};
+
 export const useGetMemberProfile = (memberId: number) => {
   return useQuery({
     queryKey: ['auth', 'getMemberProfile', memberId],
