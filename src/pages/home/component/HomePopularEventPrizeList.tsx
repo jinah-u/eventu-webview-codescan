@@ -1,0 +1,54 @@
+import { styled } from '@mui/material';
+import BrandPrizeItem from '../../../components/lists/brandPrizeList/BrandPrizeItem';
+import ListContainer from '../../../components/lists/ListContainer';
+import EventUTypography from 'components/typography/EventUTypography';
+import useSearchQuery from 'queries/useSearchQuery';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import { HomeRoundedButton } from './button/HomeRoundedButton';
+import { ReactComponent as FireIcon } from 'assets/icons/ico_fire.svg';
+
+const HomeEventPrizeListContainer = styled('div')({
+  display: 'grid',
+  gap: 20,
+});
+const ListContents = styled('div')({
+  display: 'flex',
+  gap: 10,
+  overflow: 'scroll',
+  padding: '0 20px',
+  scrollbarWidth: 'none',
+  webkitScrollbar: 'none',
+});
+
+const HomePopularEventPrizeList = () => {
+  const { data } = useSearchQuery.useGetPopularKeywords();
+  const navigate = useCustomNavigate();
+
+  return (
+    <>
+      {!!data && data.length > 0 && (
+        <ListContainer title="요즘 인기있는 이벤트 경품" titleIcon={<FireIcon />}>
+          <HomeEventPrizeListContainer>
+            <ListContents>
+              {data.slice(0, 7).map((item, index) => (
+                <BrandPrizeItem
+                  key={item.keywordId}
+                  title={item.keywordNm}
+                  image={item.thumbnailImgUrl}
+                  onClick={() => navigate(`/event/popular/${item.keywordId}`)}
+                  rank={index + 1}
+                  textAlign={'left'}
+                  isRank
+                />
+              ))}
+              <HomeRoundedButton onClick={() => navigate(`/event/popular/0`)}>
+                더보기
+              </HomeRoundedButton>
+            </ListContents>
+          </HomeEventPrizeListContainer>
+        </ListContainer>
+      )}
+    </>
+  );
+};
+export default HomePopularEventPrizeList;

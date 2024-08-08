@@ -46,8 +46,6 @@ const HomeTopBanner = () => {
     },
   ].sort((a, b) => b.orderNum - a.orderNum);
 
-  return (
-    <BaseBanner ratio={{ x: 720, y: 400 }} bannerInfo={bannerInfo} style={{ marginBottom: 20 }} />
-  );
+  return <BaseBanner ratio={{ x: 720, y: 400 }} bannerInfo={bannerInfo} />;
 };
 export default HomeTopBanner;

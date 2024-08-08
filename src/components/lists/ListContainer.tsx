@@ -1,41 +1,66 @@
 import { styled } from '@mui/material';
-import EventUBtn from 'components/buttons/BasicBtn';
+import { ArrowIcon } from 'assets/icons/ArrowIcon';
 import { PropsWithChildren, ReactNode } from 'react';
 
-interface ListContainerProps {
+const S = {
+  Container: styled('div')(),
+  Header: {
+    Container: styled('div')(() => ({
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      padding: '0 20px',
+      marginBottom: 20,
+    })),
+    Title: styled('span')(({ theme }) => ({
+      ...theme.typography.body1B,
+      color: theme.palette.black90.main,
+      display: 'flex',
+      alignItems: 'center',
+      gap: 4,
+    })),
+    Link: styled('span')(({ theme }) => ({
+      ...theme.typography.body3M,
+      color: theme.palette.black50.main,
+      display: 'flex',
+      alignItems: 'center',
+      gap: 2,
+    })),
+  },
+};
+
+interface ListContainerProps extends PropsWithChildren {
   title: ReactNode;
-  bottomBtnTitle?: string;
-  bottomBtnOnClick?: () => void;
-  bottomBtnDisabled?: boolean;
-  isPadding?: boolean;
+  titleIcon?: ReactNode;
+  link?: ReactNode;
+  onClickTitle?: () => void;
+  onClickLink?: () => void;
 }
-const Container = styled('div')<Pick<ListContainerProps, 'isPadding'>>(({ isPadding }) => ({
-  padding: isPadding ? '0 20px' : '0 0 0 20px',
-}));
-const BtnContainer = styled('div')({ textAlign: 'center' });
+
 const ListContainer = ({
   title,
+  titleIcon,
+  link,
+  onClickTitle,
+  onClickLink,
   children,
-  bottomBtnTitle,
-  bottomBtnOnClick,
-  bottomBtnDisabled,
-  isPadding,
-}: PropsWithChildren<ListContainerProps>) => {
+}: ListContainerProps) => {
   return (
-    <Container isPadding={isPadding}>
-      {title}
+    <S.Container>
+      <S.Header.Container>
+        <S.Header.Title onClick={onClickTitle}>
+          <div>{title}</div>
+          {titleIcon}
+        </S.Header.Title>
+        {!!link && (
+          <S.Header.Link onClick={onClickLink}>
+            <div>{link}</div>
+            <ArrowIcon width={12} height={12} />
+          </S.Header.Link>
+        )}
+      </S.Header.Container>
       {children}
-      {bottomBtnTitle && bottomBtnOnClick && (
-        <BtnContainer>
-          <EventUBtn
-            buttontype="secondaryOutlineBrand50"
-            disabled={bottomBtnDisabled}
-            onClick={bottomBtnOnClick}>
-            {bottomBtnTitle}
-          </EventUBtn>
-        </BtnContainer>
-      )}{' '}
-    </Container>
+    </S.Container>
   );
 };
 export default ListContainer;

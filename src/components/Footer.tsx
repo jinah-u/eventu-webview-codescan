@@ -6,7 +6,6 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 const FooterContainer = styled('footer')({
   padding: 0,
   borderTop: `1px solid ${eventUColor.black6}`,
-  marginTop: 80,
 });
 const FooterContentBox = styled('div')({
   padding: 20,

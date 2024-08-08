@@ -8,15 +8,13 @@ import EventURadio from './radioGroup/EventURadio';
 import EventURadioGroup from './radioGroup/EventURadioGroup';
 import PointProgressBar from './progressBar/PointProgressBar';
 import ProgressBar from './progressBar/ProgressBar';
-import EventList from './lists/EventList';
+
 import EventUList from './lists/EventUList';
 import InfiniteScroll from './lists/InfinityScroll';
 import ListContainer from './lists/ListContainer';
-import MagazineList from './lists/MagazineList';
-import MonthlyEventList from './lists/MonthlyEventList';
+
 import BrandPrizeList from './lists/brandPrizeList/BrandPrizeList';
 import BrandPrizeListItem from './lists/brandPrizeList/BrandPrizeItem';
-import HomeEventPrizeList from './lists/brandPrizeList/HomeEventPrizeList';
 import EventUDatePicker from './forms/EventUDatePicker';
 import EventUField from './forms/EventUField';
 import EventUInput from './forms/EventUInput';
@@ -47,15 +45,11 @@ export {
   EventURadioGroup,
   PointProgressBar,
   ProgressBar,
-  EventList,
   EventUList,
   InfiniteScroll,
   ListContainer,
-  MagazineList,
-  MonthlyEventList,
   BrandPrizeList,
   BrandPrizeListItem,
-  HomeEventPrizeList,
   EventUDatePicker,
   EventUField,
   EventUInput,

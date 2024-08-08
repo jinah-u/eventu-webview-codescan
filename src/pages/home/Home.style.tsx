@@ -5,4 +5,17 @@ export const HomeContainer = styled(Container)(({ theme }) => ({
   background: theme.palette.black2.main,
 }));
 
+export const HomeContentContainer = styled('div')`
+  display: flex;
+  flex-direction: column;
+  & > * {
+    padding: 32px 0;
+  }
+  & > * + * {
+    border-top: 1px solid ${({ theme }) => theme.palette.black6.main};
+  }
+
+  margin-bottom: calc(70px - 32px);
+`;
+
 export const HomeStack = styled(Stack)(() => ({}));

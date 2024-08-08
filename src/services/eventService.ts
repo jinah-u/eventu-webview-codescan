@@ -1,7 +1,8 @@
 import { Event } from 'types/event';
-import Api, { Page } from './api';
+import Api from './api';
 import dayjs from 'dayjs';
 import { dateTimeUtils } from 'utils';
+import { Page } from 'types/pagination';
 
 class EventService extends Api {
   constructor() {
