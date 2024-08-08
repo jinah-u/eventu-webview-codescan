@@ -93,7 +93,7 @@ const ListTabs = ({
           text={info.text}
           showCnt={showCnt}
           count={info.value !== 0 && info.count ? info.count : 0}
-          onClick={!!onClick ? () => onClick(info.value) : () => console.log('11')}
+          onClick={!!onClick ? () => onClick(info.value) : () => {}}
         />
       ))}
     </ListTabsWrapper>

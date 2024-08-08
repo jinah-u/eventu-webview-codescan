@@ -122,7 +122,6 @@ declare module 'Search' {
     apply_type_ids: string; // "[],[],[]"
     delete_yn?: string;
     register_dtm?: number; //unixtime
-    update_dtm?: number; //unixtime
   }
 
   interface SearchEventResponse {
@@ -141,7 +140,6 @@ declare module 'Search' {
     block_yn?: string;
     delete_yn?: string;
     register_dtm?: number; //unixtime
-    update_dtm?: number; //unixtime
   }
 
   interface IsShowProps {
