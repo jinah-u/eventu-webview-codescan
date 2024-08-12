@@ -18,6 +18,7 @@ declare module 'Search' {
     size?: number;
     start?: number;
     resultColumn: string[];
+    timestamp?: number;
   }
 
   interface WordSearchRequest extends SearchCommonOptions {
@@ -91,6 +92,7 @@ declare module 'Search' {
       lt?: number;
       lte?: number;
     };
+    register_dtm?: { lte?: number };
   }
 
   interface MatchQueryOptions {
@@ -119,6 +121,7 @@ declare module 'Search' {
     event_cnt?: number;
     apply_type_ids: string; // "[],[],[]"
     delete_yn?: string;
+    register_dtm?: number; //unixtime
   }
 
   interface SearchEventResponse {
@@ -128,14 +131,15 @@ declare module 'Search' {
     apply_type_nm?: string;
     apply_platform_id?: number;
     apply_platform_nm?: string;
-    event_start_dt?: number;
-    event_end_dt?: number;
+    event_start_dt?: number; //unixtime
+    event_end_dt?: number; //unixtime
     keyword_ids?: string; // "[],[],[]"
     keyword_nms?: string; // "[],[],[]"
     thumbnail_img_url?: string;
     register_member_id?: number;
     block_yn?: string;
     delete_yn?: string;
+    register_dtm?: number; //unixtime
   }
 
   interface IsShowProps {

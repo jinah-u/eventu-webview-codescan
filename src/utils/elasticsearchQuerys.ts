@@ -4,6 +4,7 @@ import {
   FeedRequest,
   MatchQueryOptions,
   MultiMatchType,
+  RangeQueryOptions,
   SearchByEventIdRequest,
   SearchQuery,
   SearchQueryOptions,
@@ -17,6 +18,7 @@ const searchQuery = ({
   size,
   start,
   resultColumn,
+  timestamp,
   sortQuery,
   mustQuery,
   shouldQuery,
@@ -29,13 +31,13 @@ const searchQuery = ({
       includes: [...resultColumn],
     },
     from: start || 0,
-    min_score: !!sortQuery?._score ? 2 : 0,
+    min_score: !!sortQuery?._score ? 3 : 0,
     sort: [],
     query: {
       function_score: {
         query: {
           bool: {
-            must: [],
+            must: [{ range: { register_dtm: { lte: timestamp } } }],
             should: [],
           },
         },
@@ -96,8 +98,9 @@ const searchQuery = ({
 // 검색
 export const wordSearchQuery = ({
   size,
-  resultColumn,
   start,
+  resultColumn,
+  timestamp,
   searchWord,
   index,
 }: WordSearchRequest) => {
@@ -108,6 +111,7 @@ export const wordSearchQuery = ({
       size: size,
       start: start,
       resultColumn: resultColumn,
+      timestamp: timestamp,
       sortQuery: { _score: 'desc', event_end_dt: 'asc', 'event_nm.event': 'asc' },
       mustQuery: {
         rangeQuery: { event_end_dt: { gte: startRange } },
@@ -124,10 +128,9 @@ export const wordSearchQuery = ({
       size: size,
       start: start,
       resultColumn: resultColumn,
+      timestamp: timestamp,
       sortQuery: { _score: 'desc', event_cnt: 'desc', 'keyword_nm.keyword': 'asc' },
-      mustQuery: {
-        matchQuery: { delete_yn: 'N' },
-      },
+      mustQuery: { matchQuery: { delete_yn: 'N' } },
       shouldQuery: {
         query: searchWord,
         fields: ['keyword_nm'],
@@ -138,7 +141,13 @@ export const wordSearchQuery = ({
 };
 
 // 마감임박 이벤트
-export const endlineEventQuery = ({ size, resultColumn, start, applyTypeId }: EventRequest) => {
+export const endlineEventQuery = ({
+  size,
+  start,
+  resultColumn,
+  timestamp,
+  applyTypeId,
+}: EventRequest) => {
   const today = new Date();
   const startRange = new Date(today).setHours(0, 0, 0, 0) / 1000;
   const endRange = new Date(today.setDate(today.getDate() + 3)).setHours(0, 0, 0, 0) / 1000;
@@ -146,9 +155,12 @@ export const endlineEventQuery = ({ size, resultColumn, start, applyTypeId }: Ev
     size: size,
     start: start,
     resultColumn: resultColumn,
+    timestamp: timestamp,
     sortQuery: { event_end_dt: 'asc' },
     mustQuery: {
-      rangeQuery: { event_end_dt: { gte: startRange, lt: endRange } },
+      rangeQuery: {
+        event_end_dt: { gte: startRange, lt: endRange },
+      },
       matchQuery: { delete_yn: 'N', block_yn: 'N' },
     },
   };
@@ -158,15 +170,20 @@ export const endlineEventQuery = ({ size, resultColumn, start, applyTypeId }: Ev
 };
 
 // 경품별 이벤트 - 브랜드/경품
-export const brandPrizeQuery = ({ size, resultColumn, start, applyTypeId }: BrandPrizeRequest) => {
+export const brandPrizeQuery = ({
+  size,
+  start,
+  resultColumn,
+  timestamp,
+  applyTypeId,
+}: BrandPrizeRequest) => {
   const newQuery: SearchQueryOptions = {
     size: size,
     start: start,
     resultColumn: resultColumn,
+    timestamp: timestamp,
     sortQuery: { event_cnt: 'desc', 'keyword_nm.keyword': 'asc' },
-    mustQuery: {
-      matchQuery: { delete_yn: 'N' },
-    },
+    mustQuery: { matchQuery: { delete_yn: 'N' } },
   };
   if (!!applyTypeId && applyTypeId > 0 && newQuery.mustQuery?.matchQuery)
     newQuery.mustQuery.matchQuery.apply_type_ids = applyTypeId;
@@ -176,8 +193,9 @@ export const brandPrizeQuery = ({ size, resultColumn, start, applyTypeId }: Bran
 // 조건별 이벤트 목록 (응모타입별, 경품별)
 export const kindsOfEventQuery = ({
   size,
-  resultColumn,
   start,
+  resultColumn,
+  timestamp,
   applyTypeId,
   keywordId,
 }: EventRequest) => {
@@ -187,6 +205,7 @@ export const kindsOfEventQuery = ({
     size: size,
     start: start,
     resultColumn: resultColumn,
+    timestamp: timestamp,
     sortQuery: { event_end_dt: 'asc', 'event_nm.event': 'asc' },
     mustQuery: {
       rangeQuery: { event_end_dt: { gte: startRange } },
@@ -201,13 +220,21 @@ export const kindsOfEventQuery = ({
 };
 
 // 피드
-export const feedQuery = ({ size, resultColumn, start, randomSeed, eventIds }: FeedRequest) => {
+export const feedQuery = ({
+  size,
+  start,
+  resultColumn,
+  timestamp,
+  randomSeed,
+  eventIds,
+}: FeedRequest) => {
   const today = new Date();
   const startRange = new Date(today).setHours(0, 0, 0, 0) / 1000;
   const newQuery: SearchQueryOptions = {
     size: size,
     start: start,
     resultColumn: resultColumn,
+    timestamp: timestamp,
     mustQuery: {
       rangeQuery: { event_end_dt: { gte: startRange } },
       matchQuery: { delete_yn: 'N', block_yn: 'N' },
@@ -218,16 +245,16 @@ export const feedQuery = ({ size, resultColumn, start, randomSeed, eventIds }: F
   return searchQuery(newQuery);
 };
 
-export const byEventIdsQuery = ({ resultColumn, eventIds }: SearchByEventIdRequest) => {
-  const newQuery: SearchQueryOptions = {
-    size: eventIds ? eventIds.length : 20,
-    start: 0,
-    resultColumn: resultColumn,
-    mustQuery: {
-      termsQuery: {},
-    },
-  };
-  if (!!eventIds && eventIds.length > 0 && newQuery.mustQuery?.termsQuery)
-    newQuery.mustQuery.termsQuery.event_id = eventIds;
-  return searchQuery(newQuery);
-};
+// export const byEventIdsQuery = ({ resultColumn, eventIds }: SearchByEventIdRequest) => {
+//   const newQuery: SearchQueryOptions = {
+//     size: eventIds ? eventIds.length : 20,
+//     start: 0,
+//     resultColumn: resultColumn,
+//     mustQuery: {
+//       termsQuery: {},
+//     },
+//   };
+//   if (!!eventIds && eventIds.length > 0 && newQuery.mustQuery?.termsQuery)
+//     newQuery.mustQuery.termsQuery.event_id = eventIds;
+//   return searchQuery(newQuery);
+// };

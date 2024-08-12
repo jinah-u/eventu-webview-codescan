@@ -8,6 +8,10 @@ import { SearchService } from '../../../services/searchService';
 import dayjs from 'dayjs';
 import { useRoute } from '../../../hooks';
 
+interface SearchEventResultProps {
+  timestamp: number;
+}
+
 const SearchResultListContainer = styled('div')({
   marginTop: '102px',
   padding: '16px 20px 40px',
@@ -24,7 +28,7 @@ const ResultItemsWrapper = styled('div')({
   marginBottom: '16px',
 });
 
-const SearchEventResult = () => {
+const SearchEventResult = ({ timestamp }: SearchEventResultProps) => {
   const navigate = useRoute();
 
   const [searchParams, setSearchParms] = useSearchParams();
@@ -49,6 +53,7 @@ const SearchEventResult = () => {
         'keyword_nms',
         'thumbnail_img_url',
       ],
+      timestamp: timestamp,
       searchWord: searchWordParam || '',
     };
     return searchService.getInfinitySearchResults({
@@ -59,7 +64,7 @@ const SearchEventResult = () => {
   };
 
   const eventResults = useInfiniteQuery({
-    queryKey: ['searchEventResults', searchWordParam],
+    queryKey: ['searchEventResults', searchWordParam, timestamp],
     queryFn: ({ pageParam, queryKey }) => searchEventResults(pageParam),
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {

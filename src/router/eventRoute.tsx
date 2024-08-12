@@ -21,7 +21,7 @@ const eventRoute: RouteObject = {
     { path: 'brand-prize', element: <BrandPrize /> },
     { path: 'brand-prize/:keywordId', element: <BrandPrizeDetail /> },
     { path: 'apply-type', element: <ApplyTypeEvent /> },
-    { path: 'popular/:keywordId', element: <PopularBrandPrize /> },
+    { path: 'popular', element: <PopularBrandPrize /> },
     { path: 'popular/total', element: <PopularBrandPrizeTotal /> },
     { path: 'author/:memberId', element: <AuthorProfile /> },
   ],

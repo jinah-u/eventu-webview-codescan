@@ -260,7 +260,7 @@ const useRoute = () => {
         break;
       case 'popular':
         returnData = {
-          path: '/event/popular/:keywordId',
+          path: '/event/popular',
           title: '인기 브랜드/경품',
           eventType: 'push',
           direction: 'left',
