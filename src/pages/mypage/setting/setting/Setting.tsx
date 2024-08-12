@@ -4,6 +4,7 @@ import { styled } from '@mui/material';
 import { PostMessageService } from 'services';
 import { eventUColor } from '../../../../constants/colors';
 import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
+import MemberService from '../../../../services/memberService';
 
 const Container = styled('div')`
   padding: 0;
@@ -13,6 +14,7 @@ const SettingPage = () => {
   const postMessageService = new PostMessageService();
   const navigate = useCustomNavigate();
   const { openConfirm } = useModal(postMessageService);
+  const memberService = new MemberService();
 
   const handleMovePage = (path: string) => {
     navigate(path);
@@ -48,7 +50,15 @@ const SettingPage = () => {
 
     if (confirm) {
       const payload = {};
-      postMessageService.postMessage({ type: 'log-out', payload });
+      if (postMessageService.isWebView) {
+        postMessageService.postMessage({ type: 'log-out', payload });
+      } else if (process.env.REACT_APP_REST_ENV !== 'PROD') {
+        memberService.logout().finally(() => {
+          localStorage.removeItem('accessToken');
+          localStorage.removeItem('refreshToken');
+          navigate('/home');
+        });
+      }
     }
   };
 

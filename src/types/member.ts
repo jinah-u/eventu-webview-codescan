@@ -46,3 +46,8 @@ export interface PassCertRequest {
   openUrl: string;
   uuid: string;
 }
+
+export interface Token {
+  accessToken: string;
+  refreshToken: string;
+}

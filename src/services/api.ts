@@ -1,6 +1,9 @@
 import axios, { AxiosError, AxiosInstance, AxiosResponse } from 'axios';
 import { PostMessageService } from './messageService';
 import RequestQueue, { TokenType } from './RequestQueue';
+import { v4 } from 'uuid';
+import MemberService from './memberService';
+import { Token } from '../types/member';
 
 type RequestQueryParams = {
   [key: string]: any;
@@ -22,7 +25,10 @@ export const ERROR_CODE = {
 } as const;
 
 let isRefreshing = false;
+
 const requestQueue = new RequestQueue();
+
+const postMessageService = new PostMessageService();
 
 class Api {
   instance: AxiosInstance;
@@ -32,7 +38,6 @@ class Api {
       withCredentials: true,
     });
 
-    const service = new PostMessageService();
     this.instance.interceptors.request.use(config => {
       const accessToken = localStorage.getItem('accessToken');
       config.headers.set('Authorization', `Bearer ${accessToken}`);
@@ -63,13 +68,53 @@ class Api {
           localStorage.removeItem('accessToken');
           localStorage.removeItem('refreshToken');
 
+          console.warn('여긴가?1');
           if (!isRefreshing) {
             isRefreshing = true;
             const payload = {};
             if (errorData?.code === ERROR_CODE.INVALID_ACCESS_TOKEN) {
-              service.postMessage({ type: 'refresh-token', payload });
+              postMessageService.postMessage({ type: 'refresh-token', payload });
             } else {
-              service.postMessage({ type: 'log-in', payload });
+              if (postMessageService.isWebView) {
+                postMessageService.postMessage({ type: 'log-in', payload });
+              } else if (process.env.REACT_APP_REST_ENV !== 'PROD') {
+                // TODO
+                const uuid = v4();
+                window.open(
+                  `${process.env.REACT_APP_REST_API_URL}/oauth2/authorization/kakao?uuid=${uuid}&platformId=4`,
+                  '_blank',
+                );
+                const listener: EventListener = () => {
+                  if (document.visibilityState === 'visible') {
+                    this.getToken(uuid)
+                      .then(response => {
+                        if (response.code === '000000') {
+                          const _accessToken = response.result.accessToken;
+                          const _refreshToken = response.result.refreshToken;
+
+                          window.eventTarget.dispatchEvent(
+                            new CustomEvent<{ accessToken: string; refreshToken: string }>(
+                              'access-token',
+                              {
+                                detail: {
+                                  accessToken: _accessToken,
+                                  refreshToken: _refreshToken,
+                                },
+                              },
+                            ),
+                          );
+                        } else {
+                          alert(response.messages.join('\n'));
+                        }
+                      })
+                      .finally(() => {
+                        window.removeEventListener('visibilitychange', listener);
+                      });
+                  }
+                };
+
+                window.addEventListener('visibilitychange', listener);
+              }
             }
           }
 
@@ -147,5 +192,9 @@ class Api {
     });
     return response.data;
   }
+
+  getToken = async (uuid: string) => {
+    return await this.get<Token>(`/v1/members/token/${uuid}`);
+  };
 }
 export default Api;

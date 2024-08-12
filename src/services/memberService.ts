@@ -9,10 +9,11 @@ import {
   ReportSelections,
   Report,
   PassCertRequest,
+  Token,
 } from 'types/member';
 import { Page } from 'types/pagination';
 
-class MonthlyEventService extends Api {
+class MemberService extends Api {
   constructor() {
     super(`${process.env.REACT_APP_REST_API_URL}`);
   }
@@ -87,4 +88,4 @@ class MonthlyEventService extends Api {
   };
 }
 
-export default MonthlyEventService;
+export default MemberService;
