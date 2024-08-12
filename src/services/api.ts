@@ -2,7 +2,6 @@ import axios, { AxiosError, AxiosInstance, AxiosResponse } from 'axios';
 import { PostMessageService } from './messageService';
 import RequestQueue, { TokenType } from './RequestQueue';
 import { v4 } from 'uuid';
-import MemberService from './memberService';
 import { Token } from '../types/member';
 
 type RequestQueryParams = {
@@ -68,7 +67,6 @@ class Api {
           localStorage.removeItem('accessToken');
           localStorage.removeItem('refreshToken');
 
-          console.warn('여긴가?1');
           if (!isRefreshing) {
             isRefreshing = true;
             const payload = {};
@@ -194,7 +192,7 @@ class Api {
   }
 
   getToken = async (uuid: string) => {
-    return await this.get<Token>(`/v1/members/token/${uuid}`);
+    return this.get<Token>(`${process.env.REACT_APP_REST_API_URL}/v1/members/token/${uuid}`);
   };
 }
 export default Api;
