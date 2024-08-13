@@ -59,19 +59,17 @@ const Home = () => {
 
   return (
     <>
-      {!checkSession.isLoading && (
-        <S.HomeContainer>
-          <HomeTopBanner />
-          <S.HomeContentContainer style={{ marginTop: 4 }}>
-            <HomePopularEventPrizeList />
-            <HomeEndlineEventList />
-            {isLogin && <HomeInterestPrizeList />}
-            <HomeMonthlyEventList />
-            <HomeMagazineList />
-          </S.HomeContentContainer>
-          <Footer />
-        </S.HomeContainer>
-      )}
+      <S.HomeContainer>
+        <HomeTopBanner />
+        <S.HomeContentContainer style={{ marginTop: 4 }}>
+          <HomePopularEventPrizeList />
+          <HomeEndlineEventList />
+          {isLogin && <HomeInterestPrizeList />}
+          <HomeMonthlyEventList />
+          <HomeMagazineList />
+        </S.HomeContentContainer>
+        <Footer />
+      </S.HomeContainer>
     </>
   );
 };
