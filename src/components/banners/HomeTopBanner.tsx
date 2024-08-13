@@ -1,51 +1,13 @@
 import BaseBanner from './BaseBanner';
 import mockBannerImg1 from 'assets/images/banners/mock_banner_360_1.png';
+import { useCheckSessionWithoutIntercept } from '../../queries/useMemberQuery';
+import { useGetBanner } from '../../queries/useBannerrQuery';
 
 const HomeTopBanner = () => {
-  // todo: data fetch
-  const bannerInfo = [
-    {
-      bannerId: 1,
-      bannerImgUrl: mockBannerImg1,
-      bannerNm: '',
-      bannerTypeCd: '',
-      linkUrl: '',
-      orderNum: 1,
-    },
-    {
-      bannerId: 2,
-      bannerImgUrl: mockBannerImg1,
-      bannerNm: '',
-      bannerTypeCd: '',
-      linkUrl: '',
-      orderNum: 1,
-    },
-    {
-      bannerId: 3,
-      bannerImgUrl: mockBannerImg1,
-      bannerNm: '',
-      bannerTypeCd: '',
-      linkUrl: '',
-      orderNum: 1,
-    },
-    {
-      bannerId: 4,
-      bannerImgUrl: mockBannerImg1,
-      bannerNm: '',
-      bannerTypeCd: '',
-      linkUrl: '',
-      orderNum: 1,
-    },
-    {
-      bannerId: 5,
-      bannerImgUrl: mockBannerImg1,
-      bannerNm: '',
-      bannerTypeCd: '',
-      linkUrl: '',
-      orderNum: 1,
-    },
-  ].sort((a, b) => b.orderNum - a.orderNum);
+  const checkSession = useCheckSessionWithoutIntercept(true);
+  const isLogin = !checkSession.isLoading && !checkSession.isError;
+  const { data } = useGetBanner(isLogin ? '201003' : '201004', isLogin, !checkSession.isLoading);
 
-  return <BaseBanner ratio={{ x: 720, y: 400 }} bannerInfo={bannerInfo} />;
+  return <BaseBanner ratio={{ x: 720, y: 400 }} bannerInfo={data?.result.list} />;
 };
 export default HomeTopBanner;

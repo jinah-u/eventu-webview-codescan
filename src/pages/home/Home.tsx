@@ -5,13 +5,10 @@ import { useEffect } from 'react';
 import { useAppStorage } from 'hooks';
 import { PostMessageService } from 'services';
 import useHomeModal from './component/modal/homeModal.hook';
-import {
-  BANNER_LIST,
-  HOME_BANNER_APP_STORAGE_KEY,
-  HOME_BANNER_SESSION_STORAGE_KEY,
-} from 'constants/home';
+import { HOME_BANNER_APP_STORAGE_KEY, HOME_BANNER_SESSION_STORAGE_KEY } from 'constants/home';
 import { dateTimeUtils } from 'utils';
 import { useCheckSessionWithoutIntercept } from 'queries/useMemberQuery';
+import { useGetBanner } from 'queries/useBannerrQuery';
 import HomeInterestPrizeList from 'pages/home/component/HomeInterestPrizeList';
 import HomePopularEventPrizeList from './component/HomePopularEventPrizeList';
 import HomeEndlineEventList from './component/HomeEndlineEventList';
@@ -25,6 +22,7 @@ const Home = () => {
 
   const checkSession = useCheckSessionWithoutIntercept(true);
   const isLogin = !checkSession.isLoading && !checkSession.isError;
+  const { data, isSuccess } = useGetBanner('201001', isLogin, !checkSession.isLoading);
 
   // 홈 팝업 배너
   useEffect(() => {
@@ -47,7 +45,7 @@ const Home = () => {
         }
       }
 
-      const isSelectedDontShowToday = await openHomeBanner(BANNER_LIST);
+      const isSelectedDontShowToday = await openHomeBanner(data?.result.list || []);
       if (isSelectedDontShowToday) {
         const storageData: AppStorage.HomeBannerData = {
           timestamp: dayjs().unix(),
@@ -57,7 +55,7 @@ const Home = () => {
           : localStorage.setItem(HOME_BANNER_APP_STORAGE_KEY, JSON.stringify(storageData));
       }
     })();
-  }, [appStorage, openHomeBanner, service.isWebView]);
+  }, [appStorage, openHomeBanner, service.isWebView, isSuccess]);
 
   return (
     <>

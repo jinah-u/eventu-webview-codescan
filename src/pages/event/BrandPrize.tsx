@@ -9,6 +9,7 @@ import { InfiniteScroll } from '../../components';
 import { styled } from '@mui/material';
 import BrandPrizeItem from '../../components/lists/brandPrizeList/BrandPrizeItem';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import BaseBanner from '../../components/banners/BaseBanner';
 
 const BrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -116,7 +117,19 @@ const BrandPrize = () => {
   return (
     <BrandPrizeContainer>
       {/* 배너 광고 */}
-      <div style={{ height: '124px', backgroundColor: 'gray' }} />
+      <BaseBanner
+        bannerInfo={[
+          {
+            bannerId: 0,
+            bannerNm: '',
+            bannerTypeCd: '',
+            linkUrl: '/',
+            orderNum: 0,
+            bannerImgUrl: 'https://dev-bimg.eventu.co.kr/images/banner/temp/temp2.png',
+          },
+        ]}
+        ratio={{ x: 360, y: 124 }}
+      />
       <ListTabs activeTab={activeTab} setActiveTab={setActiveTab} tabInfo={tabInfo} />
       <BrandPrizeListWrapper useInfiniteQueryResult={brandPrizes}>
         {brandPrizes.data?.pages.map((group: any, index: number) => (

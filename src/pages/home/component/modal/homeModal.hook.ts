@@ -1,5 +1,6 @@
 import { useModal } from 'hooks';
 import { PostMessageService } from 'services';
+import { Banner } from 'types/banner';
 
 const useHomeModal = (service: PostMessageService) => {
   const { openAdvertise } = useModal(service);
@@ -7,8 +8,8 @@ const useHomeModal = (service: PostMessageService) => {
   /**
    * @returns isCancel
    */
-  const openHomeBanner = async (bannerList: Banner.Item[]) => {
-    if (service.isWebView) {
+  const openHomeBanner = async (bannerList: Banner[]) => {
+    if (service.isWebView && bannerList.length > 0) {
       const result = await openAdvertise({
         bannerList,
         btns: [

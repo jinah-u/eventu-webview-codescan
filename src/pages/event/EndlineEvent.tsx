@@ -11,6 +11,9 @@ import dayjs from 'dayjs';
 import useSearchQuery from '../../queries/useSearchQuery';
 import NoEventContainer from '../../components/lists/NoEventContainer';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import BaseBanner from '../../components/banners/BaseBanner';
+import { useCheckSessionWithoutIntercept } from '../../queries/useMemberQuery';
+import { useGetBanner } from '../../queries/useBannerrQuery';
 
 const EndlineEventContainer = styled('div')(({ theme }) => ({
   minHeight: '100vh',
@@ -32,6 +35,10 @@ const EventItemsWrapper = styled('div')({
 });
 
 const EndlineEvent = () => {
+  const checkSession = useCheckSessionWithoutIntercept(true);
+  const isLogin = !checkSession.isLoading && !checkSession.isError;
+  const { data: bannerData } = useGetBanner('201007', isLogin, !checkSession.isLoading);
+
   const navigate = useCustomNavigate();
 
   const [activeTab, setActiveTab] = useState<number>(0);
@@ -128,7 +135,21 @@ const EndlineEvent = () => {
   return (
     <EndlineEventContainer>
       {/* 배너 광고 */}
-      <div style={{ height: '124px', backgroundColor: 'gray' }} />
+      {/*<div style={{ height: '124px', backgroundColor: 'gray' }} />*/}
+      <BaseBanner
+        bannerInfo={[
+          {
+            bannerId: 0,
+            bannerNm: '',
+            bannerTypeCd: '',
+            linkUrl: '/',
+            orderNum: 0,
+            bannerImgUrl: 'https://dev-bimg.eventu.co.kr/images/banner/temp/temp.gif',
+          },
+        ]}
+        ratio={{ x: 360, y: 124 }}
+      />
+
       <TitleWrapper>
         <EventUTypography typographyKey="body1B" colorKey="black90">
           <EventUTypography typographyKey="body1B" colorKey="brand50">
