@@ -30,6 +30,7 @@ class MessageService implements MessageServiceInterface {
   protected send(message: string) {
     // webView환경에서는 window.ReactNativeWebView.postMessage로 메시지를 보냄.
     if (this.isWebView) {
+      console.log('set to native ', message);
       window.ReactNativeWebView.postMessage(message);
     } else {
       // webView환경이 아닌 경우.
