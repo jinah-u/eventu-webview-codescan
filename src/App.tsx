@@ -55,7 +55,7 @@ function App() {
 
   useEffect(() => {
     const rootDiv = document.getElementById('root');
-    if (window.Platform.os === 'ios' && !!rootDiv) {
+    if (window?.Platform?.os === 'ios' && !!rootDiv) {
       rootDiv.addEventListener('scroll', () => {
         if (rootDiv.scrollTop <= 0) {
           postMessageService.postMessage({ type: 'disable-scroll', payload: {} });
