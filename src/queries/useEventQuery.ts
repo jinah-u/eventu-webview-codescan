@@ -11,7 +11,7 @@ const fileService = new FileService();
 
 // useQueries
 const useGetEventDetailQuery = (eventId: number) => {
-  return useQuery({ ...eventQueryKeys.getEventDetail(eventId), refetchOnWindowFocus: false });
+  return useQuery({ ...eventQueryKeys.getEventDetail(eventId) });
 };
 const useGetEventLinkHistoryQuery = (eventId: number) => {
   return useQuery({ ...eventQueryKeys.getEventLinkHistory(eventId) });
