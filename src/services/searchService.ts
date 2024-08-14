@@ -15,7 +15,7 @@ import {
   wordSearchQuery,
   endlineEventQuery,
   brandPrizeQuery,
-  byEventIdsQuery,
+  // byEventIdsQuery,
   kindsOfEventQuery,
   feedQuery,
 } from '../utils/elasticsearchQuerys';
@@ -38,8 +38,8 @@ class SearchService {
     else if (queryType === 'kindsOfEvent')
       searchQuery = kindsOfEventQuery(queryOptions as EventRequest);
     else if (queryType === 'feedEvent') searchQuery = feedQuery(queryOptions as FeedRequest);
-    else if (queryType === 'byEventIds')
-      searchQuery = byEventIdsQuery(queryOptions as SearchByEventIdRequest);
+    // else if (queryType === 'byEventIds')
+    //   searchQuery = byEventIdsQuery(queryOptions as SearchByEventIdRequest);
     return searchQuery;
   };
 
@@ -47,8 +47,9 @@ class SearchService {
     index,
     queryType,
     size,
-    resultColumn,
     start,
+    resultColumn,
+    timestamp,
     searchWord,
     applyTypeId,
     keywordId,
@@ -59,8 +60,9 @@ class SearchService {
 
     const queryOptions = {
       size: size,
-      resultColumn: resultColumn,
       start: start,
+      resultColumn: resultColumn,
+      timestamp: timestamp,
       searchWord: searchWord,
       applyTypeId: applyTypeId,
       keywordId: keywordId,
@@ -78,8 +80,9 @@ class SearchService {
     index,
     queryType,
     size,
-    resultColumn,
     start,
+    resultColumn,
+    timestamp,
     searchWord,
     applyTypeId,
     keywordId,
@@ -90,8 +93,9 @@ class SearchService {
 
     const queryOptions = {
       size: size,
-      resultColumn: resultColumn,
       start: start,
+      resultColumn: resultColumn,
+      timestamp: timestamp,
       searchWord: searchWord,
       applyTypeId: applyTypeId,
       keywordId: keywordId,

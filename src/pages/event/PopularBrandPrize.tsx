@@ -10,7 +10,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { SearchOptions } from 'Search';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { SearchService } from '../../services/searchService';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useCustomNavigate } from '../../hooks/useCustomNavigate';
 
 const PopularBrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -41,14 +42,21 @@ const EventItemsWrapper = styled('div')({
 });
 
 const PopularBrandPrize = () => {
-  const params = useParams();
-  const navigate = useNavigate();
+  const [searchParmas] = useSearchParams();
+  const navigate = useCustomNavigate();
   const listContentsRef = useRef<HTMLDivElement>(null);
 
-  const selectedKeywordId = Number(params.keywordId) || 0;
+  const selectedKeywordId = Number(searchParmas.get('keywordId')) || 0;
+
+  const [timestamp, setTimestamp] = useState<number>(Date.now());
 
   const popularKeywords = useSearchQuery.useGetPopularKeywords();
   const searchService = new SearchService();
+
+  // 스크롤 초기화
+  useEffect(() => {
+    setTimeout(() => window.scrollTo(0, 0), 0);
+  }, [selectedKeywordId]);
 
   // 스크롤 제어
   useEffect(() => {
@@ -83,6 +91,7 @@ const PopularBrandPrize = () => {
         'keyword_nms',
         'thumbnail_img_url',
       ],
+      timestamp: timestamp,
     };
     return searchService.getInfinitySearchResults({
       ...searchOptions,
@@ -108,6 +117,7 @@ const PopularBrandPrize = () => {
         'keyword_nms',
         'thumbnail_img_url',
       ],
+      timestamp: timestamp,
       keywordId: selectedKeywordId,
     };
     return searchService.getInfinitySearchResults({
@@ -119,7 +129,9 @@ const PopularBrandPrize = () => {
 
   const popularBrandPrizeEvents = useInfiniteQuery({
     queryKey:
-      selectedKeywordId > 0 ? ['popularBrandPrizeEvents', selectedKeywordId] : ['endlineEvents'],
+      selectedKeywordId > 0
+        ? ['popularBrandPrizeEvents', selectedKeywordId, timestamp]
+        : ['endlineEvents', timestamp],
     queryFn: ({ pageParam, queryKey }) =>
       selectedKeywordId > 0 ? searchKindsOfEvents(pageParam) : searchEndlineEvents(pageParam),
     initialPageParam: 1,
@@ -136,8 +148,8 @@ const PopularBrandPrize = () => {
   });
 
   const handleClickBrandPrize = (keywordId: number) => {
-    if (selectedKeywordId === keywordId) navigate(`/event/popular/0`);
-    else navigate(`/event/popular/${keywordId}`);
+    if (selectedKeywordId === keywordId) navigate(`/event/popular`);
+    else navigate(`/event/popular?keywordId=${keywordId}`);
   };
 
   const handleMoveToTotal = () => {
@@ -194,8 +206,7 @@ const PopularBrandPrize = () => {
                     return (
                       <EventCard
                         key={eventData.event_id}
-                        // image={eventData.thumbnail_img_url}
-                        image={'https://thumb.mt.co.kr/06/2023/12/2023122717243956031_2.jpg'}
+                        image={eventData.thumbnail_img_url}
                         eventNm={eventData.event_nm}
                         participants={0}
                         eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
