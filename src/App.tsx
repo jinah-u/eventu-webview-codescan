@@ -52,6 +52,17 @@ function App() {
       postMessageService.postMessage({ type: 'loading', payload: { type: 'hide' } });
     }
   }, [isFetching]);
+
+  useEffect(() => {
+    const rootDiv = document.getElementById('root');
+    if (window.Platform.os === 'ios' && !!rootDiv) {
+      rootDiv.addEventListener('scroll', () => {
+        if (rootDiv.scrollTop <= 0) {
+          postMessageService.postMessage({ type: 'disable-scroll', payload: {} });
+        }
+      });
+    }
+  }, []);
   return (
     <ErrorBoundary onReset={reset} fallbackRender={FallbackError}>
       <ThemeProvider theme={eventUTheme}>

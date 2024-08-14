@@ -28,7 +28,8 @@ declare module Message {
     | 'navigate'
     | 'close-page'
     | 'open-image'
-    | 'toast';
+    | 'toast'
+    | 'disable-scroll';
   interface InitEvent {
     webViewHeight: number;
   }
