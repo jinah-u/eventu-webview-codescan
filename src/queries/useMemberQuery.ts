@@ -3,6 +3,7 @@ import MemberService from 'services/memberService';
 import { ModifyProfile, Report } from 'types/member';
 import FileService from 'services/fileService';
 import { ImageFileRequest } from '../types/ImageFile';
+import dayjs from 'dayjs';
 
 const memberService = new MemberService();
 const fileService = new FileService();
@@ -23,7 +24,7 @@ export const useRegisterInviteCode = () => {
 
 export const useCheckSession = (enabled: boolean) => {
   return useQuery({
-    queryKey: ['auth', 'checkSession'],
+    queryKey: ['auth', 'checkSession', dayjs().toString()],
     queryFn: async () => await memberService.checkSession(),
     staleTime: 0,
     enabled,
