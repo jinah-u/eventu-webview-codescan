@@ -1,6 +1,8 @@
 import { Divider, List, ListItem, styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
-import { ReactComponent as PointIcon } from 'assets/icons/icon_point_black.svg';
+
+import { ReactComponent as PointIcon } from 'assets/icons/drawing_point.svg';
+import giftImg from 'assets/images/pages/gift2.png';
 import dayjs from 'dayjs';
 import { ExplainFooter, PointCard } from 'components';
 import PotinBottomSheet from './component/PotinBottomSheet';
@@ -16,7 +18,8 @@ const Container = styled('div')`
 `;
 
 const ContainerDivider = styled(Divider)`
-  margin: 0;
+  margin: 0 0 12px;
+  border-width: 2px;
 `;
 
 const MyPointWrapper = styled('div')`
@@ -28,11 +31,12 @@ const MyPointWrapper = styled('div')`
 `;
 
 const MyPointLabel = styled('span')`
-  color: ${eventUColor.black70};
+  color: ${eventUColor.black50};
+  font-family: 'Noto Sans KR';
   font-size: 14px;
   font-style: normal;
-  font-weight: 400;
-  line-height: 24px;
+  font-weight: 700;
+  line-height: 24px; /* 171.429% */
 `;
 
 const MyPointCnt = styled('span')`
@@ -50,10 +54,14 @@ const MyPointCnt = styled('span')`
 
 const SubTitle = styled('span')`
   color: ${eventUColor.black90};
+  font-family: 'Noto Sans KR';
   font-size: 18px;
   font-style: normal;
-  font-weight: 400;
-  line-height: 32px;
+  font-weight: 700;
+  line-height: 25px;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
 `;
 
 const PointItem = styled(ListItem)`
@@ -104,16 +112,19 @@ const Drawing = () => {
     <>
       <MyPointWrapper>
         <MyPointLabel>보유포인트</MyPointLabel>
-        <MyPointCnt>
-          <PointIcon />
-          {(myPoint?.result.point || 0).toLocaleString()}
-        </MyPointCnt>
+        <MyPointCnt>{(myPoint?.result.point || 0).toLocaleString()}p</MyPointCnt>
       </MyPointWrapper>
       <Container>
         <SubTitle>
-          적립한 포인트로
-          <br />
-          원하는 경품을 응모해보세요!
+          <span>
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              적립한 포인트로 <PointIcon />
+            </div>
+            <div>원하는 경품을 응모해보세요!</div>
+          </span>
+          <span>
+            <img src={giftImg} />
+          </span>
         </SubTitle>
         <List>
           {data?.result.list.map(item => (
@@ -132,8 +143,8 @@ const Drawing = () => {
           ))}
         </List>
       </Container>
-      <ContainerDivider />
       <Container>
+        <ContainerDivider />
         <ExplainFooter
           title="설명제목"
           contents={[
