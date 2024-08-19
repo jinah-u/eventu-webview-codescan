@@ -24,7 +24,7 @@ interface DateTimeUtils {
   luckyPrizeDateCalculation(endDt: dayjs.Dayjs): string;
   eventEndDateCalculation(endDt: dayjs.Dayjs): string;
 
-  deliverTimeCalculate(deliveredDtm: number | undefined): React.ReactNode | undefined;
+  deliverTimeCalculate(deliveredDtm: string | undefined): React.ReactNode | undefined;
 }
 const dateTimeUtils: DateTimeUtils = {
   init() {
@@ -115,7 +115,7 @@ const dateTimeUtils: DateTimeUtils = {
 
     return `D-${dateTimeUtils.calcDDay(endDt)}`;
   },
-  deliverTimeCalculate(deliveredDtm: number | undefined): React.ReactNode | undefined {
+  deliverTimeCalculate(deliveredDtm: string | undefined): React.ReactNode | undefined {
     const now = dayjs();
     const dtm = dayjs(deliveredDtm);
     const diffDay = now.diff(dtm, 'days');

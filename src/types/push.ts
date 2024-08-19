@@ -13,7 +13,7 @@ export type NotificationClassification = 'interest' | 'news';
 export type NotificationType = 'new' | 'winner' | 'expire' | 'benefit' | 'notify' | 'event';
 type PushMessageType = 'group' | 'individual' | 'data';
 type MessageGroupType = 'interest_keyword' | 'event_winners' | 'expire_event' | string;
-export interface EventUNotification {
+export interface Notifee {
   /**
    * A unique identifier for your notification.
    *
@@ -63,6 +63,6 @@ export interface PushData {
   notificationBannerImgUrl?: string;
   keyword?: string;
   pageMoveUrl?: string;
-  deliveredDtm?: number;
+  deliveredDtm?: string;
   readDtm?: string;
 }

@@ -1,8 +1,4 @@
-import {
-  EventUNotification,
-  NotificationClassification,
-  NotificationType,
-} from '../../../types/push';
+import { Notifee, NotificationClassification, NotificationType } from '../../../types/push';
 import { styled } from '@mui/material';
 import DateTimeUtils from '../../../utils/dateTimeUtils';
 import event from 'assets/images/pages/notification/event.png';
@@ -14,13 +10,13 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import EmptyContent from '../components/EmptyContent';
 interface NotificationListProps {
   activeTab: NotificationClassification;
-  notifications: EventUNotification[];
-  setNotifications: Dispatch<EventUNotification[]>;
-  updateStorage: (notifications: EventUNotification[]) => Promise<void>;
+  notifications: Notifee[];
+  setNotifications: Dispatch<Notifee[]>;
+  updateStorage: (notifications: Notifee[]) => Promise<void>;
 }
 interface NotificationListItemProps {
-  updateReadDtm: (notification: EventUNotification) => void;
-  notification: EventUNotification;
+  updateReadDtm: (notification: Notifee) => void;
+  notification: Notifee;
   index: number;
 }
 const NotificationListContainer = styled('div')(() => ({
@@ -102,9 +98,9 @@ const NotificationListInterestItem = ({
   notification,
   updateReadDtm,
 }: NotificationListItemProps) => {
-  const { data } = notification;
+  const { title, data } = notification;
   const navigate = useCustomNavigate();
-  const handleClick = (notification: EventUNotification) => {
+  const handleClick = (notification: Notifee) => {
     if (notification.data) {
       if (!notification.data.readDtm) updateReadDtm(notification);
       if (notification.data.pageMoveUrl) navigate(notification.data.pageMoveUrl ?? '/');
@@ -125,21 +121,19 @@ const NotificationListInterestItem = ({
           </LeftBox>
           <DeliveredTime>{DateTimeUtils.deliverTimeCalculate(data?.deliveredDtm)}</DeliveredTime>
         </ContentsTopBox>
-        <ContentsTitle>{data?.title}</ContentsTitle>
+        <ContentsTitle>{title}</ContentsTitle>
       </ItemContentsBox>
     </NotificationListItemBox>
   );
 };
-const NotificationListNewsItem = ({
-  notification,
-  index,
-  updateReadDtm,
-}: NotificationListItemProps) => {
+const NotificationListNewsItem = ({ notification, updateReadDtm }: NotificationListItemProps) => {
   const navigate = useCustomNavigate();
   const { title, data } = notification;
-  const onClick = (notification: EventUNotification) => {
-    if (!data?.readDtm) updateReadDtm(notification);
-    navigate(data?.pageMoveUrl ?? '/');
+  const handleClick = (notification: Notifee) => {
+    if (notification.data) {
+      if (!notification.data.readDtm) updateReadDtm(notification);
+      if (notification.data.pageMoveUrl) navigate(notification.data.pageMoveUrl ?? '/');
+    }
   };
   const imgProvider = (notificationType: NotificationType | undefined) => {
     switch (notificationType) {
@@ -152,7 +146,7 @@ const NotificationListNewsItem = ({
     }
   };
   return (
-    <NotificationListItemBox readDtm={data?.readDtm} onClick={() => onClick(notification)}>
+    <NotificationListItemBox readDtm={data?.readDtm} onClick={() => handleClick(notification)}>
       <ItemImgBox>
         <ItemImg src={imgProvider(data?.notificationType)} />
       </ItemImgBox>
@@ -174,15 +168,12 @@ const NotificationList = ({
   setNotifications,
   updateStorage,
 }: NotificationListProps) => {
-  const filteredNotifications = (
-    type: NotificationClassification,
-    notifications: EventUNotification[],
-  ) => {
+  const filteredNotifications = (type: NotificationClassification, notifications: Notifee[]) => {
     return notifications
       .filter(n => n.data?.notificationClassification === type)
       .sort((a, b) => dayjs(b.data?.deliveredDtm).diff(dayjs(a.data?.deliveredDtm)));
   };
-  const updateReadDtm = async (notification: EventUNotification) => {
+  const updateReadDtm = async (notification: Notifee) => {
     let temp = notifications;
     const index = notifications.findIndex(n => n.data?.pushId === notification.data?.pushId);
     let updateData = temp[index].data;

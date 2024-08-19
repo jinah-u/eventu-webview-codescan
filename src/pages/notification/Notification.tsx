@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import * as S from './components/notification.styled';
 import { Divider } from '@mui/material';
 import { useAppStorage } from 'hooks';
-import { EventUNotification, NotificationClassification } from '../../types/push';
+import { Notifee, NotificationClassification } from '../../types/push';
 import NotificationList from './components/NotificationList';
 
 const Notification = () => {
   const [activeTab, setActiveTab] = useState<NotificationClassification>('interest');
-  const [notifications, setNotifications] = useState<EventUNotification[]>([]);
+  const [notifications, setNotifications] = useState<Notifee[]>([]);
 
   const { getItem, setItem } = useAppStorage();
   const handleTabClick = (tab: 'interest' | 'news') => {
@@ -18,7 +18,7 @@ const Notification = () => {
   };
   const getNotification = async () => {
     const str = (await getItem('notification')) as string;
-    return str ? (JSON.parse(str) as EventUNotification[]) : [];
+    return str ? (JSON.parse(str) as Notifee[]) : [];
   };
   useEffect(() => {
     getNotification().then(data => {
@@ -26,7 +26,7 @@ const Notification = () => {
       setNotifications(data);
     });
   }, []);
-  const updateReadDtm = async (notifications: EventUNotification[]) => {
+  const updateReadDtm = async (notifications: Notifee[]) => {
     await setItem('notification', JSON.stringify(notifications));
   };
   return (
