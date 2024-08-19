@@ -1,32 +1,46 @@
-import Api from './api';
-import { InviteCodeRequest, InviteCodeResponse, MemberProfile, ModifyProfile } from 'types/member';
+import axios, { AxiosRequestConfig } from 'axios';
+import Api, { EventURestResponse } from './api';
+import {
+  InviteCodeRequest,
+  InviteCodeResponse,
+  MyProfile,
+  ModifyProfile,
+  MemberProfile,
+  ReportSelections,
+  Report,
+  PassCertRequest,
+  Token,
+} from 'types/member';
+import { Page } from 'types/pagination';
 
-class MonthlyEventService extends Api {
+class MemberService extends Api {
   constructor() {
     super(`${process.env.REACT_APP_REST_API_URL}`);
-    this.instance.interceptors.request.use(config => {
-      const accessToken = localStorage.getItem('accessToken');
-      config.headers.set('Authorization', `Bearer ${accessToken}`);
-
-      if (process.env.REACT_APP_REST_ENV === 'DEV') {
-        config.headers.set('Authorization', 'KJOR756465');
-      }
-
-      return config;
-    });
-
-    this.instance.interceptors.response.use(
-      response => {
-        return response;
-      },
-      error => {
-        return Promise.resolve(error.response);
-      },
-    );
   }
 
   checkSession = () => {
-    return this.get<MemberProfile>(`/v1/members/check-session`);
+    return this.get<MyProfile>(`/v1/members/check-session`);
+  };
+
+  checkSessionWithoutIntercept = () => {
+    const headers: { [key: string]: string } = {};
+    const accessToken = localStorage.getItem('accessToken');
+    headers['Authorization'] = `Bearer ${accessToken}`;
+    if (process.env.REACT_APP_REST_ENV === 'LOCAL') {
+      const refreshToken = localStorage.getItem('refreshToken');
+      if (refreshToken) {
+        headers['RefreshToken'] = refreshToken;
+      }
+    }
+
+    const config: AxiosRequestConfig = {
+      withCredentials: true,
+      headers,
+    };
+    return axios.get<EventURestResponse<MyProfile>>(
+      `${process.env.REACT_APP_REST_API_URL}/v1/members/check-session`,
+      config,
+    );
   };
 
   getMyInviteCode = () => {
@@ -45,6 +59,26 @@ class MonthlyEventService extends Api {
     return this.post<undefined, ModifyProfile>(`/v1/members/profile`, request);
   };
 
+  getMemberProfile = async (memberId: number) => {
+    return this.get<MemberProfile>(`/v1/members/profile/${memberId}`);
+  };
+
+  getReportSelections = async () => {
+    return this.get<Page<ReportSelections>>(`/v1/members/report/selections`);
+  };
+
+  reportMember = async (report: Report) => {
+    return this.post<undefined, Report>(`/v1/members/report`, report);
+  };
+
+  isReportMember = async (reportMemberId: number) => {
+    return this.get(`/v1/members/report`, { reportMemberId: reportMemberId });
+  };
+
+  requestPassPhone = async () => {
+    return this.post<PassCertRequest, undefined>('/v1/members/phone');
+  };
+
   withdrawMember = async () => {
     return this.delete('/v1/members/withdraw');
   };
@@ -54,4 +88,4 @@ class MonthlyEventService extends Api {
   };
 }
 
-export default MonthlyEventService;
+export default MemberService;

@@ -7,14 +7,13 @@ import InputField from './components/InputField';
 import { useGetMyInviteCode, useRegisterInviteCode } from 'queries/useMemberQuery';
 import { useForm } from 'react-hook-form';
 import { InviteCodeRequest } from 'types/member';
-import { PostMessageService } from '../../../services';
-import { useModal, usePostMessage } from '../../../hooks';
-import { eventUColor } from '../../../constants/colors';
-import { snackbarStore } from '../../../stores';
-
-const messageService = new PostMessageService();
+import { PostMessageService } from 'services';
+import { useModal, usePostMessage } from 'hooks';
+import { snackbarStore } from 'stores';
+import { useEffect } from 'react';
 
 const FriendInvit = () => {
+  const messageService = new PostMessageService();
   const { data } = useGetMyInviteCode();
   const registerInviteCode = useRegisterInviteCode();
   const { openAlert } = useModal(messageService);
@@ -33,14 +32,19 @@ const FriendInvit = () => {
     registerInviteCode
       .mutateAsync(data.inviteCd)
       .then(async response => {
-        if (messageService.isWebView) {
-          await openAlert({
-            title: [{ content: '추천인 입력 완료' }],
-            description: [{ content: '1,000P 지급되었어요!' }],
-            btns: [{ title: '확인', btnType: 'primaryFilled' }],
-          });
+        console.warn('response :: ', response);
+        if (response.code === '000000') {
+          if (messageService.isWebView) {
+            await openAlert({
+              title: [{ content: '추천인 입력 완료' }],
+              description: [{ content: '1,000P 지급되었어요!' }],
+              btns: [{ title: '확인', btnType: 'primaryFilled' }],
+            });
+          } else {
+            alert('추천인 입력 완료');
+          }
         } else {
-          alert('추천인 입력 완료');
+          openToSnackbar(response.messages);
         }
       })
       .catch(async reason => {

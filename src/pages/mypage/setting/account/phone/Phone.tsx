@@ -1,9 +1,11 @@
 import { Container, styled } from '@mui/material';
 import { EventUBtn, EventUField, EventUInput } from 'components';
 import { useForm } from 'react-hook-form';
-import { useCheckSession } from 'queries/useMemberQuery';
+import { useCheckSession, useRequestPassPhone } from 'queries/useMemberQuery';
 import { useEffect } from 'react';
 import { eventUColor } from '../../../../../constants/colors';
+import { PostMessageService } from '../../../../../services';
+import { useModal } from '../../../../../hooks';
 
 const InputPhone = styled(EventUInput)`
   &:disabled {
@@ -24,13 +26,15 @@ interface AccountPhoneForm {
 }
 
 const AccountPhone = () => {
-  const { data, isLoading } = useCheckSession(true);
-
+  const messageService = new PostMessageService();
+  const { data, isLoading, refetch } = useCheckSession(true);
+  const passPhone = useRequestPassPhone();
+  const { openAlert } = useModal(messageService);
   const {
     setValue,
     register,
     handleSubmit,
-    formState: { errors, isValid },
+    formState: { errors },
   } = useForm<AccountPhoneForm>({
     mode: 'onBlur',
   });
@@ -44,12 +48,42 @@ const AccountPhone = () => {
   };
 
   const onSubmit = async (data: AccountPhoneForm) => {
-    // TODO
+    passPhone.mutateAsync().then(response => {
+      messageService.postMessage({
+        type: 'pass-phone',
+        payload: {
+          openUrl: response.result.openUrl,
+          uuid: response.result.uuid,
+        },
+      });
+    });
   };
 
   useEffect(() => {
     data?.result && setValue('phoneNum', addHyphen(data.result.phoneNum));
   }, [isLoading, data]);
+
+  useEffect(() => {
+    const listener = async () => {
+      if (messageService.isWebView) {
+        await openAlert({
+          title: [],
+          description: [{ content: '휴대폰번호 변경이 완료되었어요' }],
+          btns: [{ title: '확인', btnType: 'primaryFilled' }],
+        });
+      } else {
+        alert('휴대폰번호 변경이 완료되었어요');
+      }
+
+      await refetch();
+    };
+
+    window.eventTarget.addEventListener('pass-phone', listener);
+
+    return () => {
+      return window.eventTarget.removeEventListener('pass-phone', listener);
+    };
+  }, []);
 
   return (
     <Container fixed>

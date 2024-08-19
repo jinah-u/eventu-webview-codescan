@@ -9,7 +9,7 @@ import EventUTypography from '../../components/typography/EventUTypography';
 import ListTabs from '../../components/lists/ListTabs';
 import dayjs from 'dayjs';
 import NoEventContainer from '../../components/lists/NoEventContainer';
-import { useRoute } from '../../hooks';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { eventStore } from '../../stores';
 
@@ -33,8 +33,8 @@ const EventItemsWrapper = styled('div')({
 });
 
 const ApplyTypeEvent = () => {
+  const navigate = useCustomNavigate();
   const [searchParmas] = useSearchParams();
-  const navigate = useRoute();
   const webNavigate = useNavigate();
 
   const applyTypeId = Number(searchParmas.get('applyTypeId')) || 0;
@@ -110,7 +110,7 @@ const ApplyTypeEvent = () => {
   };
 
   const goEventDetailPage = (eventId: number) => {
-    navigate({ pathname: 'eventDetail', option: { pathParams: { eventId } } });
+    navigate(`/event/${eventId}`);
   };
 
   return (

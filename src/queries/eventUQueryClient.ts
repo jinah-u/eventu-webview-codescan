@@ -5,8 +5,8 @@ const eventUQueryClient = new QueryClient({
     queries: {
       // 재요청 시도를 하지 않도록 설정
       retry: false,
-      // 웹뷰 포커스 변경될 때 refetch하지 않음
-      refetchOnWindowFocus: false,
+      // 웹뷰 포커스가 변경될 때 refetch하도록 설정
+      refetchOnWindowFocus: true,
     },
   },
 });

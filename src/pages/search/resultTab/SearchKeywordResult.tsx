@@ -7,6 +7,7 @@ import { SearchOptions } from 'Search';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { SearchService } from '../../../services/searchService';
 import { useRoute } from '../../../hooks';
+import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 
 interface SearchKeywordResultProps {
   timestamp: number;
@@ -29,8 +30,7 @@ const ResultItemsWrapper = styled('div')({
 });
 
 const SearchKeywordResult = ({ timestamp }: SearchKeywordResultProps) => {
-  const navigate = useRoute();
-
+  const navigate = useCustomNavigate();
   const [searchParams, setSearchParms] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
 
@@ -68,7 +68,8 @@ const SearchKeywordResult = ({ timestamp }: SearchKeywordResultProps) => {
   });
 
   const goBrandPrizeDetailPage = (keywordId: number) => {
-    navigate({ pathname: 'brandPrizeDetail', option: { pathParams: { keywordId } } });
+    navigate(`/event/brand-prize/${keywordId}`);
+    //navigate({ pathname: 'brandPrizeDetail', option: { pathParams: { keywordId } } });
   };
 
   return (

@@ -1,8 +1,9 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import MemberService from 'services/memberService';
-import { ModifyProfile } from 'types/member';
+import { ModifyProfile, Report } from 'types/member';
 import FileService from 'services/fileService';
 import { ImageFileRequest } from '../types/ImageFile';
+import dayjs from 'dayjs';
 
 const memberService = new MemberService();
 const fileService = new FileService();
@@ -23,10 +24,54 @@ export const useRegisterInviteCode = () => {
 
 export const useCheckSession = (enabled: boolean) => {
   return useQuery({
-    queryKey: ['auth', 'checkSession'],
+    queryKey: ['auth', 'checkSession', dayjs().toString()],
     queryFn: async () => await memberService.checkSession(),
     staleTime: 0,
     enabled,
+  });
+};
+
+export const useCheckSessionWithoutIntercept = (enabled: boolean) => {
+  return useQuery({
+    queryKey: ['auth', 'checkSessionWithoutIntercept'],
+    queryFn: async () => await memberService.checkSessionWithoutIntercept(),
+    staleTime: 0,
+    enabled,
+  });
+};
+
+export const useGetMemberProfile = (memberId: number) => {
+  return useQuery({
+    queryKey: ['auth', 'getMemberProfile', memberId],
+    queryFn: async () => await memberService.getMemberProfile(memberId),
+    staleTime: 0,
+    enabled: !!memberId,
+  });
+};
+
+export const useGetReportSelections = () => {
+  return useQuery({
+    queryKey: ['auth', 'getReportSelections'],
+    queryFn: async () => await memberService.getReportSelections(),
+  });
+};
+
+export const useReportMember = () => {
+  return useMutation({
+    mutationFn: async (report: Report) => await memberService.reportMember(report),
+  });
+};
+
+export const useIsReportMember = () => {
+  return useMutation({
+    mutationFn: async (reportMemberId: number) =>
+      await memberService.isReportMember(reportMemberId),
+  });
+};
+
+export const useRequestPassPhone = () => {
+  return useMutation({
+    mutationFn: async () => await memberService.requestPassPhone(),
   });
 };
 

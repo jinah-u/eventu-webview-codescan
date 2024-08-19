@@ -29,8 +29,11 @@ declare module Event {
       keywordList: Keyword.Keyword[];
     };
     type Modify = Register;
-    type Interest = {
+    type SetInterest = {
       interestYn: 'Y' | 'N';
+    };
+    type SetApply = {
+      applyYn: 'Y' | 'N';
     };
     type Report = {
       eventReportSelectionId: number;
@@ -61,6 +64,7 @@ declare module Event {
       verifyYn: 'Y' | 'N';
       deleteYn: 'Y' | 'N';
       blockYn: 'Y' | 'N';
+      isMineYn: 'Y' | 'N';
       eventImageFileId: number;
       eventThumbnailImageFileId: number;
       eventImageUrl: string;
@@ -95,7 +99,6 @@ declare module Event {
       reportSelectionList: ReportSelection[];
     };
     type Interest = {
-      interests: number;
       interestYn: 'Y' | 'N';
     };
     type List = {
@@ -110,6 +113,16 @@ declare module Event {
       eventThumbnailImageUrl: string;
       keywordList: Keyword.Keyword[];
       eventApplicants: number;
+    };
+    type Apply = {
+      applyYn: 'Y' | 'N';
+    };
+    type SetApply = {
+      applyYn: 'Y' | 'N';
+      earnedPoint: number;
+    };
+    type Report = {
+      reportYn: 'Y' | 'N';
     };
   }
 

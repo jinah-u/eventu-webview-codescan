@@ -6,7 +6,7 @@ import { SearchOptions } from 'Search';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { SearchService } from '../../../services/searchService';
 import dayjs from 'dayjs';
-import { useRoute } from '../../../hooks';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 interface SearchEventResultProps {
   timestamp: number;
@@ -29,7 +29,7 @@ const ResultItemsWrapper = styled('div')({
 });
 
 const SearchEventResult = ({ timestamp }: SearchEventResultProps) => {
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
 
   const [searchParams, setSearchParms] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
@@ -80,7 +80,7 @@ const SearchEventResult = ({ timestamp }: SearchEventResultProps) => {
   });
 
   const goEventDetailPage = (eventId: number) => {
-    navigate({ pathname: 'eventDetail', option: { pathParams: { eventId } } });
+    navigate(`/event/${eventId}`);
   };
 
   return (

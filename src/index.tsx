@@ -8,10 +8,8 @@ import { CssBaseline } from '@mui/material';
 dateTimeUtils.init();
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement);
 root.render(
-  <React.StrictMode>
-    <QueryClientProvider client={eventUQueryClient}>
-      <CssBaseline />
-      <App />
-    </QueryClientProvider>
-  </React.StrictMode>,
+  <QueryClientProvider client={eventUQueryClient}>
+    <CssBaseline />
+    <App />
+  </QueryClientProvider>,
 );

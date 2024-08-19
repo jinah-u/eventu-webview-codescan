@@ -5,7 +5,7 @@ import dayjs from 'dayjs';
 import { ExplainFooter, PointCard } from 'components';
 import PotinBottomSheet from './component/PotinBottomSheet';
 import { useState } from 'react';
-import { useGetDrawing } from '../../../queries/useDrawingQuery';
+import { useApplyDrawing, useGetDrawing } from '../../../queries/useDrawingQuery';
 import usePointQuery from '../../../queries/usePointQuery';
 import { DrawingResponse } from '../../../types/drawing';
 import CompleteBottomSheet from './component/CompleteBottomSheet';
@@ -63,8 +63,9 @@ const PointItem = styled(ListItem)`
 
 const Drawing = () => {
   const { data } = useGetDrawing();
+  const apply = useApplyDrawing();
   const { useGetCurrentHavePoint } = usePointQuery();
-  const { data: myPoint } = useGetCurrentHavePoint();
+  const { data: myPoint, refetch: refetchHavePoint } = useGetCurrentHavePoint();
   const [isOpenBottom, setIsOpenBottom] = useState(false);
   const [isOpenComplete, setIsOpenComplete] = useState(false);
   const [drawingItem, setDrawingItem] = useState<DrawingResponse>();
@@ -78,8 +79,21 @@ const Drawing = () => {
     setIsOpenBottom(false);
   };
 
-  const openComplete = () => {
+  const openComplete = (quantity: number) => {
     setIsOpenComplete(true);
+    if (!drawingItem) return;
+
+    apply
+      .mutateAsync({
+        drawingId: drawingItem.drawingId,
+        applyQuantity: quantity,
+      })
+      .then(response => {
+        console.warn(response);
+      })
+      .finally(() => {
+        refetchHavePoint();
+      });
   };
 
   const closeComplete = () => {

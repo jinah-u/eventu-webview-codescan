@@ -1,14 +1,11 @@
 import { Divider, styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
-import { TERMS_CD, TERMS_CD_DATA } from 'constants/cs';
-import { useRoute } from 'hooks';
-import { useNavigate } from 'react-router-dom';
-import { TermsCd } from 'types/cs';
+import { TERMS_CD } from 'constants/cs';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 const FooterContainer = styled('footer')({
   padding: 0,
   borderTop: `1px solid ${eventUColor.black6}`,
-  marginTop: 80,
 });
 const FooterContentBox = styled('div')({
   padding: 20,
@@ -34,31 +31,14 @@ const MiddleText = styled('div')(({ theme }) => ({
   color: theme.palette.black50.main,
 }));
 const Footer = () => {
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
 
   const goTermsOfUse = () => {
-    navigate({
-      pathname: 'termsDetail',
-      option: {
-        overrides: { title: TERMS_CD_DATA[TERMS_CD.서비스이용약관].termsTitle },
-        pathParams: { termsCd: TERMS_CD.서비스이용약관 },
-      },
-    });
+    navigate(`/mypage/setting/terms/${TERMS_CD.서비스이용약관}`);
   };
   const goTermsOfPrivacy = () => {
-    navigate({
-      pathname: 'termsDetail',
-      option: {
-        overrides: { title: TERMS_CD_DATA[TERMS_CD.개인정보처리방침].termsTitle },
-        pathParams: { termsCd: TERMS_CD.개인정보처리방침 },
-      },
-    });
+    navigate(`/mypage/setting/terms/${TERMS_CD.개인정보처리방침}`);
   };
-
-  // todo: production에서 삭제
-  const reactNavigate = useNavigate();
-  const goDesignSystemPage = () => reactNavigate('design-system');
-  const goInterfaceTestPage = () => reactNavigate('interface-test');
 
   return (
     <FooterContainer>
@@ -74,11 +54,11 @@ const Footer = () => {
         </MiddleText>
         <FooterTable>
           <tbody>
-            <tr onClick={goDesignSystemPage}>
+            <tr>
               <TableTd1>회사명</TableTd1>
               <td>(주)데이터유니버스</td>
             </tr>
-            <tr onClick={goInterfaceTestPage}>
+            <tr>
               <TableTd1>대표</TableTd1>
               <td>강원석</td>
             </tr>

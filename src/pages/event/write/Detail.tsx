@@ -35,20 +35,21 @@ import useDetailFormModal from './hook/useEventWriteModal';
 import useImgCrop from 'hooks/useImgCrop.hook';
 import { AxiosError } from 'axios';
 import KeywordControl from 'components/keywordControl/KeywordControl';
-import { useRoute } from 'hooks';
-import { useLocation, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { detailFormDefaultValues, UPLOAD } from 'constants/eventWrite';
 import { Box } from '@mui/material';
-import useRouteInterceptor from 'hooks/useRouteInterceptor';
 import { useTempSave } from 'hooks/useTempSave.hook';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import { useCustomLocation } from 'hooks/useCustomLocation';
 import dayjs from 'dayjs';
+import { TERMS_CD } from 'constants/cs';
 
 const EventWriteDetailPage = () => {
-  const location = useLocation();
+  const location = useCustomLocation();
   const initValues: Event.Write.DetailFormValues = location.state?.detailFormValues;
   const pathParams = useParams();
   const eventId = Number(pathParams.eventId) || 0;
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
   const isNew = eventId === 0;
 
   const postMessageService = new PostMessageService();
@@ -57,7 +58,6 @@ const EventWriteDetailPage = () => {
   const {
     openSelectEventApplyTypeId,
     openDatePicker,
-    openConfirmOnBackPress,
     openConfirmRegister,
     openAlertRegisterComplete,
     openConfirmModify,
@@ -107,13 +107,7 @@ const EventWriteDetailPage = () => {
           .mutateAsync({ formValues: submitValues })
           .then(async result => {
             await openAlertRegisterComplete();
-            navigate({
-              pathname: 'eventDetail',
-              option: {
-                pathParams: { eventId: result.eventId },
-                overrides: { eventType: 'replace' },
-              },
-            });
+            navigate(`/event/${result.eventId}`, { replace: true });
           })
           .catch(ex => {
             if (!(ex instanceof AxiosError)) throw ex;
@@ -130,7 +124,7 @@ const EventWriteDetailPage = () => {
           .mutateAsync({ eventId, formValues: submitValues })
           .then(async () => {
             await openAlertModifyComplete();
-            navigate({ pathname: 'back' });
+            navigate(-1);
           })
           .catch(async ex => {
             if (!(ex instanceof AxiosError)) throw ex;
@@ -144,7 +138,7 @@ const EventWriteDetailPage = () => {
              */
             if (response.code === '200104') {
               await openAlertModifyComplete();
-              navigate({ pathname: 'back' });
+              navigate(-1);
               return;
             }
 
@@ -209,25 +203,6 @@ const EventWriteDetailPage = () => {
       window.removeEventListener('temp-save', handler);
     };
   }, [openToSnackbar, getValues, tempSave]);
-
-  // 페이지 이동 요청 시
-  const interceptor = useRouteInterceptor();
-  useEffect(() => {
-    (async () => {
-      const callback = async (routeData: Route.Data) => {
-        if (!isNew) return routeData;
-        if (routeData.eventType !== 'pop') return routeData;
-        if (!isFormChanged) return routeData;
-        const isConfirm = await openConfirmOnBackPress();
-        return isConfirm ? routeData : undefined;
-      };
-      interceptor.setCallback(callback);
-    })();
-
-    return () => {
-      interceptor.clearCallback();
-    };
-  }, [getValues, isFormChanged, isNew]);
 
   return (
     <S.PageContainer>
@@ -627,8 +602,7 @@ const EventWriteDetailPage = () => {
                         <S.GuidelineBlue
                           onClick={async ev => {
                             ev.preventDefault();
-                            const isAgree = await openConfirmEventWritePolicy();
-                            field.onChange(isAgree);
+                            window.open(`/mypage/setting/terms/${TERMS_CD.이벤트작성등록약관}`);
                           }}>
                           이벤트 작성 가이드 라인
                         </S.GuidelineBlue>

@@ -4,7 +4,7 @@ import { EventUBtn, EventUField, EventUInput, EventUTextarea } from 'components'
 import { useParams } from 'react-router-dom';
 import { eventUColor } from 'constants/colors';
 import { QNA_STATUS_CD } from 'constants/cs';
-import { useRoute } from 'hooks';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 const QnaDetailPage = () => {
   const params = useParams();
@@ -15,8 +15,8 @@ const QnaDetailPage = () => {
 
   const isWaitingForAnswer = qnaDetail?.result.qnaStatusCd !== QNA_STATUS_CD.답변완료;
 
-  const navigate = useRoute();
-  const handleButtonClick = () => navigate({ pathname: 'back' });
+  const navigate = useCustomNavigate();
+  const handleButtonClick = () => navigate(-1);
 
   return (
     <S.Container>

@@ -6,7 +6,7 @@ export interface InviteCodeRequest {
   inviteCd: string;
 }
 
-export interface MemberProfile {
+export interface MyProfile {
   memberNm: string;
   phoneNum: string;
   marketingYn: string;
@@ -23,4 +23,31 @@ export interface ModifyProfile {
   profileFileId?: number;
   nickname?: string;
   defaultImgYn?: string;
+}
+
+export interface MemberProfile {
+  nickname: string;
+  profileImgUrl: string;
+}
+
+export interface ReportSelections {
+  selectionId: number;
+  selectionDesc: string;
+  inputYn: string;
+}
+
+export interface Report {
+  reportMemberId: number;
+  selectionId: number;
+  inputContent: string;
+}
+
+export interface PassCertRequest {
+  openUrl: string;
+  uuid: string;
+}
+
+export interface Token {
+  accessToken: string;
+  refreshToken: string;
 }

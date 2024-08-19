@@ -1,8 +1,11 @@
-import { Container, Skeleton, styled } from '@mui/material';
+import { Container, styled } from '@mui/material';
+import { UseQueryResult } from '@tanstack/react-query';
 import { ReactComponent as UserProfileIcon } from 'assets/icons/ico_user_profile.svg';
 import { EventUTypography } from 'components';
 import AspectRatioImage from 'components/image/AspectRatioImage';
-import { useRoute } from 'hooks';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import { useGetMemberProfile } from 'queries/useMemberQuery';
+import { Event } from 'types/event';
 
 const S = {
   Containers: {
@@ -16,49 +19,55 @@ const S = {
     ProfileImage: styled('div')`
       width: 40px;
       height: 40px;
+      border-radius: 16px;
+      overflow: hidden;
     `,
   },
 };
 
 interface ProfileProps {
-  member?: {
-    memberId: number;
-    profileImageUrl: string;
-    profileName: string;
-  };
-  isLoading?: boolean;
+  eventDetail: UseQueryResult<Event.Response.Detail, Error>;
 }
-const Profile = ({ member, isLoading }: ProfileProps) => {
-  const navigate = useRoute();
+const Profile = ({ eventDetail }: ProfileProps) => {
+  const navigate = useCustomNavigate();
 
-  const onClickProfileImage = () => {
-    //alert(`navigate /author/${member?.memberId}`);
-    navigate({
-      pathname: 'eventAuthorProfile',
-      option: {
-        pathParams: { memberId: member?.memberId || 0 },
-      },
-    });
+  const registerMemberId = eventDetail.data?.registerMemberId || 0;
+  const memberProfile = useGetMemberProfile(registerMemberId);
+
+  const nickname =
+    memberProfile.data?.code === '100101' ? '탈퇴한 사용자' : memberProfile.data?.result?.nickname;
+
+  const handleClickProfile = () => {
+    if (eventDetail.isLoading || memberProfile.isLoading) return;
+
+    const isMine = eventDetail.data?.isMineYn === 'Y';
+    const isInvalidMember = memberProfile.data?.code === '100101';
+    if (isMine || isInvalidMember) return;
+
+    const memberId = eventDetail.data?.registerMemberId;
+    navigate(`/event/author/${memberId}`);
   };
 
   return (
-    <S.Containers.Profile>
-      <S.Wrappers.ProfileImage onClick={onClickProfileImage}>
-        {!isLoading && member?.profileImageUrl ? (
-          <AspectRatioImage
-            ratio={{ x: 1, y: 1 }}
-            src={member.profileImageUrl}
-            style={{ borderRadius: 16 }}
-          />
-        ) : (
-          <UserProfileIcon />
-        )}
-      </S.Wrappers.ProfileImage>
-      <EventUTypography typographyKey="body1M" colorKey="black90">
-        {!isLoading && member?.profileName}
-        {isLoading && <Skeleton width={40} />}
-      </EventUTypography>
-    </S.Containers.Profile>
+    <>
+      {!!eventDetail.data && !!memberProfile.data && (
+        <S.Containers.Profile onClick={handleClickProfile}>
+          <S.Wrappers.ProfileImage>
+            {memberProfile.data.result?.profileImgUrl ? (
+              <AspectRatioImage
+                ratio={{ x: 1, y: 1 }}
+                src={memberProfile.data.result?.profileImgUrl}
+              />
+            ) : (
+              <UserProfileIcon />
+            )}
+          </S.Wrappers.ProfileImage>
+          <EventUTypography typographyKey="body1M" colorKey="black90">
+            {nickname}
+          </EventUTypography>
+        </S.Containers.Profile>
+      )}
+    </>
   );
 };
 

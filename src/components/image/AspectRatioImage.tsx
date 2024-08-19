@@ -2,7 +2,7 @@ import { Skeleton, styled } from '@mui/material';
 import { CSSProperties } from 'react';
 
 interface AspectRatioImageProps extends React.ComponentProps<'img'> {
-  ratio: {
+  ratio?: {
     x: number;
     y: number;
   };
@@ -16,7 +16,7 @@ interface ImageProps extends Pick<AspectRatioImageProps, 'objectFit' | 'objectPo
 const S = {
   ImageContainer: styled('div')<ImageContainerProps>`
     position: relative;
-    padding-bottom: ${({ ratio }) => ((ratio.y / ratio.x) * 100).toFixed(2)}%;
+    padding-bottom: ${({ ratio }) => !!ratio && ((ratio.y / ratio.x) * 100).toFixed(2)}%;
     overflow: hidden;
   `,
   Image: styled('img')<ImageProps>`

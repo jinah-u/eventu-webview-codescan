@@ -5,11 +5,12 @@ import { ReactComponent as MoreIcon } from 'assets/icons/secondary_ico_more.svg'
 import { ReactComponent as SirenIcon } from 'assets/icons/ico_siren.svg';
 import { ReactComponent as PenIcon } from 'assets/icons/ico_pen.svg';
 import dayjs from 'dayjs';
-import { useRoute } from 'hooks';
 import { useState } from 'react';
 import { EventService } from 'services/eventService';
 import { snackbarStore } from 'stores';
 import { Event } from 'types/event';
+import { useCustomNavigate } from '../../../../../hooks/useCustomNavigate';
+import useEventQuery from 'queries/useEventQuery';
 
 const S = {
   BackIcon: styled(ArrowLeftIcon)(() => ({})),
@@ -40,24 +41,28 @@ const S = {
 };
 
 interface EventDetailHeaderProps {
-  eventDetail: UseQueryResult<Event.Response.Detail | null>;
+  eventDetail: UseQueryResult<Event.Response.Detail, Error>;
 }
+
 const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
   const eventService = new EventService();
 
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
   const { openToSnackbar } = snackbarStore();
+
+  const isReportedEvent = useEventQuery.useGetIsReportQuery(eventDetail.data?.eventId || 0);
 
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 
-  const handleBack = () => {
-    navigate({ pathname: 'back' });
+  const handleClickBack = () => {
+    navigate(-1);
   };
-  const handleMore = (ev: React.MouseEvent<any, MouseEvent>) => {
+  const handleClickMore = (ev: React.MouseEvent<any, MouseEvent>) => {
     setMenuAnchor(ev.currentTarget);
   };
 
   const handleClickModify = () => {
+    setMenuAnchor(null);
     const detail = eventDetail.data;
 
     if (!detail) {
@@ -74,38 +79,42 @@ const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
     }
 
     const detailFormValues = eventService.convertEventDetailToFormValues(detail);
-    navigate({
-      pathname: 'eventModify',
-      option: { pathParams: { eventId: detail.eventId }, state: { detailFormValues } },
-    });
+    navigate(`/event/${detail.eventId}/modify`, { state: { detailFormValues } });
   };
 
   const handleClickReport = () => {
-    navigate({
-      pathname: 'eventReport',
-      option: { pathParams: { eventId: eventDetail.data!.eventId } },
-    });
+    setMenuAnchor(null);
+    if (isReportedEvent.data!.reportYn === 'Y') {
+      return openToSnackbar('이미 신고 접수된 게시글이에요');
+    }
+
+    navigate(`/event/${eventDetail.data!.eventId}/report`);
   };
 
   return (
     <S.Container>
-      {eventDetail.data && (
+      {eventDetail.data && isReportedEvent.data && (
         <>
-          <S.BackIcon onClick={handleBack} />
-          <S.MoreIcon onClick={handleMore} />
+          <S.BackIcon onClick={handleClickBack} />
+          <S.MoreIcon onClick={handleClickMore} />
           <S.Menu
             open={!!menuAnchor}
             anchorEl={menuAnchor}
             onClose={() => setMenuAnchor(null)}
+            onClick={() => setMenuAnchor(null)}
             autoFocus={false}>
-            <S.MenuItem onClick={handleClickModify}>
-              수정하기
-              <S.PenIcon />
-            </S.MenuItem>
-            <S.MenuItem onClick={handleClickReport}>
-              신고하기
-              <S.SirenIcon />
-            </S.MenuItem>
+            {eventDetail.data.isMineYn === 'Y' && (
+              <S.MenuItem onClick={handleClickModify}>
+                수정하기
+                <S.PenIcon />
+              </S.MenuItem>
+            )}
+            {eventDetail.data.isMineYn === 'N' && (
+              <S.MenuItem onClick={handleClickReport}>
+                신고하기
+                <S.SirenIcon />
+              </S.MenuItem>
+            )}
           </S.Menu>
         </>
       )}

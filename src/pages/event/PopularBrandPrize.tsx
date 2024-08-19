@@ -11,7 +11,7 @@ import { SearchOptions } from 'Search';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { SearchService } from '../../services/searchService';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { useRoute } from '../../hooks';
+import { useCustomNavigate } from '../../hooks/useCustomNavigate';
 
 const PopularBrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -43,8 +43,7 @@ const EventItemsWrapper = styled('div')({
 
 const PopularBrandPrize = () => {
   const [searchParmas] = useSearchParams();
-  const navigate = useRoute();
-  const webNavigate = useNavigate();
+  const navigate = useCustomNavigate();
   const listContentsRef = useRef<HTMLDivElement>(null);
 
   const selectedKeywordId = Number(searchParmas.get('keywordId')) || 0;
@@ -149,16 +148,16 @@ const PopularBrandPrize = () => {
   });
 
   const handleClickBrandPrize = (keywordId: number) => {
-    if (selectedKeywordId === keywordId) webNavigate(`/event/popular`);
-    else webNavigate(`/event/popular?keywordId=${keywordId}`);
+    if (selectedKeywordId === keywordId) navigate(`/event/popular`);
+    else navigate(`/event/popular?keywordId=${keywordId}`);
   };
 
   const handleMoveToTotal = () => {
-    webNavigate(`/event/popular/total`);
+    navigate(`/event/popular/total`);
   };
 
   const goEventDetailPage = (eventId: number) => {
-    navigate({ pathname: 'eventDetail', option: { pathParams: { eventId } } });
+    navigate(`/event/${eventId}`);
   };
 
   return (

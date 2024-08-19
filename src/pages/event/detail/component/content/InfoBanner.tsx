@@ -4,6 +4,7 @@ import { Event } from 'types/event';
 import { dateTimeUtils } from 'utils';
 import dayjs from 'dayjs';
 import EventDetailFireLottie from 'assets/lotties/EventDetailFireLottie';
+import { UseQueryResult } from '@tanstack/react-query';
 
 const S = {
   Wrappers: {
@@ -54,20 +55,19 @@ const S = {
 };
 
 interface InfoBannerProps {
-  eventDetail?: Event.Response.Detail | null;
-  isLoading?: boolean;
+  eventDetail: UseQueryResult<Event.Response.Detail, Error>;
 }
-const InfoBanner = ({ eventDetail, isLoading }: InfoBannerProps) => {
+const InfoBanner = ({ eventDetail }: InfoBannerProps) => {
   const InfoBannerContent = () => {
-    if (isLoading || !eventDetail) {
-      return <Skeleton style={{ width: '100%', height: 40 }} />;
+    if (!eventDetail.data) {
+      return <></>;
     }
-    const eventEndDt = dayjs.unix(eventDetail.eventEndDt);
+    const eventEndDt = dayjs.unix(eventDetail.data.eventEndDt);
     const isOutdated = dateTimeUtils.calcDDay(eventEndDt) < 0;
 
     const dDayString = dateTimeUtils.eventEndDateCalculation(eventEndDt);
     const applicantsString =
-      eventDetail.eventApplicants < 1000 ? eventDetail.eventApplicants : `999+`;
+      eventDetail.data.eventApplicants < 1000 ? eventDetail.data.eventApplicants : `999+`;
 
     return (
       <>

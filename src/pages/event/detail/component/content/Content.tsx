@@ -1,4 +1,5 @@
-import { Container, Skeleton, styled } from '@mui/material';
+import { Container, styled } from '@mui/material';
+import { UseQueryResult } from '@tanstack/react-query';
 import { EventUChip, EventUTypography } from 'components';
 import { eventStore } from 'stores';
 import { Event } from 'types/event';
@@ -28,42 +29,36 @@ const S = {
 };
 
 interface ContentProps {
-  eventDetail?: Event.Response.Detail | null;
-  isLoading?: boolean;
+  eventDetail: UseQueryResult<Event.Response.Detail, Error>;
 }
-const Content = ({ eventDetail, isLoading }: ContentProps) => {
-  const eventContent = eventDetail?.eventContent || '';
-  const eventHint = eventDetail?.eventHint || '';
-  const keywordList = eventDetail?.keywordList || [];
+const Content = ({ eventDetail }: ContentProps) => {
+  if (!eventDetail.data) {
+    return <></>;
+  }
 
   const { applyTypes, announcementTypes } = eventStore();
 
+  const keywordList = eventDetail.data.keywordList || [];
   const chipList = [
     // 이벤트 경품
     ...keywordList.map(k => k.keywordNm),
     // 참여 유형
-    applyTypes.find(t => t.value === eventDetail?.eventApplyTypeId)?.label,
+    applyTypes.find(t => t.value === eventDetail.data.eventApplyTypeId)?.label,
     // 발표 유형
-    announcementTypes.find(t => t.value === eventDetail?.eventAnnouncementTypeId)?.label,
+    announcementTypes.find(t => t.value === eventDetail.data.eventAnnouncementTypeId)?.label,
   ].filter(e => !!e);
 
   return (
     <S.Containers.Content>
       <S.Containers.ContentLine1>
         <EventUTypography typographyKey="body1" colorKey="black90">
-          {!isLoading && eventContent}
-          {isLoading && (
-            <>
-              <Skeleton />
-              <Skeleton />
-            </>
-          )}
+          {eventDetail.data.eventContent}
         </EventUTypography>
       </S.Containers.ContentLine1>
-      {eventHint && (
+      {!!eventDetail.data.eventHint && (
         <S.Containers.ContentLine2>
           <EventUTypography typographyKey="body1" colorKey="black90">
-            {eventHint}
+            {eventDetail.data.eventHint}
           </EventUTypography>
         </S.Containers.ContentLine2>
       )}

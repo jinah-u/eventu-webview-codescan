@@ -7,6 +7,8 @@ import relativeTime from 'dayjs/plugin/relativeTime';
 import updateLocale from 'dayjs/plugin/updateLocale';
 import duration from 'dayjs/plugin/duration';
 import minMax from 'dayjs/plugin/minMax';
+import { string } from 'yup';
+import React from 'react';
 
 type DifferenceUnit = 'day' | 'hour' | 'minute' | 'second';
 interface DateTimeUtils {
@@ -21,6 +23,8 @@ interface DateTimeUtils {
   timeRemainingCalculator(endDt: dayjs.Dayjs, differenceUnit: DifferenceUnit): number;
   luckyPrizeDateCalculation(endDt: dayjs.Dayjs): string;
   eventEndDateCalculation(endDt: dayjs.Dayjs): string;
+
+  deliverTimeCalculate(deliveredDtm: string | undefined): React.ReactNode | undefined;
 }
 const dateTimeUtils: DateTimeUtils = {
   init() {
@@ -110,6 +114,27 @@ const dateTimeUtils: DateTimeUtils = {
     }
 
     return `D-${dateTimeUtils.calcDDay(endDt)}`;
+  },
+  deliverTimeCalculate(deliveredDtm: string | undefined): React.ReactNode | undefined {
+    const now = dayjs();
+    const dtm = dayjs(deliveredDtm);
+    const diffDay = now.diff(dtm, 'days');
+    if (diffDay === 0) {
+      const diffHour = now.diff(dtm, 'hours');
+      if (diffHour === 0) {
+        const diffMin = now.diff(dtm, 'minutes');
+        if (diffMin === 0) {
+          return '방금';
+        }
+        return `${diffMin}분 전`;
+      }
+      return `${diffHour}시간 전`;
+    } else if (diffDay >= 1 && diffDay < 7) {
+      return `${diffDay}일 전`;
+    } else if (diffDay === 7) {
+      return '1주 전';
+    }
+    return dtm.format('M월 D일');
   },
 };
 export default dateTimeUtils;

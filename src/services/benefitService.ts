@@ -41,22 +41,6 @@ interface FeedCheckResponse {
 class BenefitService extends Api {
   constructor() {
     super(`${process.env.REACT_APP_REST_API_URL}/v1/benefits`);
-    this.instance.interceptors.request.use(config => {
-      const accessToken = localStorage.getItem('accessToken');
-      config.headers.set('Authorization', `Bearer ${accessToken}`);
-      if (process.env.REACT_APP_REST_ENV === 'DEV') {
-        config.headers.set('Authorization', 'KJOR756465');
-      }
-      return config;
-    });
-    this.instance.interceptors.response.use(
-      response => {
-        return response;
-      },
-      error => {
-        return Promise.reject(error);
-      },
-    );
   }
   getInformationOfAttendance = async () => this.get<InformationOfAttendance>(`/attendance`);
   requestTodayOfAttendance = async () =>

@@ -7,7 +7,8 @@ import ListTabs from '../../components/lists/ListTabs';
 import { InfiniteScroll } from '../../components';
 import { styled } from '@mui/material';
 import BrandPrizeItem from '../../components/lists/brandPrizeList/BrandPrizeItem';
-import { useRoute } from '../../hooks';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import BaseBanner from '../../components/banners/BaseBanner';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { eventStore } from '../../stores';
 
@@ -27,10 +28,9 @@ const BrandPrizeItemsWrapper = styled('div')({
 });
 
 const BrandPrize = () => {
+  const navigate = useCustomNavigate();
   const [searchParmas] = useSearchParams();
-  const navigate = useRoute();
   const webNavigate = useNavigate();
-
   const applyTypeId = Number(searchParmas.get('applyTypeId')) || 0;
 
   const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
@@ -92,13 +92,24 @@ const BrandPrize = () => {
   };
 
   const handleClickBrandPrizeItem = (keywordId: number) => {
-    navigate({ pathname: 'brandPrizeDetail', option: { pathParams: { keywordId: keywordId } } });
+    navigate(`/event/brand-prize/${keywordId}`);
   };
 
   return (
     <BrandPrizeContainer>
-      {/* 배너 광고 */}
-      <div style={{ height: '124px', backgroundColor: 'gray' }} />
+      <BaseBanner
+        bannerInfo={[
+          {
+            bannerId: 0,
+            bannerNm: '',
+            bannerTypeCd: '',
+            linkUrl: '/',
+            orderNum: 0,
+            bannerImgUrl: 'https://dev-bimg.eventu.co.kr/images/banner/temp/temp2.png',
+          },
+        ]}
+        ratio={{ x: 360, y: 124 }}
+      />
       <ListTabs activeTab={applyTypeId} tabInfo={tabInfo} onClick={handleClickTab} />
       <BrandPrizeListWrapper useInfiniteQueryResult={brandPrizes}>
         {brandPrizes.data?.pages.map((group: any, index: number) => (

@@ -13,7 +13,8 @@ import NoEventContainer from '../../components/lists/NoEventContainer';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import BrandPrizeNameTag from '../../components/nameTag/BrandPrizeNameTag';
 import useKeywordQuery from '../../queries/useKeywordQuery';
-import { useRoute } from '../../hooks';
+
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { eventStore } from '../../stores';
 
 const NameTagWrapper = styled('div')(({ theme }) => ({
@@ -40,8 +41,8 @@ const EventItemsWrapper = styled('div')({
 
 const BrandPrizeDetail = () => {
   const params = useParams();
+  const navigate = useCustomNavigate();
   const [searchParmas] = useSearchParams();
-  const navigate = useRoute();
   const webNavigate = useNavigate();
 
   const keywordId = Number(params.keywordId);
@@ -134,7 +135,7 @@ const BrandPrizeDetail = () => {
   };
 
   const goEventDetailPage = (eventId: number) => {
-    navigate({ pathname: 'eventDetail', option: { pathParams: { eventId } } });
+    navigate(`/event/${eventId}`);
   };
 
   return (

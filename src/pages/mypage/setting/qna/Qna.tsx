@@ -3,12 +3,12 @@ import * as S from './Qna.style';
 import { List, Item } from 'components/lists/settingList/SettingList';
 import useCsQuery from 'queries/useCsQuery';
 import { QNA_STATUS_CD, QNA_STATUS_CD_DATA } from 'constants/cs';
-import { useRoute } from 'hooks';
 import { useEffect, useState } from 'react';
 import { QnaSummary } from 'types/cs';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 const QnaPage = () => {
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
 
   const [qnaList, setQnaList] = useState<QnaSummary[]>([]);
   const qnaResult = useCsQuery.useQnaInfiniteQuery();
@@ -24,10 +24,10 @@ const QnaPage = () => {
   }, [qnaResult.data]);
 
   const handleClickQna = (qnaId: number) => {
-    navigate({ pathname: 'qnaDetail', option: { pathParams: { qnaId } } });
+    navigate(`/mypage/setting/qna/${qnaId}`);
   };
   const handleClickRegisterButton = () => {
-    navigate({ pathname: 'qnaWrite' });
+    navigate('/mypage/setting/qna/0');
   };
 
   return (
