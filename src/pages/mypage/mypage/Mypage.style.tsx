@@ -16,7 +16,7 @@ export const ProfileContainer = styled('div')`
 export const ProfileImg = styled('img')({
   width: '50px',
   height: '50px',
-  borderRadius: '20px',
+  borderRadius: '50%',
   textAlign: 'center',
   boxShadow: '0px 0px 4px 0px rgba(0, 0, 0, 0.10)',
 });
@@ -49,19 +49,22 @@ export const ProfilePointWrapper = styled('div')`
 export const ProfilePoint = styled('div')(({ theme }) => ({
   width: '100%',
   display: 'flex',
-  flexDirection: 'column',
+  flexDirection: 'row',
+  justifyContent: 'space-between',
   gap: 4,
   background: theme.palette.black2.main,
   borderRadius: 16,
-  padding: '12px 20px',
+  padding: '12px 16px',
 }));
 
 export const ProfilePointLabel = styled('span')`
+  font-family: 'Noto Sans KR';
   color: ${eventUColor.black60};
   font-size: 14px;
   font-style: normal;
   font-weight: 400;
   line-height: 24px;
+  padding-bottom: 12px;
 `;
 
 export const ProfilePointNumber = styled('span')`
@@ -76,11 +79,15 @@ export const ProfilePointNumber = styled('span')`
 `;
 
 export const KeywordBtn = styled(EventUChip)`
-  border-color: ${eventUColor.black80};
-  color: ${eventUColor.black80};
-  height: 48px;
-  border-radius: 12px;
+  background-color: ${eventUColor.black2};
+  color: ${eventUColor.black60};
+  border: none;
+  height: 56px;
+  padding: 16px;
+  border-radius: 16px;
   font-weight: 500;
   font-size: 16px;
   line-height: 24px;
+  flex-direction: row-reverse;
+  justify-content: space-between;
 `;
