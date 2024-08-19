@@ -11,12 +11,13 @@ export const MainImg = styled('img')({
   height: 'auto',
 });
 export const FormContainer = styled('div')({
-  display: 'grid',
-  marginBottom: 70,
+  display: 'flex',
+  marginBottom: '70px',
+  flexDirection: 'column',
 });
 export const InputContainer = styled('div')({
   display: 'grid',
-  gridTemplateColumns: 'auto 90px',
+  gridTemplateColumns: 'calc(100% - 96px) 90px',
   alignItems: 'center',
   gap: 6,
 });

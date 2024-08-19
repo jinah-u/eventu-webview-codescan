@@ -2,7 +2,6 @@ import { useNavigate, NavigateOptions } from 'react-router-dom';
 import { PostMessageService } from '../services';
 import { Path } from '@remix-run/router/history';
 import { debounce } from '@mui/material';
-import { useCallback } from 'react';
 
 interface CustomNavigateFunction {
   (to: string | Partial<Path> | number, options?: NavigateOptions): void;
@@ -20,7 +19,7 @@ export const useCustomNavigate = (): ((
     (to: string | Partial<Path> | number, options?: NavigateOptions) => {
       postMessageService.postMessage({ type: 'navigate', payload: { to, options } });
     },
-    500,
+    200,
   );
 
   const customNavigate: CustomNavigateFunction = (to: string | Partial<Path> | number, options) => {
