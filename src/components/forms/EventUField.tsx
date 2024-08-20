@@ -46,6 +46,7 @@ const EventUField = ({
   checked,
   error = false,
   correct = false,
+  defaultText = false,
 }: PropsWithChildren<EventUFieldProps>) => {
   return (
     <EventUFieldBox>
@@ -68,7 +69,7 @@ const EventUField = ({
         <EventUTypography
           typographyKey="body2"
           colorKey={error ? 'red50' : correct ? 'blue50' : 'black40'}>
-          <Collapse in={error || correct}>{descLeft}</Collapse>
+          <Collapse in={error || correct || defaultText}>{descLeft}</Collapse>
         </EventUTypography>
         <EventUTypography typographyKey="body2" colorKey="black40">
           {descRight}

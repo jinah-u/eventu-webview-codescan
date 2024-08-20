@@ -17,8 +17,8 @@ export const ProfileImg = styled('img')({
   width: '50px',
   height: '50px',
   borderRadius: '50%',
+  border: `1px solid ${eventUColor.black10}`,
   textAlign: 'center',
-  boxShadow: '0px 0px 4px 0px rgba(0, 0, 0, 0.10)',
 });
 
 export const ProfileRow = styled('div')`
@@ -57,14 +57,14 @@ export const ProfilePoint = styled('div')(({ theme }) => ({
   padding: '12px 16px',
 }));
 
-export const ProfilePointLabel = styled('span')`
+export const ProfilePointLabel = styled('div')`
   font-family: 'Noto Sans KR';
   color: ${eventUColor.black60};
   font-size: 14px;
   font-style: normal;
   font-weight: 400;
   line-height: 24px;
-  padding-bottom: 12px;
+  padding-bottom: 4px;
 `;
 
 export const ProfilePointNumber = styled('span')`
