@@ -25,11 +25,6 @@ const useGetSearchResultQuery = () => {
   });
 };
 
-//이후 전역으로 바꾸고 삭제 가능성 있음
-const useGetEventApplyTypes = () => {
-  return useQuery({ ...searchQueryKeys.getEventApplyTypes() });
-};
-
 //keyword로 위치 이동
 const useGetRecommendKeywords = () => {
   return useQuery({ ...searchQueryKeys.getRecommendKeywords() });
@@ -48,7 +43,6 @@ const useSearchQuery = {
   useGetRecommendKeywords,
   useGetPopularKeywords,
   useGetKeywordById,
-  useGetEventApplyTypes,
 };
 
 export default useSearchQuery;

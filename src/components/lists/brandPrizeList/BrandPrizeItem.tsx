@@ -3,6 +3,7 @@ import defaultImg from 'assets/images/list/default_brand_prize_img.png';
 import { CSSProperties } from 'react';
 
 export interface BrandPrizeItemProps {
+  id?: number;
   title: string;
   image?: string;
   rank?: number;
@@ -24,7 +25,7 @@ const BrandPrizeImgContainer = styled('div')<{ isSelect: boolean }>(({ theme, is
   width: '100%',
   minWidth: 100,
   borderRadius: 20,
-  border: isSelect ? `1px solid ${theme.palette.brand50.main}` : 'none',
+  border: isSelect ? `1.5px solid ${theme.palette.brand50.main}` : 'none',
   boxShadow: '0px 0px 4px 0px rgba(0, 0, 0, 0.10)',
   aspectRatio: '1 / 1',
   overflow: 'hidden',

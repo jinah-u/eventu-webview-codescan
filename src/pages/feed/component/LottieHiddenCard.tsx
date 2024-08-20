@@ -34,7 +34,7 @@ const BorderContainer = styled('div')({
   justifyContent: 'center',
   alignItems: 'center',
   width: 'calc(100vw - 22px)',
-  height: 'calc((100vw - 16px) * 10 / 9 + 74px)',
+  height: 'calc((100vw - 16px) * 10 / 9 + 99px)',
   borderRadius: '20px',
   overflow: 'hidden',
 });
@@ -61,7 +61,7 @@ const StarImg = styled('img')({
   filter: 'drop-shadow(0px 4px 4px rgba(0, 0, 0, 0.25))',
 });
 const BackgroundLottie = styled(Lottie)({
-  transform: `scale(1.4)`,
+  transform: `scale(1.45)`,
 });
 
 const colorPalette = {

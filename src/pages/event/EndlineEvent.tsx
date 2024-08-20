@@ -40,10 +40,10 @@ const EndlineEvent = () => {
   const isLogin = !checkSession.isLoading && !checkSession.isError;
   const { data: bannerData } = useGetBanner('201007', isLogin, !checkSession.isLoading);
   const navigate = useCustomNavigate();
-  const [searchParmas] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const webNavigate = useNavigate();
 
-  const applyTypeId = Number(searchParmas.get('applyTypeId')) || 0;
+  const applyTypeId = Number(searchParams.get('applyTypeId')) || 0;
 
   const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
   const [timestamp, setTimestamp] = useState<number>(Date.now());
@@ -120,8 +120,6 @@ const EndlineEvent = () => {
 
   return (
     <EndlineEventContainer>
-      {/* 배너 광고 */}
-      {/*<div style={{ height: '124px', backgroundColor: 'gray' }} />*/}
       <BaseBanner
         bannerInfo={[
           {
@@ -135,7 +133,6 @@ const EndlineEvent = () => {
         ]}
         ratio={{ x: 360, y: 124 }}
       />
-
       <TitleWrapper>
         <EventUTypography typographyKey="body1B" colorKey="black90">
           <EventUTypography typographyKey="body1B" colorKey="brand50">

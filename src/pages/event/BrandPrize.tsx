@@ -28,10 +28,11 @@ const BrandPrizeItemsWrapper = styled('div')({
 });
 
 const BrandPrize = () => {
+  const [searchParams] = useSearchParams();
   const navigate = useCustomNavigate();
-  const [searchParmas] = useSearchParams();
   const webNavigate = useNavigate();
-  const applyTypeId = Number(searchParmas.get('applyTypeId')) || 0;
+
+  const applyTypeId = Number(searchParams.get('applyTypeId')) || 0;
 
   const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
   const [timestamp, setTimestamp] = useState<number>(Date.now());
