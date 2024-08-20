@@ -13,7 +13,7 @@ import { TabInfoItem } from 'Search';
 
 const S = {
   TabWrapper: styled('div')({
-    marginTop: -20,
+    marginTop: -12,
   }),
   Content: styled('div')({
     display: 'grid',
@@ -46,6 +46,11 @@ const HomeMagazineList = () => {
     },
   ];
 
+  const handleClickTab = (clickedTab: number) => {
+    setActiveTab(clickedTab);
+    // todo
+  };
+
   return (
     <ListContainer
       title="매거진"
@@ -53,9 +58,8 @@ const HomeMagazineList = () => {
       link="이야기 보러가기"
       onClickLink={() => navigate(`/benefit/magazine`)}>
       <S.TabWrapper>
-        <ListTabs activeTab={activeTab} setActiveTab={setActiveTab} tabInfo={tabInfo} />
+        <ListTabs activeTab={activeTab} onClick={handleClickTab} tabInfo={tabInfo} />
       </S.TabWrapper>
-
       <S.Content>
         {magazineList.map((item, index) => (
           <MagazineCard key={`magazine-${index}`} {...item} />

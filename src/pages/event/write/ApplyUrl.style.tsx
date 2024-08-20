@@ -6,7 +6,7 @@ export const PageContainer = styled(Container)`
 `;
 
 export const FormContentContainer = styled(Container)`
-  height: calc(100dvh - 20px - 8px - 56px);
+  height: calc(100dvh - 20px - 24px - 56px);
   padding: 0 20px !important;
   overflow-y: scroll;
   &::-webkit-scrollbar {
@@ -19,8 +19,7 @@ export const FooterContainer = styled(Container)`
   position: fixed;
   bottom: 0;
   width: 100%;
-  height: 64px;
-  padding: 4px 20px !important;
+  padding: 4px 20px 20px 20px !important;
 `;
 
 export const Title = styled('span')(({ theme }) => ({

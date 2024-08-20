@@ -41,7 +41,7 @@ const HomePopularEventPrizeList = () => {
                   isRank
                 />
               ))}
-              <HomeRoundedButton onClick={() => navigate(`/event/popular/0`)}>
+              <HomeRoundedButton iconType="arrowRight" onClick={() => navigate(`/event/popular/0`)}>
                 더보기
               </HomeRoundedButton>
             </ListContents>

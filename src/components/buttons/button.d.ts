@@ -1,6 +1,7 @@
 declare module Button {
   type EventUButtonType =
     | 'primaryFilled'
+    | 'primaryFilled2'
     | 'primaryOutline'
     | 'secondaryFilled'
     | 'secondaryOutlineBrand50'

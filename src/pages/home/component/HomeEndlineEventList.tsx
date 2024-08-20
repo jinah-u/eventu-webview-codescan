@@ -7,13 +7,18 @@ import { SearchEventResponse } from 'Search';
 import useSearchQuery from 'queries/useSearchQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import dayjs from 'dayjs';
-import { ReactComponent as WaveHandIcon } from 'assets/icons/ico_wavehand.svg';
+import { ReactComponent as ClockIcon } from 'assets/icons/ico_clock.svg';
 
 const EventContents = styled('div')({
   display: 'grid',
   margin: '0 20px',
   gap: 16,
 });
+const Highlight = styled('span')(({ theme }) => ({
+  ...theme.typography.subHeadingB,
+  color: theme.palette.brand50.main,
+}));
+
 const HomeEndlineEventList = () => {
   const navigate = useCustomNavigate();
 
@@ -53,15 +58,11 @@ const HomeEndlineEventList = () => {
         <ListContainer
           title={
             <>
-              곧 사라지는 이벤트{' '}
-              <EventUTypography typographyKey="body1B" colorKey="brand50">
-                {Math.min(total, 9999)}
-              </EventUTypography>
-              건
+              마감임박 이벤트 <Highlight>{Math.min(total, 9999)}</Highlight>건
             </>
           }
-          titleIcon={<WaveHandIcon />}
-          link="마감임박 이벤트"
+          titleIcon={<ClockIcon />}
+          link="이벤트 보러가기"
           onClickLink={() => navigate(`/event/endline`)}>
           <EventContents>
             {eventList.map(

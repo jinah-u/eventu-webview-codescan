@@ -10,10 +10,10 @@ const S = {
       alignItems: 'center',
       justifyContent: 'space-between',
       padding: '0 20px',
-      marginBottom: 20,
+      marginBottom: 12,
     })),
     Title: styled('span')(({ theme }) => ({
-      ...theme.typography.body1B,
+      ...theme.typography.subHeadingB,
       color: theme.palette.black90.main,
       display: 'flex',
       alignItems: 'center',

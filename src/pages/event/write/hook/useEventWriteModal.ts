@@ -97,8 +97,8 @@ const useDetailFormModal = (service: PostMessageService) => {
   const openAlertRegisterComplete = async () => {
     if (service.isWebView) {
       const result = await openAlert({
-        title: [],
-        description: [{ content: '' }, { content: '이벤트 등록이 완료되었어요!' }, { content: '' }],
+        title: [{ content: '이벤트 등록이 완료되었어요!' }],
+        description: [],
         btns: [{ title: '확인', btnType: 'primaryFilled' }],
       });
 
@@ -129,8 +129,8 @@ const useDetailFormModal = (service: PostMessageService) => {
   const openAlertModifyComplete = async () => {
     if (service.isWebView) {
       const result = await openAlert({
-        title: [],
-        description: [{ content: '' }, { content: '이벤트 수정이 완료되었어요!' }, { content: '' }],
+        title: [{ content: '이벤트 수정이 완료되었어요!' }],
+        description: [],
         btns: [{ title: '확인', btnType: 'primaryFilled' }],
       });
 
@@ -138,31 +138,6 @@ const useDetailFormModal = (service: PostMessageService) => {
     } else {
       window.alert('이벤트 수정이 완료되었어요!');
       return true;
-    }
-  };
-
-  const openConfirmEventWritePolicy = async () => {
-    // todo 약관 조회
-    const content = `제 1조 (목적)
-본 이용약관은 ㈜데이터유니버스(이하“회사”)에서 제공하는 '휴대폰가족보호'(이하 “서비스”)서비스를 이용하는 자(이하 "이용자")와 회사 간의 권리, 의무 및 책임사항 등 기본적인 사항의 규정을 목적으로 합니다.
- 
-제 2조 (용어의 정의)
-본 약관에서 사용되는 용어의 정의는 다음과 같습니다.
-...`;
-
-    if (service.isWebView) {
-      const result = await openConfirm({
-        title: [{ content: content }],
-        description: [],
-        btns: [
-          { title: '취소', btnType: 'primaryOutline' },
-          { title: '확인', btnType: 'primaryFilled' },
-        ],
-      });
-
-      return result === 'pressConfirm';
-    } else {
-      return window.confirm(content);
     }
   };
 
@@ -189,7 +164,6 @@ const useDetailFormModal = (service: PostMessageService) => {
     openAlertRegisterComplete,
     openConfirmModify,
     openAlertModifyComplete,
-    openConfirmEventWritePolicy,
     openAlertError,
   };
 };
