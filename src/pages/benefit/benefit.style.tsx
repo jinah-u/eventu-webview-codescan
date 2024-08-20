@@ -1,9 +1,17 @@
 import { styled } from '@mui/material';
+import background from 'assets/images/pages/benefit/mission_primary_bg.png';
 
-export const Container = styled('div')(({ theme }) => ({
+export const Container = styled('div')(() => ({
   padding: '0 20px',
 }));
-export const HeadBox = styled('div')(({ theme }) => ({
+export const PrimaryContainer = styled('div')({
+  minHeight: 330,
+  display: 'flex',
+  flexDirection: 'column',
+  justifyContent: 'space-between',
+  background: `center / cover no-repeat url(${background})`,
+});
+export const HeadBox = styled('div')(() => ({
   margin: '20px 0 32px',
   display: 'flex',
   flexDirection: 'column',
@@ -11,8 +19,6 @@ export const HeadBox = styled('div')(({ theme }) => ({
   gap: 6,
 }));
 export const PrimaryInteractionContainer = styled('div')(({ theme }) => ({
-  background: theme.palette.black2.main,
-  borderRadius: 20,
   display: 'flex',
   flexDirection: 'column',
   justifyContent: 'center',

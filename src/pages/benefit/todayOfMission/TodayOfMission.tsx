@@ -110,7 +110,7 @@ const TodayOfMission = () => {
     }
   };
   return (
-    <Stack divider={<Divider style={{ margin: 0 }} />}>
+    <Stack>
       <TodayOfMissionPrimary
         disabled={!informationOfMission.todayOfMission.completed}
         completed={informationOfMission.todayOfMission.rewardReceived}

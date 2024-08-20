@@ -7,7 +7,8 @@ import attendance from 'assets/images/pages/benefit/item_attendance.png';
 import mission from 'assets/images/pages/benefit/item_mission.png';
 import invite from 'assets/images/pages/benefit/item_invite.png';
 import magazine from 'assets/images/pages/benefit/item_magazine.png';
-import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import rightArrow from 'assets/images/pages/benefit/lucky_prize_right_arrow.png';
 
 export interface BenefitHomeMenuItem {
   description: { top: string; bottom: string };
@@ -49,7 +50,7 @@ const Benefit = () => {
               <S.TopText>포인트로 응모하는</S.TopText>
               <S.BottomText>행운경품</S.BottomText>
             </S.LabelTextBox>
-            <S.ArrowIcon />
+            <S.ItemImg src={rightArrow} width={24} />
           </S.ButtonLabelBox>
         </S.LuckyPrizeButton>
       </S.Container>
