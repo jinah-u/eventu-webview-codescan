@@ -39,7 +39,8 @@ const ProfileWrapper = styled('div')`
 const ProfileImage = styled('img')`
   width: 148px;
   height: 148px;
-  border-radius: 25%;
+  border-radius: 50%;
+  border: 1px solid ${eventUColor.black10};
   overflow: hidden;
 `;
 
@@ -52,11 +53,12 @@ const ImageEditButton = styled('button')`
   right: 0;
   border-radius: 50%;
   overflow: hidden;
-  background: ${eventUColor.brand50};
+  background: ${eventUColor.black20};
   width: 36px;
   height: 36px;
   border: none;
   cursor: pointer;
+  box-shadow: 0px 0px 4px 0px rgba(0, 0, 0, 0.1);
 `;
 
 const PenIcon = styled(PenIconSvg)`
@@ -99,7 +101,7 @@ const ProfileForm = styled('form')`
 const SaveButton = styled(EventUBtn)`
   position: fixed;
   width: calc(100% - 36px);
-  bottom: 4px;
+  bottom: 20px;
 `;
 
 interface NicknameForm {
