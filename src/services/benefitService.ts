@@ -42,8 +42,7 @@ interface FeedCheckResponse {
 
 class BenefitService extends Api {
   constructor() {
-    // super(`${process.env.REACT_APP_REST_API_URL}/v1/benefits`);
-    super(`http://localhost:8080/v1/benefits`);
+    super(`${process.env.REACT_APP_REST_API_URL}/v1/benefits`);
   }
   getInformationOfAttendance = async () => this.get<InformationOfAttendance>(`/attendance`);
   requestTodayOfAttendance = async () =>
