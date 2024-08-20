@@ -11,6 +11,7 @@ const BrandPrizeListContainer = styled('div')({
   gridTemplateColumns: 'repeat(3, 1fr)',
   justifyContent: 'space-between',
   gap: 10,
+  padding: '0 2px',
 });
 const BrandPrizeList = ({ listType = 'magazine', items = [] }: BrandPrizeListProps) => {
   const displayItems = (listType: ListType, items: BrandPrizeItemProps[]) => {

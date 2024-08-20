@@ -8,46 +8,23 @@ import sub2 from 'assets/images/pages/magazine/image_sub_2.png';
 import sub3 from 'assets/images/pages/magazine/image_sub_3.png';
 import { Footer, InfiniteScroll } from 'components';
 import { CustomGap } from '../friendInvit/friendInvite.style';
-import useMagazineQuery from '../../../queries/useMagazineQuery';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import benefitService from '../../../services/benefitService';
 import BenefitService from '../../../services/benefitService';
-import { Page } from '../../../services/api';
 import { MagazineItem } from '../../../types/magazine';
+import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 
+const MagazineScroll = styled(InfiniteScroll)({
+  marginBottom: '32px',
+});
 const CardContainer = styled('div')({
   padding: '0 20px',
 });
+const DivideLine = styled(Divider)({
+  borderBottomWidth: 'medium',
+});
+
 const Magazine = () => {
-  const list: MagazineCardProps[] = [
-    {
-      title: '추운 겨울, 따뜻하게 만들어줄 이벤트',
-      mainImg: main1,
-      prizes: [
-        { title: '스타벅스', image: sub1 },
-        { title: '메가커피', image: sub2 },
-        { title: '이디야', image: sub3 },
-      ],
-    },
-    {
-      title: '추운 겨울, 따뜻하게 만들어줄 이벤트',
-      mainImg: main2,
-      prizes: [
-        { title: '스타벅스', image: sub1 },
-        { title: '메가커피', image: sub2 },
-        { title: '이디야', image: sub3 },
-      ],
-    },
-    {
-      title: '추운 겨울, 따뜻하게 만들어줄 이벤트',
-      mainImg: main3,
-      prizes: [
-        { title: '스타벅스', image: sub1 },
-        { title: '메가커피', image: sub2 },
-        { title: '이디야', image: sub3 },
-      ],
-    },
-  ];
+  const navigate = useCustomNavigate();
 
   const benefitService = new BenefitService();
 
@@ -68,29 +45,57 @@ const Magazine = () => {
     staleTime: 1000 * 60 * 10,
   });
 
+  const goBrandPrizeDetail = (keywordId: number) => {
+    navigate(`/event/brand-prize/${keywordId}`);
+  };
+
   return (
     <>
       <CustomGap height={20} />
       <Stack divider={<Divider />}>
-        <InfiniteScroll useInfiniteQueryResult={magazineList}>
-          {magazineList.data?.pages.map((group: any, index: number) => (
-            <div key={index}>
-              {group.list.map((magazine: MagazineItem) => (
-                <CardContainer key={magazine.magazineId}>
-                  <MagazineCard
-                    title={magazine.magazineNm}
-                    mainImg={magazine.thumbnailImgUrl}
-                    prizes={[
-                      { title: magazine.keywordNm1, image: magazine.keywordImgUrl1 },
-                      { title: magazine.keywordNm2, image: magazine.keywordImgUrl2 },
-                      { title: magazine.keywordNm3, image: magazine.keywordImgUrl3 },
-                    ]}
-                  />
-                </CardContainer>
-              ))}
+        <MagazineScroll useInfiniteQueryResult={magazineList}>
+          {magazineList.data?.pages.map((group: any, pageIdx: number) => (
+            <div key={pageIdx}>
+              {group.list.map((magazine: MagazineItem, index: number) => {
+                const totalCnt = group.pagination.total;
+                const isLast =
+                  pageIdx === Math.floor(totalCnt / 10) && index === (totalCnt % 10) - 1;
+                return (
+                  <div key={magazine.magazineId}>
+                    <CardContainer>
+                      <MagazineCard
+                        id={magazine.magazineId}
+                        title={magazine.magazineNm}
+                        mainImg={magazine.thumbnailImgUrl}
+                        prizes={[
+                          {
+                            id: magazine.keywordId1,
+                            title: magazine.keywordNm1,
+                            image: magazine.keywordImgUrl1,
+                            onClick: () => goBrandPrizeDetail(magazine.keywordId1),
+                          },
+                          {
+                            id: magazine.keywordId2,
+                            title: magazine.keywordNm2,
+                            image: magazine.keywordImgUrl2,
+                            onClick: () => goBrandPrizeDetail(magazine.keywordId2),
+                          },
+                          {
+                            id: magazine.keywordId3,
+                            title: magazine.keywordNm3,
+                            image: magazine.keywordImgUrl3,
+                            onClick: () => goBrandPrizeDetail(magazine.keywordId3),
+                          },
+                        ]}
+                      />
+                    </CardContainer>
+                    {!isLast && <DivideLine />}
+                  </div>
+                );
+              })}
             </div>
           ))}
-        </InfiniteScroll>
+        </MagazineScroll>
       </Stack>
       <Footer />
     </>

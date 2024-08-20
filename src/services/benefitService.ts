@@ -42,7 +42,8 @@ interface FeedCheckResponse {
 
 class BenefitService extends Api {
   constructor() {
-    super(`${process.env.REACT_APP_REST_API_URL}/v1/benefits`);
+    // super(`${process.env.REACT_APP_REST_API_URL}/v1/benefits`);
+    super(`http://localhost:8080/v1/benefits`);
   }
   getInformationOfAttendance = async () => this.get<InformationOfAttendance>(`/attendance`);
   requestTodayOfAttendance = async () =>
@@ -67,8 +68,17 @@ class BenefitService extends Api {
   getMagazineList = async (params: MagazineListRequest) => {
     const { page, perPage } = params;
     const response = await this.get<Page<MagazineItem>>(
-      `/magazine?displayYnDate=${Date.now() / 1000}&page=${page}&perPage=${perPage}`,
+      `/magazine?page=${page}&perPage=${perPage}`,
     );
+    if (response.code === '000000') {
+      return response.result;
+    } else {
+      throw new Error(response.messages.join(', '));
+    }
+  };
+
+  getMagazineById = async (magazineId: number) => {
+    const response = await this.get<MagazineItem>(`/magazine/${magazineId}`);
     if (response.code === '000000') {
       return response.result;
     } else {

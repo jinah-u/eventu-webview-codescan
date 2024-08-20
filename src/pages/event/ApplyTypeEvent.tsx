@@ -33,11 +33,11 @@ const EventItemsWrapper = styled('div')({
 });
 
 const ApplyTypeEvent = () => {
-  const [searchParmas] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const navigate = useCustomNavigate();
   const webNavigate = useNavigate();
 
-  const applyTypeId = Number(searchParmas.get('applyTypeId')) || 0;
+  const applyTypeId = Number(searchParams.get('applyTypeId')) || 0;
 
   const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
   const [timestamp, setTimestamp] = useState<number>(Date.now());

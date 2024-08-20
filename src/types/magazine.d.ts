@@ -28,7 +28,6 @@ export interface MagazineItem {
 }
 
 export interface MagazineListRequest {
-  displayYnDate?: dayjs | undefined;
   page: number;
   perPage: number;
 }

@@ -21,5 +21,9 @@ const benefitQueryKeys = createQueryKeys('benefit', {
     queryKey: ['benefit', 'getMagazineList', params],
     queryFn: async () => await service.getMagazineList(params),
   }),
+  getMagazineById: (magazineId: number) => ({
+    queryKey: ['benefit', 'getMagazineById', magazineId],
+    queryFn: async () => await service.getMagazineById(magazineId),
+  }),
 });
 export default benefitQueryKeys;
