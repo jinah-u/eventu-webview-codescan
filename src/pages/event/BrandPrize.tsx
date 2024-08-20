@@ -32,30 +32,28 @@ const BrandPrize = () => {
   const navigate = useCustomNavigate();
   const webNavigate = useNavigate();
 
-  const applyTypeId = Number(searchParams.get('applyTypeId')) || 0;
+  const categoryId = Number(searchParams.get('categoryId')) || 0;
 
   const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
   const [timestamp, setTimestamp] = useState<number>(Date.now());
 
-  const { applyTypes } = eventStore();
+  const { keywordCategories } = eventStore();
 
   const searchService = new SearchService();
 
   // 스크롤 초기화
   useEffect(() => {
     setTimeout(() => window.scrollTo(0, 0), 0);
-  }, [applyTypeId]);
+  }, [categoryId]);
 
   // 탭바 제어
   useEffect(() => {
-    const sortedApplyTypes = applyTypes
-      .filter(el => el.displayYn === 'Y')
-      .sort((a, b) => b.displayOrder - a.displayOrder);
-    const newTabInfoData = sortedApplyTypes.map(el => {
-      return { text: el.label, value: el.value };
+    const sortedCategories = keywordCategories.sort((a, b) => b.displayOrder - a.displayOrder);
+    const newTabInfoData = sortedCategories.map(el => {
+      return { text: el.keywordCategoryNm, value: el.keywordCategoryId };
     });
     !!newTabInfoData && setTabInfo([{ text: '전체', value: 0 }, ...newTabInfoData]);
-  }, [applyTypes]);
+  }, [keywordCategories]);
 
   const searchBrandPrizes = async (pageParam: number) => {
     const searchOptions: SearchOptions = {
@@ -63,7 +61,7 @@ const BrandPrize = () => {
       queryType: 'brandPrize',
       resultColumn: ['keyword_id', 'keyword_nm', 'thumbnail_img_url'],
       timestamp: timestamp,
-      applyTypeId: applyTypeId,
+      categoryId: categoryId,
     };
     return searchService.getInfinitySearchResults({
       ...searchOptions,
@@ -73,7 +71,7 @@ const BrandPrize = () => {
   };
 
   const brandPrizes = useInfiniteQuery({
-    queryKey: ['brandPrizes', applyTypeId, timestamp],
+    queryKey: ['brandPrizes', categoryId, timestamp],
     queryFn: ({ pageParam, queryKey }) => searchBrandPrizes(pageParam),
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
@@ -88,8 +86,8 @@ const BrandPrize = () => {
     staleTime: 1000 * 60 * 10,
   });
 
-  const handleClickTab = (applyTypeId: number) => {
-    webNavigate(`/event/brand-prize?applyTypeId=${applyTypeId}`);
+  const handleClickTab = (categoryId: number) => {
+    webNavigate(`/event/brand-prize?categoryId=${categoryId}`);
   };
 
   const handleClickBrandPrizeItem = (keywordId: number) => {
@@ -111,7 +109,7 @@ const BrandPrize = () => {
         ]}
         ratio={{ x: 360, y: 124 }}
       />
-      <ListTabs activeTab={applyTypeId} tabInfo={tabInfo} onClick={handleClickTab} />
+      <ListTabs activeTab={categoryId} tabInfo={tabInfo} onClick={handleClickTab} />
       <BrandPrizeListWrapper useInfiniteQueryResult={brandPrizes}>
         {brandPrizes.data?.pages.map((group: any, index: number) => (
           <BrandPrizeItemsWrapper key={index}>
