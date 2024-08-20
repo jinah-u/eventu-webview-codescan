@@ -18,11 +18,6 @@ const searchQueryKeys = createQueryKeys('event', {
     queryKey: ['search', 'getKeywordById', keywordId],
     queryFn: async () => await searchService.getKeywordById(keywordId),
   }),
-
-  getEventApplyTypes: () => ({
-    queryKey: ['search', 'getEventApplyTypes'],
-    queryFn: async () => await searchService.getEventApplyTypes(),
-  }),
 });
 
 export default searchQueryKeys;

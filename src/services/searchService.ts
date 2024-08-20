@@ -119,17 +119,6 @@ class SearchService {
     }
   };
 
-  //이후 전역으로 바꾸고 삭제 가능성 있음
-  getEventApplyTypes = async (keywordId?: number) => {
-    const path = `/eventApplyType`;
-    const response = await this.api.get<EventApplyType[]>(path);
-    if (response.code === '000000') {
-      return response.result;
-    } else {
-      throw new Error(response.messages.join(', '));
-    }
-  };
-
   //keyword로 위치 이동
   getRecommendKeywords = async () => {
     const path = `/keyword/recommend`;

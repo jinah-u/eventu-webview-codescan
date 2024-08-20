@@ -15,11 +15,15 @@ const MagazineCardStyle = styled(Card)({
   padding: 0,
   boxShadow: 'none',
   background: 'none',
+  gap: 'unset',
 });
 const MagazineCardHeader = styled(CardHeader)(({ theme }) => ({
+  marginBottom: '20px',
   color: theme.palette.black90.main,
 }));
-const MagazineCardMedia = styled(CardMedia)({});
+const MagazineCardMedia = styled(CardMedia)({
+  marginBottom: '10px',
+});
 
 const MagazineCard = ({ title, mainImg = defaultImg, prizes }: MagazineCardProps) => {
   const navigate = useRoute();

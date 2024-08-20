@@ -1,5 +1,6 @@
-import Api from './api';
+import Api, { Page } from './api';
 import { HavePointResponse } from './pointService';
+import { MagazineItem, MagazineListRequest } from '../types/magazine';
 
 export interface InformationOfAttendance {
   attendanceCount: number;
@@ -40,7 +41,8 @@ interface FeedCheckResponse {
 
 class BenefitService extends Api {
   constructor() {
-    super(`${process.env.REACT_APP_REST_API_URL}/v1/benefits`);
+    // super(`${process.env.REACT_APP_REST_API_URL}/v1/benefits`);
+    super(`http://localhost:8080/v1/benefits`);
     this.instance.interceptors.request.use(config => {
       const accessToken = localStorage.getItem('accessToken');
       config.headers.set('Authorization', `Bearer ${accessToken}`);
@@ -77,5 +79,17 @@ class BenefitService extends Api {
     this.post<HavePointResponse, FindHiddenCardRequest>(`/feed/hidden-card`, request);
   viewMagazine = async (request: ViewMagazineRequest) =>
     this.get<HavePointResponse>(`/magazine`, request);
+
+  getMagazineList = async (params: MagazineListRequest) => {
+    const { page, perPage } = params;
+    const response = await this.get<Page<MagazineItem>>(
+      `/magazine?displayYnDate=${Date.now() / 1000}&page=${page}&perPage=${perPage}`,
+    );
+    if (response.code === '000000') {
+      return response.result;
+    } else {
+      throw new Error(response.messages.join(', '));
+    }
+  };
 }
 export default BenefitService;

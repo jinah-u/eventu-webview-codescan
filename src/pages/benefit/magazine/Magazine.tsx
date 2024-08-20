@@ -6,8 +6,14 @@ import main3 from 'assets/images/pages/magazine/image_main_3.png';
 import sub1 from 'assets/images/pages/magazine/image_sub_1.png';
 import sub2 from 'assets/images/pages/magazine/image_sub_2.png';
 import sub3 from 'assets/images/pages/magazine/image_sub_3.png';
-import { Footer } from 'components';
+import { Footer, InfiniteScroll } from 'components';
 import { CustomGap } from '../friendInvit/friendInvite.style';
+import useMagazineQuery from '../../../queries/useMagazineQuery';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import benefitService from '../../../services/benefitService';
+import BenefitService from '../../../services/benefitService';
+import { Page } from '../../../services/api';
+import { MagazineItem } from '../../../types/magazine';
 
 const CardContainer = styled('div')({
   padding: '0 20px',
@@ -42,15 +48,49 @@ const Magazine = () => {
       ],
     },
   ];
+
+  const benefitService = new BenefitService();
+
+  const magazineList = useInfiniteQuery({
+    queryKey: ['magazineList'],
+    queryFn: ({ pageParam }) => {
+      return benefitService.getMagazineList({ page: pageParam, perPage: 10 });
+    },
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, pages) => {
+      const totalPageLength = lastPage.pagination.totalPage;
+      if (totalPageLength > pages.length) {
+        return pages.length + 1;
+      } else {
+        return undefined;
+      }
+    },
+    staleTime: 1000 * 60 * 10,
+  });
+
   return (
     <>
       <CustomGap height={20} />
       <Stack divider={<Divider />}>
-        {list.map((item, index) => (
-          <CardContainer key={index}>
-            <MagazineCard {...item} />
-          </CardContainer>
-        ))}
+        <InfiniteScroll useInfiniteQueryResult={magazineList}>
+          {magazineList.data?.pages.map((group: any, index: number) => (
+            <div key={index}>
+              {group.list.map((magazine: MagazineItem) => (
+                <CardContainer key={magazine.magazineId}>
+                  <MagazineCard
+                    title={magazine.magazineNm}
+                    mainImg={magazine.thumbnailImgUrl}
+                    prizes={[
+                      { title: magazine.keywordNm1, image: magazine.keywordImgUrl1 },
+                      { title: magazine.keywordNm2, image: magazine.keywordImgUrl2 },
+                      { title: magazine.keywordNm3, image: magazine.keywordImgUrl3 },
+                    ]}
+                  />
+                </CardContainer>
+              ))}
+            </div>
+          ))}
+        </InfiniteScroll>
       </Stack>
       <Footer />
     </>
