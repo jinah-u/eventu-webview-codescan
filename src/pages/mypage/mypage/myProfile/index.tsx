@@ -16,8 +16,10 @@ import { PostMessageService } from 'services';
 import useImgCrop from 'hooks/useImgCrop.hook';
 import { fileUtils } from 'utils';
 import { ModifyProfile } from 'types/member';
-import { useModal, useRoute } from 'hooks';
+import { useModal } from 'hooks';
 import ProfileImageModal from '../component/profileImageModal/ProfileImageModal';
+import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
+//import { useBlocker, useNavigate } from 'react-router-dom';
 
 const Container = styled('div')`
   display: flex;
@@ -37,7 +39,8 @@ const ProfileWrapper = styled('div')`
 const ProfileImage = styled('img')`
   width: 148px;
   height: 148px;
-  border-radius: 25%;
+  border-radius: 50%;
+  border: 1px solid ${eventUColor.black10};
   overflow: hidden;
 `;
 
@@ -50,11 +53,12 @@ const ImageEditButton = styled('button')`
   right: 0;
   border-radius: 50%;
   overflow: hidden;
-  background: ${eventUColor.brand50};
+  background: ${eventUColor.black20};
   width: 36px;
   height: 36px;
   border: none;
   cursor: pointer;
+  box-shadow: 0px 0px 4px 0px rgba(0, 0, 0, 0.1);
 `;
 
 const PenIcon = styled(PenIconSvg)`
@@ -97,7 +101,7 @@ const ProfileForm = styled('form')`
 const SaveButton = styled(EventUBtn)`
   position: fixed;
   width: calc(100% - 36px);
-  bottom: 4px;
+  bottom: 20px;
 `;
 
 interface NicknameForm {
@@ -106,20 +110,14 @@ interface NicknameForm {
   defaultImgYn: 'Y' | 'N';
 }
 
-const postMessageService = new PostMessageService();
-
 const MyProfile = () => {
+  const postMessageService = new PostMessageService();
   const { data: sessionData } = useCheckSession(true);
   const checkNickname = useCheckNickname();
   const updateProfile = useUpdateProfile();
   const uploadProfileImageFile = useUploadProfileImage();
-
   const { openConfirm, openAlert } = useModal(postMessageService);
   const { openCropBase64 } = useImgCrop(postMessageService);
-  const navigate = useRoute();
-
-  // const blocker = useBlocker(false);
-
   const [profileImageBase64, setProfileImageBase64] = useState<string | null>(null);
   const [availableNickname, setAvailableNickname] = useState<boolean>(false);
   const [isOpenModal, setIsOpenModal] = useState(false);
@@ -144,6 +142,17 @@ const MyProfile = () => {
   const inputNickname = watch('nickname');
   const defaultImgYn = watch('defaultImgYn');
 
+  const isModify = !!(availableNickname || profileImageBase64 || defaultImgYn === 'Y');
+  const navigate = useCustomNavigate();
+  /*const blocker = useBlocker((args) => {
+    const isBlock = isModify && args.historyAction === 'POP';
+    if(isBlock) {
+      openConfirmBackMove();
+    }
+
+    return isBlock;
+  });*/
+
   const handleDuplicatedNickname = () => {
     const nickname = getValues('nickname');
     checkNickname
@@ -166,15 +175,23 @@ const MyProfile = () => {
       });
   };
 
-  const isActivityDuplicateButton = sessionData?.result.nickname !== inputNickname;
+  const isActivityDuplicateButton = sessionData?.result?.nickname !== inputNickname;
 
-  const handleBackMove = async () => {
+  const openConfirmBackMove = async () => {
     let confirm = false;
     if (postMessageService.isWebView) {
       confirm =
         (await openConfirm({
           title: [],
-          description: [{ content: '저장 버튼을 누루지 않으면 \n 변경사항이 반영되지 않아요' }],
+          description: [
+            {
+              content: '저장 버튼을 누루지 않으면 \n 변경사항이 반영되지 않아요',
+              fontSize: '18px',
+              color: eventUColor.black90,
+              fontFamily: 'Noto Sans KR',
+              fontWeight: '700',
+            },
+          ],
           btns: [
             { title: '취소', btnType: 'primaryOutline' },
             { title: '나가기', btnType: 'primaryFilled' },
@@ -182,6 +199,12 @@ const MyProfile = () => {
         })) === 'pressConfirm';
     } else {
       confirm = window.confirm('저장 버튼을 누루지 않으면 \n 변경사항이 반영되지 않아요');
+    }
+
+    if (!confirm) {
+      /*console.warn(blocker);
+      blocker.proceed && blocker.proceed();*/
+      navigate(-1);
     }
   };
 
@@ -206,7 +229,9 @@ const MyProfile = () => {
         await openAlert({
           title: [],
           description: [
-            { content: uploadResponse.messages.at(0) || '일시적인 에러가 발생했습니다.' },
+            {
+              content: uploadResponse.messages.at(0) || '일시적인 에러가 발생했습니다.',
+            },
           ],
           btns: [{ title: '확인', btnType: 'primaryFilled' }],
         });
@@ -226,22 +251,39 @@ const MyProfile = () => {
           if (postMessageService.isWebView) {
             await openAlert({
               title: [],
-              description: [{ content: '변경사항이 적용되었어요' }],
+              description: [
+                {
+                  content: '변경사항이 적용되었어요',
+                  fontSize: '18px',
+                  color: eventUColor.black90,
+                  fontFamily: 'Noto Sans KR',
+                  fontWeight: '700',
+                },
+              ],
               btns: [{ title: '확인', btnType: 'primaryFilled' }],
-            });
-
-            navigate({
-              pathname: 'mypage',
             });
           } else {
             alert('변경사항이 적용되었어요');
+          }
+          if (postMessageService.isWebView) {
+            postMessageService.postMessage({ type: 'close-page', payload: {} });
+          } else {
+            navigate('/mypage');
           }
         } else {
           const errorMsg = response.messages.at(0) || '일시적인 에러가 발생했습니다.';
           if (postMessageService.isWebView) {
             await openAlert({
               title: [],
-              description: [{ content: errorMsg }],
+              description: [
+                {
+                  content: errorMsg,
+                  fontSize: '18px',
+                  color: eventUColor.black90,
+                  fontFamily: 'Noto Sans KR',
+                  fontWeight: '700',
+                },
+              ],
               btns: [{ title: '확인', btnType: 'primaryFilled' }],
             });
           } else {
@@ -280,15 +322,19 @@ const MyProfile = () => {
   };
 
   const handleSelectPhoto = () => {
-    if (profileImageBase64 || sessionData?.result.profileImgUrl) {
+    if (profileImageBase64 || sessionData?.result?.profileImgUrl) {
       setIsOpenModal(true);
     } else {
       handleCrop();
     }
   };
 
+  const handleOpenProfileIamge = (url: string) => {
+    url && postMessageService.postMessage({ type: 'open-image', payload: { url: url } });
+  };
+
   useEffect(() => {
-    sessionData && setValue('nickname', sessionData.result.nickname);
+    sessionData?.result && setValue('nickname', sessionData.result.nickname);
   }, [sessionData]);
 
   return (
@@ -297,7 +343,12 @@ const MyProfile = () => {
         <ProfileImage
           src={emptyProfile}
           loading="lazy"
-          srcSet={`${defaultImgYn === 'N' ? profileImageBase64 || sessionData?.result.profileImgUrl : emptyProfile}`}
+          srcSet={`${defaultImgYn === 'N' ? profileImageBase64 || sessionData?.result?.profileImgUrl : emptyProfile}`}
+          onClick={() =>
+            handleOpenProfileIamge(
+              `${defaultImgYn === 'N' ? profileImageBase64 || sessionData?.result?.profileImgUrl : emptyProfile}`,
+            )
+          }
         />
         <ImageEditButton onClick={handleSelectPhoto}>
           <PenIcon />
@@ -336,10 +387,7 @@ const MyProfile = () => {
             }
           />
         </EventUField>
-        <SaveButton
-          buttontype="primaryFilled"
-          type="submit"
-          disabled={!(availableNickname || profileImageBase64 || defaultImgYn === 'Y')}>
+        <SaveButton buttontype="primaryFilled" type="submit" disabled={!isModify}>
           저장
         </SaveButton>
       </ProfileForm>

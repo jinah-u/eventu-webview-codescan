@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import useSearchQuery from '../../../queries/useSearchQuery';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { styled } from '@mui/material';
-import { useRoute } from '../../../hooks';
+import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 import HiddenCard from './HiddenCard';
 import { Advertise, CardData, HiddenCardItem, RandomColor } from '../../../types/feed';
 
@@ -38,7 +38,7 @@ const BlockScreen = styled('div')({
 });
 
 const FeedScroll = () => {
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
 
   const swiperRef = useRef<any>(null); // Swiper 인스턴스 참조
 
@@ -393,7 +393,7 @@ const FeedScroll = () => {
     // 열람한 피드 기록 -> 이벤트 상세페이지에서 처리 필요
     localStorage.setItem('new-view-events', JSON.stringify([...newViewEventIdsArray, eventId]));
 
-    navigate({ pathname: 'eventDetail', option: { pathParams: { eventId } } });
+    navigate(`/event/${eventId}`);
   };
 
   return (

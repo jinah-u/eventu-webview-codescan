@@ -21,7 +21,7 @@ declare module AppStorage {
   interface Response {
     eventType: StorageEventType;
     key: StorageKey;
-    value?: boolean | string;
+    value?: boolean | string | object;
   }
 
   type Data = { timestamp: number };

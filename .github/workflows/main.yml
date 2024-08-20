@@ -4,11 +4,12 @@ on:
   push:
     branches:
       - master
+      - refactor # deploy to production, but build with dev environment
       - develop
       - release
 env:
   node_version: 18
-  deploy_target: ${{ contains(github.ref, 'master') && 'production' || 'development' }}
+  deploy_target: ${{ contains(github.ref, 'master') || contains(github.ref, 'refactor') && 'production' || 'development' }}
   image_name: ${{ github.event.repository.name }}
   docker_registry: ghcr.io
   docker_username: pessimondatau
@@ -66,11 +67,11 @@ jobs:
       - uses: Azure/aks-set-context@v3
         with:
           creds: ${{ secrets.AZURE_N_CREDENTIALS }}
-          cluster-name: ${{ contains(github.ref, 'master') && 'du-service-live-cluster' || 'du-service-dev-cluster' }}
-          resource-group: ${{ contains(github.ref, 'master') && 'RG-DU-SERVICE-LIVE-GROUP' || 'RG-DU-SERVICE-DEV-GROUP' }}
+          cluster-name: ${{ env.deploy_target == 'production' && 'du-service-live-cluster' || 'du-service-dev-cluster' }}
+          resource-group: ${{ env.deploy_target == 'production' && 'RG-DU-SERVICE-LIVE-GROUP' || 'RG-DU-SERVICE-DEV-GROUP' }}
 
       - uses: Azure/k8s-deploy@v5
         with:
           namespace: ${{ env.namespace  }}
-          manifests: ${{ contains(github.ref, 'master') && './deploy/live-dep.yaml' || './deploy/dev-dep.yaml' }}
+          manifests: ${{ env.deploy_target == 'production' && './deploy/live-dep.yaml' || './deploy/dev-dep.yaml' }}
           images: ${{ env.docker_registry }}/datauniverse-lab/eventu/${{ env.image_name }}:v${{ github.run_number }}

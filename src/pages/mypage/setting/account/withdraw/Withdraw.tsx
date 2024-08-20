@@ -76,9 +76,8 @@ interface WithdrawFormProp {
   isTermsCheck: boolean;
 }
 
-const messageService = new PostMessageService();
-
 const AccountWithdraw = () => {
+  const messageService = new PostMessageService();
   const { openConfirm } = useModal(messageService);
   const {
     setValue,
@@ -98,7 +97,15 @@ const AccountWithdraw = () => {
         confirm =
           (await openConfirm({
             title: [],
-            description: [{ content: '정말 이벤트U를 탈퇴하시겠어요?' }],
+            description: [
+              {
+                content: '정말 이벤트U를 탈퇴하시겠어요?',
+                fontSize: '18px',
+                color: eventUColor.black90,
+                fontFamily: 'Noto Sans KR',
+                fontWeight: '700',
+              },
+            ],
             btns: [
               { title: '취소', btnType: 'primaryOutline' },
               { title: '확인', btnType: 'primaryFilled' },
@@ -110,7 +117,7 @@ const AccountWithdraw = () => {
 
       if (confirm) {
         withdrawMember.mutateAsync().then(() => {
-          // TODO Session remove
+          messageService.postMessage({ type: 'log-out', payload: {} });
         });
       }
     }

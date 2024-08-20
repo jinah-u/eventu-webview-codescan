@@ -1,7 +1,7 @@
 import mmsNoticeImage from 'assets/images/pages/mms_notice.png';
 import { Box, Container, styled, List, ListItem } from '@mui/material';
 import { eventUColor } from 'constants/colors';
-import { useRoute } from '../../../../hooks';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 const WinningHistoryContainer = styled(Container)`
   position: absolute;
@@ -95,15 +95,10 @@ const ProductListItem = styled(ListItem)`
 `;
 
 const WinningList = () => {
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
 
   const handleClickItem = () => {
-    navigate({
-      pathname: 'luckyPrizeWinningDetail',
-      option: {
-        pathParams: { winningId: 1 },
-      },
-    });
+    navigate(`/benefit/drawing/winning/1`);
   };
 
   return (
@@ -118,62 +113,6 @@ const WinningList = () => {
       </Header>
       <ProductList>
         <ProductListItem onClick={handleClickItem}>
-          <ProductImage src="https://www.giftsmartcon.com/shop/data/sum/withme_113.jpg" />
-          <ProductWrapper>
-            <WinningDtm>당첨일자 2024/03/20</WinningDtm>
-            <ProductNm>꼬깔콘 고소한맛</ProductNm>
-          </ProductWrapper>
-        </ProductListItem>
-        <ProductListItem>
-          <ProductImage src="https://www.giftsmartcon.com/shop/data/sum/withme_113.jpg" />
-          <ProductWrapper>
-            <WinningDtm>당첨일자 2024/03/20</WinningDtm>
-            <ProductNm>꼬깔콘 고소한맛</ProductNm>
-          </ProductWrapper>
-        </ProductListItem>
-        <ProductListItem>
-          <ProductImage src="https://www.giftsmartcon.com/shop/data/sum/withme_113.jpg" />
-          <ProductWrapper>
-            <WinningDtm>당첨일자 2024/03/20</WinningDtm>
-            <ProductNm>꼬깔콘 고소한맛</ProductNm>
-          </ProductWrapper>
-        </ProductListItem>
-        <ProductListItem>
-          <ProductImage src="https://www.giftsmartcon.com/shop/data/sum/withme_113.jpg" />
-          <ProductWrapper>
-            <WinningDtm>당첨일자 2024/03/20</WinningDtm>
-            <ProductNm>꼬깔콘 고소한맛</ProductNm>
-          </ProductWrapper>
-        </ProductListItem>
-        <ProductListItem>
-          <ProductImage src="https://www.giftsmartcon.com/shop/data/sum/withme_113.jpg" />
-          <ProductWrapper>
-            <WinningDtm>당첨일자 2024/03/20</WinningDtm>
-            <ProductNm>꼬깔콘 고소한맛</ProductNm>
-          </ProductWrapper>
-        </ProductListItem>
-        <ProductListItem>
-          <ProductImage src="https://www.giftsmartcon.com/shop/data/sum/withme_113.jpg" />
-          <ProductWrapper>
-            <WinningDtm>당첨일자 2024/03/20</WinningDtm>
-            <ProductNm>꼬깔콘 고소한맛</ProductNm>
-          </ProductWrapper>
-        </ProductListItem>
-        <ProductListItem>
-          <ProductImage src="https://www.giftsmartcon.com/shop/data/sum/withme_113.jpg" />
-          <ProductWrapper>
-            <WinningDtm>당첨일자 2024/03/20</WinningDtm>
-            <ProductNm>꼬깔콘 고소한맛</ProductNm>
-          </ProductWrapper>
-        </ProductListItem>
-        <ProductListItem>
-          <ProductImage src="https://www.giftsmartcon.com/shop/data/sum/withme_113.jpg" />
-          <ProductWrapper>
-            <WinningDtm>당첨일자 2024/03/20</WinningDtm>
-            <ProductNm>꼬깔콘 고소한맛</ProductNm>
-          </ProductWrapper>
-        </ProductListItem>
-        <ProductListItem>
           <ProductImage src="https://www.giftsmartcon.com/shop/data/sum/withme_113.jpg" />
           <ProductWrapper>
             <WinningDtm>당첨일자 2024/03/20</WinningDtm>

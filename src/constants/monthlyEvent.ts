@@ -4,6 +4,12 @@ export const MODAL = {
   APPLY_COMPLETE_DESC: [
     {
       content: '이벤트U 카카오 채널을 통해\n' + '당첨 결과를 알려드릴게요!',
+      color: eventUColor.black90,
+      fontFamily: 'Noto Sans KR',
+      fontSize: '16px',
+      fontStyle: 'normal',
+      fontWeight: 400,
+      lineHeight: '24px',
     },
     {
       content:
@@ -11,6 +17,11 @@ export const MODAL = {
         '결과 확인 및 배송지 등 추가 정보 미입력\n' +
         '시 당첨이 취소될 수 있어요.',
       color: eventUColor.red50,
+      fontFamily: 'Noto Sans KR',
+      fontSize: '14px',
+      fontStyle: 'normal',
+      fontWeight: 400,
+      lineHeight: '24ps',
     },
   ],
   APPLY_CONFIRM_NOT_WINNING_DESC: [

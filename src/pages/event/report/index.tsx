@@ -17,7 +17,7 @@ import { useParams } from 'react-router-dom';
 import { PostMessageService } from 'services';
 import useEventReportModal from './component/modal/useEventReportModal.hook';
 import { AxiosError } from 'axios';
-import { useRoute } from 'hooks';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 const EventReportPage = () => {
   const service = new PostMessageService();
@@ -27,7 +27,7 @@ const EventReportPage = () => {
 
   const pathParams = useParams();
   const eventId = Number(pathParams.eventId) || 0;
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
 
   const { control, watch, setValue, handleSubmit } = useForm<Event.Report.FormValues>({
     defaultValues: reportFormDefaultValues,
@@ -46,9 +46,9 @@ const EventReportPage = () => {
       } catch (ex) {
         if (!(ex instanceof AxiosError)) throw ex;
         if (!ex.response?.data) throw ex;
-        openAlertError(ex.response.data.messages.at(-1));
+        await openAlertError(ex.response.data.messages.at(-1));
       }
-      navigate({ pathname: 'event' });
+      navigate(-2);
     }
   };
 

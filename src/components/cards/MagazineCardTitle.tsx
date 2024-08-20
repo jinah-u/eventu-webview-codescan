@@ -1,5 +1,4 @@
 import { Divider, Stack, styled } from '@mui/material';
-import EventUTypography from 'components/typography/EventUTypography';
 
 const MagazineTitleContainer = styled('div')({
   display: 'grid',
@@ -17,21 +16,17 @@ const Btn = styled('button')(({ theme }) => ({
 }));
 interface Menu {
   name: string;
-  to: string;
+  onClick?: () => unknown;
 }
 interface MagazineCardTitleProps {
-  title: string;
   menuList: Menu[];
 }
-const MagazineCardTitle = ({ title, menuList }: MagazineCardTitleProps) => {
+const MagazineCardTitle = ({ menuList }: MagazineCardTitleProps) => {
   return (
     <MagazineTitleContainer>
-      <EventUTypography typographyKey="body1B" colorKey="black90">
-        {title}
-      </EventUTypography>
       <MagazineBtnGroup direction={'row'} divider={<Divider orientation="vertical" />}>
         {menuList.map((menu, index) => (
-          <Btn key={`magazine-btn-${index}`} onClick={() => alert(`click ${menu.name}`)}>
+          <Btn key={`magazine-btn-${index}`} onClick={menu.onClick}>
             {menu.name}
           </Btn>
         ))}

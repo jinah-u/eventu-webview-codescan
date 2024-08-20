@@ -39,11 +39,9 @@ const EndlineEventBanner = ({ onClickButton }: EndlineEventBannerProps) => {
   const searchOptions: SearchOptions = {
     index: 'event',
     queryType: 'endlineEvent',
-    resultColumn: [],
-    start: 0,
-    size: 9999,
+    resultColumn: ['event_id'],
   };
-  const endlineEventTotal = !!search.data ? Number(search.data?.result.hits.total.value) : 0;
+  const total = search.data?.result ? Number(search.data.result.hits.total.value) : 0;
 
   useEffect(() => {
     search.mutate(searchOptions);
@@ -60,7 +58,7 @@ const EndlineEventBanner = ({ onClickButton }: EndlineEventBannerProps) => {
           곧 종료되는 이벤트{' '}
         </EventUTypography>
         <EventUTypography typographyKey="subHeadingB" colorKey="brand50">
-          {endlineEventTotal.toLocaleString()}건
+          {Math.min(total)}건
         </EventUTypography>
       </S.DescriptionWrapper>
       <S.EventUBtn buttontype="secondaryOutlineBrand50" onClick={onClickButton}>

@@ -1,22 +1,34 @@
 import { useEffect, useState } from 'react';
-import EmptyContent from './components/EmptyContent';
 import * as S from './components/notification.styled';
 import { Divider } from '@mui/material';
 import { useAppStorage } from 'hooks';
-import { StorageNotification } from 'types/notification.type';
+import { Notifee, NotificationClassification } from '../../types/push';
+import NotificationList from './components/NotificationList';
 
 const Notification = () => {
-  const [activeTab, setActiveTab] = useState<'interest' | 'news'>('interest');
-  const [notificaitons, setNotifications] = useState<StorageNotification[]>([]);
-  const { getItem } = useAppStorage();
-  const handleTabClick = (tab: 'interest' | 'news') => setActiveTab(tab);
+  const [activeTab, setActiveTab] = useState<NotificationClassification>('interest');
+  const [notifications, setNotifications] = useState<Notifee[]>([]);
+
+  const { getItem, setItem } = useAppStorage();
+  const handleTabClick = (tab: 'interest' | 'news') => {
+    getNotification().then(data => {
+      setNotifications(data);
+    });
+    setActiveTab(tab);
+  };
   const getNotification = async () => {
-    const notification = await getItem('notification');
-    console.log(notification);
+    const str = (await getItem('notification')) as string;
+    return str ? (JSON.parse(str) as Notifee[]) : [];
   };
   useEffect(() => {
-    getNotification();
+    getNotification().then(data => {
+      console.log('set noti', data);
+      setNotifications(data);
+    });
   }, []);
+  const updateReadDtm = async (notifications: Notifee[]) => {
+    await setItem('notification', JSON.stringify(notifications));
+  };
   return (
     <S.NotificationListContainer>
       <S.ListTabBox>
@@ -29,7 +41,12 @@ const Notification = () => {
         </S.TabBtn>
       </S.ListTabBox>
       <S.ContentContainer>
-        <EmptyContent />
+        <NotificationList
+          activeTab={activeTab}
+          notifications={notifications}
+          setNotifications={setNotifications}
+          updateStorage={updateReadDtm}
+        />
       </S.ContentContainer>
     </S.NotificationListContainer>
   );

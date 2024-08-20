@@ -106,6 +106,18 @@ const useRoute = () => {
           direction: 'left',
           title: ' ',
           leftBtn: { type: 'back' },
+          rightBtn: { type: 'more' },
+          isHeader: true,
+          isBottomTab: false,
+        };
+        break;
+      case 'eventAuthorReport':
+        returnData = {
+          path: '/event/author/:memberId/report',
+          eventType: 'push',
+          direction: 'left',
+          title: ' ',
+          leftBtn: { type: 'back' },
           isHeader: true,
           isBottomTab: false,
         };

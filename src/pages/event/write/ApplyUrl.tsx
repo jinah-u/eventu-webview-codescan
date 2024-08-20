@@ -11,17 +11,17 @@ import ApplyUrlInfoBanner from './component/banner/ApplyUrlInfoBanner';
 import { eventUColor } from 'constants/colors';
 import { ValidationError } from 'yup';
 import { snackbarStore } from 'stores';
-import { useLocation } from 'react-router-dom';
-import { useRoute } from 'hooks';
 import { ReactComponent as InfoIcon } from 'assets/icons/ico_info.svg';
 import ShieldImgSrc from 'assets/images/list/shield_checked.png';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import { useCustomLocation } from 'hooks/useCustomLocation';
 
 /**
  * 이벤트 응모 URL 검사 페이지
  */
 const EventWriteApplyUrlPage = () => {
-  const navigate = useRoute();
-  const location = useLocation();
+  const navigate = useCustomNavigate();
+  const location = useCustomLocation();
   const { openToSnackbar } = snackbarStore();
 
   const detailFormValues: Event.Write.DetailFormValues = location.state?.detailFormValues;
@@ -41,12 +41,9 @@ const EventWriteApplyUrlPage = () => {
       await applyUrlApiSchema.validate(eventApplyUrl);
 
       // 작성 상세(step) 페이지로 이동
-      navigate({
-        pathname: 'eventRegisterDetail',
-        option: {
-          pathParams: { eventId: 0 },
-          state: { detailFormValues: { ...detailFormValues, eventApplyUrl } },
-        },
+      navigate(`/event/0/register/detail`, {
+        replace: true,
+        state: { detailFormValues: { ...detailFormValues, eventApplyUrl } },
       });
     } catch (ex) {
       if (ex instanceof ValidationError) {
@@ -76,7 +73,7 @@ const EventWriteApplyUrlPage = () => {
     callback(newValue);
   };
 
-  const handleClickInfo = () => setIsInfoBannerHidden(false);
+  const handleClickInfoOpen = () => setIsInfoBannerHidden(false);
   const handleClickInfoClose = () => setIsInfoBannerHidden(true);
 
   return (
@@ -89,7 +86,7 @@ const EventWriteApplyUrlPage = () => {
           <Box marginTop="32px">
             <Box display="flex" gap="6px" alignItems="center" justifyContent="center">
               <S.Title>이벤트 중복 확인</S.Title>
-              <InfoIcon onClick={handleClickInfo} />
+              <InfoIcon onClick={handleClickInfoOpen} />
             </Box>
             <S.Desc>공유하고 싶은 이벤트 URL 주소를 입력해주세요</S.Desc>
           </Box>

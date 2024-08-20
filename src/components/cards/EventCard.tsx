@@ -74,8 +74,8 @@ const EventCardTitle = styled(Typography)(() => ({
   display: '-webkit-box',
   lineClamp: 2,
   boxOrient: 'vertical',
-  '-webkit-line-clamp': 2,
-  '-webkit-box-orient': 'vertical',
+  webkitLineClamp: 2,
+  webkitBoxOrient: 'vertical',
 }));
 
 const EventCard = ({

@@ -1,0 +1,50 @@
+import { styled } from '@mui/material';
+import BrandPrizeItem from '../../../components/lists/brandPrizeList/BrandPrizeItem';
+import { ListContainer } from 'components';
+import useKeywordQuery from 'queries/useKeywordQuery';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import { HomeRoundedButton } from './button/HomeRoundedButton';
+import { ReactComponent as ThumbupIcon } from 'assets/icons/ico_thumbup_heart.svg';
+
+const S = {
+  Content: styled('div')(() => ({
+    display: 'flex',
+    gap: 10,
+    overflow: 'scroll',
+    padding: '0 20px',
+    scrollbarWidth: 'none',
+    webkitScrollbar: 'none',
+  })),
+};
+
+const HomeInterestPrizeList = () => {
+  const navigate = useCustomNavigate();
+  const { data } = useKeywordQuery.useGetInterestKeywordsQuery(true);
+
+  return (
+    <>
+      {data && data.length > 0 && (
+        <ListContainer title="내가 관심있는 브랜드/경품" titleIcon={<ThumbupIcon />}>
+          <S.Content>
+            {data.map(({ keywordNm, thumbnailImageUrl, keywordId }) => (
+              <BrandPrizeItem
+                title={keywordNm}
+                image={thumbnailImageUrl}
+                onClick={() => navigate(`/event/brand-prize/${keywordId}`)}
+              />
+            ))}
+            {data.length < 5 && (
+              <HomeRoundedButton onClick={() => navigate('/mypage/interest-brand-prize')}>
+                관심 경품
+                <br />
+                등록하기
+              </HomeRoundedButton>
+            )}
+          </S.Content>
+        </ListContainer>
+      )}
+    </>
+  );
+};
+
+export default HomeInterestPrizeList;

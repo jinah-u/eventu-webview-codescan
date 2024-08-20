@@ -18,7 +18,6 @@ const useReceiveMessage = () => {
   const { messageProps } = messageStore(state => state);
   /* 수신된 메시지를 처리하는 함수 */
   const dataHandler = (data: Message.MessageData<Message.MessagePayloadType>) => {
-    setData(JSON.stringify(data));
     const { type, payload } = data;
     if (messageProps) {
       messageProps.resolveMessage(data);
@@ -30,6 +29,8 @@ const useReceiveMessage = () => {
           const { eventType, path } = routeData;
           route(routeData);
           eventType === 'pop' ? navigate(-1) : navigate(path, { replace: eventType === 'replace' });
+          //eventType === 'pop' ? navigate(path, { replace: true, relative: 'route' }) : navigate(path, { replace: eventType === 'replace' });
+          // navigate(path, { replace: true, relative: 'route' })
         }
       });
     }
@@ -38,6 +39,43 @@ const useReceiveMessage = () => {
       if (eventType === 'temp-save') {
         window.dispatchEvent(new CustomEvent('temp-save'));
       }
+    }
+
+    if (type === 'access-token') {
+      const { accessToken, refreshToken } = payload as unknown as {
+        accessToken: string;
+        refreshToken: string;
+      };
+      window.eventTarget.dispatchEvent(
+        new CustomEvent<{ accessToken: string; refreshToken: string }>('access-token', {
+          detail: {
+            accessToken: accessToken,
+            refreshToken: refreshToken,
+          },
+        }),
+      );
+    }
+
+    if (type === 'more-menu') {
+      window.eventTarget.dispatchEvent(
+        new CustomEvent<{ key: string; value: string }>('more-menu', {
+          detail: {
+            key: 'more-menu',
+            value: payload.toString(),
+          },
+        }),
+      );
+    }
+
+    if (type === 'pass-phone') {
+      window.eventTarget.dispatchEvent(
+        new CustomEvent<{ key: string; value: string }>('pass-phone', {
+          detail: {
+            key: 'pass-phone',
+            value: '',
+          },
+        }),
+      );
     }
   };
   const messageEventHandler = (event: any) => {

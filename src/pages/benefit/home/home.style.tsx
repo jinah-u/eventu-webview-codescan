@@ -1,5 +1,6 @@
 import { styled } from '@mui/material';
-import { ReactComponent as RightArrowIcon } from 'assets/icons/primary_outline2_right_arrow.svg';
+import { ReactComponent as RightArrowIcon } from 'assets/icons/benefit_mission_right_arrow.svg';
+import btnBg from 'assets/images/pages/benefit/lucky_prize_bg.png';
 
 export const Container = styled('div')(() => ({ padding: '0 20px' }));
 export const HavePointBox = styled('div')(() => ({
@@ -19,8 +20,8 @@ export const HavePointValue = styled('span')(({ theme }) => ({
 export const LuckyPrizeButton = styled('button')(({ theme }) => ({
   width: '100%',
   borderRadius: 16,
-  border: `1px solid ${theme.palette.brand50.main}`,
-  background: theme.palette.white.main,
+  border: 'none',
+  background: `right / contain no-repeat url(${btnBg}), ${theme.palette.brand5.main}`,
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
@@ -43,12 +44,12 @@ export const LabelTextBox = styled('div')(() => ({
   },
 }));
 export const TopText = styled('span')(({ theme }) => ({
-  ...theme.typography.body1M,
-  color: theme.palette.black80.main,
+  ...theme.typography.body1B,
+  color: theme.palette.brand50.main,
 }));
 export const BottomText = styled('span')(({ theme }) => ({
-  ...theme.typography.body2,
-  color: theme.palette.black60.main,
+  ...theme.typography.body2M,
+  color: theme.palette.black90.main,
 }));
 export const ArrowIcon = RightArrowIcon;
 export const ListHeader = styled('div')(({ theme }) => ({

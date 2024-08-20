@@ -1,4 +1,4 @@
-import { Box, Container, Divider, Modal, styled } from '@mui/material';
+import { Box, Container, Divider, keyframes, Modal, styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
 import { ReactComponent as PointIcon } from 'assets/icons/icon_point_black.svg';
 import { ReactComponent as MinusIcon } from 'assets/icons/ico_minus.svg';
@@ -13,6 +13,17 @@ const PointCalculateContainer = styled(Container)`
   flex-direction: column;
   justify-content: flex-end;
   height: 100%;
+`;
+
+const slideUp = keyframes`
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 `;
 
 const PointCalculateWrapper = styled(Box)`
@@ -159,7 +170,7 @@ export interface PotinBottomSheetProps {
   totalApplyCnt: number;
   open: boolean;
   onClose: () => void;
-  onApply: () => void;
+  onApply: (quantity: number) => void;
 }
 
 const PotinBottomSheet = ({
@@ -202,7 +213,7 @@ const PotinBottomSheet = ({
   };
 
   const onSubmit = () => {
-    onApply();
+    onApply(quantity);
     onClose();
   };
 
@@ -213,7 +224,7 @@ const PotinBottomSheet = ({
   return (
     <PointCalculateModal open={open}>
       <PointCalculateContainer>
-        <PointCalculateWrapper>
+        <PointCalculateWrapper sx={{ animation: `${slideUp} 0.5s ease-in-out` }}>
           <PointCalculateTitle>{title}</PointCalculateTitle>
           <PointWrapper>
             <PointLabel>보유포인트</PointLabel>

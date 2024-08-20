@@ -9,7 +9,10 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { EventCard, InfiniteScroll } from '../../components';
 import dayjs from 'dayjs';
 import NoEventContainer from '../../components/lists/NoEventContainer';
-import { useRoute } from '../../hooks';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import BaseBanner from '../../components/banners/BaseBanner';
+import { useCheckSessionWithoutIntercept } from '../../queries/useMemberQuery';
+import { useGetBanner } from '../../queries/useBannerrQuery';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { eventStore } from '../../stores';
 
@@ -33,8 +36,11 @@ const EventItemsWrapper = styled('div')({
 });
 
 const EndlineEvent = () => {
+  const checkSession = useCheckSessionWithoutIntercept(true);
+  const isLogin = !checkSession.isLoading && !checkSession.isError;
+  const { data: bannerData } = useGetBanner('201007', isLogin, !checkSession.isLoading);
+  const navigate = useCustomNavigate();
   const [searchParmas] = useSearchParams();
-  const navigate = useRoute();
   const webNavigate = useNavigate();
 
   const applyTypeId = Number(searchParmas.get('applyTypeId')) || 0;
@@ -109,13 +115,24 @@ const EndlineEvent = () => {
   };
 
   const goEventDetailPage = (eventId: number) => {
-    navigate({ pathname: 'eventDetail', option: { pathParams: { eventId } } });
+    navigate(`/event/${eventId}`);
   };
 
   return (
     <EndlineEventContainer>
-      {/* 배너 광고 */}
-      <div style={{ height: '124px', backgroundColor: 'gray' }} />
+      <BaseBanner
+        bannerInfo={[
+          {
+            bannerId: 0,
+            bannerNm: '',
+            bannerTypeCd: '',
+            linkUrl: '/',
+            orderNum: 0,
+            bannerImgUrl: 'https://dev-bimg.eventu.co.kr/images/banner/temp/temp.gif',
+          },
+        ]}
+        ratio={{ x: 360, y: 124 }}
+      />
       <TitleWrapper>
         <EventUTypography typographyKey="body1B" colorKey="black90">
           <EventUTypography typographyKey="body1B" colorKey="brand50">

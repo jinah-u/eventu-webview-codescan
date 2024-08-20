@@ -24,6 +24,7 @@ export const useGetMonthlyEvent = (status: string, eventId: number) => {
   return useQuery({
     queryKey: ['monthlyEvent', 'detail', eventId],
     queryFn: async () => await monthlyEventService.getMonthlyEvent(status, eventId),
+    staleTime: 0,
   });
 };
 

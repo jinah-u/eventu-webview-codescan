@@ -1,6 +1,7 @@
-import Api, { Page } from './api';
+import Api from './api';
 import { HavePointResponse } from './pointService';
 import { MagazineItem, MagazineListRequest } from '../types/magazine';
+import { Page } from '../types/pagination';
 
 export interface InformationOfAttendance {
   attendanceCount: number;
@@ -41,24 +42,7 @@ interface FeedCheckResponse {
 
 class BenefitService extends Api {
   constructor() {
-    // super(`${process.env.REACT_APP_REST_API_URL}/v1/benefits`);
-    super(`http://localhost:8080/v1/benefits`);
-    this.instance.interceptors.request.use(config => {
-      const accessToken = localStorage.getItem('accessToken');
-      config.headers.set('Authorization', `Bearer ${accessToken}`);
-      if (process.env.REACT_APP_REST_ENV === 'DEV') {
-        config.headers.set('Authorization', 'KJOR756465');
-      }
-      return config;
-    });
-    this.instance.interceptors.response.use(
-      response => {
-        return response;
-      },
-      error => {
-        return Promise.reject(error);
-      },
-    );
+    super(`${process.env.REACT_APP_REST_API_URL}/v1/benefits`);
   }
   getInformationOfAttendance = async () => this.get<InformationOfAttendance>(`/attendance`);
   requestTodayOfAttendance = async () =>

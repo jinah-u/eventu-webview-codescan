@@ -18,7 +18,7 @@ export const MissionBtn = styled('button')(() => ({
   gridTemplateColumns: '64px auto 60px',
   gap: 16,
   alignItems: 'center',
-  padding: '20px 0',
+  padding: '16px 0',
 }));
 export const MissionBtnLabelBox = styled('div')(() => ({
   width: '100%',

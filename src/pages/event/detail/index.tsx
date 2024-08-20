@@ -18,24 +18,17 @@ import { ReactComponent as CheckIcon } from 'assets/icons/ico_check.svg';
 import useTimer from 'hooks/useTimer.hook';
 import ApplyTooltip from './component/tooltip/ApplyTooltip';
 import useVisibilityChange from 'hooks/useVisibilityChange.hook';
-import { usePostMessage, useRoute } from 'hooks';
+import { usePostMessage } from 'hooks';
 import EventDetailHeader from './component/header/Header';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import { useGetMemberProfile } from 'queries/useMemberQuery';
 
-// TODO: 이벤트 상세 페이지 작업자 : 강위찬
 const EventDetailPage = () => {
   const msgService = new PostMessageService();
 
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
   const pathParams = useParams();
   const eventId = Number(pathParams.eventId) || 0;
-
-  const eventDetail = useEventQuery.useGetEventDetailQuery(eventId);
-  const eventLinkHistory = useEventQuery.useGetEventLinkHistoryQuery(eventId);
-  const eventApplyHistory = useEventQuery.useGetEventApplyHistoryQuery(eventId);
-  const { mutateAsync: registerLinkHistory } =
-    useEventQuery.useRegisterEventLinkHistoryQuery(eventId);
-  const { mutateAsync: registerApplyHistory } =
-    useEventQuery.useRegisterEventApplyHistoryQuery(eventId);
 
   const { openToSnackbar } = snackbarStore();
   const { shareSheet } = usePostMessage(msgService);
@@ -45,60 +38,61 @@ const EventDetailPage = () => {
   });
   const { visibleCount, hideCount } = useVisibilityChange({});
 
-  const [isLinked, setIsLinked] = useState(false);
+  const eventDetail = useEventQuery.useGetEventDetailQuery(eventId);
+  const isApplyStatus = useEventQuery.useGetIsEventApplyQuery(eventId);
+  const { mutateAsync: setApplyStatus } = useEventQuery.useSetIsApplyQuery(eventId);
+  const eventLinkHistory = useEventQuery.useGetEventLinkHistoryQuery(eventId);
+  const { mutateAsync: registerLinkHistory } =
+    useEventQuery.useRegisterEventLinkHistoryQuery(eventId);
+  const memberProfile = useGetMemberProfile(eventDetail.data?.registerMemberId || 0);
+
+  const isLinked = !!eventLinkHistory.data && eventLinkHistory.data.length > 0;
   const [isLinkedThisTime, setIsLinkedThisTime] = useState(false);
-  const [isApplied, setIsApplied] = useState(false);
-
-  // setIsLinked
-  useEffect(() => {
-    const hist = eventLinkHistory.data;
-    if (hist && hist.length > 0) {
-      setIsLinked(true);
-    }
-  }, [eventLinkHistory.data]);
-
-  // setIsApplied
-  useEffect(() => {
-    const hist = eventApplyHistory.data;
-    if (hist && hist.length > 0) {
-      setIsApplied(true);
-    }
-  }, [eventApplyHistory.data]);
+  const isApplied = isApplyStatus.data?.applyYn === 'Y';
+  const [isAppliedThisTime, setIsAppliedThisTime] = useState(false);
 
   // open tooltip
   useEffect(() => {
     (() => {
       if (isApplied) return;
+      if (isAppliedThisTime) return;
       if (!isLinkedThisTime) return;
       if (visibleCount === 0 || hideCount === 0) return;
       if (visibleCount !== hideCount) return;
 
       startTooltipTimer();
     })();
-  }, [isApplied, isLinkedThisTime, visibleCount, hideCount]);
+  }, [isApplied, isAppliedThisTime, isLinkedThisTime, visibleCount, hideCount, startTooltipTimer]);
 
   useEffect(() => {
     if (!eventDetail.isLoading && !eventDetail.data) {
       openAlertNotFound().then(() => {
-        navigate({ pathname: 'back' });
+        navigate(-1);
       });
     }
-  }, [eventDetail.data, eventDetail.isLoading]);
+  }, [eventDetail.data, eventDetail.isLoading, navigate, openAlertNotFound]);
 
   // handlers
-  const onClickApply = async () => {
+  const handleClickLink = async () => {
     await registerLinkHistory();
     await openModalEventLink(eventDetail.data!.eventApplyUrl);
 
     setIsLinkedThisTime(true);
   };
 
-  const onClickApplyComplete = async () => {
-    const result = await registerApplyHistory();
-    result?.pointHistoryId && openToSnackbar('이벤트 참여완료 포인트를 획득했어요');
+  const handleClickApply = async () => {
+    const result = await setApplyStatus(!isApplied);
+    const earnedPoint = result.earnedPoint;
+
+    if (result.applyYn === 'Y') {
+      setIsAppliedThisTime(true);
+      openToSnackbar(
+        earnedPoint ? `이벤트 참여완료! ${earnedPoint}P 적립되었어요` : `이벤트 참여완료!`,
+      );
+    }
   };
 
-  const onClickShare = async () => {
+  const handleClickShare = async () => {
     const content = '[이벤트U] 세상의 모든 이벤트';
     const url = `${process.env.REACT_APP_DEEPLINK_SERVICE_URL}/event/${eventId}`;
 
@@ -106,47 +100,44 @@ const EventDetailPage = () => {
   };
 
   return (
-    <Container.PageContainer>
-      <Container.ContentContainer>
-        <EventDetailHeader eventDetail={eventDetail} />
-        <AspectRatioImage
-          src={eventDetail.data?.eventImageUrl}
-          ratio={{ x: 360, y: 400 }}
-          isLoading={eventDetail.isLoading}
-        />
-        <InfoBanner eventDetail={eventDetail.data} isLoading={eventDetail.isLoading} />
-        <EventDetailStack divider={<Divider />}>
-          <Title eventDetail={eventDetail.data} isLoading={eventDetail.isLoading} />
-          <Content eventDetail={eventDetail.data} isLoading={eventDetail.isLoading} />
-          <Profile
-            member={{ memberId: 1, profileImageUrl: '', profileName: '작성자' }}
-            isLoading={eventDetail.isLoading}
-          />
-        </EventDetailStack>
-      </Container.ContentContainer>
-      <Container.FooterContainer>
-        <EventUIconBtn onClick={onClickShare} outline style={{ width: 56, height: 56 }}>
-          <ShareIcon />
-        </EventUIconBtn>
-        <ApplyTooltip open={isTooltipOpen}>
-          <EventUBtn
-            disabled={!isLinked || isApplied}
-            onClick={onClickApplyComplete}
-            buttontype="primaryOutline"
-            fullWidth>
-            참여완료
-            {isApplied && <CheckIcon width={20} height={20} />}
-          </EventUBtn>
-        </ApplyTooltip>
-        <EventUBtn
-          disabled={!eventDetail.data}
-          onClick={onClickApply}
-          buttontype="primaryFilled"
-          fullWidth>
-          참여하기
-        </EventUBtn>
-      </Container.FooterContainer>
-    </Container.PageContainer>
+    <>
+      {!eventDetail.isLoading && (
+        <Container.PageContainer>
+          <Container.ContentContainer>
+            <EventDetailHeader eventDetail={eventDetail} />
+            <AspectRatioImage src={eventDetail.data?.eventImageUrl} ratio={{ x: 360, y: 400 }} />
+            <InfoBanner eventDetail={eventDetail} />
+            <EventDetailStack divider={<Divider />}>
+              <Title eventDetail={eventDetail} />
+              <Content eventDetail={eventDetail} />
+              <Profile eventDetail={eventDetail} />
+            </EventDetailStack>
+          </Container.ContentContainer>
+          <Container.FooterContainer>
+            <EventUIconBtn onClick={handleClickShare} outline style={{ width: 56, height: 56 }}>
+              <ShareIcon />
+            </EventUIconBtn>
+            <ApplyTooltip open={isTooltipOpen}>
+              <EventUBtn
+                disabled={!isLinked}
+                onClick={handleClickApply}
+                buttontype="primaryOutline"
+                fullWidth>
+                참여완료
+                {isApplied && <CheckIcon width={20} height={20} />}
+              </EventUBtn>
+            </ApplyTooltip>
+            <EventUBtn
+              disabled={!eventDetail.data}
+              onClick={handleClickLink}
+              buttontype="primaryFilled"
+              fullWidth>
+              참여하기
+            </EventUBtn>
+          </Container.FooterContainer>
+        </Container.PageContainer>
+      )}
+    </>
   );
 };
 

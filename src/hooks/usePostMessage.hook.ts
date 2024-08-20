@@ -48,11 +48,16 @@ const usePostMessage = (service: PostMessageService) => {
     service.postMessage({ type: 'share-sheet', payload });
   };
   const fileDown = (url: string) => {
-    const payload: Message.ShareSheetEvent = {
-      message: url,
+    const payload: Message.FileDownEvent = {
+      url: url,
     };
     service.postMessage({ type: 'file-down', payload });
     return createDeferredMessage<{ isSuccess: boolean }>();
+  };
+  const requestLogin = () => {
+    const payload: Message.FileDownEvent = { url: '' };
+    service.postMessage({ type: 'log-in', payload });
+    return createDeferredMessage<{ accessToken: string }>();
   };
   return {
     route,

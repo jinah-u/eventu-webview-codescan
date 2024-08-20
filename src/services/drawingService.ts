@@ -1,6 +1,6 @@
 import Api from './api';
 
-import { DrawingResponse } from 'types/drawing';
+import { DrawingApplyRequest, DrawingResponse } from 'types/drawing';
 import { Page } from '../types/pagination';
 
 class DrawingService extends Api {
@@ -29,6 +29,10 @@ class DrawingService extends Api {
 
   getDrawings = () => {
     return this.get<Page<DrawingResponse>>(`/v1/coupons/drawings`);
+  };
+
+  applyDrawing = (request: DrawingApplyRequest) => {
+    return this.post<undefined, DrawingApplyRequest>(`/v1/coupons/drawings/apply`, request);
   };
 }
 

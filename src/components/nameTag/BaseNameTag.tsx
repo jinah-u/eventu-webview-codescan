@@ -2,6 +2,7 @@ import { styled } from '@mui/material';
 import AspectRatioImage from 'components/image/AspectRatioImage';
 import { PropsWithChildren } from 'react';
 import { ReactComponent as GiftImage } from 'assets/images/pages/gift.svg';
+import { eventUColor } from 'constants/colors';
 
 const S = {
   Container: styled('div')`
@@ -13,10 +14,10 @@ const S = {
     height: 100px;
     border-radius: 20px;
     box-shadow: 0px 0px 4px 0px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    flex-shrink: 0;
   `,
-  Thumbnail: styled(AspectRatioImage)`
-    border-radius: 20px;
-  `,
+  Thumbnail: styled(AspectRatioImage)``,
   ContentContainer: styled('div')`
     display: flex;
     flex-direction: column;
@@ -32,7 +33,7 @@ export const BaseNameTag = ({ imageUrl, onClickImage, children }: BaseNameTagPro
   <S.Container>
     <S.ThumbnailContainer onClick={onClickImage}>
       {!!imageUrl && <S.Thumbnail ratio={{ x: 1, y: 1 }} src={imageUrl} />}
-      {!imageUrl && <GiftImage />}
+      {!imageUrl && <GiftImage style={{ backgroundColor: eventUColor.brand5 }} />}
     </S.ThumbnailContainer>
     <S.ContentContainer>{children}</S.ContentContainer>
   </S.Container>

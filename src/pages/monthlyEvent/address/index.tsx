@@ -55,9 +55,8 @@ interface WinningAddressForm extends WinningAddress {
   isTermsCheck: boolean;
 }
 
-const messageService = new PostMessageService();
-
 const MonthlyEventAddress = () => {
+  const messageService = new PostMessageService();
   const [open, setOpen] = useState(false);
   const { data, isLoading } = useGetMyAddress();
   const registerAddress = useRegisterWinningAddress();

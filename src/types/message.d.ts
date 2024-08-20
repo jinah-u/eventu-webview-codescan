@@ -14,7 +14,22 @@ declare module Message {
     | 'loading'
     | 'notification'
     | 'file-down'
-    | 'share-sheet';
+    | 'pass-phone'
+    | 'log-in'
+    | 'log-out'
+    | 'access-token'
+    | 'refresh-token'
+    | 'share-sheet'
+    | 'more-menu'
+    | 'open-push-setting'
+    | 'open-marketing-push'
+    | 'open-service-push'
+    | 'open-window'
+    | 'navigate'
+    | 'close-page'
+    | 'open-image'
+    | 'toast'
+    | 'disable-scroll';
   interface InitEvent {
     webViewHeight: number;
   }
@@ -61,6 +76,9 @@ declare module Message {
   }
   interface ShareSheetEvent {
     message: string;
+  }
+  interface FileDownEvent {
+    url: string;
   }
   type MessagePayloadType =
     | InitEvent

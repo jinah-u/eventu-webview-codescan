@@ -2,8 +2,7 @@ import { Card, CardMedia, CardMediaProps, CardProps, styled } from '@mui/materia
 import dayjs from 'dayjs';
 import defaultImage from 'assets/images/card/default_one_click_event.png';
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useRoute } from '../../hooks';
+import { useCustomNavigate } from '../../hooks/useCustomNavigate';
 
 export interface OneClickEventCardProps extends CardProps {
   eventId: number;
@@ -99,19 +98,14 @@ const MonthlyEventCard = ({
   onFinish,
   ...props
 }: OneClickEventCardProps) => {
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
 
   const handleFinish = () => {
     onFinish && onFinish();
   };
 
   const handleMoveDetail = (eventId: number) => {
-    navigate({
-      pathname: 'monthlyEvent',
-      option: {
-        pathParams: { status: 'inprogress', eventId: eventId },
-      },
-    });
+    navigate(`/monthly-event/inprogress/${eventId}`);
   };
 
   return (

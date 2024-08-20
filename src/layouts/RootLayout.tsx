@@ -51,10 +51,19 @@ const RootLayout = () => {
     };
   });
 
+  useEffect(() => {
+    if (service.isWebView && snackbar && snackbarMsg) {
+      service.postMessage({ type: 'toast', payload: { text: snackbarMsg } });
+      setTimeout(() => {
+        onClose();
+      }, 1000);
+    }
+  }, [snackbar, snackbarMsg]);
+
   return (
     <RootLayoutContainer ref={rootRef}>
       <Outlet />
-      <Snackbar open={snackbar} onClose={onClose} message={snackbarMsg} />
+      {!service.isWebView && <Snackbar open={snackbar} onClose={onClose} message={snackbarMsg} />}
     </RootLayoutContainer>
   );
 };

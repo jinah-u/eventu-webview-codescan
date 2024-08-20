@@ -3,7 +3,7 @@ import { ReactNode } from 'react';
 import defaultImg from 'assets/images/card/default_magazine_card.png';
 import BrandPrizeList from 'components/lists/brandPrizeList/BrandPrizeList';
 import { BrandPrizeItemProps } from 'components/lists/brandPrizeList/BrandPrizeItem';
-import { useRoute } from 'hooks';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 export interface MagazineCardProps {
   title: ReactNode;
@@ -26,12 +26,9 @@ const MagazineCardMedia = styled(CardMedia)({
 });
 
 const MagazineCard = ({ title, mainImg = defaultImg, prizes }: MagazineCardProps) => {
-  const navigate = useRoute();
+  const navigate = useCustomNavigate();
   return (
-    <MagazineCardStyle
-      onClick={() =>
-        navigate({ pathname: 'magazineDetail', option: { pathParams: { magazineId: 0 } } })
-      }>
+    <MagazineCardStyle onClick={() => navigate(`/benefit/magazine/0`)}>
       <MagazineCardHeader title={title} />
       <MagazineCardMedia src={mainImg} />
       <BrandPrizeList listType="magazine" items={prizes ?? []} />
