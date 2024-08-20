@@ -16,12 +16,13 @@ const S = {
     `,
   },
   Wrappers: {
-    ProfileImage: styled('div')`
-      width: 40px;
-      height: 40px;
-      border-radius: 16px;
-      overflow: hidden;
-    `,
+    ProfileImage: styled('div')(({ theme }) => ({
+      border: `1px solid ${theme.palette.black10.main}`,
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      overflow: 'hidden',
+    })),
   },
 };
 

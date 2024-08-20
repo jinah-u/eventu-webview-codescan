@@ -14,14 +14,13 @@ import { snackbarStore } from 'stores';
 import { useEffect, useState } from 'react';
 import useDetailModal from './component/modal/useDetailModal.hook';
 import { PostMessageService } from 'services';
-import { ReactComponent as CheckIcon } from 'assets/icons/ico_check.svg';
+import { ReactComponent as CheckIcon } from 'assets/icons/ico-animation-check.svg';
 import useTimer from 'hooks/useTimer.hook';
 import ApplyTooltip from './component/tooltip/ApplyTooltip';
 import useVisibilityChange from 'hooks/useVisibilityChange.hook';
 import { usePostMessage } from 'hooks';
 import EventDetailHeader from './component/header/Header';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import { useGetMemberProfile } from 'queries/useMemberQuery';
 
 const EventDetailPage = () => {
   const msgService = new PostMessageService();
@@ -44,7 +43,6 @@ const EventDetailPage = () => {
   const eventLinkHistory = useEventQuery.useGetEventLinkHistoryQuery(eventId);
   const { mutateAsync: registerLinkHistory } =
     useEventQuery.useRegisterEventLinkHistoryQuery(eventId);
-  const memberProfile = useGetMemberProfile(eventDetail.data?.registerMemberId || 0);
 
   const isLinked = !!eventLinkHistory.data && eventLinkHistory.data.length > 0;
   const [isLinkedThisTime, setIsLinkedThisTime] = useState(false);
@@ -62,7 +60,7 @@ const EventDetailPage = () => {
 
       startTooltipTimer();
     })();
-  }, [isApplied, isAppliedThisTime, isLinkedThisTime, visibleCount, hideCount, startTooltipTimer]);
+  }, [isApplied, isAppliedThisTime, isLinkedThisTime, visibleCount, hideCount]);
 
   useEffect(() => {
     if (!eventDetail.isLoading && !eventDetail.data) {
@@ -114,17 +112,17 @@ const EventDetailPage = () => {
             </EventDetailStack>
           </Container.ContentContainer>
           <Container.FooterContainer>
-            <EventUIconBtn onClick={handleClickShare} outline style={{ width: 56, height: 56 }}>
+            <EventUIconBtn onClick={handleClickShare} style={{ width: 56, height: 56 }}>
               <ShareIcon />
             </EventUIconBtn>
             <ApplyTooltip open={isTooltipOpen}>
               <EventUBtn
                 disabled={!isLinked}
                 onClick={handleClickApply}
-                buttontype="primaryOutline"
+                buttontype="primaryFilled2"
                 fullWidth>
                 참여완료
-                {isApplied && <CheckIcon width={20} height={20} />}
+                {isApplied && <CheckIcon width={16} height={16} />}
               </EventUBtn>
             </ApplyTooltip>
             <EventUBtn

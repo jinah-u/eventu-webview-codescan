@@ -62,7 +62,6 @@ const EventWriteDetailPage = () => {
     openAlertRegisterComplete,
     openConfirmModify,
     openAlertModifyComplete,
-    openConfirmEventWritePolicy,
     openAlertError,
   } = useDetailFormModal(postMessageService);
   const { openToSnackbar } = snackbarStore();

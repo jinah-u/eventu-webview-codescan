@@ -144,7 +144,6 @@ const Drawing = () => {
         </List>
       </Container>
       <Container>
-        <ContainerDivider />
         <ExplainFooter
           title="설명제목"
           contents={[

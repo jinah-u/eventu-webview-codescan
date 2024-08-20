@@ -51,34 +51,32 @@ const EventPage = () => {
 
   return (
     <S.Container>
-      <S.Stack divider={<S.Divider />}>
+      <S.List>
         <EndlineEventBanner onClickButton={handleClickEndline} />
-        <S.List>
-          <EventMenu
-            subTitle={'원하시는 경품이 있으신가요?'}
-            subTitleColor="#FF6868"
-            title={'경품별 이벤트'}
-            icon={<S.GiftIcon />}
-            onClick={handleClickBrandPrize}
-          />
-          <EventMenu
-            subTitle={'빠른 이벤트 참여를 원하시나요?'}
-            subTitleColor="#6180FA"
-            title={'참여별 이벤트'}
-            icon={<S.HandIcon />}
-            onClick={handleClickApplyType}
-          />
-          <EventMenu
-            subTitle={'이벤트 공유하고 포인트도 받고!'}
-            subTitleColor="#67BD22"
-            title={'이벤트 글쓰기'}
-            icon={<S.WriteIcon />}
-            onClick={handleClickEventWrite}
-            style={{ marginBottom: 8 }}
-          />
-          <EventTabBanner />
-        </S.List>
-      </S.Stack>
+        <EventMenu
+          subTitle={'원하시는 경품이 있으신가요?'}
+          subTitleColor="#FF6868"
+          title={'경품별 이벤트'}
+          icon={<S.GiftIcon />}
+          onClick={handleClickBrandPrize}
+        />
+        <EventMenu
+          subTitle={'빠른 이벤트 참여를 원하시나요?'}
+          subTitleColor="#6180FA"
+          title={'참여별 이벤트'}
+          icon={<S.HandIcon />}
+          onClick={handleClickApplyType}
+        />
+        <EventMenu
+          subTitle={'이벤트 공유하고 포인트도 받고!'}
+          subTitleColor="#67BD22"
+          title={'이벤트 글쓰기'}
+          icon={<S.WriteIcon />}
+          onClick={handleClickEventWrite}
+          style={{ marginBottom: 8 }}
+        />
+        <EventTabBanner />
+      </S.List>
     </S.Container>
   );
 };

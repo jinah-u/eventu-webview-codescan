@@ -18,6 +18,7 @@ export const FooterContainer = styled('div')`
   height: 56px;
   display: flex;
   gap: 4px;
+  border-top: 1px solid ${({ theme }) => theme.palette.black6.main};
 
   & > *:nth-of-type(n + 1) {
     width: 100%;

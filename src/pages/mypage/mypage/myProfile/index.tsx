@@ -31,14 +31,14 @@ const Container = styled('div')`
 `;
 
 const ProfileWrapper = styled('div')`
-  width: 148px;
-  height: 148px;
+  width: 130px;
+  height: 130px;
   position: relative;
 `;
 
 const ProfileImage = styled('img')`
-  width: 148px;
-  height: 148px;
+  width: 130px;
+  height: 130px;
   border-radius: 50%;
   border: 1px solid ${eventUColor.black10};
   overflow: hidden;
@@ -359,7 +359,15 @@ const MyProfile = () => {
         <input type="hidden" {...register('defaultImgYn')} />
         <EventUField
           title=""
-          descLeft={availableNickname ? '사용 가능한 닉네임이에요' : errors.nickname?.message}
+          descLeft={
+            availableNickname
+              ? '사용 가능한 닉네임이에요'
+              : errors.nickname?.message
+                ? errors.nickname?.message
+                : '닉네임 수정은 월 최대 1회까지만 가능해요'
+          }
+          defaultText
+          descRight={''}
           correct={availableNickname}
           error={!!errors.nickname}>
           <NicknameFieldWrapper
