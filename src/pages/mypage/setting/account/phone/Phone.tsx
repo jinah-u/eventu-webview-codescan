@@ -15,7 +15,7 @@ const InputPhone = styled(EventUInput)`
 
 const PhoneForm = styled('form')`
   display: flex;
-  padding: 20px 20px 4px 20px;
+  padding: 20px 20px 20px 20px;
   height: 100vh;
   flex-direction: column;
   justify-content: space-between;
