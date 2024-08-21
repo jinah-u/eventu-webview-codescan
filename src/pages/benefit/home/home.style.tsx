@@ -73,8 +73,12 @@ export const ItemDescBox = styled('div')(() => ({
   gap: 8,
 }));
 export const TopDesc = styled('span')(({ theme }) => ({
-  ...theme.typography.body2,
   color: theme.palette.black90.main,
+  fontFamily: 'Noto Sans KR',
+  fontSize: '16px',
+  fontStyle: 'normal',
+  fontWeight: '500',
+  lineHeight: '24px',
 }));
 export const BottomDesc = styled('span')(({ theme }) => ({
   ...theme.typography.body2,

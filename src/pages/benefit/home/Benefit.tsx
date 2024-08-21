@@ -41,7 +41,7 @@ const Benefit = () => {
     },
   ];
   return (
-    <Stack divider={<Divider />}>
+    <Stack divider={<Divider style={{ borderColor: 'white' }} />}>
       <S.Container>
         <HavePoint />
         <S.LuckyPrizeButton onClick={() => navigate('/benefit/drawing')}>
