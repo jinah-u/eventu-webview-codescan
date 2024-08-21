@@ -42,6 +42,8 @@ const Benefit = () => {
   ];
   return (
     <Stack divider={<Divider style={{ borderColor: 'white' }} />}>
+      {' '}
+      {/*FIXME :: css*/}
       <S.Container>
         <HavePoint />
         <S.LuckyPrizeButton onClick={() => navigate('/benefit/drawing')}>

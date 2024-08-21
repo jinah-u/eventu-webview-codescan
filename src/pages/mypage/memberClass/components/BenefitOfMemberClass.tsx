@@ -86,6 +86,8 @@ const BenefitOfMemberClass = ({ informationOfMemberClass }: BenefitOfMemberClass
     <S.BenefitOfMemberClassContainer>
       <S.BenefitOfMemberClassBox>
         <Stack divider={<Divider style={{ margin: '12px 0' }} />}>
+          {' '}
+          {/*FIXME :: css*/}
           <S.BenefitOfMemberClassTitle>적용혜택</S.BenefitOfMemberClassTitle>
           <S.ContentsBox>
             <S.ContentTitle>
