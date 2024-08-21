@@ -83,7 +83,7 @@ export const KeywordBtn = styled(EventUChip)`
   color: ${eventUColor.black60};
   border: none;
   height: 56px;
-  padding: 16px;
+  padding: 16px 16px 16px 5px;
   border-radius: 16px;
   font-weight: 500;
   font-size: 16px;
