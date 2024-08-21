@@ -42,7 +42,7 @@ const Benefit = () => {
     },
   ];
   return (
-    <Stack divider={<Divider style={{ borderColor: 'white', margin: '20px 0' }} />}>
+    <Stack>
       {' '}
       {/*FIXME :: css*/}
       <S.Container>
@@ -57,6 +57,7 @@ const Benefit = () => {
           </S.ButtonLabelBox>
         </S.LuckyPrizeButton>
       </S.Container>
+      <Divider style={{ borderColor: 'white', margin: '20px 0' }} /> {/*FIXME :: CSS*/}
       <S.Container>
         <S.ListHeader>미션하고 포인트 받기!</S.ListHeader>
         <EventUList listType={'benefitHomeList'} display="flex">
