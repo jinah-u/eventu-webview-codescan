@@ -1,9 +1,5 @@
 import { Divider, Stack, styled } from '@mui/material';
-import mainImg from 'assets/images/pages/magazine/image_detail_main.png';
 import { BrandPrizeList, EventUBtn } from 'components';
-import sub1 from 'assets/images/pages/magazine/image_sub_1.png';
-import sub2 from 'assets/images/pages/magazine/image_sub_2.png';
-import sub3 from 'assets/images/pages/magazine/image_sub_3.png';
 import { CustomGap } from '../friendInvit/friendInvite.style';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useParams } from 'react-router-dom';

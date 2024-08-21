@@ -1,16 +1,11 @@
 import { styled } from '@mui/material';
 import ListContainer from '../../../components/lists/ListContainer';
 import MagazineCard from 'components/cards/MagazineCard';
-import mockBrandPrize1 from 'assets/images/brandPrizes/mock_brand_prize_1.png';
-import mockBrandPrize2 from 'assets/images/brandPrizes/mock_brand_prize_2.png';
-import mockBrandPrize3 from 'assets/images/brandPrizes/mock_brand_prize_3.png';
-import mockMagazineMain1 from 'assets/images/pages/magazine/image_main_1.png';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { ReactComponent as FountainPenIcon } from 'assets/icons/ico_fountain_pen.svg';
 import ListTabs from 'components/lists/ListTabs';
 import { useEffect, useState } from 'react';
 import { TabInfoItem } from 'Search';
-import useSearchQuery from '../../../queries/useSearchQuery';
 import useMagazineQuery from '../../../queries/useMagazineQuery';
 import { MagazineItem } from '../../../types/magazine';
 
