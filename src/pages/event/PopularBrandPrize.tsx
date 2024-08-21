@@ -78,31 +78,6 @@ const PopularBrandPrize = () => {
     };
   }, [listContentsRef]);
 
-  const searchEndlineEvents = async (pageParam: number) => {
-    const searchOptions: SearchOptions = {
-      index: 'event',
-      queryType: 'endlineEvent',
-      resultColumn: [
-        'event_id',
-        'event_nm',
-        'apply_type_id',
-        'apply_type_nm',
-        'apply_platform_id',
-        'apply_platform_nm',
-        'event_start_dt',
-        'event_end_dt',
-        'keyword_nms',
-        'thumbnail_img_url',
-      ],
-      timestamp: timestamp,
-    };
-    return searchService.getInfinitySearchResults({
-      ...searchOptions,
-      start: pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10,
-      size: pageParam === 1 ? 20 : 10,
-    });
-  };
-
   const searchKindsOfEvents = async (pageParam: number) => {
     const searchOptions: SearchOptions = {
       index: 'event',
@@ -121,8 +96,12 @@ const PopularBrandPrize = () => {
         'thumbnail_img_url',
       ],
       timestamp: timestamp,
-      keywordId: selectedKeywordId,
     };
+    if (selectedKeywordId === 0 && !!popularKeywords.data) {
+      searchOptions.keywordIds = popularKeywords.data.map(el => el.keywordId);
+    } else {
+      searchOptions.keywordId = selectedKeywordId;
+    }
     return searchService.getInfinitySearchResults({
       ...searchOptions,
       start: pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10,
@@ -131,12 +110,8 @@ const PopularBrandPrize = () => {
   };
 
   const popularBrandPrizeEvents = useInfiniteQuery({
-    queryKey:
-      selectedKeywordId > 0
-        ? ['popularBrandPrizeEvents', selectedKeywordId, timestamp]
-        : ['endlineEvents', timestamp],
-    queryFn: ({ pageParam, queryKey }) =>
-      selectedKeywordId > 0 ? searchKindsOfEvents(pageParam) : searchEndlineEvents(pageParam),
+    queryKey: ['popularBrandPrizeEvents', selectedKeywordId, timestamp],
+    queryFn: ({ pageParam, queryKey }) => searchKindsOfEvents(pageParam),
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;

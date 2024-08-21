@@ -34,6 +34,7 @@ declare module 'Search' {
   interface EventRequest extends SearchCommonOptions {
     applyTypeId?: number;
     keywordId?: number;
+    keywordIds?: number[];
   }
 
   interface FeedRequest extends SearchCommonOptions {
@@ -69,6 +70,7 @@ declare module 'Search' {
     applyTypeId?: number;
     categoryId?: number;
     keywordId?: number;
+    keywordIds?: number[];
     eventIds?: number[];
     randomSeed?: number;
   }
@@ -108,6 +110,7 @@ declare module 'Search' {
 
   interface TermsQueryOptions {
     event_id?: number[];
+    keyword_ids?: number[];
   }
 
   interface ShouldQueryOptions {

@@ -199,6 +199,7 @@ export const kindsOfEventQuery = ({
   timestamp,
   applyTypeId,
   keywordId,
+  keywordIds,
 }: EventRequest) => {
   const today = new Date();
   const startRange = new Date(today).setHours(0, 0, 0, 0) / 1000;
@@ -217,6 +218,8 @@ export const kindsOfEventQuery = ({
     newQuery.mustQuery.matchQuery.apply_type_id = applyTypeId;
   if (!!keywordId && keywordId > 0 && newQuery.mustQuery?.matchQuery)
     newQuery.mustQuery.matchQuery.keyword_ids = keywordId;
+  if (!!keywordId && keywordId > 0 && newQuery.mustQuery?.termsQuery)
+    newQuery.mustQuery.termsQuery.keyword_ids = keywordIds;
   return searchQuery(newQuery);
 };
 
