@@ -17,14 +17,19 @@ export interface MagazineItem {
   keywordNm3: string;
   keywordImgUrl3: string;
   displayOrder: number;
-  displayStartDtm: dayjs | number | undefined;
-  displayEndDtm: dayjs | number | undefined;
+  displayStartDtm: dayjs.Dayjs | number | undefined;
+  displayEndDtm: dayjs.Dayjs | number | undefined;
   deleteYn: 'Y' | 'N';
   categoryDisplayYn: 'Y' | 'N';
-  registerDtm: dayjs | number;
+  registerDtm: dayjs.Dayjs | number;
   registerMemberId: number;
-  updateDtm: dayjs | number | undefined;
+  updateDtm: dayjs.Dayjs | number | undefined;
   updateMemberId: number | undefined;
+}
+
+export interface MagazineCategory {
+  magazineCategoryId: number;
+  categoryNm: string;
 }
 
 export interface MagazineListRequest {

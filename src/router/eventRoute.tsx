@@ -148,10 +148,10 @@ const eventRoute: CustomRouteObject = {
       },
     },
     {
-      path: 'popular/:keywordId',
+      path: 'popular',
       element: <PopularBrandPrize />,
       routeEvent: {
-        path: '/event/popular/:keywordId',
+        path: '/event/popular',
         title: '인기 브랜드/경품',
         eventType: 'push',
         direction: 'left',
