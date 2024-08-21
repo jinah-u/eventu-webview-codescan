@@ -6,7 +6,6 @@ export const ItemImg = styled('img')({
   width: '64px',
   height: '64px',
   borderRadius: '12px',
-  padding: '14px',
   background: eventUColor.black2,
 });
 export const CheckIcon = Check;
@@ -50,6 +49,6 @@ export const LabelBottom = styled('span')(({ theme }) => ({
 export const StatusText = styled('span')<{ completed: boolean }>(
   ({ theme, completed = false }) => ({
     ...theme.typography.body2,
-    ...(completed ? { color: theme.palette.black90.main } : { color: theme.palette.brand40.main }),
+    ...(completed ? { color: theme.palette.black40.main } : { color: theme.palette.brand50.main }),
   }),
 );
