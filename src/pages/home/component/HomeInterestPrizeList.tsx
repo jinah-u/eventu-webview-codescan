@@ -11,7 +11,7 @@ const S = {
     display: 'flex',
     gap: 10,
     overflow: 'scroll',
-    padding: '0 20px',
+    padding: '2px 20px 0',
     scrollbarWidth: 'none',
     webkitScrollbar: 'none',
   })),
