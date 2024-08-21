@@ -31,28 +31,38 @@ class EventService extends Api {
 
   // 코드성 데이터 조회
   requestGetEventCodes = async () => {
-    const { result } = await this.get<Event.Response.Codes>('/codes');
+    const { result, code, messages } = await this.get<Event.Response.Codes>('/codes');
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
     return result;
   };
 
   // 이벤트 존재여부 조회
   requestIsEventExist = async (event: Event.Request.Existence) => {
-    const { result } = await this.get<Event.Response.Existence>('/existence', {
+    const { result, code, messages } = await this.get<Event.Response.Existence>('/existence', {
       eventApplyUrl: event.eventApplyUrl,
     });
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
 
     return result;
   };
 
   // 이벤트 상세 조회
   requestGetEventDetail = async (eventId: number) => {
-    const { result } = await this.get<Event.Response.Detail>(`/${eventId}`);
+    const { result, code, messages } = await this.get<Event.Response.Detail>(`/${eventId}`);
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
     return result;
   };
 
   // 이벤트 등록
   requestRegisterEvent = async (values: Event.Write.DetailFormValues) => {
-    // convert type of fields
     const eventHint = values.eventHint ? values.eventHint : undefined;
     const eventImageFileId = values.eventImageFileId ? values.eventImageFileId : undefined;
     const eventThumbnailImageFileId = values.eventThumbnailImageFileId
@@ -78,13 +88,19 @@ class EventService extends Api {
       eventAnnouncementDt,
     };
 
-    const response = await this.post<Event.Response.Register, Event.Request.Register>('', data);
-    return response.result;
+    const { result, code, messages } = await this.post<
+      Event.Response.Register,
+      Event.Request.Register
+    >('', data);
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
+    return result;
   };
 
   // 이벤트 수정
   requestModifyEvent = async (eventId: number, values: Event.Write.DetailFormValues) => {
-    // convert type of fields
     const eventHint = values.eventHint ? values.eventHint : undefined;
     const eventImageFileId = values.eventImageFileId ? values.eventImageFileId : undefined;
     const eventThumbnailImageFileId = values.eventThumbnailImageFileId
@@ -99,7 +115,7 @@ class EventService extends Api {
       ? dayjs(values.eventAnnouncementDt).unix()
       : undefined;
 
-    const data: Event.Request.Register = {
+    const data: Event.Request.Modify = {
       ...values,
       eventHint,
       eventImageFileId,
@@ -110,104 +126,175 @@ class EventService extends Api {
       eventAnnouncementDt,
     };
 
-    const response = await this.put<null, Event.Request.Modify>(`/${eventId}`, data);
-    return response.result;
+    const { result, code, messages } = await this.put<null, Event.Request.Modify>(
+      `/${eventId}`,
+      data,
+    );
+    if (code !== '000000') {
+      /**
+       * 200104: 수정 가능한 시간 초과
+       * 시간이 초과되어 수정하지 못하더라도, 수정에 성공한 것처럼 해달라는 요구사항이 있음.
+       * https://www.notion.so/datau/04-20-fa66dbac15c64f9e95dcf51e4de5c845?pvs=4#bcde4bd1b6934c8e9e362ab882707ea3
+       */
+      if (code === '200104') {
+        return result;
+      }
+
+      throw new Error(messages.join(', '));
+    }
+
+    return result;
   };
 
   // 이벤트 링크 이동(응모하기) 이력 조회
   requestGetEventLinkHistory = async (eventId: number) => {
-    const { result } = await this.get<Page<Event.Response.LinkHistory>>(`/${eventId}/link-history`);
-    return result?.list;
+    const { result, code, messages } = await this.get<Page<Event.Response.LinkHistory>>(
+      `/${eventId}/link-history`,
+    );
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
+    return result.list;
   };
 
   // 이벤트 링크 이동 이력 삽입
   requestRegisterLinkHistory = async (eventId: number) => {
-    const { result } = await this.post<null, null>(`/${eventId}/link-history`);
+    const { result, code, messages } = await this.post<null, null>(`/${eventId}/link-history`);
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
     return result;
   };
 
   // 이벤트 응모 조회
   requestGetIsApply = async (eventId: number) => {
-    const { result } = await this.get<Event.Response.Apply>(`/${eventId}/apply`);
+    const { result, code, messages } = await this.get<Event.Response.Apply>(`/${eventId}/apply`);
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
     return result;
   };
 
   // 이벤트 응모 설정
   requestSetIsApply = async (eventId: number, isApply: boolean) => {
     const data: Event.Request.SetApply = { applyYn: isApply ? 'Y' : 'N' };
-    const { result } = await this.post<Event.Response.SetApply, Event.Request.SetApply>(
-      `/${eventId}/apply`,
-      data,
-    );
+    const { result, code, messages } = await this.post<
+      Event.Response.SetApply,
+      Event.Request.SetApply
+    >(`/${eventId}/apply`, data);
+
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
     return result;
   };
 
   // 이벤트 관심 조회
   requestGetEventInterest = async (eventId: number) => {
-    const { result } = await this.get<Event.Response.Interest>(`${eventId}/interest`);
+    const { result, code, messages } = await this.get<Event.Response.Interest>(
+      `${eventId}/interest`,
+    );
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
     return result;
   };
 
   // 이벤트 관심 설정
   requestSetEventInterest = async (eventId: number, isInterest: boolean) => {
     const data: Event.Request.SetInterest = { interestYn: isInterest ? 'Y' : 'N' };
-    const { result } = await this.post<null, Event.Request.SetInterest>(
+    const { result, code, messages } = await this.post<null, Event.Request.SetInterest>(
       `${eventId}/interest`,
       data,
     );
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
 
     return result;
   };
 
   // 이벤트 신고 조회
   requestGetIsReport = async (eventId: number) => {
-    const { result } = await this.get<Event.Response.Report>(`${eventId}/report`);
+    const { result, code, messages } = await this.get<Event.Response.Report>(`${eventId}/report`);
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
     return result;
   };
 
   // 이벤트 신고 등록
   requestRegisterReport = async (eventId: number, values: Event.Report.FormValues) => {
     const data: Event.Request.Report = values;
-    const { result } = await this.post<null, Event.Request.Report>(`${eventId}/reports`, data);
+    const { result, code, messages } = await this.post<null, Event.Request.Report>(
+      `${eventId}/reports`,
+      data,
+    );
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
     return result;
   };
 
   // 사용자 작성 목록 조회
   requestGetMemberWriteEventList = async (memberId: number, page: number) => {
-    const { result } = await this.get<Page<Event.Response.List>>(
+    const { result, code, messages } = await this.get<Page<Event.Response.List>>(
       `member/${memberId}?page=${page}&perPage=10`,
     );
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
     return result;
   };
 
   // 마이 이벤트 - 관심 목록 조회
   requestGetMyInterestEventList = async (page: number) => {
-    const { result } = await this.get<Page<Event.Response.List>>(
+    const { result, code, messages } = await this.get<Page<Event.Response.List>>(
       `member/my/interest?page=${page}&perPage=10`,
     );
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
     return result;
   };
 
   // 마이 이벤트 - 응모 목록 조회
   requestGetMyApplyEventList = async (page: number) => {
-    const { result } = await this.get<Page<Event.Response.List>>(
+    const { result, code, messages } = await this.get<Page<Event.Response.List>>(
       `member/my/apply?page=${page}&perPage=10`,
     );
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
     return result;
   };
 
   // 마이 이벤트 - 작성 목록 조회
   requestGetMyWriteEventList = async (page: number) => {
-    const { result } = await this.get<Page<Event.Response.List>>(
+    const { result, code, messages } = await this.get<Page<Event.Response.List>>(
       `member/my?page=${page}&perPage=10`,
     );
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
     return result;
   };
 
   /**
    * ...helpers
    */
-  convertEventDetailToFormValues = (detail: Event.Response.Detail) => {
+  convertToFormValues = (detail: Event.Response.Detail) => {
     const formValues: Event.Write.DetailFormValues = {
       // step1
       eventApplyUrl: detail.eventApplyUrl || '',

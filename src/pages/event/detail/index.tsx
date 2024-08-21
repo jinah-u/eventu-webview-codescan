@@ -68,7 +68,7 @@ const EventDetailPage = () => {
         navigate(-1);
       });
     }
-  }, [eventDetail.data, eventDetail.isLoading, navigate, openAlertNotFound]);
+  }, [eventDetail.data, eventDetail.isLoading]);
 
   // handlers
   const handleClickLink = async () => {
@@ -99,7 +99,7 @@ const EventDetailPage = () => {
 
   return (
     <>
-      {!eventDetail.isLoading && (
+      {eventDetail.data && (
         <Container.PageContainer>
           <Container.ContentContainer>
             <EventDetailHeader eventDetail={eventDetail} />

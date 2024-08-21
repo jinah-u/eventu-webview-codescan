@@ -16,7 +16,6 @@ import useEventQuery from 'queries/useEventQuery';
 import { useParams } from 'react-router-dom';
 import { PostMessageService } from 'services';
 import useEventReportModal from './component/modal/useEventReportModal.hook';
-import { AxiosError } from 'axios';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 const EventReportPage = () => {
@@ -35,18 +34,16 @@ const EventReportPage = () => {
   const formValues = watch();
   const [canSubmit, setCanSubmit] = useState<boolean>(false);
 
-  const { mutateAsync } = useEventQuery.useRegisterEventReportQuery();
+  const { mutateAsync: registerReport } = useEventQuery.useRegisterEventReportQuery();
 
   const onFormValid = async (submitValues: Event.Report.FormValues) => {
     const isConfirm = await openConfirmSubmit();
     if (isConfirm) {
       try {
-        await mutateAsync({ eventId, values: submitValues });
+        await registerReport({ eventId, values: submitValues });
         await openAlertComplete();
-      } catch (ex) {
-        if (!(ex instanceof AxiosError)) throw ex;
-        if (!ex.response?.data) throw ex;
-        await openAlertError(ex.response.data.messages.at(-1));
+      } catch (ex: any) {
+        await openAlertError(ex.message);
       }
       navigate(-2);
     }
