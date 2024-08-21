@@ -47,7 +47,7 @@ const NesesaryPointDisplay = styled('span')(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
   backgroundColor: theme.palette.brand50.main,
-  padding: '5px 12px',
+  padding: '5px 16px',
   borderRadius: '50px',
 }));
 
