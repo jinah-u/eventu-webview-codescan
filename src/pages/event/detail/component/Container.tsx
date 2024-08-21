@@ -7,7 +7,7 @@ export const PageContainer = styled(Container)`
 `;
 
 export const ContentContainer = styled(Container)`
-  height: calc(100dvh - (8px + 56px));
+  height: calc(100dvh - (8px + 76px));
   overflow-y: scroll;
   &::-webkit-scrollbar {
     display: none;
@@ -15,7 +15,8 @@ export const ContentContainer = styled(Container)`
 `;
 export const FooterContainer = styled('div')`
   padding: 4px;
-  height: 56px;
+  margin-bottom: 20px;
+  height: 76px;
   display: flex;
   gap: 4px;
   border-top: 1px solid ${({ theme }) => theme.palette.black6.main};
