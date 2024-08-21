@@ -212,13 +212,14 @@ export const kindsOfEventQuery = ({
     mustQuery: {
       rangeQuery: { event_end_dt: { gte: startRange } },
       matchQuery: { delete_yn: 'N', block_yn: 'N' },
+      termsQuery: {},
     },
   };
   if (!!applyTypeId && applyTypeId > 0 && newQuery.mustQuery?.matchQuery)
     newQuery.mustQuery.matchQuery.apply_type_id = applyTypeId;
   if (!!keywordId && keywordId > 0 && newQuery.mustQuery?.matchQuery)
     newQuery.mustQuery.matchQuery.keyword_ids = keywordId;
-  if (!!keywordId && keywordId > 0 && newQuery.mustQuery?.termsQuery)
+  if (!!keywordIds && keywordIds.length > 0 && newQuery.mustQuery?.termsQuery)
     newQuery.mustQuery.termsQuery.keyword_ids = keywordIds;
   return searchQuery(newQuery);
 };

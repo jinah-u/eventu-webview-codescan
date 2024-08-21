@@ -123,6 +123,7 @@ const PopularBrandPrize = () => {
       }
     },
     staleTime: 1000 * 60 * 10,
+    enabled: !!popularKeywords.data,
   });
 
   const handleClickBrandPrize = (keywordId: number) => {
