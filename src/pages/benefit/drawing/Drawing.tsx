@@ -123,7 +123,7 @@ const Drawing = () => {
             <div>원하는 경품을 응모해보세요!</div>
           </span>
           <span>
-            <img src={giftImg} />
+            <img src={giftImg} style={{ height: '54px' }} />
           </span>
         </SubTitle>
         <List>
