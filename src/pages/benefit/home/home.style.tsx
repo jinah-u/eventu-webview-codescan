@@ -33,12 +33,14 @@ export const ButtonLabelBox = styled('div')(() => ({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
+  padding: '20px',
 }));
 export const LabelTextBox = styled('div')(() => ({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'flex-start',
   justifyContent: 'center',
+  gap: '6px',
   '& > span': {
     margin: '0',
   },
@@ -46,10 +48,20 @@ export const LabelTextBox = styled('div')(() => ({
 export const TopText = styled('span')(({ theme }) => ({
   ...theme.typography.body1B,
   color: theme.palette.brand50.main,
+  fontFamily: 'Noto Sans KR',
+  fontSize: '16px',
+  fontStyle: 'normal',
+  fontWeight: '700',
+  lineHeight: '24px',
 }));
 export const BottomText = styled('span')(({ theme }) => ({
   ...theme.typography.body2M,
   color: theme.palette.black90.main,
+  fontFamily: 'Noto Sans KR',
+  fontSize: '14px',
+  fontStyle: 'normal',
+  fontWeight: '500',
+  lineHeight: '24px',
 }));
 export const ArrowIcon = RightArrowIcon;
 export const ListHeader = styled('div')(({ theme }) => ({
