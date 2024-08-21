@@ -1,11 +1,5 @@
 import { Divider, Stack, styled } from '@mui/material';
-import MagazineCard, { MagazineCardProps } from 'components/cards/MagazineCard';
-import main1 from 'assets/images/pages/magazine/image_main_1.png';
-import main2 from 'assets/images/pages/magazine/image_main_2.png';
-import main3 from 'assets/images/pages/magazine/image_main_3.png';
-import sub1 from 'assets/images/pages/magazine/image_sub_1.png';
-import sub2 from 'assets/images/pages/magazine/image_sub_2.png';
-import sub3 from 'assets/images/pages/magazine/image_sub_3.png';
+import MagazineCard from 'components/cards/MagazineCard';
 import { Footer, InfiniteScroll } from 'components';
 import { CustomGap } from '../friendInvit/friendInvite.style';
 import { useInfiniteQuery } from '@tanstack/react-query';
