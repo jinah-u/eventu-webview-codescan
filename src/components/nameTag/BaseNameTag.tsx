@@ -21,7 +21,7 @@ const S = {
   ThumbnailContainer2: styled('div')`
     width: 52px;
     height: 52px;
-    border-radius: 20px;
+    border-radius: 12px;
     box-shadow: 0px 0px 4px 0px rgba(0, 0, 0, 0.1);
     overflow: hidden;
     flex-shrink: 0;

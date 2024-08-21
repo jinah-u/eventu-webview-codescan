@@ -74,6 +74,7 @@ const BrandPrizeNameTag2 = ({
     ) : (
       <S.SubscriptionActiveButton buttontype="primaryFilled" onClick={onClickButton}>
         알림 받기
+        <AlertIcon />
       </S.SubscriptionActiveButton>
     )}
   </S.Container>
