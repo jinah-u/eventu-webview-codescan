@@ -34,10 +34,10 @@ const HomeInterestPrizeList = () => {
               />
             ))}
             {data.length < 5 && (
-              <HomeRoundedButton onClick={() => navigate('/mypage/interest-brand-prize')}>
-                관심 경품
-                <br />
-                등록하기
+              <HomeRoundedButton
+                iconType="add"
+                onClick={() => navigate('/mypage/interest-brand-prize')}>
+                관심경품 등록
               </HomeRoundedButton>
             )}
           </S.Content>

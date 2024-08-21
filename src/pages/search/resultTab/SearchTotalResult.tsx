@@ -49,6 +49,10 @@ const ViewMoreBtn = styled('button')(({ theme }) => ({
 const HighLight = styled('span')(({ theme }) => ({
   color: theme.palette.brand50.main,
 }));
+const DivideLine = styled(Divider)({
+  margin: '0 0 32px',
+  borderBottomWidth: 'medium',
+});
 
 const SearchTotalResult = ({
   handleClickTab,
@@ -102,7 +106,7 @@ const SearchTotalResult = ({
           )}
         </SearchResultListContainer>
       )}
-      {totalBrandPrizeCnt > 0 && totalEventCnt > 0 && <Divider style={{ margin: '0 0 32px' }} />}
+      {totalBrandPrizeCnt > 0 && totalEventCnt > 0 && <DivideLine />}
       {totalEventCnt > 0 && (
         <SearchResultListContainer>
           <ResultTitle>이벤트</ResultTitle>

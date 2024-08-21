@@ -110,7 +110,7 @@ const eventRoute: CustomRouteObject = {
       element: <BrandPrize />,
       routeEvent: {
         path: '/mypage/interest-brand-prize',
-        title: '관심 브랜드/경품',
+        title: '브랜드/경품',
         eventType: 'push',
         direction: 'left',
         leftBtn: { type: 'back' },

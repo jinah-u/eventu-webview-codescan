@@ -28,9 +28,33 @@ export interface EventCardProps extends CardProps {
   image?: string;
 }
 
+const EventCardContent = styled(CardContent)({
+  display: 'grid',
+  gap: '12px',
+});
 const EventCardImg = styled(AspectRatioImage)`
   border-radius: 12px;
 `;
+const ContentBox = styled(Box)({
+  display: 'grid',
+  gap: '8px',
+  overflow: 'hidden',
+  whiteSpace: 'nowrap',
+});
+const DescBox = styled(Box)({
+  display: 'grid',
+  gap: 4,
+});
+const Title = styled('div')(({ theme }) => ({
+  ...theme.typography.body1M,
+  textOverflow: 'ellipsis',
+  overflow: 'hidden',
+}));
+const SubTitleBox = styled(Box)({
+  display: 'flex',
+  justifyContent: 'left',
+  gap: '8px',
+});
 const PlatformIconWrapper = styled('div')`
   width: 32px;
   height: 32px;
@@ -44,17 +68,6 @@ const PlatformIcon = styled('img')`
   width: 20px;
   height: 20px;
 `;
-const DescBox = styled(Box)({
-  display: 'grid',
-  gap: '6px',
-  overflow: 'hidden',
-  whiteSpace: 'nowrap',
-});
-const DescBottomBox = styled(Box)({
-  display: 'flex',
-  justifyContent: 'left',
-  gap: '8px',
-});
 const EventChipsList = styled(Box)({
   display: 'flex',
   gap: '8px',
@@ -62,21 +75,6 @@ const EventChipsList = styled(Box)({
   scrollbarWidth: 'none',
   webkitScrollbar: 'none',
 });
-const EventCardContent = styled(CardContent)({
-  display: 'grid',
-  gap: '12px',
-});
-const EventCardTitle = styled(Typography)(() => ({
-  width: '100%',
-  textOverflow: 'ellipsis',
-  overflow: 'hidden',
-  wordBreak: 'break-word',
-  display: '-webkit-box',
-  lineClamp: 2,
-  boxOrient: 'vertical',
-  webkitLineClamp: 2,
-  webkitBoxOrient: 'vertical',
-}));
 
 const EventCard = ({
   image,
@@ -105,7 +103,18 @@ const EventCard = ({
           src={cardImg}
           onError={() => setCardImg(fallbackCardImg)}
         />
-        <DescBox>
+        <ContentBox>
+          <DescBox>
+            <Title>{eventNm}</Title>
+            <SubTitleBox>
+              <EventUTypography typographyKey="body3M" colorKey="brand50">
+                {dateTimeUtils.eventEndDateCalculation(eventEndDt)}
+              </EventUTypography>
+              <EventUTypography typographyKey="body3" colorKey="black40">
+                {participants}명 참여중
+              </EventUTypography>
+            </SubTitleBox>
+          </DescBox>
           <EventChipsList>
             {!!applyPlatformIconUrl && (
               <PlatformIconWrapper>
@@ -117,16 +126,7 @@ const EventCard = ({
             ))}
             {!!applyTypeLabel && <EventUChip label={applyTypeLabel} chiptype="filled" />}
           </EventChipsList>
-          <EventCardTitle variant="body1M">{eventNm}</EventCardTitle>
-          <DescBottomBox>
-            <EventUTypography typographyKey="body3M" colorKey="brand50">
-              {dateTimeUtils.eventEndDateCalculation(eventEndDt)}
-            </EventUTypography>
-            <EventUTypography typographyKey="body3" colorKey="black40">
-              {participants}명 참여중
-            </EventUTypography>
-          </DescBottomBox>
-        </DescBox>
+        </ContentBox>
       </EventCardContent>
     </Card>
   );

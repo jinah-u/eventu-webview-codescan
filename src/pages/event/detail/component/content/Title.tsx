@@ -104,17 +104,11 @@ const Title = ({ eventDetail }: TitleProps) => {
               </>
             )}
             <EventUTypography typographyKey="body2" colorKey="black50">
-              마감
-            </EventUTypography>
-            <EventUTypography typographyKey="body2" colorKey="black90">
-              {dateTimeUtils.YYYYMMDD(eventDetail.data.eventEndDt)}
+              마감 {dateTimeUtils.YYYYMMDD(eventDetail.data.eventEndDt)}
             </EventUTypography>
             <S.Dividers.Vertical />
             <EventUTypography typographyKey="body2" colorKey="black50">
-              조회수
-            </EventUTypography>
-            <EventUTypography typographyKey="body2" colorKey="black90">
-              {eventDetail.data.eventViews}
+              조회수 {eventDetail.data.eventViews}
             </EventUTypography>
           </S.Containers.TitleLine3>
         </>

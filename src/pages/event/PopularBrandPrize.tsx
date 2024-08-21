@@ -33,20 +33,23 @@ const TitleWrapper = styled('div')({
   height: '64px',
 });
 const EventListWrapper = styled('div')({
-  padding: '0 20px 24px',
+  padding: '0 20px 65px',
 });
 const EventItemsWrapper = styled('div')({
   display: 'grid',
   rowGap: '16px',
   marginBottom: '16px',
 });
+const DivideLine = styled(Divider)({
+  borderWidth: '4px',
+});
 
 const PopularBrandPrize = () => {
-  const [searchParmas] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const navigate = useCustomNavigate();
   const listContentsRef = useRef<HTMLDivElement>(null);
 
-  const selectedKeywordId = Number(searchParmas.get('keywordId')) || 0;
+  const selectedKeywordId = Number(searchParams.get('keywordId')) || 0;
 
   const [timestamp, setTimestamp] = useState<number>(Date.now());
 
@@ -186,7 +189,7 @@ const PopularBrandPrize = () => {
           </EventUBtn>
         </BtnContainer>
       </>
-      <Divider />
+      <DivideLine />
       <InfiniteScroll useInfiniteQueryResult={popularBrandPrizeEvents}>
         {popularBrandPrizeEvents.data?.pages[0].total.value > 0 ? (
           <>

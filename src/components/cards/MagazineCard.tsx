@@ -6,6 +6,7 @@ import { BrandPrizeItemProps } from 'components/lists/brandPrizeList/BrandPrizeI
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 export interface MagazineCardProps {
+  id?: number;
   title: ReactNode;
   mainImg?: string;
   prizes?: BrandPrizeItemProps[];
@@ -15,18 +16,23 @@ const MagazineCardStyle = styled(Card)({
   padding: 0,
   boxShadow: 'none',
   background: 'none',
+  gap: 'unset',
 });
 const MagazineCardHeader = styled(CardHeader)(({ theme }) => ({
+  marginBottom: '20px',
   color: theme.palette.black90.main,
 }));
-const MagazineCardMedia = styled(CardMedia)({});
+const MagazineCardMedia = styled(CardMedia)({
+  marginBottom: '10px',
+  boxShadow: '0px 0px 4px 0px rgba(0, 0, 0, 0.10)',
+});
 
-const MagazineCard = ({ title, mainImg = defaultImg, prizes }: MagazineCardProps) => {
+const MagazineCard = ({ id, title, mainImg = defaultImg, prizes }: MagazineCardProps) => {
   const navigate = useCustomNavigate();
   return (
-    <MagazineCardStyle onClick={() => navigate(`/benefit/magazine/0`)}>
+    <MagazineCardStyle>
       <MagazineCardHeader title={title} />
-      <MagazineCardMedia src={mainImg} />
+      <MagazineCardMedia src={mainImg} onClick={() => navigate(`/benefit/magazine/${id}`)} />
       <BrandPrizeList listType="magazine" items={prizes ?? []} />
     </MagazineCardStyle>
   );

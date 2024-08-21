@@ -12,7 +12,7 @@ export const HomeContentContainer = styled('div')`
     padding: 32px 0;
   }
   & > * + * {
-    border-top: 1px solid ${({ theme }) => theme.palette.black6.main};
+    border-top: 8px solid ${({ theme }) => theme.palette.black6.main};
   }
 
   margin-bottom: calc(70px - 32px);

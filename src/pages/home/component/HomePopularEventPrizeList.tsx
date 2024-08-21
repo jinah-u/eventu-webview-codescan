@@ -12,10 +12,12 @@ const HomeEventPrizeListContainer = styled('div')({
   gap: 20,
 });
 const ListContents = styled('div')({
+  position: 'relative',
+  top: '-2px',
   display: 'flex',
   gap: 10,
   overflow: 'scroll',
-  padding: '0 20px',
+  padding: '2px 20px 0',
   scrollbarWidth: 'none',
   webkitScrollbar: 'none',
 });
@@ -41,7 +43,7 @@ const HomePopularEventPrizeList = () => {
                   isRank
                 />
               ))}
-              <HomeRoundedButton onClick={() => navigate(`/event/popular/0`)}>
+              <HomeRoundedButton iconType="arrowRight" onClick={() => navigate(`/event/popular/0`)}>
                 더보기
               </HomeRoundedButton>
             </ListContents>

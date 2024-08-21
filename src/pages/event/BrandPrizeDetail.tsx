@@ -13,7 +13,6 @@ import NoEventContainer from '../../components/lists/NoEventContainer';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import BrandPrizeNameTag from '../../components/nameTag/BrandPrizeNameTag';
 import useKeywordQuery from '../../queries/useKeywordQuery';
-
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { eventStore } from '../../stores';
 
@@ -41,12 +40,12 @@ const EventItemsWrapper = styled('div')({
 
 const BrandPrizeDetail = () => {
   const params = useParams();
+  const [searchParams] = useSearchParams();
   const navigate = useCustomNavigate();
-  const [searchParmas] = useSearchParams();
   const webNavigate = useNavigate();
 
   const keywordId = Number(params.keywordId);
-  const applyTypeId = Number(searchParmas.get('applyTypeId')) || 0;
+  const applyTypeId = Number(searchParams.get('applyTypeId')) || 0;
 
   const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
   const [timestamp, setTimestamp] = useState<number>(Date.now());

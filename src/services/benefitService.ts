@@ -1,5 +1,7 @@
 import Api from './api';
 import { HavePointResponse } from './pointService';
+import { MagazineItem, MagazineListRequest } from '../types/magazine';
+import { Page } from '../types/pagination';
 
 export interface InformationOfAttendance {
   attendanceCount: number;
@@ -61,5 +63,26 @@ class BenefitService extends Api {
     this.post<HavePointResponse, FindHiddenCardRequest>(`/feed/hidden-card`, request);
   viewMagazine = async (request: ViewMagazineRequest) =>
     this.get<HavePointResponse>(`/magazine`, request);
+
+  getMagazineList = async (params: MagazineListRequest) => {
+    const { page, perPage } = params;
+    const response = await this.get<Page<MagazineItem>>(
+      `/magazine?page=${page}&perPage=${perPage}`,
+    );
+    if (response.code === '000000') {
+      return response.result;
+    } else {
+      throw new Error(response.messages.join(', '));
+    }
+  };
+
+  getMagazineById = async (magazineId: number) => {
+    const response = await this.get<MagazineItem>(`/magazine/${magazineId}`);
+    if (response.code === '000000') {
+      return response.result;
+    } else {
+      throw new Error(response.messages.join(', '));
+    }
+  };
 }
 export default BenefitService;

@@ -1,27 +1,40 @@
 import { Button, ButtonProps, styled } from '@mui/material';
-import { CircleArrowIcon } from 'assets/icons/ArrowIcon';
+import { ArrowIcon } from 'assets/icons/ArrowIcon';
+import { ReactComponent as AddIcon } from 'assets/icons/ico_add.svg';
 
 const S = {
   Container: styled(Button)(({ theme }) => ({
     minWidth: 100,
+    gap: 8,
     width: '100%',
     ...theme.typography.body3M,
-    color: theme.palette.brand50.main,
+    color: theme.palette.black50.main,
     display: 'flex',
     flexDirection: 'column',
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 8,
     textAlign: 'center',
   })),
+  Icon: {
+    Wrapper: styled('span')(({ theme }) => ({
+      borderRadius: 50,
+      padding: 10,
+      backgroundColor: theme.palette.black6.main,
+    })),
+  },
 };
 
-interface HomeRoundedButtonProps extends ButtonProps {}
+interface HomeRoundedButtonProps extends ButtonProps {
+  iconType: 'arrowRight' | 'add';
+}
 
-export const HomeRoundedButton = ({ children, ...props }: HomeRoundedButtonProps) => {
+export const HomeRoundedButton = ({ iconType, children, ...props }: HomeRoundedButtonProps) => {
   return (
     <S.Container {...props}>
-      <CircleArrowIcon tail />
+      <S.Icon.Wrapper>
+        {iconType === 'arrowRight' && <ArrowIcon tail height={16} />}
+        {iconType === 'add' && <AddIcon height={16} display="block" />}
+      </S.Icon.Wrapper>
       {children}
     </S.Container>
   );
