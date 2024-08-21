@@ -1,6 +1,7 @@
 import { styled } from '@mui/material';
 import { ReactComponent as RightArrowIcon } from 'assets/icons/benefit_mission_right_arrow.svg';
 import btnBg from 'assets/images/pages/benefit/lucky_prize_bg.png';
+import { eventUColor } from '../../../constants/colors';
 
 export const Container = styled('div')(() => ({ padding: '0 20px' }));
 export const HavePointBox = styled('div')(() => ({
@@ -68,7 +69,13 @@ export const ListHeader = styled('div')(({ theme }) => ({
   color: theme.palette.black50.main,
   marginBottom: 20,
 }));
-export const ItemImg = styled('img')(() => ({}));
+export const ItemImg = styled('img')(() => ({
+  width: '64px',
+  height: '64px',
+  borderRadius: '12px',
+  padding: '14px',
+  background: eventUColor.black2,
+}));
 export const ListItemBox = styled('button')(() => ({
   display: 'grid',
   gridTemplateColumns: '64px auto 24px',

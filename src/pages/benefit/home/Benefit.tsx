@@ -41,7 +41,7 @@ const Benefit = () => {
     },
   ];
   return (
-    <Stack divider={<Divider style={{ borderColor: 'white' }} />}>
+    <Stack divider={<Divider style={{ borderColor: 'white', margin: '20px 0' }} />}>
       {' '}
       {/*FIXME :: css*/}
       <S.Container>
