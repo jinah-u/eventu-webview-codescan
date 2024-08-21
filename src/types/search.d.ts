@@ -27,11 +27,12 @@ declare module 'Search' {
   }
 
   interface BrandPrizeRequest extends SearchCommonOptions {
-    applyTypeId: number;
+    applyTypeId?: number;
+    categoryId?: number;
   }
 
   interface EventRequest extends SearchCommonOptions {
-    applyTypeId: number;
+    applyTypeId?: number;
     keywordId?: number;
   }
 
@@ -66,6 +67,7 @@ declare module 'Search' {
     queryType: SearchQueryType;
     searchWord?: string;
     applyTypeId?: number;
+    categoryId?: number;
     keywordId?: number;
     eventIds?: number[];
     randomSeed?: number;
@@ -101,6 +103,7 @@ declare module 'Search' {
     apply_type_id?: number;
     apply_type_ids?: number;
     keyword_ids?: number;
+    category_id?: number;
   }
 
   interface TermsQueryOptions {

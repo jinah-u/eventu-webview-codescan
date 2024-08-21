@@ -4,8 +4,6 @@ import {
   FeedRequest,
   MatchQueryOptions,
   MultiMatchType,
-  RangeQueryOptions,
-  SearchByEventIdRequest,
   SearchQuery,
   SearchQueryOptions,
   SortQueryOptions,
@@ -176,6 +174,7 @@ export const brandPrizeQuery = ({
   resultColumn,
   timestamp,
   applyTypeId,
+  categoryId,
 }: BrandPrizeRequest) => {
   const newQuery: SearchQueryOptions = {
     size: size,
@@ -187,6 +186,8 @@ export const brandPrizeQuery = ({
   };
   if (!!applyTypeId && applyTypeId > 0 && newQuery.mustQuery?.matchQuery)
     newQuery.mustQuery.matchQuery.apply_type_ids = applyTypeId;
+  if (!!categoryId && categoryId > 0 && newQuery.mustQuery?.matchQuery)
+    newQuery.mustQuery.matchQuery.category_id = categoryId;
   return searchQuery(newQuery);
 };
 
