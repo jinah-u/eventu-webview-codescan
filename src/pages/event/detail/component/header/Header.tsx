@@ -78,7 +78,7 @@ const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
       return openToSnackbar('작성 후 1시간 이내로만 수정이 가능해요');
     }
 
-    const detailFormValues = eventService.convertEventDetailToFormValues(detail);
+    const detailFormValues = eventService.convertToFormValues(detail);
     navigate(`/event/${detail.eventId}/modify`, { state: { detailFormValues } });
   };
 
