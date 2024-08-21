@@ -37,7 +37,7 @@ const HomePopularEventPrizeList = () => {
                   key={item.keywordId}
                   title={item.keywordNm}
                   image={item.thumbnailImgUrl}
-                  onClick={() => navigate(`/event/popular/${item.keywordId}`)}
+                  onClick={() => navigate(`/event/popular?keywordId=${item.keywordId}`)}
                   rank={index + 1}
                   textAlign={'left'}
                   isRank
