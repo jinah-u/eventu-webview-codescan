@@ -69,7 +69,10 @@ export const ListHeader = styled('div')(({ theme }) => ({
   color: theme.palette.black50.main,
   marginBottom: 20,
 }));
-export const ItemImg = styled('img')(() => ({
+
+export const ItemImg = styled('img')(() => ({}));
+
+export const LabelItemImg = styled('img')(() => ({
   width: '64px',
   height: '64px',
   borderRadius: '12px',
