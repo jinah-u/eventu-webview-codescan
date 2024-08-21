@@ -1,6 +1,6 @@
 import Api from './api';
 import { HavePointResponse } from './pointService';
-import { MagazineItem, MagazineListRequest } from '../types/magazine';
+import { MagazineCategory, MagazineItem, MagazineListRequest } from '../types/magazine';
 import { Page } from '../types/pagination';
 
 export interface InformationOfAttendance {
@@ -78,6 +78,24 @@ class BenefitService extends Api {
 
   getMagazineById = async (magazineId: number) => {
     const response = await this.get<MagazineItem>(`/magazine/${magazineId}`);
+    if (response.code === '000000') {
+      return response.result;
+    } else {
+      throw new Error(response.messages.join(', '));
+    }
+  };
+
+  getHomeMagazineList = async () => {
+    const response = await this.get<MagazineItem[]>(`/magazine/home`);
+    if (response.code === '000000') {
+      return response.result;
+    } else {
+      throw new Error(response.messages.join(', '));
+    }
+  };
+
+  getHomeMagazineCategories = async () => {
+    const response = await this.get<MagazineCategory[]>(`/magazine/home/category`);
     if (response.code === '000000') {
       return response.result;
     } else {

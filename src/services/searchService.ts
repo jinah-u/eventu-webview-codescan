@@ -52,6 +52,7 @@ class SearchService {
     applyTypeId,
     categoryId,
     keywordId,
+    keywordIds,
     eventIds,
     randomSeed,
   }: SearchOptions) => {
@@ -66,6 +67,7 @@ class SearchService {
       applyTypeId: applyTypeId,
       categoryId: categoryId,
       keywordId: keywordId,
+      keywordIds: keywordIds,
       eventIds: eventIds,
       index: index,
       randomSeed: randomSeed,
@@ -87,6 +89,7 @@ class SearchService {
     applyTypeId,
     categoryId,
     keywordId,
+    keywordIds,
     eventIds,
     randomSeed,
   }: SearchOptions) => {
@@ -101,6 +104,7 @@ class SearchService {
       applyTypeId: applyTypeId,
       categoryId: categoryId,
       keywordId: keywordId,
+      keywordIds: keywordIds,
       eventIds: eventIds,
       index: index,
       randomSeed: randomSeed,
