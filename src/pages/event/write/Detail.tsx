@@ -26,14 +26,13 @@ import FatRadio from './component/form-control/FatRadio';
 import EventUHtmlSelect from 'components/forms/EventUHtmlSelect';
 import EventUHtmlDatePicker from 'components/forms/EventUHtmlDatePicker';
 import EventUHtmlPhotoPicker from 'components/forms/EventUHtmlPhotoPicker';
-import { ObjectSchema, ValidationError } from 'yup';
+import { ObjectSchema } from 'yup';
 import useEventQuery from 'queries/useEventQuery';
 import EventUPhotoPicker from 'components/forms/EventUPhotoPicker';
 import { PostMessageService } from 'services';
 import { dateTimeUtils, fileUtils, parserUtils } from 'utils';
 import useDetailFormModal from './hook/useEventWriteModal';
 import useImgCrop from 'hooks/useImgCrop.hook';
-import { AxiosError } from 'axios';
 import KeywordControl from 'components/keywordControl/KeywordControl';
 import { useParams } from 'react-router-dom';
 import { detailFormDefaultValues, UPLOAD } from 'constants/eventWrite';
@@ -109,10 +108,7 @@ const EventWriteDetailPage = () => {
             navigate(`/event/${result.eventId}`, { replace: true });
           })
           .catch(ex => {
-            if (!(ex instanceof AxiosError)) throw ex;
-            if (!ex.response?.data) throw ex;
-            const response = ex.response.data;
-            openAlertError(response.messages);
+            openAlertError(ex.message);
           });
     }
     // 수정
@@ -126,22 +122,7 @@ const EventWriteDetailPage = () => {
             navigate(-1);
           })
           .catch(async ex => {
-            if (!(ex instanceof AxiosError)) throw ex;
-            if (!ex.response?.data) throw ex;
-
-            const response = ex.response.data;
-            /**
-             * 200104: 수정 가능한 시간 초과
-             * 시간이 초과되어 수정하지 못하더라도, 수정에 성공한 것처럼 해달라는 요구사항이 있음.
-             * https://www.notion.so/datau/04-20-fa66dbac15c64f9e95dcf51e4de5c845?pvs=4#bcde4bd1b6934c8e9e362ab882707ea3
-             */
-            if (response.code === '200104') {
-              await openAlertModifyComplete();
-              navigate(-1);
-              return;
-            }
-
-            openAlertError(response.messages);
+            openAlertError(ex.message);
           });
     }
   };
@@ -160,18 +141,18 @@ const EventWriteDetailPage = () => {
   };
 
   const doApiValidateApplyUrl = async (applyUrl: string) => {
-    try {
-      await applyUrlApiSchema.validate(applyUrl);
-      return true;
-    } catch (ex) {
-      if (ex instanceof ValidationError) {
+    const isValid = await applyUrlApiSchema
+      .validate(applyUrl)
+      .then(() => {
+        return true;
+      })
+      .catch(ex => {
         setCurrentStep(1);
         setError('eventApplyUrl', { message: ex.message });
         return false;
-      } else {
-        throw ex;
-      }
-    }
+      });
+
+    return isValid;
   };
 
   // 썸네일 이미지 삭제 시
