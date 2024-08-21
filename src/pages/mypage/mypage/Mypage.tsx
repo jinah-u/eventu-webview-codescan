@@ -43,7 +43,7 @@ const Mypage = () => {
     const isOpenMarketing = Cookies.get('MarketingPushModal');
     if (data?.code === '000000' && !isOpenMarketing) {
       postMessageService.postMessage({ type: 'open-marketing-push', payload: {} });
-      const expiresTimestamp = dayjs().add(1, 'day').set('hour', 0).set('minute', 0).toDate();
+      const expiresTimestamp = dayjs().add(2, 'day').set('hour', 0).set('minute', 0).toDate();
       Cookies.set('MarketingPushModal', 'Y', { expires: expiresTimestamp });
     }
   }, [data]);
