@@ -31,7 +31,7 @@ const BottomContainer = styled('div')(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
   padding: '16px',
-  gap: '9px',
+  gap: '4px',
 }));
 const BottomLine = styled('div')({
   display: 'flex',
