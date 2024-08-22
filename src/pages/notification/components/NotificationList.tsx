@@ -21,7 +21,6 @@ interface NotificationListItemProps {
 }
 const NotificationListContainer = styled('div')(() => ({
   display: 'grid',
-  height: 72,
 }));
 const NotificationListItemBox = styled('div')<{ readDtm: string | undefined }>(
   ({ theme, readDtm }) => ({
