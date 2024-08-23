@@ -6,6 +6,7 @@ export const ItemImg = styled('img')({
   width: '64px',
   height: '64px',
   borderRadius: '12px',
+  padding: '14px',
   background: eventUColor.black2,
 });
 export const CheckIcon = Check;
