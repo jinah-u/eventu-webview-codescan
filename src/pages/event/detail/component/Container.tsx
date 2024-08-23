@@ -7,15 +7,14 @@ export const PageContainer = styled(Container)`
 `;
 
 export const ContentContainer = styled(Container)`
-  height: calc(100dvh - (8px + 76px));
+  height: calc(100dvh - (8px + 64px));
   overflow-y: scroll;
   &::-webkit-scrollbar {
     display: none;
   }
 `;
 export const FooterContainer = styled('div')`
-  padding: 4px;
-  margin-bottom: 20px;
+  padding: 8px 10px;
   height: 76px;
   display: flex;
   gap: 4px;
