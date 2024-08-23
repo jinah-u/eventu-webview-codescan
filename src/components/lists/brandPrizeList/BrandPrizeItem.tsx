@@ -15,6 +15,7 @@ export interface BrandPrizeItemProps {
 const BrandPrizeItemContainer = styled('div')(() => ({
   width: '100%',
   minWidth: 100,
+  maxWidth: 100,
   display: 'inline-block',
 }));
 const BrandPrizeImgContainer = styled('div')<{ isSelect: boolean }>(({ theme, isSelect }) => ({
@@ -29,6 +30,8 @@ const BrandPrizeImgContainer = styled('div')<{ isSelect: boolean }>(({ theme, is
   boxShadow: '0px 0px 4px 0px rgba(0, 0, 0, 0.10)',
   aspectRatio: '1 / 1',
   overflow: 'hidden',
+  maxHeight: '100px',
+  maxWidth: '100px',
   // backgroundColor: 'white'
 }));
 const BrandPrizeItemImg = styled('img')({

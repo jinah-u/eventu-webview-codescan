@@ -5,6 +5,7 @@ import { ReactComponent as AddIcon } from 'assets/icons/ico_add.svg';
 const S = {
   Container: styled(Button)(({ theme }) => ({
     minWidth: 100,
+    maxWidth: 100,
     gap: 8,
     width: '100%',
     ...theme.typography.body3M,
