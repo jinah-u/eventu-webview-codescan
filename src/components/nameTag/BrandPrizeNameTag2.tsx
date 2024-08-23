@@ -64,7 +64,7 @@ const BrandPrizeNameTag2 = ({
   <S.Container>
     <BaseNameTag2 imageUrl={imageUrl} onClickImage={onClickImage}>
       <S.SubTitle onClick={onClickTitle}>{subTitle}</S.SubTitle>
-      <S.Title onClick={onClickSubTitle}>{title}11</S.Title>
+      <S.Title onClick={onClickSubTitle}>{title}</S.Title>
     </BaseNameTag2>
     {subscribed ? (
       <S.SubscriptionButton buttontype="secondaryOutlineBlack30" onClick={onClickButton}>
