@@ -18,7 +18,9 @@ const S = {
   })),
   Icon: {
     Wrapper: styled('span')(({ theme }) => ({
-      borderRadius: 50,
+      borderRadius: '50%',
+      width: '36px',
+      height: '36px',
       padding: 10,
       backgroundColor: theme.palette.black6.main,
     })),
