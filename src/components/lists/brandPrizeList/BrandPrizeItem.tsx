@@ -7,15 +7,15 @@ export interface BrandPrizeItemProps {
   title: string;
   image?: string;
   rank?: number;
+  width?: string;
   textAlign?: CSSProperties['textAlign'];
   isRank?: boolean;
   isSelect?: boolean;
   onClick?: () => void;
 }
-const BrandPrizeItemContainer = styled('div')(() => ({
-  width: '100%',
+const BrandPrizeItemContainer = styled('div')((props: { width?: string }) => ({
+  width: props.width ? props.width : '100%',
   minWidth: 100,
-  maxWidth: 100,
   display: 'inline-block',
 }));
 const BrandPrizeImgContainer = styled('div')<{ isSelect: boolean }>(({ theme, isSelect }) => ({
@@ -30,8 +30,6 @@ const BrandPrizeImgContainer = styled('div')<{ isSelect: boolean }>(({ theme, is
   boxShadow: '0px 0px 4px 0px rgba(0, 0, 0, 0.10)',
   aspectRatio: '1 / 1',
   overflow: 'hidden',
-  maxHeight: '100px',
-  maxWidth: '100px',
   // backgroundColor: 'white'
 }));
 const BrandPrizeItemImg = styled('img')({
@@ -60,10 +58,11 @@ const BrandPrizeItem = ({
   textAlign = 'center',
   isRank = false,
   isSelect = false,
+  width,
   onClick,
 }: BrandPrizeItemProps) => {
   return (
-    <BrandPrizeItemContainer onClick={onClick}>
+    <BrandPrizeItemContainer onClick={onClick} width={width}>
       <BrandPrizeImgContainer isSelect={isSelect}>
         <BrandPrizeItemImg src={image || defaultImg} alt={title} />
       </BrandPrizeImgContainer>

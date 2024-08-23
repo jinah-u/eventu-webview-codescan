@@ -30,6 +30,7 @@ const HomeInterestPrizeList = () => {
               <BrandPrizeItem
                 title={keywordNm}
                 image={thumbnailImageUrl}
+                width="100px"
                 onClick={() => navigate(`/event/brand-prize/${keywordId}`)}
               />
             ))}
