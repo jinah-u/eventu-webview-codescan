@@ -26,7 +26,7 @@ export const LuckyPrizeButton = styled('button')(({ theme }) => ({
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
-  padding: '20px',
+  padding: '25px 20px 25px 20px',
   cursor: 'pointer',
 }));
 export const ButtonLabelBox = styled('div')(() => ({

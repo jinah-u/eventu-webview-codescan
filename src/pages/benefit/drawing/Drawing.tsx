@@ -17,11 +17,6 @@ const Container = styled('div')`
   background-color: ${eventUColor.black2};
 `;
 
-const ContainerDivider = styled(Divider)`
-  margin: 0 0 12px;
-  border-width: 2px;
-`;
-
 const MyPointWrapper = styled('div')`
   background-color: ${eventUColor.white};
   padding: 20px;
