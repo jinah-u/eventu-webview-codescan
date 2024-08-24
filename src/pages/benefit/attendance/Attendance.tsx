@@ -14,6 +14,7 @@ import attendanceBackground from '../../../assets/images/pages/benefit/attendanc
 import { styled } from '@mui/material';
 
 const HeadBox = styled(C.HeadBox)`
+  margin: 0;
   display: flex;
   flex-direction: column;
   text-align: center;
