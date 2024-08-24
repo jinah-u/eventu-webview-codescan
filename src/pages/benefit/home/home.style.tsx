@@ -67,7 +67,7 @@ export const ArrowIcon = RightArrowIcon;
 export const ListHeader = styled('div')(({ theme }) => ({
   ...theme.typography.body2M,
   color: theme.palette.black50.main,
-  marginBottom: 20,
+  marginBottom: 28,
 }));
 
 export const ItemImg = styled('img')(() => ({}));
