@@ -12,13 +12,14 @@ export const PrimaryContainer = styled('div')({
   justifyContent: 'space-between',
   background: `center / cover no-repeat url(${background})`,
 });
-export const HeadBox = styled('div')(() => ({
+export const HeadBox = styled('div')(({ theme }) => ({
+  margin: '20px 0 32px',
   display: 'flex',
   flexDirection: 'column',
   textAlign: 'center',
-  background: `center / cover no-repeat url(${attendanceBackground})`,
-  minHeight: '232px',
+  gap: 6,
 }));
+
 export const PrimaryInteractionContainer = styled('div')(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
