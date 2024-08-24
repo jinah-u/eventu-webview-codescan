@@ -10,6 +10,7 @@ import { PostMessageService } from 'services';
 import useAttendanceQuery from 'queries/useAttendanceQuery';
 import ContinualAttendance from './components/ContinualAttendance';
 import { attendanceStore } from 'stores';
+
 const Attendance = () => {
   const service = new PostMessageService();
   const { openTakePoint } = useModal(service);
@@ -37,22 +38,24 @@ const Attendance = () => {
     }
   };
   return (
-    <C.Container>
+    <>
       <C.HeadBox>
         <S.HeadTitle>매주 돌아오는 출석 이벤트</S.HeadTitle>
         <S.HeadDateRange>{dateRange()}</S.HeadDateRange>
+        <ThisWeekAttendance
+          attendanceCount={informationOfAttendance.attendanceCount}
+          isTodayCompleted={informationOfAttendance.attendanceToday}
+          attendanceClick={handleAttendanceClick}
+        />
       </C.HeadBox>
-      <ThisWeekAttendance
-        attendanceCount={informationOfAttendance.attendanceCount}
-        isTodayCompleted={informationOfAttendance.attendanceToday}
-        attendanceClick={handleAttendanceClick}
-      />
-      <ContinualAttendance handleModalOpen={openTakePoint} />
-      <ExplainFooter
-        title={explainFooterText['attendance'].title}
-        contents={explainFooterText['attendance'].contents}
-      />
-    </C.Container>
+      <C.Container>
+        <ContinualAttendance handleModalOpen={openTakePoint} />
+        <ExplainFooter
+          title={explainFooterText['attendance'].title}
+          contents={explainFooterText['attendance'].contents}
+        />
+      </C.Container>
+    </>
   );
 };
 export default Attendance;

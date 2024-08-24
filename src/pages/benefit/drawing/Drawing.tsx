@@ -70,7 +70,7 @@ const PointItem = styled(ListItem)`
 `;
 
 const Drawing = () => {
-  const { data } = useGetDrawing();
+  const { data, refetch: refetchGetDrawing } = useGetDrawing();
   const apply = useApplyDrawing();
   const { useGetCurrentHavePoint } = usePointQuery();
   const { data: myPoint, refetch: refetchHavePoint } = useGetCurrentHavePoint();
@@ -101,6 +101,7 @@ const Drawing = () => {
       })
       .finally(() => {
         refetchHavePoint();
+        refetchGetDrawing();
       });
   };
 
@@ -145,7 +146,7 @@ const Drawing = () => {
       </Container>
       <Container>
         <ExplainFooter
-          title="설명제목"
+          title="당첨 경품(쿠폰) 유의사항"
           contents={[
             <>
               물품형 교환권을 기재된 상품이 아닌 타 상품으로 교환 시, 쿠폰 가격 이상의 타 상품으로
