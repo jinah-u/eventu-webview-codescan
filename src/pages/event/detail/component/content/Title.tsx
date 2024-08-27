@@ -106,7 +106,7 @@ const Title = ({ eventDetail }: TitleProps) => {
             <EventUTypography typographyKey="body2" colorKey="black50">
               마감 {dateTimeUtils.YYYYMMDD(eventDetail.data.eventEndDt)}
             </EventUTypography>
-            <S.Dividers.Vertical />
+            <span style={{ width: '12px' }}></span> {/*FIXME :: CSS*/}
             <EventUTypography typographyKey="body2" colorKey="black50">
               조회수 {eventDetail.data.eventViews}
             </EventUTypography>

@@ -108,7 +108,7 @@ const FriendInvit = () => {
             </S.InputContainer>
           </InputField>
         </form>
-        <S.CustomGap height={40} />
+        <S.CustomGap height={20} />
         {data && (
           <InputField title="내 추천 코드">
             <S.InputContainer>

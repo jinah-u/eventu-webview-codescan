@@ -37,13 +37,13 @@ const HomePopularEventPrizeList = () => {
                   key={item.keywordId}
                   title={item.keywordNm}
                   image={item.thumbnailImgUrl}
-                  onClick={() => navigate(`/event/popular/${item.keywordId}`)}
+                  onClick={() => navigate(`/event/popular?keywordId=${item.keywordId}`)}
                   rank={index + 1}
                   textAlign={'left'}
                   isRank
                 />
               ))}
-              <HomeRoundedButton iconType="arrowRight" onClick={() => navigate(`/event/popular/0`)}>
+              <HomeRoundedButton iconType="arrowRight" onClick={() => navigate(`/event/popular`)}>
                 더보기
               </HomeRoundedButton>
             </ListContents>

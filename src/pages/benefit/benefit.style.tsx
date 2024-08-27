@@ -1,5 +1,6 @@
 import { styled } from '@mui/material';
 import background from 'assets/images/pages/benefit/mission_primary_bg.png';
+import attendanceBackground from 'assets/images/pages/benefit/attendance_bg.png';
 
 export const Container = styled('div')(() => ({
   padding: '0 20px',
@@ -11,13 +12,14 @@ export const PrimaryContainer = styled('div')({
   justifyContent: 'space-between',
   background: `center / cover no-repeat url(${background})`,
 });
-export const HeadBox = styled('div')(() => ({
+export const HeadBox = styled('div')(({ theme }) => ({
   margin: '20px 0 32px',
   display: 'flex',
   flexDirection: 'column',
   textAlign: 'center',
   gap: 6,
 }));
+
 export const PrimaryInteractionContainer = styled('div')(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',

@@ -1,6 +1,6 @@
 import { Container, styled } from '@mui/material';
 import { UseQueryResult } from '@tanstack/react-query';
-import { ReactComponent as UserProfileIcon } from 'assets/icons/ico_user_profile.svg';
+import UserProfileImg from 'assets/images/empty/empty_event_profile.png';
 import { EventUTypography } from 'components';
 import AspectRatioImage from 'components/image/AspectRatioImage';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
@@ -24,6 +24,10 @@ const S = {
       overflow: 'hidden',
     })),
   },
+  profileImg: styled('img')(({ theme }) => ({
+    width: 40,
+    height: 40,
+  })),
 };
 
 interface ProfileProps {
@@ -53,16 +57,16 @@ const Profile = ({ eventDetail }: ProfileProps) => {
     <>
       {!!eventDetail.data && !!memberProfile.data && (
         <S.Containers.Profile onClick={handleClickProfile}>
-          <S.Wrappers.ProfileImage>
-            {memberProfile.data.result?.profileImgUrl ? (
+          {memberProfile.data.result?.profileImgUrl ? (
+            <S.Wrappers.ProfileImage>
               <AspectRatioImage
                 ratio={{ x: 1, y: 1 }}
                 src={memberProfile.data.result?.profileImgUrl}
               />
-            ) : (
-              <UserProfileIcon />
-            )}
-          </S.Wrappers.ProfileImage>
+            </S.Wrappers.ProfileImage>
+          ) : (
+            <S.profileImg src={UserProfileImg} />
+          )}
           <EventUTypography typographyKey="body1M" colorKey="black90">
             {nickname}
           </EventUTypography>

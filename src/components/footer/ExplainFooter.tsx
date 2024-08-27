@@ -16,10 +16,10 @@ const FooterBox = styled(Box)(() => ({
 const FooterTitleBox = styled(Box)({
   borderRadius: '8px 8px 0 0',
   display: 'flex',
-  padding: '0 20px',
+  padding: '0',
 });
 const FooterContentsBox = styled(Box)(() => ({}));
-const FooterContentUl = styled('ul')({ margin: 0, paddingInlineStart: 0, padding: '0 20px' });
+const FooterContentUl = styled('ul')({ margin: 0, paddingInlineStart: 0, padding: '0 0' });
 const FooterContentUlLi = styled('li')({
   fontFamily: 'Noto Sans KR',
   fontSize: '12px',

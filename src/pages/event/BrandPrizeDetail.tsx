@@ -11,7 +11,7 @@ import ListTabs from '../../components/lists/ListTabs';
 import dayjs from 'dayjs';
 import NoEventContainer from '../../components/lists/NoEventContainer';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import BrandPrizeNameTag from '../../components/nameTag/BrandPrizeNameTag';
+import BrandPrizeNameTag2 from '../../components/nameTag/BrandPrizeNameTag2';
 import useKeywordQuery from '../../queries/useKeywordQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { eventStore } from '../../stores';
@@ -140,7 +140,7 @@ const BrandPrizeDetail = () => {
   return (
     <>
       <NameTagWrapper>
-        <BrandPrizeNameTag
+        <BrandPrizeNameTag2
           imageUrl={keyword.data?.thumbnailImageUrl || ''}
           subTitle={keyword.data?.keywordCategoryNm || ''}
           title={keyword.data?.keywordNm || ''}

@@ -166,7 +166,7 @@ const eventRoute: CustomRouteObject = {
       element: <PopularBrandPrizeTotal />,
       routeEvent: {
         path: '/event/popular/total',
-        title: '참여별 이벤트',
+        title: '인기 브랜드/경품',
         eventType: 'push',
         direction: 'left',
         leftBtn: { type: 'back' },

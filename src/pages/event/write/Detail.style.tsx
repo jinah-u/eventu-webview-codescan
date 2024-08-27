@@ -27,8 +27,8 @@ export const FooterContainer = styled(Container)`
   position: fixed;
   bottom: 0;
   width: 100%;
-  height: 64px;
-  padding: 4px 20px !important;
+  height: 80px;
+  padding: 4px 20px 20px 20px !important;
   background-color: ${({ theme }) => theme.palette.black2.main};
 `;
 

@@ -49,7 +49,9 @@ const PopularBrandPrize = () => {
   const navigate = useCustomNavigate();
   const listContentsRef = useRef<HTMLDivElement>(null);
 
-  const selectedKeywordId = Number(searchParams.get('keywordId')) || 0;
+  const _selectedKeywordId = Number(searchParams.get('keywordId')) || 0;
+
+  const [selectedKeywordId, setSelectedKeywordId] = useState(_selectedKeywordId);
 
   const [timestamp, setTimestamp] = useState<number>(Date.now());
 
@@ -127,8 +129,13 @@ const PopularBrandPrize = () => {
   });
 
   const handleClickBrandPrize = (keywordId: number) => {
-    if (selectedKeywordId === keywordId) navigate(`/event/popular`);
-    else navigate(`/event/popular?keywordId=${keywordId}`);
+    /*if (selectedKeywordId === keywordId) {
+      navigate(`/event/popular`);
+    }else {
+      navigate(`/event/popular?keywordId=${keywordId}`);
+    }*/
+
+    setSelectedKeywordId(keywordId);
   };
 
   const handleMoveToTotal = () => {
