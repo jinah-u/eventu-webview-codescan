@@ -36,7 +36,7 @@ export const HomeRoundedButton = ({ iconType, children, ...props }: HomeRoundedB
     <S.Container {...props}>
       <S.Icon.Wrapper>
         {iconType === 'arrowRight' && <ArrowIcon tail height={16} />}
-        {iconType === 'add' && <AddIcon height={16} display="block" />}
+        {iconType === 'add' && <AddIcon width={16} height={16} />}
       </S.Icon.Wrapper>
       {children}
     </S.Container>
