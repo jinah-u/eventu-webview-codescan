@@ -99,6 +99,16 @@ class EventService extends Api {
     return result;
   };
 
+  // 이벤트 수정 페이지 진입 가능 여부 조회
+  requestCanGoModifyPage = async (eventId: number) => {
+    const { code, messages } = await this.get<null>(`/${eventId}/can-go-modify`);
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
+    return true;
+  };
+
   // 이벤트 수정
   requestModifyEvent = async (eventId: number, values: Event.Write.DetailFormValues) => {
     const eventHint = values.eventHint ? values.eventHint : undefined;
