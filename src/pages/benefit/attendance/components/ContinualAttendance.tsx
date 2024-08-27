@@ -11,28 +11,21 @@ import { ReactComponent as CheckIcon } from 'assets/icons/ico_point_attendance.c
 import useAttendanceQuery from 'queries/useAttendanceQuery';
 import { attendanceStore } from 'stores';
 import { styled } from '@mui/material';
-import { eventUColor } from 'constants/colors';
 
 const AttendancePointWrapper = styled('div')(({ theme }) => ({
   ...theme.typography.body3,
   flexGrow: 1,
   aspectRatio: 1,
   color: theme.palette.black90.main,
+  display: 'grid',
 }));
 
-const AttendancePointBox = styled('div')(
-  ({ img }: { img: React.ReactNode }) =>
-    `
-    /*width: 98px;
-    height: 98px;*/
-    padding-bottom: calc(100% - 26px); 
-    background: center / cover no-repeat url(${img});
-    border: red 1px solid;
-    background-color: ${eventUColor.black2};
-    border-radius: 20px;
-    border: 1px solid ${eventUColor.black8};
-  `,
-);
+const AttendancePointBox = styled('div')<{ img: React.ReactNode }>(({ theme, img }) => ({
+  paddingBottom: `calc(100% - 26px)`,
+  border: `${theme.palette.black8.main} 1px solid`,
+  borderRadius: 20,
+  background: `center /cover no-repeat url(${img})`,
+}));
 
 const AttendancePointBoxEmpty = styled('div')`
   height: 26px;
@@ -142,18 +135,18 @@ const ContinualAttendance = ({ handleModalOpen }: ContinualAttendanceProps) => {
     }
   };
   useEffect(() => {
-    setList(prev =>
-      prev.map((value, index) => ({
-        ...value,
-        activate:
-          index === 0 && attendanceCount >= 3 && !attendance3Days
-            ? true
-            : index === 1 && attendanceCount >= 5 && !attendance5Days
-              ? true
-              : index === 2 && attendanceCount >= 7 && !attendance7Days,
-        completed: index === 0 ? attendance3Days : index === 1 ? attendance5Days : attendance7Days,
-      })),
-    );
+    // setList(prev =>
+    //   prev.map((value, index) => ({
+    //     ...value,
+    //     activate:
+    //       index === 0 && attendanceCount >= 3 && !attendance3Days
+    //         ? true
+    //         : index === 1 && attendanceCount >= 5 && !attendance5Days
+    //           ? true
+    //           : index === 2 && attendanceCount >= 7 && !attendance7Days,
+    //     completed: index === 0 ? attendance3Days : index === 1 ? attendance5Days : attendance7Days,
+    //   })),
+    // );
   }, [attendanceCount, attendance3Days, attendance5Days, attendance7Days]);
   return (
     <S.ContinualAttendanceBox>
