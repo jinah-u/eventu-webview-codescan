@@ -13,17 +13,12 @@ import { attendanceStore } from 'stores';
 import { styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
 
-const AttendancePointWrapper = styled('div')`
-  flex-grow: 1;
-  aspect-ratio: 1 / 1;
-  color: ${eventUColor.black90};
-  text-align: center;
-  font-family: 'Noto Sans KR';
-  font-size: 12px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 18px;
-`;
+const AttendancePointWrapper = styled('div')(({ theme }) => ({
+  ...theme.typography.body3,
+  flexGrow: 1,
+  aspectRatio: 1,
+  color: theme.palette.black90.main,
+}));
 
 const AttendancePointBox = styled('div')(
   ({ img }: { img: React.ReactNode }) =>
@@ -43,39 +38,27 @@ const AttendancePointBoxEmpty = styled('div')`
   height: 26px;
 `;
 
-const AttendancePointBoxCnt = styled('div')`
-  display: flex;
-  height: 26px;
-  flex-direction: column;
-  justify-content: center;
-  flex-shrink: 0;
-  color: ${eventUColor.black70};
-  text-align: center;
-  font-family: 'Noto Sans KR';
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 500;
-  line-height: 24px;
-  background: ${eventUColor.black8};
-  border-top-left-radius: 20px;
-  border-top-right-radius: 20px;
-`;
-
-const AttendancePointDesc = styled('div')`
-  display: flex;
-  flex-direction: row;
-  align-content: center;
-  justify-content: center;
-  align-items: center;
-  color: ${eventUColor.black90};
-  text-align: center;
-  font-family: 'Noto Sans KR';
-  font-size: 12px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 18px;
-  padding-top: 8px;
-`;
+const AttendancePointBoxCnt = styled('div')(({ theme }) => ({
+  ...theme.typography.body2M,
+  display: 'flex',
+  height: 26,
+  flexDirection: 'column',
+  justifyContent: 'center',
+  flexShrink: 0,
+  color: theme.palette.black70.main,
+  textAlign: 'center',
+  backgroundColor: theme.palette.black8.main,
+  borderRadius: '20px 20px 0 0',
+}));
+const AttendancePointDesc = styled('div')(({ theme }) => ({
+  ...theme.typography.body3,
+  display: 'flex',
+  flexDirection: 'row',
+  alignContent: 'center',
+  justifyContent: 'center',
+  color: theme.palette.black90.main,
+  paddingTop: 8,
+}));
 
 interface ContinualAttendanceProps {
   handleModalOpen: (
@@ -175,7 +158,7 @@ const ContinualAttendance = ({ handleModalOpen }: ContinualAttendanceProps) => {
   return (
     <S.ContinualAttendanceBox>
       {list.map((item, index) => (
-        <AttendancePointWrapper>
+        <AttendancePointWrapper onClick={() => handleContinualAttendanceClick(index)}>
           {item.completed ? (
             <AttendancePointBox img={item.icon.complete}>
               <AttendancePointBoxEmpty />
@@ -190,16 +173,6 @@ const ContinualAttendance = ({ handleModalOpen }: ContinualAttendanceProps) => {
           </AttendancePointDesc>
         </AttendancePointWrapper>
       ))}
-
-      {/*<S.IconBtn
-          key={index}
-          disabled={!item.activate}
-          onClick={() => handleContinualAttendanceClick(index)}>
-          <S.ContinualAttendanceIconBox activate={item.activate}>
-            {item.completed ? item.icon.complete : item.icon.incomplete}
-          </S.ContinualAttendanceIconBox>
-          <S.ContinualAttendanceIconLabel>{item.label}</S.ContinualAttendanceIconLabel>
-        </S.IconBtn>*/}
     </S.ContinualAttendanceBox>
   );
 };
