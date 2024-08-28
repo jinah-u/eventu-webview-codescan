@@ -135,18 +135,18 @@ const ContinualAttendance = ({ handleModalOpen }: ContinualAttendanceProps) => {
     }
   };
   useEffect(() => {
-    // setList(prev =>
-    //   prev.map((value, index) => ({
-    //     ...value,
-    //     activate:
-    //       index === 0 && attendanceCount >= 3 && !attendance3Days
-    //         ? true
-    //         : index === 1 && attendanceCount >= 5 && !attendance5Days
-    //           ? true
-    //           : index === 2 && attendanceCount >= 7 && !attendance7Days,
-    //     completed: index === 0 ? attendance3Days : index === 1 ? attendance5Days : attendance7Days,
-    //   })),
-    // );
+    setList(prev =>
+      prev.map((value, index) => ({
+        ...value,
+        activate:
+          index === 0 && attendanceCount >= 3 && !attendance3Days
+            ? true
+            : index === 1 && attendanceCount >= 5 && !attendance5Days
+              ? true
+              : index === 2 && attendanceCount >= 7 && !attendance7Days,
+        completed: index === 0 ? attendance3Days : index === 1 ? attendance5Days : attendance7Days,
+      })),
+    );
   }, [attendanceCount, attendance3Days, attendance5Days, attendance7Days]);
   return (
     <S.ContinualAttendanceBox>
