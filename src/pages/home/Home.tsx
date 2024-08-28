@@ -21,27 +21,14 @@ const Home = () => {
   const checkSession = useCheckSessionWithoutIntercept(true);
   const isLogin = !checkSession.isLoading && !checkSession.isError;
   const { data, isSuccess } = useGetBanner('201001', isLogin, !checkSession.isLoading);
-  const { query, isChecked, checking, openExpirePointsModal } = useExpirePoint();
+  const { query, querySuccess, isChecked, checking, openExpirePointsModal } = useExpirePoint();
 
   // 홈 팝업 배너
   useEffect(() => {
     (async () => {
-      if (isSuccess && service.isWebView) {
-        const isOpenBanner = Cookies.get('HomeBottomBanner');
-        if (!isOpenBanner) {
-          const isSelectedDontShowToday = await openHomeBanner(data?.result.list || []);
-          if (isSelectedDontShowToday) {
-            const expiresTimestamp = dayjs().add(1, 'day').set('hour', 0).set('minute', 0).toDate();
-            Cookies.set('HomeBottomBanner', 'Y', { expires: expiresTimestamp });
-          }
-        }
-      }
-    })();
-  }, [isSuccess]);
-  useEffect(() => {
-    (async () => {
-      if (query) {
+      if (query && querySuccess) {
         // 오늘 확인했는가?
+        console.debug('query', query);
         const check = await isChecked();
         if (!check) {
           // 결과가 존재하면,
@@ -53,8 +40,18 @@ const Home = () => {
           }
         }
       }
+      if (isSuccess && service.isWebView) {
+        const isOpenBanner = Cookies.get('HomeBottomBanner');
+        if (!isOpenBanner) {
+          const isSelectedDontShowToday = await openHomeBanner(data?.result.list || []);
+          if (isSelectedDontShowToday) {
+            const expiresTimestamp = dayjs().add(1, 'day').set('hour', 0).set('minute', 0).toDate();
+            Cookies.set('HomeBottomBanner', 'Y', { expires: expiresTimestamp });
+          }
+        }
+      }
     })();
-  }, [query]);
+  }, [querySuccess]);
 
   return (
     <>

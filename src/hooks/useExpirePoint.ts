@@ -9,7 +9,7 @@ const useExpirePoint = () => {
   const service = new PostMessageService();
   const { openAlert } = useModal(service);
   const { useCheckExpirePointsQuery } = usePointQuery();
-  const { data } = useCheckExpirePointsQuery();
+  const { data, isSuccess } = useCheckExpirePointsQuery();
   const { getItem, setItem } = useAppStorage();
   const navigate = useCustomNavigate();
 
@@ -34,6 +34,7 @@ const useExpirePoint = () => {
 
   return {
     query: data,
+    querySuccess: isSuccess,
     isChecked,
     checking,
     openExpirePointsModal,
