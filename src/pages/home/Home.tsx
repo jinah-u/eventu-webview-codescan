@@ -44,12 +44,12 @@ const Home = () => {
         // 오늘 확인했는가?
         const check = await isChecked();
         if (!check) {
-          // 오늘 확인으로 처리
-          await checking();
           // 결과가 존재하면,
           if (query.result) {
             // 소멸예정팝업 노출
             await openExpirePointsModal(query.result);
+            // 오늘 확인으로 처리
+            await checking();
           }
         }
       }
