@@ -7,8 +7,51 @@ import attendance7 from 'assets/images/pages/benefit/attendance7.png';
 import attendance3comp from 'assets/images/pages/benefit/attendance3comp.png';
 import attendance5comp from 'assets/images/pages/benefit/attendance5comp.png';
 import attendance7comp from 'assets/images/pages/benefit/attendance7comp.png';
+import { ReactComponent as CheckIcon } from 'assets/icons/ico_point_attendance.check.svg';
 import useAttendanceQuery from 'queries/useAttendanceQuery';
 import { attendanceStore } from 'stores';
+import { styled } from '@mui/material';
+
+const AttendancePointWrapper = styled('div')(({ theme }) => ({
+  ...theme.typography.body3,
+  flexGrow: 1,
+  aspectRatio: 1,
+  color: theme.palette.black90.main,
+  display: 'grid',
+}));
+
+const AttendancePointBox = styled('div')<{ img: React.ReactNode }>(({ theme, img }) => ({
+  paddingBottom: `calc(100% - 26px)`,
+  border: `${theme.palette.black8.main} 1px solid`,
+  borderRadius: 20,
+  background: `center /cover no-repeat url(${img})`,
+}));
+
+const AttendancePointBoxEmpty = styled('div')`
+  height: 26px;
+`;
+
+const AttendancePointBoxCnt = styled('div')(({ theme }) => ({
+  ...theme.typography.body2M,
+  display: 'flex',
+  height: 26,
+  flexDirection: 'column',
+  justifyContent: 'center',
+  flexShrink: 0,
+  color: theme.palette.black70.main,
+  textAlign: 'center',
+  backgroundColor: theme.palette.black8.main,
+  borderRadius: '20px 20px 0 0',
+}));
+const AttendancePointDesc = styled('div')(({ theme }) => ({
+  ...theme.typography.body3,
+  display: 'flex',
+  flexDirection: 'row',
+  alignContent: 'center',
+  justifyContent: 'center',
+  color: theme.palette.black90.main,
+  paddingTop: 8,
+}));
 
 interface ContinualAttendanceProps {
   handleModalOpen: (
@@ -20,7 +63,9 @@ interface ContinualAttendanceType {
   icon: { complete: React.ReactNode; incomplete: React.ReactNode };
   completed: boolean;
   activate: boolean;
+  point: number;
 }
+
 type ContinualAttendanceList = ContinualAttendanceType[];
 const ContinualAttendance = ({ handleModalOpen }: ContinualAttendanceProps) => {
   const {
@@ -32,21 +77,24 @@ const ContinualAttendance = ({ handleModalOpen }: ContinualAttendanceProps) => {
   const [list, setList] = useState<ContinualAttendanceList>([
     {
       label: '3회 연속',
-      icon: { complete: <S.Img src={attendance3comp} />, incomplete: <S.Img src={attendance3} /> },
+      icon: { complete: attendance3comp, incomplete: attendance3 },
       completed: false,
       activate: false,
+      point: 20,
     },
     {
       label: '5회 연속',
-      icon: { complete: <S.Img src={attendance5comp} />, incomplete: <S.Img src={attendance5} /> },
+      icon: { complete: attendance5comp, incomplete: attendance5 },
       completed: false,
       activate: false,
+      point: 50,
     },
     {
       label: '7회 연속',
-      icon: { complete: <S.Img src={attendance7comp} />, incomplete: <S.Img src={attendance7} /> },
+      icon: { complete: attendance7comp, incomplete: attendance7 },
       completed: false,
       activate: false,
+      point: 100,
     },
   ]);
   const handleContinualAttendanceClick = async (index: number) => {
@@ -87,31 +135,36 @@ const ContinualAttendance = ({ handleModalOpen }: ContinualAttendanceProps) => {
     }
   };
   useEffect(() => {
-    setList(prev =>
-      prev.map((value, index) => ({
-        ...value,
-        activate:
-          index === 0 && attendanceCount >= 3 && !attendance3Days
-            ? true
-            : index === 1 && attendanceCount >= 5 && !attendance5Days
-              ? true
-              : index === 2 && attendanceCount >= 7 && !attendance7Days,
-        completed: index === 0 ? attendance3Days : index === 1 ? attendance5Days : attendance7Days,
-      })),
-    );
+    // setList(prev =>
+    //   prev.map((value, index) => ({
+    //     ...value,
+    //     activate:
+    //       index === 0 && attendanceCount >= 3 && !attendance3Days
+    //         ? true
+    //         : index === 1 && attendanceCount >= 5 && !attendance5Days
+    //           ? true
+    //           : index === 2 && attendanceCount >= 7 && !attendance7Days,
+    //     completed: index === 0 ? attendance3Days : index === 1 ? attendance5Days : attendance7Days,
+    //   })),
+    // );
   }, [attendanceCount, attendance3Days, attendance5Days, attendance7Days]);
   return (
     <S.ContinualAttendanceBox>
       {list.map((item, index) => (
-        <S.IconBtn
-          key={index}
-          disabled={!item.activate}
-          onClick={() => handleContinualAttendanceClick(index)}>
-          <S.ContinualAttendanceIconBox activate={item.activate}>
-            {item.completed ? item.icon.complete : item.icon.incomplete}
-          </S.ContinualAttendanceIconBox>
-          <S.ContinualAttendanceIconLabel>{item.label}</S.ContinualAttendanceIconLabel>
-        </S.IconBtn>
+        <AttendancePointWrapper onClick={() => handleContinualAttendanceClick(index)}>
+          {item.completed ? (
+            <AttendancePointBox img={item.icon.complete}>
+              <AttendancePointBoxEmpty />
+            </AttendancePointBox>
+          ) : (
+            <AttendancePointBox img={item.icon.incomplete}>
+              <AttendancePointBoxCnt>{item.point}p</AttendancePointBoxCnt>
+            </AttendancePointBox>
+          )}
+          <AttendancePointDesc>
+            {item.label} {item.completed && <CheckIcon />}
+          </AttendancePointDesc>
+        </AttendancePointWrapper>
       ))}
     </S.ContinualAttendanceBox>
   );

@@ -6,7 +6,7 @@ export const Page = styled('div')`
 `;
 
 export const Content = styled('div')`
-  height: calc(100dvh - (8px + 56px));
+  height: calc(100dvh - (8px + 72px));
   overflow-y: scroll;
   padding: 20px;
 
@@ -16,7 +16,7 @@ export const Content = styled('div')`
 `;
 
 export const Footer = styled('div')`
-  padding: 4px 20px;
+  padding: 4px 20px 20px 20px;
   height: 56px;
 `;
 

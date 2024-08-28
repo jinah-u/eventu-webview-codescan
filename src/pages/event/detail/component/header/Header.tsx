@@ -61,21 +61,15 @@ const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
     setMenuAnchor(ev.currentTarget);
   };
 
-  const handleClickModify = () => {
+  const handleClickModify = async () => {
     setMenuAnchor(null);
-    const detail = eventDetail.data;
 
-    if (!detail) {
-      return openToSnackbar('이벤트를 불러오는 중이에요');
-    }
-    if (detail.eventApplicants > 0) {
-      return openToSnackbar('사람들이 참여한 이벤트는 수정이 불가능해요');
-    }
-    if (detail.verifyYn === 'Y') {
-      return openToSnackbar('검수가 완료된 이벤트는 수정할 수 없어요');
-    }
-    if (detail.registerDtm + 60 * 60 < dayjs().unix()) {
-      return openToSnackbar('작성 후 1시간 이내로만 수정이 가능해요');
+    const detail = eventDetail.data!;
+
+    try {
+      await eventService.requestCanGoModifyPage(detail.eventId);
+    } catch (ex: any) {
+      return openToSnackbar(ex.message);
     }
 
     const detailFormValues = eventService.convertToFormValues(detail);
@@ -84,6 +78,7 @@ const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
 
   const handleClickReport = () => {
     setMenuAnchor(null);
+
     if (isReportedEvent.data!.reportYn === 'Y') {
       return openToSnackbar('이미 신고 접수된 게시글이에요');
     }

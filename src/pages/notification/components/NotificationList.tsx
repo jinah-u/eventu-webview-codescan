@@ -21,7 +21,6 @@ interface NotificationListItemProps {
 }
 const NotificationListContainer = styled('div')(() => ({
   display: 'grid',
-  height: 72,
 }));
 const NotificationListItemBox = styled('div')<{ readDtm: string | undefined }>(
   ({ theme, readDtm }) => ({
@@ -60,7 +59,12 @@ const Keyword = styled('span')(({ theme }) => ({
 const NotificationTypeWord = styled('span')<{ notificationType: NotificationType | undefined }>(
   ({ theme, notificationType }) => ({
     ...theme.typography.body3,
-    color: notificationType === 'new' ? theme.palette.blue.main : theme.palette.red.main,
+    color:
+      notificationType === 'new'
+        ? theme.palette.blue.main
+        : notificationType === 'winner'
+          ? theme.palette.brand50.main
+          : theme.palette.red.main,
   }),
 );
 const DeliveredTime = styled('div')(({ theme }) => ({
@@ -80,7 +84,7 @@ const transferNotiTypeToString = (notificationType: NotificationType | undefined
   switch (notificationType) {
     case 'new':
       return 'NEW';
-    case 'expire':
+    case 'endline':
       return '마감임박';
     case 'winner':
       return '당첨자 발표';

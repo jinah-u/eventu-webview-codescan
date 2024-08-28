@@ -9,6 +9,7 @@ declare module AppStorage {
     | 'isFirstVisit'
     | 'isFirstLogin'
     | 'homeBanner'
+    | 'eventLink'
     | 'tempSave';
   type StorageEventType = 'set' | 'get' | 'remove' | 'clear' | 'temp-save';
 
@@ -31,4 +32,7 @@ declare module AppStorage {
   }
 
   interface HomeBannerData extends Data {}
+  interface EventLinkData extends Data {
+    linkCount: number;
+  }
 }

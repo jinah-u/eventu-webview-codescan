@@ -1,6 +1,5 @@
-import styled from '@emotion/styled';
-import { Button, ButtonProps } from '@mui/material';
-import { EventUColors } from 'constants/colors';
+import { Button, ButtonProps, styled } from '@mui/material';
+import { eventUColor, EventUColors } from 'constants/colors';
 import { PropsWithChildren } from 'react';
 
 type EventUButtonType =
@@ -21,8 +20,8 @@ interface BtnProps {
   color: keyof EventUColors;
   variant: 'contained' | 'outlined' | 'text';
   disabled: {
-    color: keyof EventUColors;
-    backgroundColor?: keyof EventUColors;
+    color: string;
+    backgroundColor?: string;
   };
   fontSize?: string;
   fontWeight?: number;
@@ -41,7 +40,7 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     variant: 'contained',
     disabled: {
       color: 'white',
-      backgroundColor: 'black10',
+      backgroundColor: eventUColor.black10,
     },
     gap: '4px',
   },
@@ -55,7 +54,7 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     variant: 'contained',
     disabled: {
       color: 'white',
-      backgroundColor: 'black30',
+      backgroundColor: eventUColor.black30,
     },
     gap: '4px',
   },
@@ -68,7 +67,7 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     color: 'brand50',
     variant: 'outlined',
     disabled: {
-      color: 'black30',
+      color: eventUColor.black30,
     },
     gap: '4px',
   },
@@ -81,8 +80,8 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     color: 'brand50',
     variant: 'outlined',
     disabled: {
-      color: 'black10',
-      backgroundColor: 'white',
+      color: eventUColor.black10,
+      backgroundColor: eventUColor.white,
     },
     gap: '4px',
   },
@@ -95,8 +94,8 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     color: 'black90',
     variant: 'outlined',
     disabled: {
-      color: 'black10',
-      backgroundColor: 'white',
+      color: eventUColor.black10,
+      backgroundColor: eventUColor.white,
     },
     gap: '6px',
   },
@@ -109,8 +108,8 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     color: 'black30',
     variant: 'outlined',
     disabled: {
-      color: 'black10',
-      backgroundColor: 'white',
+      color: eventUColor.black10,
+      backgroundColor: eventUColor.white,
     },
     gap: '6px',
   },
@@ -123,8 +122,8 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     color: 'black90',
     variant: 'outlined',
     disabled: {
-      color: 'black10',
-      backgroundColor: 'white',
+      color: eventUColor.black10,
+      backgroundColor: eventUColor.white,
     },
     gap: '4px',
   },
@@ -137,8 +136,8 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     color: 'brand5',
     variant: 'contained',
     disabled: {
-      color: 'black30',
-      backgroundColor: 'black10',
+      color: eventUColor.black30,
+      backgroundColor: eventUColor.black10,
     },
   },
   secondaryRoundSqure: {
@@ -149,8 +148,8 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     color: 'brand5',
     variant: 'contained',
     disabled: {
-      color: 'black30',
-      backgroundColor: 'black30',
+      color: eventUColor.black30,
+      backgroundColor: eventUColor.black30,
     },
   },
   text: {
@@ -162,7 +161,7 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     height: 'fit-content',
     borderRadius: '0',
     disabled: {
-      color: 'black30',
+      color: eventUColor.black30,
     },
   },
 };
