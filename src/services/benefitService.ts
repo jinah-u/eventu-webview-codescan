@@ -45,10 +45,7 @@ class BenefitService extends Api {
     super(`${process.env.REACT_APP_REST_API_URL}/v1/benefits`);
   }
   getInformationOfAttendance = async () => this.get<InformationOfAttendance>(`/attendance`);
-  requestTodayOfAttendance = async () =>
-    this.post<InformationOfAttendance, RecordHistoryRequest>('attendance/check', {
-      pointTypeCode: 5,
-    });
+  requestTodayOfAttendance = async () => this.get<InformationOfAttendance>('attendance/check');
   requestConsecutiveReward = async (request: RecordHistoryRequest) =>
     this.post<InformationOfAttendance, RecordHistoryRequest>('attendance/consecutive', request);
 
