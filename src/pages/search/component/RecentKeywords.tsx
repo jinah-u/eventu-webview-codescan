@@ -1,6 +1,7 @@
 import { styled } from '@mui/material';
 import { ReactComponent as CloseIcon } from 'assets/icons/ico_close_angular.svg';
 import { useNavigate } from 'react-router-dom';
+import TrackingService from '../../../services/trackingService';
 
 interface RecentKeywordsProps {
   recentKeywords: string[];
@@ -68,9 +69,13 @@ const RecentKeywords = ({
 }: RecentKeywordsProps) => {
   const navigate = useNavigate();
 
+  const trackingService = new TrackingService();
+
   const handleClickKeyword = (selectKeyword: string) => {
     addRecentKeyword(selectKeyword);
     setIsResearching(false);
+    trackingService.track({ searchWord: selectKeyword });
+    // trackingService.track({ searchWord: keyword, member_id: to });
     navigate(`/search?searchWord=${selectKeyword}`);
   };
 
