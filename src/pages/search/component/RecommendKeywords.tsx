@@ -3,6 +3,7 @@ import { EventUChip } from '../../../components';
 import { useNavigate } from 'react-router-dom';
 import useSearchQuery from '../../../queries/useSearchQuery';
 import { RecommendKeyword } from 'Search';
+import TrackingService from '../../../services/trackingService';
 
 interface RecommendKeywordsProps {
   noSearchResult?: boolean;
@@ -44,10 +45,12 @@ const RecommendKeywords = ({
   const navigate = useNavigate();
 
   const recommendKeywords = useSearchQuery.useGetRecommendKeywords();
+  const trackingService = new TrackingService();
 
   const handleMoveToResult = (searchWord: string) => {
     addRecentKeyword(searchWord);
     setIsResearching(false);
+    trackingService.track({ searchWord: searchWord });
     navigate(`/search?searchWord=${searchWord}`);
   };
 
