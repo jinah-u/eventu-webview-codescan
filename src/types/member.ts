@@ -1,5 +1,6 @@
 export interface InviteCodeResponse {
   inviteCd: string;
+  inviteCnt: number;
 }
 
 export interface InviteCodeRequest {

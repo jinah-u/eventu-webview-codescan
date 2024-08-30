@@ -2,7 +2,7 @@ import { createQueryKeys } from '@lukemorales/query-key-factory';
 import PointService from '../../services/pointService';
 
 const api = new PointService();
-const pointQueryKeys = createQueryKeys('point', {
+const pointQueryKeys = createQueryKeys('points', {
   getPointTypes: () => ({
     queryKey: ['point', 'getPointTypes'],
     queryFn: async () => await api.getPointTypes(),
@@ -18,6 +18,10 @@ const pointQueryKeys = createQueryKeys('point', {
   getCurrentHavePoint: () => ({
     queryKey: ['point', 'getCurrentHavePoint'],
     queryFn: async () => await api.getCurrentHavePoint(),
+  }),
+  checkExpirePoints: () => ({
+    queryKey: ['point', 'checkExpirePoints'],
+    queryFn: async () => await api.checkExpirePoints(),
   }),
 });
 export default pointQueryKeys;

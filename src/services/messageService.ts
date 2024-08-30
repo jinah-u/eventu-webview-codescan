@@ -29,12 +29,9 @@ class MessageService implements MessageServiceInterface {
 
   protected send(message: string) {
     // webView환경에서는 window.ReactNativeWebView.postMessage로 메시지를 보냄.
+    console.log(`send message to native: ${message}`);
     if (this.isWebView) {
-      console.log('set to native ', message);
       window.ReactNativeWebView.postMessage(message);
-    } else {
-      // webView환경이 아닌 경우.
-      console.log(`send message to native: ${message}`);
     }
   }
   receive(eventListener: EventListener) {
@@ -46,8 +43,6 @@ class MessageService implements MessageServiceInterface {
         // ios에서는 window.addEventListener('message', eventListener)로 메시지를 받음.
         window.addEventListener('message', eventListener);
       }
-    } else {
-      console.log('messageService: is not webView environment.');
     }
   }
   detach(eventListener: EventListener) {

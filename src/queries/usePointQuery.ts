@@ -14,11 +14,13 @@ const usePointQuery = () => {
   const useGetCurrentHavePoint = () => {
     return useQuery({ ...pointQueryKeys.getCurrentHavePoint() });
   };
+  const useCheckExpirePointsQuery = () => useQuery({ ...pointQueryKeys.checkExpirePoints() });
   return {
     useGetPointTypes,
     useGetInformationOfPoint,
     useGetInformationOfMemberClass,
     useGetCurrentHavePoint,
+    useCheckExpirePointsQuery,
   };
 };
 export default usePointQuery;

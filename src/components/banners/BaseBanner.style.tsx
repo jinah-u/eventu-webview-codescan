@@ -1,12 +1,12 @@
 import { Skeleton as MuiSkeleton, styled } from '@mui/material';
 import AspectRatioImage from 'components/image/AspectRatioImage';
 
-export const Container = styled('div')(({}) => ({
+export const Container = styled('div')(() => ({
   width: '100%',
   height: 'auto',
 }));
 
-export const Image = styled(AspectRatioImage)();
+export const Image = styled(AspectRatioImage)({});
 
 export const Pagination = styled('div')(({ theme }) => ({
   ...theme.typography.body3,
@@ -20,4 +20,4 @@ export const Pagination = styled('div')(({ theme }) => ({
   zIndex: 2,
 }));
 
-export const Skeleton = styled(MuiSkeleton)(({}) => ({}));
+export const Skeleton = styled(MuiSkeleton)(() => ({}));

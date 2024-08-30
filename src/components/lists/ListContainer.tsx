@@ -3,7 +3,7 @@ import { ArrowIcon } from 'assets/icons/ArrowIcon';
 import { PropsWithChildren, ReactNode } from 'react';
 
 const S = {
-  Container: styled('div')(),
+  Container: styled('div')({}),
   Header: {
     Container: styled('div')(() => ({
       display: 'flex',
