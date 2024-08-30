@@ -54,8 +54,8 @@ class BenefitService extends Api {
   requestMissionReward = async (request: RecordHistoryRequest) =>
     this.post<InformationOfMission, RecordHistoryRequest>('/mission/reward', request);
   checkViewFeedToday = async () => this.get<FeedCheckResponse>(`/feed/check`);
-  viewFeed = async () => this.post<HavePointResponse, unknown>('/feed');
-
+  //viewFeed = async () => this.post<HavePointResponse, unknown>('/feed');
+  viewFeed = async () => this.post('/feed/view');
   findHiddenCard = async (request: FindHiddenCardRequest) =>
     this.post<HavePointResponse, FindHiddenCardRequest>(`/feed/hidden-card`, request);
   viewMagazine = async (request: ViewMagazineRequest) =>
