@@ -3,7 +3,6 @@ import { ReactComponent as SearchIcon } from 'assets/icons/ico_search.svg';
 import { IsShowProps, Keyword, SearchKeywordResponse } from 'Search';
 import { useNavigate } from 'react-router-dom';
 import React from 'react';
-import TrackingService from '../../../services/trackingService';
 
 interface SearchActiveListProps extends IsShowProps {
   inputText: string;
@@ -74,13 +73,9 @@ const SearchActiveList = ({
 }: SearchActiveListProps) => {
   const navigate = useNavigate();
 
-  const trackingService = new TrackingService();
-
   const handleClickKeyword = (keyword: string) => {
     addRecentKeyword(keyword);
     setIsResearching(false);
-    trackingService.track({ searchWord: keyword });
-    // trackingService.track({ searchWord: keyword, member_id: to });
     navigate(`/search?searchWord=${keyword}`);
   };
 
