@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import CurrentMemberClass from './components/CurrentMemberClass';
 import BenefitOfMemberClass from './components/BenefitOfMemberClass';
 import usePointQuery from 'queries/usePointQuery';
+import { Divider, Stack } from '@mui/material';
 
 export interface MemberClassType {
   memberClassId: number;
@@ -152,10 +153,10 @@ const MemberClass = () => {
   return (
     <S.Container>
       {information && (
-        <>
+        <Stack divider={<Divider style={{ margin: 0 }} />}>
           <CurrentMemberClass information={information} />
           <BenefitOfMemberClass informationOfMemberClass={information} />
-        </>
+        </Stack>
       )}
     </S.Container>
   );

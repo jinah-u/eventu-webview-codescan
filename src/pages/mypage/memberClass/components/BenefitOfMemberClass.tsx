@@ -85,30 +85,20 @@ const BenefitOfMemberClass = ({ informationOfMemberClass }: BenefitOfMemberClass
   return (
     <S.BenefitOfMemberClassContainer>
       <S.BenefitOfMemberClassBox>
-        <Stack divider={<Divider style={{ margin: '12px 0' }} />}>
-          {' '}
-          {/*FIXME :: css*/}
+        <S.ContentsBox>
           <S.BenefitOfMemberClassTitle>적용혜택</S.BenefitOfMemberClassTitle>
-          <S.ContentsBox>
-            <S.ContentTitle>
-              <PointIcon />
-              이벤트 글쓰기 포인트 적립
-              <MultipleIcon />
-              <span className={'multiple'}>
-                {informationOfMemberClass.getBenefitMemberClasses()[active].writeApplyMultiple}
-              </span>
-            </S.ContentTitle>
-            <ClassGrid
-              active={active}
-              setActive={setActive}
-              informationOfMemberClass={informationOfMemberClass}
-            />
-            <S.ContentFooter>
-              <span className={'main-color'}>등급</span>이 오를수록
-              <span className={'main-color'}> 혜택</span>이 풍성해져요!
-            </S.ContentFooter>
-          </S.ContentsBox>
-        </Stack>
+          <S.ContentTitle>
+            <span>이벤트 글쓰기 포인트 적립</span>
+            <span className={'multiple'}>
+              x{informationOfMemberClass.getBenefitMemberClasses()[active].writeApplyMultiple}
+            </span>
+          </S.ContentTitle>
+        </S.ContentsBox>
+        <ClassGrid
+          active={active}
+          setActive={setActive}
+          informationOfMemberClass={informationOfMemberClass}
+        />
       </S.BenefitOfMemberClassBox>
     </S.BenefitOfMemberClassContainer>
   );
