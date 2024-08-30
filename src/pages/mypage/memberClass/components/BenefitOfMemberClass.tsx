@@ -1,9 +1,6 @@
 import * as S from '../MemberClass.style';
 import { InformationOfMemberClass, MemberClassType } from '../MemberClass';
-import { Divider, Stack } from '@mui/material';
 import { Dispatch, ReactNode, SetStateAction, useEffect, useState } from 'react';
-import { ReactComponent as PointIcon } from 'assets/icons/icon_point_black.svg';
-import { ReactComponent as MultipleIcon } from 'assets/images/pages/mypage/memberClass/ico_close.svg';
 import lv1 from 'assets/images/pages/mypage/memberClass/LV1.png';
 import lv2 from 'assets/images/pages/mypage/memberClass/LV2.png';
 import lv3 from 'assets/images/pages/mypage/memberClass/LV3.png';
@@ -26,7 +23,7 @@ interface ClassGridItemProps extends MemberClassType {
   setActive: Dispatch<SetStateAction<number>>;
   current: boolean;
   active: boolean;
-  img?: ReactNode;
+  img: string;
 }
 const ClassGridItem = ({
   index,
@@ -40,8 +37,7 @@ const ClassGridItem = ({
     setActive(index);
   };
   return (
-    <S.ClassGridItemBox active={active} current={current} onClick={handleItemClick}>
-      <S.ClassGridItemImg src={img ?? lv1} alt={`${memberClassCode}등급`} />
+    <S.ClassGridItemBox active={active} current={current} url={img} onClick={handleItemClick}>
       <S.ClassGridItemLv active={active} current={current}>
         Lv. <span className={'number'}>{memberClassCode}</span>
       </S.ClassGridItemLv>

@@ -1,10 +1,11 @@
 import { styled } from '@mui/material';
+import bg from 'assets/images/pages/mypage/memberClass/bg.png';
 
 export const Container = styled('div')(() => ({
   height: '100vh',
 }));
-export const CurrentMemberClassBox = styled('div')(({ theme }) => ({
-  background: 'linear-gradient(0deg, #FFF 0%, #F8F3FD 100%)',
+export const CurrentMemberClassBox = styled('div')(() => ({
+  background: `center center / contain no-repeat url(${bg}), linear-gradient(0deg, #FFF 0%, #F8F3FD 100%)`,
   padding: 20,
   display: 'flex',
   justifyContent: 'space-between',
@@ -76,21 +77,29 @@ type MemberClassHighlight = {
   active: boolean;
   current: boolean;
 };
-export const ClassGridItemBox = styled('button')<MemberClassHighlight>(({ theme, active }) => ({
-  width: 98,
-  height: 98,
-  border: 'none',
-  background: theme.palette.white.main,
-  outline: `1.5px solid ${active ? theme.palette.brand50.main : theme.palette.black8.main}`,
-  borderRadius: 20,
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  padding: 0,
-}));
-export const ClassGridItemImg = styled('img')(() => ({
+export const ClassGridItemBox = styled('button')<MemberClassHighlight & { url: string }>(
+  ({ theme, active, url }) => ({
+    width: 98,
+    height: 98,
+    border: 'none',
+    background: `center / contain url(${url})`,
+    outline: `1.5px solid ${active ? theme.palette.brand50.main : theme.palette.black8.main}`,
+    borderRadius: 20,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'end',
+    padding: 0,
+  }),
+);
+export const UpperImgBox = styled('div')({
   width: '100%',
-  height: 98,
+  display: 'flex',
+  justifyContent: 'center',
+});
+export const LevelImg = styled('img')(() => ({
+  width: 150,
+  height: 100,
 }));
 export const ClassGridItemLv = styled('div')<MemberClassHighlight>(
   ({ theme, active, current }) => ({
