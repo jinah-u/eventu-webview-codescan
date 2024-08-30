@@ -1,6 +1,6 @@
 import * as S from '../MemberClass.style';
 import { InformationOfMemberClass, MemberClassType } from '../MemberClass';
-import { Dispatch, ReactNode, SetStateAction, useEffect, useState } from 'react';
+import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import lv1 from 'assets/images/pages/mypage/memberClass/LV1.png';
 import lv2 from 'assets/images/pages/mypage/memberClass/LV2.png';
 import lv3 from 'assets/images/pages/mypage/memberClass/LV3.png';
