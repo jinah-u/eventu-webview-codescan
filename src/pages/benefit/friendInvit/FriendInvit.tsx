@@ -10,15 +10,19 @@ import { InviteCodeRequest } from 'types/member';
 import { PostMessageService } from 'services';
 import { useModal, usePostMessage } from 'hooks';
 import { snackbarStore } from 'stores';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { LinearProgress } from '@mui/material';
+import { ReactComponent as InviteMarker } from 'assets/icons/ico_invite_marker.svg';
+import { ProgressBarTitle, ProgressMarkerWrapper } from './friendInvite.style';
 
 const FriendInvit = () => {
   const messageService = new PostMessageService();
-  const { data } = useGetMyInviteCode();
+  const { data, isSuccess } = useGetMyInviteCode();
   const registerInviteCode = useRegisterInviteCode();
   const { openAlert } = useModal(messageService);
   const { shareSheet } = usePostMessage(messageService);
   const { openToSnackbar } = snackbarStore();
+  const [progress, setProgress] = useState(10);
 
   const {
     register,
@@ -88,6 +92,23 @@ const FriendInvit = () => {
     }
   };
 
+  useEffect(() => {
+    if (!isSuccess && !data?.result) return;
+    switch (data.result.inviteCnt) {
+      case 1:
+        setProgress(40);
+        break;
+      case 2:
+        setProgress(70);
+        break;
+      case 3:
+        setProgress(100);
+        break;
+      default:
+        setProgress(10);
+    }
+  }, [isSuccess]);
+
   return (
     <C.Container>
       <S.ImgContainer>
@@ -95,6 +116,29 @@ const FriendInvit = () => {
       </S.ImgContainer>
       <S.FormContainer>
         <form onSubmit={handleSubmit(onRegisterInviteCode)}>
+          {data && (
+            <>
+              <S.ProgressBarTitle>내 초대를 수락한 사람</S.ProgressBarTitle>
+              <S.ProgressMarkerWrapper progress={progress}>
+                <InviteMarker />
+              </S.ProgressMarkerWrapper>
+              <LinearProgress variant="determinate" value={progress} />
+              <S.ProgressBarLabelWrapper>
+                <S.ProgressBarLabel>START!</S.ProgressBarLabel>
+                <S.ProgressBarLabel>1명</S.ProgressBarLabel>
+                <S.ProgressBarLabel>2명</S.ProgressBarLabel>
+                <S.ProgressBarLabel>3명</S.ProgressBarLabel>
+              </S.ProgressBarLabelWrapper>
+              <S.CustomGap height={32} />
+              <InputField title="내 추천 코드">
+                <S.InputContainer>
+                  <EventUInput readOnly value={data.result?.inviteCd} />
+                  <S.Btn onClick={handleCopyInviteCode}>복사</S.Btn>
+                </S.InputContainer>
+              </InputField>
+            </>
+          )}
+          <S.CustomGap height={20} />
           <InputField
             title="초대해준 추천인 입력"
             desc="영문, 숫자 임의의 조합 10자리를 입력해주세요">
@@ -108,15 +152,6 @@ const FriendInvit = () => {
             </S.InputContainer>
           </InputField>
         </form>
-        <S.CustomGap height={20} />
-        {data && (
-          <InputField title="내 추천 코드">
-            <S.InputContainer>
-              <EventUInput readOnly value={data.result?.inviteCd} />
-              <S.Btn onClick={handleCopyInviteCode}>복사</S.Btn>
-            </S.InputContainer>
-          </InputField>
-        )}
         <S.CustomGap height={20} />
         <EventUBtn buttontype="primaryFilled" onClick={openShareSheet}>
           초대 코드 공유하기

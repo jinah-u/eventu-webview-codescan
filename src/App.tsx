@@ -36,8 +36,6 @@ function App() {
       };
     }
 
-    postMessageService.postMessage({ type: 'init', payload: {} });
-
     return () => {
       window.open = window.originalOpen;
     };

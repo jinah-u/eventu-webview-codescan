@@ -86,7 +86,7 @@ const TodayOfMission = () => {
           navigate('/event');
           break;
         case 2:
-          navigate('feed');
+          navigate('/feed');
           break;
       }
       return;

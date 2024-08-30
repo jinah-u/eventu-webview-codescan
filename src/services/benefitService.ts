@@ -45,10 +45,7 @@ class BenefitService extends Api {
     super(`${process.env.REACT_APP_REST_API_URL}/v1/benefits`);
   }
   getInformationOfAttendance = async () => this.get<InformationOfAttendance>(`/attendance`);
-  requestTodayOfAttendance = async () =>
-    this.post<InformationOfAttendance, RecordHistoryRequest>('attendance/check', {
-      pointTypeCode: 5,
-    });
+  requestTodayOfAttendance = async () => this.get<InformationOfAttendance>('attendance/check');
   requestConsecutiveReward = async (request: RecordHistoryRequest) =>
     this.post<InformationOfAttendance, RecordHistoryRequest>('attendance/consecutive', request);
 
@@ -57,8 +54,8 @@ class BenefitService extends Api {
   requestMissionReward = async (request: RecordHistoryRequest) =>
     this.post<InformationOfMission, RecordHistoryRequest>('/mission/reward', request);
   checkViewFeedToday = async () => this.get<FeedCheckResponse>(`/feed/check`);
-  viewFeed = async () => this.post<HavePointResponse, unknown>('/feed');
-
+  //viewFeed = async () => this.post<HavePointResponse, unknown>('/feed');
+  viewFeed = async () => this.post('/feed/view');
   findHiddenCard = async (request: FindHiddenCardRequest) =>
     this.post<HavePointResponse, FindHiddenCardRequest>(`/feed/hidden-card`, request);
   viewMagazine = async (request: ViewMagazineRequest) =>
