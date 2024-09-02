@@ -5,11 +5,11 @@ import { PostMessageService } from '../services';
 import dayjs from 'dayjs';
 import { useCustomNavigate } from './useCustomNavigate';
 
-const useExpirePoint = () => {
+const useExpirePoint = (enabled: boolean) => {
   const service = new PostMessageService();
   const { openAlert } = useModal(service);
   const { useCheckExpirePointsQuery } = usePointQuery();
-  const { data, isSuccess } = useCheckExpirePointsQuery();
+  const { data, isSuccess } = useCheckExpirePointsQuery(enabled);
   const { getItem, setItem } = useAppStorage();
   const navigate = useCustomNavigate();
 
