@@ -73,7 +73,7 @@ const ContinualAttendance = ({ handleModalOpen }: ContinualAttendanceProps) => {
     setAttendance,
   } = attendanceStore(state => state);
   const { useRequestConsecutiveReward } = useAttendanceQuery();
-  const { mutateAsync } = useRequestConsecutiveReward();
+  const { mutateAsync, isPending } = useRequestConsecutiveReward();
   const [list, setList] = useState<ContinualAttendanceList>([
     {
       label: '3회 연속',
@@ -98,6 +98,7 @@ const ContinualAttendance = ({ handleModalOpen }: ContinualAttendanceProps) => {
     },
   ]);
   const handleContinualAttendanceClick = async (index: number) => {
+    if (isPending) return;
     let pointTypeCode = 6;
     if (index === 0 && attendanceCount >= 3 && !list[0].completed) {
       const { code, result } = await mutateAsync({ pointTypeCode: pointTypeCode + index });

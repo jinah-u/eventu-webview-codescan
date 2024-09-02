@@ -39,7 +39,7 @@ const TodayOfMission = () => {
     },
   ]);
   const { data } = useGetInformationOfMission();
-  const { mutateAsync } = useRequestMissionReward();
+  const { mutateAsync, isPending } = useRequestMissionReward();
   useEffect(() => {
     if (data) {
       setInformationOfMission(data.result);
@@ -75,6 +75,9 @@ const TodayOfMission = () => {
   }, [list]);
   const navigate = useCustomNavigate();
   const handleComplete = async (index: number) => {
+    if (isPending) {
+      return;
+    }
     let pointTypeCode = 9;
     if (!list[index].completed) {
       console.log('이동');
@@ -103,6 +106,9 @@ const TodayOfMission = () => {
     }
   };
   const handleCompleteAll = async () => {
+    if (isPending) {
+      return;
+    }
     const { code, result } = await mutateAsync({ pointTypeCode: 12 });
     if (code === '000000') {
       setInformationOfMission(result);
