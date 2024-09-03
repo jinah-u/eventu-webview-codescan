@@ -7,7 +7,7 @@ import { styled } from '@mui/material';
 import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 import HiddenCard from './HiddenCard';
 import { Advertise, CardData, HiddenCardItem, RandomColor } from '../../../types/feed';
-import useFeedQuery from '../../../queries/useFeedQuery';
+import { useViewFeedQuery } from '../../../queries/useFeedQuery';
 
 const MockHiddenCard: Advertise[] = [
   { id: 1, url: 'https://www.naver.com' },
@@ -149,7 +149,7 @@ const FeedScroll = () => {
       });
 
   // view feed tab mutation
-  const { mutateAsync: viewFeedMutate } = useFeedQuery();
+  const { mutateAsync: viewFeedMutate } = useViewFeedQuery();
 
   // <초기값 세팅[START]>
   // 새로 진입인 경우 새 randomSeed값 생성 및 저장

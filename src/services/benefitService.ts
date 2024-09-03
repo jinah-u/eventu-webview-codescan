@@ -27,8 +27,7 @@ export interface InformationOfMission {
 }
 
 interface FindHiddenCardRequest {
-  feedId: number;
-  pointTypeCode: number;
+  bannerId: number;
 }
 
 interface ViewMagazineRequest {

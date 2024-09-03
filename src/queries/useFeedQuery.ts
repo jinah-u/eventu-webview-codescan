@@ -2,11 +2,18 @@ import BenefitService from '../services/benefitService';
 import { useMutation } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 
-const useFeedQuery = () => {
-  const service = new BenefitService();
+const service = new BenefitService();
+
+export const useViewFeedQuery = () => {
   return useMutation({
-    mutationKey: ['feed', 'viewFeedTap', dayjs().unix()],
+    mutationKey: ['feed', 'viewFeedTab', dayjs().unix()],
     mutationFn: async () => await service.viewFeedTab(),
   });
 };
-export default useFeedQuery;
+
+export const useHiddenCardOpenMutation = () => {
+  return useMutation({
+    mutationKey: ['feed', 'hiddenCard', dayjs().unix()],
+    mutationFn: async (bannerId: number) => await service.findHiddenCard({ bannerId }),
+  });
+};
