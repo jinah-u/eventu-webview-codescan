@@ -31,11 +31,11 @@ export const BenefitOfMemberClassContainer = styled('div')(({ theme }) => ({
   background: theme.palette.white.main,
 }));
 export const BenefitOfMemberClassBox = styled('div')(({ theme }) => ({
+  aspectRatio: 1,
   background: theme.palette.common.white,
   padding: '16px 20px',
   borderRadius: 16,
   display: 'grid',
-  justifyContent: 'center',
   gap: 20,
 }));
 export const BenefitOfMemberClassTitle = styled('span')(({ theme }) => ({
@@ -69,7 +69,6 @@ export const ContentFooter = styled('span')(({ theme }) => ({
 }));
 export const ClassGrid = styled('div')(() => ({
   display: 'grid',
-  maxWidth: 360,
   gridTemplateColumns: 'repeat(3, 1fr)',
   gap: 12,
 }));
@@ -79,8 +78,7 @@ type MemberClassHighlight = {
 };
 export const ClassGridItemBox = styled('button')<MemberClassHighlight & { url: string }>(
   ({ theme, active, current, url }) => ({
-    width: 98,
-    height: 98,
+    aspectRatio: 1,
     border: 'none',
     background: `center / contain url(${url})`,
     outline: `1.5px solid ${
