@@ -99,5 +99,14 @@ class BenefitService extends Api {
       throw new Error(response.messages.join(', '));
     }
   };
+
+  viewFeedTab = async () => {
+    const response = await this.get<unknown>('/feed/view');
+    if (response.code === '000000') {
+      return true;
+    } else {
+      throw new Error(response.messages.join(', '));
+    }
+  };
 }
 export default BenefitService;
