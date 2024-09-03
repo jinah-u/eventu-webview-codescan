@@ -78,12 +78,18 @@ type MemberClassHighlight = {
   current: boolean;
 };
 export const ClassGridItemBox = styled('button')<MemberClassHighlight & { url: string }>(
-  ({ theme, active, url }) => ({
+  ({ theme, active, current, url }) => ({
     width: 98,
     height: 98,
     border: 'none',
     background: `center / contain url(${url})`,
-    outline: `1.5px solid ${active ? theme.palette.brand50.main : theme.palette.black8.main}`,
+    outline: `1.5px solid ${
+      active
+        ? theme.palette.brand50.main
+        : current
+          ? theme.palette.brand40.main
+          : theme.palette.black8.main
+    }`,
     borderRadius: 20,
     display: 'flex',
     flexDirection: 'column',
