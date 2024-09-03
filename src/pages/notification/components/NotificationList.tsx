@@ -179,7 +179,7 @@ const NotificationList = ({
   };
   const updateReadDtm = async (notification: Notifee) => {
     let temp = notifications;
-    const index = notifications.findIndex(n => n.data?.pushId === notification.data?.pushId);
+    const index = notifications.findIndex(n => n === notification);
     let updateData = temp[index].data;
     if (updateData) updateData.readDtm = dayjs().format('YYYY-MM-DD hh:mm:ss');
     temp[index] = {
