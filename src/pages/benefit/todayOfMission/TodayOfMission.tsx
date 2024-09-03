@@ -11,6 +11,7 @@ import feed from 'assets/images/pages/benefit/item_feed.png';
 import { missionStore } from '../../../stores';
 import useMissionQuery from '../../../queries/useMissionQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import dayjs from 'dayjs';
 
 type MissionList = Omit<MissionListItemProps, 'isPending'>[];
 const TodayOfMission = () => {
@@ -42,7 +43,7 @@ const TodayOfMission = () => {
     data,
     isPending: isInfoPending,
     isSuccess: isGetInfoSuccess,
-  } = useGetInformationOfMission();
+  } = useGetInformationOfMission(dayjs().unix());
   const { mutateAsync, isPending } = useRequestMissionReward();
   useEffect(() => {
     if (data && isGetInfoSuccess) {
