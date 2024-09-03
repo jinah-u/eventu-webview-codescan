@@ -122,11 +122,8 @@ export const ClassGridItemLv = styled('div')<MemberClassHighlight>(
     alignItems: 'center',
   }),
 );
-export const BotBox = styled('div')({
-  display: 'grid',
-  justifyContent: 'center',
-});
+export const BotBox = styled('div')({});
 
 export const ProgressBox = styled('div')({
-  width: 360,
+  width: '100%',
 });

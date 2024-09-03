@@ -12,7 +12,7 @@ import { missionStore } from '../../../stores';
 import useMissionQuery from '../../../queries/useMissionQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
-type MissionList = MissionListItemProps[];
+type MissionList = Omit<MissionListItemProps, 'isPending'>[];
 const TodayOfMission = () => {
   const service = new PostMessageService();
   const { useGetInformationOfMission, useRequestMissionReward } = useMissionQuery();
@@ -38,10 +38,14 @@ const TodayOfMission = () => {
       completed: false,
     },
   ]);
-  const { data } = useGetInformationOfMission();
+  const {
+    data,
+    isPending: isInfoPending,
+    isSuccess: isGetInfoSuccess,
+  } = useGetInformationOfMission();
   const { mutateAsync, isPending } = useRequestMissionReward();
   useEffect(() => {
-    if (data) {
+    if (data && isGetInfoSuccess) {
       setInformationOfMission(data.result);
     }
   }, [data, setInformationOfMission]);
@@ -70,12 +74,9 @@ const TodayOfMission = () => {
       }),
     );
   }, [informationOfMission]);
-  useEffect(() => {
-    console.log(list);
-  }, [list]);
   const navigate = useCustomNavigate();
   const handleComplete = async (index: number) => {
-    if (isPending) {
+    if (isInfoPending || isPending) {
       return;
     }
     let pointTypeCode = 9;
@@ -123,7 +124,12 @@ const TodayOfMission = () => {
         handleOnClick={handleCompleteAll}
       />
       {list.map((mission, index) => (
-        <MissionListItem {...mission} handleOnClick={() => handleComplete(index)} key={index} />
+        <MissionListItem
+          {...mission}
+          isPending={isInfoPending}
+          handleOnClick={() => handleComplete(index)}
+          key={index}
+        />
       ))}
     </Stack>
   );

@@ -8,16 +8,18 @@ export interface MissionListItemProps {
   rewardReceived: boolean;
   completed: boolean;
   handleOnClick?: () => void;
+  isPending: boolean;
 }
 const MissionListItem = ({
   icon,
   description,
   rewardReceived,
   handleOnClick,
+  isPending,
 }: MissionListItemProps) => {
   return (
     <Container>
-      <S.MissionBtn disabled={rewardReceived} onClick={handleOnClick}>
+      <S.MissionBtn disabled={rewardReceived || isPending} onClick={handleOnClick}>
         {icon}
         <S.MissionBtnLabelBox>
           <S.LabelTop>{description.top}</S.LabelTop>
