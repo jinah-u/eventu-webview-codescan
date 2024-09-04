@@ -55,8 +55,12 @@ function App() {
     const rootDiv = document.getElementById('root');
     if (window?.Platform?.os === 'ios' && !!rootDiv) {
       rootDiv.addEventListener('scroll', () => {
+        console.warn('scroll?');
         if (rootDiv.scrollTop <= 0) {
-          postMessageService.postMessage({ type: 'disable-scroll', payload: {} });
+          !rootDiv.classList.contains('scroll-lock') && rootDiv.classList.add('scroll-lock');
+          setTimeout(() => {
+            rootDiv.classList.contains('scroll-lock') && rootDiv.classList.remove('scroll-lock');
+          }, 500);
         }
       });
     }
