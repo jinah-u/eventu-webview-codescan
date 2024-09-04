@@ -31,7 +31,8 @@ module Message {
     | 'toast'
     | 'disable-scroll'
     | 'block'
-    | 'enable-scroll';
+    | 'enable-scroll'
+    | 'enable-pull-request';
   interface InitEvent {
     webViewHeight: number;
   }

@@ -52,7 +52,7 @@ function App() {
   }, [isFetching]);
 
   useEffect(() => {
-    const rootDiv = document.getElementById('root');
+    /*const rootDiv = document.getElementById('root');
     if (window?.Platform?.os === 'ios' && !!rootDiv) {
       rootDiv.addEventListener('scroll', () => {
         if (rootDiv.scrollTop < 0) {
@@ -67,7 +67,7 @@ function App() {
           );
         }
       });
-    }
+    }*/
   }, []);
   return (
     <ErrorBoundary onReset={reset} fallbackRender={FallbackError}>
