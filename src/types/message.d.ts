@@ -1,4 +1,4 @@
-declare module Message {
+module Message {
   type MessageStateType = 'ready' | 'loading';
   type MessageType =
     | 'init'
@@ -29,7 +29,8 @@ declare module Message {
     | 'close-page'
     | 'open-image'
     | 'toast'
-    | 'disable-scroll';
+    | 'disable-scroll'
+    | 'block';
   interface InitEvent {
     webViewHeight: number;
   }
