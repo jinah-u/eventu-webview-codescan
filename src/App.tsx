@@ -58,9 +58,11 @@ function App() {
         console.warn('scroll?');
         if (rootDiv.scrollTop <= 0) {
           !rootDiv.classList.contains('scroll-lock') && rootDiv.classList.add('scroll-lock');
-          setTimeout(() => {
+          /*setTimeout(() => {
             rootDiv.classList.contains('scroll-lock') && rootDiv.classList.remove('scroll-lock');
-          }, 500);
+          }, 1000);*/
+        } else {
+          rootDiv.classList.contains('scroll-lock') && rootDiv.classList.remove('scroll-lock');
         }
       });
     }
