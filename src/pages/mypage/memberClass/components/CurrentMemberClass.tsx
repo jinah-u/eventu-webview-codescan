@@ -26,7 +26,7 @@ const CurrentMemberClass = ({ information }: CurrentMemberClassProps) => {
         <S.TitleBox>
           <S.CurrentMemberClassTitle>현재 회원 등급</S.CurrentMemberClassTitle>
           <S.CurrentMemberClassLv>
-            Lv.<span className={'number'}>{information.getCurrentClass().writeApplyMultiple}</span>
+            Lv.<span className={'number'}>{information.getCurrentClass().memberClassCode}</span>
           </S.CurrentMemberClassLv>
         </S.TitleBox>
         <S.ProgressBox>
