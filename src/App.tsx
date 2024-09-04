@@ -55,9 +55,9 @@ function App() {
     const rootDiv = document.getElementById('root');
     if (window?.Platform?.os === 'ios' && !!rootDiv) {
       rootDiv.addEventListener('scroll', () => {
-        if (rootDiv.scrollTop <= 0) {
-          console.warn('scroll -');
+        if (rootDiv.scrollTop < 0) {
           !rootDiv.classList.contains('scroll-lock') && rootDiv.classList.add('scroll-lock');
+          postMessageService.postMessage({ type: 'disable-scroll', payload: {} });
           window.eventTarget.addEventListener(
             'enable-scroll',
             () => {
