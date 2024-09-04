@@ -3,6 +3,7 @@ import React from 'react';
 import DefaultHiddenCard from './DefaultHiddenCard';
 import { CardData, HiddenCardItem } from '../../../types/feed';
 import LottieHiddenCard from './LottieHiddenCard';
+import { useHiddenCardOpenMutation } from '../../../queries/useFeedQuery';
 
 interface HiddenCardProps {
   hiddenCard: HiddenCardItem;
@@ -35,6 +36,7 @@ const HiddenCard = ({
   activeIndex,
   swiperRef,
 }: HiddenCardProps) => {
+  const { mutateAsync: findHiddenCard } = useHiddenCardOpenMutation();
   const { id, url, color, isGavePoint, isShow } = hiddenCard;
 
   const changeHiddenCardData = () => {
@@ -59,6 +61,9 @@ const HiddenCard = ({
 
     setHiddenCardDatas(newHiddenCardData);
     swiperRef.current?.slideTo(activeIndex - unShowingNum, 0);
+    findHiddenCard(id).then(() => {
+      console.log('request hidden card point');
+    });
   };
 
   const handleMoveToUrl = () => {

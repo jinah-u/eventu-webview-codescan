@@ -27,8 +27,7 @@ export interface InformationOfMission {
 }
 
 interface FindHiddenCardRequest {
-  feedId: number;
-  pointTypeCode: number;
+  bannerId: number;
 }
 
 interface ViewMagazineRequest {
@@ -95,6 +94,15 @@ class BenefitService extends Api {
     const response = await this.get<MagazineCategory[]>(`/magazine/home/category`);
     if (response.code === '000000') {
       return response.result;
+    } else {
+      throw new Error(response.messages.join(', '));
+    }
+  };
+
+  viewFeedTab = async () => {
+    const response = await this.get<unknown>('/feed/view');
+    if (response.code === '000000') {
+      return true;
     } else {
       throw new Error(response.messages.join(', '));
     }

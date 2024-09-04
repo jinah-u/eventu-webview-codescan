@@ -1,36 +1,19 @@
 import { Box, LinearProgress, LinearProgressProps, styled } from '@mui/material';
-import pointIcon from 'assets/icons/point_progress_bar_ico.svg';
 import EventUTypography from 'components/typography/EventUTypography';
 import { eventUColor } from 'constants/colors';
-import { ReactComponent as PointIcon } from 'assets/icons/linear_progress_point_icon.svg';
 
-const PointIndicator = styled('span')({
-  position: 'relative',
-  borderRadius: '20px',
-  background: `url(${pointIcon}) no-repeat 6px center`,
-  bottom: '30.5px',
-  color: eventUColor.white,
-  textIndent: '25px',
-  display: 'flex',
-  alignItems: 'center',
-});
 const PointBottomBox = styled(Box)(() => ({
   display: 'flex',
   justifyContent: 'space-between',
 }));
-const PointBottomTextBox = styled(Box)(() => ({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '4px',
-}));
 const PointProgressBox = styled(Box)(() => ({
   display: 'grid',
-  gap: '6px',
+  gap: 15,
 }));
-const PointProgressBarStyle = styled(LinearProgress)(() => ({
-  height: '28px',
+const PointProgressBarStyle = styled(LinearProgress)(({ theme }) => ({
+  height: 10,
   '& .MuiLinearProgress-bar': {
-    background: eventUColor.progressBar,
+    background: theme.palette.brand50.main,
   },
 }));
 interface PointProgressBarProps extends Omit<LinearProgressProps, 'value'> {
@@ -56,18 +39,10 @@ const PointProgressBar = ({
       {...props}
     />
     <PointBottomBox>
-      <PointIndicator>
-        <EventUTypography typographyKey="number3B" colorKey="white">
-          {currentPoint.toLocaleString()}
-        </EventUTypography>
-      </PointIndicator>
-      <PointBottomTextBox>
-        <EventUTypography typographyKey="body3">다음 등급까지</EventUTypography>
-        <PointIcon />
-        <EventUTypography typographyKey="number4B">
-          {(nextLvPoint - currentPoint).toLocaleString()}
-        </EventUTypography>
-      </PointBottomTextBox>
+      <EventUTypography typographyKey="body3">다음 등급까지</EventUTypography>
+      <EventUTypography typographyKey="body2M">
+        {`${currentPoint.toLocaleString()}/${nextLvPoint.toLocaleString()}`}p
+      </EventUTypography>
     </PointBottomBox>
   </PointProgressBox>
 );

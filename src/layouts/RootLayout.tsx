@@ -5,7 +5,7 @@ import { Outlet } from 'react-router-dom';
 import { PostMessageService } from 'services';
 import { eventStore, snackbarStore } from 'stores';
 const RootLayoutContainer = styled(Container)(() => ({
-  minWidth: 360,
+  minWidth: 320,
   padding: 0,
   userSelect: 'none',
 }));

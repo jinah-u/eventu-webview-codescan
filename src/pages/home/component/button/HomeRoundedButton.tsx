@@ -1,9 +1,9 @@
-import { Button, ButtonProps, styled } from '@mui/material';
+import { ButtonBase, ButtonProps, styled } from '@mui/material';
 import { ArrowIcon } from 'assets/icons/ArrowIcon';
 import { ReactComponent as AddIcon } from 'assets/icons/ico_add.svg';
 
 const S = {
-  Container: styled(Button)(({ theme }) => ({
+  Container: styled(ButtonBase)(({ theme }) => ({
     minWidth: 100,
     maxWidth: 100,
     gap: 8,

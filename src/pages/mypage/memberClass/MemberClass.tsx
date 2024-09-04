@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import CurrentMemberClass from './components/CurrentMemberClass';
 import BenefitOfMemberClass from './components/BenefitOfMemberClass';
 import usePointQuery from 'queries/usePointQuery';
+import { Divider, Stack } from '@mui/material';
 
 export interface MemberClassType {
   memberClassId: number;
@@ -52,7 +53,9 @@ export class InformationOfMemberClass implements InformationOfMemberClassInterfa
     return this.accumulatedPoint;
   }
   getNextLvPoint(): number {
-    const curIdx = this.memberClasses.findIndex(memberClass => this.getCurrentClass());
+    const curIdx = this.memberClasses.findIndex(
+      memberClass => memberClass === this.getCurrentClass(),
+    );
     return this.memberClasses[curIdx + 1].minRequirementPoint;
   }
   getPrevLvPoint(): number {
@@ -66,7 +69,7 @@ export class InformationOfMemberClass implements InformationOfMemberClassInterfa
 const MemberClass = () => {
   const { useGetInformationOfMemberClass } = usePointQuery();
   const [information, setInformation] = useState<InformationOfMemberClass>(
-    new InformationOfMemberClass(500, [
+    new InformationOfMemberClass(116, [
       {
         memberClassId: 1,
         memberClassCode: 1,
@@ -78,7 +81,7 @@ const MemberClass = () => {
       {
         memberClassId: 2,
         memberClassCode: 2,
-        minRequirementPoint: 2000,
+        minRequirementPoint: 50,
         writeApplyMultiple: 1.1,
         registerDtm: '2021-01-01',
         memberId: 1,
@@ -86,7 +89,7 @@ const MemberClass = () => {
       {
         memberClassId: 3,
         memberClassCode: 3,
-        minRequirementPoint: 5000,
+        minRequirementPoint: 200,
         writeApplyMultiple: 1.2,
         registerDtm: '2021-01-01',
         memberId: 1,
@@ -94,7 +97,7 @@ const MemberClass = () => {
       {
         memberClassId: 4,
         memberClassCode: 4,
-        minRequirementPoint: 10000,
+        minRequirementPoint: 500,
         writeApplyMultiple: 1.3,
         registerDtm: '2021-01-01',
         memberId: 1,
@@ -102,7 +105,7 @@ const MemberClass = () => {
       {
         memberClassId: 5,
         memberClassCode: 5,
-        minRequirementPoint: 20000,
+        minRequirementPoint: 1000,
         writeApplyMultiple: 1.4,
         registerDtm: '2021-01-01',
         memberId: 1,
@@ -110,7 +113,7 @@ const MemberClass = () => {
       {
         memberClassId: 6,
         memberClassCode: 6,
-        minRequirementPoint: 50000,
+        minRequirementPoint: 3000,
         writeApplyMultiple: 1.5,
         registerDtm: '2021-01-01',
         memberId: 1,
@@ -118,7 +121,7 @@ const MemberClass = () => {
       {
         memberClassId: 7,
         memberClassCode: 7,
-        minRequirementPoint: 100000,
+        minRequirementPoint: 5000,
         writeApplyMultiple: 1.6,
         registerDtm: '2021-01-01',
         memberId: 1,
@@ -126,7 +129,7 @@ const MemberClass = () => {
       {
         memberClassId: 8,
         memberClassCode: 8,
-        minRequirementPoint: 200000,
+        minRequirementPoint: 10000,
         writeApplyMultiple: 1.7,
         registerDtm: '2021-01-01',
         memberId: 1,
@@ -134,7 +137,7 @@ const MemberClass = () => {
       {
         memberClassId: 9,
         memberClassCode: 9,
-        minRequirementPoint: 500000,
+        minRequirementPoint: 25000,
         writeApplyMultiple: 1.8,
         registerDtm: '2021-01-01',
         memberId: 1,
@@ -152,10 +155,10 @@ const MemberClass = () => {
   return (
     <S.Container>
       {information && (
-        <>
+        <Stack divider={<Divider style={{ margin: 0 }} />}>
           <CurrentMemberClass information={information} />
           <BenefitOfMemberClass informationOfMemberClass={information} />
-        </>
+        </Stack>
       )}
     </S.Container>
   );
