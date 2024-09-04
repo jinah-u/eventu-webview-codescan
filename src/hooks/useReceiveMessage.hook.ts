@@ -77,6 +77,10 @@ const useReceiveMessage = () => {
         }),
       );
     }
+
+    if (type === 'enable-scroll') {
+      window.eventTarget.dispatchEvent(new CustomEvent('enable-scroll'));
+    }
   };
   const messageEventHandler = (event: any) => {
     setIsReceived(true);

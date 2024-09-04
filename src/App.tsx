@@ -55,14 +55,16 @@ function App() {
     const rootDiv = document.getElementById('root');
     if (window?.Platform?.os === 'ios' && !!rootDiv) {
       rootDiv.addEventListener('scroll', () => {
-        console.warn('scroll?');
         if (rootDiv.scrollTop <= 0) {
+          console.warn('scroll -');
           !rootDiv.classList.contains('scroll-lock') && rootDiv.classList.add('scroll-lock');
-          /*setTimeout(() => {
-            rootDiv.classList.contains('scroll-lock') && rootDiv.classList.remove('scroll-lock');
-          }, 1000);*/
-        } else {
-          rootDiv.classList.contains('scroll-lock') && rootDiv.classList.remove('scroll-lock');
+          window.eventTarget.addEventListener(
+            'enable-scroll',
+            () => {
+              rootDiv.classList.contains('scroll-lock') && rootDiv.classList.remove('scroll-lock');
+            },
+            { once: true },
+          );
         }
       });
     }
