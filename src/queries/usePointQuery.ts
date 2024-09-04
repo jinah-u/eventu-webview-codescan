@@ -14,7 +14,8 @@ const usePointQuery = () => {
   const useGetCurrentHavePoint = () => {
     return useQuery({ ...pointQueryKeys.getCurrentHavePoint() });
   };
-  const useCheckExpirePointsQuery = () => useQuery({ ...pointQueryKeys.checkExpirePoints() });
+  const useCheckExpirePointsQuery = (enabled: boolean) =>
+    useQuery({ ...pointQueryKeys.checkExpirePoints(), enabled });
   return {
     useGetPointTypes,
     useGetInformationOfPoint,

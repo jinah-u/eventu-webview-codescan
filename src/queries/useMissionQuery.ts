@@ -4,8 +4,8 @@ import BenefitService, { RecordHistoryRequest } from '../services/benefitService
 
 const useMissionQuery = () => {
   const service = new BenefitService();
-  const useGetInformationOfMission = () => {
-    return useQuery({ ...benefitQueryKeys.getInformationOfMission() });
+  const useGetInformationOfMission = (date: number) => {
+    return useQuery({ ...benefitQueryKeys.getInformationOfMission(date) });
   };
   const useRequestMissionReward = () => {
     return useMutation({

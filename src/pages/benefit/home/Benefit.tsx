@@ -9,7 +9,6 @@ import invite from 'assets/images/pages/benefit/item_invite.png';
 import magazine from 'assets/images/pages/benefit/item_magazine.png';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import rightArrow from 'assets/images/pages/benefit/lucky_prize_right_arrow.png';
-import { LabelItemImg } from './home.style';
 
 export interface BenefitHomeMenuItem {
   description: { top: string; bottom: string };

@@ -1,16 +1,17 @@
 import { createQueryKeys } from '@lukemorales/query-key-factory';
 import BenefitService from 'services/benefitService';
 import { MagazineListRequest } from '../../types/magazine';
+import dayjs from 'dayjs';
 
 const service = new BenefitService();
 
 const benefitQueryKeys = createQueryKeys('benefit', {
-  getInformationOfAttendance: () => ({
-    queryKey: ['benefit', 'getInformationOfAttendance'],
+  getInformationOfAttendance: date => ({
+    queryKey: ['benefit', 'getInformationOfAttendance', date],
     queryFn: async () => await service.getInformationOfAttendance(),
   }),
-  getInformationOfMission: () => ({
-    queryKey: ['benefit', 'getInformationOfMission'],
+  getInformationOfMission: date => ({
+    queryKey: ['benefit', 'getInformationOfMission', date],
     queryFn: async () => await service.getInformationOfMission(),
   }),
   checkViewFeedToday: () => ({

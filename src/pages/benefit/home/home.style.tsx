@@ -87,6 +87,7 @@ export const ListItemBox = styled('button')(() => ({
   background: 'none',
   border: 'none',
   textAlign: 'left',
+  padding: 0,
 }));
 export const ItemDescBox = styled('div')(() => ({
   display: 'flex',

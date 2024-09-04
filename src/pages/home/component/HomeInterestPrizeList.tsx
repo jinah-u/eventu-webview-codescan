@@ -35,9 +35,7 @@ const HomeInterestPrizeList = () => {
               />
             ))}
             {data.length < 5 && (
-              <HomeRoundedButton
-                iconType="add"
-                onClick={() => navigate('/mypage/interest-brand-prize')}>
+              <HomeRoundedButton iconType="add" onClick={() => navigate('/event/brand-prize')}>
                 관심경품 등록
               </HomeRoundedButton>
             )}

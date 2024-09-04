@@ -27,13 +27,13 @@ const Attendance = () => {
   const { openTakePoint } = useModal(service);
   const { informationOfAttendance, setAttendance } = attendanceStore(state => state);
   const { useGetInformationOfAttendance, useRequestTodayOfAttendance } = useAttendanceQuery();
-  const { data } = useGetInformationOfAttendance();
+  const { data } = useGetInformationOfAttendance(dayjs().unix());
   useEffect(() => {
     if (data?.result) {
       setAttendance(data.result);
     }
   }, [data]);
-  const { mutateAsync } = useRequestTodayOfAttendance();
+  const { mutateAsync, isPending } = useRequestTodayOfAttendance();
   const dateRange = () => {
     const today = dayjs();
     const startDate = today.startOf('week').add(1, 'day').format('YY.MM.DD (ddd)');
@@ -41,7 +41,7 @@ const Attendance = () => {
     return `${startDate} ~ ${endDate}`;
   };
   const handleAttendanceClick = async () => {
-    if (informationOfAttendance.attendanceCount === 7) return;
+    if (informationOfAttendance.attendanceCount === 7 || isPending) return;
     const { code, result } = await mutateAsync();
     if (code === '000000') {
       setAttendance(result);
