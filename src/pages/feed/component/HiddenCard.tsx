@@ -4,6 +4,9 @@ import DefaultHiddenCard from './DefaultHiddenCard';
 import { CardData, HiddenCardItem } from '../../../types/feed';
 import LottieHiddenCard from './LottieHiddenCard';
 import { useHiddenCardOpenMutation } from '../../../queries/useFeedQuery';
+import usePostMessageHook from '../../../hooks/usePostMessage.hook';
+import { PostMessageService } from '../../../services';
+import { useGetFeedBanner } from '../../../queries/useBannerrQuery';
 
 interface HiddenCardProps {
   hiddenCard: HiddenCardItem;
@@ -36,7 +39,10 @@ const HiddenCard = ({
   activeIndex,
   swiperRef,
 }: HiddenCardProps) => {
+  const service = new PostMessageService();
+  const { externalBrowser } = usePostMessageHook(service);
   const { mutateAsync: findHiddenCard } = useHiddenCardOpenMutation();
+  const feedBanner = useGetFeedBanner();
   const { id, url, color, isGavePoint, isShow } = hiddenCard;
 
   const changeHiddenCardData = () => {
@@ -69,8 +75,17 @@ const HiddenCard = ({
   const handleMoveToUrl = () => {
     !isGavePoint &&
       setTimeout(() => {
-        window.open(url);
-        changeHiddenCardData();
+        // FIXME
+        feedBanner.mutateAsync().then(banner => {
+          if (service.isWebView) {
+            externalBrowser(banner.result.linkUrl).finally(() => {
+              changeHiddenCardData();
+            });
+          } else {
+            window.open(banner.result.linkUrl);
+            changeHiddenCardData();
+          }
+        });
       }, 50);
   };
 

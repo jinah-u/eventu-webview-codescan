@@ -26,6 +26,10 @@ class MemberService extends Api {
   getBannerSession = (bannerTypeCd: string) => {
     return this.get<Page<Banner>>(`/v1/banners/${bannerTypeCd}`);
   };
+
+  getFeedBanner = () => {
+    return this.get<Banner>(`/v1/banners/feed`);
+  };
 }
 
 export default MemberService;
