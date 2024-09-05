@@ -1,5 +1,4 @@
 import api from './api';
-import * as process from 'node:process';
 import { PushData } from '../types/push';
 
 class NotificationService extends api {
