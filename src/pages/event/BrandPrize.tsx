@@ -121,6 +121,7 @@ const BrandPrize = () => {
                   title={brandPrizeData.keyword_nm}
                   image={brandPrizeData.thumbnail_img_url}
                   onClick={() => handleClickBrandPrizeItem(brandPrizeData.keyword_id)}
+                  categoryId={categoryId}
                 />
               );
             })}

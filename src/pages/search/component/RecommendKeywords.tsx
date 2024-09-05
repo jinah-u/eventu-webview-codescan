@@ -1,8 +1,9 @@
 import { styled } from '@mui/material';
 import { EventUChip } from '../../../components';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import useSearchQuery from '../../../queries/useSearchQuery';
 import { RecommendKeyword } from 'Search';
+import TrackingService from '../../../services/trackingService';
 
 interface RecommendKeywordsProps {
   noSearchResult?: boolean;
@@ -43,12 +44,20 @@ const RecommendKeywords = ({
 }: RecommendKeywordsProps) => {
   const navigate = useNavigate();
 
+  const [searchParams, setSearchParms] = useSearchParams();
+  const searchWordParam = searchParams.get('searchWord');
+  const activeTab = Number(searchParams.get('activeTab')) || 0;
+
   const recommendKeywords = useSearchQuery.useGetRecommendKeywords();
+  const trackingService = new TrackingService();
 
   const handleMoveToResult = (searchWord: string) => {
     addRecentKeyword(searchWord);
     setIsResearching(false);
-    navigate(`/search?searchWord=${searchWord}`);
+    trackingService.track({ searchWord: searchWord });
+    if (searchWordParam === searchWord)
+      navigate(`/search?searchWord=${searchWord}&activeTab=${activeTab}`);
+    else navigate(`/search?searchWord=${searchWord}`);
   };
 
   return (
