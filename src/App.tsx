@@ -52,14 +52,22 @@ function App() {
   }, [isFetching]);
 
   useEffect(() => {
-    const rootDiv = document.getElementById('root');
+    /*const rootDiv = document.getElementById('root');
     if (window?.Platform?.os === 'ios' && !!rootDiv) {
       rootDiv.addEventListener('scroll', () => {
-        if (rootDiv.scrollTop <= 0) {
+        if (rootDiv.scrollTop < 0) {
+          !rootDiv.classList.contains('scroll-lock') && rootDiv.classList.add('scroll-lock');
           postMessageService.postMessage({ type: 'disable-scroll', payload: {} });
+          window.eventTarget.addEventListener(
+            'enable-scroll',
+            () => {
+              rootDiv.classList.contains('scroll-lock') && rootDiv.classList.remove('scroll-lock');
+            },
+            { once: true },
+          );
         }
       });
-    }
+    }*/
   }, []);
   return (
     <ErrorBoundary onReset={reset} fallbackRender={FallbackError}>
