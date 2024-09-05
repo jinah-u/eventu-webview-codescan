@@ -42,7 +42,7 @@ const SearchResultSelector = ({
   useEffect(() => {
     const initialActiveTab =
       !totalBrandPrizeCnt || !totalEventCnt ? (!totalBrandPrizeCnt ? 2 : 1) : 0;
-    handleClickTab(initialActiveTab);
+    if (!!searchWordParam) handleClickTab(initialActiveTab);
   }, [totalBrandPrizeResults, totalEventResults]);
 
   // 스크롤 초기화

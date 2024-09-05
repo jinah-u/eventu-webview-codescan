@@ -165,6 +165,7 @@ declare module 'Search' {
     popularKeywordId: number;
     keywordId: number;
     keywordNm: string;
+    keywordCategoryId: number;
     thumbnailImgUrl: string;
     displayOrder: number;
     displayDate: dayjs | number;

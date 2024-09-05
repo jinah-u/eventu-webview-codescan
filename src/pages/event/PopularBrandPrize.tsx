@@ -162,6 +162,7 @@ const PopularBrandPrize = () => {
               isRank
               isSelect={selectedKeywordId === popularKeyword.keywordId}
               onClick={() => handleClickBrandPrize(popularKeyword.keywordId)}
+              categoryId={popularKeyword.keywordCategoryId}
             />
           ))}
         </ListContents>

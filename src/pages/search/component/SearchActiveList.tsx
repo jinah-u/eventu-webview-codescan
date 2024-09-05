@@ -1,7 +1,7 @@
 import { styled } from '@mui/material';
 import { ReactComponent as SearchIcon } from 'assets/icons/ico_search.svg';
 import { IsShowProps, Keyword, SearchKeywordResponse } from 'Search';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import React from 'react';
 import TrackingService from '../../../services/trackingService';
 
@@ -74,13 +74,19 @@ const SearchActiveList = ({
 }: SearchActiveListProps) => {
   const navigate = useNavigate();
 
+  const [searchParams, setSearchParms] = useSearchParams();
+  const searchWordParam = searchParams.get('searchWord');
+  const activeTab = Number(searchParams.get('activeTab')) || 0;
+
   const trackingService = new TrackingService();
 
   const handleClickKeyword = (keyword: string) => {
     addRecentKeyword(keyword);
     setIsResearching(false);
     trackingService.track({ searchWord: keyword });
-    navigate(`/search?searchWord=${keyword}`);
+    if (searchWordParam === keyword)
+      navigate(`/search?searchWord=${keyword}&activeTab=${activeTab}`);
+    else navigate(`/search?searchWord=${keyword}`);
   };
 
   return (
