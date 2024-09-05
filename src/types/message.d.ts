@@ -30,7 +30,9 @@ module Message {
     | 'open-image'
     | 'toast'
     | 'disable-scroll'
-    | 'block';
+    | 'block'
+    | 'enable-scroll'
+    | 'enable-pull-request';
   interface InitEvent {
     webViewHeight: number;
   }
