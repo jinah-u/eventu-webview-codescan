@@ -92,26 +92,19 @@ export const detailFormStep3Schema = yup.object({
   eventDtRange: yup
     .object({
       eventStartDt: yup.string().required('이벤트 시작일을 선택해주세요'),
-      eventEndDt: yup
-        .string()
-        .required('이벤트 종료일을 선택해주세요')
-        .test(
-          'eventenddt-must-later-then-today',
-          '이벤트 종료일은 오늘 또는 이후여야 해요',
-          value => dayjs(dateTimeUtils.toDayYYYYMMDD()).unix() <= dayjs(value).unix(),
-        ),
+      eventEndDt: yup.string().required('이벤트 종료일을 선택해주세요'),
     })
     .test(
-      'event-dt-range-01',
-      '이벤트 종료일은 시작일보다 이후여야 해요',
-      ({ eventStartDt, eventEndDt }) => dayjs(eventStartDt).unix() <= dayjs(eventEndDt).unix(),
+      'event-dt-not-selected',
+      '이벤트 기간을 선택해주세요',
+      ({ eventStartDt, eventEndDt }) => !!eventStartDt || !!eventEndDt,
     ),
   eventAnnouncementTypeId: yup.number(),
   eventAnnouncementDt: yup
     .string()
     .test(
       'eventannouncementdt-must-later-then-today',
-      '이벤트 발표일은 오늘 또는 이후여야 해요',
+      '발표일은 오늘 또는 이후여야 해요',
       value => !value || dayjs(dateTimeUtils.toDayYYYYMMDD()).unix() <= dayjs(value).unix(),
     ),
   isGuidelineChecked: yup
