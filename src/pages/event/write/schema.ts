@@ -8,10 +8,7 @@ export const applyUrlSchema = yup
   .required('올바른 이벤트 주소를 입력해주세요')
   .matches(/^(http|https):\/\//, '올바른 이벤트 주소를 입력해주세요')
   .test((value, ctx) => {
-    const groups =
-      /^(http:\/\/|https:\/\/)([a-z0-9가-힣]+([-.]{1}[a-z0-9가-힣]+)*\.[a-z가-힣]{2,5}(:[0-9]{1,5})?(\/.*)?)$/.exec(
-        value,
-      );
+    const groups = /^(http:\/\/|https:\/\/)([^\s]{1,}\.[^\s]{1,})$/.exec(value);
     if (!groups)
       return ctx.createError({
         message: '올바른 이벤트 주소를 입력해주세요',
@@ -75,7 +72,6 @@ export const detailFormStep2Schema = yup.object({
     .required('제목을 확인해주세요')
     .min(2, '제목을 확인해주세요')
     .max(30, '제목은 30자 이하이여야 해요'),
-  // todo
   eventHint: yup
     .string()
     .transform(value => value?.trim())
