@@ -7,7 +7,7 @@ const useEventReportModal = (service: PostMessageService) => {
   const openConfirmSubmit = async () => {
     if (service.isWebView) {
       const result = await openConfirm({
-        title: [{ content: '해당 사용자를 신고하시겠어요?' }],
+        title: [{ content: '게시글을 신고하시겠어요?' }],
         description: [],
         btns: [
           { title: '취소', btnType: 'primaryOutline' },
@@ -16,7 +16,7 @@ const useEventReportModal = (service: PostMessageService) => {
       });
       return result === 'pressConfirm';
     } else {
-      return window.confirm('해당 사용자를 신고하시겠어요?');
+      return window.confirm('게시글을 신고하시겠어요?');
     }
   };
 

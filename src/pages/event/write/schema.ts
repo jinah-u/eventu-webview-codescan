@@ -8,10 +8,7 @@ export const applyUrlSchema = yup
   .required('올바른 이벤트 주소를 입력해주세요')
   .matches(/^(http|https):\/\//, '올바른 이벤트 주소를 입력해주세요')
   .test((value, ctx) => {
-    const groups =
-      /^(http:\/\/|https:\/\/)([a-z0-9가-힣]+([-.]{1}[a-z0-9가-힣]+)*\.[a-z가-힣]{2,5}(:[0-9]{1,5})?(\/.*)?)$/.exec(
-        value,
-      );
+    const groups = /^(http:\/\/|https:\/\/)([^\s]{1,}\.[^\s]{1,})$/.exec(value);
     if (!groups)
       return ctx.createError({
         message: '올바른 이벤트 주소를 입력해주세요',
@@ -55,7 +52,7 @@ export const detailFormStep1Schema = yup.object({
     .min(1, '플랫폼을 선택해주세요'),
   eventHost: yup
     .string()
-    .transform(value => parserUtils.trimSpaces(value))
+    .transform(value => parserUtils.trimSpecialChars(value))
     .required('주최사를 확인해주세요')
     .min(2, '주최사를 확인해주세요')
     .max(15, '주최사는 15자 이하이여야 해요'),
@@ -75,7 +72,6 @@ export const detailFormStep2Schema = yup.object({
     .required('제목을 확인해주세요')
     .min(2, '제목을 확인해주세요')
     .max(30, '제목은 30자 이하이여야 해요'),
-  // todo
   eventHint: yup
     .string()
     .transform(value => value?.trim())
@@ -83,8 +79,8 @@ export const detailFormStep2Schema = yup.object({
   eventContent: yup
     .string()
     .transform(value => value?.trim())
-    .required('최소 10자 이상 입력 후 내용을 확인해주세요')
-    .min(10, '최소 10자 이상 입력 후 내용을 확인해주세요')
+    .required('최소 10자 이상 입력해주세요')
+    .min(10, '최소 10자 이상 입력해주세요')
     .max(300, '내용은 300자 이하이여야 해요'),
 });
 
@@ -96,26 +92,19 @@ export const detailFormStep3Schema = yup.object({
   eventDtRange: yup
     .object({
       eventStartDt: yup.string().required('이벤트 시작일을 선택해주세요'),
-      eventEndDt: yup
-        .string()
-        .required('이벤트 종료일을 선택해주세요')
-        .test(
-          'eventenddt-must-later-then-today',
-          '이벤트 종료일은 오늘 또는 이후여야 해요',
-          value => dayjs(dateTimeUtils.toDayYYYYMMDD()).unix() <= dayjs(value).unix(),
-        ),
+      eventEndDt: yup.string().required('이벤트 종료일을 선택해주세요'),
     })
     .test(
-      'event-dt-range-01',
-      '이벤트 종료일은 시작일보다 이후여야 해요',
-      ({ eventStartDt, eventEndDt }) => dayjs(eventStartDt).unix() <= dayjs(eventEndDt).unix(),
+      'event-dt-not-selected',
+      '이벤트 기간을 선택해주세요',
+      ({ eventStartDt, eventEndDt }) => !!eventStartDt || !!eventEndDt,
     ),
   eventAnnouncementTypeId: yup.number(),
   eventAnnouncementDt: yup
     .string()
     .test(
       'eventannouncementdt-must-later-then-today',
-      '이벤트 발표일은 오늘 또는 이후여야 해요',
+      '발표일은 오늘 또는 이후여야 해요',
       value => !value || dayjs(dateTimeUtils.toDayYYYYMMDD()).unix() <= dayjs(value).unix(),
     ),
   isGuidelineChecked: yup

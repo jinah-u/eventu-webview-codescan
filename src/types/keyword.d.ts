@@ -20,4 +20,8 @@ declare module Keyword {
     categoryImageUrl: string;
     displayOrder: number;
   };
+
+  type InterestKeyword = Keyword & {
+    interestYn: 'Y' | 'N';
+  };
 }
