@@ -12,7 +12,7 @@ import {
   Token,
 } from 'types/member';
 import { Page } from 'types/pagination';
-import { Banner } from '../types/banner';
+import { Banner, FeedBanner } from '../types/banner';
 
 class MemberService extends Api {
   constructor() {
@@ -28,7 +28,7 @@ class MemberService extends Api {
   };
 
   getFeedBanner = () => {
-    return this.get<Banner>(`/v1/banners/feed`);
+    return this.get<FeedBanner>(`/v1/banners/feed`);
   };
 }
 

@@ -6,3 +6,8 @@ export interface Banner {
   linkUrl: string;
   orderNum: number;
 }
+
+export interface FeedBanner extends Banner {
+  point: number;
+  pointApplyOverYn: 'Y' | 'N';
+}
