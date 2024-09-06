@@ -1,34 +1,21 @@
 import { useEffect, useState } from 'react';
 import * as S from './components/notification.styled';
 import { Divider } from '@mui/material';
-import { useAppStorage } from 'hooks';
-import { Notifee, NotificationClassification } from '../../types/push';
+import { NotificationClassification, PushData } from '../../types/push';
 import NotificationList from './components/NotificationList';
+import { useMyNotifications } from '../../queries/useNotificationQuery';
 
 const Notification = () => {
   const [activeTab, setActiveTab] = useState<NotificationClassification>('interest');
-  const [notifications, setNotifications] = useState<Notifee[]>([]);
+  const [notifications, setNotifications] = useState<PushData[]>([]);
+  const { data, isSuccess } = useMyNotifications();
 
-  const { getItem, setItem } = useAppStorage();
   const handleTabClick = (tab: 'interest' | 'news') => {
-    getNotification().then(data => {
-      setNotifications(data);
-    });
     setActiveTab(tab);
   };
-  const getNotification = async () => {
-    const str = (await getItem('notification')) as string;
-    return str ? (JSON.parse(str) as Notifee[]) : [];
-  };
   useEffect(() => {
-    getNotification().then(data => {
-      console.log('set noti', data);
-      setNotifications(data);
-    });
-  }, []);
-  const updateReadDtm = async (notifications: Notifee[]) => {
-    await setItem('notification', JSON.stringify(notifications));
-  };
+    if (data && data.result) setNotifications(data.result);
+  }, [isSuccess, data]);
   return (
     <S.NotificationListContainer>
       <S.ListTabBox>
@@ -45,7 +32,6 @@ const Notification = () => {
           activeTab={activeTab}
           notifications={notifications}
           setNotifications={setNotifications}
-          updateStorage={updateReadDtm}
         />
       </S.ContentContainer>
     </S.NotificationListContainer>

@@ -77,7 +77,7 @@ const BenefitOfMemberClass = ({ informationOfMemberClass }: BenefitOfMemberClass
             memberClass.memberClassCode,
         ),
     );
-  }, []);
+  }, [informationOfMemberClass]);
   return (
     <S.BenefitOfMemberClassContainer>
       <S.BenefitOfMemberClassBox>
