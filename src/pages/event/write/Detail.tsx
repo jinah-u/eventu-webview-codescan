@@ -68,7 +68,7 @@ const EventWriteDetailPage = () => {
   const tempSave = useTempSave(postMessageService);
 
   const [currentStep, setCurrentStep] = useState<number>(1);
-  const getSchemaByCurrentStep = (step: number) => {
+  const getSchemaByStep = (step: number) => {
     if (step === 1) return detailFormStep1Schema as ObjectSchema<Event.Write.DetailFormValues>;
     if (step === 2) return detailFormStep2Schema as ObjectSchema<Event.Write.DetailFormValues>;
     return detailFormSchema;
@@ -80,7 +80,7 @@ const EventWriteDetailPage = () => {
 
   const { handleSubmit, control, setError, setValue, getValues } =
     useForm<Event.Write.DetailFormValues>({
-      resolver: yupResolver(getSchemaByCurrentStep(currentStep)),
+      resolver: yupResolver(getSchemaByStep(currentStep)),
       mode: 'onChange',
       reValidateMode: 'onChange',
       defaultValues: { ...detailFormDefaultValues, ...initValues },
@@ -247,7 +247,7 @@ const EventWriteDetailPage = () => {
                   <EventUInput
                     placeholder="이벤트를 진행하는 기업/업체명"
                     error={!!error}
-                    onChange={ev => onChange(parserUtils.trimSpaces(ev.target.value))}
+                    onChange={ev => onChange(parserUtils.trimSpecialChars(ev.target.value))}
                     maxLength={15}
                     {...field}
                   />
@@ -331,7 +331,7 @@ const EventWriteDetailPage = () => {
                       value={value}
                       onClick={async () => {
                         const result = await openSelectEventApplyTypeId(applyTypes, value);
-                        !!result ? onChange(result) : onChange(value);
+                        onChange(result);
                       }}
                       error={!!error}
                       {...field}

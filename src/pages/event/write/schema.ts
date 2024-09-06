@@ -52,7 +52,7 @@ export const detailFormStep1Schema = yup.object({
     .min(1, '플랫폼을 선택해주세요'),
   eventHost: yup
     .string()
-    .transform(value => parserUtils.trimSpaces(value))
+    .transform(value => parserUtils.trimSpecialChars(value))
     .required('주최사를 확인해주세요')
     .min(2, '주최사를 확인해주세요')
     .max(15, '주최사는 15자 이하이여야 해요'),

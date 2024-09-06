@@ -10,14 +10,17 @@ const useDetailFormModal = (service: PostMessageService) => {
   /**
    * Selects
    */
-  const openSelectEventApplyTypeId = async (options: Event.ApplyType[], value?: number) => {
-    const selectOptions = options.map(e => e.label);
+  const openSelectEventApplyTypeId = async (options: Event.ApplyType[], value: number) => {
+    const selectOptions = ['선택', ...options.map(e => e.label)];
     const selectedOption = options.find(e => e.value === value)?.label;
 
     const result = await openSelect({ selectOptions, selectedOption });
-    const foundValue = options.find(e => e.label === result)?.value;
+    if (result === 'pressBackground') {
+      return value;
+    }
 
-    return !!foundValue && foundValue;
+    const foundValue = options.find(e => e.label === result)?.value;
+    return foundValue || 0;
   };
 
   /**
