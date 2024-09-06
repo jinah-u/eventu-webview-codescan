@@ -12,10 +12,10 @@ import heartOnLottie from 'assets/lotties/event-detail-heart-on.json';
 import heartOnEffectLottie from 'assets/lotties/event-detail-heart-on-effect.json';
 import Lottie from 'lottie-react';
 import EventUChip from '../../../components/chips/EventUChip';
+import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 
 interface FeedCardProps {
   event: SearchEventResponse;
-  onClick: () => void;
 }
 
 const FeedCardWrapper = styled('div')(({ theme }) => ({
@@ -79,7 +79,9 @@ const UnInterestIcon = styled(HeartIcon)(({ theme }) => ({
   path: { fill: 'white' },
 }));
 
-const FeedCard = ({ event, onClick }: FeedCardProps) => {
+const FeedCard = ({ event }: FeedCardProps) => {
+  const navigate = useCustomNavigate();
+
   const { openToSnackbar } = snackbarStore();
 
   // const [cardImg, setCardImg] = useState(event.thumbnail_img_url);
@@ -98,9 +100,27 @@ const FeedCard = ({ event, onClick }: FeedCardProps) => {
     return str;
   };
 
-  const onClickInterest = async (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.stopPropagation();
+  let clickTimeout: any = null;
 
+  const handleCardClick = () => {
+    if (clickTimeout) {
+      clearTimeout(clickTimeout);
+      clickTimeout = null;
+      handleInterest();
+    } else {
+      clickTimeout = setTimeout(() => {
+        goEventDetailPage();
+        clickTimeout = null;
+      }, 300); // 더블 클릭 간격을 300ms로 설정
+    }
+  };
+
+  const onClickInterestBtn = async (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    handleInterest();
+  };
+
+  const handleInterest = async () => {
     if (showDefaultIcon) setShowDefaultIcon(false);
 
     const { interestYn } = isInterest.data!;
@@ -112,8 +132,17 @@ const FeedCard = ({ event, onClick }: FeedCardProps) => {
     }
   };
 
+  const goEventDetailPage = () => {
+    // 열람한 피드 기록 -> 이벤트 상세페이지에서 처리 필요
+    const newViewEventIds = localStorage.getItem('new-view-events');
+    const newViewEventIdsArray = !!newViewEventIds ? JSON.parse(newViewEventIds) : [];
+    localStorage.setItem('new-view-events', JSON.stringify([...newViewEventIdsArray, eventId]));
+
+    navigate(`/event/${eventId}`);
+  };
+
   return (
-    <FeedCardWrapper onClick={onClick}>
+    <FeedCardWrapper onClick={() => handleCardClick()}>
       <FeedCardContainer>
         {!!event?.thumbnail_img_url ? (
           <FeedCardImg
@@ -133,7 +162,7 @@ const FeedCard = ({ event, onClick }: FeedCardProps) => {
         <BottomContainer>
           <BottomLine>
             <BottomChip label={event.apply_type_nm} chiptype="filled" />
-            <InterestBtn onClick={e => onClickInterest(e)}>
+            <InterestBtn onClick={e => onClickInterestBtn(e)}>
               {showDefaultIcon ? (
                 isInterest.data?.interestYn === 'Y' ? (
                   <InterestIcon />
