@@ -18,3 +18,9 @@ export const useGetBanner = (bannerTypeCd: string, isLogin: boolean, enabled: bo
     enabled: enabled,
   });
 };
+
+export const useGetFeedBanner = () => {
+  return useMutation({
+    mutationFn: async () => await bannerService.getFeedBanner(),
+  });
+};

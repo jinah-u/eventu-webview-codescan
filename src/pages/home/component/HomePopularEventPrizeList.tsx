@@ -41,6 +41,7 @@ const HomePopularEventPrizeList = () => {
                   rank={index + 1}
                   textAlign={'left'}
                   isRank
+                  categoryId={item.keywordCategoryId}
                 />
               ))}
               <HomeRoundedButton iconType="arrowRight" onClick={() => navigate(`/event/popular`)}>

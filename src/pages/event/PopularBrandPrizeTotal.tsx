@@ -38,6 +38,7 @@ const PopularBrandPrizeTotal = () => {
             textAlign={'left'}
             isRank
             onClick={() => handleClickBrandPrize(popularKeyword.keywordId)}
+            categoryId={popularKeyword.keywordCategoryId}
           />
         ))}
       </ListContents>

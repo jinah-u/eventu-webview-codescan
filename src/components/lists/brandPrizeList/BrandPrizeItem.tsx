@@ -1,6 +1,7 @@
 import { styled } from '@mui/material';
 import defaultImg from 'assets/images/list/default_brand_prize_img.png';
 import { CSSProperties } from 'react';
+import { eventStore } from '../../../stores';
 
 export interface BrandPrizeItemProps {
   id?: number;
@@ -12,6 +13,7 @@ export interface BrandPrizeItemProps {
   isRank?: boolean;
   isSelect?: boolean;
   onClick?: () => void;
+  categoryId?: number;
 }
 const BrandPrizeItemContainer = styled('div')((props: { width?: string }) => ({
   width: props.width ? props.width : '100%',
@@ -60,11 +62,17 @@ const BrandPrizeItem = ({
   isSelect = false,
   width,
   onClick,
+  categoryId,
 }: BrandPrizeItemProps) => {
+  const { keywordCategories } = eventStore();
+
+  const categoryImg = keywordCategories?.filter(el => el.keywordCategoryId === categoryId)[0]
+    ?.categoryImageUrl;
+
   return (
     <BrandPrizeItemContainer onClick={onClick} width={width}>
       <BrandPrizeImgContainer isSelect={isSelect}>
-        <BrandPrizeItemImg src={image || defaultImg} alt={title} />
+        <BrandPrizeItemImg src={image || categoryImg || defaultImg} alt={title} />
       </BrandPrizeImgContainer>
       <BrandPrizeItemKeyword textAlign={textAlign}>
         {isRank && <ItemIndex>{rank + '  '}</ItemIndex>}

@@ -17,6 +17,7 @@ declare module Keyword {
   type KeywordCategory = {
     keywordCategoryId: number;
     keywordCategoryNm: string;
+    categoryImageUrl: string;
     displayOrder: number;
   };
 }

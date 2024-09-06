@@ -1,4 +1,4 @@
-import { Notifee, NotificationClassification, NotificationType } from '../../../types/push';
+import { NotificationClassification, NotificationType, PushData } from '../../../types/push';
 import { styled } from '@mui/material';
 import DateTimeUtils from '../../../utils/dateTimeUtils';
 import event from 'assets/images/pages/notification/event.png';
@@ -10,13 +10,12 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import EmptyContent from '../components/EmptyContent';
 interface NotificationListProps {
   activeTab: NotificationClassification;
-  notifications: Notifee[];
-  setNotifications: Dispatch<Notifee[]>;
-  updateStorage: (notifications: Notifee[]) => Promise<void>;
+  notifications: PushData[];
+  setNotifications: Dispatch<PushData[]>;
 }
 interface NotificationListItemProps {
-  updateReadDtm: (notification: Notifee) => void;
-  notification: Notifee;
+  updateReadDtm: (notification: PushData) => void;
+  notification: PushData;
   index: number;
 }
 const NotificationListContainer = styled('div')(() => ({
@@ -102,28 +101,29 @@ const NotificationListInterestItem = ({
   notification,
   updateReadDtm,
 }: NotificationListItemProps) => {
-  const { title, data } = notification;
+  const { title, readDtm, notificationIconUrl, keyword, notificationType, deliveredDtm } =
+    notification;
   const navigate = useCustomNavigate();
-  const handleClick = (notification: Notifee) => {
-    if (notification.data) {
-      if (!notification.data.readDtm) updateReadDtm(notification);
-      if (notification.data.pageMoveUrl) navigate(notification.data.pageMoveUrl ?? '/');
+  const handleClick = (notification: PushData) => {
+    if (notification) {
+      if (!notification.readDtm) updateReadDtm(notification);
+      if (notification.pageMoveUrl) navigate(notification.pageMoveUrl ?? '/');
     }
   };
   return (
-    <NotificationListItemBox readDtm={data?.readDtm} onClick={() => handleClick(notification)}>
+    <NotificationListItemBox readDtm={readDtm} onClick={() => handleClick(notification)}>
       <ItemImgBox>
-        <ItemImg src={data?.notificationIconUrl ?? benefit} />
+        <ItemImg src={notificationIconUrl ?? benefit} />
       </ItemImgBox>
       <ItemContentsBox>
         <ContentsTopBox>
           <LeftBox>
-            <Keyword>{data?.keyword}</Keyword>
-            <NotificationTypeWord notificationType={data?.notificationType}>
-              {transferNotiTypeToString(data?.notificationType)}
+            <Keyword>{keyword}</Keyword>
+            <NotificationTypeWord notificationType={notificationType}>
+              {transferNotiTypeToString(notificationType)}
             </NotificationTypeWord>
           </LeftBox>
-          <DeliveredTime>{DateTimeUtils.deliverTimeCalculate(data?.deliveredDtm)}</DeliveredTime>
+          <DeliveredTime>{DateTimeUtils.deliverTimeCalculate(deliveredDtm)}</DeliveredTime>
         </ContentsTopBox>
         <ContentsTitle>{title}</ContentsTitle>
       </ItemContentsBox>
@@ -132,11 +132,11 @@ const NotificationListInterestItem = ({
 };
 const NotificationListNewsItem = ({ notification, updateReadDtm }: NotificationListItemProps) => {
   const navigate = useCustomNavigate();
-  const { title, data } = notification;
-  const handleClick = (notification: Notifee) => {
-    if (notification.data) {
-      if (!notification.data.readDtm) updateReadDtm(notification);
-      if (notification.data.pageMoveUrl) navigate(notification.data.pageMoveUrl ?? '/');
+  const { title, readDtm, notificationType, deliveredDtm } = notification;
+  const handleClick = (notification: PushData) => {
+    if (notification) {
+      if (!notification.readDtm) updateReadDtm(notification);
+      if (notification.pageMoveUrl) navigate(notification.pageMoveUrl ?? '/');
     }
   };
   const imgProvider = (notificationType: NotificationType | undefined) => {
@@ -150,16 +150,16 @@ const NotificationListNewsItem = ({ notification, updateReadDtm }: NotificationL
     }
   };
   return (
-    <NotificationListItemBox readDtm={data?.readDtm} onClick={() => handleClick(notification)}>
+    <NotificationListItemBox readDtm={readDtm} onClick={() => handleClick(notification)}>
       <ItemImgBox>
-        <ItemImg src={imgProvider(data?.notificationType)} />
+        <ItemImg src={imgProvider(notificationType)} />
       </ItemImgBox>
       <ItemContentsBox>
         <ContentsTopBox>
           <LeftBox>
-            <Keyword>{transferNotiTypeToString(data?.notificationType)}</Keyword>
+            <Keyword>{transferNotiTypeToString(notificationType)}</Keyword>
           </LeftBox>
-          <DeliveredTime>{DateTimeUtils.deliverTimeCalculate(data?.deliveredDtm)}</DeliveredTime>
+          <DeliveredTime>{DateTimeUtils.deliverTimeCalculate(deliveredDtm)}</DeliveredTime>
         </ContentsTopBox>
         <ContentsTitle>{title}</ContentsTitle>
       </ItemContentsBox>
@@ -170,24 +170,19 @@ const NotificationList = ({
   activeTab,
   notifications,
   setNotifications,
-  updateStorage,
 }: NotificationListProps) => {
-  const filteredNotifications = (type: NotificationClassification, notifications: Notifee[]) => {
+  const filteredNotifications = (type: NotificationClassification, notifications: PushData[]) => {
     return notifications
-      .filter(n => n.data?.notificationClassification === type)
-      .sort((a, b) => dayjs(b.data?.deliveredDtm).diff(dayjs(a.data?.deliveredDtm)));
+      .filter(n => n.notificationClassification === type)
+      .sort((a, b) => dayjs(b.deliveredDtm).diff(dayjs(a.deliveredDtm)));
   };
-  const updateReadDtm = async (notification: Notifee) => {
+  const updateReadDtm = async (notification: PushData) => {
     let temp = notifications;
     const index = notifications.findIndex(n => n === notification);
-    let updateData = temp[index].data;
+    let updateData = temp[index];
     if (updateData) updateData.readDtm = dayjs().format('YYYY-MM-DD hh:mm:ss');
-    temp[index] = {
-      ...temp[index],
-      data: updateData,
-    };
+    temp[index] = updateData;
     setNotifications(temp);
-    await updateStorage(temp);
   };
   return (
     <>

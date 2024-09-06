@@ -47,8 +47,10 @@ const HomeEndlineEventList = () => {
       ],
       size: 3,
     }).then(res => {
-      setTotal(res.result.hits.total.value);
-      setEventList(res.result.hits.hits.map((item: any) => ({ ...item._source })));
+      if (!!res.result) {
+        setTotal(res.result.hits.total.value);
+        setEventList(res.result.hits.hits.map((item: any) => ({ ...item._source })));
+      }
     });
   }, [search]);
 

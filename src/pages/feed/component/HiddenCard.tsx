@@ -4,6 +4,10 @@ import DefaultHiddenCard from './DefaultHiddenCard';
 import { CardData, HiddenCardItem } from '../../../types/feed';
 import LottieHiddenCard from './LottieHiddenCard';
 import { useHiddenCardOpenMutation } from '../../../queries/useFeedQuery';
+import usePostMessageHook from '../../../hooks/usePostMessage.hook';
+import { PostMessageService } from '../../../services';
+import { useGetFeedBanner } from '../../../queries/useBannerrQuery';
+import { snackbarStore } from '../../../stores';
 
 interface HiddenCardProps {
   hiddenCard: HiddenCardItem;
@@ -36,7 +40,11 @@ const HiddenCard = ({
   activeIndex,
   swiperRef,
 }: HiddenCardProps) => {
+  const service = new PostMessageService();
+  const { externalBrowser } = usePostMessageHook(service);
   const { mutateAsync: findHiddenCard } = useHiddenCardOpenMutation();
+  const feedBanner = useGetFeedBanner();
+  const { openToSnackbar } = snackbarStore();
   const { id, url, color, isGavePoint, isShow } = hiddenCard;
 
   const changeHiddenCardData = () => {
@@ -69,8 +77,30 @@ const HiddenCard = ({
   const handleMoveToUrl = () => {
     !isGavePoint &&
       setTimeout(() => {
-        window.open(url);
-        changeHiddenCardData();
+        feedBanner.mutateAsync().then(async feedBanner => {
+          let toastMsg = '';
+          if (feedBanner.result.pointApplyOverYn === 'Y') {
+            toastMsg = `히든 카드 발견! ${feedBanner.result.point}P 적립되었어요`;
+            changeHiddenCardData();
+          } else {
+            toastMsg = `오늘 적립할 수 있는 포인트를 모두 받았어요`;
+          }
+
+          if (service.isWebView) {
+            await externalBrowser(feedBanner.result.linkUrl);
+          } else {
+            window.open(feedBanner.result.linkUrl);
+          }
+
+          const showToast = () => {
+            if (document.visibilityState === 'visible') {
+              openToSnackbar(toastMsg);
+              document.removeEventListener('visibilitychange', showToast);
+            }
+          };
+
+          document.addEventListener('visibilitychange', showToast);
+        });
       }, 50);
   };
 
