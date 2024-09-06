@@ -83,6 +83,7 @@ const EndlineEvent = () => {
         'event_end_dt',
         'keyword_nms',
         'thumbnail_img_url',
+        'total_apply_member_cnt',
       ],
       timestamp: timestamp,
       applyTypeId: applyTypeId,
@@ -154,14 +155,11 @@ const EndlineEvent = () => {
                       key={eventData.event_id}
                       image={eventData.thumbnail_img_url}
                       eventNm={eventData.event_nm}
-                      participants={0}
+                      participants={eventData.total_apply_member_cnt}
                       eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
-                      prizeList={[
-                        eventData.apply_platform_nm || '',
-                        ...(eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []),
-                        eventData.apply_type_nm || '',
-                      ]}
-                      eventApplyType={0}
+                      prizeList={eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []}
+                      eventApplyType={eventData.apply_type_id}
+                      eventApplyPlatform={eventData.apply_platform_id}
                       onClick={() => goEventDetailPage(eventData.event_id)}
                     />
                   );

@@ -44,6 +44,7 @@ const HomeEndlineEventList = () => {
         'thumbnail_img_url',
         'block_yn',
         'delete_yn',
+        'total_apply_member_cnt',
       ],
       size: 3,
     }).then(res => {
@@ -83,6 +84,7 @@ const HomeEndlineEventList = () => {
                 keyword_nms,
                 register_member_id,
                 thumbnail_img_url,
+                total_apply_member_cnt,
               }) => (
                 <EventCard
                   key={event_id}
@@ -93,7 +95,7 @@ const HomeEndlineEventList = () => {
                   eventEndDt={event_end_dt ? dayjs.unix(event_end_dt) : dayjs()}
                   eventNm={event_nm || ''}
                   // todo: get applicant count from search service
-                  participants={0}
+                  participants={total_apply_member_cnt || 0}
                   prizeList={
                     keyword_nms
                       ? keyword_nms.split(',').map(nm => nm.substring(1, nm.length - 1))
