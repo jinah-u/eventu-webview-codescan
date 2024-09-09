@@ -133,7 +133,9 @@ const FriendInvit = () => {
               <InputField title="내 추천 코드">
                 <S.InputContainer>
                   <EventUInput readOnly value={data.result?.inviteCd} />
-                  <S.Btn onClick={handleCopyInviteCode}>복사</S.Btn>
+                  <S.Btn type="button" onClick={handleCopyInviteCode}>
+                    복사
+                  </S.Btn>
                 </S.InputContainer>
               </InputField>
             </>
