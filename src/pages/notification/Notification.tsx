@@ -19,6 +19,9 @@ const Notification = () => {
 
   useEffect(() => {
     if (data && data.result) {
+      if (!notifications) {
+        return setNotifications(data.result);
+      }
       const oldFirstIdx = data.result.findIndex(
         newNoti => newNoti.pushId === notifications[0].pushId,
       );
