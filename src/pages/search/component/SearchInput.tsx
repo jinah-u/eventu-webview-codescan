@@ -27,13 +27,17 @@ const SearchInputBase = styled(InputBase)(({ theme }) => ({
 }));
 
 const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
-  ({ deleteBtnClick, ...props }, ref) => (
-    <SearchInputContainer>
-      <SearchInputBase inputRef={ref} {...props} inputProps={{ maxLength: 15 }} />
-      <EventUIconBtn type="button" aria-label="delete" onClick={deleteBtnClick}>
-        <CloseIcon />
-      </EventUIconBtn>
-    </SearchInputContainer>
-  ),
+  ({ deleteBtnClick, ...props }, ref) => {
+    return (
+      <SearchInputContainer>
+        <SearchInputBase inputRef={ref} {...props} inputProps={{ maxLength: 15 }} />
+        {!!props.value && (
+          <EventUIconBtn type="button" aria-label="delete" onClick={deleteBtnClick}>
+            <CloseIcon />
+          </EventUIconBtn>
+        )}
+      </SearchInputContainer>
+    );
+  },
 );
 export default SearchInput;

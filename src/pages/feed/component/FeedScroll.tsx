@@ -8,6 +8,8 @@ import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 import HiddenCard from './HiddenCard';
 import { Advertise, CardData, HiddenCardItem, RandomColor } from '../../../types/feed';
 import { useViewFeedQuery } from '../../../queries/useFeedQuery';
+import useEventQuery from '../../../queries/useEventQuery';
+import { snackbarStore } from '../../../stores';
 
 const MockHiddenCard: Advertise[] = [
   { id: 1, url: 'https://www.naver.com' },
@@ -39,8 +41,6 @@ const BlockScreen = styled('div')({
 });
 
 const FeedScroll = () => {
-  const navigate = useCustomNavigate();
-
   const swiperRef = useRef<any>(null); // Swiper 인스턴스 참조
 
   // 데이터 호출 상태값
@@ -396,13 +396,6 @@ const FeedScroll = () => {
     }
   }, [activeIndex, isScrolling, viewingCards]);
 
-  const goEventDetailPage = (eventId: number) => {
-    // 열람한 피드 기록 -> 이벤트 상세페이지에서 처리 필요
-    localStorage.setItem('new-view-events', JSON.stringify([...newViewEventIdsArray, eventId]));
-
-    navigate(`/event/${eventId}`);
-  };
-
   return (
     viewingCards.length === 24 && (
       <FeedScrollWrapper>
@@ -426,12 +419,7 @@ const FeedScroll = () => {
                   {cardData.dataType === 0
                     ? () => {
                         const event = cardData.dataInfo as SearchEventResponse;
-                        return (
-                          <FeedCard
-                            event={event}
-                            onClick={() => goEventDetailPage(event.event_id)}
-                          />
-                        );
+                        return <FeedCard event={event} />;
                       }
                     : () => {
                         const hiddenCard = hiddenCardDatas[`${cardData.dataInfo}`];

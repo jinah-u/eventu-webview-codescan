@@ -100,6 +100,7 @@ const SearchResult = ({
           'keyword_ids',
           'keyword_nms',
           'thumbnail_img_url',
+          'total_apply_member_cnt',
         ],
         timestamp: timestamp,
         searchWord: searchWord,
