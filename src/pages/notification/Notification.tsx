@@ -1,15 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import * as S from './components/notification.styled';
 import { Divider } from '@mui/material';
-import { NotificationClassification, PushData } from '../../types/push';
 import NotificationList from './components/NotificationList';
 import { useMyNotifications } from '../../queries/useNotificationQuery';
+import { notificationStore } from '../../stores/notification.store';
 
 const Notification = () => {
-  const [activeTab, setActiveTab] = useState<NotificationClassification>('interest');
-  const [notifications, setNotifications] = useState<PushData[]>([]);
+  const {
+    notifications,
+    setNotifications,
+    notificationClassification: activeTab,
+    setNotificationClassification: setActiveTab,
+  } = notificationStore(state => state);
   const { data, isSuccess } = useMyNotifications();
-
   const handleTabClick = (tab: 'interest' | 'news') => {
     setActiveTab(tab);
   };

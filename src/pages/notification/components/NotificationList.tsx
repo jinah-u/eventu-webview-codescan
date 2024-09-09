@@ -8,27 +8,27 @@ import { Dispatch } from 'react';
 import dayjs from 'dayjs';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import EmptyContent from '../components/EmptyContent';
+import { useReadNotificationsHook } from '../../../hooks';
 interface NotificationListProps {
   activeTab: NotificationClassification;
   notifications: PushData[];
   setNotifications: Dispatch<PushData[]>;
 }
 interface NotificationListItemProps {
-  updateReadDtm: (notification: PushData) => void;
+  updateRead: (notification: PushData) => Promise<void>;
   notification: PushData;
   index: number;
+  isRead: (pushId: number) => Promise<boolean>;
 }
 const NotificationListContainer = styled('div')(() => ({
   display: 'grid',
 }));
-const NotificationListItemBox = styled('div')<{ readDtm: string | undefined }>(
-  ({ theme, readDtm }) => ({
-    background: readDtm ? theme.palette.black4.main : theme.palette.common.white,
-    padding: '12px 20px',
-    display: 'flex',
-    gap: 20,
-  }),
-);
+const NotificationListItemBox = styled('div')<{ readDtm: boolean }>(({ theme, readDtm }) => ({
+  background: readDtm ? theme.palette.black4.main : theme.palette.common.white,
+  padding: '12px 20px',
+  display: 'flex',
+  gap: 20,
+}));
 const ItemImgBox = styled('div')({
   width: 72,
   height: 72,
@@ -99,19 +99,29 @@ const transferNotiTypeToString = (notificationType: NotificationType | undefined
 };
 const NotificationListInterestItem = ({
   notification,
-  updateReadDtm,
+  isRead,
+  updateRead,
 }: NotificationListItemProps) => {
-  const { title, readDtm, notificationIconUrl, keyword, notificationType, deliveredDtm } =
+  const { pushId, title, notificationIconUrl, keyword, notificationType, deliveredDtm } =
     notification;
+  const readDtm = () => {
+    isRead(pushId)
+      .then(data => {
+        return data;
+      })
+      .catch(e => console.error(e));
+    return false;
+  };
+
   const navigate = useCustomNavigate();
-  const handleClick = (notification: PushData) => {
+  const handleClick = async (notification: PushData) => {
     if (notification) {
-      if (!notification.readDtm) updateReadDtm(notification);
-      if (notification.pageMoveUrl) navigate(notification.pageMoveUrl ?? '/');
+      await updateRead(notification);
+      if (notification.pageMoveUrl) await navigate(notification.pageMoveUrl ?? '/');
     }
   };
   return (
-    <NotificationListItemBox readDtm={readDtm} onClick={() => handleClick(notification)}>
+    <NotificationListItemBox readDtm={readDtm()} onClick={() => handleClick(notification)}>
       <ItemImgBox>
         <ItemImg src={notificationIconUrl ?? benefit} />
       </ItemImgBox>
@@ -130,13 +140,25 @@ const NotificationListInterestItem = ({
     </NotificationListItemBox>
   );
 };
-const NotificationListNewsItem = ({ notification, updateReadDtm }: NotificationListItemProps) => {
+const NotificationListNewsItem = ({
+  notification,
+  isRead,
+  updateRead,
+}: NotificationListItemProps) => {
   const navigate = useCustomNavigate();
-  const { title, readDtm, notificationType, deliveredDtm } = notification;
-  const handleClick = (notification: PushData) => {
+  const { pushId, title, notificationType, deliveredDtm } = notification;
+  const readDtm = () => {
+    isRead(pushId)
+      .then(data => {
+        return data;
+      })
+      .catch(e => console.error(e));
+    return false;
+  };
+  const handleClick = async (notification: PushData) => {
     if (notification) {
-      if (!notification.readDtm) updateReadDtm(notification);
-      if (notification.pageMoveUrl) navigate(notification.pageMoveUrl ?? '/');
+      await updateRead(notification);
+      if (notification.pageMoveUrl) await navigate(notification.pageMoveUrl ?? '/');
     }
   };
   const imgProvider = (notificationType: NotificationType | undefined) => {
@@ -150,7 +172,7 @@ const NotificationListNewsItem = ({ notification, updateReadDtm }: NotificationL
     }
   };
   return (
-    <NotificationListItemBox readDtm={readDtm} onClick={() => handleClick(notification)}>
+    <NotificationListItemBox readDtm={readDtm()} onClick={() => handleClick(notification)}>
       <ItemImgBox>
         <ItemImg src={imgProvider(notificationType)} />
       </ItemImgBox>
@@ -166,23 +188,21 @@ const NotificationListNewsItem = ({ notification, updateReadDtm }: NotificationL
     </NotificationListItemBox>
   );
 };
-const NotificationList = ({
-  activeTab,
-  notifications,
-  setNotifications,
-}: NotificationListProps) => {
+const NotificationList = ({ activeTab, notifications }: NotificationListProps) => {
+  const { isRead, updateRead } = useReadNotificationsHook();
   const filteredNotifications = (type: NotificationClassification, notifications: PushData[]) => {
     return notifications
       .filter(n => n.notificationClassification === type)
       .sort((a, b) => dayjs(b.deliveredDtm).diff(dayjs(a.deliveredDtm)));
   };
   const updateReadDtm = async (notification: PushData) => {
-    let temp = notifications;
-    const index = notifications.findIndex(n => n === notification);
-    let updateData = temp[index];
-    if (updateData) updateData.readDtm = dayjs().format('YYYY-MM-DD hh:mm:ss');
-    temp[index] = updateData;
-    setNotifications(temp);
+    await new Promise(resolve => {
+      const index = notifications.indexOf(notification);
+      if (index >= 0) {
+        if (notification.pushId) updateRead(notification.pushId);
+        resolve(false);
+      }
+    });
   };
   return (
     <>
@@ -194,14 +214,16 @@ const NotificationList = ({
                 key={`interest-${index}`}
                 notification={notification}
                 index={index}
-                updateReadDtm={updateReadDtm}
+                updateRead={updateReadDtm}
+                isRead={isRead}
               />
             ) : (
               <NotificationListNewsItem
                 key={`news-${index}`}
                 notification={notification}
                 index={index}
-                updateReadDtm={updateReadDtm}
+                updateRead={updateReadDtm}
+                isRead={isRead}
               />
             ),
           )}
