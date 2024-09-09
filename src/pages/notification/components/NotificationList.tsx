@@ -21,7 +21,7 @@ interface NotificationListItemProps {
 const NotificationListContainer = styled('div')(() => ({
   display: 'grid',
 }));
-const NotificationListItemBox = styled('div')<{ readDtm: string | undefined }>(
+const NotificationListItemBox = styled('div')<{ readDtm: number | undefined }>(
   ({ theme, readDtm }) => ({
     background: readDtm ? theme.palette.black4.main : theme.palette.common.white,
     padding: '12px 20px',
@@ -178,9 +178,9 @@ const NotificationList = ({
   };
   const updateReadDtm = async (notification: PushData) => {
     let temp = notifications;
-    const index = notifications.findIndex(n => n === notification);
+    const index = notifications.indexOf(notification);
     let updateData = temp[index];
-    if (updateData) updateData.readDtm = dayjs().format('YYYY-MM-DD hh:mm:ss');
+    if (updateData) updateData.readDtm = dayjs().unix();
     temp[index] = updateData;
     setNotifications(temp);
   };

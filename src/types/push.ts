@@ -64,5 +64,5 @@ export interface PushData {
   keyword?: string;
   pageMoveUrl?: string;
   deliveredDtm?: string;
-  readDtm?: string;
+  readDtm?: number;
 }

@@ -16,7 +16,6 @@ const useAppStorage = () => {
   };
   const getItem = async (key: AppStorage.StorageKey) => {
     const result = await storage({ eventType: 'get', key });
-
     return result.payload.value;
   };
   const removeItem = async (key: AppStorage.StorageKey) => {
