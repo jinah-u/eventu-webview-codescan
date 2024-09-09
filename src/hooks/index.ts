@@ -4,7 +4,6 @@ import usePostMessage from './usePostMessage.hook';
 import useReceiveMessage from './useReceiveMessage.hook';
 import useRoute from './useRoute.hook';
 import useAppStorage from './useAppStorage.hook';
-import useReadNotificationsHook from './useReadNotifications.hook';
 
 export {
   useModal,
@@ -13,5 +12,4 @@ export {
   useReceiveMessage,
   useRoute,
   useAppStorage,
-  useReadNotificationsHook,
 };

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import * as S from './components/notification.styled';
 import { Divider } from '@mui/material';
 import NotificationList from './components/NotificationList';
@@ -16,9 +16,20 @@ const Notification = () => {
   const handleTabClick = (tab: 'interest' | 'news') => {
     setActiveTab(tab);
   };
+
   useEffect(() => {
-    if (data && data.result) setNotifications(data.result);
+    if (data && data.result) {
+      const oldFirstIdx = data.result.findIndex(
+        newNoti => newNoti.pushId === notifications[0].pushId,
+      );
+      if (oldFirstIdx === -1) {
+        setNotifications(data.result);
+      } else if (oldFirstIdx > 0) {
+        setNotifications(data.result.slice(0, oldFirstIdx).concat(notifications).slice(0, 100));
+      }
+    }
   }, [isSuccess, data]);
+
   return (
     <S.NotificationListContainer>
       <S.ListTabBox>
