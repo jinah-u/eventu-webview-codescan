@@ -1,7 +1,6 @@
 import Lottie from 'lottie-react';
 import { Container, styled } from '@mui/material';
 import winningHeaderImage from 'assets/images/pages/drawing_winning_header.png';
-import couponSampleImgae from 'assets/images/temp/coupon_smaple.png';
 import { ReactComponent as DownIcon } from 'assets/icons/ico_download.svg';
 import { EventUBtn } from '../../../../components';
 import { eventUColor } from '../../../../constants/colors';
@@ -10,6 +9,8 @@ import { useEffect, useState } from 'react';
 import usePostMessage from '../../../../hooks/usePostMessage.hook';
 import { PostMessageService } from '../../../../services';
 import { snackbarStore } from '../../../../stores';
+import { useGetDrawingWiningById } from '../../../../queries/useDrawingQuery';
+import { useParams } from 'react-router-dom';
 
 const ParticleWrapper = styled('div')`
   position: absolute;
@@ -46,6 +47,9 @@ const WarnningText = styled('span')`
 
 const WinningDetail = () => {
   const service = new PostMessageService();
+  const params = useParams();
+  const winingId = Number(params.winningId);
+  const { data } = useGetDrawingWiningById(winingId);
   const { openToSnackbar } = snackbarStore();
   const { fileDown } = usePostMessage(service);
   const [startAnimation, setStartAnimation] = useState(0);
@@ -54,15 +58,7 @@ const WinningDetail = () => {
   }, []);
 
   const handleImageDown = async () => {
-    //fileUtils.downloadFile(couponSampleImgae);
-
-    /*fileUtils.toDataUrl2("https://dev-bimg.eventu.co.kr/images/coupon/barcode/20240403170157_1_0000030745_barcode.jpg", (base64) => {
-      console.warn(base64);
-      fileDown(base64);
-    });*/
-    fileDown(
-      'https://dev-bimg.eventu.co.kr/images/coupon/barcode/20240403170157_1_0000030745_barcode.jpg',
-    ).then(response => {
+    fileDown(data?.result.barcodeImgUrl ?? '').then(response => {
       console.warn(response);
       if (response.payload.isSuccess) {
         openToSnackbar('쿠폰 이미지가 저장되었어요');
@@ -78,7 +74,7 @@ const WinningDetail = () => {
         <Lottie animationData={particleLottie} loop={false} start={startAnimation} />
       </ParticleWrapper>
       <WinningHeaderImg src={winningHeaderImage} />
-      <CouponImg src={couponSampleImgae} />
+      <CouponImg src={data?.result.barcodeImgUrl} />
       <EventUBtn buttontype="secondaryOutlineBlack90" onClick={handleImageDown}>
         이미지 저장
         <DownIcon />
