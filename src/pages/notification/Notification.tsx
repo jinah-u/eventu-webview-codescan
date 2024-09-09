@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import * as S from './components/notification.styled';
 import { Divider } from '@mui/material';
 import NotificationList from './components/NotificationList';
@@ -28,7 +28,7 @@ const Notification = () => {
         setNotifications(data.result.slice(0, oldFirstIdx).concat(notifications).slice(0, 100));
       }
     }
-  }, [isSuccess, data]);
+  }, [notifications, isSuccess, data, setNotifications]);
 
   return (
     <S.NotificationListContainer>
