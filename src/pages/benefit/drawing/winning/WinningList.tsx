@@ -2,6 +2,12 @@ import mmsNoticeImage from 'assets/images/pages/mms_notice.png';
 import { Box, Container, styled, List, ListItem } from '@mui/material';
 import { eventUColor } from 'constants/colors';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import {
+  useConfirmDrawingWining,
+  useGetDrawingWiningList,
+} from '../../../../queries/useDrawingQuery';
+import dayjs from 'dayjs';
+import { useEffect } from 'react';
 
 const WinningHistoryContainer = styled(Container)`
   position: absolute;
@@ -96,10 +102,16 @@ const ProductListItem = styled(ListItem)`
 
 const WinningList = () => {
   const navigate = useCustomNavigate();
+  const { data } = useGetDrawingWiningList();
+  const confirmWining = useConfirmDrawingWining();
 
-  const handleClickItem = () => {
-    navigate(`/benefit/drawing/winning/1`);
+  const handleClickItem = (winingId: number) => {
+    navigate(`/benefit/drawing/winning/${winingId}`);
   };
+
+  useEffect(() => {
+    confirmWining.mutate();
+  }, []);
 
   return (
     <WinningHistoryContainer>
@@ -112,13 +124,15 @@ const WinningList = () => {
         <MmsNoticeImg src={mmsNoticeImage} />
       </Header>
       <ProductList>
-        <ProductListItem onClick={handleClickItem}>
-          <ProductImage src="https://www.giftsmartcon.com/shop/data/sum/withme_113.jpg" />
-          <ProductWrapper>
-            <WinningDtm>당첨일자 2024/03/20</WinningDtm>
-            <ProductNm>꼬깔콘 고소한맛</ProductNm>
-          </ProductWrapper>
-        </ProductListItem>
+        {data?.result.list.map(item => (
+          <ProductListItem onClick={() => handleClickItem(item.winingId)}>
+            <ProductImage src={item.productImgUrl} />
+            <ProductWrapper>
+              <WinningDtm>당첨일자 {dayjs.unix(item.registerDtm).format('YYYY/MM/DD')}</WinningDtm>
+              <ProductNm>{item.drawingNm}</ProductNm>
+            </ProductWrapper>
+          </ProductListItem>
+        ))}
       </ProductList>
       <Footer>최대 50개까지만 조회 가능해요</Footer>
     </WinningHistoryContainer>

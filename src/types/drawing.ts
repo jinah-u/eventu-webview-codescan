@@ -29,3 +29,24 @@ export interface DrawingApplyRequest {
   drawingId: number;
   applyQuantity: number;
 }
+
+export interface WiningResponse {
+  winingId: number;
+  applicantId: number;
+  drawingId: number;
+  issueId: number;
+  drawingNm: string;
+  couponNum: string;
+  productId: string;
+  productNm: string;
+  productDesc: string;
+  productImgUrl: string;
+  drawingImgUrl: string;
+  barcodeImgUrl: string;
+  receiverPhoneNum: string;
+  categoryNm: string;
+  brandNm: string;
+  validStartDt: number;
+  validEndDt: number;
+  registerDtm: number;
+}
