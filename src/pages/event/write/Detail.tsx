@@ -22,7 +22,6 @@ import {
 } from './schema';
 import { eventStore, snackbarStore } from 'stores';
 import ChipRadio from '../../../components/radioGroup/ChipRadio';
-import FatRadio from './component/form-control/FatRadio';
 import EventUHtmlSelect from 'components/forms/EventUHtmlSelect';
 import EventUHtmlDatePicker from 'components/forms/EventUHtmlDatePicker';
 import EventUHtmlPhotoPicker from 'components/forms/EventUHtmlPhotoPicker';
@@ -35,13 +34,14 @@ import useDetailFormModal from './hook/useEventWriteModal';
 import useImgCrop from 'hooks/useImgCrop.hook';
 import KeywordControl from 'components/keywordControl/KeywordControl';
 import { useParams } from 'react-router-dom';
-import { detailFormDefaultValues, UPLOAD } from 'constants/eventWrite';
+import { detailFormDefaultValues as defaultValues, UPLOAD } from 'constants/eventWrite';
 import { Box } from '@mui/material';
 import { useTempSave } from 'hooks/useTempSave.hook';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useCustomLocation } from 'hooks/useCustomLocation';
 import dayjs from 'dayjs';
 import { TERMS_CD } from 'constants/cs';
+import { AnnouncementTypeButton } from './component/form-control/AnnouncementTypeButton';
 
 const EventWriteDetailPage = () => {
   const location = useCustomLocation();
@@ -83,7 +83,7 @@ const EventWriteDetailPage = () => {
       resolver: yupResolver(getSchemaByStep(currentStep)),
       mode: 'onChange',
       reValidateMode: 'onChange',
-      defaultValues: { ...detailFormDefaultValues, ...initValues },
+      defaultValues: { ...defaultValues, ...initValues },
     });
   const watchValues = useWatch<Event.Write.DetailFormValues>({ control });
 
@@ -158,8 +158,8 @@ const EventWriteDetailPage = () => {
   // 썸네일 이미지 삭제 시
   useEffect(() => {
     if (!watchValues.eventImageFile) {
-      setValue('eventImageFileId', 0);
-      setValue('eventThumbnailImageFileId', 0);
+      setValue('eventImageFileId', defaultValues.eventImageFileId);
+      setValue('eventThumbnailImageFileId', defaultValues.eventThumbnailImageFileId);
     }
   }, [watchValues.eventImageFile, setValue]);
 
@@ -230,7 +230,7 @@ const EventWriteDetailPage = () => {
                           key={e.value}
                           label={e.label}
                           value={e.value}
-                          selected={String(e.value) === String(value)}
+                          checked={String(e.value) === String(value)}
                           error={!!error}
                           ref={i === 0 ? ref : undefined}
                         />
@@ -245,11 +245,11 @@ const EventWriteDetailPage = () => {
               render={({ field: { onChange, ...field }, fieldState: { error } }) => (
                 <EventUField title="이벤트 주최사" light descLeft={error?.message} error={!!error}>
                   <EventUInput
+                    {...field}
                     placeholder="이벤트를 진행하는 기업/업체명"
                     error={!!error}
                     onChange={ev => onChange(parserUtils.trimSpecialChars(ev.target.value))}
                     maxLength={15}
-                    {...field}
                   />
                 </EventUField>
               )}
@@ -318,7 +318,7 @@ const EventWriteDetailPage = () => {
             <Controller
               name="eventApplyTypeId"
               control={control}
-              render={({ field: { value, onChange, ...field }, fieldState: { error } }) => (
+              render={({ field: { value, ...field }, fieldState: { error } }) => (
                 <EventUField
                   title="이벤트 응모 방법"
                   light
@@ -326,27 +326,22 @@ const EventWriteDetailPage = () => {
                   error={!!error}>
                   {postMessageService.isWebView && (
                     <EventUSelect
-                      placeholder={applyTypes.find(e => e.value === value)?.label}
+                      {...field}
+                      placeholder={applyTypes.find(type => type.value === value)?.label}
                       selected={!!value}
-                      value={value}
                       onClick={async () => {
                         const result = await openSelectEventApplyTypeId(applyTypes, value);
-                        onChange(result);
+                        field.onChange(result);
                       }}
                       error={!!error}
-                      {...field}
                     />
                   )}
                   {!postMessageService.isWebView && (
                     <EventUHtmlSelect
-                      options={applyTypes.map(t => ({
-                        label: t.label,
-                        value: String(t.value),
-                      }))}
-                      value={value}
-                      onChange={onChange}
-                      error={!!error}
                       {...field}
+                      options={applyTypes}
+                      value={value}
+                      error={!!error}
                     />
                   )}
                 </EventUField>
@@ -364,10 +359,10 @@ const EventWriteDetailPage = () => {
               render={({ field, fieldState: { error } }) => (
                 <EventUField title="이벤트명" light descLeft={error?.message} error={!!error}>
                   <EventUInput
+                    {...field}
                     placeholder="이벤트 제목을 작성해주세요"
                     error={!!error}
                     maxLength={30}
-                    {...field}
                   />
                 </EventUField>
               )}
@@ -378,10 +373,10 @@ const EventWriteDetailPage = () => {
               render={({ field, fieldState: { error } }) => (
                 <EventUField title="이벤트 설명" light descLeft={error?.message} error={!!error}>
                   <EventUInput
+                    {...field}
                     placeholder="정답 또는 힌트를 작성해주세요"
                     error={!!error}
                     maxLength={30}
-                    {...field}
                   />
                 </EventUField>
               )}
@@ -396,12 +391,12 @@ const EventWriteDetailPage = () => {
                   error={!!error}
                   descRight={`${value ? value.length : 0}/${300}`}>
                   <EventUTextarea
+                    {...field}
                     placeholder="이벤트 설명과 참여 방법을 간단하게 작성해주세요. (잘못된 허위 정보, 게시글 정책의 위반되는 내의 게시글은 제한될 수 있어요.)"
                     minRows={6}
                     value={value}
                     error={!!error}
                     maxLength={300}
-                    {...field}
                   />
                 </EventUField>
               )}
@@ -424,7 +419,7 @@ const EventWriteDetailPage = () => {
             <Controller
               name="eventDtRange"
               control={control}
-              render={({ field: { value, onChange, onBlur, ref }, fieldState: { error } }) => (
+              render={({ field: { value, onChange, ref }, fieldState: { error } }) => (
                 <EventUField
                   title="이벤트 기간"
                   light
@@ -439,11 +434,7 @@ const EventWriteDetailPage = () => {
                     {postMessageService.isWebView && (
                       <>
                         <EventUDatePicker
-                          placeholder={
-                            value.eventStartDt
-                              ? dateTimeUtils.YYYYMMDD(value.eventStartDt)
-                              : undefined
-                          }
+                          placeholder={value.eventStartDt}
                           selected={!!value.eventStartDt}
                           value={value.eventStartDt}
                           onClick={async () => {
@@ -455,14 +446,11 @@ const EventWriteDetailPage = () => {
                               ? onChange({ ...value, eventStartDt: result })
                               : onChange(value);
                           }}
-                          onBlur={onBlur}
                           error={!!error}
                           ref={ref}
                         />
                         <EventUDatePicker
-                          placeholder={
-                            value.eventEndDt ? dateTimeUtils.YYYYMMDD(value.eventEndDt) : undefined
-                          }
+                          placeholder={value.eventEndDt}
                           selected={!!value.eventEndDt}
                           value={value.eventEndDt}
                           onClick={async () => {
@@ -474,12 +462,11 @@ const EventWriteDetailPage = () => {
                                       dayjs(watchValues.eventDtRange.eventStartDt),
                                       dateTimeUtils.today(),
                                     )!
-                                    .format('YYYY.MM.DD')
+                                    .format()
                                 : dateTimeUtils.toDayYYYYMMDD(),
                             });
                             !!result ? onChange({ ...value, eventEndDt: result }) : onChange(value);
                           }}
-                          onBlur={onBlur}
                           error={!!error}
                           ref={ref}
                         />
@@ -492,7 +479,6 @@ const EventWriteDetailPage = () => {
                           onChange={({ target: { value: pickedValue } }) =>
                             onChange({ ...value, eventStartDt: pickedValue })
                           }
-                          onBlur={onBlur}
                           error={!!error}
                           ref={ref}
                         />
@@ -501,7 +487,6 @@ const EventWriteDetailPage = () => {
                           onChange={({ target: { value: pickedValue } }) =>
                             onChange({ ...value, eventEndDt: pickedValue })
                           }
-                          onBlur={onBlur}
                           error={!!error}
                           ref={ref}
                         />
@@ -514,26 +499,30 @@ const EventWriteDetailPage = () => {
             <Controller
               name="eventAnnouncementTypeId"
               control={control}
-              render={({ field: { value, onChange, onBlur }, fieldState: { error } }) => (
+              render={({ field, fieldState: { error } }) => (
                 <EventUField
                   title="당첨자 발표"
                   light
-                  checked={!!value}
+                  checked={!!field.value}
                   descLeft={error?.message}
                   error={!!error}>
                   <Box display="flex" gap="12px">
                     {announcementTypes
                       .filter(e => e.displayYn === 'Y')
-                      .map(e => (
-                        <FatRadio
-                          name="eventAnnouncementTypeId"
-                          key={e.value}
-                          label={e.label}
-                          value={e.value}
-                          onChange={onChange}
-                          onBlur={onBlur}
-                          checked={e.value === value}
-                        />
+                      .map(type => (
+                        <AnnouncementTypeButton
+                          {...field}
+                          selected={type.value === field.value}
+                          onClick={() => {
+                            if (type.value === field.value) {
+                              setValue('eventAnnouncementDt', defaultValues.eventAnnouncementDt);
+                              field.onChange(0);
+                            } else {
+                              field.onChange(type.value);
+                            }
+                          }}>
+                          {type.label}
+                        </AnnouncementTypeButton>
                       ))}
                   </Box>
                 </EventUField>
