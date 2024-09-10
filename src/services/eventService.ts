@@ -68,13 +68,13 @@ class EventService extends Api {
     const eventThumbnailImageFileId = values.eventThumbnailImageFileId
       ? values.eventThumbnailImageFileId
       : undefined;
-    const eventStartDt = dayjs(values.eventDtRange.eventStartDt).unix();
-    const eventEndDt = dayjs(values.eventDtRange.eventEndDt).unix();
+    const eventStartDt = dayjs(values.eventDtRange.eventStartDt, 'YYYY.MM.DD').unix();
+    const eventEndDt = dayjs(values.eventDtRange.eventEndDt, 'YYYY.MM.DD').unix();
     const eventAnnouncementTypeId = values.eventAnnouncementTypeId
       ? values.eventAnnouncementTypeId
       : undefined;
     const eventAnnouncementDt = values.eventAnnouncementDt
-      ? dayjs(values.eventAnnouncementDt).unix()
+      ? dayjs(values.eventAnnouncementDt, 'YYYY.MM.DD').unix()
       : undefined;
 
     const data: Event.Request.Register = {
@@ -116,13 +116,13 @@ class EventService extends Api {
     const eventThumbnailImageFileId = values.eventThumbnailImageFileId
       ? values.eventThumbnailImageFileId
       : undefined;
-    const eventStartDt = dayjs(values.eventDtRange.eventStartDt).unix();
-    const eventEndDt = dayjs(values.eventDtRange.eventEndDt).unix();
+    const eventStartDt = dayjs(values.eventDtRange.eventStartDt, 'YYYY.MM.DD').unix();
+    const eventEndDt = dayjs(values.eventDtRange.eventEndDt, 'YYYY.MM.DD').unix();
     const eventAnnouncementTypeId = values.eventAnnouncementTypeId
       ? values.eventAnnouncementTypeId
       : undefined;
     const eventAnnouncementDt = values.eventAnnouncementDt
-      ? dayjs(values.eventAnnouncementDt).unix()
+      ? dayjs(values.eventAnnouncementDt, 'YYYY.MM.DD').unix()
       : undefined;
 
     const data: Event.Request.Modify = {
