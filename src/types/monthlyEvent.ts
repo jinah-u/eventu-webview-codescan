@@ -11,6 +11,28 @@ export interface MonthlyEventResponse {
   eventApplyEndDtm: number;
 }
 
+export interface MyMonthlyEventResponse {
+  applicantId: number;
+  eventId: number;
+  eventNm: string;
+  brandNm: string;
+  platformNm: string;
+  mainImgUrl: string;
+  thumbImgUrl: string;
+  detailImgUrl: string;
+  confirmYn: string;
+  winningYn: string;
+  addressYn: string;
+  eventApplyStartDtm: number;
+  eventApplyEndDtm: number;
+  resultAnnounceDtm: number;
+  eventEndDtm: number;
+}
+
+export interface MyMonthlyEventConfirmResponse {
+  winningYn: string;
+}
+
 export interface ApplyResponse {
   eventId: number;
   resultAnnounceDtm: number;

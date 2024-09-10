@@ -1,13 +1,14 @@
 import { EventUBtn, EventUCheckbox, EventUField, EventUInput } from 'components';
 import { Container, List, ListItem, styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
-import DaumPost, { DaumResponse } from '../component/DaumPost';
+// import DaumPost, { DaumResponse } from '../../daumPost/DaumPost';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { WinningAddress } from '../../../types/monthlyEvent';
 import { useGetMyAddress, useRegisterWinningAddress } from '../../../queries/useMonthlyEventQuery';
 import { useModal } from '../../../hooks';
 import { PostMessageService } from '../../../services';
+import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 
 const CheckboxLabel = styled('span')({
   display: 'block',
@@ -57,7 +58,6 @@ interface WinningAddressForm extends WinningAddress {
 
 const MonthlyEventAddress = () => {
   const messageService = new PostMessageService();
-  const [open, setOpen] = useState(false);
   const { data, isLoading } = useGetMyAddress();
   const registerAddress = useRegisterWinningAddress();
   const { openConfirm, openAlert } = useModal(messageService);
@@ -69,13 +69,6 @@ const MonthlyEventAddress = () => {
   } = useForm<WinningAddressForm>({
     mode: 'onChange',
   });
-  const openDaumPost = () => {
-    setOpen(true);
-  };
-
-  const closeDaumPost = () => {
-    setOpen(false);
-  };
 
   const onSubmit = async (data: WinningAddress) => {
     let confirm = false;
@@ -122,9 +115,17 @@ const MonthlyEventAddress = () => {
     }
   };
 
-  const handleDaumPostComplete = (response: DaumResponse) => {
-    setValue('addressMain', response.addressMain);
-    setValue('postNum', response.postNum);
+  const openDaumPost = () => {
+    messageService.postMessage({ type: 'post-code', payload: {} });
+    window.eventTarget.addEventListener(
+      'post-code',
+      e => {
+        const address = e as CustomEvent<{ mainAddress: string; postNum: number }>;
+        setValue('addressMain', address.detail.mainAddress);
+        setValue('postNum', String(address.detail.postNum));
+      },
+      { once: true },
+    );
   };
 
   useEffect(() => {
@@ -217,7 +218,6 @@ const MonthlyEventAddress = () => {
           </ButtonWrapper>
         </List>
       </form>
-      <DaumPost open={open} onClose={closeDaumPost} onComplete={handleDaumPostComplete} />
     </Container>
   );
 };

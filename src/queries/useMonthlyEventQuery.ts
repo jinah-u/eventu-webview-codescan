@@ -28,9 +28,24 @@ export const useGetMonthlyEvent = (status: string, eventId: number) => {
   });
 };
 
+export const useGetMyMonthlyEvent = (eventId: number) => {
+  return useQuery({
+    queryKey: ['monthlyEvent', 'my', eventId],
+    queryFn: async () => await monthlyEventService.getMyMonthlyEvent(eventId),
+    staleTime: 0,
+  });
+};
+
 export const useApplyMonthlyEvent = () => {
   return useMutation({
     mutationFn: async (eventId: number) => await monthlyEventService.applyMonthlyEvent(eventId),
+  });
+};
+
+export const useConfirmMonthlyEvent = () => {
+  return useMutation({
+    mutationFn: async (applicantId: number) =>
+      await monthlyEventService.confirmMyMonthlyEvent(applicantId),
   });
 };
 

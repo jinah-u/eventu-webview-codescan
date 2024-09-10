@@ -4,9 +4,11 @@ import {
   MonthlyEventResponse,
   MyAddress,
   MyEventAddress,
+  MyMonthlyEventConfirmResponse,
+  MyMonthlyEventResponse,
   WinningAddress,
 } from 'types/monthlyEvent';
-import { Page } from '../types/pagination';
+import { Page } from 'types/pagination';
 
 class MonthlyEventService extends Api {
   constructor() {
@@ -24,6 +26,16 @@ class MonthlyEventService extends Api {
 
   getMonthlyEvent = (status: string, eventId: number) => {
     return this.get<MonthlyEventResponse>(`/v1/monthly-events/${status}/${eventId}`);
+  };
+
+  getMyMonthlyEvent = (eventId: number) => {
+    return this.get<MyMonthlyEventResponse>(`/v1/my/monthly-events/event/${eventId}`);
+  };
+
+  confirmMyMonthlyEvent = (applicantId: number) => {
+    return this.put<MyMonthlyEventConfirmResponse, undefined>(
+      `/v1/my/monthly-events/${applicantId}`,
+    );
   };
 
   applyMonthlyEvent = (eventId: number) => {
