@@ -6,7 +6,7 @@ interface ButtonStyleProps extends EventUComponentStyleProps {
   selected?: boolean;
 }
 const StyledButton = styled(ButtonBase)<ButtonStyleProps>(({ theme, selected }) => ({
-  ...theme.typography.body2,
+  ...theme.typography.body1,
   color: selected ? theme.palette.black100.main : theme.palette.black40.main,
   width: '100%',
   padding: '16px 8px',
