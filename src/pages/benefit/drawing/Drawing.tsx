@@ -1,4 +1,4 @@
-import { Divider, List, ListItem, styled } from '@mui/material';
+import { List, ListItem, styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
 
 import { ReactComponent as PointIcon } from 'assets/icons/drawing_point.svg';
