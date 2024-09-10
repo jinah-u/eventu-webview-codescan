@@ -12,6 +12,7 @@ const Notification = () => {
     notificationClassification: activeTab,
     setNotificationClassification: setActiveTab,
   } = notificationStore(state => state);
+
   const { data, isSuccess } = useMyNotifications();
   const handleTabClick = (tab: 'interest' | 'news') => {
     setActiveTab(tab);
@@ -19,19 +20,18 @@ const Notification = () => {
 
   useEffect(() => {
     if (data && data.result) {
-      if (!notifications) {
-        return setNotifications(data.result);
+      if (notifications.length === 0) {
+        setNotifications(data.result);
+        return;
       }
-      const oldFirstIdx = data.result.findIndex(
-        newNoti => newNoti.pushId === notifications[0].pushId,
-      );
+      const oldFirstIdx = data.result.map(d => d.pushId).indexOf(notifications[0].pushId);
       if (oldFirstIdx === -1) {
         setNotifications(data.result);
       } else if (oldFirstIdx > 0) {
         setNotifications(data.result.slice(0, oldFirstIdx).concat(notifications).slice(0, 100));
       }
     }
-  }, [notifications, isSuccess, data, setNotifications]);
+  }, [isSuccess]);
 
   return (
     <S.NotificationListContainer>
