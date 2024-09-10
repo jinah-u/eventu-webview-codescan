@@ -1,7 +1,7 @@
 import * as yup from 'yup';
 import { EventService } from 'services/eventService';
 import dayjs from 'dayjs';
-import { dateTimeUtils, parserUtils } from 'utils';
+import { parserUtils } from 'utils';
 
 export const applyUrlSchema = yup
   .string()
@@ -105,7 +105,7 @@ export const detailFormStep3Schema = yup.object({
     .test(
       'eventannouncementdt-must-later-then-today',
       '발표일은 오늘 또는 이후여야 해요',
-      value => !value || dayjs(dateTimeUtils.toDayYYYYMMDD()).unix() <= dayjs(value).unix(),
+      value => !value || dayjs().unix() <= dayjs(value, 'YYYY.MM.DD').unix(),
     ),
   isGuidelineChecked: yup
     .bool()

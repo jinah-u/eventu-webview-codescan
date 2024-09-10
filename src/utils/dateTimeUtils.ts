@@ -7,6 +7,7 @@ import relativeTime from 'dayjs/plugin/relativeTime';
 import updateLocale from 'dayjs/plugin/updateLocale';
 import duration from 'dayjs/plugin/duration';
 import minMax from 'dayjs/plugin/minMax';
+import customParseFormat from 'dayjs/plugin/customParseFormat';
 import React from 'react';
 
 type DifferenceUnit = 'day' | 'hour' | 'minute' | 'second';
@@ -45,6 +46,7 @@ const dateTimeUtils: DateTimeUtils = {
     dayjs.extend(relativeTime);
     dayjs.extend(duration);
     dayjs.extend(minMax);
+    dayjs.extend(customParseFormat);
   },
   today() {
     return dayjs();
