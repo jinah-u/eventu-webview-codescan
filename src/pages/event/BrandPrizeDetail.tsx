@@ -15,6 +15,7 @@ import BrandPrizeNameTag2 from '../../components/nameTag/BrandPrizeNameTag2';
 import useKeywordQuery from '../../queries/useKeywordQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { eventStore } from '../../stores';
+import EventCardListSkeleton from '../../components/skeletons/EventCardListSkeleton';
 import { PostMessageService } from '../../services';
 
 const NameTagWrapper = styled('div')(({ theme }) => ({
@@ -119,6 +120,7 @@ const BrandPrizeDetail = () => {
     },
     staleTime: 1000 * 60 * 10,
   });
+  const { isLoading } = brandPrizeEvents;
 
   const handleClickSubscribeButton = () => {
     keywordQuery
@@ -164,44 +166,50 @@ const BrandPrizeDetail = () => {
       </NameTagWrapper>
       <EventListContainer>
         <ListTabs activeTab={applyTypeId} tabInfo={tabInfo} onClick={handleClickTab} />
-        <InfiniteScroll useInfiniteQueryResult={brandPrizeEvents}>
-          {brandPrizeEvents.data?.pages[0].total.value > 0 ? (
-            <>
-              <TitleWrapper>
-                <EventUTypography typographyKey="body1B" colorKey="black90">
-                  <EventUTypography typographyKey="body1B" colorKey="brand50">
-                    {brandPrizeEvents.data?.pages[0].total.value}건
-                  </EventUTypography>{' '}
-                  이벤트
-                </EventUTypography>
-              </TitleWrapper>
-              <EventListWrapper>
-                {brandPrizeEvents.data?.pages.map((group: any, index: number) => (
-                  <EventItemsWrapper key={index}>
-                    {group.hits.map((el: any) => {
-                      const eventData = el._source;
-                      return (
-                        <EventCard
-                          key={eventData.event_id}
-                          image={eventData.thumbnail_img_url}
-                          eventNm={eventData.event_nm}
-                          participants={eventData.total_apply_member_cnt}
-                          eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
-                          prizeList={eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []}
-                          eventApplyType={eventData.apply_type_id}
-                          eventApplyPlatform={eventData.apply_platform_id}
-                          onClick={() => goEventDetailPage(eventData.event_id)}
-                        />
-                      );
-                    })}
-                  </EventItemsWrapper>
-                ))}
-              </EventListWrapper>
-            </>
-          ) : (
-            <NoEventContainer minusHeight={190} />
-          )}
-        </InfiniteScroll>
+        {isLoading ? (
+          <EventCardListSkeleton />
+        ) : (
+          <InfiniteScroll useInfiniteQueryResult={brandPrizeEvents}>
+            {brandPrizeEvents.data?.pages[0].total.value > 0 ? (
+              <>
+                <TitleWrapper>
+                  <EventUTypography typographyKey="body1B" colorKey="black90">
+                    <EventUTypography typographyKey="body1B" colorKey="brand50">
+                      {brandPrizeEvents.data?.pages[0].total.value ?? 0}건
+                    </EventUTypography>{' '}
+                    이벤트
+                  </EventUTypography>
+                </TitleWrapper>
+                <EventListWrapper>
+                  {brandPrizeEvents.data?.pages.map((group: any, index: number) => (
+                    <EventItemsWrapper key={index}>
+                      {group.hits.map((el: any) => {
+                        const eventData = el._source;
+                        return (
+                          <EventCard
+                            key={eventData.event_id}
+                            image={eventData.thumbnail_img_url}
+                            eventNm={eventData.event_nm}
+                            participants={eventData.total_apply_member_cnt}
+                            eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
+                            prizeList={
+                              eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []
+                            }
+                            eventApplyType={eventData.apply_type_id}
+                            eventApplyPlatform={eventData.apply_platform_id}
+                            onClick={() => goEventDetailPage(eventData.event_id)}
+                          />
+                        );
+                      })}
+                    </EventItemsWrapper>
+                  ))}
+                </EventListWrapper>
+              </>
+            ) : (
+              <NoEventContainer minusHeight={190} />
+            )}
+          </InfiniteScroll>
+        )}
       </EventListContainer>
     </>
   );

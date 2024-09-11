@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 import * as S from './components/notification.styled';
-import { Divider } from '@mui/material';
+import { Box, Divider, Skeleton } from '@mui/material';
 import NotificationList from './components/NotificationList';
 import { useMyNotifications } from '../../queries/useNotificationQuery';
 import { notificationStore } from '../../stores/notification.store';
+import NotificationSkeleton from '../../components/skeletons/NotificationSkeleton';
 
 const Notification = () => {
   const {
@@ -13,7 +14,7 @@ const Notification = () => {
     setNotificationClassification: setActiveTab,
   } = notificationStore(state => state);
 
-  const { data, isSuccess } = useMyNotifications();
+  const { data, isSuccess, isLoading } = useMyNotifications();
   const handleTabClick = (tab: 'interest' | 'news') => {
     setActiveTab(tab);
   };
@@ -45,11 +46,15 @@ const Notification = () => {
         </S.TabBtn>
       </S.ListTabBox>
       <S.ContentContainer>
-        <NotificationList
-          activeTab={activeTab}
-          notifications={notifications}
-          setNotifications={setNotifications}
-        />
+        {isLoading ? (
+          <NotificationSkeleton />
+        ) : (
+          <NotificationList
+            activeTab={activeTab}
+            notifications={notifications}
+            setNotifications={setNotifications}
+          />
+        )}
       </S.ContentContainer>
     </S.NotificationListContainer>
   );
