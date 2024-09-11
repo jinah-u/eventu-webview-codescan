@@ -63,6 +63,14 @@ const Footer = () => {
               <td>강원석</td>
             </tr>
             <tr>
+              <TableTd1>고객센터</TableTd1>
+              <td>1877-7331</td>
+            </tr>
+            <tr>
+              <TableTd1>이메일</TableTd1>
+              <td>help_eventu@datau.co.kr</td>
+            </tr>
+            <tr>
               <TableTd1>사업자주소</TableTd1>
               <td>서울 영등포구 국제금융로2길 32, 7층(여의도동,여의도파이낸스타워)</td>
             </tr>
@@ -71,8 +79,8 @@ const Footer = () => {
               <td>382-86-01230</td>
             </tr>
             <tr>
-              <TableTd1>통신판매중개업</TableTd1>
-              <td>통신판매중개업 신고번호: 제2020-서울영등포-1315호</td>
+              <TableTd1>통신판매업신고</TableTd1>
+              <td>제2020-서울영등포-1315호</td>
             </tr>
           </tbody>
         </FooterTable>
