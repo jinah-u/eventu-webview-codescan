@@ -15,6 +15,7 @@ import BrandPrizeNameTag2 from '../../components/nameTag/BrandPrizeNameTag2';
 import useKeywordQuery from '../../queries/useKeywordQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { eventStore } from '../../stores';
+import { PostMessageService } from '../../services';
 
 const NameTagWrapper = styled('div')(({ theme }) => ({
   padding: '20px',
@@ -39,6 +40,7 @@ const EventItemsWrapper = styled('div')({
 });
 
 const BrandPrizeDetail = () => {
+  const postMessageService = new PostMessageService();
   const params = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useCustomNavigate();
@@ -127,6 +129,17 @@ const BrandPrizeDetail = () => {
       .then(response => {
         // if (response && response.code === '000000') isInterestKeyword.refetch();
         isInterestKeyword.refetch();
+
+        if (response && response.code === '300101') {
+          postMessageService.postMessage({
+            type: 'toast-link',
+            payload: {
+              text1: '알림은 최대5개까지 가능해요',
+              text2: '관심 브랜드/경품 보기',
+              url: '/mypage/interest-brand-prize',
+            },
+          });
+        }
       });
   };
 

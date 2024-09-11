@@ -29,6 +29,7 @@ module Message {
     | 'close-page'
     | 'open-image'
     | 'toast'
+    | 'toast-link'
     | 'disable-scroll'
     | 'block'
     | 'enable-scroll'
