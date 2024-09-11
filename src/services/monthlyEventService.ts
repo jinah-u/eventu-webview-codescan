@@ -51,7 +51,10 @@ class MonthlyEventService extends Api {
   };
 
   registerWinningAddress = (address: WinningAddress) => {
-    return this.post<undefined, WinningAddress>(`/v1/my/monthly-events/address`, address);
+    return this.post<undefined, WinningAddress>(
+      `/v1/my/monthly-events/${address.applicantId}/address`,
+      address,
+    );
   };
 }
 

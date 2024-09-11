@@ -4,16 +4,17 @@ import {
   useApplyMonthlyEvent,
   useConfirmMonthlyEvent,
   useGetMonthlyEvent,
+  useGetMyEventAddress,
   useGetMyMonthlyEvent,
-} from '../../queries/useMonthlyEventQuery';
+} from 'queries/useMonthlyEventQuery';
 import { useParams } from 'react-router-dom';
 import { useModal } from 'hooks';
 import { PostMessageService } from 'services';
-import { MODAL } from '../../constants/monthlyEvent';
-import { eventUColor } from '../../constants/colors';
+import { MODAL } from 'constants/monthlyEvent';
+import { eventUColor } from 'constants/colors';
 import { MonthlyEventResponse } from 'types/monthlyEvent';
 import dayjs from 'dayjs';
-import { useCustomNavigate } from '../../hooks/useCustomNavigate';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 const EventImage = styled('img')({
   display: 'block',
@@ -49,6 +50,7 @@ const MonthlyEvent = () => {
     isLoading,
   } = useGetMonthlyEvent(status, Number(eventId));
   const { data: myEvent, refetch: refetchMyEvent } = useGetMyMonthlyEvent(Number(eventId));
+  const { data: winingAddress } = useGetMyEventAddress(myEvent?.result.applicantId);
   const confirmEvent = useConfirmMonthlyEvent();
   const apply = useApplyMonthlyEvent();
   const { openAlert } = useModal(messageService);
@@ -88,8 +90,6 @@ const MonthlyEvent = () => {
 
   const handleConfirmed = (applicantId: number) => {
     confirmEvent.mutateAsync(applicantId).then(async reponse => {
-      let message = '';
-
       if (reponse.result.winningYn === 'Y') {
         if (!messageService.isWebView) {
           alert('축하합니다.');
@@ -109,7 +109,7 @@ const MonthlyEvent = () => {
         });
 
         myEvent?.result.eventId &&
-          navigate(`/monthly-event/winning/address/${myEvent?.result.eventId}`);
+          navigate(`/monthly-event/winning/address/${myEvent?.result.applicantId}/edit`);
       } else {
         if (!messageService.isWebView) {
           alert('아쉽게도 당청되지 않았어요');
@@ -154,7 +154,11 @@ const MonthlyEvent = () => {
           label = '당첨 정보 입력';
           isActive = true;
           event = () => {
-            navigate(`/monthly-event/winning/address/${_myEvent.eventId}`);
+            if (!!winingAddress?.result.postNum) {
+              navigate(`/monthly-event/winning/address/${_myEvent.applicantId}`);
+            } else {
+              navigate(`/monthly-event/winning/address/${_myEvent.applicantId}/edit`);
+            }
           };
         } else {
           label = '다음 기회에';
