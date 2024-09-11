@@ -8,6 +8,7 @@ import {
 } from '../../../../queries/useDrawingQuery';
 import dayjs from 'dayjs';
 import { useEffect } from 'react';
+import NotificationSkeleton from '../../../../components/skeletons/NotificationSkeleton';
 
 const WinningHistoryContainer = styled(Container)`
   position: absolute;
@@ -102,7 +103,7 @@ const ProductListItem = styled(ListItem)`
 
 const WinningList = () => {
   const navigate = useCustomNavigate();
-  const { data } = useGetDrawingWiningList();
+  const { data, isLoading } = useGetDrawingWiningList();
   const confirmWining = useConfirmDrawingWining();
 
   const handleClickItem = (winingId: number) => {
@@ -123,17 +124,23 @@ const WinningList = () => {
         </HeaderText>
         <MmsNoticeImg src={mmsNoticeImage} />
       </Header>
-      <ProductList>
-        {data?.result.list.map(item => (
-          <ProductListItem onClick={() => handleClickItem(item.winingId)}>
-            <ProductImage src={item.productImgUrl} />
-            <ProductWrapper>
-              <WinningDtm>당첨일자 {dayjs.unix(item.registerDtm).format('YYYY/MM/DD')}</WinningDtm>
-              <ProductNm>{item.drawingNm}</ProductNm>
-            </ProductWrapper>
-          </ProductListItem>
-        ))}
-      </ProductList>
+      {isLoading ? (
+        <NotificationSkeleton />
+      ) : (
+        <ProductList>
+          {data?.result.list.map(item => (
+            <ProductListItem onClick={() => handleClickItem(item.winingId)}>
+              <ProductImage src={item.productImgUrl} />
+              <ProductWrapper>
+                <WinningDtm>
+                  당첨일자 {dayjs.unix(item.registerDtm).format('YYYY/MM/DD')}
+                </WinningDtm>
+                <ProductNm>{item.drawingNm}</ProductNm>
+              </ProductWrapper>
+            </ProductListItem>
+          ))}
+        </ProductList>
+      )}
       <Footer>최대 50개까지만 조회 가능해요</Footer>
     </WinningHistoryContainer>
   );
