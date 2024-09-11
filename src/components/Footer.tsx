@@ -34,10 +34,10 @@ const Footer = () => {
   const navigate = useCustomNavigate();
 
   const goTermsOfUse = () => {
-    navigate(`/mypage/setting/terms/${TERMS_CD.서비스이용약관}`);
+    navigate(`/mypage/setting/terms/${TERMS_CD.TERM_OF_USE}`);
   };
   const goTermsOfPrivacy = () => {
-    navigate(`/mypage/setting/terms/${TERMS_CD.개인정보처리방침}`);
+    navigate(`/mypage/setting/terms/${TERMS_CD.TERM_OF_PRIVACY}`);
   };
 
   return (
