@@ -7,10 +7,13 @@ import { dateTimeUtils } from 'utils';
 
 const EventUDatePicker = forwardRef<HTMLButtonElement, EventUSelectProps>(
   ({ placeholder, ...props }, ref) => {
-    placeholder =
-      !!placeholder && dayjs(placeholder).isValid()
-        ? dateTimeUtils.YYYYMMDD(dayjs(placeholder))
-        : dateTimeUtils.YYYYMMDD(dayjs().set('month', 0).set('date', 1));
+    placeholder = dateTimeUtils.YYYYMMDD(
+      (() => {
+        if (dayjs(placeholder).isValid()) return dayjs(placeholder);
+        if (dayjs(placeholder, 'YYYY.MM.DD').isValid()) return dayjs(placeholder, 'YYYY.MM.DD');
+        return dayjs().set('month', 0).set('date', 1);
+      })(),
+    );
 
     return (
       <SelectStyle type="button" ref={ref} {...props}>

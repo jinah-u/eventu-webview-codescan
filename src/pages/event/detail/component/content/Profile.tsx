@@ -1,11 +1,11 @@
 import { Container, styled } from '@mui/material';
 import { UseQueryResult } from '@tanstack/react-query';
-import UserProfileImg from 'assets/images/empty/empty_event_profile.png';
 import { EventUTypography } from 'components';
 import AspectRatioImage from 'components/image/AspectRatioImage';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useGetMemberProfile } from 'queries/useMemberQuery';
 import { Event } from 'types/event';
+import emptyProfile from 'assets/images/empty/empty_profile.png';
 
 const S = {
   Containers: {
@@ -22,12 +22,9 @@ const S = {
       height: 40,
       borderRadius: 20,
       overflow: 'hidden',
+      isolation: 'isolate', // for ios
     })),
   },
-  profileImg: styled('img')(({ theme }) => ({
-    width: 40,
-    height: 40,
-  })),
 };
 
 interface ProfileProps {
@@ -57,15 +54,14 @@ const Profile = ({ eventDetail }: ProfileProps) => {
     <>
       {!!eventDetail.data && !!memberProfile.data && (
         <S.Containers.Profile onClick={handleClickProfile}>
-          {memberProfile.data.result?.profileImgUrl ? (
+          {memberProfile.data.result && (
             <S.Wrappers.ProfileImage>
               <AspectRatioImage
                 ratio={{ x: 1, y: 1 }}
-                src={memberProfile.data.result?.profileImgUrl}
+                src={emptyProfile}
+                srcSet={memberProfile.data.result?.profileImgUrl}
               />
             </S.Wrappers.ProfileImage>
-          ) : (
-            <S.profileImg src={UserProfileImg} />
           )}
           <EventUTypography typographyKey="body1M" colorKey="black90">
             {nickname}
