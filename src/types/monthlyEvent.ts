@@ -53,11 +53,13 @@ export interface MyEventAddress {
   mainImgUrl: string;
   detailImgUrl: string;
   thumbImgUrl: string;
-  receiveNm?: string;
-  phoneNum?: string;
-  addressMain?: string;
-  addressSub?: string;
-  postNum?: string;
+  receiveNm: string;
+  phoneNum: string;
+  addressMain: string;
+  addressSub: string;
+  postNum: string;
 }
 
-export interface WinningAddress extends MyAddress {}
+export interface WinningAddress extends MyAddress {
+  applicantId: number;
+}

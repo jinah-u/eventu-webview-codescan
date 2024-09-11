@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import MonthlyEventService from '../services/monthlyEventService';
-import { WinningAddress } from '../types/monthlyEvent';
+import { MyAddress, WinningAddress } from '../types/monthlyEvent';
 
 const monthlyEventService = new MonthlyEventService();
 
@@ -57,10 +57,10 @@ export const useGetMyAddress = () => {
   });
 };
 
-export const useGetMyEventAddress = (applicantId: number) => {
+export const useGetMyEventAddress = (applicantId?: number) => {
   return useQuery({
     queryKey: ['monthlyEvent', 'myEventAddress'],
-    queryFn: async () => await monthlyEventService.getMyEventWinningAddress(applicantId),
+    queryFn: async () => await monthlyEventService.getMyEventWinningAddress(applicantId ?? 0),
     staleTime: 0,
     enabled: !!applicantId,
   });
@@ -68,7 +68,8 @@ export const useGetMyEventAddress = (applicantId: number) => {
 
 export const useRegisterWinningAddress = () => {
   return useMutation({
-    mutationFn: async (address: WinningAddress) =>
-      await monthlyEventService.registerWinningAddress(address),
+    mutationFn: async (address: WinningAddress) => {
+      return await monthlyEventService.registerWinningAddress(address);
+    },
   });
 };
