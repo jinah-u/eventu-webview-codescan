@@ -4,10 +4,11 @@ import { Box, Card } from '@mui/material';
 
 interface EventCardListSkeletonProps {
   listSize?: number;
+  isSearch?: boolean;
 }
-const EventCardListSkeleton = ({ listSize = 10 }: EventCardListSkeletonProps) => {
+const EventCardListSkeleton = ({ listSize = 10, isSearch = false }: EventCardListSkeletonProps) => {
   return (
-    <SkeletonContainer style={{ padding: '0 20px' }}>
+    <SkeletonContainer style={{ padding: isSearch ? 0 : '0 20px' }}>
       {Array.from(new Array(listSize)).map(() => (
         <Card>
           <EventCardContent>
