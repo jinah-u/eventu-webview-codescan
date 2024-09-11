@@ -12,6 +12,7 @@ import NoEventContainer from '../../components/lists/NoEventContainer';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { eventStore } from '../../stores';
+import { useCheckSession } from 'queries/useMemberQuery';
 
 const EventListContainer = styled('div')(({ theme }) => ({
   minHeight: '100vh',
@@ -33,6 +34,8 @@ const EventItemsWrapper = styled('div')({
 });
 
 const ApplyTypeEvent = () => {
+  useCheckSession(true);
+
   const [searchParams] = useSearchParams();
   const navigate = useCustomNavigate();
   const webNavigate = useNavigate();
