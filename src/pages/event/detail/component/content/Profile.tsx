@@ -36,15 +36,14 @@ const Profile = ({ eventDetail }: ProfileProps) => {
   const registerMemberId = eventDetail.data?.registerMemberId || 0;
   const memberProfile = useGetMemberProfile(registerMemberId);
 
-  const nickname =
-    memberProfile.data?.code === '100101' ? '탈퇴한 사용자' : memberProfile.data?.result?.nickname;
+  const isMemberWithdrawn = memberProfile.data?.code === '100110';
+  const nickname = isMemberWithdrawn ? '탈퇴한 사용자' : memberProfile.data?.result?.nickname;
 
   const handleClickProfile = () => {
     if (eventDetail.isLoading || memberProfile.isLoading) return;
 
     const isMine = eventDetail.data?.isMineYn === 'Y';
-    const isInvalidMember = memberProfile.data?.code === '100101';
-    if (isMine || isInvalidMember) return;
+    if (isMine || isMemberWithdrawn) return;
 
     const memberId = eventDetail.data?.registerMemberId;
     navigate(`/event/author/${memberId}`);
