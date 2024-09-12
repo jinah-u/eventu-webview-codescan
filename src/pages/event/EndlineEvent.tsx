@@ -11,7 +11,7 @@ import dayjs from 'dayjs';
 import NoEventContainer from '../../components/lists/NoEventContainer';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import BaseBanner from '../../components/banners/BaseBanner';
-import { useCheckSessionWithoutIntercept } from '../../queries/useMemberQuery';
+import { useCheckSession, useCheckSessionWithoutIntercept } from '../../queries/useMemberQuery';
 import { useGetBanner } from '../../queries/useBannerrQuery';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { eventStore } from '../../stores';
@@ -38,7 +38,7 @@ const EventItemsWrapper = styled('div')({
 });
 
 const EndlineEvent = () => {
-  const checkSession = useCheckSessionWithoutIntercept(true);
+  const checkSession = useCheckSession(true);
   const isLogin = !checkSession.isLoading && !checkSession.isError;
   const { data: bannerData } = useGetBanner('201007', isLogin, !checkSession.isLoading);
   const navigate = useCustomNavigate();

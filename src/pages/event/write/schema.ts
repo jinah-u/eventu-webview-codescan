@@ -1,19 +1,22 @@
 import * as yup from 'yup';
 import { EventService } from 'services/eventService';
 import dayjs from 'dayjs';
-import { dateTimeUtils, parserUtils } from 'utils';
+import { parserUtils } from 'utils';
 
 export const applyUrlSchema = yup
   .string()
   .required('올바른 이벤트 주소를 입력해주세요')
   .matches(/^(http|https):\/\//, '올바른 이벤트 주소를 입력해주세요')
   .test((value, ctx) => {
-    const groups = /^(http:\/\/|https:\/\/)([^\s]{1,}\.[^\s]{1,})$/.exec(value);
+    const groups =
+      /^https?:\/\/([-a-zA-Z가-힣0-9@:%._\+~#=]{1,256}\.[a-zA-Z가-힣0-9()]{1,6}([-a-zA-Z0-9가-힣()@:%_+.~#?&//=]*))$/.exec(
+        value,
+      );
     if (!groups)
       return ctx.createError({
         message: '올바른 이벤트 주소를 입력해주세요',
       });
-    if (!groups[2] || groups[2].length < 7)
+    if (!groups[1] || groups[1].length < 7)
       return ctx.createError({
         message: '올바른 이벤트 주소를 입력해주세요',
       });

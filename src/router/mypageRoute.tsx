@@ -209,11 +209,11 @@ const mypageRoute: CustomRouteObject = {
           },
         },
         {
-          path: `terms/${TERMS_CD.서비스이용약관}`,
+          path: `terms/${TERMS_CD.TERM_OF_USE}`,
           element: <TermsDetail />,
           routeEvent: {
-            path: `/terms/${TERMS_CD.서비스이용약관}`,
-            title: TERMS_CD_DATA[TERMS_CD.서비스이용약관].termsTitle,
+            path: `/terms/${TERMS_CD.TERM_OF_USE}`,
+            title: TERMS_CD_DATA[TERMS_CD.TERM_OF_USE].termsTitle,
             eventType: 'push',
             direction: 'left',
             leftBtn: { type: 'back' },
@@ -222,11 +222,11 @@ const mypageRoute: CustomRouteObject = {
           },
         },
         {
-          path: `terms/${TERMS_CD.개인정보처리방침}`,
+          path: `terms/${TERMS_CD.TERM_OF_PRIVACY}`,
           element: <TermsDetail />,
           routeEvent: {
-            path: `/terms/${TERMS_CD.개인정보처리방침}`,
-            title: TERMS_CD_DATA[TERMS_CD.개인정보처리방침].termsTitle,
+            path: `/terms/${TERMS_CD.TERM_OF_PRIVACY}`,
+            title: TERMS_CD_DATA[TERMS_CD.TERM_OF_PRIVACY].termsTitle,
             eventType: 'push',
             direction: 'left',
             leftBtn: { type: 'back' },
@@ -235,11 +235,11 @@ const mypageRoute: CustomRouteObject = {
           },
         },
         {
-          path: `terms/${TERMS_CD.마케팅정보수신동의}`,
+          path: `terms/${TERMS_CD.TERM_OF_MARKETING}`,
           element: <TermsDetail />,
           routeEvent: {
-            path: `/terms/${TERMS_CD.마케팅정보수신동의}`,
-            title: TERMS_CD_DATA[TERMS_CD.마케팅정보수신동의].termsTitle,
+            path: `/terms/${TERMS_CD.TERM_OF_MARKETING}`,
+            title: TERMS_CD_DATA[TERMS_CD.TERM_OF_MARKETING].termsTitle,
             eventType: 'push',
             direction: 'left',
             leftBtn: { type: 'back' },
@@ -248,11 +248,11 @@ const mypageRoute: CustomRouteObject = {
           },
         },
         {
-          path: `terms/${TERMS_CD.이벤트작성등록약관}`,
+          path: `terms/${TERMS_CD.TERM_OF_EVENT_WRITE}`,
           element: <TermsDetail />,
           routeEvent: {
-            path: `/terms/${TERMS_CD.이벤트작성등록약관}`,
-            title: TERMS_CD_DATA[TERMS_CD.이벤트작성등록약관].termsTitle,
+            path: `/terms/${TERMS_CD.TERM_OF_EVENT_WRITE}`,
+            title: TERMS_CD_DATA[TERMS_CD.TERM_OF_EVENT_WRITE].termsTitle,
             eventType: 'push',
             direction: 'left',
             leftBtn: { type: 'back' },

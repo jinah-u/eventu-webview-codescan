@@ -46,9 +46,9 @@ const QnaPage = () => {
                         <S.Title>
                           <S.TitleText>{questionTitle}</S.TitleText>
                           <S.StatusText qnaStatusCd={qnaStatusCd}>
-                            {qnaStatusCd === QNA_STATUS_CD.답변완료
-                              ? QNA_STATUS_CD_DATA[QNA_STATUS_CD.답변완료].label
-                              : QNA_STATUS_CD_DATA[QNA_STATUS_CD.답변대기].label}
+                            {qnaStatusCd === QNA_STATUS_CD.COMPLETED
+                              ? QNA_STATUS_CD_DATA[QNA_STATUS_CD.COMPLETED].label
+                              : QNA_STATUS_CD_DATA[QNA_STATUS_CD.WATING].label}
                           </S.StatusText>
                         </S.Title>
                       }
