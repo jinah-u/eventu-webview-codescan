@@ -11,6 +11,7 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import BaseBanner from '../../components/banners/BaseBanner';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { eventStore } from '../../stores';
+import { useCheckSession } from 'queries/useMemberQuery';
 import BrandPrizeSkeleton from '../../components/skeletons/BrandPrizeSkeleton';
 
 const BrandPrizeContainer = styled('div')(({ theme }) => ({
@@ -29,6 +30,8 @@ const BrandPrizeItemsWrapper = styled('div')({
 });
 
 const BrandPrize = () => {
+  useCheckSession(true);
+
   const [searchParams] = useSearchParams();
   const navigate = useCustomNavigate();
   const webNavigate = useNavigate();

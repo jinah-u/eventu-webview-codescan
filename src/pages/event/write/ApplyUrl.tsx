@@ -14,11 +14,15 @@ import { ReactComponent as InfoIcon } from 'assets/icons/ico_info.svg';
 import ShieldImgSrc from 'assets/images/list/shield_checked.png';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useCustomLocation } from 'hooks/useCustomLocation';
+import { useCheckSession } from 'queries/useMemberQuery';
 
 /**
  * 이벤트 응모 URL 검사 페이지
  */
 const EventWriteApplyUrlPage = () => {
+  // 로그인 여부 확인
+  useCheckSession(true);
+
   const navigate = useCustomNavigate();
   const location = useCustomLocation();
   const { openToSnackbar } = snackbarStore();

@@ -571,7 +571,7 @@ const EventWriteDetailPage = () => {
                         <S.GuidelineBlue
                           onClick={async ev => {
                             ev.preventDefault();
-                            window.open(`/mypage/setting/terms/${TERMS_CD.이벤트작성등록약관}`);
+                            window.open(`/mypage/setting/terms/${TERMS_CD.TERM_OF_EVENT_WRITE}`);
                           }}>
                           이벤트 작성 가이드 라인
                         </S.GuidelineBlue>

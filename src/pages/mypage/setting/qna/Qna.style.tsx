@@ -31,7 +31,7 @@ interface StatusTextProps {
 export const StatusText = styled('span')<StatusTextProps>(({ theme, qnaStatusCd }) => ({
   ...theme.typography.body2,
   color:
-    qnaStatusCd === QNA_STATUS_CD.답변완료
+    qnaStatusCd === QNA_STATUS_CD.COMPLETED
       ? theme.palette.brand50.main
       : theme.palette.black60.main,
   minWidth: 53,

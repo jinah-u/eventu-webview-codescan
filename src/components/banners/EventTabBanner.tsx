@@ -1,12 +1,12 @@
 import { CSSProperties } from 'react';
 import BaseBanner from './BaseBanner';
-import mockBannerImg1 from 'assets/images/banners/mock_banner_320_1.png';
 import { useCheckSessionWithoutIntercept } from '../../queries/useMemberQuery';
 import { useGetBanner } from '../../queries/useBannerrQuery';
 
 const style: CSSProperties = {
   borderRadius: 12,
   overflow: 'hidden',
+  isolation: 'isolate', // for ios
 };
 
 const EventTabBanner = () => {
