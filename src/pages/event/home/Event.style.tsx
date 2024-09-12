@@ -4,7 +4,7 @@ import handIconSrc from 'assets/images/list/raised_hand.png';
 import writeIconSrc from 'assets/images/list/write_idea.png';
 
 export const Container = styled('div')`
-  padding: 20px 20px 0px 20px;
+  padding: 20px;
 `;
 export const Stack = styled(MuiStack)`
   & > *:not(hr) {
