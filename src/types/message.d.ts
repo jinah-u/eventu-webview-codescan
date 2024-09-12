@@ -34,7 +34,10 @@ module Message {
     | 'block'
     | 'enable-scroll'
     | 'enable-pull-request'
-    | 'post-code';
+    | 'post-code'
+    | 'wanna-go-back'
+    | 'dont-go-back';
+
   interface InitEvent {
     webViewHeight: number;
   }

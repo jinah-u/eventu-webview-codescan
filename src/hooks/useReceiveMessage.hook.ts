@@ -120,6 +120,10 @@ const useReceiveMessage = () => {
         }),
       );
     }
+
+    if (type === 'wanna-go-back') {
+      window.dispatchEvent(new CustomEvent('wanna-go-back'));
+    }
   };
   const messageEventHandler = (event: any) => {
     setIsReceived(true);

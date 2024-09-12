@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   EventUBtn,
   EventUCheckbox,
@@ -43,17 +43,20 @@ import dayjs from 'dayjs';
 import { TERMS_CD } from 'constants/cs';
 import { AnnouncementTypeButton } from './component/form-control/AnnouncementTypeButton';
 
+type Form = Event.Write.DetailFormValues;
+
 const EventWriteDetailPage = () => {
   const location = useCustomLocation();
-  const initValues: Event.Write.DetailFormValues = location.state?.detailFormValues;
   const pathParams = useParams();
-  const eventId = Number(pathParams.eventId) || 0;
   const navigate = useCustomNavigate();
+
+  const eventId = Number(pathParams.eventId) || 0;
   const isNew = eventId === 0;
+  const initValues: Form = location.state?.detailFormValues;
 
-  const postMessageService = new PostMessageService();
-
-  const { openCropBase64 } = useImgCrop(postMessageService);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const msgService = new PostMessageService();
+  const { openCropBase64 } = useImgCrop(msgService);
   const {
     openSelectEventApplyTypeId,
     openDatePicker,
@@ -61,16 +64,17 @@ const EventWriteDetailPage = () => {
     openAlertRegisterComplete,
     openConfirmModify,
     openAlertModifyComplete,
+    openConfirmOnBackPress,
     openAlertError,
-  } = useDetailFormModal(postMessageService);
+  } = useDetailFormModal(msgService);
+  const tempSave = useTempSave(msgService);
   const { openToSnackbar } = snackbarStore();
   const { announcementTypes, applyTypes, applyPlatforms } = eventStore();
-  const tempSave = useTempSave(postMessageService);
 
   const [currentStep, setCurrentStep] = useState<number>(1);
   const getSchemaByStep = (step: number) => {
-    if (step === 1) return detailFormStep1Schema as ObjectSchema<Event.Write.DetailFormValues>;
-    if (step === 2) return detailFormStep2Schema as ObjectSchema<Event.Write.DetailFormValues>;
+    if (step === 1) return detailFormStep1Schema as ObjectSchema<Form>;
+    if (step === 2) return detailFormStep2Schema as ObjectSchema<Form>;
     return detailFormSchema;
   };
 
@@ -78,16 +82,15 @@ const EventWriteDetailPage = () => {
   const modifyEvent = useEventQuery.useModifyEventQuery();
   const uploadImages = useEventQuery.useUploadEventImagesQuery();
 
-  const { handleSubmit, control, setError, setValue, getValues } =
-    useForm<Event.Write.DetailFormValues>({
-      resolver: yupResolver(getSchemaByStep(currentStep)),
-      mode: 'onChange',
-      reValidateMode: 'onChange',
-      defaultValues: { ...defaultValues, ...initValues },
-    });
-  const watchValues = useWatch<Event.Write.DetailFormValues>({ control });
+  const { control, formState, handleSubmit, setError, setValue, reset } = useForm<Form>({
+    resolver: yupResolver(getSchemaByStep(currentStep)),
+    mode: 'onChange',
+    reValidateMode: 'onChange',
+    defaultValues: { ...defaultValues, ...initValues },
+  });
+  const watchValues = useWatch<Form>({ control });
 
-  const onFormValid: SubmitHandler<Event.Write.DetailFormValues> = async submitValues => {
+  const onFormValid: SubmitHandler<Form> = async submitValues => {
     // eventApplyUrl 중복 검사
     if (initValues.eventApplyUrl !== submitValues.eventApplyUrl) {
       const isValidApplyUrl = await doApiValidateApplyUrl(submitValues.eventApplyUrl);
@@ -155,38 +158,49 @@ const EventWriteDetailPage = () => {
     return isValid;
   };
 
-  // 썸네일 이미지 삭제 시
-  useEffect(() => {
-    if (!watchValues.eventImageFile) {
-      setValue('eventImageFileId', defaultValues.eventImageFileId);
-      setValue('eventThumbnailImageFileId', defaultValues.eventThumbnailImageFileId);
-    }
-  }, [watchValues.eventImageFile, setValue]);
-
   // 임시 저장
-  const [isFormChanged, setIsFormChanged] = useState<boolean>(false);
-  const onFormChange = () => setIsFormChanged(true);
-
   useEffect(() => {
-    const handler = async () => {
-      const formValues = getValues();
-      const result = await tempSave.set(formValues);
-
-      !!result && setIsFormChanged(false);
+    const onReceiveTempSave = async () => {
+      const result = await tempSave.set(watchValues as Form);
+      !!result && reset(watchValues as Form);
       !!result
         ? openToSnackbar('임시 저장이 완료되었어요')
         : openToSnackbar('잠시 후 다시 시도해주세요');
     };
 
-    window.addEventListener('temp-save', handler);
-    return () => {
-      window.removeEventListener('temp-save', handler);
+    window.addEventListener('temp-save', onReceiveTempSave);
+    return () => window.removeEventListener('temp-save', onReceiveTempSave);
+  }, [watchValues, tempSave, openToSnackbar, reset]);
+
+  // 뒤로가기 방어
+  useEffect(() => {
+    if (!formState.isDirty) return;
+
+    const onReceiveWannaGoBack = async () => {
+      msgService.postMessage({ type: 'dont-go-back', payload: null });
+      const isConfirm = await openConfirmOnBackPress();
+      if (isConfirm) {
+        reset();
+        navigate(-1);
+      }
     };
-  }, [openToSnackbar, getValues, tempSave]);
+
+    window.addEventListener('wanna-go-back', onReceiveWannaGoBack);
+    return () => window.removeEventListener('wanna-go-back', onReceiveWannaGoBack);
+  }, [navigate, reset, openConfirmOnBackPress, msgService, formState.isDirty]);
+
+  // 썸네일 이미지 삭제 시
+  useEffect(() => {
+    if (!watchValues.eventImageFile) {
+      //
+      setValue('eventImageFileId', defaultValues.eventImageFileId);
+      setValue('eventThumbnailImageFileId', defaultValues.eventThumbnailImageFileId);
+    }
+  }, [watchValues.eventImageFile, setValue]);
 
   return (
     <S.PageContainer>
-      <form onSubmit={handleSubmit(onFormValid, onFormInvalid)} onChange={onFormChange}>
+      <form onSubmit={handleSubmit(onFormValid, onFormInvalid)}>
         <S.FormContentContainer>
           <EventWriteCard
             title="기본 정보 입력"
@@ -259,7 +273,7 @@ const EventWriteDetailPage = () => {
               control={control}
               render={({ field, fieldState: { error } }) => (
                 <EventUField light descLeft={error?.message} error={!!error}>
-                  {postMessageService.isWebView && (
+                  {msgService.isWebView && (
                     <EventUPhotoPicker
                       {...field}
                       isLoading={uploadImages.isPending}
@@ -280,7 +294,7 @@ const EventWriteDetailPage = () => {
                       error={!!error}
                     />
                   )}
-                  {!postMessageService.isWebView && (
+                  {!msgService.isWebView && (
                     <EventUHtmlPhotoPicker
                       {...field}
                       isLoading={uploadImages.isPending}
@@ -324,7 +338,7 @@ const EventWriteDetailPage = () => {
                   light
                   descLeft={error?.message}
                   error={!!error}>
-                  {postMessageService.isWebView && (
+                  {msgService.isWebView && (
                     <EventUSelect
                       {...field}
                       placeholder={applyTypes.find(type => type.value === value)?.label}
@@ -336,7 +350,7 @@ const EventWriteDetailPage = () => {
                       error={!!error}
                     />
                   )}
-                  {!postMessageService.isWebView && (
+                  {!msgService.isWebView && (
                     <EventUHtmlSelect
                       {...field}
                       options={applyTypes}
@@ -431,7 +445,7 @@ const EventWriteDetailPage = () => {
                   }
                   error={!!error}>
                   <Box display="flex" gap="12px">
-                    {postMessageService.isWebView && (
+                    {msgService.isWebView && (
                       <>
                         <EventUDatePicker
                           placeholder={value.eventStartDt}
@@ -472,7 +486,7 @@ const EventWriteDetailPage = () => {
                         />
                       </>
                     )}
-                    {!postMessageService.isWebView && (
+                    {!msgService.isWebView && (
                       <>
                         <EventUHtmlDatePicker
                           value={value?.eventStartDt}
@@ -512,6 +526,7 @@ const EventWriteDetailPage = () => {
                       .map(type => (
                         <AnnouncementTypeButton
                           {...field}
+                          key={type.value}
                           selected={type.value === field.value}
                           onClick={() => {
                             if (type.value === field.value) {
@@ -534,7 +549,7 @@ const EventWriteDetailPage = () => {
                 control={control}
                 render={({ field: { value, onChange, ...field }, fieldState: { error } }) => (
                   <EventUField light descLeft={error?.message} error={!!error}>
-                    {postMessageService.isWebView ? (
+                    {msgService.isWebView ? (
                       <EventUDatePicker
                         {...field}
                         placeholder={value}
