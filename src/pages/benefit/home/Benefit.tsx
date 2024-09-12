@@ -42,8 +42,6 @@ const Benefit = () => {
   ];
   return (
     <Stack>
-      {' '}
-      {/*FIXME :: css*/}
       <S.Container>
         <HavePoint />
         <S.LuckyPrizeButton onClick={() => navigate('/benefit/drawing')}>

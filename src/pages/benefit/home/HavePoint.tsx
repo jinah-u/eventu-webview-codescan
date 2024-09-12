@@ -1,6 +1,8 @@
 import * as S from './home.style';
 import usePointQuery from '../../../queries/usePointQuery';
+import { useCheckSession } from '../../../queries/useMemberQuery';
 const HavePoint = () => {
+  useCheckSession(true);
   const { useGetCurrentHavePoint } = usePointQuery();
   const { data } = useGetCurrentHavePoint();
   return (
