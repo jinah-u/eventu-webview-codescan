@@ -16,7 +16,7 @@ export const applyUrlSchema = yup
       return ctx.createError({
         message: '올바른 이벤트 주소를 입력해주세요',
       });
-    if (!groups[2] || groups[2].length < 7)
+    if (!groups[1] || groups[1].length < 7)
       return ctx.createError({
         message: '올바른 이벤트 주소를 입력해주세요',
       });
