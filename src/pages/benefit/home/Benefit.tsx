@@ -55,7 +55,7 @@ const Benefit = () => {
     };
   }, []);
   return (
-    <>
+    <S.BenefitContainer>
       <S.Container>
         <HavePoint />
         <S.LuckyPrizeButton onClick={() => navigate('/benefit/drawing')}>
@@ -77,7 +77,7 @@ const Benefit = () => {
           ))}
         </EventUList>
       </S.Container>
-    </>
+    </S.BenefitContainer>
   );
 };
 export default Benefit;
