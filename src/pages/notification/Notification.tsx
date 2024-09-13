@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import * as S from './components/notification.styled';
-import { Box, Divider, Skeleton } from '@mui/material';
+import { Divider } from '@mui/material';
 import NotificationList from './components/NotificationList';
 import { useMyNotifications } from '../../queries/useNotificationQuery';
 import { notificationStore } from '../../stores/notification.store';

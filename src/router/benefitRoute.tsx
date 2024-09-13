@@ -17,6 +17,16 @@ const benefitRoute: CustomRouteObject = {
     {
       index: true,
       element: <Benefit />,
+      routeEvent: {
+        path: '/benefit',
+        title: '혜택',
+        eventType: 'push',
+        direction: 'left',
+        leftBtn: { type: 'notification' },
+        rightBtn: { type: 'search' },
+        isHeader: true,
+        isBottomTab: true,
+      },
     },
     {
       path: 'attendance',
