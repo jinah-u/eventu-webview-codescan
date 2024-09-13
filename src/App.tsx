@@ -10,7 +10,7 @@ import 'swiper/css';
 import 'swiper/css/autoplay';
 import { eventUTheme } from 'styles';
 
-import { useIsFetching, useQueryErrorResetBoundary } from '@tanstack/react-query';
+import { useQueryErrorResetBoundary } from '@tanstack/react-query';
 import FallbackError from 'pages/FallbackError';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useEffect } from 'react';
@@ -40,16 +40,6 @@ function App() {
       window.open = window.originalOpen;
     };
   }, []);
-
-  const isFetching = useIsFetching();
-
-  useEffect(() => {
-    if (isFetching > 0) {
-      postMessageService.postMessage({ type: 'loading', payload: { type: 'show' } });
-    } else {
-      postMessageService.postMessage({ type: 'loading', payload: { type: 'hide' } });
-    }
-  }, [isFetching]);
 
   useEffect(() => {
     /*const rootDiv = document.getElementById('root');
