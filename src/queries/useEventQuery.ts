@@ -160,12 +160,19 @@ const useRegisterEventReportQuery = () => {
       await eventService.requestRegisterReport(eventId, values),
   });
 };
+const useGetEventInterestListQuery = () => {
+  return useMutation({
+    mutationFn: async (eventIds: number[]) =>
+      await eventService.requestGetEventInterestList(eventIds),
+  });
+};
 
 const useEventQuery = {
   useGetEventDetailQuery,
   useGetEventLinkHistoryQuery,
   useGetIsEventApplyQuery,
   useGetEventInterestQuery,
+  useGetEventInterestListQuery,
   useGetIsReportQuery,
   useMemberWriteEventListInfiniteQuery,
   useMyEventListInfiniteQuery,

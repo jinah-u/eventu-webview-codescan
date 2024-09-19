@@ -99,6 +99,7 @@ declare module Event {
       reportSelectionList: ReportSelection[];
     };
     type Interest = {
+      eventId?: number;
       interestYn: 'Y' | 'N';
     };
     type List = {
