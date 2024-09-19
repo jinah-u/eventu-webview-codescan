@@ -215,6 +215,17 @@ class EventService extends Api {
     return result;
   };
 
+  requestGetEventInterestList = async (eventIds: number[]) => {
+    const { result, code, messages } = await this.get<Event.Response.Interest[]>(
+      `interest?eventIds=${eventIds}`,
+    );
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
+    return result;
+  };
+
   // 이벤트 관심 설정
   requestSetEventInterest = async (eventId: number, isInterest: boolean) => {
     const data: Event.Request.SetInterest = { interestYn: isInterest ? 'Y' : 'N' };

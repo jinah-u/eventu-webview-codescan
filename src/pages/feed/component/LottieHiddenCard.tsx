@@ -9,6 +9,7 @@ import pointStarImg from 'assets/images/pages/feed/point_star.png';
 
 interface randomProps {
   color: RandomColor;
+  point: number;
 }
 
 const moveUpDown = keyframes`
@@ -34,7 +35,7 @@ const BorderContainer = styled('div')({
   justifyContent: 'center',
   alignItems: 'center',
   width: 'calc(100vw - 22px)',
-  height: 'calc((100vw - 16px) * 10 / 9 + 99px)',
+  height: 'calc((100vw - 16px) * 10 / 9 + 94px)',
   borderRadius: '20px',
   overflow: 'hidden',
 });
@@ -70,14 +71,14 @@ const colorPalette = {
   pink: { borderColor1: '#EF50A7', borderColor2: '#F9C200', lottie: pinkCardLottie },
 };
 
-const LottieHiddenCard = ({ color }: randomProps) => {
+const LottieHiddenCard = ({ color, point }: randomProps) => {
   return (
     <LottieCardContainer
       borderColors={[colorPalette[color].borderColor1, colorPalette[color].borderColor2]}>
       <BorderContainer>
         <PointWrapper>
           <StarImg src={pointStarImg} alt={'별'} />
-          <Point>5P</Point>
+          <Point>{point}P</Point>
           <StarImg src={pointStarImg} alt={'별'} />
         </PointWrapper>
         <BackgroundLottie animationData={colorPalette[color].lottie} loop={true} />
