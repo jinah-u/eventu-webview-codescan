@@ -1,5 +1,4 @@
 import Api from './api';
-import { HavePointResponse } from './pointService';
 import { MagazineCategory, MagazineItem, MagazineListRequest } from '../types/magazine';
 import { Page } from '../types/pagination';
 
@@ -25,16 +24,6 @@ export interface InformationOfMission {
   feed: Mission;
   todayOfMission: Mission;
 }
-
-interface FindHiddenCardRequest {
-  bannerId: number;
-}
-
-interface ViewMagazineRequest {
-  magazineId: number;
-  pointTypeCode: number;
-}
-
 interface FeedCheckResponse {
   feedCheck: boolean;
 }
@@ -53,13 +42,6 @@ class BenefitService extends Api {
   requestMissionReward = async (request: RecordHistoryRequest) =>
     this.post<InformationOfMission, RecordHistoryRequest>('/mission/reward', request);
   checkViewFeedToday = async () => this.get<FeedCheckResponse>(`/feed/check`);
-  //viewFeed = async () => this.post<HavePointResponse, unknown>('/feed');
-  viewFeed = async () => this.post('/feed/view');
-  findHiddenCard = async (request: FindHiddenCardRequest) =>
-    this.post<HavePointResponse, FindHiddenCardRequest>(`/feed/hidden-card`, request);
-  viewMagazine = async (request: ViewMagazineRequest) =>
-    this.get<HavePointResponse>(`/magazine`, request);
-
   getMagazineList = async (params: MagazineListRequest) => {
     const { page, perPage } = params;
     const response = await this.get<Page<MagazineItem>>(

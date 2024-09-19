@@ -29,10 +29,15 @@ module Message {
     | 'close-page'
     | 'open-image'
     | 'toast'
+    | 'toast-link'
     | 'disable-scroll'
     | 'block'
     | 'enable-scroll'
-    | 'enable-pull-request';
+    | 'enable-pull-request'
+    | 'post-code'
+    | 'wanna-go-back'
+    | 'dont-go-back';
+
   interface InitEvent {
     webViewHeight: number;
   }

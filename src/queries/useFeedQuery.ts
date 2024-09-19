@@ -10,10 +10,3 @@ export const useViewFeedQuery = () => {
     mutationFn: async () => await service.viewFeedTab(),
   });
 };
-
-export const useHiddenCardOpenMutation = () => {
-  return useMutation({
-    mutationKey: ['feed', 'hiddenCard', dayjs().unix()],
-    mutationFn: async (bannerId: number) => await service.findHiddenCard({ bannerId }),
-  });
-};

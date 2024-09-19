@@ -1,9 +1,8 @@
 import { styled } from '@mui/material';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import DefaultHiddenCard from './DefaultHiddenCard';
-import { CardData, HiddenCardItem } from '../../../types/feed';
+import { HiddenCardItem } from '../../../types/feed';
 import LottieHiddenCard from './LottieHiddenCard';
-import { useHiddenCardOpenMutation } from '../../../queries/useFeedQuery';
 import usePostMessageHook from '../../../hooks/usePostMessage.hook';
 import { PostMessageService } from '../../../services';
 import { useGetFeedBanner } from '../../../queries/useBannerrQuery';
@@ -46,7 +45,6 @@ const HiddenCard = ({
 }: HiddenCardProps) => {
   const service = new PostMessageService();
   const { externalBrowser } = usePostMessageHook(service);
-  const { mutateAsync: findHiddenCard } = useHiddenCardOpenMutation();
   const feedBanner = useGetFeedBanner();
   const { openToSnackbar } = snackbarStore();
   const { id, color, isGavePoint, isShow } = hiddenCard;
@@ -84,10 +82,6 @@ const HiddenCard = ({
         0,
       );
     }
-
-    findHiddenCard(id).then(() => {
-      console.log('request hidden card point');
-    });
   };
 
   const handleMoveToUrl = () => {

@@ -11,10 +11,12 @@ import dayjs from 'dayjs';
 import NoEventContainer from '../../components/lists/NoEventContainer';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import BaseBanner from '../../components/banners/BaseBanner';
-import { useCheckSessionWithoutIntercept } from '../../queries/useMemberQuery';
+import { useCheckSession, useCheckSessionWithoutIntercept } from '../../queries/useMemberQuery';
 import { useGetBanner } from '../../queries/useBannerrQuery';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { eventStore } from '../../stores';
+import EventCardListSkeleton from '../../components/skeletons/EventCardListSkeleton';
+import TopBannerSkeleton from '../../components/skeletons/TopBannerSkeleton';
 
 const EndlineEventContainer = styled('div')(({ theme }) => ({
   minHeight: '100vh',
@@ -36,7 +38,7 @@ const EventItemsWrapper = styled('div')({
 });
 
 const EndlineEvent = () => {
-  const checkSession = useCheckSessionWithoutIntercept(true);
+  const checkSession = useCheckSession(true);
   const isLogin = !checkSession.isLoading && !checkSession.isError;
   const { data: bannerData } = useGetBanner('201007', isLogin, !checkSession.isLoading);
   const navigate = useCustomNavigate();
@@ -110,7 +112,7 @@ const EndlineEvent = () => {
     },
     staleTime: 1000 * 60 * 10,
   });
-
+  const { isLoading } = endlineEvents;
   const handleClickTab = (applyTypeId: number) => {
     webNavigate(`/event/endline?applyTypeId=${applyTypeId}`);
   };
@@ -121,19 +123,23 @@ const EndlineEvent = () => {
 
   return (
     <EndlineEventContainer>
-      <BaseBanner
-        bannerInfo={[
-          {
-            bannerId: 0,
-            bannerNm: '',
-            bannerTypeCd: '',
-            linkUrl: '/',
-            orderNum: 0,
-            bannerImgUrl: 'https://dev-bimg.eventu.co.kr/images/banner/temp/temp.gif',
-          },
-        ]}
-        ratio={{ x: 360, y: 124 }}
-      />
+      {isLoading ? (
+        <TopBannerSkeleton />
+      ) : (
+        <BaseBanner
+          bannerInfo={[
+            {
+              bannerId: 0,
+              bannerNm: '',
+              bannerTypeCd: '',
+              linkUrl: '/',
+              orderNum: 0,
+              bannerImgUrl: 'https://dev-bimg.eventu.co.kr/images/banner/temp/temp.gif',
+            },
+          ]}
+          ratio={{ x: 360, y: 124 }}
+        />
+      )}
       <TitleWrapper>
         <EventUTypography typographyKey="body1B" colorKey="black90">
           <EventUTypography typographyKey="body1B" colorKey="brand50">
@@ -143,34 +149,38 @@ const EndlineEvent = () => {
         </EventUTypography>
       </TitleWrapper>
       <ListTabs activeTab={applyTypeId} tabInfo={tabInfo} onClick={handleClickTab} />
-      <InfiniteScroll useInfiniteQueryResult={endlineEvents}>
-        {endlineEvents.data?.pages[0].total.value > 0 ? (
-          <EventListWrapper>
-            {endlineEvents.data?.pages.map((group: any, index: number) => (
-              <EventItemsWrapper key={index}>
-                {group.hits.map((el: any) => {
-                  const eventData = el._source;
-                  return (
-                    <EventCard
-                      key={eventData.event_id}
-                      image={eventData.thumbnail_img_url}
-                      eventNm={eventData.event_nm}
-                      participants={eventData.total_apply_member_cnt}
-                      eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
-                      prizeList={eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []}
-                      eventApplyType={eventData.apply_type_id}
-                      eventApplyPlatform={eventData.apply_platform_id}
-                      onClick={() => goEventDetailPage(eventData.event_id)}
-                    />
-                  );
-                })}
-              </EventItemsWrapper>
-            ))}
-          </EventListWrapper>
-        ) : (
-          <NoEventContainer minusHeight={229} />
-        )}
-      </InfiniteScroll>
+      {isLoading ? (
+        <EventCardListSkeleton />
+      ) : (
+        <InfiniteScroll useInfiniteQueryResult={endlineEvents}>
+          {endlineEvents.data?.pages[0].total.value > 0 ? (
+            <EventListWrapper>
+              {endlineEvents.data?.pages.map((group: any, index: number) => (
+                <EventItemsWrapper key={index}>
+                  {group.hits.map((el: any) => {
+                    const eventData = el._source;
+                    return (
+                      <EventCard
+                        key={eventData.event_id}
+                        image={eventData.thumbnail_img_url}
+                        eventNm={eventData.event_nm}
+                        participants={eventData.total_apply_member_cnt}
+                        eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
+                        prizeList={eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []}
+                        eventApplyType={eventData.apply_type_id}
+                        eventApplyPlatform={eventData.apply_platform_id}
+                        onClick={() => goEventDetailPage(eventData.event_id)}
+                      />
+                    );
+                  })}
+                </EventItemsWrapper>
+              ))}
+            </EventListWrapper>
+          ) : (
+            <NoEventContainer minusHeight={229} />
+          )}
+        </InfiniteScroll>
+      )}
     </EndlineEventContainer>
   );
 };

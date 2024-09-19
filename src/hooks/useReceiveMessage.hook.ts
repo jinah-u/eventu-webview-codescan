@@ -105,6 +105,25 @@ const useReceiveMessage = () => {
         rootDiv.addEventListener('scroll', pullRequestEvent);
       }
     }
+
+    if (type === 'post-code') {
+      const address = payload as unknown as {
+        mainAddress: string;
+        postNum: number;
+      };
+
+      console.warn('address :: ', address);
+
+      window.eventTarget.dispatchEvent(
+        new CustomEvent<{ mainAddress: string; postNum: number }>('post-code', {
+          detail: address,
+        }),
+      );
+    }
+
+    if (type === 'wanna-go-back') {
+      window.dispatchEvent(new CustomEvent('wanna-go-back'));
+    }
   };
   const messageEventHandler = (event: any) => {
     setIsReceived(true);

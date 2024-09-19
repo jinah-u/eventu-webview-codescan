@@ -1,4 +1,4 @@
-import { styled } from '@mui/material';
+import { ButtonBase, styled } from '@mui/material';
 import AlertIcon from 'assets/icons/AlertIcon';
 import { EventUIconBtn } from 'components';
 import { eventStore } from 'stores';
@@ -42,13 +42,13 @@ const S = {
     top: 16px;
     right: 20px;
   `,
-  ButtonActived: styled(EventUIconBtn)(({ theme }) => ({
+  ButtonActived: styled(ButtonBase)(({ theme }) => ({
     backgroundColor: theme.palette.brand50.main,
     color: theme.palette.white.main,
     borderRadius: 50,
     padding: '6px 10px',
   })),
-  ButtonInActived: styled(EventUIconBtn)(({ theme }) => ({
+  ButtonInActived: styled(ButtonBase)(({ theme }) => ({
     backgroundColor: theme.palette.white.main,
     color: theme.palette.black30.main,
     borderRadius: 50,

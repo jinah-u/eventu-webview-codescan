@@ -1,12 +1,20 @@
 import { Container, styled } from '@mui/material';
 import { EventUBtn, ExplainFooter } from 'components';
-import { useApplyMonthlyEvent, useGetMonthlyEvent } from '../../queries/useMonthlyEventQuery';
+import {
+  useApplyMonthlyEvent,
+  useConfirmMonthlyEvent,
+  useGetMonthlyEvent,
+  useGetMyEventAddress,
+  useGetMyMonthlyEvent,
+} from 'queries/useMonthlyEventQuery';
 import { useParams } from 'react-router-dom';
 import { useModal } from 'hooks';
 import { PostMessageService } from 'services';
-import { MODAL } from '../../constants/monthlyEvent';
-import { eventUColor } from '../../constants/colors';
+import { MODAL } from 'constants/monthlyEvent';
+import { eventUColor } from 'constants/colors';
 import { MonthlyEventResponse } from 'types/monthlyEvent';
+import dayjs from 'dayjs';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 const EventImage = styled('img')({
   display: 'block',
@@ -34,8 +42,16 @@ interface Params {
 
 const MonthlyEvent = () => {
   const messageService = new PostMessageService();
-  const { eventId = 0, status = 'inprogress', applicantId = 0 } = useParams() as Params;
-  const { data: event, isLoading } = useGetMonthlyEvent(status, Number(eventId));
+  const navigate = useCustomNavigate();
+  const { eventId = 0, status = 'inprogress' } = useParams() as Params;
+  const {
+    data: event,
+    refetch: refetchEvent,
+    isLoading,
+  } = useGetMonthlyEvent(status, Number(eventId));
+  const { data: myEvent, refetch: refetchMyEvent } = useGetMyMonthlyEvent(Number(eventId));
+  const { data: winingAddress } = useGetMyEventAddress(myEvent?.result.applicantId);
+  const confirmEvent = useConfirmMonthlyEvent();
   const apply = useApplyMonthlyEvent();
   const { openAlert } = useModal(messageService);
 
@@ -72,16 +88,97 @@ const MonthlyEvent = () => {
       });
   };
 
+  const handleConfirmed = (applicantId: number) => {
+    confirmEvent.mutateAsync(applicantId).then(async reponse => {
+      if (reponse.result.winningYn === 'Y') {
+        if (!messageService.isWebView) {
+          alert('축하합니다.');
+        } else {
+          await openAlert({
+            title: [{ content: '축하합니다!' }],
+            description: [
+              { content: `${event?.result.eventNm} 당첨!` },
+              { content: '* 경품 발송을 위해 정보를 꼭 입력해주세요', color: eventUColor.red50 },
+            ],
+            btns: [{ title: '당첨 정보 입력', btnType: 'primaryFilled' }],
+          });
+        }
+
+        refetchEvent().finally(async () => {
+          await refetchMyEvent();
+        });
+
+        myEvent?.result.eventId &&
+          navigate(`/monthly-event/winning/address/${myEvent?.result.applicantId}/edit`);
+      } else {
+        if (!messageService.isWebView) {
+          alert('아쉽게도 당청되지 않았어요');
+        } else {
+          await openAlert({
+            title: [{ content: '아쉽게도 당청되지 않았어요' }],
+            description: [
+              { content: `다음 경품 이벤트를 응모해보세요` },
+              { content: '*응모한 이벤트의 당첨 결과를 꼭 확인해주세요', color: eventUColor.red50 },
+            ],
+            btns: [{ title: '확인', btnType: 'primaryFilled' }],
+          });
+        }
+      }
+    });
+  };
+
   const renderBtn = (_event: MonthlyEventResponse) => {
-    // const isAfterApplyDt = dayjs().isAfter(dayjs(_event.eventApplyEndDtm * 1000));
-    const isApply = _event.applicantYn === 'Y';
+    let isActive = true;
+    let label = '응모하기';
+    let event = () => {};
+
+    if (_event.applicantYn !== 'Y') {
+      isActive = true;
+      label = '응모하기';
+      event = () => {
+        handleApply(_event.eventId);
+      };
+    } else {
+      isActive = false;
+      label = '응모완료';
+    }
+
+    const _myEvent = myEvent?.result;
+    if (
+      !!_myEvent &&
+      dayjs.unix(_myEvent.resultAnnounceDtm).isBefore(dayjs()) &&
+      dayjs.unix(_myEvent.eventEndDtm).isAfter(dayjs())
+    ) {
+      if (_myEvent.confirmYn === 'Y') {
+        if (_myEvent.winningYn === 'Y') {
+          label = '당첨 정보 입력';
+          isActive = true;
+          event = () => {
+            if (!!winingAddress?.result.postNum) {
+              navigate(`/monthly-event/winning/address/${_myEvent.applicantId}`);
+            } else {
+              navigate(`/monthly-event/winning/address/${_myEvent.applicantId}/edit`);
+            }
+          };
+        } else {
+          label = '다음 기회에';
+          isActive = false;
+        }
+      } else {
+        label = '당첨결과';
+        isActive = true;
+        event = () => {
+          handleConfirmed(_myEvent.applicantId);
+        };
+      }
+    } else if (!!_myEvent && dayjs.unix(_myEvent.eventEndDtm).isBefore(dayjs())) {
+      label = '응모마감';
+      isActive = false;
+    }
+
     return (
-      <EventUBtn
-        fullWidth
-        buttontype="primaryFilled"
-        onClick={() => _event && handleApply(_event.eventId)}
-        disabled={isApply}>
-        {_event.applicantYn === 'Y' ? '응모완료' : '응모하기'}
+      <EventUBtn fullWidth buttontype="primaryFilled" onClick={event} disabled={!isActive}>
+        {label}
       </EventUBtn>
     );
   };

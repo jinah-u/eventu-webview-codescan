@@ -7,6 +7,7 @@ import { SearchOptions } from 'Search';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { SearchService } from '../../../services/searchService';
 import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
+import SearchBrandSkeleton from '../../../components/skeletons/SearchBrandSkeleton';
 
 interface SearchKeywordResultProps {
   timestamp: number;
@@ -67,6 +68,8 @@ const SearchKeywordResult = ({ timestamp }: SearchKeywordResultProps) => {
     staleTime: 1000 * 60 * 10,
   });
 
+  const { isPending } = brandPrizeResults;
+
   const goBrandPrizeDetailPage = (keywordId: number) => {
     navigate(`/event/brand-prize/${keywordId}`);
   };
@@ -74,24 +77,28 @@ const SearchKeywordResult = ({ timestamp }: SearchKeywordResultProps) => {
   return (
     <SearchResultListContainer>
       <ResultTitle>브랜드/경품</ResultTitle>
-      <InfiniteScroll useInfiniteQueryResult={brandPrizeResults}>
-        {brandPrizeResults.data?.pages.map((group: any, index: number) => (
-          <ResultItemsWrapper key={index}>
-            {group.hits.map((el: any) => {
-              const brandPrizeData = el._source;
-              return (
-                <SearchBrandPrizeItem
-                  key={brandPrizeData.keyword_id}
-                  categoryNm={brandPrizeData.category_nm}
-                  keywordNm={brandPrizeData.keyword_nm}
-                  thumbnailImgUrl={brandPrizeData.thumbnail_img_url}
-                  onClick={() => goBrandPrizeDetailPage(brandPrizeData.keyword_id)}
-                />
-              );
-            })}
-          </ResultItemsWrapper>
-        ))}
-      </InfiniteScroll>
+      {isPending ? (
+        <SearchBrandSkeleton listSize={10} />
+      ) : (
+        <InfiniteScroll useInfiniteQueryResult={brandPrizeResults}>
+          {brandPrizeResults.data?.pages.map((group: any, index: number) => (
+            <ResultItemsWrapper key={index}>
+              {group.hits.map((el: any) => {
+                const brandPrizeData = el._source;
+                return (
+                  <SearchBrandPrizeItem
+                    key={brandPrizeData.keyword_id}
+                    categoryNm={brandPrizeData.category_nm}
+                    keywordNm={brandPrizeData.keyword_nm}
+                    thumbnailImgUrl={brandPrizeData.thumbnail_img_url}
+                    onClick={() => goBrandPrizeDetailPage(brandPrizeData.keyword_id)}
+                  />
+                );
+              })}
+            </ResultItemsWrapper>
+          ))}
+        </InfiniteScroll>
+      )}
     </SearchResultListContainer>
   );
 };

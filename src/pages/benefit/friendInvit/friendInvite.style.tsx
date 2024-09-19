@@ -15,6 +15,7 @@ export const FormContainer = styled('div')({
   display: 'flex',
   marginBottom: '70px',
   flexDirection: 'column',
+  overflowX: 'hidden',
 });
 export const InputContainer = styled('div')({
   display: 'grid',
