@@ -29,7 +29,7 @@ const S = {
   },
 };
 
-interface ListContainerProps extends PropsWithChildren {
+interface HomeListContainerProps extends PropsWithChildren {
   title: ReactNode;
   titleIcon?: ReactNode;
   link?: ReactNode;
@@ -37,14 +37,14 @@ interface ListContainerProps extends PropsWithChildren {
   onClickLink?: () => void;
 }
 
-const ListContainer = ({
+const HomeListContainer = ({
   title,
   titleIcon,
   link,
   onClickTitle,
   onClickLink,
   children,
-}: ListContainerProps) => {
+}: HomeListContainerProps) => {
   return (
     <S.Container>
       <S.Header.Container>
@@ -63,4 +63,4 @@ const ListContainer = ({
     </S.Container>
   );
 };
-export default ListContainer;
+export default HomeListContainer;

@@ -1,5 +1,4 @@
-import EventUTypography from 'components/typography/EventUTypography';
-import ListContainer from '../../../components/lists/ListContainer';
+import HomeListContainer from '../../../components/lists/homeList/HomeListContainer';
 import MonthlyEventCard from '../../../components/cards/MonthlyEventCard';
 import { styled } from '@mui/material';
 import OneClickComponentBanner from 'components/banners/OneClickComponentBanner';
@@ -24,7 +23,7 @@ const HomeMonthlyEventList = () => {
   return (
     monthlyEvent &&
     monthlyEvent.result && (
-      <ListContainer title="매월 진행되는 경품 이벤트" titleIcon={<FireworkIcon />}>
+      <HomeListContainer title="매월 진행되는 경품 이벤트" titleIcon={<FireworkIcon />}>
         <MonthlyEventContent>
           <MonthlyEventCard
             eventId={monthlyEvent.result.eventId}
@@ -35,7 +34,7 @@ const HomeMonthlyEventList = () => {
           />
           <OneClickComponentBanner />
         </MonthlyEventContent>
-      </ListContainer>
+      </HomeListContainer>
     )
   );
 };

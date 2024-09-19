@@ -1,6 +1,6 @@
 import { styled } from '@mui/material';
 import BrandPrizeItem from '../../../components/lists/brandPrizeList/BrandPrizeItem';
-import { ListContainer } from 'components';
+import HomeListContainer from 'components/lists/homeList/HomeListContainer';
 import useKeywordQuery from 'queries/useKeywordQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { HomeRoundedButton } from './button/HomeRoundedButton';
@@ -24,7 +24,7 @@ const HomeInterestPrizeList = () => {
   return (
     <>
       {data && data.length > 0 && (
-        <ListContainer title="내가 관심있는 브랜드/경품" titleIcon={<ThumbupIcon />}>
+        <HomeListContainer title="내가 관심있는 브랜드/경품" titleIcon={<ThumbupIcon />}>
           <S.Content>
             {data.map(({ keywordNm, thumbnailImageUrl, keywordId }) => (
               <BrandPrizeItem
@@ -40,7 +40,7 @@ const HomeInterestPrizeList = () => {
               </HomeRoundedButton>
             )}
           </S.Content>
-        </ListContainer>
+        </HomeListContainer>
       )}
     </>
   );

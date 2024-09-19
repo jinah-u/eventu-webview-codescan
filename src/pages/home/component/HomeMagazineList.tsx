@@ -1,5 +1,4 @@
 import { styled } from '@mui/material';
-import ListContainer from '../../../components/lists/ListContainer';
 import MagazineCard from 'components/cards/MagazineCard';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { ReactComponent as FountainPenIcon } from 'assets/icons/ico_fountain_pen.svg';
@@ -8,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { TabInfoItem } from 'Search';
 import useMagazineQuery from '../../../queries/useMagazineQuery';
 import { MagazineItem } from '../../../types/magazine';
+import HomeListContainer from '../../../components/lists/homeList/HomeListContainer';
 
 const S = {
   TabWrapper: styled('div')({
@@ -62,7 +62,7 @@ const HomeMagazineList = () => {
   };
 
   return (
-    <ListContainer
+    <HomeListContainer
       title="매거진"
       titleIcon={<FountainPenIcon />}
       link="이야기 보러가기"
@@ -101,7 +101,7 @@ const HomeMagazineList = () => {
           />
         ))}
       </S.Content>
-    </ListContainer>
+    </HomeListContainer>
   );
 };
 export default HomeMagazineList;

@@ -1,7 +1,6 @@
 import EventCard from 'components/cards/EventCard';
-import ListContainer from '../../../components/lists/ListContainer';
+import HomeListContainer from '../../../components/lists/homeList/HomeListContainer';
 import { styled } from '@mui/material';
-import EventUTypography from 'components/typography/EventUTypography';
 import { useEffect, useState } from 'react';
 import { SearchEventResponse } from 'Search';
 import useSearchQuery from 'queries/useSearchQuery';
@@ -58,7 +57,7 @@ const HomeEndlineEventList = () => {
   return (
     <>
       {!!eventList && eventList.length > 0 && (
-        <ListContainer
+        <HomeListContainer
           title={
             <>
               마감임박 이벤트 <Highlight>{Math.min(total, 9999)}</Highlight>건
@@ -105,7 +104,7 @@ const HomeEndlineEventList = () => {
               ),
             )}
           </EventContents>
-        </ListContainer>
+        </HomeListContainer>
       )}
     </>
   );
