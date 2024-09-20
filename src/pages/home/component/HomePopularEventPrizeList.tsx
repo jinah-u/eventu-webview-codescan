@@ -1,11 +1,12 @@
 import { styled } from '@mui/material';
 import BrandPrizeItem from '../../../components/lists/brandPrizeList/BrandPrizeItem';
-import ListContainer from '../../../components/lists/ListContainer';
-import EventUTypography from 'components/typography/EventUTypography';
+import { HomeList, HomeListHeader } from '../../../components/lists/homeList/HomeList';
 import useSearchQuery from 'queries/useSearchQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { HomeRoundedButton } from './button/HomeRoundedButton';
 import { ReactComponent as FireIcon } from 'assets/icons/ico_fire.svg';
+import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
+import { HomeBrandPrizeListSkeleton } from 'components/skeletons/HomeBrandPrizeSkeleton';
 
 const HomeEventPrizeListContainer = styled('div')({
   display: 'grid',
@@ -17,19 +18,26 @@ const ListContents = styled('div')({
   display: 'flex',
   gap: 10,
   overflow: 'scroll',
-  padding: '2px 20px 0',
+  paddingTop: 2,
   scrollbarWidth: 'none',
   webkitScrollbar: 'none',
 });
 
 const HomePopularEventPrizeList = () => {
-  const { data } = useSearchQuery.useGetPopularKeywords();
+  const { data, isLoading } = useSearchQuery.useGetPopularKeywords();
   const navigate = useCustomNavigate();
 
   return (
     <>
-      {!!data && data.length > 0 && (
-        <ListContainer title="요즘 인기있는 이벤트 경품" titleIcon={<FireIcon />}>
+      {isLoading && (
+        <HomeList>
+          <HomeListHeaderSkeleton />
+          <HomeBrandPrizeListSkeleton />
+        </HomeList>
+      )}
+      {!isLoading && !!data && data.length > 0 && (
+        <HomeList>
+          <HomeListHeader title="요즘 인기있는 이벤트 경품" titleIcon={<FireIcon />} />
           <HomeEventPrizeListContainer>
             <ListContents>
               {data.slice(0, 7).map((item, index) => (
@@ -49,7 +57,7 @@ const HomePopularEventPrizeList = () => {
               </HomeRoundedButton>
             </ListContents>
           </HomeEventPrizeListContainer>
-        </ListContainer>
+        </HomeList>
       )}
     </>
   );
