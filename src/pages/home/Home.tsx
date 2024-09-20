@@ -12,6 +12,7 @@ import HomeMonthlyEventList from './component/HomeMonthlyEventList';
 import HomeMagazineList from './component/HomeMagazineList';
 import dayjs from 'dayjs';
 import Cookies from 'js-cookie';
+import useExpirePoint from '../../hooks/useExpirePoint';
 
 const Home = () => {
   const service = new PostMessageService();
@@ -19,23 +20,56 @@ const Home = () => {
 
   const checkSession = useCheckSessionWithoutIntercept(true);
   const isLogin = !checkSession.isLoading && !checkSession.isError;
-  const { data, isSuccess } = useGetBanner('201001', isLogin, !checkSession.isLoading);
+  const { data: bannerData, isSuccess: isBannerSuccess } = useGetBanner(
+    '201001',
+    isLogin,
+    !checkSession.isLoading,
+  );
+  const { query, querySuccess, isChecked, checking, openExpirePointsModal } =
+    useExpirePoint(isLogin); // 로그인 상태이면 fetch
 
   // 홈 팝업 배너
   useEffect(() => {
     (async () => {
-      if (!isSuccess || !service.isWebView) return;
+      if (isBannerSuccess && service.isWebView) {
+        const isDontShow = Cookies.get('home-popup-banner');
+        const isOpenedThisSession = sessionStorage.getItem('session-home-popup-banner');
 
-      const isOpenBanner = Cookies.get('HomeBottomBanner');
-      if (!isOpenBanner) {
-        const isSelectedDontShowToday = await openHomeBanner(data?.result.list || []);
-        if (isSelectedDontShowToday) {
-          const expiresTimestamp = dayjs().add(1, 'day').set('hour', 0).set('minute', 0).toDate();
-          Cookies.set('HomeBottomBanner', 'Y', { expires: expiresTimestamp });
+        if (!isDontShow && !isOpenedThisSession) {
+          const isSelectedDontShowToday = await openHomeBanner(bannerData?.result.list || []);
+          sessionStorage.setItem('session-home-popup-banner', 'Y');
+
+          if (isSelectedDontShowToday) {
+            const expiresTimestamp = dayjs().add(1, 'day').set('hour', 0).set('minute', 0).toDate();
+            Cookies.set('home-popup-banner', 'Y', { expires: expiresTimestamp });
+          }
         }
       }
     })();
-  }, [isSuccess]);
+  }, [isBannerSuccess]);
+
+  // 소멸 예정 포인트 알림
+  useEffect(() => {
+    (async () => {
+      if (query && querySuccess) {
+        // 소멸 예정일이 0 이상일 때,
+        if (query.result > 0) {
+          // 오늘 확인했는가?
+          console.debug('query', query);
+          const check = await isChecked();
+          if (!check) {
+            // 결과가 존재하면,
+            if (query.result) {
+              // 소멸예정팝업 노출
+              await openExpirePointsModal(query.result);
+              // 오늘 확인으로 처리
+              await checking();
+            }
+          }
+        }
+      }
+    })();
+  }, [querySuccess]);
 
   return (
     <>

@@ -9,7 +9,8 @@ import invite from 'assets/images/pages/benefit/item_invite.png';
 import magazine from 'assets/images/pages/benefit/item_magazine.png';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import rightArrow from 'assets/images/pages/benefit/lucky_prize_right_arrow.png';
-import { LabelItemImg } from './home.style';
+import { useEffect } from 'react';
+import { useCheckSession } from '../../../queries/useMemberQuery';
 
 export interface BenefitHomeMenuItem {
   description: { top: string; bottom: string };
@@ -18,6 +19,7 @@ export interface BenefitHomeMenuItem {
 }
 type BenefitHomeList = BenefitHomeMenuItem[];
 const Benefit = () => {
+  const { refetch } = useCheckSession(true);
   const navigate = useCustomNavigate();
   const menuList: BenefitHomeList = [
     {
@@ -41,10 +43,19 @@ const Benefit = () => {
       path: '/benefit/magazine',
     },
   ];
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        refetch().then(() => {});
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
   return (
-    <Stack>
-      {' '}
-      {/*FIXME :: css*/}
+    <S.BenefitContainer>
       <S.Container>
         <HavePoint />
         <S.LuckyPrizeButton onClick={() => navigate('/benefit/drawing')}>
@@ -66,7 +77,7 @@ const Benefit = () => {
           ))}
         </EventUList>
       </S.Container>
-    </Stack>
+    </S.BenefitContainer>
   );
 };
 export default Benefit;

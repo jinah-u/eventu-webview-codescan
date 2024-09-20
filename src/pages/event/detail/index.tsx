@@ -21,6 +21,7 @@ import useVisibilityChange from 'hooks/useVisibilityChange.hook';
 import { usePostMessage } from 'hooks';
 import EventDetailHeader from './component/header/Header';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import { useEventLink } from 'hooks/useEventLink';
 
 const EventDetailPage = () => {
   const msgService = new PostMessageService();
@@ -31,7 +32,7 @@ const EventDetailPage = () => {
 
   const { openToSnackbar } = snackbarStore();
   const { shareSheet } = usePostMessage(msgService);
-  const { openAlertNotFound, openModalEventLink } = useDetailModal(msgService);
+  const { openAlertNotFound } = useDetailModal(msgService);
   const { start: startTooltipTimer, isCounting: isTooltipOpen } = useTimer({
     timeMillis: 3000,
   });
@@ -48,6 +49,8 @@ const EventDetailPage = () => {
   const [isLinkedThisTime, setIsLinkedThisTime] = useState(false);
   const isApplied = isApplyStatus.data?.applyYn === 'Y';
   const [isAppliedThisTime, setIsAppliedThisTime] = useState(false);
+
+  const eventLink = useEventLink(msgService);
 
   // open tooltip
   useEffect(() => {
@@ -72,10 +75,11 @@ const EventDetailPage = () => {
 
   // handlers
   const handleClickLink = async () => {
-    await registerLinkHistory();
-    await openModalEventLink(eventDetail.data!.eventApplyUrl);
-
-    setIsLinkedThisTime(true);
+    const hasOpened = await eventLink.open(eventDetail.data!.eventApplyUrl);
+    if (hasOpened) {
+      await registerLinkHistory();
+      setIsLinkedThisTime(true);
+    }
   };
 
   const handleClickApply = async () => {

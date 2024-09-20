@@ -29,7 +29,7 @@ const useVisibilityChange: UseVisibilityChange = ({ onVisible, onHide }) => {
     return () => {
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, []);
+  }, [onHide, onVisible]);
 
   return { visibleCount, hideCount };
 };

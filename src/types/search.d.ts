@@ -143,6 +143,7 @@ declare module 'Search' {
     keyword_nms?: string; // "[],[],[]"
     thumbnail_img_url?: string;
     register_member_id?: number;
+    total_apply_member_cnt?: number;
     block_yn?: string;
     delete_yn?: string;
     register_dtm?: number; //unixtime
@@ -165,19 +166,12 @@ declare module 'Search' {
     popularKeywordId: number;
     keywordId: number;
     keywordNm: string;
+    keywordCategoryId: number;
     thumbnailImgUrl: string;
     displayOrder: number;
     displayDate: dayjs | number;
     registerDtm: dayjs | number;
     updateDtm: dayjs | number | undefined;
-  }
-
-  interface EventApplyType {
-    eventApplyTypeId: number;
-    eventApplyTypeNm: string;
-    displayOrder: number;
-    displayYn: 'Y' | 'N';
-    eventCnt?: number;
   }
 
   interface TabInfoItem {

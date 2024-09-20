@@ -1,10 +1,10 @@
 import { QnaStatus, QnaStatusCd, QnaWrite, Terms, TermsCd } from 'types/cs';
 
 export const TERMS_CD = {
-  서비스이용약관: '302001',
-  개인정보처리방침: '302002',
-  이벤트작성등록약관: '302010',
-  마케팅정보수신동의: '302004',
+  TERM_OF_USE: '302001',
+  TERM_OF_PRIVACY: '302002',
+  TERM_OF_EVENT_WRITE: '302010',
+  TERM_OF_MARKETING: '302004',
 } as const;
 
 export const TERMS_CD_DATA: { [key in TermsCd]: Terms } = {
@@ -35,9 +35,9 @@ export const TERMS_CD_DATA: { [key in TermsCd]: Terms } = {
 };
 
 export const QNA_STATUS_CD = {
-  답변대기: '301001',
-  답변완료: '301002',
-  답변제외: '301003',
+  WATING: '301001',
+  COMPLETED: '301002',
+  REJECTED: '301003',
 } as const;
 
 export const QNA_STATUS_CD_DATA: { [key in QnaStatusCd]: QnaStatus } = {

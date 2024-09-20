@@ -15,6 +15,8 @@ import BrandPrizeNameTag2 from '../../components/nameTag/BrandPrizeNameTag2';
 import useKeywordQuery from '../../queries/useKeywordQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { eventStore } from '../../stores';
+import EventCardListSkeleton from '../../components/skeletons/EventCardListSkeleton';
+import { PostMessageService } from '../../services';
 
 const NameTagWrapper = styled('div')(({ theme }) => ({
   padding: '20px',
@@ -39,6 +41,7 @@ const EventItemsWrapper = styled('div')({
 });
 
 const BrandPrizeDetail = () => {
+  const postMessageService = new PostMessageService();
   const params = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useCustomNavigate();
@@ -89,6 +92,7 @@ const BrandPrizeDetail = () => {
         'keyword_ids',
         'keyword_nms',
         'thumbnail_img_url',
+        'total_apply_member_cnt',
       ],
       timestamp: timestamp,
       applyTypeId: applyTypeId,
@@ -116,6 +120,7 @@ const BrandPrizeDetail = () => {
     },
     staleTime: 1000 * 60 * 10,
   });
+  const { isLoading } = brandPrizeEvents;
 
   const handleClickSubscribeButton = () => {
     keywordQuery
@@ -126,6 +131,17 @@ const BrandPrizeDetail = () => {
       .then(response => {
         // if (response && response.code === '000000') isInterestKeyword.refetch();
         isInterestKeyword.refetch();
+
+        if (response && response.code === '300101') {
+          postMessageService.postMessage({
+            type: 'toast-link',
+            payload: {
+              text1: '알림은 최대5개까지 가능해요',
+              text2: '관심 브랜드/경품 보기',
+              url: '/mypage/interest-brand-prize',
+            },
+          });
+        }
       });
   };
 
@@ -150,47 +166,50 @@ const BrandPrizeDetail = () => {
       </NameTagWrapper>
       <EventListContainer>
         <ListTabs activeTab={applyTypeId} tabInfo={tabInfo} onClick={handleClickTab} />
-        <InfiniteScroll useInfiniteQueryResult={brandPrizeEvents}>
-          {brandPrizeEvents.data?.pages[0].total.value > 0 ? (
-            <>
-              <TitleWrapper>
-                <EventUTypography typographyKey="body1B" colorKey="black90">
-                  <EventUTypography typographyKey="body1B" colorKey="brand50">
-                    {brandPrizeEvents.data?.pages[0].total.value}건
-                  </EventUTypography>{' '}
-                  이벤트
-                </EventUTypography>
-              </TitleWrapper>
-              <EventListWrapper>
-                {brandPrizeEvents.data?.pages.map((group: any, index: number) => (
-                  <EventItemsWrapper key={index}>
-                    {group.hits.map((el: any) => {
-                      const eventData = el._source;
-                      return (
-                        <EventCard
-                          key={eventData.event_id}
-                          image={eventData.thumbnail_img_url}
-                          eventNm={eventData.event_nm}
-                          participants={0}
-                          eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
-                          prizeList={[
-                            eventData.apply_platform_nm || '',
-                            ...(eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []),
-                            eventData.apply_type_nm || '',
-                          ]}
-                          eventApplyType={0}
-                          onClick={() => goEventDetailPage(eventData.event_id)}
-                        />
-                      );
-                    })}
-                  </EventItemsWrapper>
-                ))}
-              </EventListWrapper>
-            </>
-          ) : (
-            <NoEventContainer minusHeight={190} />
-          )}
-        </InfiniteScroll>
+        {isLoading ? (
+          <EventCardListSkeleton />
+        ) : (
+          <InfiniteScroll useInfiniteQueryResult={brandPrizeEvents}>
+            {brandPrizeEvents.data?.pages[0].total.value > 0 ? (
+              <>
+                <TitleWrapper>
+                  <EventUTypography typographyKey="body1B" colorKey="black90">
+                    <EventUTypography typographyKey="body1B" colorKey="brand50">
+                      {brandPrizeEvents.data?.pages[0].total.value ?? 0}건
+                    </EventUTypography>{' '}
+                    이벤트
+                  </EventUTypography>
+                </TitleWrapper>
+                <EventListWrapper>
+                  {brandPrizeEvents.data?.pages.map((group: any, index: number) => (
+                    <EventItemsWrapper key={index}>
+                      {group.hits.map((el: any) => {
+                        const eventData = el._source;
+                        return (
+                          <EventCard
+                            key={eventData.event_id}
+                            image={eventData.thumbnail_img_url}
+                            eventNm={eventData.event_nm}
+                            participants={eventData.total_apply_member_cnt}
+                            eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
+                            prizeList={
+                              eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []
+                            }
+                            eventApplyType={eventData.apply_type_id}
+                            eventApplyPlatform={eventData.apply_platform_id}
+                            onClick={() => goEventDetailPage(eventData.event_id)}
+                          />
+                        );
+                      })}
+                    </EventItemsWrapper>
+                  ))}
+                </EventListWrapper>
+              </>
+            ) : (
+              <NoEventContainer minusHeight={190} />
+            )}
+          </InfiniteScroll>
+        )}
       </EventListContainer>
     </>
   );

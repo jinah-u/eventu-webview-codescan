@@ -10,7 +10,7 @@ import 'swiper/css';
 import 'swiper/css/autoplay';
 import { eventUTheme } from 'styles';
 
-import { useIsFetching, useQueryErrorResetBoundary } from '@tanstack/react-query';
+import { useQueryErrorResetBoundary } from '@tanstack/react-query';
 import FallbackError from 'pages/FallbackError';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useEffect } from 'react';
@@ -36,32 +36,28 @@ function App() {
       };
     }
 
-    postMessageService.postMessage({ type: 'init', payload: {} });
-
     return () => {
       window.open = window.originalOpen;
     };
   }, []);
 
-  const isFetching = useIsFetching();
-
   useEffect(() => {
-    if (isFetching > 0) {
-      postMessageService.postMessage({ type: 'loading', payload: { type: 'show' } });
-    } else {
-      postMessageService.postMessage({ type: 'loading', payload: { type: 'hide' } });
-    }
-  }, [isFetching]);
-
-  useEffect(() => {
-    const rootDiv = document.getElementById('root');
+    /*const rootDiv = document.getElementById('root');
     if (window?.Platform?.os === 'ios' && !!rootDiv) {
       rootDiv.addEventListener('scroll', () => {
-        if (rootDiv.scrollTop <= 0) {
+        if (rootDiv.scrollTop < 0) {
+          !rootDiv.classList.contains('scroll-lock') && rootDiv.classList.add('scroll-lock');
           postMessageService.postMessage({ type: 'disable-scroll', payload: {} });
+          window.eventTarget.addEventListener(
+            'enable-scroll',
+            () => {
+              rootDiv.classList.contains('scroll-lock') && rootDiv.classList.remove('scroll-lock');
+            },
+            { once: true },
+          );
         }
       });
-    }
+    }*/
   }, []);
   return (
     <ErrorBoundary onReset={reset} fallbackRender={FallbackError}>

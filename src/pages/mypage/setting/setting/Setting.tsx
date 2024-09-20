@@ -50,15 +50,11 @@ const SettingPage = () => {
 
     if (confirm) {
       const payload = {};
-      if (postMessageService.isWebView) {
+      memberService.logout().finally(() => {
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
         postMessageService.postMessage({ type: 'log-out', payload });
-      } else if (process.env.REACT_APP_REST_ENV !== 'PROD') {
-        memberService.logout().finally(() => {
-          localStorage.removeItem('accessToken');
-          localStorage.removeItem('refreshToken');
-          navigate('/home');
-        });
-      }
+      });
     }
   };
 

@@ -4,10 +4,8 @@ import {
   TodayOfMission,
   FriendInvit,
   Magazine,
-  LuckyPrize,
   MagazineDetail,
 } from 'pages/benefit';
-import { RouteObject } from 'react-router-dom';
 import Drawing from 'pages/benefit/drawing/Drawing';
 import WinningList from '../pages/benefit/drawing/winning/WinningList';
 import WinningDetail from '../pages/benefit/drawing/winning/WinningDetail';
@@ -19,6 +17,16 @@ const benefitRoute: CustomRouteObject = {
     {
       index: true,
       element: <Benefit />,
+      routeEvent: {
+        path: '/benefit',
+        title: '혜택',
+        eventType: 'push',
+        direction: 'left',
+        leftBtn: { type: 'notification' },
+        rightBtn: { type: 'search' },
+        isHeader: true,
+        isBottomTab: true,
+      },
     },
     {
       path: 'attendance',

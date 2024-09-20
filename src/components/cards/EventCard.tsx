@@ -1,4 +1,4 @@
-import { Box, Card, CardContent, CardProps, Typography, styled } from '@mui/material';
+import { Box, Card, CardContent, CardProps, styled } from '@mui/material';
 import { EventUChip, EventUTypography } from 'components';
 import dayjs from 'dayjs';
 import { dateTimeUtils } from 'utils';
@@ -28,7 +28,7 @@ export interface EventCardProps extends CardProps {
   image?: string;
 }
 
-const EventCardContent = styled(CardContent)({
+export const EventCardContent = styled(CardContent)({
   display: 'grid',
   gap: '12px',
 });
@@ -57,7 +57,9 @@ const SubTitleBox = styled(Box)({
 });
 const PlatformIconWrapper = styled('div')`
   width: 32px;
+  min-width: 32px;
   height: 32px;
+  min-height: 32px;
   display: flex;
   justify-content: center;
   align-items: center;

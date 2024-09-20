@@ -1,9 +1,9 @@
-import { Button, ButtonProps, styled } from '@mui/material';
+import { ButtonBase, ButtonProps, styled } from '@mui/material';
 import { ArrowIcon } from 'assets/icons/ArrowIcon';
 import { ReactComponent as AddIcon } from 'assets/icons/ico_add.svg';
 
 const S = {
-  Container: styled(Button)(({ theme }) => ({
+  Container: styled(ButtonBase)(({ theme }) => ({
     minWidth: 100,
     maxWidth: 100,
     gap: 8,
@@ -36,7 +36,7 @@ export const HomeRoundedButton = ({ iconType, children, ...props }: HomeRoundedB
     <S.Container {...props}>
       <S.Icon.Wrapper>
         {iconType === 'arrowRight' && <ArrowIcon tail height={16} />}
-        {iconType === 'add' && <AddIcon height={16} display="block" />}
+        {iconType === 'add' && <AddIcon width={16} height={16} />}
       </S.Icon.Wrapper>
       {children}
     </S.Container>

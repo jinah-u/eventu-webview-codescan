@@ -3,6 +3,9 @@ import { ReactComponent as RightArrowIcon } from 'assets/icons/benefit_mission_r
 import btnBg from 'assets/images/pages/benefit/lucky_prize_bg.png';
 import { eventUColor } from '../../../constants/colors';
 
+export const BenefitContainer = styled('div')({
+  minHeight: '101vh',
+});
 export const Container = styled('div')(() => ({ padding: '0 20px' }));
 export const HavePointBox = styled('div')(() => ({
   padding: '20px 0',
@@ -87,6 +90,7 @@ export const ListItemBox = styled('button')(() => ({
   background: 'none',
   border: 'none',
   textAlign: 'left',
+  padding: 0,
 }));
 export const ItemDescBox = styled('div')(() => ({
   display: 'flex',

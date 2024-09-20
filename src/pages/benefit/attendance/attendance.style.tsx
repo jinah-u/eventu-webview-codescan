@@ -29,7 +29,8 @@ export const ThisWeekAttendanceText = styled('span')(({ theme }) => ({
 }));
 export const ContinualAttendanceBox = styled('div')(() => ({
   width: '100%',
-  display: 'flex',
+  display: 'grid',
+  gridTemplateColumns: '1fr 1fr 1fr',
   gap: 14,
   alignItems: 'center',
   justifyContent: 'center',

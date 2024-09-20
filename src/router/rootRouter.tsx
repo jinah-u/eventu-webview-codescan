@@ -7,6 +7,7 @@ import mypageRoute from './mypageRoute';
 import monthlyEventRoute from './monthlyEventRoute';
 import Feed from '../pages/feed/Feed';
 import { PostMessageService } from '../services';
+import PushTestPage from '../pages/PushTestPage';
 
 const handleRouteEvent = async (routeEvent: Message.RouteEvent, service: PostMessageService) => {
   service.postMessage({ type: 'route', payload: routeEvent });
@@ -72,6 +73,7 @@ const customRouteList: CustomRouteObject[] = [
         },
       },
       { path: 'feed', element: <Feed /> },
+      { path: 'push-test', element: <PushTestPage /> },
     ],
   },
 ];

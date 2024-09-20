@@ -1,6 +1,6 @@
 import { usePostMessage } from 'hooks';
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { messageStore } from 'stores';
 import { PostMessageService } from 'services';
 import useRouteInterceptor from './useRouteInterceptor';
@@ -11,8 +11,25 @@ const useReceiveMessage = () => {
   const [isReceived, setIsReceived] = useState<boolean>(false);
   const [data, setData] = useState<string>('');
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   const { interceptAsync } = useRouteInterceptor();
+
+  const pullRequestEvent = () => {
+    const rootDiv = document.getElementById('root');
+    if (!rootDiv) return;
+    if (rootDiv.scrollTop < 0) {
+      !rootDiv.classList.contains('scroll-lock') && rootDiv.classList.add('scroll-lock');
+      service.postMessage({ type: 'disable-scroll', payload: {} });
+      window.eventTarget.addEventListener(
+        'enable-scroll',
+        () => {
+          rootDiv.classList.contains('scroll-lock') && rootDiv.classList.remove('scroll-lock');
+        },
+        { once: true },
+      );
+    }
+  };
 
   /* message store */
   const { messageProps } = messageStore(state => state);
@@ -77,6 +94,36 @@ const useReceiveMessage = () => {
         }),
       );
     }
+
+    if (type === 'enable-scroll') {
+      window.eventTarget.dispatchEvent(new CustomEvent('enable-scroll'));
+    }
+
+    if (type === 'enable-pull-request') {
+      const rootDiv = document.getElementById('root');
+      if (window?.Platform?.os === 'ios' && !!rootDiv) {
+        rootDiv.addEventListener('scroll', pullRequestEvent);
+      }
+    }
+
+    if (type === 'post-code') {
+      const address = payload as unknown as {
+        mainAddress: string;
+        postNum: number;
+      };
+
+      console.warn('address :: ', address);
+
+      window.eventTarget.dispatchEvent(
+        new CustomEvent<{ mainAddress: string; postNum: number }>('post-code', {
+          detail: address,
+        }),
+      );
+    }
+
+    if (type === 'wanna-go-back') {
+      window.dispatchEvent(new CustomEvent('wanna-go-back'));
+    }
   };
   const messageEventHandler = (event: any) => {
     setIsReceived(true);
@@ -90,6 +137,13 @@ const useReceiveMessage = () => {
     service.receive(messageEventHandler);
     return () => service.detach(messageEventHandler);
   });
+
+  useEffect(() => {
+    const rootDiv = document.getElementById('root');
+    if (window?.Platform?.os === 'ios' && !!rootDiv) {
+      rootDiv.removeEventListener('scroll', pullRequestEvent);
+    }
+  }, [pathname]);
 
   return { isReceived, data };
 };

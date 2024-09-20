@@ -10,13 +10,13 @@ const InputStyle = styled('input')`
   margin: 0;
 `;
 interface StyledChipProps extends EventUChipProps {
-  selected?: boolean;
+  checked?: boolean;
 }
-const ChipStyle = styled(({ selected, ...props }: StyledChipProps) => <EventUChip {...props} />)`
+const ChipStyle = styled(({ checked, ...props }: StyledChipProps) => <EventUChip {...props} />)`
   pointer-events: none;
 
-  ${({ selected, chiptype, theme }) =>
-    selected &&
+  ${({ checked, chiptype, theme }) =>
+    checked &&
     `color: ${chiptype === 'filled' ? theme.palette.black70.main : theme.palette.black100.main};
     background: ${chiptype === 'filled' ? theme.palette.black2.main : theme.palette.common.white};
     border-color: ${theme.palette.brand50.main};`}
@@ -24,14 +24,14 @@ const ChipStyle = styled(({ selected, ...props }: StyledChipProps) => <EventUChi
 
 interface ChipRadioProps extends ComponentProps<'input'>, EventUComponentStyleProps {
   label: string;
-  selected?: boolean;
+  checked?: boolean;
 }
 const ChipRadio = forwardRef<HTMLInputElement, ChipRadioProps>(
-  ({ style, label, selected, error, ...props }, ref) => {
+  ({ style, label, checked, error, ...props }, ref) => {
     return (
       <LabelStyle style={style}>
         <InputStyle type="radio" {...props} ref={ref} />
-        <ChipStyle chiptype="filled" label={label} selected={selected} error={error} />
+        <ChipStyle chiptype="filled" label={label} checked={checked} error={error} />
       </LabelStyle>
     );
   },

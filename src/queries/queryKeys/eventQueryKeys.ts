@@ -25,6 +25,10 @@ const eventQueryKeys = createQueryKeys('event', {
     queryKey: ['event', 'getEventInterest', eventId],
     queryFn: async () => await eventService.requestGetEventInterest(eventId),
   }),
+  getEventInterestList: (eventIds: number[]) => ({
+    queryKey: ['event', 'getEventInterestList', eventIds],
+    queryFn: async () => await eventService.requestGetEventInterestList(eventIds),
+  }),
   getIsReport: (eventId: number) => ({
     queryKey: ['event', 'getIsReport', eventId],
     queryFn: async () => await eventService.requestGetIsReport(eventId),

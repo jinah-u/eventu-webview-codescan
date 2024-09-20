@@ -26,17 +26,9 @@ class KeywordService extends Api {
   };
 
   requestSetInterest = async (keywordId: number, isInterest: boolean) => {
-    const { result, code, messages } = await this.post<null, Keyword.Request.Interest>(
-      `/${keywordId}/interest`,
-      {
-        interestYn: isInterest ? 'Y' : 'N',
-      },
-    );
-    if (code !== '000000') {
-      throw new Error(messages.join(', '));
-    }
-
-    return result;
+    return await this.post<null, Keyword.Request.Interest>(`/${keywordId}/interest`, {
+      interestYn: isInterest ? 'Y' : 'N',
+    });
   };
 }
 

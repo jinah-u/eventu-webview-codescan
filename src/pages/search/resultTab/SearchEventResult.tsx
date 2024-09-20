@@ -7,6 +7,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { SearchService } from '../../../services/searchService';
 import dayjs from 'dayjs';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import EventCardListSkeleton from '../../../components/skeletons/EventCardListSkeleton';
 
 interface SearchEventResultProps {
   timestamp: number;
@@ -52,6 +53,7 @@ const SearchEventResult = ({ timestamp }: SearchEventResultProps) => {
         'keyword_ids',
         'keyword_nms',
         'thumbnail_img_url',
+        'total_apply_member_cnt',
       ],
       timestamp: timestamp,
       searchWord: searchWordParam || '',
@@ -79,6 +81,8 @@ const SearchEventResult = ({ timestamp }: SearchEventResultProps) => {
     staleTime: 1000 * 60 * 10,
   });
 
+  const { isPending } = eventResults;
+
   const goEventDetailPage = (eventId: number) => {
     navigate(`/event/${eventId}`);
   };
@@ -86,31 +90,32 @@ const SearchEventResult = ({ timestamp }: SearchEventResultProps) => {
   return (
     <SearchResultListContainer>
       <ResultTitle>이벤트</ResultTitle>
-      <InfiniteScroll useInfiniteQueryResult={eventResults}>
-        {eventResults.data?.pages.map((group: any, index: number) => (
-          <ResultItemsWrapper key={index}>
-            {group.hits.map((el: any) => {
-              const eventData = el._source;
-              return (
-                <EventCard
-                  key={eventData.event_id}
-                  image={eventData.thumbnail_img_url}
-                  eventNm={eventData.event_nm}
-                  participants={0}
-                  eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
-                  prizeList={[
-                    eventData.apply_platform_nm || '',
-                    ...(eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []),
-                    eventData.apply_type_nm || '',
-                  ]}
-                  eventApplyType={0}
-                  onClick={() => goEventDetailPage(eventData.event_id)}
-                />
-              );
-            })}
-          </ResultItemsWrapper>
-        ))}
-      </InfiniteScroll>
+      {isPending ? (
+        <EventCardListSkeleton listSize={3} isSearch />
+      ) : (
+        <InfiniteScroll useInfiniteQueryResult={eventResults}>
+          {eventResults.data?.pages.map((group: any, index: number) => (
+            <ResultItemsWrapper key={index}>
+              {group.hits.map((el: any) => {
+                const eventData = el._source;
+                return (
+                  <EventCard
+                    key={eventData.event_id}
+                    image={eventData.thumbnail_img_url}
+                    eventNm={eventData.event_nm}
+                    participants={eventData.total_apply_member_cnt}
+                    eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
+                    prizeList={eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []}
+                    eventApplyType={eventData.apply_type_id}
+                    eventApplyPlatform={eventData.apply_platform_id}
+                    onClick={() => goEventDetailPage(eventData.event_id)}
+                  />
+                );
+              })}
+            </ResultItemsWrapper>
+          ))}
+        </InfiniteScroll>
+      )}
     </SearchResultListContainer>
   );
 };

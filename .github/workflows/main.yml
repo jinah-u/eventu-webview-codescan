@@ -25,7 +25,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-verion: ${{ env.node_version }}
+          node-version: ${{ env.node_version }}
           cache: 'yarn'
 
       - run: yarn install --forozen-lockfile # optional, --immutable
@@ -66,7 +66,6 @@ jobs:
       # Set the target AKS cluster.
       - uses: Azure/aks-set-context@v3
         with:
-          creds: ${{ secrets.AZURE_N_CREDENTIALS }}
           cluster-name: ${{ env.deploy_target == 'production' && 'du-service-live-cluster' || 'du-service-dev-cluster' }}
           resource-group: ${{ env.deploy_target == 'production' && 'RG-DU-SERVICE-LIVE-GROUP' || 'RG-DU-SERVICE-DEV-GROUP' }}
 

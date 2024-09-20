@@ -12,6 +12,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { SearchService } from '../../services/searchService';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useCustomNavigate } from '../../hooks/useCustomNavigate';
+import TrackingService from '../../services/trackingService';
 
 const PopularBrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -47,16 +48,16 @@ const DivideLine = styled(Divider)({
 const PopularBrandPrize = () => {
   const [searchParams] = useSearchParams();
   const navigate = useCustomNavigate();
+  const webNavigate = useNavigate();
   const listContentsRef = useRef<HTMLDivElement>(null);
 
-  const _selectedKeywordId = Number(searchParams.get('keywordId')) || 0;
-
-  const [selectedKeywordId, setSelectedKeywordId] = useState(_selectedKeywordId);
+  const selectedKeywordId = Number(searchParams.get('keywordId')) || 0;
 
   const [timestamp, setTimestamp] = useState<number>(Date.now());
 
   const popularKeywords = useSearchQuery.useGetPopularKeywords();
   const searchService = new SearchService();
+  const trackingService = new TrackingService();
 
   // 스크롤 초기화
   useEffect(() => {
@@ -96,6 +97,7 @@ const PopularBrandPrize = () => {
         'keyword_ids',
         'keyword_nms',
         'thumbnail_img_url',
+        'total_apply_member_cnt',
       ],
       timestamp: timestamp,
     };
@@ -129,13 +131,14 @@ const PopularBrandPrize = () => {
   });
 
   const handleClickBrandPrize = (keywordId: number) => {
-    /*if (selectedKeywordId === keywordId) {
-      navigate(`/event/popular`);
-    }else {
-      navigate(`/event/popular?keywordId=${keywordId}`);
-    }*/
-
-    setSelectedKeywordId(keywordId);
+    if (selectedKeywordId === keywordId) {
+      webNavigate(`/event/popular`);
+    } else {
+      const cur = `/event/popular${selectedKeywordId > 0 ? `?keywordId=${selectedKeywordId}` : ''}`;
+      const to = `/event/popular?keywordId=${keywordId}`;
+      trackingService.track({ cur: cur, to: to });
+      webNavigate(to);
+    }
   };
 
   const handleMoveToTotal = () => {
@@ -160,6 +163,7 @@ const PopularBrandPrize = () => {
               isRank
               isSelect={selectedKeywordId === popularKeyword.keywordId}
               onClick={() => handleClickBrandPrize(popularKeyword.keywordId)}
+              categoryId={popularKeyword.keywordCategoryId}
             />
           ))}
         </ListContents>
@@ -194,14 +198,11 @@ const PopularBrandPrize = () => {
                         key={eventData.event_id}
                         image={eventData.thumbnail_img_url}
                         eventNm={eventData.event_nm}
-                        participants={0}
+                        participants={eventData.total_apply_member_cnt}
                         eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
-                        prizeList={[
-                          eventData.apply_platform_nm || '',
-                          ...(eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []),
-                          eventData.apply_type_nm || '',
-                        ]}
-                        eventApplyType={0}
+                        prizeList={eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []}
+                        eventApplyType={eventData.apply_type_id}
+                        eventApplyPlatform={eventData.apply_platform_id}
                         onClick={() => goEventDetailPage(eventData.event_id)}
                       />
                     );

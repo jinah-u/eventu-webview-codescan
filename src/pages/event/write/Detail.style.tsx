@@ -20,7 +20,7 @@ export const FormContentContainer = styled('div')`
 `;
 
 export const Lifter = styled('div')`
-  height: 64px;
+  height: 84px;
 `;
 
 export const FooterContainer = styled(Container)`

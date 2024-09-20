@@ -11,6 +11,8 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import BaseBanner from '../../components/banners/BaseBanner';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { eventStore } from '../../stores';
+import { useCheckSession } from 'queries/useMemberQuery';
+import BrandPrizeSkeleton from '../../components/skeletons/BrandPrizeSkeleton';
 
 const BrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -28,6 +30,8 @@ const BrandPrizeItemsWrapper = styled('div')({
 });
 
 const BrandPrize = () => {
+  useCheckSession(true);
+
   const [searchParams] = useSearchParams();
   const navigate = useCustomNavigate();
   const webNavigate = useNavigate();
@@ -85,7 +89,7 @@ const BrandPrize = () => {
     },
     staleTime: 1000 * 60 * 10,
   });
-
+  const { isLoading } = brandPrizes;
   const handleClickTab = (categoryId: number) => {
     webNavigate(`/event/brand-prize?categoryId=${categoryId}`);
   };
@@ -110,23 +114,28 @@ const BrandPrize = () => {
         ratio={{ x: 360, y: 124 }}
       />
       <ListTabs activeTab={categoryId} tabInfo={tabInfo} onClick={handleClickTab} />
-      <BrandPrizeListWrapper useInfiniteQueryResult={brandPrizes}>
-        {brandPrizes.data?.pages.map((group: any, index: number) => (
-          <BrandPrizeItemsWrapper key={index}>
-            {group.hits.map((el: any) => {
-              const brandPrizeData = el._source;
-              return (
-                <BrandPrizeItem
-                  key={brandPrizeData.keyword_id}
-                  title={brandPrizeData.keyword_nm}
-                  image={brandPrizeData.thumbnail_img_url}
-                  onClick={() => handleClickBrandPrizeItem(brandPrizeData.keyword_id)}
-                />
-              );
-            })}
-          </BrandPrizeItemsWrapper>
-        ))}
-      </BrandPrizeListWrapper>
+      {isLoading ? (
+        <BrandPrizeSkeleton />
+      ) : (
+        <BrandPrizeListWrapper useInfiniteQueryResult={brandPrizes}>
+          {brandPrizes.data?.pages.map((group: any, index: number) => (
+            <BrandPrizeItemsWrapper key={index}>
+              {group.hits.map((el: any) => {
+                const brandPrizeData = el._source;
+                return (
+                  <BrandPrizeItem
+                    key={brandPrizeData.keyword_id}
+                    title={brandPrizeData.keyword_nm}
+                    image={brandPrizeData.thumbnail_img_url}
+                    onClick={() => handleClickBrandPrizeItem(brandPrizeData.keyword_id)}
+                    categoryId={categoryId}
+                  />
+                );
+              })}
+            </BrandPrizeItemsWrapper>
+          ))}
+        </BrandPrizeListWrapper>
+      )}
     </BrandPrizeContainer>
   );
 };

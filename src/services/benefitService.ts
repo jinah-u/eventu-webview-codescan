@@ -1,5 +1,4 @@
 import Api from './api';
-import { HavePointResponse } from './pointService';
 import { MagazineCategory, MagazineItem, MagazineListRequest } from '../types/magazine';
 import { Page } from '../types/pagination';
 
@@ -25,17 +24,6 @@ export interface InformationOfMission {
   feed: Mission;
   todayOfMission: Mission;
 }
-
-interface FindHiddenCardRequest {
-  feedId: number;
-  pointTypeCode: number;
-}
-
-interface ViewMagazineRequest {
-  magazineId: number;
-  pointTypeCode: number;
-}
-
 interface FeedCheckResponse {
   feedCheck: boolean;
 }
@@ -45,10 +33,7 @@ class BenefitService extends Api {
     super(`${process.env.REACT_APP_REST_API_URL}/v1/benefits`);
   }
   getInformationOfAttendance = async () => this.get<InformationOfAttendance>(`/attendance`);
-  requestTodayOfAttendance = async () =>
-    this.post<InformationOfAttendance, RecordHistoryRequest>('attendance/check', {
-      pointTypeCode: 5,
-    });
+  requestTodayOfAttendance = async () => this.get<InformationOfAttendance>('attendance/check');
   requestConsecutiveReward = async (request: RecordHistoryRequest) =>
     this.post<InformationOfAttendance, RecordHistoryRequest>('attendance/consecutive', request);
 
@@ -57,13 +42,6 @@ class BenefitService extends Api {
   requestMissionReward = async (request: RecordHistoryRequest) =>
     this.post<InformationOfMission, RecordHistoryRequest>('/mission/reward', request);
   checkViewFeedToday = async () => this.get<FeedCheckResponse>(`/feed/check`);
-  viewFeed = async () => this.post<HavePointResponse, unknown>('/feed');
-
-  findHiddenCard = async (request: FindHiddenCardRequest) =>
-    this.post<HavePointResponse, FindHiddenCardRequest>(`/feed/hidden-card`, request);
-  viewMagazine = async (request: ViewMagazineRequest) =>
-    this.get<HavePointResponse>(`/magazine`, request);
-
   getMagazineList = async (params: MagazineListRequest) => {
     const { page, perPage } = params;
     const response = await this.get<Page<MagazineItem>>(
@@ -98,6 +76,15 @@ class BenefitService extends Api {
     const response = await this.get<MagazineCategory[]>(`/magazine/home/category`);
     if (response.code === '000000') {
       return response.result;
+    } else {
+      throw new Error(response.messages.join(', '));
+    }
+  };
+
+  viewFeedTab = async () => {
+    const response = await this.get<unknown>('/feed/view');
+    if (response.code === '000000') {
+      return true;
     } else {
       throw new Error(response.messages.join(', '));
     }

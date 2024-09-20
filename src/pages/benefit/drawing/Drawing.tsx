@@ -1,4 +1,4 @@
-import { Divider, List, ListItem, styled } from '@mui/material';
+import { List, ListItem, styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
 
 import { ReactComponent as PointIcon } from 'assets/icons/drawing_point.svg';
@@ -6,11 +6,18 @@ import giftImg from 'assets/images/pages/gift2.png';
 import dayjs from 'dayjs';
 import { ExplainFooter, PointCard } from 'components';
 import PotinBottomSheet from './component/PotinBottomSheet';
-import { useState } from 'react';
-import { useApplyDrawing, useGetDrawing } from '../../../queries/useDrawingQuery';
+import { useEffect, useState } from 'react';
+import {
+  useApplyDrawing,
+  useGetDrawing,
+  useGetDrawingWiningUnconfirmed,
+} from '../../../queries/useDrawingQuery';
 import usePointQuery from '../../../queries/usePointQuery';
 import { DrawingResponse } from '../../../types/drawing';
 import CompleteBottomSheet from './component/CompleteBottomSheet';
+import { PostMessageService } from '../../../services';
+import { useModal } from '../../../hooks';
+import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 
 const Container = styled('div')`
   padding: 20px;
@@ -65,7 +72,11 @@ const PointItem = styled(ListItem)`
 `;
 
 const Drawing = () => {
+  const postMessageService = new PostMessageService();
+  const { openAlert } = useModal(postMessageService);
+  const navigate = useCustomNavigate();
   const { data, refetch: refetchGetDrawing } = useGetDrawing();
+  const { data: isUnconfirmed } = useGetDrawingWiningUnconfirmed();
   const apply = useApplyDrawing();
   const { useGetCurrentHavePoint } = usePointQuery();
   const { data: myPoint, refetch: refetchHavePoint } = useGetCurrentHavePoint();
@@ -103,6 +114,30 @@ const Drawing = () => {
   const closeComplete = () => {
     setIsOpenComplete(false);
   };
+
+  useEffect(() => {
+    setTimeout(() => {
+      (async () => {
+        if (isUnconfirmed) {
+          if (postMessageService.isWebView) {
+            await openAlert({
+              title: [{ content: '행운경품 당첨!' }],
+              description: [
+                {
+                  content: '행운경품 당첨 소식이 있습니다.\n' + '어떤 경품인지 확인해볼까요?',
+                },
+              ],
+              btns: [{ title: '확인', btnType: 'primaryFilled' }],
+            });
+          } else {
+            alert('행운경품 당첨!');
+          }
+
+          navigate('/benefit/drawing/winning');
+        }
+      })();
+    }, 200);
+  }, [isUnconfirmed]);
 
   return (
     <>

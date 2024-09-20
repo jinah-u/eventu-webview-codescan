@@ -68,13 +68,13 @@ class EventService extends Api {
     const eventThumbnailImageFileId = values.eventThumbnailImageFileId
       ? values.eventThumbnailImageFileId
       : undefined;
-    const eventStartDt = dayjs(values.eventDtRange.eventStartDt).unix();
-    const eventEndDt = dayjs(values.eventDtRange.eventEndDt).unix();
+    const eventStartDt = dayjs(values.eventDtRange.eventStartDt, 'YYYY.MM.DD').unix();
+    const eventEndDt = dayjs(values.eventDtRange.eventEndDt, 'YYYY.MM.DD').unix();
     const eventAnnouncementTypeId = values.eventAnnouncementTypeId
       ? values.eventAnnouncementTypeId
       : undefined;
     const eventAnnouncementDt = values.eventAnnouncementDt
-      ? dayjs(values.eventAnnouncementDt).unix()
+      ? dayjs(values.eventAnnouncementDt, 'YYYY.MM.DD').unix()
       : undefined;
 
     const data: Event.Request.Register = {
@@ -99,6 +99,16 @@ class EventService extends Api {
     return result;
   };
 
+  // 이벤트 수정 페이지 진입 가능 여부 조회
+  requestCanGoModifyPage = async (eventId: number) => {
+    const { code, messages } = await this.get<null>(`/${eventId}/can-go-modify`);
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
+    return true;
+  };
+
   // 이벤트 수정
   requestModifyEvent = async (eventId: number, values: Event.Write.DetailFormValues) => {
     const eventHint = values.eventHint ? values.eventHint : undefined;
@@ -106,13 +116,13 @@ class EventService extends Api {
     const eventThumbnailImageFileId = values.eventThumbnailImageFileId
       ? values.eventThumbnailImageFileId
       : undefined;
-    const eventStartDt = dayjs(values.eventDtRange.eventStartDt).unix();
-    const eventEndDt = dayjs(values.eventDtRange.eventEndDt).unix();
+    const eventStartDt = dayjs(values.eventDtRange.eventStartDt, 'YYYY.MM.DD').unix();
+    const eventEndDt = dayjs(values.eventDtRange.eventEndDt, 'YYYY.MM.DD').unix();
     const eventAnnouncementTypeId = values.eventAnnouncementTypeId
       ? values.eventAnnouncementTypeId
       : undefined;
     const eventAnnouncementDt = values.eventAnnouncementDt
-      ? dayjs(values.eventAnnouncementDt).unix()
+      ? dayjs(values.eventAnnouncementDt, 'YYYY.MM.DD').unix()
       : undefined;
 
     const data: Event.Request.Modify = {
@@ -197,6 +207,17 @@ class EventService extends Api {
   requestGetEventInterest = async (eventId: number) => {
     const { result, code, messages } = await this.get<Event.Response.Interest>(
       `${eventId}/interest`,
+    );
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
+    return result;
+  };
+
+  requestGetEventInterestList = async (eventIds: number[]) => {
+    const { result, code, messages } = await this.get<Event.Response.Interest[]>(
+      `interest?eventIds=${eventIds}`,
     );
     if (code !== '000000') {
       throw new Error(messages.join(', '));
