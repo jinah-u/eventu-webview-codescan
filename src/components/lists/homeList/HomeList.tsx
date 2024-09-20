@@ -3,7 +3,9 @@ import { ArrowIcon } from 'assets/icons/ArrowIcon';
 import { PropsWithChildren, ReactNode } from 'react';
 
 const S = {
-  Container: styled('div')({}),
+  List: {
+    Container: styled('div')({}),
+  },
   Header: {
     Container: styled('div')(() => ({
       display: 'flex',
@@ -29,38 +31,37 @@ const S = {
   },
 };
 
-interface HomeListContainerProps extends PropsWithChildren {
+interface HomeListHeaderProps {
   title: ReactNode;
   titleIcon?: ReactNode;
   link?: ReactNode;
   onClickTitle?: () => void;
   onClickLink?: () => void;
 }
-
-const HomeListContainer = ({
+export const HomeListHeader = ({
   title,
   titleIcon,
   link,
   onClickTitle,
   onClickLink,
-  children,
-}: HomeListContainerProps) => {
+}: HomeListHeaderProps) => {
   return (
-    <S.Container>
-      <S.Header.Container>
-        <S.Header.Title onClick={onClickTitle}>
-          <div>{title}</div>
-          {titleIcon}
-        </S.Header.Title>
-        {!!link && (
-          <S.Header.Link onClick={onClickLink}>
-            <div>{link}</div>
-            <ArrowIcon width={12} height={12} />
-          </S.Header.Link>
-        )}
-      </S.Header.Container>
-      {children}
-    </S.Container>
+    <S.Header.Container>
+      <S.Header.Title onClick={onClickTitle}>
+        <div>{title}</div>
+        {titleIcon}
+      </S.Header.Title>
+      {!!link && (
+        <S.Header.Link onClick={onClickLink}>
+          <div>{link}</div>
+          <ArrowIcon width={12} height={12} />
+        </S.Header.Link>
+      )}
+    </S.Header.Container>
   );
 };
-export default HomeListContainer;
+
+interface HomeListProps extends PropsWithChildren {}
+export const HomeList = ({ children }: HomeListProps) => {
+  return <S.List.Container>{children}</S.List.Container>;
+};

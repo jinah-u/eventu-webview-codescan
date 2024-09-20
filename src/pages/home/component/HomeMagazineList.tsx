@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { TabInfoItem } from 'Search';
 import useMagazineQuery from '../../../queries/useMagazineQuery';
 import { MagazineItem } from '../../../types/magazine';
-import HomeListContainer from '../../../components/lists/homeList/HomeListContainer';
+import { HomeList, HomeListHeader } from '../../../components/lists/homeList/HomeList';
 
 const S = {
   TabWrapper: styled('div')({
@@ -62,11 +62,13 @@ const HomeMagazineList = () => {
   };
 
   return (
-    <HomeListContainer
-      title="매거진"
-      titleIcon={<FountainPenIcon />}
-      link="이야기 보러가기"
-      onClickLink={() => navigate(`/benefit/magazine`)}>
+    <HomeList>
+      <HomeListHeader
+        title="매거진"
+        titleIcon={<FountainPenIcon />}
+        link="이야기 보러가기"
+        onClickLink={() => navigate(`/benefit/magazine`)}
+      />
       <S.TabWrapper>
         <ListTabs activeTab={activeTab} onClick={handleClickTab} tabInfo={tabInfo} />
       </S.TabWrapper>
@@ -101,7 +103,7 @@ const HomeMagazineList = () => {
           />
         ))}
       </S.Content>
-    </HomeListContainer>
+    </HomeList>
   );
 };
 export default HomeMagazineList;

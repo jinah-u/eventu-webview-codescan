@@ -1,6 +1,6 @@
 import { styled } from '@mui/material';
 import BrandPrizeItem from '../../../components/lists/brandPrizeList/BrandPrizeItem';
-import HomeListContainer from '../../../components/lists/homeList/HomeListContainer';
+import { HomeList, HomeListHeader } from '../../../components/lists/homeList/HomeList';
 import useSearchQuery from 'queries/useSearchQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { HomeRoundedButton } from './button/HomeRoundedButton';
@@ -28,7 +28,8 @@ const HomePopularEventPrizeList = () => {
   return (
     <>
       {!!data && data.length > 0 && (
-        <HomeListContainer title="요즘 인기있는 이벤트 경품" titleIcon={<FireIcon />}>
+        <HomeList>
+          <HomeListHeader title="요즘 인기있는 이벤트 경품" titleIcon={<FireIcon />} />
           <HomeEventPrizeListContainer>
             <ListContents>
               {data.slice(0, 7).map((item, index) => (
@@ -48,7 +49,7 @@ const HomePopularEventPrizeList = () => {
               </HomeRoundedButton>
             </ListContents>
           </HomeEventPrizeListContainer>
-        </HomeListContainer>
+        </HomeList>
       )}
     </>
   );

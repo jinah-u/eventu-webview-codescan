@@ -1,5 +1,5 @@
 import EventCard from 'components/cards/EventCard';
-import HomeListContainer from '../../../components/lists/homeList/HomeListContainer';
+import { HomeList, HomeListHeader } from '../../../components/lists/homeList/HomeList';
 import { styled } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { SearchEventResponse } from 'Search';
@@ -57,15 +57,17 @@ const HomeEndlineEventList = () => {
   return (
     <>
       {!!eventList && eventList.length > 0 && (
-        <HomeListContainer
-          title={
-            <>
-              마감임박 이벤트 <Highlight>{Math.min(total, 9999)}</Highlight>건
-            </>
-          }
-          titleIcon={<ClockIcon />}
-          link="이벤트 보러가기"
-          onClickLink={() => navigate(`/event/endline`)}>
+        <HomeList>
+          <HomeListHeader
+            title={
+              <>
+                마감임박 이벤트 <Highlight>{Math.min(total, 9999)}</Highlight>건
+              </>
+            }
+            titleIcon={<ClockIcon />}
+            link="이벤트 보러가기"
+            onClickLink={() => navigate(`/event/endline`)}
+          />
           <EventContents>
             {eventList.map(
               ({
@@ -104,7 +106,7 @@ const HomeEndlineEventList = () => {
               ),
             )}
           </EventContents>
-        </HomeListContainer>
+        </HomeList>
       )}
     </>
   );
