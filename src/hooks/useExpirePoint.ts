@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import usePointQuery from '../queries/usePointQuery';
 import { useAppStorage, useModal } from './index';
 import { PostMessageService } from '../services';
@@ -24,12 +23,12 @@ const useExpirePoint = (enabled: boolean) => {
   };
 
   const openExpirePointsModal = async (days: number) => {
-    await openAlert({
+    const res = await openAlert({
       title: [{ content: `적립한 포인트가 ${days}일 뒤에 소멸할 예정이에요!` }],
       description: [],
       btns: [{ btnType: 'primaryFilled', title: '지금 확인하기' }],
     });
-    navigate('/mypage/point-history');
+    if (res === 'pressConfirm') navigate('/mypage/point-history');
   };
 
   return {
