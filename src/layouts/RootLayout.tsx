@@ -6,6 +6,7 @@ import { PostMessageService } from 'services';
 import { eventStore, snackbarStore } from 'stores';
 const RootLayoutContainer = styled(Container)(() => ({
   minWidth: 320,
+  maxWidth: 430,
   padding: 0,
   userSelect: 'none',
 }));
