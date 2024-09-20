@@ -7,7 +7,8 @@ import dayjs from 'dayjs';
 import { ReactComponent as FireworkIcon } from 'assets/icons/ico_firework.svg';
 
 const MonthlyEventContent = styled('div')({
-  display: 'grid',
+  display: 'flex',
+  flexDirection: 'column',
   gap: 16,
 });
 const HomeMonthlyEventList = () => {
