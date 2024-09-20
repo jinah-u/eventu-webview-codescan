@@ -9,7 +9,6 @@ import { ReactComponent as FireworkIcon } from 'assets/icons/ico_firework.svg';
 const MonthlyEventContent = styled('div')({
   display: 'grid',
   gap: 16,
-  padding: '0 20px',
 });
 const HomeMonthlyEventList = () => {
   const { data: monthlyEvent, refetch: refetchMonthlyEvent } = useGetHomeMonthlyEventList();

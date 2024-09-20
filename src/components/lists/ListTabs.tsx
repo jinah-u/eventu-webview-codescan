@@ -31,7 +31,7 @@ const ListTabsWrapper = styled('div')<ListTabsWrapperProps>(({ theme, tabsWrappe
   display: 'flex',
   alignItems: 'center',
   margin: !!tabsWrapperStyle?.margin ? tabsWrapperStyle?.margin : '0',
-  padding: '0 20px',
+  padding: !!tabsWrapperStyle?.padding ? tabsWrapperStyle?.padding : '0 20px',
   width: '100%',
   height: '50px',
   backgroundColor: theme.palette.black2.main,

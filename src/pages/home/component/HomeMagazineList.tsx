@@ -17,7 +17,6 @@ const S = {
     display: 'grid',
     gap: 40,
     margin: '20px 0',
-    padding: '0 20px',
     background: 'none',
   }),
 };
@@ -70,7 +69,12 @@ const HomeMagazineList = () => {
         onClickLink={() => navigate(`/benefit/magazine`)}
       />
       <S.TabWrapper>
-        <ListTabs activeTab={activeTab} onClick={handleClickTab} tabInfo={tabInfo} />
+        <ListTabs
+          activeTab={activeTab}
+          onClick={handleClickTab}
+          tabInfo={tabInfo}
+          tabsWrapperStyle={{ padding: 0 }}
+        />
       </S.TabWrapper>
 
       <S.Content>

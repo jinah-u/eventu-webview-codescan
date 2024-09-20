@@ -16,7 +16,7 @@ const ListContents = styled('div')({
   display: 'flex',
   gap: 10,
   overflow: 'scroll',
-  padding: '2px 20px 0',
+  paddingTop: 2,
   scrollbarWidth: 'none',
   webkitScrollbar: 'none',
 });

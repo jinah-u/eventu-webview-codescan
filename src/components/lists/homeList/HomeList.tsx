@@ -11,7 +11,6 @@ const S = {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'space-between',
-      padding: '0 20px',
       marginBottom: 12,
     })),
     Title: styled('span')(({ theme }) => ({

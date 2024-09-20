@@ -10,7 +10,6 @@ import { ReactComponent as ClockIcon } from 'assets/icons/ico_clock.svg';
 
 const EventContents = styled('div')({
   display: 'grid',
-  margin: '0 20px',
   gap: 16,
 });
 const Highlight = styled('span')(({ theme }) => ({
