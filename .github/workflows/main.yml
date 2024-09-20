@@ -19,7 +19,7 @@ env:
 jobs:
   build-and-deploy:
     name: webview ci/cd
-    runs-on: datau-runner
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
