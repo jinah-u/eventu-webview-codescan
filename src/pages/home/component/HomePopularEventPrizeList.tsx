@@ -5,6 +5,8 @@ import useSearchQuery from 'queries/useSearchQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { HomeRoundedButton } from './button/HomeRoundedButton';
 import { ReactComponent as FireIcon } from 'assets/icons/ico_fire.svg';
+import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
+import { HomeBrandPrizeListSkeleton } from 'components/skeletons/HomeBrandPrizeSkeleton';
 
 const HomeEventPrizeListContainer = styled('div')({
   display: 'grid',
@@ -22,12 +24,18 @@ const ListContents = styled('div')({
 });
 
 const HomePopularEventPrizeList = () => {
-  const { data } = useSearchQuery.useGetPopularKeywords();
+  const { data, isLoading } = useSearchQuery.useGetPopularKeywords();
   const navigate = useCustomNavigate();
 
   return (
     <>
-      {!!data && data.length > 0 && (
+      {isLoading && (
+        <HomeList>
+          <HomeListHeaderSkeleton />
+          <HomeBrandPrizeListSkeleton />
+        </HomeList>
+      )}
+      {!isLoading && !!data && data.length > 0 && (
         <HomeList>
           <HomeListHeader title="요즘 인기있는 이벤트 경품" titleIcon={<FireIcon />} />
           <HomeEventPrizeListContainer>

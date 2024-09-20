@@ -5,6 +5,8 @@ import useKeywordQuery from 'queries/useKeywordQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { HomeRoundedButton } from './button/HomeRoundedButton';
 import { ReactComponent as ThumbupIcon } from 'assets/icons/ico_thumbup_heart.svg';
+import { HomeBrandPrizeSkeleton } from 'components/skeletons/HomeBrandPrizeSkeleton';
+import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
 
 const S = {
   Content: styled('div')(() => ({
@@ -19,11 +21,17 @@ const S = {
 
 const HomeInterestPrizeList = () => {
   const navigate = useCustomNavigate();
-  const { data } = useKeywordQuery.useGetInterestKeywordsQuery(true);
+  const { data, isLoading } = useKeywordQuery.useGetInterestKeywordsQuery(true);
 
   return (
     <>
-      {data && data.length > 0 && (
+      {isLoading && (
+        <HomeList>
+          <HomeListHeaderSkeleton />
+          <HomeBrandPrizeSkeleton />
+        </HomeList>
+      )}
+      {!isLoading && data && data.length > 0 && (
         <HomeList>
           <HomeListHeader title="내가 관심있는 브랜드/경품" titleIcon={<ThumbupIcon />} />
           <S.Content>

@@ -7,6 +7,8 @@ import useSearchQuery from 'queries/useSearchQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import dayjs from 'dayjs';
 import { ReactComponent as ClockIcon } from 'assets/icons/ico_clock.svg';
+import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
+import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
 
 const EventContents = styled('div')({
   display: 'grid',
@@ -20,7 +22,7 @@ const Highlight = styled('span')(({ theme }) => ({
 const HomeEndlineEventList = () => {
   const navigate = useCustomNavigate();
 
-  const { mutateAsync: search } = useSearchQuery.useGetSearchResultQuery();
+  const { mutateAsync: search, isPending } = useSearchQuery.useGetSearchResultQuery();
   const [total, setTotal] = useState<number>(0);
   const [eventList, setEventList] = useState<SearchEventResponse[]>();
 
@@ -55,7 +57,13 @@ const HomeEndlineEventList = () => {
 
   return (
     <>
-      {!!eventList && eventList.length > 0 && (
+      {isPending && (
+        <HomeList>
+          <HomeListHeaderSkeleton />
+          <EventCardListSkeleton listSize={3} isSearch />
+        </HomeList>
+      )}
+      {!isPending && !!eventList && eventList.length > 0 && (
         <HomeList>
           <HomeListHeader
             title={

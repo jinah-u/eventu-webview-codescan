@@ -19,12 +19,12 @@ interface CountdownItemProps {
   itemName: string;
   displayItem: number;
 }
-const OneClickEventCardStyle = styled(Card)({
+export const OneClickEventCardStyle = styled(Card)({
   padding: '20px 0 0',
   display: 'flex',
   flexDirection: 'column',
 });
-const CountdownContainer = styled('div')({
+export const CountdownContainer = styled('div')({
   textAlign: 'center',
   justifyContent: 'center',
   width: '100%',

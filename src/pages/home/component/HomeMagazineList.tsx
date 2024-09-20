@@ -8,6 +8,9 @@ import { TabInfoItem } from 'Search';
 import useMagazineQuery from '../../../queries/useMagazineQuery';
 import { MagazineItem } from '../../../types/magazine';
 import { HomeList, HomeListHeader } from '../../../components/lists/homeList/HomeList';
+import { MagazineListSkeleton } from 'components/skeletons/MagazineSkeleton';
+import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
+import { TextSkeleton } from 'components/skeletons/skeletons.style';
 
 const S = {
   TabWrapper: styled('div')({
@@ -27,7 +30,6 @@ const HomeMagazineList = () => {
   const magazineList = useMagazineQuery.useGetHomeMagazineList();
   const magazineCategories = useMagazineQuery.useGetHomeMagazineCategories();
 
-  // todo
   const [activeTab, setActiveTab] = useState<number>(0);
   const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
   const [magazines, setMagazines] = useState<MagazineItem[]>([]);
@@ -61,53 +63,65 @@ const HomeMagazineList = () => {
   };
 
   return (
-    <HomeList>
-      <HomeListHeader
-        title="매거진"
-        titleIcon={<FountainPenIcon />}
-        link="이야기 보러가기"
-        onClickLink={() => navigate(`/benefit/magazine`)}
-      />
-      <S.TabWrapper>
-        <ListTabs
-          activeTab={activeTab}
-          onClick={handleClickTab}
-          tabInfo={tabInfo}
-          tabsWrapperStyle={{ padding: 0 }}
-        />
-      </S.TabWrapper>
-
-      <S.Content>
-        {magazines.map((magazine, index) => (
-          <MagazineCard
-            key={magazine.magazineId}
-            id={magazine.magazineId}
-            title={magazine.magazineNm}
-            mainImg={magazine.thumbnailImgUrl}
-            prizes={[
-              {
-                id: magazine.keywordId1,
-                title: magazine.keywordNm1,
-                image: magazine.keywordImgUrl1,
-                onClick: () => goBrandPrizeDetail(magazine.keywordId1),
-              },
-              {
-                id: magazine.keywordId2,
-                title: magazine.keywordNm2,
-                image: magazine.keywordImgUrl2,
-                onClick: () => goBrandPrizeDetail(magazine.keywordId2),
-              },
-              {
-                id: magazine.keywordId3,
-                title: magazine.keywordNm3,
-                image: magazine.keywordImgUrl3,
-                onClick: () => goBrandPrizeDetail(magazine.keywordId3),
-              },
-            ]}
+    <>
+      {magazineList.isLoading ? (
+        <HomeList>
+          <HomeListHeaderSkeleton />
+          <TextSkeleton
+            variant="rounded"
+            style={{ width: 242, height: 20, borderRadius: 12, margin: '6px 0px 36px 0px' }}
           />
-        ))}
-      </S.Content>
-    </HomeList>
+          <MagazineListSkeleton listSize={1} />
+        </HomeList>
+      ) : (
+        <HomeList>
+          <HomeListHeader
+            title="매거진"
+            titleIcon={<FountainPenIcon />}
+            link="이야기 보러가기"
+            onClickLink={() => navigate(`/benefit/magazine`)}
+          />
+          <S.TabWrapper>
+            <ListTabs
+              activeTab={activeTab}
+              onClick={handleClickTab}
+              tabInfo={tabInfo}
+              tabsWrapperStyle={{ padding: 0 }}
+            />
+          </S.TabWrapper>
+          <S.Content>
+            {magazines.map((magazine, index) => (
+              <MagazineCard
+                key={magazine.magazineId}
+                id={magazine.magazineId}
+                title={magazine.magazineNm}
+                mainImg={magazine.thumbnailImgUrl}
+                prizes={[
+                  {
+                    id: magazine.keywordId1,
+                    title: magazine.keywordNm1,
+                    image: magazine.keywordImgUrl1,
+                    onClick: () => goBrandPrizeDetail(magazine.keywordId1),
+                  },
+                  {
+                    id: magazine.keywordId2,
+                    title: magazine.keywordNm2,
+                    image: magazine.keywordImgUrl2,
+                    onClick: () => goBrandPrizeDetail(magazine.keywordId2),
+                  },
+                  {
+                    id: magazine.keywordId3,
+                    title: magazine.keywordNm3,
+                    image: magazine.keywordImgUrl3,
+                    onClick: () => goBrandPrizeDetail(magazine.keywordId3),
+                  },
+                ]}
+              />
+            ))}
+          </S.Content>
+        </HomeList>
+      )}
+    </>
   );
 };
 export default HomeMagazineList;
