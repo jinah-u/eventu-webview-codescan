@@ -3,7 +3,7 @@ import ListContainer from '../../../components/lists/ListContainer';
 import MonthlyEventCard from '../../../components/cards/MonthlyEventCard';
 import { styled } from '@mui/material';
 import OneClickComponentBanner from 'components/banners/OneClickComponentBanner';
-import { useGetHomeMonthlyEventList } from 'queries/useMonthlyEventQuery';
+import { useGetHomeMonthlyEvent } from 'queries/useMonthlyEventQuery';
 import dayjs from 'dayjs';
 import { ReactComponent as FireworkIcon } from 'assets/icons/ico_firework.svg';
 
@@ -13,7 +13,7 @@ const MonthlyEventContent = styled('div')({
   padding: '0 20px',
 });
 const HomeMonthlyEventList = () => {
-  const { data: monthlyEvent, refetch: refetchMonthlyEvent } = useGetHomeMonthlyEventList();
+  const { data: monthlyEvent, refetch: refetchMonthlyEvent } = useGetHomeMonthlyEvent();
 
   const handleFinish = () => {
     setTimeout(() => {
@@ -23,7 +23,8 @@ const HomeMonthlyEventList = () => {
 
   return (
     monthlyEvent &&
-    monthlyEvent.result && (
+    monthlyEvent.result &&
+    monthlyEvent.result.eventId > 0 && (
       <ListContainer title="매월 진행되는 경품 이벤트" titleIcon={<FireworkIcon />}>
         <MonthlyEventContent>
           <MonthlyEventCard

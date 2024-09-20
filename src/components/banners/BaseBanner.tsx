@@ -3,7 +3,9 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 import { CSSProperties, useState } from 'react';
 import { Swiper as SwiperType } from 'swiper/types';
 import { Autoplay } from 'swiper/modules';
-import { Banner } from '../../types/banner';
+import { Banner } from 'types/banner';
+import { PostMessageService } from 'services';
+import { usePostMessage } from 'hooks';
 
 export interface BaseBannerProps {
   ratio?: { x: number; y: number };
@@ -12,10 +14,27 @@ export interface BaseBannerProps {
 }
 
 const BaseBanner = ({ ratio, bannerInfo, style }: BaseBannerProps) => {
+  const service = new PostMessageService();
+  const { externalBrowser } = usePostMessage(service);
+
   const [page, setPage] = useState<number>(0);
   const total = bannerInfo?.length;
 
   const onSlideChange = (swiper: SwiperType) => setPage(swiper.realIndex);
+
+  const handleClick = (link: string) => {
+    const isExternalLink = link.startsWith('http');
+
+    if (isExternalLink) {
+      if (service.isWebView) {
+        externalBrowser(link);
+      } else {
+        window.open(link);
+      }
+    } else {
+      window.open(link);
+    }
+  };
 
   return (
     <S.Container style={style}>
@@ -23,7 +42,11 @@ const BaseBanner = ({ ratio, bannerInfo, style }: BaseBannerProps) => {
         <Swiper onSlideChange={onSlideChange} loop autoplay={{ delay: 3000 }} modules={[Autoplay]}>
           {bannerInfo.map(info => (
             <SwiperSlide key={info.bannerId}>
-              <S.Image ratio={ratio} src={info.bannerImgUrl} />
+              <S.Image
+                ratio={ratio}
+                src={info.bannerImgUrl}
+                onClick={() => handleClick(info.linkUrl)}
+              />
             </SwiperSlide>
           ))}
           {!!total && total > 1 && (

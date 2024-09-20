@@ -19,7 +19,7 @@ class MonthlyEventService extends Api {
     return this.get<Page<MonthlyEventResponse>>(`/v1/monthly-events/inprogress`);
   };
 
-  getHomeMonthlyEventList = () => {
+  getHomeMonthlyEvent = () => {
     const platformId = 4;
     return this.get<MonthlyEventResponse>(`/v1/platforms/${platformId}/event`);
   };

@@ -50,7 +50,7 @@ const MonthlyEvent = () => {
     isLoading,
   } = useGetMonthlyEvent(status, Number(eventId));
   const { data: myEvent, refetch: refetchMyEvent } = useGetMyMonthlyEvent(Number(eventId));
-  const { data: winingAddress } = useGetMyEventAddress(myEvent?.result.applicantId);
+  const { data: winingAddress } = useGetMyEventAddress(myEvent?.result?.applicantId);
   const confirmEvent = useConfirmMonthlyEvent();
   const apply = useApplyMonthlyEvent();
   const { openAlert } = useModal(messageService);
