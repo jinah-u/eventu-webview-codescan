@@ -9,7 +9,7 @@ export const HomeContentContainer = styled('div')`
   display: flex;
   flex-direction: column;
   & > * {
-    padding: 32px 0;
+    padding: 32px 20px;
   }
   & > * + * {
     border-top: 8px solid ${({ theme }) => theme.palette.black6.main};

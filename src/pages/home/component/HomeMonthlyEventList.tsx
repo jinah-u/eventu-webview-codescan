@@ -1,19 +1,14 @@
-import EventUTypography from 'components/typography/EventUTypography';
-import ListContainer from '../../../components/lists/ListContainer';
+import { HomeList, HomeListHeader } from '../../../components/lists/homeList/HomeList';
 import MonthlyEventCard from '../../../components/cards/MonthlyEventCard';
-import { styled } from '@mui/material';
 import OneClickComponentBanner from 'components/banners/OneClickComponentBanner';
 import { useGetHomeMonthlyEvent } from 'queries/useMonthlyEventQuery';
 import dayjs from 'dayjs';
 import { ReactComponent as FireworkIcon } from 'assets/icons/ico_firework.svg';
+import { MonthlyEventSkeleton } from 'components/skeletons/MonthlyEventSkeleton';
+import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
 
-const MonthlyEventContent = styled('div')({
-  display: 'grid',
-  gap: 16,
-  padding: '0 20px',
-});
 const HomeMonthlyEventList = () => {
-  const { data: monthlyEvent, refetch: refetchMonthlyEvent } = useGetHomeMonthlyEvent();
+  const { data: monthlyEvent, isLoading, refetch: refetchMonthlyEvent } = useGetHomeMonthlyEvent();
 
   const handleFinish = () => {
     setTimeout(() => {
@@ -22,22 +17,28 @@ const HomeMonthlyEventList = () => {
   };
 
   return (
-    monthlyEvent &&
-    monthlyEvent.result &&
-    monthlyEvent.result.eventId > 0 && (
-      <ListContainer title="매월 진행되는 경품 이벤트" titleIcon={<FireworkIcon />}>
-        <MonthlyEventContent>
+    <HomeList>
+      {isLoading && (
+        <>
+          <HomeListHeaderSkeleton />
+          <MonthlyEventSkeleton />
+        </>
+      )}
+      {!isLoading && monthlyEvent && monthlyEvent.result && (
+        <>
+          <HomeListHeader title="매월 진행되는 경품 이벤트" titleIcon={<FireworkIcon />} />
           <MonthlyEventCard
             eventId={monthlyEvent.result.eventId}
             eventNm={monthlyEvent.result.eventNm}
             endDt={dayjs(monthlyEvent?.result.eventApplyEndDtm * 1000)}
             image={monthlyEvent?.result.mainImgUrl}
             onFinish={handleFinish}
+            style={{ marginBottom: 16 }}
           />
-          <OneClickComponentBanner />
-        </MonthlyEventContent>
-      </ListContainer>
-    )
+        </>
+      )}
+      <OneClickComponentBanner />
+    </HomeList>
   );
 };
 export default HomeMonthlyEventList;
