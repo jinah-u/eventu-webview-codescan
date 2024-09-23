@@ -28,6 +28,15 @@ export const useCheckSession = (enabled: boolean) => {
     queryFn: async () => await memberService.checkSession(),
     staleTime: 0,
     enabled,
+    refetchOnWindowFocus: false,
+  });
+};
+
+export const useCheckSessionM = () => {
+  return useMutation({
+    mutationFn: async () => {
+      return await memberService.checkSession();
+    },
   });
 };
 
