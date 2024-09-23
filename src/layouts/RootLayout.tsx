@@ -4,6 +4,8 @@ import { useEffect, useRef } from 'react';
 import { Outlet } from 'react-router-dom';
 import { PostMessageService } from 'services';
 import { eventStore, snackbarStore } from 'stores';
+import { ErrorBoundary } from 'react-error-boundary';
+import { FallbackError } from '../pages';
 const RootLayoutContainer = styled(Container)(() => ({
   minWidth: 320,
   maxWidth: 430,
@@ -58,8 +60,10 @@ const RootLayout = () => {
 
   return (
     <RootLayoutContainer ref={rootRef}>
-      <Outlet />
-      {!service.isWebView && <Snackbar open={snackbar} onClose={onClose} message={snackbarMsg} />}
+      <ErrorBoundary fallbackRender={FallbackError} onReset={() => window.location.reload()}>
+        <Outlet />
+        {!service.isWebView && <Snackbar open={snackbar} onClose={onClose} message={snackbarMsg} />}
+      </ErrorBoundary>
     </RootLayoutContainer>
   );
 };

@@ -13,6 +13,7 @@ import HomeMagazineList from './component/HomeMagazineList';
 import dayjs from 'dayjs';
 import Cookies from 'js-cookie';
 import useExpirePoint from '../../hooks/useExpirePoint';
+import { useErrorBoundary } from 'react-error-boundary';
 
 const Home = () => {
   const service = new PostMessageService();
@@ -66,11 +67,13 @@ const Home = () => {
     })();
   }, [querySuccess]);
 
+  const { showBoundary } = useErrorBoundary();
   return (
     <>
       <S.HomeContainer>
         <HomeTopBanner />
         <S.HomeContentContainer style={{ marginTop: 4 }}>
+          <button onClick={() => showBoundary('test')}>error</button>
           <HomePopularEventPrizeList />
           <HomeEndlineEventList />
           {isLogin && <HomeInterestPrizeList />}
