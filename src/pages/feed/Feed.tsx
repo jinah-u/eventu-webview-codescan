@@ -4,6 +4,7 @@ import FeedScroll from './component/FeedScroll';
 
 const FeedContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black90.main,
+  minHeight: '100dvh',
 }));
 const GradientBox = styled('div')<{ position: 'top' | 'bottom' }>(({ position }) => ({
   position: 'fixed',

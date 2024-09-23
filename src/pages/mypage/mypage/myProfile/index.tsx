@@ -1,4 +1,4 @@
-import { styled } from '@mui/material';
+import { styled, Container as MuiContainer } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import emptyProfile from 'assets/images/empty/empty_profile.png';
 import { ReactComponent as PenIconSvg } from 'assets/icons/ico_pen.svg';
@@ -19,9 +19,12 @@ import { ModifyProfile } from 'types/member';
 import { useModal } from 'hooks';
 import ProfileImageModal from '../component/profileImageModal/ProfileImageModal';
 import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
+import { FixedBottomContainer } from 'components/containers/FixedBottomContainer';
 //import { useBlocker, useNavigate } from 'react-router-dom';
 
-const Container = styled('div')`
+const Container = styled('div')``;
+
+const ContentContainer = styled('div')`
   display: flex;
   justify-content: center;
   padding: 36px 20px 4px 20px;
@@ -78,7 +81,7 @@ const DuplicatedButton = styled(EventUBtn)`
   font-style: normal;
   font-weight: 400;
   line-height: 18px;
-  height: '32px';
+  height: 32px;
 `;
 
 const NicknameInput = styled(EventUInput)({
@@ -96,12 +99,6 @@ const ProfileForm = styled('form')`
   width: 100%;
   display: flex;
   flex-direction: column;
-`;
-
-const SaveButton = styled(EventUBtn)`
-  position: fixed;
-  width: calc(100% - 36px);
-  bottom: 20px;
 `;
 
 interface NicknameForm {
@@ -339,72 +336,76 @@ const MyProfile = () => {
 
   return (
     <Container>
-      <ProfileWrapper>
-        <ProfileImage
-          src={emptyProfile}
-          loading="lazy"
-          srcSet={`${defaultImgYn === 'N' ? profileImageBase64 || sessionData?.result?.profileImgUrl : emptyProfile}`}
-          onClick={() =>
-            handleOpenProfileIamge(
-              `${defaultImgYn === 'N' ? profileImageBase64 || sessionData?.result?.profileImgUrl : emptyProfile}`,
-            )
-          }
-        />
-        <ImageEditButton onClick={handleSelectPhoto}>
-          <PenIcon />
-        </ImageEditButton>
-      </ProfileWrapper>
-      <ProfileForm onSubmit={handleSubmit(onSubmit)}>
-        <input type="hidden" {...register('file')} />
-        <input type="hidden" {...register('defaultImgYn')} />
-        <EventUField
-          title=""
-          descLeft={
-            availableNickname
-              ? '사용 가능한 닉네임이에요'
-              : errors.nickname?.message
-                ? errors.nickname?.message
-                : '닉네임 수정은 월 최대 1회까지만 가능해요'
-          }
-          defaultText
-          descRight={''}
-          correct={availableNickname}
-          error={!!errors.nickname}>
-          <NicknameFieldWrapper
-            inputComponent={
-              <NicknameInput
-                {...register('nickname', {
-                  required: '닉네임을 입력해주세요.',
-                  pattern: {
-                    value: /^[a-zA-Z0-9가-힣]{2,12}$/,
-                    message: '사용불가한 닉네임이에요',
-                  },
-                })}
-                placeholder="닉네임을 입력해주세요."
-                maxLength={12}
-                error={!!errors.nickname}
-              />
-            }
-            btnComponent={
-              <DuplicatedButton
-                buttontype="secondaryFilled"
-                onClick={handleDuplicatedNickname}
-                disabled={!isActivityDuplicateButton || !isValid}>
-                중복확인
-              </DuplicatedButton>
+      <ContentContainer>
+        <ProfileWrapper>
+          <ProfileImage
+            src={emptyProfile}
+            loading="lazy"
+            srcSet={`${defaultImgYn === 'N' ? profileImageBase64 || sessionData?.result?.profileImgUrl : emptyProfile}`}
+            onClick={() =>
+              handleOpenProfileIamge(
+                `${defaultImgYn === 'N' ? profileImageBase64 || sessionData?.result?.profileImgUrl : emptyProfile}`,
+              )
             }
           />
-        </EventUField>
-        <SaveButton buttontype="primaryFilled" type="submit" disabled={!isModify}>
+          <ImageEditButton onClick={handleSelectPhoto}>
+            <PenIcon />
+          </ImageEditButton>
+        </ProfileWrapper>
+        <ProfileForm onSubmit={handleSubmit(onSubmit)}>
+          <input type="hidden" {...register('file')} />
+          <input type="hidden" {...register('defaultImgYn')} />
+          <EventUField
+            title=""
+            descLeft={
+              availableNickname
+                ? '사용 가능한 닉네임이에요'
+                : errors.nickname?.message
+                  ? errors.nickname?.message
+                  : '닉네임 수정은 월 최대 1회까지만 가능해요'
+            }
+            defaultText
+            descRight={''}
+            correct={availableNickname}
+            error={!!errors.nickname}>
+            <NicknameFieldWrapper
+              inputComponent={
+                <NicknameInput
+                  {...register('nickname', {
+                    required: '닉네임을 입력해주세요.',
+                    pattern: {
+                      value: /^[a-zA-Z0-9가-힣]{2,12}$/,
+                      message: '사용불가한 닉네임이에요',
+                    },
+                  })}
+                  placeholder="닉네임을 입력해주세요."
+                  maxLength={12}
+                  error={!!errors.nickname}
+                />
+              }
+              btnComponent={
+                <DuplicatedButton
+                  buttontype="secondaryFilled"
+                  onClick={handleDuplicatedNickname}
+                  disabled={!isActivityDuplicateButton || !isValid}>
+                  중복확인
+                </DuplicatedButton>
+              }
+            />
+          </EventUField>
+        </ProfileForm>
+        <ProfileImageModal
+          onDefault={handleDefaultProfile}
+          onSelectPhoto={handleCrop}
+          open={isOpenModal}
+          onClose={() => setIsOpenModal(false)}
+        />
+      </ContentContainer>
+      <FixedBottomContainer>
+        <EventUBtn buttontype="primaryFilled" fullWidth type="submit" disabled={!isModify}>
           저장
-        </SaveButton>
-      </ProfileForm>
-      <ProfileImageModal
-        onDefault={handleDefaultProfile}
-        onSelectPhoto={handleCrop}
-        open={isOpenModal}
-        onClose={() => setIsOpenModal(false)}
-      />
+        </EventUBtn>
+      </FixedBottomContainer>
     </Container>
   );
 };
