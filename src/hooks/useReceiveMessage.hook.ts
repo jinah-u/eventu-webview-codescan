@@ -11,11 +11,10 @@ const useReceiveMessage = () => {
   const [isReceived, setIsReceived] = useState<boolean>(false);
   const [data, setData] = useState<string>('');
   const navigate = useNavigate();
-  const { pathname } = useLocation();
 
   const { interceptAsync } = useRouteInterceptor();
 
-  const pullRequestEvent = () => {
+  /*const pullRequestEvent = () => {
     const rootDiv = document.getElementById('root');
     if (!rootDiv) return;
     if (rootDiv.scrollTop < 0) {
@@ -29,7 +28,7 @@ const useReceiveMessage = () => {
         { once: true },
       );
     }
-  };
+  };*/
 
   /* message store */
   const { messageProps } = messageStore(state => state);
@@ -99,20 +98,26 @@ const useReceiveMessage = () => {
       window.eventTarget.dispatchEvent(new CustomEvent('enable-scroll'));
     }
 
-    if (type === 'enable-pull-request') {
+    /*if (type === 'enable-pull-request') {
       const rootDiv = document.getElementById('root');
       if (window?.Platform?.os === 'ios' && !!rootDiv) {
         rootDiv.addEventListener('scroll', pullRequestEvent);
       }
     }
 
+    if(type === 'disable-pull-request') {
+      const rootDiv = document.getElementById('root');
+      if (window?.Platform?.os === 'ios' && !!rootDiv) {
+        rootDiv.removeEventListener('scroll', pullRequestEvent);
+        rootDiv.classList.contains('scroll-lock') && rootDiv.classList.remove('scroll-lock');
+      }
+    }*/
+
     if (type === 'post-code') {
       const address = payload as unknown as {
         mainAddress: string;
         postNum: number;
       };
-
-      console.warn('address :: ', address);
 
       window.eventTarget.dispatchEvent(
         new CustomEvent<{ mainAddress: string; postNum: number }>('post-code', {
@@ -128,6 +133,7 @@ const useReceiveMessage = () => {
   const messageEventHandler = (event: any) => {
     setIsReceived(true);
     const data = event.data;
+    console.warn('type :: ', data);
     if (data) {
       dataHandler(JSON.parse(data));
     }
@@ -137,13 +143,6 @@ const useReceiveMessage = () => {
     service.receive(messageEventHandler);
     return () => service.detach(messageEventHandler);
   });
-
-  useEffect(() => {
-    const rootDiv = document.getElementById('root');
-    if (window?.Platform?.os === 'ios' && !!rootDiv) {
-      rootDiv.removeEventListener('scroll', pullRequestEvent);
-    }
-  }, [pathname]);
 
   return { isReceived, data };
 };
