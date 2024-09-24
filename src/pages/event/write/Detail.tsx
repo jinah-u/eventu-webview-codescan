@@ -178,7 +178,7 @@ const EventWriteDetailPage = () => {
 
     const onReceiveWannaGoBack = async () => {
       msgService.postMessage({ type: 'dont-go-back', payload: null });
-      const isConfirm = await openConfirmOnBackPress();
+      const isConfirm = await openConfirmOnBackPress(isNew);
       if (isConfirm) {
         reset();
         navigate(-1);
@@ -187,7 +187,7 @@ const EventWriteDetailPage = () => {
 
     window.addEventListener('wanna-go-back', onReceiveWannaGoBack);
     return () => window.removeEventListener('wanna-go-back', onReceiveWannaGoBack);
-  }, [navigate, reset, openConfirmOnBackPress, msgService, formState.isDirty]);
+  }, [isNew, navigate, reset, openConfirmOnBackPress, msgService, formState.isDirty]);
 
   // 썸네일 이미지 삭제 시
   useEffect(() => {
