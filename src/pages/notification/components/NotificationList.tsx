@@ -8,6 +8,7 @@ import { Dispatch } from 'react';
 import dayjs from 'dayjs';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import EmptyContent from '../components/EmptyContent';
+import { useReadNotificationMutation } from '../../../queries/useNotificationQuery';
 interface NotificationListProps {
   activeTab: NotificationClassification;
   notifications: PushData[];
@@ -171,6 +172,7 @@ const NotificationList = ({
   notifications,
   setNotifications,
 }: NotificationListProps) => {
+  const { mutateAsync } = useReadNotificationMutation();
   const filteredNotifications = (type: NotificationClassification, notifications: PushData[]) => {
     return notifications
       .filter(n => n.notificationClassification === type)
@@ -180,9 +182,12 @@ const NotificationList = ({
     let temp = notifications;
     const index = notifications.indexOf(notification);
     let updateData = temp[index];
-    if (updateData) updateData.readDtm = dayjs().unix();
-    temp[index] = updateData;
-    setNotifications(temp);
+    if (updateData) {
+      updateData.readDtm = dayjs().unix();
+      temp[index] = updateData;
+      await mutateAsync({ pushIds: [updateData.pushId] });
+      setNotifications(temp);
+    }
   };
   return (
     <>
