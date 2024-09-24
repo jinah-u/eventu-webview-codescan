@@ -70,7 +70,7 @@ const Home = () => {
     <>
       <S.HomeContainer>
         <HomeTopBanner />
-        <S.HomeContentContainer style={{ marginTop: 4 }}>
+        <S.HomeContentContainer>
           <HomePopularEventPrizeList />
           <HomeEndlineEventList />
           {isLogin && <HomeInterestPrizeList />}
