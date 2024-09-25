@@ -1,5 +1,5 @@
 import { Container, Paper, styled } from '@mui/material';
-import { FixedBottomContainer } from 'components/containers/FixedBottomContainer';
+import { FixedBottomContainer } from 'components/containers/FixedContainer';
 
 export const Page = styled('div')`
   min-height: 100dvh;

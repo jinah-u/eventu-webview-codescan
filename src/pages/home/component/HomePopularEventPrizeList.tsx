@@ -35,14 +35,14 @@ const HomePopularEventPrizeList = () => {
           <HomeBrandPrizeListSkeleton />
         </HomeList>
       )}
-      {!isLoading && !!data && (
+      {!isLoading && !!data && data.length > 0 && (
         <HomeList>
           <HomeListHeader title="요즘 인기있는 이벤트 경품" titleIcon={<FireIcon />} />
           <HomeEventPrizeListContainer>
             <ListContents>
               {data.slice(0, 7).map((item, index) => (
                 <BrandPrizeItem
-                  key={item.keywordId}
+                  key={item.popularKeywordId}
                   title={item.keywordNm}
                   image={item.thumbnailImgUrl}
                   onClick={() => navigate(`/event/popular?keywordId=${item.keywordId}`)}

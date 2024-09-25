@@ -15,7 +15,7 @@ import { eventUColor } from 'constants/colors';
 import { MonthlyEventResponse } from 'types/monthlyEvent';
 import dayjs from 'dayjs';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import { FixedBottomContainer } from 'components/containers/FixedBottomContainer';
+import { FixedBottomContainer } from 'components/containers/FixedContainer';
 
 const EventImage = styled('img')({
   display: 'block',

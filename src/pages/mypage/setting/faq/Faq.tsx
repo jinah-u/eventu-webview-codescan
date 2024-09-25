@@ -5,7 +5,7 @@ import useCsQuery from 'queries/useCsQuery';
 import { useState } from 'react';
 import { ReactComponent as PenIcon } from 'assets/icons/ico_pen.svg';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import { FixedBottomContainer } from 'components/containers/FixedBottomContainer';
+import { FixedBottomContainer } from 'components/containers/FixedContainer';
 
 const S = {
   Container: styled('div')``,

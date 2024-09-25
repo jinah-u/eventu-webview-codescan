@@ -1,5 +1,5 @@
 import { Container as MuiContainer, styled } from '@mui/material';
-import { FixedBottomContainer } from 'components/containers/FixedBottomContainer';
+import { FixedBottomContainer } from 'components/containers/FixedContainer';
 
 export const Container = styled(MuiContainer)``;
 export const ContentContainer = styled('div')`

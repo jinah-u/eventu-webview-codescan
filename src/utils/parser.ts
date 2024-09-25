@@ -14,7 +14,7 @@ const utfBase64Deserialize = (utf8base64encoded: string): string => {
 
 const trimSpaces = (str: string) => str.replaceAll(' ', '');
 
-const trimSpecialChars = (str: string) => str.replaceAll(/[^a-z0-9ㄱ-ㅎㅏ-ㅣ가-힣]/gi, '');
+const trimSpecialChars = (str: string) => str.replaceAll(/[^ㆍᆞᆢa-z0-9ㄱ-ㅎㅏ-ㅣ가-힣]/gi, '');
 
 const utils = { utfBase64Serialize, utfBase64Deserialize, trimSpaces, trimSpecialChars };
 export default utils;
