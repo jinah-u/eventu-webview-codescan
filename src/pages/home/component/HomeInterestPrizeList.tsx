@@ -31,7 +31,7 @@ const HomeInterestPrizeList = () => {
           <HomeBrandPrizeSkeleton />
         </HomeList>
       )}
-      {!isLoading && data && data.length > 0 && (
+      {!isLoading && data && (
         <HomeList>
           <HomeListHeader title="내가 관심있는 브랜드/경품" titleIcon={<ThumbupIcon />} />
           <S.Content>
