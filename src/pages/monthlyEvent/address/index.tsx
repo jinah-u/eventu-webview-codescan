@@ -15,7 +15,7 @@ import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 import { useCustomLocation } from '../../../hooks/useCustomLocation';
 import { useParams } from 'react-router-dom';
 import { TERMS_CD } from '../../../constants/cs';
-import { FixedBottomContainer } from 'components/containers/FixedBottomContainer';
+import { FixedBottomContainer } from 'components/containers/FixedContainer';
 
 const CheckboxLabel = styled('span')({
   display: 'block',
