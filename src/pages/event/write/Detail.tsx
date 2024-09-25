@@ -82,7 +82,7 @@ const EventWriteDetailPage = () => {
   const modifyEvent = useEventQuery.useModifyEventQuery();
   const uploadImages = useEventQuery.useUploadEventImagesQuery();
 
-  const { control, formState, handleSubmit, setError, setValue, reset } = useForm<Form>({
+  const { control, formState, handleSubmit, setError, setValue } = useForm<Form>({
     resolver: yupResolver(getSchemaByStep(currentStep)),
     mode: 'onChange',
     reValidateMode: 'onChange',
@@ -122,6 +122,7 @@ const EventWriteDetailPage = () => {
         modifyEvent
           .mutateAsync({ eventId, formValues: submitValues })
           .then(async () => {
+            setShouldBlock(false);
             await openAlertModifyComplete();
             navigate(-1);
           })
@@ -163,7 +164,7 @@ const EventWriteDetailPage = () => {
   useEffect(() => {
     const onReceiveTempSave = async () => {
       const result = await tempSave.set(watchValues as Form);
-      !!result && reset(watchValues as Form);
+      !!result && setShouldBlock(false);
       !!result
         ? openToSnackbar('임시 저장이 완료되었어요')
         : openToSnackbar('잠시 후 다시 시도해주세요');
@@ -171,29 +172,34 @@ const EventWriteDetailPage = () => {
 
     window.addEventListener('temp-save', onReceiveTempSave);
     return () => window.removeEventListener('temp-save', onReceiveTempSave);
-  }, [watchValues, tempSave, openToSnackbar, reset]);
+  }, [watchValues, tempSave, openToSnackbar]);
 
   // 뒤로가기 방어
+  const [shouldBlock, setShouldBlock] = useState<boolean>(false);
+
   useEffect(() => {
-    if (!formState.isDirty) return;
+    setShouldBlock(formState.isDirty);
+  }, [formState.isDirty]);
+
+  useEffect(() => {
+    if (!shouldBlock) return;
 
     const onReceiveWannaGoBack = async () => {
       msgService.postMessage({ type: 'dont-go-back', payload: null });
       const isConfirm = await openConfirmOnBackPress(isNew);
       if (isConfirm) {
-        reset();
+        setShouldBlock(false);
         navigate(-1);
       }
     };
 
     window.addEventListener('wanna-go-back', onReceiveWannaGoBack);
     return () => window.removeEventListener('wanna-go-back', onReceiveWannaGoBack);
-  }, [isNew, navigate, reset, openConfirmOnBackPress, msgService, formState.isDirty]);
+  }, [isNew, shouldBlock, navigate, openConfirmOnBackPress, msgService]);
 
   // 썸네일 이미지 삭제 시
   useEffect(() => {
     if (!watchValues.eventImageFile) {
-      //
       setValue('eventImageFileId', defaultValues.eventImageFileId);
       setValue('eventThumbnailImageFileId', defaultValues.eventThumbnailImageFileId);
     }

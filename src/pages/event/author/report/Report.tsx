@@ -12,7 +12,7 @@ import { Report } from 'types/member';
 import { useEffect } from 'react';
 import { PostMessageService } from 'services';
 import { useModal } from 'hooks';
-import { FixedBottomContainer } from 'components/containers/FixedBottomContainer';
+import { FixedBottomContainer } from 'components/containers/FixedContainer';
 
 const Container = styled('div')`
   background: ${eventUColor.black2};
