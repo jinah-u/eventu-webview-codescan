@@ -24,7 +24,7 @@ const AttendancePointBox = styled('div')<{ img: React.ReactNode; active?: boolea
   ({ theme, img, active }) => ({
     paddingBottom: `calc(100% - 26px)`,
     border: `${active ? theme.palette.brand50.main : theme.palette.black8.main} 1px solid`,
-    borderRadius: 20,
+    borderRadius: 25,
     background: `center /cover no-repeat url(${img})`,
   }),
 );
