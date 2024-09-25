@@ -35,7 +35,7 @@ const HomePopularEventPrizeList = () => {
           <HomeBrandPrizeListSkeleton />
         </HomeList>
       )}
-      {!isLoading && !!data && data.length > 0 && (
+      {!isLoading && !!data && (
         <HomeList>
           <HomeListHeader title="요즘 인기있는 이벤트 경품" titleIcon={<FireIcon />} />
           <HomeEventPrizeListContainer>
