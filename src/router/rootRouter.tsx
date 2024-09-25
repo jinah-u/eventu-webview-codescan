@@ -7,7 +7,7 @@ import mypageRoute from './mypageRoute';
 import monthlyEventRoute from './monthlyEventRoute';
 import Feed from '../pages/feed/Feed';
 import { PostMessageService } from '../services';
-import PushTestPage from '../pages/PushTestPage';
+import NotFound404 from '../pages/error/NotFound404';
 
 export type CustomRouteObject = RouteObject & {
   routeEvent?: Message.RouteEvent & { isPullRequestLoading?: boolean };
@@ -105,7 +105,7 @@ const customRouteList: CustomRouteObject[] = [
         },
       },
       { path: 'feed', element: <Feed /> },
-      { path: 'push-test', element: <PushTestPage /> },
+      { path: '*', element: <NotFound404 /> },
     ],
   },
 ];
