@@ -123,7 +123,7 @@ const EventWriteDetailPage = () => {
           .mutateAsync({ eventId, formValues: submitValues })
           .then(async () => {
             await openAlertModifyComplete();
-            navigate(-1);
+            navigate(`/event/${eventId}`, { replace: true });
           })
           .catch(async ex => {
             openAlertError(ex.message);
