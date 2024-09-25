@@ -37,7 +37,8 @@ module Message {
     | 'disable-pull-request'
     | 'post-code'
     | 'wanna-go-back'
-    | 'dont-go-back';
+    | 'dont-go-back'
+    | 'profile-image';
 
   interface InitEvent {
     webViewHeight: number;

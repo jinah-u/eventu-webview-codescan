@@ -98,21 +98,6 @@ const useReceiveMessage = () => {
       window.eventTarget.dispatchEvent(new CustomEvent('enable-scroll'));
     }
 
-    /*if (type === 'enable-pull-request') {
-      const rootDiv = document.getElementById('root');
-      if (window?.Platform?.os === 'ios' && !!rootDiv) {
-        rootDiv.addEventListener('scroll', pullRequestEvent);
-      }
-    }
-
-    if(type === 'disable-pull-request') {
-      const rootDiv = document.getElementById('root');
-      if (window?.Platform?.os === 'ios' && !!rootDiv) {
-        rootDiv.removeEventListener('scroll', pullRequestEvent);
-        rootDiv.classList.contains('scroll-lock') && rootDiv.classList.remove('scroll-lock');
-      }
-    }*/
-
     if (type === 'post-code') {
       const address = payload as unknown as {
         mainAddress: string;
@@ -128,6 +113,18 @@ const useReceiveMessage = () => {
 
     if (type === 'wanna-go-back') {
       window.dispatchEvent(new CustomEvent('wanna-go-back'));
+    }
+
+    if (type === 'profile-image') {
+      const profileImage = payload as unknown as {
+        base64: string;
+      };
+
+      window.eventTarget.dispatchEvent(
+        new CustomEvent<{ base64: string }>('profile-image', {
+          detail: profileImage,
+        }),
+      );
     }
   };
   const messageEventHandler = (event: any) => {

@@ -58,6 +58,7 @@ const ImageEditButton = styled('button')`
   height: 36px;
   border: none;
   cursor: pointer;
+  padding: 0;
   box-shadow: 0px 0px 4px 0px rgba(0, 0, 0, 0.1);
 `;
 
@@ -310,7 +311,24 @@ const MyProfile = () => {
 
   const handleSelectPhoto = () => {
     if (profileImageBase64 || sessionData?.profileImgUrl) {
-      setIsOpenModal(true);
+      // setIsOpenModal(true);
+      postMessageService.postMessage({ type: 'profile-image', payload: {} });
+      window.eventTarget.addEventListener(
+        'profile-image',
+        e => {
+          const profileImage = e as CustomEvent<{ base64: string }>;
+          const base64 = profileImage.detail.base64;
+          if (!base64) {
+            handleDefaultProfile();
+          } else {
+            setProfileImageBase64(base64);
+            const imgFile = fileUtils.convertBase64ToFile(base64, 'myProfile');
+            setValue('file', imgFile);
+            setValue('defaultImgYn', 'N');
+          }
+        },
+        { once: true },
+      );
     } else {
       handleCrop();
     }
@@ -389,12 +407,12 @@ const MyProfile = () => {
           저장
         </SaveButton>
       </ProfileForm>
-      <ProfileImageModal
+      {/*<ProfileImageModal
         onDefault={handleDefaultProfile}
         onSelectPhoto={handleCrop}
         open={isOpenModal}
         onClose={() => setIsOpenModal(false)}
-      />
+      />*/}
     </Container>
   );
 };

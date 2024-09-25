@@ -36,14 +36,14 @@ const pullRequestEvent = () => {
   }
 };
 
-const enablePullRequestEvent = (service: PostMessageService) => {
+const enablePullRequestEvent = () => {
   const rootDiv = document.getElementById('root');
   if (window?.Platform?.os === 'ios' && !!rootDiv) {
     rootDiv.addEventListener('scroll', pullRequestEvent);
   }
 };
 
-const disablePullRequestEvent = (service: PostMessageService) => {
+const disablePullRequestEvent = () => {
   const rootDiv = document.getElementById('root');
   if (!!rootDiv) {
     rootDiv.classList.contains('scroll-lock') && rootDiv.classList.remove('scroll-lock');
@@ -119,9 +119,9 @@ const convertRouteObjectList = (routeList: CustomRouteObject[]): RouteObject[] =
       loader: async (args, handlerCtx) => {
         if (window?.Platform?.os === 'ios') {
           if (route.routeEvent?.isPullRequestLoading) {
-            enablePullRequestEvent(service);
+            enablePullRequestEvent();
           } else {
-            disablePullRequestEvent(service);
+            disablePullRequestEvent();
           }
         }
         return route.routeEvent ? handleRouteEvent(route.routeEvent, service) : () => {};
