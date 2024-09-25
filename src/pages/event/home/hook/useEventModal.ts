@@ -18,9 +18,11 @@ const useEventModal = (service: PostMessageService) => {
         ],
       });
 
-      return result === 'pressConfirm';
+      return result;
     } else {
-      return window.confirm('임시 저장된 내용이 있어요\n이어서 작성하시겠어요?');
+      return window.confirm('임시 저장된 내용이 있어요\n이어서 작성하시겠어요?')
+        ? 'pressConfirm'
+        : 'pressCancel';
     }
   };
 

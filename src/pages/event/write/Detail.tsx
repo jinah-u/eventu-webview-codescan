@@ -107,6 +107,7 @@ const EventWriteDetailPage = () => {
         registerEvent
           .mutateAsync({ formValues: submitValues })
           .then(async result => {
+            await tempSave.clear();
             await openAlertRegisterComplete();
             navigate(`/event/${result.eventId}`, { replace: true });
           })
