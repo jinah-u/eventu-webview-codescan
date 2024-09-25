@@ -13,8 +13,11 @@ const S = {
     `,
     ContentLine1: styled(Container)`
       white-space: pre-wrap;
+      word-break: break-word;
     `,
-    ContentLine2: styled(Container)``,
+    ContentLine2: styled(Container)`
+      word-break: break-word;
+    `,
     ContentLine3: styled(Container)`
       display: flex;
       gap: 8px;
