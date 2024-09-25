@@ -42,7 +42,7 @@ const HomePopularEventPrizeList = () => {
             <ListContents>
               {data.slice(0, 7).map((item, index) => (
                 <BrandPrizeItem
-                  key={item.keywordId}
+                  key={item.popularKeywordId}
                   title={item.keywordNm}
                   image={item.thumbnailImgUrl}
                   onClick={() => navigate(`/event/popular?keywordId=${item.keywordId}`)}

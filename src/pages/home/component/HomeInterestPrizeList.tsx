@@ -37,6 +37,7 @@ const HomeInterestPrizeList = () => {
           <S.Content>
             {data.map(({ keywordNm, thumbnailImageUrl, keywordId }) => (
               <BrandPrizeItem
+                key={keywordId}
                 title={keywordNm}
                 image={thumbnailImageUrl}
                 width="100px"
