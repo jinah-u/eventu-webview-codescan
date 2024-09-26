@@ -14,7 +14,7 @@ const RootLayoutContainer = styled(Container)(() => ({
 }));
 const RootLayout = () => {
   const service = new PostMessageService();
-  const { externalBrowser } = usePostMessage(service);
+  const { externalBrowser, sendToError } = usePostMessage(service);
   const { onClose, open: snackbar, message: snackbarMsg } = snackbarStore();
 
   useReceiveMessage();
@@ -58,9 +58,17 @@ const RootLayout = () => {
     }
   }, [snackbar, snackbarMsg]);
 
+  // 웹뷰 런타임 에러 발생 시, 네이티브로 에러 전송
+  const handleOnError = (error: Error) => {
+    sendToError(error);
+  };
+
   return (
     <RootLayoutContainer ref={rootRef}>
-      <ErrorBoundary fallbackRender={FallbackError} onReset={() => window.location.reload()}>
+      <ErrorBoundary
+        onError={handleOnError}
+        fallbackRender={FallbackError}
+        onReset={() => window.location.reload()}>
         <Outlet />
         {!service.isWebView && <Snackbar open={snackbar} onClose={onClose} message={snackbarMsg} />}
       </ErrorBoundary>
