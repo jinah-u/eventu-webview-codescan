@@ -187,6 +187,8 @@ class Api {
           });
         }
 
+        /*
+        // TODO
         if (errorData && errorData.code !== '000000') {
           // 공통 에러 처리, 에러 코드 반환 시 에러 메세지 팝업 모달 노출
           let modalData: Modal.ModalData = {
@@ -198,7 +200,7 @@ class Api {
             type: 'modal',
             payload: modalData,
           });
-        }
+        }*/
 
         return Promise.resolve(error.response);
       },
