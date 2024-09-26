@@ -1,4 +1,4 @@
-import axios, { AxiosError, AxiosInstance, AxiosResponse } from 'axios';
+import axios, { AxiosError, AxiosInstance, AxiosResponse, HttpStatusCode } from 'axios';
 import { PostMessageService } from './messageService';
 import RequestQueue, { TokenType } from './RequestQueue';
 import { v4 } from 'uuid';
@@ -186,22 +186,32 @@ class Api {
             return originalRequest && this.instance(originalRequest);
           });
         }
-
-        /*
-        // TODO
-        if (errorData && errorData.code !== '000000') {
-          // 공통 에러 처리, 에러 코드 반환 시 에러 메세지 팝업 모달 노출
-          let modalData: Modal.ModalData = {
-            modalType: 'alert',
-            title: [{ content: errorData.messages.join(', ') }],
-            btns: [{ btnType: 'primaryFilled', title: '확인' }],
-          };
-          postMessageService.postMessage({
-            type: 'modal',
-            payload: modalData,
-          });
-        }*/
-
+        let modalData: Modal.ModalData = {
+          modalType: 'alert',
+          title: [
+            { content: '일시적인 오류가 발생했습니다' },
+            { content: '잠시 후 다시 이용해 주세요' },
+          ],
+          btns: [{ btnType: 'primaryFilled', title: '확인' }],
+        };
+        // 공통 에러 처리, 에러 코드 반환 시 에러 메세지 팝업 모달 노출
+        switch (errorStatus) {
+          case HttpStatusCode.InternalServerError:
+          case HttpStatusCode.NotImplemented:
+          case HttpStatusCode.BadGateway:
+          case HttpStatusCode.ServiceUnavailable:
+          case HttpStatusCode.GatewayTimeout:
+          case HttpStatusCode.HttpVersionNotSupported:
+          case HttpStatusCode.VariantAlsoNegotiates:
+          case HttpStatusCode.InsufficientStorage:
+          case HttpStatusCode.LoopDetected:
+          case HttpStatusCode.NetworkAuthenticationRequired:
+            postMessageService.postMessage({
+              type: 'modal',
+              payload: modalData,
+            });
+            break;
+        }
         return Promise.resolve(error.response);
       },
     );
