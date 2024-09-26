@@ -177,7 +177,15 @@ const NotificationList = ({
       .sort((a, b) => dayjs(b.deliveredDtm).diff(dayjs(a.deliveredDtm)));
   };
   const updateReadDtm = async (notification: PushData) => {
-    await mutateAsync({ pushIds: [notification.pushId] });
+    let update = [...notifications];
+    let idx = update.findIndex(push => push.pushId === notification.pushId);
+    if (idx !== -1) {
+      if (!update[idx].readDtm) {
+        update[idx].readDtm = dayjs().toISOString();
+      }
+      setNotifications(update);
+      await mutateAsync({ pushIds: [notification.pushId] });
+    }
   };
   return (
     <>
