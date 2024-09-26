@@ -5,6 +5,8 @@ import { eventUColor } from 'constants/colors';
 export const Container = styled('div')`
   display: flex;
   flex-direction: column;
+  height: 100vh;
+  background-color: ${eventUColor.black2};
 `;
 
 export const ProfileContainer = styled('div')`
@@ -12,6 +14,7 @@ export const ProfileContainer = styled('div')`
   display: flex;
   gap: 14px;
   flex-direction: column;
+  background-color: ${eventUColor.white};
 `;
 
 export const ProfileImg = styled('img')({
