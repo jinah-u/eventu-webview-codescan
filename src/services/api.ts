@@ -187,6 +187,19 @@ class Api {
           });
         }
 
+        if (errorData && errorData.code !== '000000') {
+          // 공통 에러 처리, 에러 코드 반환 시 에러 메세지 팝업 모달 노출
+          let modalData: Modal.ModalData = {
+            modalType: 'alert',
+            title: [{ content: errorData.messages.join(', ') }],
+            btns: [{ btnType: 'primaryFilled', title: '확인' }],
+          };
+          postMessageService.postMessage({
+            type: 'modal',
+            payload: modalData,
+          });
+        }
+
         return Promise.resolve(error.response);
       },
     );
