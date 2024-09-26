@@ -18,6 +18,7 @@ import CompleteBottomSheet from './component/CompleteBottomSheet';
 import { PostMessageService } from '../../../services';
 import { useModal } from '../../../hooks';
 import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
+import { snackbarStore } from '../../../stores';
 
 const Container = styled('div')`
   padding: 20px;
@@ -73,6 +74,7 @@ const PointItem = styled(ListItem)`
 
 const Drawing = () => {
   const postMessageService = new PostMessageService();
+  const { openToSnackbar } = snackbarStore();
   const { openAlert } = useModal(postMessageService);
   const navigate = useCustomNavigate();
   const { data, refetch: refetchGetDrawing } = useGetDrawing();
@@ -94,7 +96,6 @@ const Drawing = () => {
   };
 
   const openComplete = (quantity: number) => {
-    setIsOpenComplete(true);
     if (!drawingItem) return;
 
     apply
@@ -103,7 +104,11 @@ const Drawing = () => {
         applyQuantity: quantity,
       })
       .then(response => {
-        console.warn(response);
+        if (response.code !== '000000') {
+          openToSnackbar(response.messages.join('\n'));
+        } else {
+          setIsOpenComplete(true);
+        }
       })
       .finally(() => {
         refetchHavePoint();
@@ -163,8 +168,8 @@ const Drawing = () => {
               <PointCard
                 title={item.drawingNm}
                 nesesaryPoint={item.applyPoint}
-                numberOfApplied={item.totalApplyQuantity}
-                numberOfWinners={item.applyLimitQuantity}
+                numberOfApplied={item.applyLimitQuantity - item.totalApplyQuantity}
+                numberOfWinners={item.quantity}
                 endDt={dayjs(item.endDtm * 1000)}
                 image={item.imgUrl}
                 description={item.drawingNm}
