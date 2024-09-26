@@ -17,9 +17,9 @@ const Mypage = () => {
   const navigate = useCustomNavigate();
   const goInterestBrandPrize = () => navigate('/mypage/interest-brand-prize');
   const { data, isSuccess, refetch } = useCheckSession(true);
+
   const goModifyProfile = () => {
     window.open('/mypage/profile');
-    //navigate('/mypage/profile');
   };
 
   const goMemberClass = () => navigate('/mypage/member-class');
@@ -40,8 +40,10 @@ const Mypage = () => {
   }, [uc]);
 
   useEffect(() => {
-    postMessageService.postMessage({ type: 'open-marketing-push', payload: {} });
-  }, [data]);
+    if (isSuccess) {
+      postMessageService.postMessage({ type: 'open-marketing-push', payload: {} });
+    }
+  }, [isSuccess]);
 
   useEffect(() => {
     const handleVisibilityChange = () => {
