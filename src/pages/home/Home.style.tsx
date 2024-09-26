@@ -15,6 +15,7 @@ export const HomeContentContainer = styled('div')`
     border-top: 8px solid ${({ theme }) => theme.palette.black6.main};
   }
 
+  margin-top: 4px;
   margin-bottom: calc(70px - 32px);
 `;
 

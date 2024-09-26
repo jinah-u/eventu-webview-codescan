@@ -8,6 +8,7 @@ import { Dispatch } from 'react';
 import dayjs from 'dayjs';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import EmptyContent from '../components/EmptyContent';
+import { useReadNotificationMutation } from '../../../queries/useNotificationQuery';
 interface NotificationListProps {
   activeTab: NotificationClassification;
   notifications: PushData[];
@@ -21,14 +22,12 @@ interface NotificationListItemProps {
 const NotificationListContainer = styled('div')(() => ({
   display: 'grid',
 }));
-const NotificationListItemBox = styled('div')<{ readDtm: number | undefined }>(
-  ({ theme, readDtm }) => ({
-    background: readDtm ? theme.palette.black4.main : theme.palette.common.white,
-    padding: '12px 20px',
-    display: 'flex',
-    gap: 20,
-  }),
-);
+const NotificationListItemBox = styled('div')<{ isRead: boolean }>(({ theme, isRead = false }) => ({
+  background: isRead ? theme.palette.black4.main : theme.palette.common.white,
+  padding: '12px 20px',
+  display: 'flex',
+  gap: 20,
+}));
 const ItemImgBox = styled('div')({
   width: 72,
   height: 72,
@@ -111,7 +110,7 @@ const NotificationListInterestItem = ({
     }
   };
   return (
-    <NotificationListItemBox readDtm={readDtm} onClick={() => handleClick(notification)}>
+    <NotificationListItemBox isRead={!!readDtm} onClick={() => handleClick(notification)}>
       <ItemImgBox>
         <ItemImg src={notificationIconUrl ?? benefit} />
       </ItemImgBox>
@@ -150,7 +149,7 @@ const NotificationListNewsItem = ({ notification, updateReadDtm }: NotificationL
     }
   };
   return (
-    <NotificationListItemBox readDtm={readDtm} onClick={() => handleClick(notification)}>
+    <NotificationListItemBox isRead={!!readDtm} onClick={() => handleClick(notification)}>
       <ItemImgBox>
         <ItemImg src={imgProvider(notificationType)} />
       </ItemImgBox>
@@ -171,18 +170,14 @@ const NotificationList = ({
   notifications,
   setNotifications,
 }: NotificationListProps) => {
+  const { mutateAsync } = useReadNotificationMutation();
   const filteredNotifications = (type: NotificationClassification, notifications: PushData[]) => {
     return notifications
       .filter(n => n.notificationClassification === type)
       .sort((a, b) => dayjs(b.deliveredDtm).diff(dayjs(a.deliveredDtm)));
   };
   const updateReadDtm = async (notification: PushData) => {
-    let temp = notifications;
-    const index = notifications.indexOf(notification);
-    let updateData = temp[index];
-    if (updateData) updateData.readDtm = dayjs().unix();
-    temp[index] = updateData;
-    setNotifications(temp);
+    await mutateAsync({ pushIds: [notification.pushId] });
   };
   return (
     <>

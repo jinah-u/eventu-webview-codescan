@@ -6,7 +6,7 @@ import { eventUColor } from 'constants/colors';
 import { EventUBtn, EventUField, InputWithBtn } from 'components';
 import {
   useCheckNickname,
-  useCheckSession,
+  useCheckSessionM,
   useUpdateProfile,
   useUploadProfileImage,
 } from 'queries/useMemberQuery';
@@ -15,7 +15,7 @@ import EventUInput from 'components/forms/EventUInput';
 import { PostMessageService } from 'services';
 import useImgCrop from 'hooks/useImgCrop.hook';
 import { fileUtils } from 'utils';
-import { ModifyProfile } from 'types/member';
+import { ModifyProfile, MyProfile as Session } from 'types/member';
 import { useModal } from 'hooks';
 import ProfileImageModal from '../component/profileImageModal/ProfileImageModal';
 import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
@@ -58,6 +58,7 @@ const ImageEditButton = styled('button')`
   height: 36px;
   border: none;
   cursor: pointer;
+  padding: 0;
   box-shadow: 0px 0px 4px 0px rgba(0, 0, 0, 0.1);
 `;
 
@@ -112,7 +113,10 @@ interface NicknameForm {
 
 const MyProfile = () => {
   const postMessageService = new PostMessageService();
-  const { data: sessionData } = useCheckSession(true);
+  const navigate = useCustomNavigate();
+  // const { data: sessionData } = useCheckSession(true);
+  const [sessionData, setSessionData] = useState<Session>();
+  const checkSession = useCheckSessionM();
   const checkNickname = useCheckNickname();
   const updateProfile = useUpdateProfile();
   const uploadProfileImageFile = useUploadProfileImage();
@@ -128,7 +132,6 @@ const MyProfile = () => {
     setError,
     setValue,
     resetField,
-    watch,
     formState: { errors, isValid },
   } = useForm<NicknameForm>({
     mode: 'onChange',
@@ -138,21 +141,7 @@ const MyProfile = () => {
       defaultImgYn: 'N',
     },
   });
-
-  const inputNickname = watch('nickname');
-  const defaultImgYn = watch('defaultImgYn');
-
-  const isModify = !!(availableNickname || profileImageBase64 || defaultImgYn === 'Y');
-  const navigate = useCustomNavigate();
-  /*const blocker = useBlocker((args) => {
-    const isBlock = isModify && args.historyAction === 'POP';
-    if(isBlock) {
-      openConfirmBackMove();
-    }
-
-    return isBlock;
-  });*/
-
+  const isModify = !!(availableNickname || profileImageBase64 || getValues('defaultImgYn') === 'Y');
   const handleDuplicatedNickname = () => {
     const nickname = getValues('nickname');
     checkNickname
@@ -175,7 +164,7 @@ const MyProfile = () => {
       });
   };
 
-  const isActivityDuplicateButton = sessionData?.result?.nickname !== inputNickname;
+  const isActivityDuplicateButton = sessionData?.nickname !== getValues('defaultImgYn');
 
   const openConfirmBackMove = async () => {
     let confirm = false;
@@ -210,7 +199,7 @@ const MyProfile = () => {
 
   const onSubmit = async (data: NicknameForm) => {
     const requestParam: ModifyProfile = {
-      nickname: data.nickname === sessionData?.result.nickname ? '' : data.nickname,
+      nickname: data.nickname === sessionData?.nickname ? '' : data.nickname,
       profileFileId: undefined,
     };
 
@@ -307,7 +296,6 @@ const MyProfile = () => {
 
   const handleCrop = async () => {
     const base64 = await openCropBase64({ width: 640, height: 640 });
-    console.warn('base64 :: ', base64);
     if (!base64) return;
     setProfileImageBase64(base64);
     const imgFile = fileUtils.convertBase64ToFile(base64, 'myProfile');
@@ -322,8 +310,25 @@ const MyProfile = () => {
   };
 
   const handleSelectPhoto = () => {
-    if (profileImageBase64 || sessionData?.result?.profileImgUrl) {
-      setIsOpenModal(true);
+    if (profileImageBase64 || sessionData?.profileImgUrl) {
+      // setIsOpenModal(true);
+      postMessageService.postMessage({ type: 'profile-image', payload: {} });
+      window.eventTarget.addEventListener(
+        'profile-image',
+        e => {
+          const profileImage = e as CustomEvent<{ base64: string }>;
+          const base64 = profileImage.detail.base64;
+          if (!base64) {
+            handleDefaultProfile();
+          } else {
+            setProfileImageBase64(base64);
+            const imgFile = fileUtils.convertBase64ToFile(base64, 'myProfile');
+            setValue('file', imgFile);
+            setValue('defaultImgYn', 'N');
+          }
+        },
+        { once: true },
+      );
     } else {
       handleCrop();
     }
@@ -334,8 +339,11 @@ const MyProfile = () => {
   };
 
   useEffect(() => {
-    sessionData?.result && setValue('nickname', sessionData.result.nickname);
-  }, [sessionData]);
+    checkSession.mutateAsync().then(sessionData => {
+      setValue('nickname', sessionData.result.nickname);
+      setSessionData(sessionData.result);
+    });
+  }, []);
 
   return (
     <Container>
@@ -343,10 +351,10 @@ const MyProfile = () => {
         <ProfileImage
           src={emptyProfile}
           loading="lazy"
-          srcSet={`${defaultImgYn === 'N' ? profileImageBase64 || sessionData?.result?.profileImgUrl : emptyProfile}`}
+          srcSet={`${getValues('defaultImgYn') === 'N' ? profileImageBase64 || sessionData?.profileImgUrl : emptyProfile}`}
           onClick={() =>
             handleOpenProfileIamge(
-              `${defaultImgYn === 'N' ? profileImageBase64 || sessionData?.result?.profileImgUrl : emptyProfile}`,
+              `${getValues('defaultImgYn') === 'N' ? profileImageBase64 || sessionData?.profileImgUrl : emptyProfile}`,
             )
           }
         />
@@ -399,12 +407,12 @@ const MyProfile = () => {
           저장
         </SaveButton>
       </ProfileForm>
-      <ProfileImageModal
+      {/*<ProfileImageModal
         onDefault={handleDefaultProfile}
         onSelectPhoto={handleCrop}
         open={isOpenModal}
         onClose={() => setIsOpenModal(false)}
-      />
+      />*/}
     </Container>
   );
 };

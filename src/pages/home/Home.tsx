@@ -72,7 +72,7 @@ const Home = () => {
     <>
       <S.HomeContainer>
         <HomeTopBanner />
-        <S.HomeContentContainer style={{ marginTop: 4 }}>
+        <S.HomeContentContainer>
           <button onClick={() => showBoundary('test')}>error</button>
           <HomePopularEventPrizeList />
           <HomeEndlineEventList />

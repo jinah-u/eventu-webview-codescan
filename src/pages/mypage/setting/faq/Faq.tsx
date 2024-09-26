@@ -5,14 +5,15 @@ import useCsQuery from 'queries/useCsQuery';
 import { useState } from 'react';
 import { ReactComponent as PenIcon } from 'assets/icons/ico_pen.svg';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import { FixedBottomContainer } from 'components/containers/FixedContainer';
 
 const S = {
   Container: styled('div')``,
   Content: styled('div')``,
-  FloatButton: styled(EventUBtn)(({ theme }) => ({
+  QnaButton: styled(EventUBtn)(({ theme }) => ({
     ...theme.typography.body1B,
     backgroundColor: theme.palette.white.main,
-    position: 'fixed',
+    position: 'absolute',
     bottom: 20,
     right: 16,
     borderRadius: 40,
@@ -57,10 +58,12 @@ const FaqPage = () => {
             )}
         </List>
       </InfiniteScroll>
-      <S.FloatButton buttontype="primaryOutline" onClick={handleClickQnaButton}>
-        1:1 문의
-        <S.PenIcon />
-      </S.FloatButton>
+      <FixedBottomContainer>
+        <S.QnaButton buttontype="primaryOutline" onClick={handleClickQnaButton}>
+          1:1 문의
+          <S.PenIcon />
+        </S.QnaButton>
+      </FixedBottomContainer>
     </S.Container>
   );
 };

@@ -88,54 +88,42 @@ const EmptyWrapper = styled('div')`
 
 const NoResultWriteIcon = styled(() => <img src={noResultWriteSrc} alt="결과없음 아이콘" />)``;
 
-const SirenIcon = styled(SirenSvg)(() => ({ height: 24, width: 24 }));
-
 const AuthorProfile = () => {
   const messageService = new PostMessageService();
   const params = useParams();
   const { openAlert } = useModal(messageService);
-  const [isMoreMenu, setIsMoreMenu] = useState(false);
   const navigate = useCustomNavigate();
   const memberId = Number(params.memberId);
   const { data, isError } = useGetMemberProfile(memberId);
   const isReport = useIsReportMember();
   const eventResults = useEventQuery.useMemberWriteEventListInfiniteQuery(memberId);
-  const moreMenuRef = useRef<HTMLDivElement>(null);
-  useOnClickOutside(moreMenuRef, () => {
-    setIsMoreMenu(false);
-  });
 
   const moveMemberReport = () => {
-    isReport
-      .mutateAsync(memberId)
-      .then(response => {
-        if (response.code === '000000') {
-          // navigate({ pathname: 'eventAuthorReport', option: { pathParams: { memberId: memberId } } });
-          navigate(`/event/author/${memberId}/report`);
+    isReport.mutateAsync(memberId).then(response => {
+      if (response.code === '000000') {
+        // navigate({ pathname: 'eventAuthorReport', option: { pathParams: { memberId: memberId } } });
+        navigate(`/event/author/${memberId}/report`);
+      } else {
+        const errorMsg = response.messages.at(0) || '';
+        if (messageService.isWebView) {
+          openAlert({
+            title: [],
+            description: [
+              {
+                content: errorMsg,
+                fontSize: '18px',
+                color: eventUColor.black90,
+                fontFamily: 'Noto Sans KR',
+                fontWeight: '700',
+              },
+            ],
+            btns: [{ title: '확인', btnType: 'primaryFilled' }],
+          });
         } else {
-          const errorMsg = response.messages.at(0) || '';
-          if (messageService.isWebView) {
-            openAlert({
-              title: [],
-              description: [
-                {
-                  content: errorMsg,
-                  fontSize: '18px',
-                  color: eventUColor.black90,
-                  fontFamily: 'Noto Sans KR',
-                  fontWeight: '700',
-                },
-              ],
-              btns: [{ title: '확인', btnType: 'primaryFilled' }],
-            });
-          } else {
-            alert(errorMsg);
-          }
+          alert(errorMsg);
         }
-      })
-      .finally(() => {
-        setIsMoreMenu(false);
-      });
+      }
+    });
   };
 
   const goEventDetailPage = (eventId: number) => {
@@ -145,7 +133,7 @@ const AuthorProfile = () => {
 
   useEffect(() => {
     const listener = () => {
-      setIsMoreMenu(!isMoreMenu);
+      moveMemberReport();
     };
 
     window.eventTarget.addEventListener('more-menu', listener);
@@ -153,19 +141,11 @@ const AuthorProfile = () => {
     return () => {
       return window.eventTarget.removeEventListener('more-menu', listener);
     };
-  }, [isMoreMenu]);
+  }, []);
 
   return (
     !isError && (
       <S.Container>
-        {isMoreMenu && (
-          <MoreButtonGroup ref={moreMenuRef}>
-            <MoreButton onClick={moveMemberReport}>
-              신고하기 <SirenIcon />
-            </MoreButton>
-          </MoreButtonGroup>
-        )}
-
         <S.ProfileContainer>
           <S.ProfileRow>
             <S.ProfileImg src={emptyProfile} srcSet={data?.result?.profileImgUrl} />

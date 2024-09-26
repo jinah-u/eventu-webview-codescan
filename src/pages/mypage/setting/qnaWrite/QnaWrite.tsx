@@ -1,4 +1,11 @@
-import { EventUCheckbox, EventUField, EventUInput, EventUSelect, EventUTextarea } from 'components';
+import {
+  EventUBtn,
+  EventUCheckbox,
+  EventUField,
+  EventUInput,
+  EventUSelect,
+  EventUTextarea,
+} from 'components';
 import EventUHtmlSelect from 'components/forms/EventUHtmlSelect';
 import { Controller, useForm } from 'react-hook-form';
 import { PostMessageService } from 'services';
@@ -154,9 +161,13 @@ const QnaWritePage = () => {
             />
           </S.ContentContainer>
           <S.FooterContainer>
-            <S.BottomButton type="submit" buttontype="primaryFilled" disabled={!formState.isValid}>
+            <EventUBtn
+              type="submit"
+              buttontype="primaryFilled"
+              fullWidth
+              disabled={!formState.isValid}>
               문의하기
-            </S.BottomButton>
+            </EventUBtn>
           </S.FooterContainer>
         </form>
       )}
