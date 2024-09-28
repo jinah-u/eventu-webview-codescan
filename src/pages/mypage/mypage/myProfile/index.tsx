@@ -138,6 +138,8 @@ const MyProfile = () => {
       defaultImgYn: 'N',
     },
   });
+  const { disabledBlock } = usePrompt({ when: sessionData?.nickname !== getValues('nickname') });
+
   const isModify = !!(availableNickname || profileImageBase64 || getValues('defaultImgYn') === 'Y');
   const handleDuplicatedNickname = () => {
     const nickname = getValues('nickname');
@@ -160,8 +162,6 @@ const MyProfile = () => {
         setAvailableNickname(false);
       });
   };
-
-  usePrompt({ when: sessionData?.nickname !== getValues('nickname') });
 
   const onSubmit = async (data: NicknameForm) => {
     const requestParam: ModifyProfile = {
@@ -203,6 +203,8 @@ const MyProfile = () => {
       .mutateAsync(requestParam)
       .then(async response => {
         if (response.code === '000000') {
+          disabledBlock();
+
           if (postMessageService.isWebView) {
             await openAlert({
               title: [],

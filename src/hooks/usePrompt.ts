@@ -24,45 +24,51 @@ const usePrompt = ({
     return when && currentLocation.pathname !== nextLocation.pathname;
   });
 
+  const blockCallback = () => {
+    openConfirm({
+      title: [],
+      description: [
+        {
+          content: message,
+          fontSize: '18px',
+          color: eventUColor.black90,
+          fontFamily: 'Noto Sans KR',
+          fontWeight: '700',
+        },
+      ],
+      btns: [
+        { title: cancelButtonText, btnType: 'primaryOutline' },
+        { title: okButtonText, btnType: 'primaryFilled' },
+      ],
+    }).then(res => {
+      if (res === 'pressConfirm') {
+        window.eventTarget.removeEventListener('close-page', blockCallback);
+        postMessageService.postMessage({ type: 'page-unblock', payload: {} });
+        setTimeout(() => {
+          postMessageService.postMessage({ type: 'close-page', payload: {} });
+        }, 200);
+      }
+    });
+  };
+
+  const disabledBlock = () => {
+    postMessageService.postMessage({ type: 'page-unblock', payload: {} });
+    window.eventTarget.removeEventListener('close-page', blockCallback);
+  };
+
+  const enableBlock = () => {
+    postMessageService.postMessage({ type: 'page-block', payload: {} });
+    window.eventTarget.addEventListener('close-page', blockCallback);
+  };
+
   useDidMountEffect(() => {
-    const blockCallback = () => {
-      openConfirm({
-        title: [],
-        description: [
-          {
-            content: message,
-            fontSize: '18px',
-            color: eventUColor.black90,
-            fontFamily: 'Noto Sans KR',
-            fontWeight: '700',
-          },
-        ],
-        btns: [
-          { title: cancelButtonText, btnType: 'primaryOutline' },
-          { title: okButtonText, btnType: 'primaryFilled' },
-        ],
-      }).then(res => {
-        if (res === 'pressConfirm') {
-          window.eventTarget.removeEventListener('close-page', blockCallback);
-          postMessageService.postMessage({ type: 'page-unblock', payload: {} });
-          setTimeout(() => {
-            postMessageService.postMessage({ type: 'close-page', payload: {} });
-          }, 200);
-        }
-      });
-    };
-
     if (when) {
-      postMessageService.postMessage({ type: 'page-block', payload: {} });
-      window.eventTarget.addEventListener('close-page', blockCallback);
+      enableBlock();
     } else {
-      postMessageService.postMessage({ type: 'page-unblock', payload: {} });
-      window.eventTarget.removeEventListener('close-page', blockCallback);
+      disabledBlock();
     }
-
     return () => {
-      postMessageService.postMessage({ type: 'page-unblock', payload: {} });
-      window.eventTarget.removeEventListener('close-page', blockCallback);
+      disabledBlock();
     };
   }, [when]);
 
@@ -77,6 +83,11 @@ const usePrompt = ({
       blocker.reset();
     }
   }, [blocker.state]);
+
+  return {
+    disabledBlock,
+    enableBlock,
+  };
 };
 
 export default usePrompt;
