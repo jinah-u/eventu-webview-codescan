@@ -12,14 +12,13 @@ export const useCustomNavigate = (): ((
   options?: NavigateOptions,
 ) => any) => {
   const postMessageService = new PostMessageService();
-
   const navigate = useNavigate();
 
   const handleWebviewNavigate = debounce(
     (to: string | Partial<Path> | number, options?: NavigateOptions) => {
       postMessageService.postMessage({ type: 'navigate', payload: { to, options } });
     },
-    500,
+    200,
   );
 
   const customNavigate: CustomNavigateFunction = (to: string | Partial<Path> | number, options) => {

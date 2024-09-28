@@ -19,7 +19,8 @@ const Mypage = () => {
   const { data, isSuccess, refetch } = useCheckSession(true);
 
   const goModifyProfile = () => {
-    window.open('/mypage/profile');
+    //window.open('/mypage/profile');
+    navigate('/mypage/profile');
   };
 
   const goMemberClass = () => navigate('/mypage/member-class');

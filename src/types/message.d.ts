@@ -38,7 +38,9 @@ module Message {
     | 'post-code'
     | 'wanna-go-back'
     | 'dont-go-back'
-    | 'profile-image';
+    | 'profile-image'
+    | 'page-block'
+    | 'page-unblock';
 
   interface InitEvent {
     webViewHeight: number;

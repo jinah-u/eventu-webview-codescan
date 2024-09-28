@@ -126,6 +126,10 @@ const useReceiveMessage = () => {
         }),
       );
     }
+
+    if (type === 'close-page') {
+      window.eventTarget.dispatchEvent(new CustomEvent('close-page'));
+    }
   };
   const messageEventHandler = (event: any) => {
     setIsReceived(true);

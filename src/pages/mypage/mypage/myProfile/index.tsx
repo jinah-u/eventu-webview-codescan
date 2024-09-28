@@ -17,9 +17,8 @@ import useImgCrop from 'hooks/useImgCrop.hook';
 import { fileUtils } from 'utils';
 import { ModifyProfile, MyProfile as Session } from 'types/member';
 import { useModal } from 'hooks';
-import ProfileImageModal from '../component/profileImageModal/ProfileImageModal';
-import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
-//import { useBlocker, useNavigate } from 'react-router-dom';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import usePrompt from 'hooks/usePrompt';
 
 const Container = styled('div')`
   display: flex;
@@ -114,7 +113,6 @@ interface NicknameForm {
 const MyProfile = () => {
   const postMessageService = new PostMessageService();
   const navigate = useCustomNavigate();
-  // const { data: sessionData } = useCheckSession(true);
   const [sessionData, setSessionData] = useState<Session>();
   const checkSession = useCheckSessionM();
   const checkNickname = useCheckNickname();
@@ -124,7 +122,6 @@ const MyProfile = () => {
   const { openCropBase64 } = useImgCrop(postMessageService);
   const [profileImageBase64, setProfileImageBase64] = useState<string | null>(null);
   const [availableNickname, setAvailableNickname] = useState<boolean>(false);
-  const [isOpenModal, setIsOpenModal] = useState(false);
   const {
     getValues,
     register,
@@ -164,38 +161,7 @@ const MyProfile = () => {
       });
   };
 
-  const isActivityDuplicateButton = sessionData?.nickname !== getValues('defaultImgYn');
-
-  const openConfirmBackMove = async () => {
-    let confirm = false;
-    if (postMessageService.isWebView) {
-      confirm =
-        (await openConfirm({
-          title: [],
-          description: [
-            {
-              content: '저장 버튼을 누루지 않으면 \n 변경사항이 반영되지 않아요',
-              fontSize: '18px',
-              color: eventUColor.black90,
-              fontFamily: 'Noto Sans KR',
-              fontWeight: '700',
-            },
-          ],
-          btns: [
-            { title: '취소', btnType: 'primaryOutline' },
-            { title: '나가기', btnType: 'primaryFilled' },
-          ],
-        })) === 'pressConfirm';
-    } else {
-      confirm = window.confirm('저장 버튼을 누루지 않으면 \n 변경사항이 반영되지 않아요');
-    }
-
-    if (!confirm) {
-      /*console.warn(blocker);
-      blocker.proceed && blocker.proceed();*/
-      navigate(-1);
-    }
-  };
+  usePrompt({ when: sessionData?.nickname !== getValues('nickname') });
 
   const onSubmit = async (data: NicknameForm) => {
     const requestParam: ModifyProfile = {
@@ -397,7 +363,7 @@ const MyProfile = () => {
               <DuplicatedButton
                 buttontype="secondaryFilled"
                 onClick={handleDuplicatedNickname}
-                disabled={!isActivityDuplicateButton || !isValid}>
+                disabled={!isValid}>
                 중복확인
               </DuplicatedButton>
             }
@@ -407,12 +373,6 @@ const MyProfile = () => {
           저장
         </SaveButton>
       </ProfileForm>
-      {/*<ProfileImageModal
-        onDefault={handleDefaultProfile}
-        onSelectPhoto={handleCrop}
-        open={isOpenModal}
-        onClose={() => setIsOpenModal(false)}
-      />*/}
     </Container>
   );
 };
