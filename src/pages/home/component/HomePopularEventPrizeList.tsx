@@ -49,6 +49,7 @@ const HomePopularEventPrizeList = () => {
                   rank={index + 1}
                   textAlign={'left'}
                   isRank
+                  width="100px"
                   categoryId={item.keywordCategoryId}
                 />
               ))}
