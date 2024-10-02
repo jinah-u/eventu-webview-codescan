@@ -15,6 +15,7 @@ import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 import { useCustomLocation } from '../../../hooks/useCustomLocation';
 import { useParams } from 'react-router-dom';
 import { TERMS_CD } from '../../../constants/cs';
+import { FixedBottomContainer } from 'components/containers/FixedContainer';
 
 const CheckboxLabel = styled('span')({
   display: 'block',
@@ -26,12 +27,8 @@ const Highlight = styled('span')({
   color: eventUColor.blue50,
 });
 
-const ButtonWrapper = styled(Container)(({ theme }) => ({
-  position: 'fixed',
-  bottom: '0',
-  padding: '4px 20px !important',
-  width: '100%',
-  backgroundColor: 'white',
+const ButtonWrapper = styled(FixedBottomContainer)(({ theme }) => ({
+  backgroundColor: theme.palette.white.main,
 }));
 
 const PostNumFieldWrapper = styled('div')({

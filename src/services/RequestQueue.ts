@@ -18,6 +18,10 @@ export default class RequestQueue {
     this.arr.push(item);
   }
 
+  clear() {
+    this.arr = [];
+  }
+
   resolveQueue(token: TokenType): void {
     this.arr.forEach(p => {
       p.resolve(token);

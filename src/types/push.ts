@@ -57,12 +57,13 @@ export interface PushData {
   notificationClassification: NotificationClassification;
   notificationType: NotificationType;
   title: string;
-  body: string;
+  subtitle?: string;
+  body?: string;
   registerDtm?: string;
   notificationIconUrl?: string;
   notificationBannerImgUrl?: string;
   keyword?: string;
   pageMoveUrl?: string;
   deliveredDtm?: string;
-  readDtm?: number;
+  readDtm?: string;
 }

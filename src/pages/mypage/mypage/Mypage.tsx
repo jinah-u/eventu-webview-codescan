@@ -17,9 +17,10 @@ const Mypage = () => {
   const navigate = useCustomNavigate();
   const goInterestBrandPrize = () => navigate('/mypage/interest-brand-prize');
   const { data, isSuccess, refetch } = useCheckSession(true);
+
   const goModifyProfile = () => {
-    window.open('/mypage/profile');
-    //navigate('/mypage/profile');
+    //window.open('/mypage/profile');
+    navigate('/mypage/profile');
   };
 
   const goMemberClass = () => navigate('/mypage/member-class');
@@ -40,13 +41,10 @@ const Mypage = () => {
   }, [uc]);
 
   useEffect(() => {
-    const isOpenMarketing = Cookies.get('MarketingPushModal');
-    if (data?.code === '000000' && !isOpenMarketing) {
+    if (isSuccess) {
       postMessageService.postMessage({ type: 'open-marketing-push', payload: {} });
-      const expiresTimestamp = dayjs().add(2, 'day').set('hour', 0).set('minute', 0).toDate();
-      Cookies.set('MarketingPushModal', 'Y', { expires: expiresTimestamp });
     }
-  }, [data]);
+  }, [isSuccess]);
 
   useEffect(() => {
     const handleVisibilityChange = () => {

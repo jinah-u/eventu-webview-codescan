@@ -12,10 +12,10 @@ export const useGetMonthlyEventList = () => {
   });
 };
 
-export const useGetHomeMonthlyEventList = () => {
+export const useGetHomeMonthlyEvent = () => {
   return useQuery({
     queryKey: ['homeMonthlyEvent', 'list'],
-    queryFn: async () => await monthlyEventService.getHomeMonthlyEventList(),
+    queryFn: async () => await monthlyEventService.getHomeMonthlyEvent(),
     staleTime: 0,
   });
 };

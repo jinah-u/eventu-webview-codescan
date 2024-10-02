@@ -12,12 +12,12 @@ import { Report } from 'types/member';
 import { useEffect } from 'react';
 import { PostMessageService } from 'services';
 import { useModal } from 'hooks';
+import { FixedBottomContainer } from 'components/containers/FixedContainer';
 
 const Container = styled('div')`
   background: ${eventUColor.black2};
   display: flex;
   flex-direction: column;
-  position: absolute;
   min-height: 100vh;
 `;
 
@@ -57,12 +57,8 @@ const SelectionsWrapper = styled(RadioGroup)`
   background: ${eventUColor.white};
 `;
 
-const Footer = styled('div')`
+const Footer = styled(FixedBottomContainer)`
   background: ${eventUColor.white};
-  position: fixed;
-  bottom: 0;
-  width: 100%;
-  padding: 4px 20px 20px 20px;
 `;
 
 const AuthorReport = () => {

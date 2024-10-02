@@ -1,4 +1,5 @@
 import { Container, styled } from '@mui/material';
+import { FixedBottomContainer } from 'components/containers/FixedContainer';
 
 export const PageContainer = styled(Container)`
   min-height: 100dvh;
@@ -6,7 +7,6 @@ export const PageContainer = styled(Container)`
 `;
 
 export const FormContentContainer = styled(Container)`
-  height: calc(100dvh - 20px - 24px - 56px);
   padding: 0 20px !important;
   overflow-y: scroll;
   &::-webkit-scrollbar {
@@ -15,11 +15,8 @@ export const FormContentContainer = styled(Container)`
   text-align: center;
 `;
 
-export const FooterContainer = styled(Container)`
-  position: fixed;
-  bottom: 0;
-  width: 100%;
-  padding: 4px 20px 20px 20px !important;
+export const FooterContainer = styled(FixedBottomContainer)`
+  background-color: ${({ theme }) => theme.palette.white.main};
 `;
 
 export const Title = styled('span')(({ theme }) => ({
