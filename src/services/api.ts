@@ -111,7 +111,6 @@ class Api {
               if (postMessageService.isWebView) {
                 postMessageService.postMessage({ type: 'log-in', payload });
               } else {
-                // TODO
                 const uuid = v4();
                 window.open(
                   `${process.env.REACT_APP_REST_API_URL}/oauth2/authorization/kakao?uuid=${uuid}&platformId=4`,
@@ -139,6 +138,10 @@ class Api {
                         } else {
                           alert(response.messages.join('\n'));
                           clearToken();
+                          window.open(
+                            `${process.env.REACT_APP_REST_API_URL}/oauth2/authorization/kakao?uuid=${uuid}&platformId=4`,
+                            '_blank',
+                          );
                         }
                       })
                       .finally(() => {

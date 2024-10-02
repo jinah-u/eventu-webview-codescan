@@ -1,14 +1,14 @@
 import FeedCard from './FeedCard';
 import { SearchEventResponse } from 'Search';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import useSearchQuery from '../../../queries/useSearchQuery';
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { debounce, styled } from '@mui/material';
+import { styled } from '@mui/material';
 import HiddenCard from './HiddenCard';
 import { CardData, HiddenCardItem, RandomColor } from '../../../types/feed';
 import { useViewFeedQuery } from '../../../queries/useFeedQuery';
 import { useCheckSessionWithoutIntercept } from '../../../queries/useMemberQuery';
-import { useGetBanner, useGetFeedBanner } from '../../../queries/useBannerrQuery';
+import { useGetBanner } from '../../../queries/useBannerrQuery';
 import { Virtual } from 'swiper/modules';
 import useEventQuery from '../../../queries/useEventQuery';
 import { EventService } from '../../../services/eventService';
@@ -70,7 +70,7 @@ const FeedScroll = () => {
   const totalViewEventIds = [...new Set([...oldViewEventIdsArray, ...newViewEventIdsArray])];
 
   // 히든카드 상태값
-  const [point, setPoint] = useState(0);
+  /*const [point, setPoint] = useState(0);*/
 
   const { mutateAsync: viewFeedMutate } = useViewFeedQuery();
   const { mutateAsync: getInterestsMutate } = useEventQuery.useGetEventInterestListQuery();
@@ -79,7 +79,6 @@ const FeedScroll = () => {
   const checkSession = useCheckSessionWithoutIntercept(true);
   const isLogin = !checkSession.isLoading && !checkSession.isError;
   const bannerData = useGetBanner('201010', isLogin, !checkSession.isLoading);
-  const feedBanner = useGetFeedBanner();
 
   const slidesPerView = useMemo(() => {
     return window.innerHeight / (((window.innerWidth - 16) * 10) / 9 + 100);
@@ -102,9 +101,9 @@ const FeedScroll = () => {
         console.log('view feed requested.');
       });
     }
-    feedBanner.mutateAsync().then(async feedBanner => {
+    /*feedBanner.mutateAsync().then(async feedBanner => {
       if (point === 0) setPoint(feedBanner.result.point);
-    });
+    });*/
   }, []);
 
   useEffect(() => {
@@ -308,7 +307,6 @@ const FeedScroll = () => {
                     activeIndex={activeIndex}
                     scrollDirection={scrollDirection}
                     swiperRef={swiperRef}
-                    point={point}
                     index={index}
                   />
                 )}

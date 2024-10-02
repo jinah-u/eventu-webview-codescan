@@ -1,5 +1,5 @@
 import { styled } from '@mui/material';
-import React from 'react';
+import React, { useState } from 'react';
 import DefaultHiddenCard from './DefaultHiddenCard';
 import { HiddenCardItem } from '../../../types/feed';
 import LottieHiddenCard from './LottieHiddenCard';
@@ -15,7 +15,6 @@ interface HiddenCardProps {
   activeIndex: number;
   scrollDirection: 'up' | 'down' | null;
   swiperRef: React.MutableRefObject<any>;
-  point: number;
   index: number;
 }
 
@@ -40,9 +39,9 @@ const HiddenCard = ({
   activeIndex,
   scrollDirection,
   swiperRef,
-  point,
   index,
 }: HiddenCardProps) => {
+  const [point, setPoint] = useState(0);
   const service = new PostMessageService();
   const { externalBrowser } = usePostMessageHook(service);
   const feedBanner = useGetFeedBanner();
@@ -90,6 +89,7 @@ const HiddenCard = ({
         feedBanner.mutateAsync().then(async feedBanner => {
           let toastMsg = '';
           if (feedBanner.result.pointApplyOverYn === 'Y') {
+            setPoint(feedBanner.result.point);
             toastMsg = `히든 카드 발견! ${feedBanner.result.point}P 적립되었어요`;
             changeHiddenCardData(true);
           } else {
