@@ -54,7 +54,7 @@ declare module 'Search' {
     from: number;
     min_score: number;
     sort: Array<object>;
-    collapse?: any;
+    collapse?: object;
   }
 
   interface SearchQueryOptions extends SearchCommonOptions {

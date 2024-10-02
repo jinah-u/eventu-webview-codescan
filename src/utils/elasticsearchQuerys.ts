@@ -92,7 +92,7 @@ const searchQuery = ({
   }
 
   if (!!dedupeColumn) {
-    newQuery.collapse.field = dedupeColumn;
+    newQuery.collapse = { field: dedupeColumn };
   }
 
   return newQuery;
