@@ -55,6 +55,7 @@ class SearchService {
     keywordIds,
     eventIds,
     randomSeed,
+    isDedupe,
   }: SearchOptions) => {
     const path = `/${index}/search`;
 
@@ -71,6 +72,7 @@ class SearchService {
       eventIds: eventIds,
       index: index,
       randomSeed: randomSeed,
+      isDedupe: isDedupe,
     };
 
     return await this.api.post<any, any>(path, this.setSearchQuery(queryType, queryOptions), {
@@ -92,6 +94,7 @@ class SearchService {
     keywordIds,
     eventIds,
     randomSeed,
+    isDedupe,
   }: SearchOptions) => {
     const path = `/${index}/search`;
 
@@ -108,6 +111,7 @@ class SearchService {
       eventIds: eventIds,
       index: index,
       randomSeed: randomSeed,
+      isDedupe: isDedupe,
     };
 
     const response = await this.api.post<any, any>(

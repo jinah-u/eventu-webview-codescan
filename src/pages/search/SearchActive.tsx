@@ -47,6 +47,7 @@ const SearchActive = ({
         resultColumn: ['category_id', 'category_nm', 'keyword_id', 'keyword_nm'],
         searchWord: inputText,
         size: 5,
+        isDedupe: true,
       })
       .then(response => {
         if (response && response.code === '000000')

@@ -22,6 +22,7 @@ const searchQuery = ({
   shouldQuery,
   randomSeed, //피드용
   filterEventIds, //피드용
+  dedupeColumn,
 }: SearchQueryOptions) => {
   const newQuery: SearchQuery = {
     size: size || 20,
@@ -90,6 +91,10 @@ const searchQuery = ({
     }
   }
 
+  if (!!dedupeColumn) {
+    newQuery.collapse.field = dedupeColumn;
+  }
+
   return newQuery;
 };
 
@@ -101,6 +106,7 @@ export const wordSearchQuery = ({
   timestamp,
   searchWord,
   index,
+  isDedupe,
 }: WordSearchRequest) => {
   if (index === 'event') {
     const today = new Date();
@@ -120,6 +126,7 @@ export const wordSearchQuery = ({
         fields: ['event_nm', 'keyword_nms'],
       },
     };
+
     return searchQuery(newQuery);
   } else {
     const newQuery: SearchQueryOptions = {
@@ -134,6 +141,7 @@ export const wordSearchQuery = ({
         fields: ['keyword_nm'],
       },
     };
+    if (isDedupe) newQuery.dedupeColumn = 'keyword_nm.keyword';
     return searchQuery(newQuery);
   }
 };

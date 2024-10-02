@@ -24,6 +24,7 @@ declare module 'Search' {
   interface WordSearchRequest extends SearchCommonOptions {
     searchWord: string;
     index: SearchIndexType;
+    isDedupe?: boolean;
   }
 
   interface BrandPrizeRequest extends SearchCommonOptions {
@@ -53,6 +54,7 @@ declare module 'Search' {
     from: number;
     min_score: number;
     sort: Array<object>;
+    collapse?: any;
   }
 
   interface SearchQueryOptions extends SearchCommonOptions {
@@ -61,6 +63,7 @@ declare module 'Search' {
     shouldQuery?: ShouldQueryOptions;
     randomSeed?: number;
     filterEventIds?: number[];
+    dedupeColumn?: string;
   }
 
   interface SearchOptions extends SearchCommonOptions {
@@ -73,6 +76,7 @@ declare module 'Search' {
     keywordIds?: number[];
     eventIds?: number[];
     randomSeed?: number;
+    isDedupe?: boolean;
   }
 
   interface SortQueryOptions {
