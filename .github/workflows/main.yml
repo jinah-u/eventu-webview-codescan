@@ -8,7 +8,7 @@ on:
       - develop
       - release
 env:
-  node_version: 18
+  node_version: 20
   deploy_target: ${{ contains(github.ref, 'master') && 'production' || 'development' }}
   image_name: ${{ github.event.repository.name }}
   docker_registry: ghcr.io
@@ -26,7 +26,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.node_version }}
-          cache: 'yarn'
+          cache: "yarn"
 
       - run: yarn install --forozen-lockfile # optional, --immutable
 
