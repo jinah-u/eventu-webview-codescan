@@ -23,6 +23,7 @@ const SearchHeaderWrapper = styled('div')({
   width: '100%',
   backgroundColor: 'white',
   zIndex: 10,
+  maxWidth: 884,
 });
 const SearchHeaderContainer = styled('div')({
   display: 'flex',
