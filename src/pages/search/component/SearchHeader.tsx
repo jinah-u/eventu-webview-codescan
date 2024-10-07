@@ -13,7 +13,7 @@ interface SearchHeaderProps {
   setIsResearching: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-const SearchHeaderWrapper = styled('div')({
+const SearchHeaderWrapper = styled('div')(({ theme }) => ({
   position: 'fixed',
   top: 0,
   display: 'flex',
@@ -23,8 +23,13 @@ const SearchHeaderWrapper = styled('div')({
   width: '100%',
   backgroundColor: 'white',
   zIndex: 10,
-  maxWidth: 884,
-});
+  [theme.breakpoints.down('lg')]: {
+    maxWidth: 430,
+  },
+  [theme.breakpoints.up('lg')]: {
+    maxWidth: 884,
+  },
+}));
 const SearchHeaderContainer = styled('div')({
   display: 'flex',
   justifyContent: 'space-between',
