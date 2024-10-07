@@ -1,4 +1,4 @@
-import { Divider, Stack } from '@mui/material';
+import { Divider } from '@mui/material';
 import * as S from './home.style';
 import HavePoint from './HavePoint';
 import { EventUList } from 'components';
@@ -24,22 +24,22 @@ const Benefit = () => {
   const menuList: BenefitHomeList = [
     {
       description: { top: '하루에 2번! 잊지말고', bottom: '출석체크' },
-      icon: <S.LabelItemImg src={attendance} />,
+      icon: <S.LabelItemImg src={attendance} alt="출석" />,
       path: '/benefit/attendance',
     },
     {
       description: { top: '미션 수행하고 포인트 받기', bottom: '오늘의 미션' },
-      icon: <S.LabelItemImg src={mission} />,
+      icon: <S.LabelItemImg src={mission} alt="미션" />,
       path: '/benefit/today-of-mission',
     },
     {
       description: { top: '친구 1명 초대하면 1000P!', bottom: '친구초대!' },
-      icon: <S.LabelItemImg src={invite} />,
+      icon: <S.LabelItemImg src={invite} alt="초대" />,
       path: '/benefit/invite',
     },
     {
       description: { top: '스토리 확인하고 포인트 받기', bottom: '매거진' },
-      icon: <S.LabelItemImg src={magazine} />,
+      icon: <S.LabelItemImg src={magazine} alt="매거진" />,
       path: '/benefit/magazine',
     },
   ];
@@ -58,17 +58,17 @@ const Benefit = () => {
     <S.BenefitContainer>
       <S.Container>
         <HavePoint />
-        <S.LuckyPrizeButton onClick={() => navigate('/benefit/drawing')}>
+        <S.LuckyPrizeButton onClick={() => navigate('/benefit/drawing')} aria-label="행운경품 버튼">
           <S.ButtonLabelBox>
             <S.LabelTextBox>
               <S.TopText>포인트로 응모하는</S.TopText>
               <S.BottomText>행운경품</S.BottomText>
             </S.LabelTextBox>
-            <S.ItemImg src={rightArrow} width={24} />
+            <S.ItemImg src={rightArrow} width={24} alt="행운경품 화살표" />
           </S.ButtonLabelBox>
         </S.LuckyPrizeButton>
       </S.Container>
-      <Divider style={{ borderColor: 'white', margin: '9px 0' }} /> {/*FIXME :: CSS*/}
+      <Divider style={{ borderColor: 'white', margin: '9px 0' }} />
       <S.Container>
         <S.ListHeader>미션하고 포인트 받기!</S.ListHeader>
         <EventUList listType={'benefitHomeList'} display="flex">
