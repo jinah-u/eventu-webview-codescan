@@ -37,6 +37,7 @@ const ItemImgBox = styled('div')({
 const ItemImg = styled('img')({
   width: 72,
   height: 72,
+  borderRadius: 20,
 });
 const ItemContentsBox = styled('div')({
   width: '100%',

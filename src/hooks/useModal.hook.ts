@@ -135,7 +135,7 @@ const useModal = (service: PostMessageService) => {
         description: [{ content: '+10P' }, { content: '적립!' }, { content: 'coin2' }],
       },
       missionAllComplete: {
-        title: [{ content: '오늘의 미션 추가 적립' }],
+        title: [{ content: '오늘의 미션 완료' }],
         description: [{ content: '+50P' }, { content: '적립!' }, { content: 'coin2' }],
       },
     };
