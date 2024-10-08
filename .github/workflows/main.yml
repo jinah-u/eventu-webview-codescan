@@ -6,7 +6,6 @@ on:
       - master
       - refactor # deploy to production, but build with dev environment
       - develop
-      - release
 env:
   node_version: 20
   deploy_target: ${{ contains(github.ref, 'master') && 'production' || 'development' }}
