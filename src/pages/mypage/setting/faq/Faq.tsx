@@ -19,6 +19,9 @@ const S = {
     borderRadius: 40,
     padding: '12px 16px 12px 20px',
     gap: 4,
+    ':hover': {
+      backgroundColor: theme.palette.white.main,
+    },
   })),
   PenIcon: styled(PenIcon)(() => ({
     width: 20,
