@@ -1,6 +1,5 @@
 import { styled } from '@mui/material';
 import background from 'assets/images/pages/benefit/mission_primary_bg.png';
-import attendanceBackground from 'assets/images/pages/benefit/attendance_bg.png';
 
 export const Container = styled('div')(() => ({
   padding: '0 20px',

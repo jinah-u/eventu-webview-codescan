@@ -3,7 +3,6 @@ import { useDidMountEffect } from './useDidMountEffect';
 import { PostMessageService } from '../services';
 import { eventUColor } from '../constants/colors';
 import { useModal } from './index';
-import { useEffect } from 'react';
 
 type Params = {
   when: boolean;

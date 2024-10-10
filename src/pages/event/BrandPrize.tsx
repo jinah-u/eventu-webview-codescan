@@ -1,5 +1,4 @@
-// TODO: 브랜드 경품 페이지 작업자 :강위찬 이나영
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SearchService } from '../../services/searchService';
 import { SearchOptions, TabInfoItem } from 'Search';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -39,7 +38,7 @@ const BrandPrize = () => {
   const categoryId = Number(searchParams.get('categoryId')) || 0;
 
   const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
-  const [timestamp, setTimestamp] = useState<number>(Date.now());
+  const [timestamp] = useState<number>(Date.now());
 
   const { keywordCategories } = eventStore();
 
@@ -76,7 +75,7 @@ const BrandPrize = () => {
 
   const brandPrizes = useInfiniteQuery({
     queryKey: ['brandPrizes', categoryId, timestamp],
-    queryFn: ({ pageParam, queryKey }) => searchBrandPrizes(pageParam),
+    queryFn: ({ pageParam }) => searchBrandPrizes(pageParam),
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;

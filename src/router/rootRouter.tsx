@@ -1,6 +1,6 @@
 import { createBrowserRouter, RouteObject } from 'react-router-dom';
 import { RootLayout } from 'layouts';
-import { DesignSystem, Home, Notification, Search, WebViewInterfaceTest } from 'pages';
+import { Home, Notification, Search } from 'pages';
 import eventRoute from './eventRoute';
 import benefitRoute from './benefitRoute';
 import mypageRoute from './mypageRoute';
@@ -89,8 +89,6 @@ const customRouteList: CustomRouteObject[] = [
           isBottomTab: false,
         },
       },
-      { path: 'design-system', element: <DesignSystem /> },
-      { path: 'interface-test', element: <WebViewInterfaceTest /> },
       {
         path: 'notification',
         element: <Notification />,

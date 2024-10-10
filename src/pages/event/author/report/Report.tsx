@@ -68,12 +68,12 @@ const AuthorReport = () => {
   const { openConfirm, openAlert } = useModal(messageService);
   const memberId = Number(params.memberId);
   const { data } = useGetMemberProfile(memberId);
-  const { data: selections, isSuccess } = useGetReportSelections();
+  const { data: selections } = useGetReportSelections();
   const report = useReportMember();
   const {
     register,
     handleSubmit,
-    formState: { errors, isValid },
+    formState: { isValid },
     setValue,
     watch,
     trigger,

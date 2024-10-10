@@ -27,7 +27,7 @@ const SearchActive = ({
   setIsResearching,
   addRecentKeyword,
 }: SearchActiveProps) => {
-  const [searchParams, setSearchParms] = useSearchParams();
+  const [searchParams] = useSearchParams();
 
   const searchWordParam = searchParams.get('searchWord');
 

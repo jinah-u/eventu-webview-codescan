@@ -1,6 +1,6 @@
 import FeedCard from './FeedCard';
 import { SearchEventResponse } from 'Search';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import useSearchQuery from '../../../queries/useSearchQuery';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { styled } from '@mui/material';
@@ -11,7 +11,6 @@ import { useCheckSessionWithoutIntercept } from '../../../queries/useMemberQuery
 import { useGetBanner } from '../../../queries/useBannerrQuery';
 import { Virtual } from 'swiper/modules';
 import useEventQuery from '../../../queries/useEventQuery';
-import { EventService } from '../../../services/eventService';
 
 const colorPalette: RandomColor[] = ['blue', 'mint', 'pink'];
 
@@ -34,9 +33,6 @@ const BlockScreen = styled('div')({
   zIndex: 1000,
 });
 
-const windowWidth = window.innerWidth;
-const windowHeight = window.innerHeight;
-
 const FeedScroll = () => {
   const swiperRef = useRef<any>(null); // Swiper 인스턴스 참조
 
@@ -54,7 +50,7 @@ const FeedScroll = () => {
   const [scrollDirection, setScrollDirection] = useState<'up' | 'down' | null>(null);
 
   // 데이터 호출 상태값
-  const [timestamp, setTimestamp] = useState<number>(Date.now());
+  const [timestamp] = useState<number>(Date.now());
 
   // 랜덤 상태값
   const [randomSeed, setRandomSeed] = useState<number>(0);
@@ -70,12 +66,10 @@ const FeedScroll = () => {
   const totalViewEventIds = [...new Set([...oldViewEventIdsArray, ...newViewEventIdsArray])];
 
   // 히든카드 상태값
-  /*const [point, setPoint] = useState(0);*/
 
   const { mutateAsync: viewFeedMutate } = useViewFeedQuery();
   const { mutateAsync: getInterestsMutate } = useEventQuery.useGetEventInterestListQuery();
   const searchQuery = useSearchQuery.useGetSearchResultQuery();
-  const eventService = new EventService();
   const checkSession = useCheckSessionWithoutIntercept(true);
   const isLogin = !checkSession.isLoading && !checkSession.isError;
   const bannerData = useGetBanner('201010', isLogin, !checkSession.isLoading);

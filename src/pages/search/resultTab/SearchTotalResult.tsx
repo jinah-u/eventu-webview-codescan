@@ -67,7 +67,7 @@ const SearchTotalResult = ({
 }: SearchTotalResultProps) => {
   const navigate = useCustomNavigate();
 
-  const [searchParams, setSearchParms] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
 
   const handleClickViewMoreBtn = (value: number) => {

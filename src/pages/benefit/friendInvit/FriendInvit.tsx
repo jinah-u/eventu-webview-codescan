@@ -13,7 +13,6 @@ import { snackbarStore } from 'stores';
 import { useEffect, useState } from 'react';
 import { LinearProgress } from '@mui/material';
 import { ReactComponent as InviteMarker } from 'assets/icons/ico_invite_marker.svg';
-import { ProgressBarTitle, ProgressMarkerWrapper } from './friendInvite.style';
 
 const FriendInvit = () => {
   const messageService = new PostMessageService();
@@ -27,7 +26,7 @@ const FriendInvit = () => {
   const {
     register,
     handleSubmit,
-    formState: { errors, isValid },
+    formState: { isValid },
   } = useForm<InviteCodeRequest>({
     mode: 'onChange',
   });

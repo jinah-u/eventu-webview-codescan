@@ -39,14 +39,13 @@ const HiddenCard = ({
   activeIndex,
   scrollDirection,
   swiperRef,
-  index,
 }: HiddenCardProps) => {
   const [point, setPoint] = useState(0);
   const service = new PostMessageService();
   const { externalBrowser } = usePostMessageHook(service);
   const feedBanner = useGetFeedBanner();
   const { openToSnackbar } = snackbarStore();
-  const { id, color, isGavePoint, isShow } = hiddenCard;
+  const { id, color, isGavePoint } = hiddenCard;
 
   const changeHiddenCardData = (isGetPoint: boolean) => {
     const newHiddenCardData = { ...hiddenCardDatas };

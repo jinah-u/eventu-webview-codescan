@@ -1,7 +1,6 @@
 import { createQueryKeys } from '@lukemorales/query-key-factory';
 import BenefitService from 'services/benefitService';
 import { MagazineListRequest } from '../../types/magazine';
-import dayjs from 'dayjs';
 
 const service = new BenefitService();
 

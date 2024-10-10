@@ -1,6 +1,5 @@
 import { ButtonBase, styled } from '@mui/material';
 import AlertIcon from 'assets/icons/AlertIcon';
-import { EventUIconBtn } from 'components';
 import { eventStore } from 'stores';
 import defaultImg from 'assets/images/list/default_brand_prize_img.png';
 

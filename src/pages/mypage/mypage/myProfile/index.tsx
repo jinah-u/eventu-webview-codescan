@@ -118,7 +118,7 @@ const MyProfile = () => {
   const checkNickname = useCheckNickname();
   const updateProfile = useUpdateProfile();
   const uploadProfileImageFile = useUploadProfileImage();
-  const { openConfirm, openAlert } = useModal(postMessageService);
+  const { openAlert } = useModal(postMessageService);
   const { openCropBase64 } = useImgCrop(postMessageService);
   const [profileImageBase64, setProfileImageBase64] = useState<string | null>(null);
   const [availableNickname, setAvailableNickname] = useState<boolean>(false);

@@ -1,10 +1,10 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { IsShowProps, SearchEventResponse, SearchKeywordResponse } from 'Search';
 import useSearchQuery from '../../queries/useSearchQuery';
 import { useSearchParams } from 'react-router-dom';
 import SearchNoData from './component/SearchNoData';
 import SearchResultSelector from './resultTab/SearchResultSelector';
-import { debounce, styled } from '@mui/material';
+import { styled } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 
 interface SearchResultProps {
@@ -26,7 +26,7 @@ const SearchResult = ({
   setIsResearching,
   addRecentKeyword,
 }: SearchResultProps) => {
-  const [searchParams, setSearchParms] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
 
   const queryClient = useQueryClient();

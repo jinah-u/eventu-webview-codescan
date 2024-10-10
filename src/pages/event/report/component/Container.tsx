@@ -1,4 +1,4 @@
-import { Container, Paper, styled } from '@mui/material';
+import { Paper, styled } from '@mui/material';
 import { FixedBottomContainer } from 'components/containers/FixedContainer';
 
 export const Page = styled('div')`

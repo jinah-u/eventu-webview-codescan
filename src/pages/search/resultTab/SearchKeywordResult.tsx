@@ -1,4 +1,3 @@
-import React from 'react';
 import { styled } from '@mui/material';
 import { InfiniteScroll } from '../../../components';
 import SearchBrandPrizeItem from '../component/SearchBrandPrizeItem';
@@ -32,7 +31,7 @@ const ResultItemsWrapper = styled('div')({
 const SearchKeywordResult = ({ timestamp }: SearchKeywordResultProps) => {
   const navigate = useCustomNavigate();
 
-  const [searchParams, setSearchParms] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
 
   const searchService = new SearchService();

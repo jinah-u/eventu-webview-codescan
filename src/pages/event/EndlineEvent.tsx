@@ -2,7 +2,7 @@
 import ListTabs from '../../components/lists/ListTabs';
 import EventUTypography from '../../components/typography/EventUTypography';
 import { styled } from '@mui/material';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SearchService } from '../../services/searchService';
 import { SearchOptions, TabInfoItem } from 'Search';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -11,8 +11,7 @@ import dayjs from 'dayjs';
 import NoEventContainer from '../../components/lists/NoEventContainer';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import BaseBanner from '../../components/banners/BaseBanner';
-import { useCheckSession, useCheckSessionWithoutIntercept } from '../../queries/useMemberQuery';
-import { useGetBanner } from '../../queries/useBannerrQuery';
+import { useCheckSession } from '../../queries/useMemberQuery';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { eventStore } from '../../stores';
 import EventCardListSkeleton from '../../components/skeletons/EventCardListSkeleton';
@@ -39,8 +38,6 @@ const EventItemsWrapper = styled('div')({
 
 const EndlineEvent = () => {
   const checkSession = useCheckSession(true);
-  const isLogin = !checkSession.isLoading && !checkSession.isError;
-  const { data: bannerData } = useGetBanner('201007', isLogin, !checkSession.isLoading);
   const navigate = useCustomNavigate();
   const [searchParams] = useSearchParams();
   const webNavigate = useNavigate();
@@ -48,7 +45,7 @@ const EndlineEvent = () => {
   const applyTypeId = Number(searchParams.get('applyTypeId')) || 0;
 
   const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
-  const [timestamp, setTimestamp] = useState<number>(Date.now());
+  const [timestamp] = useState<number>(Date.now());
 
   const { applyTypes } = eventStore();
 
@@ -144,7 +141,7 @@ const EndlineEvent = () => {
         <EventUTypography typographyKey="body1B" colorKey="black90">
           <EventUTypography typographyKey="body1B" colorKey="brand50">
             {endlineEvents.data?.pages[0].total.value || 0}건
-          </EventUTypography>{' '}
+          </EventUTypography>
           이벤트
         </EventUTypography>
       </TitleWrapper>

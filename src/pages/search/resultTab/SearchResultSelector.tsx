@@ -35,7 +35,7 @@ const SearchResultSelector = ({
     { text: '이벤트', value: 2, count: totalEventCnt },
   ];
 
-  const [searchParams, setSearchParms] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const webNavigate = useNavigate();
 
   const searchWordParam = searchParams.get('searchWord');

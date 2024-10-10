@@ -1,6 +1,6 @@
 import { usePostMessage } from 'hooks';
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { messageStore } from 'stores';
 import { PostMessageService } from 'services';
 import useRouteInterceptor from './useRouteInterceptor';
@@ -9,7 +9,7 @@ const useReceiveMessage = () => {
   const service = new PostMessageService();
   const { route } = usePostMessage(service);
   const [isReceived, setIsReceived] = useState<boolean>(false);
-  const [data, setData] = useState<string>('');
+  const [data] = useState<string>('');
   const navigate = useNavigate();
 
   const { interceptAsync } = useRouteInterceptor();

@@ -1,6 +1,5 @@
 import { usePostMessage } from 'hooks';
 import { PostMessageService } from 'services';
-import { eventUColor } from '../constants/colors';
 
 export type TakePointModalType =
   | 'attendance'
@@ -18,12 +17,6 @@ export type RequestTakePointModal = Record<TakePointModalType, TakePointModalDat
 const useModal = (service: PostMessageService) => {
   const { modal } = usePostMessage(service);
   const openAlert = async ({ title, description, btns }: Modal.AlertModalData) => {
-    /*description.map(item => {
-      if (!item.fontWeight) item.fontWeight = '700';
-      if (!item.fontSize) item.fontSize = '18px';
-      if (!item.color) item.color = 'eventUColor.black90';
-      if (!item.fontFamily) item.fontFamily = 'Noto Sans KR';
-    });*/
     const result = await modal({
       modalType: 'alert',
       title,
@@ -33,13 +26,6 @@ const useModal = (service: PostMessageService) => {
     return result.payload.value ?? 'none';
   };
   const openConfirm = async ({ title, description, btns }: Modal.AlertModalData) => {
-    /*description.map(item => {
-      if (!item.fontWeight) item.fontWeight = '700';
-      if (!item.fontSize) item.fontSize = '18px';
-      if (!item.color) item.color = 'eventUColor.black90';
-      if (!item.fontFamily) item.fontFamily = 'Noto Sans KR';
-    });*/
-
     const result = await modal({
       modalType: 'confirm',
       title,

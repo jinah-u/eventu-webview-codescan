@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import MonthlyEventService from '../services/monthlyEventService';
-import { MyAddress, WinningAddress } from '../types/monthlyEvent';
+import { WinningAddress } from '../types/monthlyEvent';
 
 const monthlyEventService = new MonthlyEventService();
 

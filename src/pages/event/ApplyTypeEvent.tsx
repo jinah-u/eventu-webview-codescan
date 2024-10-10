@@ -1,7 +1,7 @@
 // TODO: 참여별 이벤트
 import { styled } from '@mui/material';
 import { EventCard, InfiniteScroll } from '../../components';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SearchOptions, TabInfoItem } from 'Search';
 import { SearchService } from '../../services/searchService';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -10,7 +10,7 @@ import ListTabs from '../../components/lists/ListTabs';
 import dayjs from 'dayjs';
 import NoEventContainer from '../../components/lists/NoEventContainer';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { eventStore } from '../../stores';
 import { useCheckSession } from 'queries/useMemberQuery';
 
@@ -43,7 +43,7 @@ const ApplyTypeEvent = () => {
   const applyTypeId = Number(searchParams.get('applyTypeId')) || 0;
 
   const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
-  const [timestamp, setTimestamp] = useState<number>(Date.now());
+  const [timestamp] = useState<number>(Date.now());
 
   const { applyTypes } = eventStore();
 
