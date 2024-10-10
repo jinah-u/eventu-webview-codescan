@@ -5,6 +5,7 @@ import { TextareaAutosizeProps } from 'react-textarea-autosize';
 export interface EventUComponentStyleProps {
   error?: boolean;
   correct?: boolean;
+  defaultText?: boolean;
 }
 export interface EventUSelectStyleProps extends EventUComponentStyleProps {
   selected?: boolean;

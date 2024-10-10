@@ -6,9 +6,12 @@ import CurrentPoint from './components/CurrentPoint';
 import SchedulePoints from './components/SchedulePoints';
 import PointHistoryList from './components/PointHistoryList';
 import dayjs from 'dayjs';
+import { Divider } from '@mui/material';
+
 interface InformationOfPointInterface extends InformationOfPointState {
   getVisiblePointHistory(): PointHistory[];
 }
+
 class InformationOfPoint implements InformationOfPointInterface {
   havePoint: number;
   getSchedulePoint: number;
@@ -41,7 +44,7 @@ const PointHistoryPage = () => {
   const [pointTypes, setPointTypes] = useState<PointType[]>([]);
   const { useGetInformationOfPoint, useGetPointTypes } = usePointQuery();
   const { data: typeData } = useGetPointTypes();
-  const { data: historyData } = useGetInformationOfPoint();
+  const { data: historyData, isLoading } = useGetInformationOfPoint();
   useEffect(() => {
     console.log(typeData?.result);
     if (typeData?.result) {
@@ -67,9 +70,11 @@ const PointHistoryPage = () => {
           extinctSchedulePoint={information.extinctSchedulePoint}
         />
       </S.PointParts>
+      <Divider style={{ margin: 0, borderWidth: 4 }} />
       <PointHistoryList
         pointHistoryList={information.getVisiblePointHistory()}
         pointTypes={pointTypes}
+        isLoading={isLoading}
       />
     </S.Container>
   );

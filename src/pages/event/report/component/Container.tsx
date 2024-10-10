@@ -1,4 +1,5 @@
 import { Paper, styled } from '@mui/material';
+import { FixedBottomContainer } from 'components/containers/FixedContainer';
 
 export const Page = styled('div')`
   min-height: 100dvh;
@@ -6,7 +7,6 @@ export const Page = styled('div')`
 `;
 
 export const Content = styled('div')`
-  height: calc(100dvh - (8px + 56px));
   overflow-y: scroll;
   padding: 20px;
 
@@ -15,10 +15,7 @@ export const Content = styled('div')`
   }
 `;
 
-export const Footer = styled('div')`
-  padding: 4px 20px;
-  height: 56px;
-`;
+export const Footer = styled(FixedBottomContainer)``;
 
 export const SelectionGroup = styled('div')`
   display: flex;

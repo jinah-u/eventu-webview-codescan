@@ -1,22 +1,27 @@
-import { Divider, List, ListItem, styled } from '@mui/material';
+import { List, ListItem, styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
-import { ReactComponent as PointIcon } from 'assets/icons/icon_point_black.svg';
+import { ReactComponent as PointIcon } from 'assets/icons/drawing_point.svg';
+import giftImg from 'assets/images/pages/gift2.png';
 import dayjs from 'dayjs';
 import { ExplainFooter, PointCard } from 'components';
 import PotinBottomSheet from './component/PotinBottomSheet';
-import { useState } from 'react';
-import { useApplyDrawing, useGetDrawing } from '../../../queries/useDrawingQuery';
+import { useEffect, useState } from 'react';
+import {
+  useApplyDrawing,
+  useGetDrawing,
+  useGetDrawingWiningUnconfirmed,
+} from '../../../queries/useDrawingQuery';
 import usePointQuery from '../../../queries/usePointQuery';
 import { DrawingResponse } from '../../../types/drawing';
 import CompleteBottomSheet from './component/CompleteBottomSheet';
+import { PostMessageService } from '../../../services';
+import { useModal } from '../../../hooks';
+import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
+import { snackbarStore } from '../../../stores';
 
 const Container = styled('div')`
   padding: 20px;
   background-color: ${eventUColor.black2};
-`;
-
-const ContainerDivider = styled(Divider)`
-  margin: 0;
 `;
 
 const MyPointWrapper = styled('div')`
@@ -28,11 +33,12 @@ const MyPointWrapper = styled('div')`
 `;
 
 const MyPointLabel = styled('span')`
-  color: ${eventUColor.black70};
+  color: ${eventUColor.black50};
+  font-family: 'Noto Sans KR';
   font-size: 14px;
   font-style: normal;
-  font-weight: 400;
-  line-height: 24px;
+  font-weight: 700;
+  line-height: 24px; /* 171.429% */
 `;
 
 const MyPointCnt = styled('span')`
@@ -50,10 +56,14 @@ const MyPointCnt = styled('span')`
 
 const SubTitle = styled('span')`
   color: ${eventUColor.black90};
+  font-family: 'Noto Sans KR';
   font-size: 18px;
   font-style: normal;
-  font-weight: 400;
-  line-height: 32px;
+  font-weight: 700;
+  line-height: 25px;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
 `;
 
 const PointItem = styled(ListItem)`
@@ -62,7 +72,12 @@ const PointItem = styled(ListItem)`
 `;
 
 const Drawing = () => {
-  const { data } = useGetDrawing();
+  const postMessageService = new PostMessageService();
+  const { openToSnackbar } = snackbarStore();
+  const { openAlert } = useModal(postMessageService);
+  const navigate = useCustomNavigate();
+  const { data, refetch: refetchGetDrawing } = useGetDrawing();
+  const { data: isUnconfirmed } = useGetDrawingWiningUnconfirmed();
   const apply = useApplyDrawing();
   const { useGetCurrentHavePoint } = usePointQuery();
   const { data: myPoint, refetch: refetchHavePoint } = useGetCurrentHavePoint();
@@ -80,7 +95,6 @@ const Drawing = () => {
   };
 
   const openComplete = (quantity: number) => {
-    setIsOpenComplete(true);
     if (!drawingItem) return;
 
     apply
@@ -89,10 +103,15 @@ const Drawing = () => {
         applyQuantity: quantity,
       })
       .then(response => {
-        console.warn(response);
+        if (response.code !== '000000') {
+          openToSnackbar(response.messages.join('\n'));
+        } else {
+          setIsOpenComplete(true);
+        }
       })
       .finally(() => {
         refetchHavePoint();
+        refetchGetDrawing();
       });
   };
 
@@ -100,20 +119,47 @@ const Drawing = () => {
     setIsOpenComplete(false);
   };
 
+  useEffect(() => {
+    setTimeout(() => {
+      (async () => {
+        if (isUnconfirmed) {
+          if (postMessageService.isWebView) {
+            await openAlert({
+              title: [{ content: '행운경품 당첨!' }],
+              description: [
+                {
+                  content: '행운경품 당첨 소식이 있습니다.\n' + '어떤 경품인지 확인해볼까요?',
+                },
+              ],
+              btns: [{ title: '확인', btnType: 'primaryFilled' }],
+            });
+          } else {
+            alert('행운경품 당첨!');
+          }
+
+          navigate('/benefit/drawing/winning');
+        }
+      })();
+    }, 200);
+  }, [isUnconfirmed]);
+
   return (
     <>
       <MyPointWrapper>
         <MyPointLabel>보유포인트</MyPointLabel>
-        <MyPointCnt>
-          <PointIcon />
-          {(myPoint?.result.point || 0).toLocaleString()}
-        </MyPointCnt>
+        <MyPointCnt>{(myPoint?.result.point || 0).toLocaleString()}p</MyPointCnt>
       </MyPointWrapper>
       <Container>
         <SubTitle>
-          적립한 포인트로
-          <br />
-          원하는 경품을 응모해보세요!
+          <span>
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              적립한 포인트로 <PointIcon />
+            </div>
+            <div>원하는 경품을 응모해보세요!</div>
+          </span>
+          <span>
+            <img src={giftImg} alt="경품 이미지" style={{ height: '54px' }} />
+          </span>
         </SubTitle>
         <List>
           {data?.result.list.map(item => (
@@ -121,8 +167,8 @@ const Drawing = () => {
               <PointCard
                 title={item.drawingNm}
                 nesesaryPoint={item.applyPoint}
-                numberOfApplied={item.totalApplyQuantity}
-                numberOfWinners={item.applyLimitQuantity}
+                numberOfApplied={item.applyLimitQuantity - item.totalApplyQuantity}
+                numberOfWinners={item.quantity}
                 endDt={dayjs(item.endDtm * 1000)}
                 image={item.imgUrl}
                 description={item.drawingNm}
@@ -132,10 +178,9 @@ const Drawing = () => {
           ))}
         </List>
       </Container>
-      <ContainerDivider />
       <Container>
         <ExplainFooter
-          title="설명제목"
+          title="당첨 경품(쿠폰) 유의사항"
           contents={[
             <>
               물품형 교환권을 기재된 상품이 아닌 타 상품으로 교환 시, 쿠폰 가격 이상의 타 상품으로
@@ -163,7 +208,7 @@ const Drawing = () => {
             <>당첨자 선정은 추첨 방식으로 공정히 진행됩니다.</>,
             <>
               추첨 및 당첨자 안내는 마감일 기준 7일 이내에 당첨이력 조회 페이지를 통해 확인
-              가능하며,  미당첨일 시 당첨이력 조회 페이지에 노출되지 않습니다.
+              가능하며, 미당첨일 시 당첨이력 조회 페이지에 노출되지 않습니다.
             </>,
             <>
               당첨 상품이 5만 원을 초과하는 경우, 제세공과금(22%)은 당첨자 본인이 부담합니다.

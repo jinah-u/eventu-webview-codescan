@@ -7,6 +7,9 @@ import { Event } from 'types/event';
 import { dateTimeUtils } from 'utils';
 import verifiedBadgeSrc from 'assets/images/pages/event/verified_badge.png';
 import { UseQueryResult } from '@tanstack/react-query';
+import { useState } from 'react';
+import { HeartIcon } from 'assets/icons/HeartIcon';
+import { useThrottle } from 'hooks/useThrottle';
 
 const S = {
   Containers: {
@@ -56,20 +59,22 @@ interface TitleProps {
 const Title = ({ eventDetail }: TitleProps) => {
   const eventId = eventDetail.data?.eventId || 0;
   const { openToSnackbar } = snackbarStore();
+  const [shouldShowLottie, setShouldShowLottie] = useState<boolean>(false);
+  const throttle = useThrottle();
 
   const interest = useEventQuery.useGetEventInterestQuery(eventId);
   const { mutateAsync: setInterest } = useEventQuery.useSetEventInterestQuery(eventId);
 
-  const onClickInterest = async () => {
+  const onClickInterest = throttle(() => {
     const { interestYn } = interest.data!;
+    setShouldShowLottie(true);
 
-    if (interestYn === 'Y') {
-      await setInterest(false);
-    } else {
-      await setInterest(true);
-      openToSnackbar('관심 이벤트로 등록되었어요');
-    }
-  };
+    interestYn === 'Y'
+      ? setInterest(false)
+      : setInterest(true).then(() => {
+          openToSnackbar('관심 이벤트로 등록되었어요');
+        });
+  }, 500);
 
   return (
     <S.Containers.Title>
@@ -82,7 +87,11 @@ const Title = ({ eventDetail }: TitleProps) => {
             <EventUTypography typographyKey="body2" colorKey="black90">
               <S.Containers.Interests>
                 <S.Wrappers.HeartIcon onClick={onClickInterest}>
-                  <EventDetailHeartLottie isPressed={interest.data.interestYn === 'Y'} />
+                  {shouldShowLottie ? (
+                    <EventDetailHeartLottie isPressed={interest.data.interestYn === 'Y'} />
+                  ) : (
+                    <HeartIcon filled={interest.data.interestYn === 'Y'} />
+                  )}
                 </S.Wrappers.HeartIcon>
                 {eventDetail.data.eventInterests}
               </S.Containers.Interests>
@@ -104,17 +113,11 @@ const Title = ({ eventDetail }: TitleProps) => {
               </>
             )}
             <EventUTypography typographyKey="body2" colorKey="black50">
-              마감
+              마감 {dateTimeUtils.YYYYMMDD(eventDetail.data.eventEndDt)}
             </EventUTypography>
-            <EventUTypography typographyKey="body2" colorKey="black90">
-              {dateTimeUtils.YYYYMMDD(eventDetail.data.eventEndDt)}
-            </EventUTypography>
-            <S.Dividers.Vertical />
+            <span style={{ width: '12px' }}></span> {/*FIXME :: CSS*/}
             <EventUTypography typographyKey="body2" colorKey="black50">
-              조회수
-            </EventUTypography>
-            <EventUTypography typographyKey="body2" colorKey="black90">
-              {eventDetail.data.eventViews}
+              조회수 {eventDetail.data.eventViews}
             </EventUTypography>
           </S.Containers.TitleLine3>
         </>

@@ -1,13 +1,11 @@
 import Api from './api';
 import {
   BrandPrizeRequest,
-  EventApplyType,
   PopularKeyword,
   RecommendKeyword,
   SearchOptions,
   SearchQueryType,
   WordSearchRequest,
-  SearchByEventIdRequest,
   EventRequest,
   FeedRequest,
 } from 'Search';
@@ -24,8 +22,8 @@ class SearchService {
   api: Api;
 
   constructor() {
-    this.api = new Api(`${process.env.REACT_APP_REST_API_URL}/v1`);
-    // this.api = new Api('http://localhost:8080/v1');
+    this.api = new Api(`${process.env.REACT_APP_REST_API_URL}/v1/search`);
+    // this.api = new Api('http://localhost:8080/v1/search');
   }
 
   setSearchQuery = (queryType: SearchQueryType, queryOptions: any) => {
@@ -52,9 +50,12 @@ class SearchService {
     timestamp,
     searchWord,
     applyTypeId,
+    categoryId,
     keywordId,
+    keywordIds,
     eventIds,
     randomSeed,
+    isDedupe,
   }: SearchOptions) => {
     const path = `/${index}/search`;
 
@@ -65,10 +66,13 @@ class SearchService {
       timestamp: timestamp,
       searchWord: searchWord,
       applyTypeId: applyTypeId,
+      categoryId: categoryId,
       keywordId: keywordId,
+      keywordIds: keywordIds,
       eventIds: eventIds,
       index: index,
       randomSeed: randomSeed,
+      isDedupe: isDedupe,
     };
 
     return await this.api.post<any, any>(path, this.setSearchQuery(queryType, queryOptions), {
@@ -85,9 +89,12 @@ class SearchService {
     timestamp,
     searchWord,
     applyTypeId,
+    categoryId,
     keywordId,
+    keywordIds,
     eventIds,
     randomSeed,
+    isDedupe,
   }: SearchOptions) => {
     const path = `/${index}/search`;
 
@@ -98,10 +105,13 @@ class SearchService {
       timestamp: timestamp,
       searchWord: searchWord,
       applyTypeId: applyTypeId,
+      categoryId: categoryId,
       keywordId: keywordId,
+      keywordIds: keywordIds,
       eventIds: eventIds,
       index: index,
       randomSeed: randomSeed,
+      isDedupe: isDedupe,
     };
 
     const response = await this.api.post<any, any>(
@@ -114,17 +124,6 @@ class SearchService {
 
     if (response.code === '000000') {
       return response.result.hits;
-    } else {
-      throw new Error(response.messages.join(', '));
-    }
-  };
-
-  //이후 전역으로 바꾸고 삭제 가능성 있음
-  getEventApplyTypes = async (keywordId?: number) => {
-    const path = `/eventApplyType`;
-    const response = await this.api.get<EventApplyType[]>(path);
-    if (response.code === '000000') {
-      return response.result;
     } else {
       throw new Error(response.messages.join(', '));
     }

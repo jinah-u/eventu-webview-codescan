@@ -1,13 +1,15 @@
 import { styled } from '@mui/material';
 
-export const Container = styled('div')(({ theme }) => ({}));
-export const PointParts = styled('div')(({ theme }) => ({
+export const Container = styled('div')(() => ({
+  height: '101vh',
+}));
+export const PointParts = styled('div')(() => ({
   display: 'grid',
-  gap: 14,
+  gap: 20,
   padding: 20,
   marginBottom: 7,
 }));
-export const CurrentPointContainer = styled('div')(({ theme }) => ({
+export const CurrentPointContainer = styled('div')(() => ({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
@@ -16,7 +18,7 @@ export const Label = styled('span')(({ theme }) => ({
   ...theme.typography.body2,
   color: theme.palette.black60.main,
 }));
-export const PointBox = styled('div')(({ theme }) => ({
+export const PointBox = styled('div')(() => ({
   display: 'flex',
   alignItems: 'center',
   gap: 8,
@@ -26,7 +28,7 @@ export const Point = styled('span')(({ theme }) => ({
   color: theme.palette.black90.main,
   lineHeight: '24px',
 }));
-export const SchedulePointContainer = styled('div')(({ theme }) => ({
+export const SchedulePointContainer = styled('div')(() => ({
   display: 'grid',
   gridTemplateColumns: 'repeat(2, 1fr)',
   gap: 14,
@@ -50,22 +52,22 @@ export const SchedulePoint = styled('span')(({ theme }) => ({
   gap: 4,
   alignItems: 'center',
 }));
-export const PointHistoryListContainer = styled('div')(({ theme }) => ({}));
+export const PointHistoryListContainer = styled('div')(() => ({}));
 export const ListTitle = styled('div')(({ theme }) => ({
   ...theme.typography.subHeadingB,
   color: theme.palette.black90.main,
-  margin: '0 0 20px 20px',
+  margin: '16px 20px',
 }));
 export const ListItem = styled('div')(({ theme }) => ({
   padding: '20px 0',
   borderBottom: `1px solid ${theme.palette.black6.main}`,
 }));
-export const ItemContainer = styled('div')(({ theme }) => ({
+export const ItemContainer = styled('div')(() => ({
   padding: '0 20px',
   display: 'flex',
   justifyContent: 'space-between',
 }));
-export const ItemLabelBox = styled('div')(({ theme }) => ({
+export const ItemLabelBox = styled('div')(() => ({
   display: 'flex',
   flexDirection: 'column',
   gap: 4,

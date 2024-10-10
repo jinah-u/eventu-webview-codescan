@@ -4,8 +4,8 @@ import BenefitService, { RecordHistoryRequest } from '../services/benefitService
 
 const useAttendanceQuery = () => {
   const service = new BenefitService();
-  const useGetInformationOfAttendance = () => {
-    return useQuery({ ...benefitQueryKeys.getInformationOfAttendance() });
+  const useGetInformationOfAttendance = (date: number) => {
+    return useQuery({ ...benefitQueryKeys.getInformationOfAttendance(date) });
   };
 
   const useRequestTodayOfAttendance = () => {

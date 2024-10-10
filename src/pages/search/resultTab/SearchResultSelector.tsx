@@ -13,6 +13,7 @@ interface SearchResultSelectorProps extends IsShowProps {
   totalBrandPrizeCnt: number;
   totalEventCnt: number;
   timestamp: number;
+  isPending: boolean;
 }
 
 const SearchResultSelectorContainer = styled('div')<IsShowProps>(({ isShow }) => ({
@@ -26,6 +27,7 @@ const SearchResultSelector = ({
   totalEventCnt,
   isShow,
   timestamp,
+  isPending,
 }: SearchResultSelectorProps) => {
   const tabInfo = [
     { text: '전체', value: 0 },
@@ -33,7 +35,7 @@ const SearchResultSelector = ({
     { text: '이벤트', value: 2, count: totalEventCnt },
   ];
 
-  const [searchParams, setSearchParms] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const webNavigate = useNavigate();
 
   const searchWordParam = searchParams.get('searchWord');
@@ -42,7 +44,7 @@ const SearchResultSelector = ({
   useEffect(() => {
     const initialActiveTab =
       !totalBrandPrizeCnt || !totalEventCnt ? (!totalBrandPrizeCnt ? 2 : 1) : 0;
-    handleClickTab(initialActiveTab);
+    if (!!searchWordParam) handleClickTab(initialActiveTab);
   }, [totalBrandPrizeResults, totalEventResults]);
 
   // 스크롤 초기화
@@ -70,6 +72,7 @@ const SearchResultSelector = ({
           totalEventResults={totalEventResults}
           totalBrandPrizeCnt={totalBrandPrizeCnt}
           totalEventCnt={totalEventCnt}
+          isPending={isPending}
         />
       )}
       {activeTab === 1 && <SearchKeywordResult timestamp={timestamp} />}

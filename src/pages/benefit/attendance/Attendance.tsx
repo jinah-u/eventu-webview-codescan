@@ -10,18 +10,30 @@ import { PostMessageService } from 'services';
 import useAttendanceQuery from 'queries/useAttendanceQuery';
 import ContinualAttendance from './components/ContinualAttendance';
 import { attendanceStore } from 'stores';
+import attendanceBackground from '../../../assets/images/pages/benefit/attendance_bg.png';
+import { styled } from '@mui/material';
+
+const HeadBox = styled(C.HeadBox)`
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  background: center / cover no-repeat url(${attendanceBackground});
+  min-height: 232px;
+`;
+
 const Attendance = () => {
   const service = new PostMessageService();
   const { openTakePoint } = useModal(service);
   const { informationOfAttendance, setAttendance } = attendanceStore(state => state);
   const { useGetInformationOfAttendance, useRequestTodayOfAttendance } = useAttendanceQuery();
-  const { data } = useGetInformationOfAttendance();
+  const { data } = useGetInformationOfAttendance(dayjs().unix());
   useEffect(() => {
     if (data?.result) {
       setAttendance(data.result);
     }
   }, [data]);
-  const { mutateAsync } = useRequestTodayOfAttendance();
+  const { mutateAsync, isPending } = useRequestTodayOfAttendance();
   const dateRange = () => {
     const today = dayjs();
     const startDate = today.startOf('week').add(1, 'day').format('YY.MM.DD (ddd)');
@@ -29,30 +41,33 @@ const Attendance = () => {
     return `${startDate} ~ ${endDate}`;
   };
   const handleAttendanceClick = async () => {
-    if (informationOfAttendance.attendanceCount === 7) return;
+    if (informationOfAttendance.attendanceCount === 7 || isPending) return;
     const { code, result } = await mutateAsync();
     if (code === '000000') {
       setAttendance(result);
       await openTakePoint('attendance');
     }
   };
+
   return (
-    <C.Container>
-      <C.HeadBox>
+    <>
+      <HeadBox>
         <S.HeadTitle>매주 돌아오는 출석 이벤트</S.HeadTitle>
         <S.HeadDateRange>{dateRange()}</S.HeadDateRange>
-      </C.HeadBox>
-      <ThisWeekAttendance
-        attendanceCount={informationOfAttendance.attendanceCount}
-        isTodayCompleted={informationOfAttendance.attendanceToday}
-        attendanceClick={handleAttendanceClick}
-      />
-      <ContinualAttendance handleModalOpen={openTakePoint} />
-      <ExplainFooter
-        title={explainFooterText['attendance'].title}
-        contents={explainFooterText['attendance'].contents}
-      />
-    </C.Container>
+        <ThisWeekAttendance
+          attendanceCount={informationOfAttendance.attendanceCount}
+          isTodayCompleted={informationOfAttendance.attendanceToday}
+          attendanceClick={handleAttendanceClick}
+        />
+      </HeadBox>
+      <C.Container>
+        <ContinualAttendance handleModalOpen={openTakePoint} />
+        <ExplainFooter
+          title={explainFooterText['attendance'].title}
+          contents={explainFooterText['attendance'].contents}
+        />
+      </C.Container>
+    </>
   );
 };
 export default Attendance;

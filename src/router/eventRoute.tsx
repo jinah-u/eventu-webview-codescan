@@ -110,7 +110,7 @@ const eventRoute: CustomRouteObject = {
       element: <BrandPrize />,
       routeEvent: {
         path: '/mypage/interest-brand-prize',
-        title: '관심 브랜드/경품',
+        title: '브랜드/경품',
         eventType: 'push',
         direction: 'left',
         leftBtn: { type: 'back' },
@@ -148,10 +148,10 @@ const eventRoute: CustomRouteObject = {
       },
     },
     {
-      path: 'popular/:keywordId',
+      path: 'popular',
       element: <PopularBrandPrize />,
       routeEvent: {
-        path: '/event/popular/:keywordId',
+        path: '/event/popular',
         title: '인기 브랜드/경품',
         eventType: 'push',
         direction: 'left',
@@ -166,7 +166,7 @@ const eventRoute: CustomRouteObject = {
       element: <PopularBrandPrizeTotal />,
       routeEvent: {
         path: '/event/popular/total',
-        title: '참여별 이벤트',
+        title: '인기 브랜드/경품',
         eventType: 'push',
         direction: 'left',
         leftBtn: { type: 'back' },

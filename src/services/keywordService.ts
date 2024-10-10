@@ -6,20 +6,29 @@ class KeywordService extends Api {
   }
 
   requestGetInterestKeywords = async () => {
-    const { result } = await this.get<Keyword.Keyword[]>('/interest');
+    const { result, code, messages } = await this.get<Keyword.Keyword[]>('/interest');
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
     return result;
   };
 
   requestGetIsInterestKeywordById = async (keywordId: number) => {
-    const { result } = await this.get<Keyword.Request.Interest>(`/${keywordId}/interest`);
+    const { result, code, messages } = await this.get<Keyword.Request.Interest>(
+      `/${keywordId}/interest`,
+    );
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
     return result;
   };
 
   requestSetInterest = async (keywordId: number, isInterest: boolean) => {
-    const { result } = await this.post<null, Keyword.Request.Interest>(`/${keywordId}/interest`, {
+    return await this.post<null, Keyword.Request.Interest>(`/${keywordId}/interest`, {
       interestYn: isInterest ? 'Y' : 'N',
     });
-    return result;
   };
 }
 

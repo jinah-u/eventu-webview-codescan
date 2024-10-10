@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import SearchActive from './SearchActive';
 import SearchResult from './SearchResult';
 import { useSearchParams } from 'react-router-dom';
@@ -11,18 +11,20 @@ const SearchContiner = styled('div')<{ isBackColor: boolean }>(({ isBackColor, t
 }));
 
 const Search = () => {
-  const [searchParams, setSearchParms] = useSearchParams();
+  const [searchParams] = useSearchParams();
 
   const searchWordParam = searchParams.get('searchWord');
   const recentRecords = localStorage.getItem('recent-keywords');
   const allRecentKeywords: string[] = !!recentRecords ? JSON.parse(recentRecords) : [];
 
-  const [inputText, setInputText] = useState<string>(!!searchWordParam ? searchWordParam : '');
+  const [inputText, setInputText] = useState<string>(
+    !!searchWordParam && searchWordParam !== 'null' ? searchWordParam : '',
+  );
   const [isResearching, setIsResearching] = useState<boolean>(false);
   const [recentKeywords, setRecentKeywords] = useState<string[]>(allRecentKeywords.slice(0, 10));
 
   useEffect(() => {
-    if (!!searchWordParam && !isResearching) {
+    if (!!searchWordParam && searchWordParam !== 'null' && !isResearching) {
       setInputText(searchWordParam);
     }
   }, [isResearching, searchWordParam]);

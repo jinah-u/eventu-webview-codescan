@@ -22,11 +22,17 @@ const ImgIndicator = styled('div')(({ theme }) => ({
   ...theme.typography.descriptionB,
   color: theme.palette.common.white,
   background: 'rgba(0,0,0,0.6)',
-  borderRadius: 20,
+  borderRadius: '10px',
   width: 'fit-content',
   margin: 8,
   padding: '4px 8px',
 }));
+
+const PointCardWarpper = styled(Card)`
+  padding-bottom: 16px;
+  padding-top: 16px;
+`;
+
 const PointCardImg = styled('div')<{ backgroundImg: string }>(({ theme, backgroundImg }) => ({
   borderRadius: '20px',
   minWidth: 280,
@@ -34,15 +40,15 @@ const PointCardImg = styled('div')<{ backgroundImg: string }>(({ theme, backgrou
   width: '100%',
   background: `center / cover no-repeat url(${backgroundImg})`,
 }));
-const PointCardBottomBox = styled('div')({ display: 'flex', flexDirection: 'column', gap: '6px' });
+const PointCardBottomBox = styled('div')({ display: 'flex', flexDirection: 'column', gap: '2px' });
 const PointCardBotTopBox = styled('div')({ display: 'flex', justifyContent: 'space-between' });
 const PointCardBotBottomBox = styled('div')({ display: 'flex', gap: '8px' });
 const NesesaryPointDisplay = styled('span')(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
   backgroundColor: theme.palette.brand50.main,
-  padding: '5px 12px',
-  borderRadius: '16px',
+  padding: '5px 16px',
+  borderRadius: '50px',
 }));
 
 const CountdownContainer = styled('span')({
@@ -100,7 +106,7 @@ const Countdown = ({ endDt, onFinish }: CountdownProps) => {
   return (
     <CountdownContainer>
       <CoutdownTimeWrapper typographyKey="number6">
-        {countdown.days <= 0 ? (
+        {countdown.days > 0 ? (
           <span>D-{countdown.days}</span>
         ) : (
           <span>
@@ -128,7 +134,7 @@ const PointCard = ({
     return numberOfWinners > 0 ? `${numberOfWinners}명` : '100%';
   };
   return (
-    <Card {...props}>
+    <PointCardWarpper {...props}>
       <PointCardContent>
         <EventUTypography typographyKey="body1M">{title}</EventUTypography>
         <PointCardImg backgroundImg={image}>
@@ -152,7 +158,7 @@ const PointCard = ({
           </PointCardBotBottomBox>
         </PointCardBottomBox>
       </PointCardContent>
-    </Card>
+    </PointCardWarpper>
   );
 };
 export default PointCard;

@@ -6,12 +6,13 @@ import EventUTypography from '../../components/typography/EventUTypography';
 import { EventCard, InfiniteScroll } from '../../components';
 import dayjs from 'dayjs';
 import NoEventContainer from '../../components/lists/NoEventContainer';
-import React, { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { SearchOptions } from 'Search';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { SearchService } from '../../services/searchService';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useCustomNavigate } from '../../hooks/useCustomNavigate';
+import TrackingService from '../../services/trackingService';
 
 const PopularBrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -33,72 +34,28 @@ const TitleWrapper = styled('div')({
   height: '64px',
 });
 const EventListWrapper = styled('div')({
-  padding: '0 20px 24px',
+  padding: '0 20px 65px',
 });
 const EventItemsWrapper = styled('div')({
   display: 'grid',
   rowGap: '16px',
   marginBottom: '16px',
 });
+const DivideLine = styled(Divider)({
+  borderWidth: '4px',
+});
 
 const PopularBrandPrize = () => {
-  const [searchParmas] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const navigate = useCustomNavigate();
-  const listContentsRef = useRef<HTMLDivElement>(null);
+  const webNavigate = useNavigate();
+  const selectedKeywordId = Number(searchParams.get('keywordId')) || 0;
 
-  const selectedKeywordId = Number(searchParmas.get('keywordId')) || 0;
-
-  const [timestamp, setTimestamp] = useState<number>(Date.now());
+  const [timestamp] = useState<number>(Date.now());
 
   const popularKeywords = useSearchQuery.useGetPopularKeywords();
   const searchService = new SearchService();
-
-  // 스크롤 초기화
-  useEffect(() => {
-    setTimeout(() => window.scrollTo(0, 0), 0);
-  }, [selectedKeywordId]);
-
-  // 스크롤 제어
-  useEffect(() => {
-    // 불러오기
-    const xPosition = sessionStorage.getItem(`list-scroll-x`);
-    if (!!xPosition) setTimeout(() => listContentsRef.current?.scrollTo(Number(xPosition), 0), 0);
-
-    // 저장
-    const handleScroll = () =>
-      !!listContentsRef.current &&
-      sessionStorage.setItem(`list-scroll-x`, listContentsRef.current.scrollLeft.toString());
-    listContentsRef.current?.addEventListener('scroll', handleScroll);
-
-    return () => {
-      listContentsRef.current?.removeEventListener('scroll', handleScroll);
-    };
-  }, [listContentsRef]);
-
-  const searchEndlineEvents = async (pageParam: number) => {
-    const searchOptions: SearchOptions = {
-      index: 'event',
-      queryType: 'endlineEvent',
-      resultColumn: [
-        'event_id',
-        'event_nm',
-        'apply_type_id',
-        'apply_type_nm',
-        'apply_platform_id',
-        'apply_platform_nm',
-        'event_start_dt',
-        'event_end_dt',
-        'keyword_nms',
-        'thumbnail_img_url',
-      ],
-      timestamp: timestamp,
-    };
-    return searchService.getInfinitySearchResults({
-      ...searchOptions,
-      start: pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10,
-      size: pageParam === 1 ? 20 : 10,
-    });
-  };
+  const trackingService = new TrackingService();
 
   const searchKindsOfEvents = async (pageParam: number) => {
     const searchOptions: SearchOptions = {
@@ -116,10 +73,15 @@ const PopularBrandPrize = () => {
         'keyword_ids',
         'keyword_nms',
         'thumbnail_img_url',
+        'total_apply_member_cnt',
       ],
       timestamp: timestamp,
-      keywordId: selectedKeywordId,
     };
+    if (selectedKeywordId === 0 && !!popularKeywords.data) {
+      searchOptions.keywordIds = popularKeywords.data.map(el => el.keywordId);
+    } else {
+      searchOptions.keywordId = selectedKeywordId;
+    }
     return searchService.getInfinitySearchResults({
       ...searchOptions,
       start: pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10,
@@ -128,12 +90,8 @@ const PopularBrandPrize = () => {
   };
 
   const popularBrandPrizeEvents = useInfiniteQuery({
-    queryKey:
-      selectedKeywordId > 0
-        ? ['popularBrandPrizeEvents', selectedKeywordId, timestamp]
-        : ['endlineEvents', timestamp],
-    queryFn: ({ pageParam, queryKey }) =>
-      selectedKeywordId > 0 ? searchKindsOfEvents(pageParam) : searchEndlineEvents(pageParam),
+    queryKey: ['popularBrandPrizeEvents', selectedKeywordId, timestamp],
+    queryFn: ({ pageParam, queryKey }) => searchKindsOfEvents(pageParam),
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;
@@ -145,11 +103,18 @@ const PopularBrandPrize = () => {
       }
     },
     staleTime: 1000 * 60 * 10,
+    enabled: !!popularKeywords.data,
   });
 
   const handleClickBrandPrize = (keywordId: number) => {
-    if (selectedKeywordId === keywordId) navigate(`/event/popular`);
-    else navigate(`/event/popular?keywordId=${keywordId}`);
+    if (selectedKeywordId === keywordId) {
+      webNavigate(`/event/popular`);
+    } else {
+      const cur = `/event/popular${selectedKeywordId > 0 ? `?keywordId=${selectedKeywordId}` : ''}`;
+      const to = `/event/popular?keywordId=${keywordId}`;
+      trackingService.track({ cur: cur, to: to });
+      webNavigate(to);
+    }
   };
 
   const handleMoveToTotal = () => {
@@ -163,10 +128,21 @@ const PopularBrandPrize = () => {
   return (
     <PopularBrandPrizeContainer>
       <>
-        <ListContents ref={listContentsRef}>
+        <ListContents>
           {popularKeywords.data?.map((popularKeyword, index) => (
             <BrandPrizeItem
               key={popularKeyword.popularKeywordId}
+              ref={
+                selectedKeywordId === popularKeyword.keywordId
+                  ? elem =>
+                      elem &&
+                      elem.scrollIntoView({
+                        inline: 'start',
+                        block: 'center',
+                        behavior: 'smooth',
+                      })
+                  : null
+              }
               rank={index + 1}
               title={popularKeyword.keywordNm}
               image={popularKeyword.thumbnailImgUrl}
@@ -174,6 +150,8 @@ const PopularBrandPrize = () => {
               isRank
               isSelect={selectedKeywordId === popularKeyword.keywordId}
               onClick={() => handleClickBrandPrize(popularKeyword.keywordId)}
+              categoryId={popularKeyword.keywordCategoryId}
+              width="100px"
             />
           ))}
         </ListContents>
@@ -186,7 +164,7 @@ const PopularBrandPrize = () => {
           </EventUBtn>
         </BtnContainer>
       </>
-      <Divider />
+      <DivideLine />
       <InfiniteScroll useInfiniteQueryResult={popularBrandPrizeEvents}>
         {popularBrandPrizeEvents.data?.pages[0].total.value > 0 ? (
           <>
@@ -208,14 +186,11 @@ const PopularBrandPrize = () => {
                         key={eventData.event_id}
                         image={eventData.thumbnail_img_url}
                         eventNm={eventData.event_nm}
-                        participants={0}
+                        participants={eventData.total_apply_member_cnt}
                         eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
-                        prizeList={[
-                          eventData.apply_platform_nm || '',
-                          ...(eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []),
-                          eventData.apply_type_nm || '',
-                        ]}
-                        eventApplyType={0}
+                        prizeList={eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []}
+                        eventApplyType={eventData.apply_type_id}
+                        eventApplyPlatform={eventData.apply_platform_id}
                         onClick={() => goEventDetailPage(eventData.event_id)}
                       />
                     );

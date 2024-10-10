@@ -7,7 +7,7 @@ import relativeTime from 'dayjs/plugin/relativeTime';
 import updateLocale from 'dayjs/plugin/updateLocale';
 import duration from 'dayjs/plugin/duration';
 import minMax from 'dayjs/plugin/minMax';
-import { string } from 'yup';
+import customParseFormat from 'dayjs/plugin/customParseFormat';
 import React from 'react';
 
 type DifferenceUnit = 'day' | 'hour' | 'minute' | 'second';
@@ -30,7 +30,6 @@ const dateTimeUtils: DateTimeUtils = {
   init() {
     // 한국어로 설정
     dayjs.locale('ko');
-    console.log('locale : ' + dayjs().locale());
     // 로케일 업데이트 플러그인 추가
     dayjs.extend(updateLocale);
     dayjs.updateLocale('ko', {
@@ -38,7 +37,6 @@ const dateTimeUtils: DateTimeUtils = {
     });
     // 오늘인지 확인하는 플러그인 추가
     dayjs.extend(isTody);
-    console.log('is today', dayjs().isToday());
     // 범위 확인 플러그인 추가
     dayjs.extend(isBetween);
     // 날짜 형식 지원 플러그인 추가
@@ -46,9 +44,9 @@ const dateTimeUtils: DateTimeUtils = {
     console.log(dayjs().format('LLLL'));
     // 상대 시간 플러그인 추가
     dayjs.extend(relativeTime);
-    console.log(dayjs().add(12, 'days').add(23, 'hours').fromNow(true));
     dayjs.extend(duration);
     dayjs.extend(minMax);
+    dayjs.extend(customParseFormat);
   },
   today() {
     return dayjs();

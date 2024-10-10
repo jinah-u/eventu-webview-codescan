@@ -9,12 +9,13 @@ export const HomeContentContainer = styled('div')`
   display: flex;
   flex-direction: column;
   & > * {
-    padding: 32px 0;
+    padding: 32px 20px;
   }
   & > * + * {
-    border-top: 1px solid ${({ theme }) => theme.palette.black6.main};
+    border-top: 8px solid ${({ theme }) => theme.palette.black6.main};
   }
 
+  margin-top: 4px;
   margin-bottom: calc(70px - 32px);
 `;
 

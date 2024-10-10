@@ -721,9 +721,7 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
     },
     // chip 컴포넌트 설정
     MuiChip: {
-      defaultProps: {
-        clickable: true,
-      },
+      defaultProps: {},
       styleOverrides: {
         root: {
           fontSize: '12px',

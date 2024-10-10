@@ -14,14 +14,15 @@ import { snackbarStore } from 'stores';
 import { useEffect, useState } from 'react';
 import useDetailModal from './component/modal/useDetailModal.hook';
 import { PostMessageService } from 'services';
-import { ReactComponent as CheckIcon } from 'assets/icons/ico_check.svg';
+import { ReactComponent as CheckIcon } from 'assets/icons/ico-animation-check.svg';
 import useTimer from 'hooks/useTimer.hook';
 import ApplyTooltip from './component/tooltip/ApplyTooltip';
 import useVisibilityChange from 'hooks/useVisibilityChange.hook';
 import { usePostMessage } from 'hooks';
 import EventDetailHeader from './component/header/Header';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import { useGetMemberProfile } from 'queries/useMemberQuery';
+import { useEventLink } from 'hooks/useEventLink';
+import { useThrottle } from 'hooks/useThrottle';
 
 const EventDetailPage = () => {
   const msgService = new PostMessageService();
@@ -32,11 +33,12 @@ const EventDetailPage = () => {
 
   const { openToSnackbar } = snackbarStore();
   const { shareSheet } = usePostMessage(msgService);
-  const { openAlertNotFound, openModalEventLink } = useDetailModal(msgService);
+  const { openAlertNotFound } = useDetailModal(msgService);
   const { start: startTooltipTimer, isCounting: isTooltipOpen } = useTimer({
     timeMillis: 3000,
   });
   const { visibleCount, hideCount } = useVisibilityChange({});
+  const throttle = useThrottle();
 
   const eventDetail = useEventQuery.useGetEventDetailQuery(eventId);
   const isApplyStatus = useEventQuery.useGetIsEventApplyQuery(eventId);
@@ -44,12 +46,13 @@ const EventDetailPage = () => {
   const eventLinkHistory = useEventQuery.useGetEventLinkHistoryQuery(eventId);
   const { mutateAsync: registerLinkHistory } =
     useEventQuery.useRegisterEventLinkHistoryQuery(eventId);
-  const memberProfile = useGetMemberProfile(eventDetail.data?.registerMemberId || 0);
 
   const isLinked = !!eventLinkHistory.data && eventLinkHistory.data.length > 0;
   const [isLinkedThisTime, setIsLinkedThisTime] = useState(false);
   const isApplied = isApplyStatus.data?.applyYn === 'Y';
   const [isAppliedThisTime, setIsAppliedThisTime] = useState(false);
+
+  const eventLink = useEventLink(msgService);
 
   // open tooltip
   useEffect(() => {
@@ -62,7 +65,7 @@ const EventDetailPage = () => {
 
       startTooltipTimer();
     })();
-  }, [isApplied, isAppliedThisTime, isLinkedThisTime, visibleCount, hideCount, startTooltipTimer]);
+  }, [isApplied, isAppliedThisTime, isLinkedThisTime, visibleCount, hideCount]);
 
   useEffect(() => {
     if (!eventDetail.isLoading && !eventDetail.data) {
@@ -70,17 +73,17 @@ const EventDetailPage = () => {
         navigate(-1);
       });
     }
-  }, [eventDetail.data, eventDetail.isLoading, navigate, openAlertNotFound]);
+  }, [eventDetail.data, eventDetail.isLoading]);
 
-  // handlers
-  const handleClickLink = async () => {
-    await registerLinkHistory();
-    await openModalEventLink(eventDetail.data!.eventApplyUrl);
+  const handleClickLink = throttle(async () => {
+    const hasOpened = await eventLink.open(eventDetail.data!.eventApplyUrl);
+    if (hasOpened) {
+      await registerLinkHistory();
+      setIsLinkedThisTime(true);
+    }
+  }, 500);
 
-    setIsLinkedThisTime(true);
-  };
-
-  const handleClickApply = async () => {
+  const handleClickApply = throttle(async () => {
     const result = await setApplyStatus(!isApplied);
     const earnedPoint = result.earnedPoint;
 
@@ -90,7 +93,7 @@ const EventDetailPage = () => {
         earnedPoint ? `이벤트 참여완료! ${earnedPoint}P 적립되었어요` : `이벤트 참여완료!`,
       );
     }
-  };
+  }, 500);
 
   const handleClickShare = async () => {
     const content = '[이벤트U] 세상의 모든 이벤트';
@@ -101,7 +104,7 @@ const EventDetailPage = () => {
 
   return (
     <>
-      {!eventDetail.isLoading && (
+      {eventDetail.data && (
         <Container.PageContainer>
           <Container.ContentContainer>
             <EventDetailHeader eventDetail={eventDetail} />
@@ -114,17 +117,17 @@ const EventDetailPage = () => {
             </EventDetailStack>
           </Container.ContentContainer>
           <Container.FooterContainer>
-            <EventUIconBtn onClick={handleClickShare} outline style={{ width: 56, height: 56 }}>
+            <EventUIconBtn onClick={handleClickShare} style={{ width: 56, height: 56 }}>
               <ShareIcon />
             </EventUIconBtn>
             <ApplyTooltip open={isTooltipOpen}>
               <EventUBtn
                 disabled={!isLinked}
                 onClick={handleClickApply}
-                buttontype="primaryOutline"
+                buttontype="primaryFilled2"
                 fullWidth>
                 참여완료
-                {isApplied && <CheckIcon width={20} height={20} />}
+                {isApplied && <CheckIcon width={16} height={16} />}
               </EventUBtn>
             </ApplyTooltip>
             <EventUBtn

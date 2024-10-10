@@ -13,7 +13,7 @@ const QnaDetailPage = () => {
   const { data: qnaCategories } = useCsQuery.useGetQnaCategoriesQuery();
   const { data: qnaDetail } = useCsQuery.useGetQnaDetailQuery(qnaId);
 
-  const isWaitingForAnswer = qnaDetail?.result.qnaStatusCd !== QNA_STATUS_CD.답변완료;
+  const isWaitingForAnswer = qnaDetail?.result.qnaStatusCd !== QNA_STATUS_CD.COMPLETED;
 
   const navigate = useCustomNavigate();
   const handleButtonClick = () => navigate(-1);
@@ -42,11 +42,19 @@ const QnaDetailPage = () => {
               />
             </EventUField>
             <EventUField light title="문의 내용">
-              <EventUTextarea disabled value={qnaDetail.result.questionContent} />
+              <EventUTextarea
+                disabled
+                value={qnaDetail.result.questionContent}
+                style={{ color: eventUColor.black90 }}
+              />
             </EventUField>
             {!!qnaDetail.result.answerContent && (
               <EventUField light title="문의 답변">
-                <EventUTextarea disabled value={qnaDetail.result.answerContent} />
+                <EventUTextarea
+                  disabled
+                  value={qnaDetail.result.answerContent}
+                  style={{ color: eventUColor.black90 }}
+                />
               </EventUField>
             )}
           </S.ContentContainer>

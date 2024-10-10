@@ -1,18 +1,7 @@
-import axios, { AxiosRequestConfig } from 'axios';
-import Api, { EventURestResponse } from './api';
-import {
-  InviteCodeRequest,
-  InviteCodeResponse,
-  MyProfile,
-  ModifyProfile,
-  MemberProfile,
-  ReportSelections,
-  Report,
-  PassCertRequest,
-  Token,
-} from 'types/member';
+import Api from './api';
+
 import { Page } from 'types/pagination';
-import { Banner } from '../types/banner';
+import { Banner, FeedBanner } from '../types/banner';
 
 class MemberService extends Api {
   constructor() {
@@ -25,6 +14,10 @@ class MemberService extends Api {
 
   getBannerSession = (bannerTypeCd: string) => {
     return this.get<Page<Banner>>(`/v1/banners/${bannerTypeCd}`);
+  };
+
+  getFeedBanner = () => {
+    return this.get<FeedBanner>(`/v1/banners/feed`);
   };
 }
 

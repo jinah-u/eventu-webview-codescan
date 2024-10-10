@@ -1,4 +1,4 @@
-import { Divider, Stack } from '@mui/material';
+import { Stack } from '@mui/material';
 import { ItemImg } from './todayOfMission.style';
 import TodayOfMissionPrimary from './components/TodayOfMissionPrimary';
 import MissionListItem, { MissionListItemProps } from './components/MissionListItem';
@@ -11,8 +11,9 @@ import feed from 'assets/images/pages/benefit/item_feed.png';
 import { missionStore } from '../../../stores';
 import useMissionQuery from '../../../queries/useMissionQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import dayjs from 'dayjs';
 
-type MissionList = MissionListItemProps[];
+type MissionList = Omit<MissionListItemProps, 'isPending'>[];
 const TodayOfMission = () => {
   const service = new PostMessageService();
   const { useGetInformationOfMission, useRequestMissionReward } = useMissionQuery();
@@ -38,10 +39,14 @@ const TodayOfMission = () => {
       completed: false,
     },
   ]);
-  const { data } = useGetInformationOfMission();
-  const { mutateAsync } = useRequestMissionReward();
+  const {
+    data,
+    isPending: isInfoPending,
+    isSuccess: isGetInfoSuccess,
+  } = useGetInformationOfMission(dayjs().unix());
+  const { mutateAsync, isPending } = useRequestMissionReward();
   useEffect(() => {
-    if (data) {
+    if (data && isGetInfoSuccess) {
       setInformationOfMission(data.result);
     }
   }, [data, setInformationOfMission]);
@@ -70,11 +75,11 @@ const TodayOfMission = () => {
       }),
     );
   }, [informationOfMission]);
-  useEffect(() => {
-    console.log(list);
-  }, [list]);
   const navigate = useCustomNavigate();
   const handleComplete = async (index: number) => {
+    if (isInfoPending || isPending) {
+      return;
+    }
     let pointTypeCode = 9;
     if (!list[index].completed) {
       console.log('이동');
@@ -86,7 +91,7 @@ const TodayOfMission = () => {
           navigate('/event');
           break;
         case 2:
-          navigate('feed');
+          navigate('/feed');
           break;
       }
       return;
@@ -103,21 +108,37 @@ const TodayOfMission = () => {
     }
   };
   const handleCompleteAll = async () => {
+    if (isPending) {
+      return;
+    }
     const { code, result } = await mutateAsync({ pointTypeCode: 12 });
     if (code === '000000') {
       setInformationOfMission(result);
       await openTakePoint('missionAllComplete');
+
+      service.postMessage({
+        type: 'open-marketing-push',
+        payload: {
+          title: '매일 적립하는 포인트 혜택을 알려드려요!',
+          subTitle: '놓치면 아쉬운 신규 이벤트와 혜택을 푸시로 받아보세요',
+        },
+      });
     }
   };
   return (
-    <Stack divider={<Divider style={{ margin: 0 }} />}>
+    <Stack>
       <TodayOfMissionPrimary
         disabled={!informationOfMission.todayOfMission.completed}
         completed={informationOfMission.todayOfMission.rewardReceived}
         handleOnClick={handleCompleteAll}
       />
       {list.map((mission, index) => (
-        <MissionListItem {...mission} handleOnClick={() => handleComplete(index)} key={index} />
+        <MissionListItem
+          {...mission}
+          isPending={isInfoPending}
+          handleOnClick={() => handleComplete(index)}
+          key={index}
+        />
       ))}
     </Stack>
   );

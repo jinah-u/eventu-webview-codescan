@@ -17,6 +17,11 @@ declare module Keyword {
   type KeywordCategory = {
     keywordCategoryId: number;
     keywordCategoryNm: string;
+    categoryImageUrl: string;
     displayOrder: number;
+  };
+
+  type InterestKeyword = Keyword & {
+    interestYn: 'Y' | 'N';
   };
 }

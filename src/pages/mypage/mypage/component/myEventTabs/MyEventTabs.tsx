@@ -3,7 +3,7 @@ import { EventCard, EventUTypography } from 'components';
 import ListTabs from 'components/lists/ListTabs';
 import dayjs from 'dayjs';
 import useEventQuery from 'queries/useEventQuery';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import * as S from './MyEventTabs.style';
 import { snackbarStore } from 'stores';
 import { Event } from 'types/event';
@@ -23,29 +23,6 @@ const MyEventTabs = () => {
   const navigate = useCustomNavigate();
   const { openToSnackbar } = snackbarStore();
 
-  useEffect(() => {
-    const storedValue = sessionStorage.getItem(`my-event-activetab`);
-    storedValue && setActiveTab(Number(storedValue));
-  }, []);
-
-  // 스크롤 제어 [start]
-  useEffect(() => {
-    const handleScroll = () =>
-      sessionStorage.setItem(`my-event-scroll-${activeTab}`, window.scrollY.toString());
-
-    window.addEventListener('scroll', handleScroll);
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, [activeTab]);
-
-  useEffect(() => {
-    const yPosition = sessionStorage.getItem(`my-event-scroll-${activeTab}`);
-    if (!!yPosition) setTimeout(() => window.scrollTo({ left: 0, top: Number(yPosition) }), 0);
-  }, [activeTab]);
-  // 스크롤 제어 [end]
-
   const handleClickCard = (item: Event.Response.List) => {
     if (!!item && item.deleteYn === 'N' && item.blockYn === 'N') {
       navigate(`/event/${item.eventId}`);
@@ -54,11 +31,8 @@ const MyEventTabs = () => {
     }
   };
 
-  const handleClickTab = (clickedTab: unknown) => {
-    if (typeof clickedTab === 'number') {
-      sessionStorage.setItem(`my-event-activetab`, clickedTab.toString());
-      setActiveTab(clickedTab);
-    }
+  const handleClickTab = (clickedTab: number) => {
+    setActiveTab(clickedTab);
   };
 
   return (
@@ -68,7 +42,7 @@ const MyEventTabs = () => {
           <S.TabsHeaderTitle>마이이벤트</S.TabsHeaderTitle>
           <S.TabsHeaderTotal>전체 {total}개</S.TabsHeaderTotal>
         </S.TabsHeaderDesc>
-        <ListTabs activeTab={activeTab} setActiveTab={handleClickTab} tabInfo={tabInfo} />
+        <ListTabs activeTab={activeTab} onClick={handleClickTab} tabInfo={tabInfo} />
       </S.TabsHeader>
       <S.TabContentContainer>
         {!!total ? (

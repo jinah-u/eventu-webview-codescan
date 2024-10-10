@@ -6,6 +6,8 @@ import { EventCard } from '../../../components';
 import dayjs from 'dayjs';
 import { useSearchParams } from 'react-router-dom';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import SearchBrandSkeleton from '../../../components/skeletons/SearchBrandSkeleton';
+import EventCardListSkeleton from '../../../components/skeletons/EventCardListSkeleton';
 
 interface SearchTotalResultProps {
   handleClickTab: (activeTab: number) => void;
@@ -13,6 +15,7 @@ interface SearchTotalResultProps {
   totalEventResults: SearchEventResponse[];
   totalBrandPrizeCnt: number;
   totalEventCnt: number;
+  isPending: boolean;
 }
 
 const SearchResultListContainer = styled('div')({
@@ -49,6 +52,10 @@ const ViewMoreBtn = styled('button')(({ theme }) => ({
 const HighLight = styled('span')(({ theme }) => ({
   color: theme.palette.brand50.main,
 }));
+const DivideLine = styled(Divider)({
+  margin: '0 0 32px',
+  borderBottomWidth: 'medium',
+});
 
 const SearchTotalResult = ({
   handleClickTab,
@@ -56,10 +63,11 @@ const SearchTotalResult = ({
   totalEventResults,
   totalBrandPrizeCnt,
   totalEventCnt,
+  isPending,
 }: SearchTotalResultProps) => {
   const navigate = useCustomNavigate();
 
-  const [searchParams, setSearchParms] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
 
   const handleClickViewMoreBtn = (value: number) => {
@@ -76,66 +84,75 @@ const SearchTotalResult = ({
 
   return (
     <>
-      {totalBrandPrizeCnt > 0 && (
-        <SearchResultListContainer style={{ marginTop: '102px', paddingTop: '16px' }}>
-          <ResultTitle>브랜드/경품</ResultTitle>
-          <ResultItemsWrapper dataValue={1}>
-            {totalBrandPrizeResults?.map(result => {
-              const brandPrizeData = result as SearchKeywordResponse;
-              return (
-                <SearchBrandPrizeItem
-                  key={brandPrizeData.keyword_id}
-                  categoryNm={brandPrizeData.category_nm}
-                  keywordNm={brandPrizeData.keyword_nm}
-                  thumbnailImgUrl={brandPrizeData.thumbnail_img_url}
-                  onClick={() => goBrandPrizeDetailPage(brandPrizeData.keyword_id)}
-                />
-              );
-            })}
-          </ResultItemsWrapper>
-          {totalBrandPrizeCnt > 4 && (
-            <ViewMoreBtnWrapper>
-              <ViewMoreBtn onClick={() => handleClickViewMoreBtn(1)}>
-                <HighLight>{searchWordParam}</HighLight>&nbsp;검색결과 더보기
-              </ViewMoreBtn>
-            </ViewMoreBtnWrapper>
-          )}
-        </SearchResultListContainer>
-      )}
-      {totalBrandPrizeCnt > 0 && totalEventCnt > 0 && <Divider style={{ margin: '0 0 32px' }} />}
-      {totalEventCnt > 0 && (
-        <SearchResultListContainer>
-          <ResultTitle>이벤트</ResultTitle>
-          <ResultItemsWrapper dataValue={2}>
-            {totalEventResults?.map(result => {
-              const eventData = result as SearchEventResponse;
-              return (
-                <EventCard
-                  key={eventData.event_id}
-                  image={eventData.thumbnail_img_url}
-                  eventNm={eventData.event_nm}
-                  participants={0}
-                  eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
-                  prizeList={[
-                    eventData.apply_platform_nm || '',
-                    ...(eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []),
-                    eventData.apply_type_nm || '',
-                  ]}
-                  eventApplyType={0}
-                  onClick={() => goEventDetailPage(eventData.event_id)}
-                />
-              );
-            })}
-          </ResultItemsWrapper>
-          {totalEventCnt > 4 && (
-            <ViewMoreBtnWrapper>
-              <ViewMoreBtn onClick={() => handleClickViewMoreBtn(2)}>
-                <HighLight>{searchWordParam}</HighLight>&nbsp;검색결과 더보기
-              </ViewMoreBtn>
-            </ViewMoreBtnWrapper>
-          )}
-        </SearchResultListContainer>
-      )}
+      <SearchResultListContainer style={{ marginTop: '102px', paddingTop: '16px' }}>
+        <ResultTitle>브랜드/경품</ResultTitle>
+        {isPending ? (
+          <SearchBrandSkeleton />
+        ) : (
+          <>
+            {totalBrandPrizeCnt > 0 && (
+              <ResultItemsWrapper dataValue={1}>
+                {totalBrandPrizeResults?.map(result => {
+                  const brandPrizeData = result as SearchKeywordResponse;
+                  return (
+                    <SearchBrandPrizeItem
+                      key={brandPrizeData.keyword_id}
+                      categoryNm={brandPrizeData.category_nm}
+                      keywordNm={brandPrizeData.keyword_nm}
+                      thumbnailImgUrl={brandPrizeData.thumbnail_img_url}
+                      onClick={() => goBrandPrizeDetailPage(brandPrizeData.keyword_id)}
+                    />
+                  );
+                })}
+              </ResultItemsWrapper>
+            )}
+            {totalBrandPrizeCnt > 4 && (
+              <ViewMoreBtnWrapper>
+                <ViewMoreBtn onClick={() => handleClickViewMoreBtn(1)}>
+                  <HighLight>{searchWordParam}</HighLight>&nbsp;검색결과 더보기
+                </ViewMoreBtn>
+              </ViewMoreBtnWrapper>
+            )}
+          </>
+        )}
+      </SearchResultListContainer>
+      {totalBrandPrizeCnt > 0 && totalEventCnt > 0 && <DivideLine />}
+      <SearchResultListContainer>
+        <ResultTitle>이벤트</ResultTitle>
+        {isPending ? (
+          <EventCardListSkeleton listSize={2} isSearch />
+        ) : (
+          <>
+            {totalEventCnt > 0 && (
+              <ResultItemsWrapper dataValue={2}>
+                {totalEventResults?.map(result => {
+                  const eventData = result as SearchEventResponse;
+                  return (
+                    <EventCard
+                      key={eventData.event_id}
+                      image={eventData.thumbnail_img_url}
+                      eventNm={eventData.event_nm}
+                      participants={eventData.total_apply_member_cnt || 0}
+                      eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
+                      prizeList={eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []}
+                      eventApplyType={eventData.apply_type_id || 0}
+                      eventApplyPlatform={eventData.apply_platform_id}
+                      onClick={() => goEventDetailPage(eventData.event_id)}
+                    />
+                  );
+                })}
+              </ResultItemsWrapper>
+            )}
+            {totalEventCnt > 4 && (
+              <ViewMoreBtnWrapper>
+                <ViewMoreBtn onClick={() => handleClickViewMoreBtn(2)}>
+                  <HighLight>{searchWordParam}</HighLight>&nbsp;검색결과 더보기
+                </ViewMoreBtn>
+              </ViewMoreBtnWrapper>
+            )}
+          </>
+        )}
+      </SearchResultListContainer>
     </>
   );
 };

@@ -9,17 +9,20 @@ import { useState } from 'react';
 import { Box, Collapse } from '@mui/material';
 import ApplyUrlInfoBanner from './component/banner/ApplyUrlInfoBanner';
 import { eventUColor } from 'constants/colors';
-import { ValidationError } from 'yup';
 import { snackbarStore } from 'stores';
 import { ReactComponent as InfoIcon } from 'assets/icons/ico_info.svg';
 import ShieldImgSrc from 'assets/images/list/shield_checked.png';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useCustomLocation } from 'hooks/useCustomLocation';
+import { useCheckSession } from 'queries/useMemberQuery';
 
 /**
  * 이벤트 응모 URL 검사 페이지
  */
 const EventWriteApplyUrlPage = () => {
+  // 로그인 여부 확인
+  useCheckSession(true);
+
   const navigate = useCustomNavigate();
   const location = useCustomLocation();
   const { openToSnackbar } = snackbarStore();
@@ -39,16 +42,13 @@ const EventWriteApplyUrlPage = () => {
     try {
       // 중복 확인
       await applyUrlApiSchema.validate(eventApplyUrl);
-
       // 작성 상세(step) 페이지로 이동
       navigate(`/event/0/register/detail`, {
         replace: true,
         state: { detailFormValues: { ...detailFormValues, eventApplyUrl } },
       });
-    } catch (ex) {
-      if (ex instanceof ValidationError) {
-        setError('eventApplyUrl', { message: ex.message });
-      } else throw ex;
+    } catch (ex: any) {
+      setError('eventApplyUrl', { message: ex.message });
     }
   };
 

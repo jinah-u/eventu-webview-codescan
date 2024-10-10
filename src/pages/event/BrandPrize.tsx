@@ -1,5 +1,4 @@
-// TODO: 브랜드 경품 페이지 작업자 :강위찬 이나영
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SearchService } from '../../services/searchService';
 import { SearchOptions, TabInfoItem } from 'Search';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -11,6 +10,8 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import BaseBanner from '../../components/banners/BaseBanner';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { eventStore } from '../../stores';
+import { useCheckSession } from 'queries/useMemberQuery';
+import BrandPrizeSkeleton from '../../components/skeletons/BrandPrizeSkeleton';
 
 const BrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -28,33 +29,34 @@ const BrandPrizeItemsWrapper = styled('div')({
 });
 
 const BrandPrize = () => {
+  useCheckSession(true);
+
+  const [searchParams] = useSearchParams();
   const navigate = useCustomNavigate();
-  const [searchParmas] = useSearchParams();
   const webNavigate = useNavigate();
-  const applyTypeId = Number(searchParmas.get('applyTypeId')) || 0;
+
+  const categoryId = Number(searchParams.get('categoryId')) || 0;
 
   const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
-  const [timestamp, setTimestamp] = useState<number>(Date.now());
+  const [timestamp] = useState<number>(Date.now());
 
-  const { applyTypes } = eventStore();
+  const { keywordCategories } = eventStore();
 
   const searchService = new SearchService();
 
   // 스크롤 초기화
   useEffect(() => {
     setTimeout(() => window.scrollTo(0, 0), 0);
-  }, [applyTypeId]);
+  }, [categoryId]);
 
   // 탭바 제어
   useEffect(() => {
-    const sortedApplyTypes = applyTypes
-      .filter(el => el.displayYn === 'Y')
-      .sort((a, b) => b.displayOrder - a.displayOrder);
-    const newTabInfoData = sortedApplyTypes.map(el => {
-      return { text: el.label, value: el.value };
+    const sortedCategories = keywordCategories.sort((a, b) => b.displayOrder - a.displayOrder);
+    const newTabInfoData = sortedCategories.map(el => {
+      return { text: el.keywordCategoryNm, value: el.keywordCategoryId };
     });
     !!newTabInfoData && setTabInfo([{ text: '전체', value: 0 }, ...newTabInfoData]);
-  }, [applyTypes]);
+  }, [keywordCategories]);
 
   const searchBrandPrizes = async (pageParam: number) => {
     const searchOptions: SearchOptions = {
@@ -62,7 +64,7 @@ const BrandPrize = () => {
       queryType: 'brandPrize',
       resultColumn: ['keyword_id', 'keyword_nm', 'thumbnail_img_url'],
       timestamp: timestamp,
-      applyTypeId: applyTypeId,
+      categoryId: categoryId,
     };
     return searchService.getInfinitySearchResults({
       ...searchOptions,
@@ -72,8 +74,8 @@ const BrandPrize = () => {
   };
 
   const brandPrizes = useInfiniteQuery({
-    queryKey: ['brandPrizes', applyTypeId, timestamp],
-    queryFn: ({ pageParam, queryKey }) => searchBrandPrizes(pageParam),
+    queryKey: ['brandPrizes', categoryId, timestamp],
+    queryFn: ({ pageParam }) => searchBrandPrizes(pageParam),
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;
@@ -86,9 +88,9 @@ const BrandPrize = () => {
     },
     staleTime: 1000 * 60 * 10,
   });
-
-  const handleClickTab = (applyTypeId: number) => {
-    webNavigate(`/event/brand-prize?applyTypeId=${applyTypeId}`);
+  const { isLoading } = brandPrizes;
+  const handleClickTab = (categoryId: number) => {
+    webNavigate(`/event/brand-prize?categoryId=${categoryId}`);
   };
 
   const handleClickBrandPrizeItem = (keywordId: number) => {
@@ -110,24 +112,29 @@ const BrandPrize = () => {
         ]}
         ratio={{ x: 360, y: 124 }}
       />
-      <ListTabs activeTab={applyTypeId} tabInfo={tabInfo} onClick={handleClickTab} />
-      <BrandPrizeListWrapper useInfiniteQueryResult={brandPrizes}>
-        {brandPrizes.data?.pages.map((group: any, index: number) => (
-          <BrandPrizeItemsWrapper key={index}>
-            {group.hits.map((el: any) => {
-              const brandPrizeData = el._source;
-              return (
-                <BrandPrizeItem
-                  key={brandPrizeData.keyword_id}
-                  title={brandPrizeData.keyword_nm}
-                  image={brandPrizeData.thumbnail_img_url}
-                  onClick={() => handleClickBrandPrizeItem(brandPrizeData.keyword_id)}
-                />
-              );
-            })}
-          </BrandPrizeItemsWrapper>
-        ))}
-      </BrandPrizeListWrapper>
+      <ListTabs activeTab={categoryId} tabInfo={tabInfo} onClick={handleClickTab} />
+      {isLoading ? (
+        <BrandPrizeSkeleton />
+      ) : (
+        <BrandPrizeListWrapper useInfiniteQueryResult={brandPrizes}>
+          {brandPrizes.data?.pages.map((group: any, index: number) => (
+            <BrandPrizeItemsWrapper key={index}>
+              {group.hits.map((el: any) => {
+                const brandPrizeData = el._source;
+                return (
+                  <BrandPrizeItem
+                    key={brandPrizeData.keyword_id}
+                    title={brandPrizeData.keyword_nm}
+                    image={brandPrizeData.thumbnail_img_url}
+                    onClick={() => handleClickBrandPrizeItem(brandPrizeData.keyword_id)}
+                    categoryId={categoryId}
+                  />
+                );
+              })}
+            </BrandPrizeItemsWrapper>
+          ))}
+        </BrandPrizeListWrapper>
+      )}
     </BrandPrizeContainer>
   );
 };

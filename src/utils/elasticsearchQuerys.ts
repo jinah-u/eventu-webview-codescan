@@ -4,8 +4,6 @@ import {
   FeedRequest,
   MatchQueryOptions,
   MultiMatchType,
-  RangeQueryOptions,
-  SearchByEventIdRequest,
   SearchQuery,
   SearchQueryOptions,
   SortQueryOptions,
@@ -24,6 +22,7 @@ const searchQuery = ({
   shouldQuery,
   randomSeed, //피드용
   filterEventIds, //피드용
+  dedupeColumn,
 }: SearchQueryOptions) => {
   const newQuery: SearchQuery = {
     size: size || 20,
@@ -92,6 +91,10 @@ const searchQuery = ({
     }
   }
 
+  if (!!dedupeColumn) {
+    newQuery.collapse = { field: dedupeColumn };
+  }
+
   return newQuery;
 };
 
@@ -103,6 +106,7 @@ export const wordSearchQuery = ({
   timestamp,
   searchWord,
   index,
+  isDedupe,
 }: WordSearchRequest) => {
   if (index === 'event') {
     const today = new Date();
@@ -122,6 +126,7 @@ export const wordSearchQuery = ({
         fields: ['event_nm', 'keyword_nms'],
       },
     };
+
     return searchQuery(newQuery);
   } else {
     const newQuery: SearchQueryOptions = {
@@ -136,6 +141,7 @@ export const wordSearchQuery = ({
         fields: ['keyword_nm'],
       },
     };
+    if (isDedupe) newQuery.dedupeColumn = 'keyword_nm.keyword';
     return searchQuery(newQuery);
   }
 };
@@ -176,6 +182,7 @@ export const brandPrizeQuery = ({
   resultColumn,
   timestamp,
   applyTypeId,
+  categoryId,
 }: BrandPrizeRequest) => {
   const newQuery: SearchQueryOptions = {
     size: size,
@@ -187,6 +194,8 @@ export const brandPrizeQuery = ({
   };
   if (!!applyTypeId && applyTypeId > 0 && newQuery.mustQuery?.matchQuery)
     newQuery.mustQuery.matchQuery.apply_type_ids = applyTypeId;
+  if (!!categoryId && categoryId > 0 && newQuery.mustQuery?.matchQuery)
+    newQuery.mustQuery.matchQuery.category_id = categoryId;
   return searchQuery(newQuery);
 };
 
@@ -198,6 +207,7 @@ export const kindsOfEventQuery = ({
   timestamp,
   applyTypeId,
   keywordId,
+  keywordIds,
 }: EventRequest) => {
   const today = new Date();
   const startRange = new Date(today).setHours(0, 0, 0, 0) / 1000;
@@ -210,12 +220,15 @@ export const kindsOfEventQuery = ({
     mustQuery: {
       rangeQuery: { event_end_dt: { gte: startRange } },
       matchQuery: { delete_yn: 'N', block_yn: 'N' },
+      termsQuery: {},
     },
   };
   if (!!applyTypeId && applyTypeId > 0 && newQuery.mustQuery?.matchQuery)
     newQuery.mustQuery.matchQuery.apply_type_id = applyTypeId;
   if (!!keywordId && keywordId > 0 && newQuery.mustQuery?.matchQuery)
     newQuery.mustQuery.matchQuery.keyword_ids = keywordId;
+  if (!!keywordIds && keywordIds.length > 0 && newQuery.mustQuery?.termsQuery)
+    newQuery.mustQuery.termsQuery.keyword_ids = keywordIds;
   return searchQuery(newQuery);
 };
 

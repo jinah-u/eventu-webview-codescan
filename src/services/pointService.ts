@@ -41,9 +41,8 @@ export interface InformationOfPointState {
 }
 
 class PointService extends Api {
-  path = '/v1/points';
   constructor() {
-    super(`${process.env.REACT_APP_REST_API_URL}`);
+    super(`${process.env.REACT_APP_REST_API_URL}/v1/points`);
     this.instance.interceptors.request.use(config => {
       const accessToken = localStorage.getItem('accessToken');
       config.headers.set('Authorization', `Bearer ${accessToken}`);
@@ -64,18 +63,21 @@ class PointService extends Api {
     );
   }
 
-  getPointTypes = () => this.get<PointType[]>(`${this.path}/types`);
+  getPointTypes = () => this.get<PointType[]>(`/types`);
 
   getInformationOfPoint = () => {
-    return this.get<InformationOfPointState>(this.path);
+    return this.get<InformationOfPointState>('');
   };
 
   getCurrentHavePoint = () => {
-    return this.get<HavePointResponse>(`${this.path}/have-points`);
+    return this.get<HavePointResponse>(`/have-points`);
   };
 
-  getInformationOfMemberClass = () =>
-    this.get<InformationOfMemberClassState>(`${this.path}/member-class`);
+  getInformationOfMemberClass = () => this.get<InformationOfMemberClassState>(`/member-class`);
+
+  checkExpirePoints = async () => {
+    return await this.get<number>('/expire-points');
+  };
 }
 
 export default PointService;

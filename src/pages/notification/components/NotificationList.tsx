@@ -1,4 +1,4 @@
-import { Notifee, NotificationClassification, NotificationType } from '../../../types/push';
+import { NotificationClassification, NotificationType, PushData } from '../../../types/push';
 import { styled } from '@mui/material';
 import DateTimeUtils from '../../../utils/dateTimeUtils';
 import event from 'assets/images/pages/notification/event.png';
@@ -8,29 +8,26 @@ import { Dispatch } from 'react';
 import dayjs from 'dayjs';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import EmptyContent from '../components/EmptyContent';
+import { useReadNotificationMutation } from '../../../queries/useNotificationQuery';
 interface NotificationListProps {
   activeTab: NotificationClassification;
-  notifications: Notifee[];
-  setNotifications: Dispatch<Notifee[]>;
-  updateStorage: (notifications: Notifee[]) => Promise<void>;
+  notifications: PushData[];
+  setNotifications: Dispatch<PushData[]>;
 }
 interface NotificationListItemProps {
-  updateReadDtm: (notification: Notifee) => void;
-  notification: Notifee;
+  updateReadDtm: (notification: PushData) => void;
+  notification: PushData;
   index: number;
 }
 const NotificationListContainer = styled('div')(() => ({
   display: 'grid',
-  height: 72,
 }));
-const NotificationListItemBox = styled('div')<{ readDtm: string | undefined }>(
-  ({ theme, readDtm }) => ({
-    background: readDtm ? theme.palette.black4.main : theme.palette.common.white,
-    padding: '12px 20px',
-    display: 'flex',
-    gap: 20,
-  }),
-);
+const NotificationListItemBox = styled('div')<{ isRead: boolean }>(({ theme, isRead = false }) => ({
+  background: isRead ? theme.palette.black4.main : theme.palette.common.white,
+  padding: '12px 20px',
+  display: 'flex',
+  gap: 20,
+}));
 const ItemImgBox = styled('div')({
   width: 72,
   height: 72,
@@ -40,6 +37,7 @@ const ItemImgBox = styled('div')({
 const ItemImg = styled('img')({
   width: 72,
   height: 72,
+  borderRadius: 20,
 });
 const ItemContentsBox = styled('div')({
   width: '100%',
@@ -60,7 +58,12 @@ const Keyword = styled('span')(({ theme }) => ({
 const NotificationTypeWord = styled('span')<{ notificationType: NotificationType | undefined }>(
   ({ theme, notificationType }) => ({
     ...theme.typography.body3,
-    color: notificationType === 'new' ? theme.palette.blue.main : theme.palette.red.main,
+    color:
+      notificationType === 'new'
+        ? theme.palette.blue.main
+        : notificationType === 'winner'
+          ? theme.palette.brand50.main
+          : theme.palette.red.main,
   }),
 );
 const DeliveredTime = styled('div')(({ theme }) => ({
@@ -80,7 +83,7 @@ const transferNotiTypeToString = (notificationType: NotificationType | undefined
   switch (notificationType) {
     case 'new':
       return 'NEW';
-    case 'expire':
+    case 'endline':
       return '마감임박';
     case 'winner':
       return '당첨자 발표';
@@ -98,28 +101,29 @@ const NotificationListInterestItem = ({
   notification,
   updateReadDtm,
 }: NotificationListItemProps) => {
-  const { title, data } = notification;
+  const { title, readDtm, notificationIconUrl, keyword, notificationType, deliveredDtm } =
+    notification;
   const navigate = useCustomNavigate();
-  const handleClick = (notification: Notifee) => {
-    if (notification.data) {
-      if (!notification.data.readDtm) updateReadDtm(notification);
-      if (notification.data.pageMoveUrl) navigate(notification.data.pageMoveUrl ?? '/');
+  const handleClick = (notification: PushData) => {
+    if (notification) {
+      if (!notification.readDtm) updateReadDtm(notification);
+      if (notification.pageMoveUrl) navigate(notification.pageMoveUrl ?? '/');
     }
   };
   return (
-    <NotificationListItemBox readDtm={data?.readDtm} onClick={() => handleClick(notification)}>
+    <NotificationListItemBox isRead={!!readDtm} onClick={() => handleClick(notification)}>
       <ItemImgBox>
-        <ItemImg src={data?.notificationIconUrl ?? benefit} />
+        <ItemImg src={notificationIconUrl ?? benefit} />
       </ItemImgBox>
       <ItemContentsBox>
         <ContentsTopBox>
           <LeftBox>
-            <Keyword>{data?.keyword}</Keyword>
-            <NotificationTypeWord notificationType={data?.notificationType}>
-              {transferNotiTypeToString(data?.notificationType)}
+            <Keyword>{keyword}</Keyword>
+            <NotificationTypeWord notificationType={notificationType}>
+              {transferNotiTypeToString(notificationType)}
             </NotificationTypeWord>
           </LeftBox>
-          <DeliveredTime>{DateTimeUtils.deliverTimeCalculate(data?.deliveredDtm)}</DeliveredTime>
+          <DeliveredTime>{DateTimeUtils.deliverTimeCalculate(deliveredDtm)}</DeliveredTime>
         </ContentsTopBox>
         <ContentsTitle>{title}</ContentsTitle>
       </ItemContentsBox>
@@ -128,11 +132,11 @@ const NotificationListInterestItem = ({
 };
 const NotificationListNewsItem = ({ notification, updateReadDtm }: NotificationListItemProps) => {
   const navigate = useCustomNavigate();
-  const { title, data } = notification;
-  const handleClick = (notification: Notifee) => {
-    if (notification.data) {
-      if (!notification.data.readDtm) updateReadDtm(notification);
-      if (notification.data.pageMoveUrl) navigate(notification.data.pageMoveUrl ?? '/');
+  const { title, readDtm, notificationType, deliveredDtm } = notification;
+  const handleClick = (notification: PushData) => {
+    if (notification) {
+      if (!notification.readDtm) updateReadDtm(notification);
+      if (notification.pageMoveUrl) navigate(notification.pageMoveUrl ?? '/');
     }
   };
   const imgProvider = (notificationType: NotificationType | undefined) => {
@@ -146,16 +150,16 @@ const NotificationListNewsItem = ({ notification, updateReadDtm }: NotificationL
     }
   };
   return (
-    <NotificationListItemBox readDtm={data?.readDtm} onClick={() => handleClick(notification)}>
+    <NotificationListItemBox isRead={!!readDtm} onClick={() => handleClick(notification)}>
       <ItemImgBox>
-        <ItemImg src={imgProvider(data?.notificationType)} />
+        <ItemImg src={imgProvider(notificationType)} />
       </ItemImgBox>
       <ItemContentsBox>
         <ContentsTopBox>
           <LeftBox>
-            <Keyword>{transferNotiTypeToString(data?.notificationType)}</Keyword>
+            <Keyword>{transferNotiTypeToString(notificationType)}</Keyword>
           </LeftBox>
-          <DeliveredTime>{DateTimeUtils.deliverTimeCalculate(data?.deliveredDtm)}</DeliveredTime>
+          <DeliveredTime>{DateTimeUtils.deliverTimeCalculate(deliveredDtm)}</DeliveredTime>
         </ContentsTopBox>
         <ContentsTitle>{title}</ContentsTitle>
       </ItemContentsBox>
@@ -166,24 +170,23 @@ const NotificationList = ({
   activeTab,
   notifications,
   setNotifications,
-  updateStorage,
 }: NotificationListProps) => {
-  const filteredNotifications = (type: NotificationClassification, notifications: Notifee[]) => {
+  const { mutateAsync } = useReadNotificationMutation();
+  const filteredNotifications = (type: NotificationClassification, notifications: PushData[]) => {
     return notifications
-      .filter(n => n.data?.notificationClassification === type)
-      .sort((a, b) => dayjs(b.data?.deliveredDtm).diff(dayjs(a.data?.deliveredDtm)));
+      .filter(n => n.notificationClassification === type)
+      .sort((a, b) => dayjs(b.deliveredDtm).diff(dayjs(a.deliveredDtm)));
   };
-  const updateReadDtm = async (notification: Notifee) => {
-    let temp = notifications;
-    const index = notifications.findIndex(n => n.data?.pushId === notification.data?.pushId);
-    let updateData = temp[index].data;
-    if (updateData) updateData.readDtm = dayjs().format('YYYY-MM-DD hh:mm:ss');
-    temp[index] = {
-      ...temp[index],
-      data: updateData,
-    };
-    setNotifications(temp);
-    await updateStorage(temp);
+  const updateReadDtm = async (notification: PushData) => {
+    let update = [...notifications];
+    let idx = update.findIndex(push => push.pushId === notification.pushId);
+    if (idx !== -1) {
+      if (!update[idx].readDtm) {
+        update[idx].readDtm = dayjs().toISOString();
+      }
+      setNotifications(update);
+      await mutateAsync({ pushIds: [notification.pushId] });
+    }
   };
   return (
     <>

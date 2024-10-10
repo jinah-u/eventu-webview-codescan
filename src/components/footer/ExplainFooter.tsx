@@ -14,14 +14,12 @@ const FooterBox = styled(Box)(() => ({
   padding: '0 0 20px 0',
 }));
 const FooterTitleBox = styled(Box)({
-  background: eventUColor.black6,
   borderRadius: '8px 8px 0 0',
   display: 'flex',
-  justifyContent: 'center',
-  padding: '5px 0',
+  padding: '0',
 });
 const FooterContentsBox = styled(Box)(() => ({}));
-const FooterContentUl = styled('ul')({ margin: 0, paddingInlineStart: 0, padding: '0 20px' });
+const FooterContentUl = styled('ul')({ margin: 0, paddingInlineStart: 0, padding: '0 0' });
 const FooterContentUlLi = styled('li')({
   fontFamily: 'Noto Sans KR',
   fontSize: '12px',
@@ -38,7 +36,7 @@ const ExplainFooter = ({
   return (
     <FooterBox>
       <FooterTitleBox>
-        <EventUTypography typographyKey="body2M" colorKey="black60">
+        <EventUTypography typographyKey="body2M" colorKey="black50">
           {title}
         </EventUTypography>
       </FooterTitleBox>

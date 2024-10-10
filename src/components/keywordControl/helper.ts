@@ -1,21 +1,28 @@
 import { SearchOptions } from 'Search';
 
-type GetSearchOption = (searchWord: string) => SearchOptions;
-export const getSearchOption: GetSearchOption = searchWord => ({
-  index: 'keyword',
-  queryType: 'word',
-  resultColumn: ['category_id', 'category_nm', 'keyword_id', 'keyword_nm'],
-  searchWord,
-});
+export const getSearchOption = (searchWord: string) => {
+  const searchOption: SearchOptions = {
+    index: 'keyword',
+    queryType: 'word',
+    resultColumn: ['category_id', 'category_nm', 'keyword_id', 'keyword_nm'],
+    searchWord,
+  };
+  return searchOption;
+};
 
-type GetTopKeywordList = (unGroupedKeywordList: Keyword.Keyword[]) => Keyword.Keyword[];
-export const getTopKeywordList: GetTopKeywordList = list => {
+export const getTopKeywordList = (keywordList: Keyword.Keyword[]) => {
   let result: Keyword.Keyword[] = [];
 
-  const grouped = Object.groupBy(list, ({ keywordCategoryId }) => keywordCategoryId);
-  for (let key in grouped) {
-    const keywords = grouped[key];
-    const topKeyword = keywords![0];
+  const groupedKeywords = keywordList.reduce((hash: { [key: number]: Keyword.Keyword[] }, cur) => {
+    hash[cur.keywordCategoryId]
+      ? hash[cur.keywordCategoryId].push(cur)
+      : (hash[cur.keywordCategoryId] = [cur]);
+    return hash;
+  }, {});
+
+  for (let groupKey in groupedKeywords) {
+    const keywordList = groupedKeywords[groupKey];
+    const topKeyword = keywordList![0];
     result.push(topKeyword);
   }
 

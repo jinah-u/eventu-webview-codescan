@@ -1,4 +1,4 @@
-import axios, { AxiosError, AxiosInstance, AxiosResponse } from 'axios';
+import axios, { AxiosError, AxiosInstance, AxiosResponse, HttpStatusCode } from 'axios';
 import { PostMessageService } from './messageService';
 import RequestQueue, { TokenType } from './RequestQueue';
 import { v4 } from 'uuid';
@@ -28,6 +28,13 @@ let isRefreshing = false;
 const requestQueue = new RequestQueue();
 
 const postMessageService = new PostMessageService();
+
+const clearToken = () => {
+  localStorage.removeItem('accessToken');
+  localStorage.removeItem('refreshToken');
+  requestQueue.clear();
+  isRefreshing = false;
+};
 
 class Api {
   instance: AxiosInstance;
@@ -59,24 +66,51 @@ class Api {
           ? (error.response.data as EventURestResponse<undefined>)
           : null;
         const originalRequest = error.config;
+        if (originalRequest?.url?.includes('/v1/members/refresh-token')) {
+          return Promise.resolve(error.response);
+        }
 
         if (
           (errorStatus === 401 && errorData?.code === ERROR_CODE.INVALID_REFRESH_TOKEN) ||
           errorData?.code === ERROR_CODE.INVALID_ACCESS_TOKEN
         ) {
-          localStorage.removeItem('accessToken');
-          localStorage.removeItem('refreshToken');
-
           if (!isRefreshing) {
             isRefreshing = true;
             const payload = {};
             if (errorData?.code === ERROR_CODE.INVALID_ACCESS_TOKEN) {
-              postMessageService.postMessage({ type: 'refresh-token', payload });
+              if (postMessageService.isWebView) {
+                postMessageService.postMessage({ type: 'refresh-token', payload });
+              } else {
+                this.refreshToken()
+                  .then(response => {
+                    if (response.code === '000000') {
+                      const _accessToken = response.result.accessToken;
+                      const _refreshToken = response.result.refreshToken;
+
+                      window.eventTarget.dispatchEvent(
+                        new CustomEvent<{ accessToken: string; refreshToken: string }>(
+                          'access-token',
+                          {
+                            detail: {
+                              accessToken: _accessToken,
+                              refreshToken: _refreshToken,
+                            },
+                          },
+                        ),
+                      );
+                    } else {
+                      alert(response.messages.join('\n'));
+                      clearToken();
+                    }
+                  })
+                  .catch(() => {
+                    clearToken();
+                  });
+              }
             } else {
               if (postMessageService.isWebView) {
                 postMessageService.postMessage({ type: 'log-in', payload });
-              } else if (process.env.REACT_APP_REST_ENV !== 'PROD') {
-                // TODO
+              } else {
                 const uuid = v4();
                 window.open(
                   `${process.env.REACT_APP_REST_API_URL}/oauth2/authorization/kakao?uuid=${uuid}&platformId=4`,
@@ -103,10 +137,18 @@ class Api {
                           );
                         } else {
                           alert(response.messages.join('\n'));
+                          clearToken();
+                          window.open(
+                            `${process.env.REACT_APP_REST_API_URL}/oauth2/authorization/kakao?uuid=${uuid}&platformId=4`,
+                            '_blank',
+                          );
                         }
                       })
                       .finally(() => {
                         window.removeEventListener('visibilitychange', listener);
+                      })
+                      .catch(() => {
+                        clearToken();
                       });
                   }
                 };
@@ -147,7 +189,32 @@ class Api {
             return originalRequest && this.instance(originalRequest);
           });
         }
-
+        let modalData: Modal.ModalData = {
+          modalType: 'alert',
+          title: [
+            { content: '일시적인 오류가 발생했습니다' },
+            { content: '잠시 후 다시 이용해 주세요' },
+          ],
+          btns: [{ btnType: 'primaryFilled', title: '확인' }],
+        };
+        // 공통 에러 처리, 에러 코드 반환 시 에러 메세지 팝업 모달 노출
+        switch (errorStatus) {
+          case HttpStatusCode.InternalServerError:
+          case HttpStatusCode.NotImplemented:
+          case HttpStatusCode.BadGateway:
+          case HttpStatusCode.ServiceUnavailable:
+          case HttpStatusCode.GatewayTimeout:
+          case HttpStatusCode.HttpVersionNotSupported:
+          case HttpStatusCode.VariantAlsoNegotiates:
+          case HttpStatusCode.InsufficientStorage:
+          case HttpStatusCode.LoopDetected:
+          case HttpStatusCode.NetworkAuthenticationRequired:
+            postMessageService.postMessage({
+              type: 'modal',
+              payload: modalData,
+            });
+            break;
+        }
         return Promise.resolve(error.response);
       },
     );
@@ -194,5 +261,12 @@ class Api {
   getToken = async (uuid: string) => {
     return this.get<Token>(`${process.env.REACT_APP_REST_API_URL}/v1/members/token/${uuid}`);
   };
+
+  refreshToken = async () => {
+    return this.post<Token, undefined>(
+      `${process.env.REACT_APP_REST_API_URL}/v1/members/refresh-token`,
+    );
+  };
 }
+
 export default Api;

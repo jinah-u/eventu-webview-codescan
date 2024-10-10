@@ -10,14 +10,17 @@ const useDetailFormModal = (service: PostMessageService) => {
   /**
    * Selects
    */
-  const openSelectEventApplyTypeId = async (options: Event.ApplyType[], value?: number) => {
-    const selectOptions = options.map(e => e.label);
+  const openSelectEventApplyTypeId = async (options: Event.ApplyType[], value: number) => {
+    const selectOptions = ['선택', ...options.map(e => e.label)];
     const selectedOption = options.find(e => e.value === value)?.label;
 
     const result = await openSelect({ selectOptions, selectedOption });
-    const foundValue = options.find(e => e.label === result)?.value;
+    if (result === 'pressBackground') {
+      return value;
+    }
 
-    return !!foundValue && foundValue;
+    const foundValue = options.find(e => e.label === result)?.value;
+    return foundValue || 0;
   };
 
   /**
@@ -52,22 +55,42 @@ const useDetailFormModal = (service: PostMessageService) => {
   /**
    * Confirm, Alerts
    */
-  const openConfirmOnBackPress = async () => {
-    if (service.isWebView) {
-      const result = await openConfirm({
-        title: [{ content: '잠깐! 작성 중인 내용이 있어요' }],
-        description: [
-          { content: '임시 저장하지 않고 화면을 벗어나면 지금까지 작성한 내용이 사라져요' },
-        ],
-        btns: [
-          { title: '머무르기', btnType: 'primaryOutline' },
-          { title: '나가기', btnType: 'primaryFilled' },
-        ],
-      });
+  const openConfirmOnBackPress = async (isNew: boolean) => {
+    // 등록
+    if (isNew) {
+      if (service.isWebView) {
+        const result = await openConfirm({
+          title: [{ content: '잠깐! 작성 중인 내용이 있어요' }],
+          description: [
+            { content: '임시 저장하지 않고 화면을 벗어나면 지금까지 작성한 내용이 사라져요' },
+          ],
+          btns: [
+            { title: '머무르기', btnType: 'primaryOutline' },
+            { title: '나가기', btnType: 'primaryFilled' },
+          ],
+        });
 
-      return result === 'pressConfirm';
-    } else {
-      return window.confirm('임시 저장하지 않고 화면을 벗어나면 지금까지 작성한 내용이 사라져요');
+        return result === 'pressConfirm';
+      } else {
+        return window.confirm('임시 저장하지 않고 화면을 벗어나면 지금까지 작성한 내용이 사라져요');
+      }
+    }
+    // 수정
+    else {
+      if (service.isWebView) {
+        const result = await openConfirm({
+          title: [{ content: '이벤트 수정을 그만할까요?' }],
+          description: [{ content: '변경된 내용은 저장되지 않아요' }],
+          btns: [
+            { title: '계속 수정하기', btnType: 'primaryOutline' },
+            { title: '그만하기', btnType: 'primaryFilled' },
+          ],
+        });
+
+        return result === 'pressConfirm';
+      } else {
+        return window.confirm('이벤트 수정을 그만할까요?');
+      }
     }
   };
 
@@ -97,8 +120,8 @@ const useDetailFormModal = (service: PostMessageService) => {
   const openAlertRegisterComplete = async () => {
     if (service.isWebView) {
       const result = await openAlert({
-        title: [],
-        description: [{ content: '' }, { content: '이벤트 등록이 완료되었어요!' }, { content: '' }],
+        title: [{ content: '이벤트 등록이 완료되었어요!' }],
+        description: [],
         btns: [{ title: '확인', btnType: 'primaryFilled' }],
       });
 
@@ -129,8 +152,8 @@ const useDetailFormModal = (service: PostMessageService) => {
   const openAlertModifyComplete = async () => {
     if (service.isWebView) {
       const result = await openAlert({
-        title: [],
-        description: [{ content: '' }, { content: '이벤트 수정이 완료되었어요!' }, { content: '' }],
+        title: [{ content: '이벤트 수정이 완료되었어요!' }],
+        description: [],
         btns: [{ title: '확인', btnType: 'primaryFilled' }],
       });
 
@@ -138,31 +161,6 @@ const useDetailFormModal = (service: PostMessageService) => {
     } else {
       window.alert('이벤트 수정이 완료되었어요!');
       return true;
-    }
-  };
-
-  const openConfirmEventWritePolicy = async () => {
-    // todo 약관 조회
-    const content = `제 1조 (목적)
-본 이용약관은 ㈜데이터유니버스(이하“회사”)에서 제공하는 '휴대폰가족보호'(이하 “서비스”)서비스를 이용하는 자(이하 "이용자")와 회사 간의 권리, 의무 및 책임사항 등 기본적인 사항의 규정을 목적으로 합니다.
- 
-제 2조 (용어의 정의)
-본 약관에서 사용되는 용어의 정의는 다음과 같습니다.
-...`;
-
-    if (service.isWebView) {
-      const result = await openConfirm({
-        title: [{ content: content }],
-        description: [],
-        btns: [
-          { title: '취소', btnType: 'primaryOutline' },
-          { title: '확인', btnType: 'primaryFilled' },
-        ],
-      });
-
-      return result === 'pressConfirm';
-    } else {
-      return window.confirm(content);
     }
   };
 
@@ -189,7 +187,6 @@ const useDetailFormModal = (service: PostMessageService) => {
     openAlertRegisterComplete,
     openConfirmModify,
     openAlertModifyComplete,
-    openConfirmEventWritePolicy,
     openAlertError,
   };
 };

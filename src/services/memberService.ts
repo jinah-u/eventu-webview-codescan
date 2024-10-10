@@ -9,7 +9,6 @@ import {
   ReportSelections,
   Report,
   PassCertRequest,
-  Token,
 } from 'types/member';
 import { Page } from 'types/pagination';
 

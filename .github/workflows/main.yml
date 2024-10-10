@@ -9,7 +9,7 @@ on:
       - release
 env:
   node_version: 18
-  deploy_target: ${{ contains(github.ref, 'master') || contains(github.ref, 'refactor') && 'production' || 'development' }}
+  deploy_target: ${{ contains(github.ref, 'master') && 'production' || 'development' }}
   image_name: ${{ github.event.repository.name }}
   docker_registry: ghcr.io
   docker_username: pessimondatau
@@ -19,13 +19,13 @@ env:
 jobs:
   build-and-deploy:
     name: webview ci/cd
-    runs-on: datau-runner
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-verion: ${{ env.node_version }}
+          node-version: ${{ env.node_version }}
           cache: 'yarn'
 
       - run: yarn install --forozen-lockfile # optional, --immutable
@@ -66,7 +66,6 @@ jobs:
       # Set the target AKS cluster.
       - uses: Azure/aks-set-context@v3
         with:
-          creds: ${{ secrets.AZURE_N_CREDENTIALS }}
           cluster-name: ${{ env.deploy_target == 'production' && 'du-service-live-cluster' || 'du-service-dev-cluster' }}
           resource-group: ${{ env.deploy_target == 'production' && 'RG-DU-SERVICE-LIVE-GROUP' || 'RG-DU-SERVICE-DEV-GROUP' }}
 

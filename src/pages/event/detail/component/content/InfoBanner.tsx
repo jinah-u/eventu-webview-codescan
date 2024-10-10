@@ -1,4 +1,4 @@
-import { Skeleton, styled } from '@mui/material';
+import { styled } from '@mui/material';
 import { EventUTypography } from 'components';
 import { Event } from 'types/event';
 import { dateTimeUtils } from 'utils';

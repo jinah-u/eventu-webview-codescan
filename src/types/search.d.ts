@@ -24,15 +24,18 @@ declare module 'Search' {
   interface WordSearchRequest extends SearchCommonOptions {
     searchWord: string;
     index: SearchIndexType;
+    isDedupe?: boolean;
   }
 
   interface BrandPrizeRequest extends SearchCommonOptions {
-    applyTypeId: number;
+    applyTypeId?: number;
+    categoryId?: number;
   }
 
   interface EventRequest extends SearchCommonOptions {
-    applyTypeId: number;
+    applyTypeId?: number;
     keywordId?: number;
+    keywordIds?: number[];
   }
 
   interface FeedRequest extends SearchCommonOptions {
@@ -51,6 +54,7 @@ declare module 'Search' {
     from: number;
     min_score: number;
     sort: Array<object>;
+    collapse?: object;
   }
 
   interface SearchQueryOptions extends SearchCommonOptions {
@@ -59,6 +63,7 @@ declare module 'Search' {
     shouldQuery?: ShouldQueryOptions;
     randomSeed?: number;
     filterEventIds?: number[];
+    dedupeColumn?: string;
   }
 
   interface SearchOptions extends SearchCommonOptions {
@@ -66,9 +71,12 @@ declare module 'Search' {
     queryType: SearchQueryType;
     searchWord?: string;
     applyTypeId?: number;
+    categoryId?: number;
     keywordId?: number;
+    keywordIds?: number[];
     eventIds?: number[];
     randomSeed?: number;
+    isDedupe?: boolean;
   }
 
   interface SortQueryOptions {
@@ -101,10 +109,12 @@ declare module 'Search' {
     apply_type_id?: number;
     apply_type_ids?: number;
     keyword_ids?: number;
+    category_id?: number;
   }
 
   interface TermsQueryOptions {
     event_id?: number[];
+    keyword_ids?: number[];
   }
 
   interface ShouldQueryOptions {
@@ -137,6 +147,7 @@ declare module 'Search' {
     keyword_nms?: string; // "[],[],[]"
     thumbnail_img_url?: string;
     register_member_id?: number;
+    total_apply_member_cnt?: number;
     block_yn?: string;
     delete_yn?: string;
     register_dtm?: number; //unixtime
@@ -159,19 +170,12 @@ declare module 'Search' {
     popularKeywordId: number;
     keywordId: number;
     keywordNm: string;
+    keywordCategoryId: number;
     thumbnailImgUrl: string;
     displayOrder: number;
     displayDate: dayjs | number;
     registerDtm: dayjs | number;
     updateDtm: dayjs | number | undefined;
-  }
-
-  interface EventApplyType {
-    eventApplyTypeId: number;
-    eventApplyTypeNm: string;
-    displayOrder: number;
-    displayYn: 'Y' | 'N';
-    eventCnt?: number;
   }
 
   interface TabInfoItem {

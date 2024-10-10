@@ -1,28 +1,25 @@
 import MyEventTabs from './component/myEventTabs/MyEventTabs';
 import emptyProfile from 'assets/images/empty/empty_profile.png';
-import { ReactComponent as PointIcon } from 'assets/icons/ico_currency_point.svg';
+import { ReactComponent as ArrowRightIcon } from 'assets/icons/ico_arrow_right.svg';
 import { useCheckSession } from '../../../queries/useMemberQuery';
 import * as S from './Mypage.style';
 import { useEffect, useState } from 'react';
 import { InformationOfMemberClass } from '../memberClass/MemberClass';
 import usePointQuery from '../../../queries/usePointQuery';
 import { PostMessageService } from '../../../services';
-import Cookies from 'js-cookie';
-import dayjs from 'dayjs';
 import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
+import { eventUColor } from '../../../constants/colors';
 
 const Mypage = () => {
-  const postMessageService = new PostMessageService();
   const navigate = useCustomNavigate();
   const goInterestBrandPrize = () => navigate('/mypage/interest-brand-prize');
   const { data, isSuccess, refetch } = useCheckSession(true);
+
   const goModifyProfile = () => {
-    window.open('/mypage/profile');
-    //navigate('/mypage/profile');
+    navigate('/mypage/profile');
   };
 
   const goMemberClass = () => navigate('/mypage/member-class');
-  // const goModifyProfile = () => to("/event");
   const { useGetInformationOfMemberClass, useGetCurrentHavePoint } = usePointQuery();
   const [userClass, setUserClass] = useState<InformationOfMemberClass>(
     new InformationOfMemberClass(0, []),
@@ -39,13 +36,17 @@ const Mypage = () => {
   }, [uc]);
 
   useEffect(() => {
-    const isOpenMarketing = Cookies.get('MarketingPushModal');
-    if (data?.code === '000000' && !isOpenMarketing) {
-      postMessageService.postMessage({ type: 'open-marketing-push', payload: {} });
-      const expiresTimestamp = dayjs().add(1, 'day').set('hour', 0).set('minute', 0).toDate();
-      Cookies.set('MarketingPushModal', 'Y', { expires: expiresTimestamp });
+    if (isSuccess) {
+      const postMessageService = new PostMessageService();
+      postMessageService.postMessage({
+        type: 'open-marketing-push',
+        payload: {
+          title: '매일 혜택을 놓칠 수 있어요!',
+          subTitle: '놓치면 아쉬운 신규 이벤트와 혜택을 푸시로 받아보세요',
+        },
+      });
     }
-  }, [data]);
+  }, [isSuccess]);
 
   useEffect(() => {
     const handleVisibilityChange = () => {
@@ -69,21 +70,52 @@ const Mypage = () => {
         </S.ProfileRow>
         <S.ProfilePointWrapper>
           <S.ProfilePoint onClick={() => navigate('/mypage/point-history')}>
-            <S.ProfilePointLabel>보유포인트 &gt;</S.ProfilePointLabel>
-            <S.ProfilePointNumber>
-              <PointIcon /> {hp?.result?.point ? hp.result.point.toLocaleString() : 0}
-            </S.ProfilePointNumber>
+            <div>
+              <S.ProfilePointLabel>보유포인트</S.ProfilePointLabel>
+              <S.ProfilePointNumber>
+                {hp?.result?.point ? hp.result.point.toLocaleString() : 0}p
+              </S.ProfilePointNumber>
+            </div>
+            <div>
+              <ArrowRightIcon
+                style={{
+                  fontFamily: 'Noto Sans KR',
+                  color: eventUColor.black60,
+                  height: '12px',
+                }}
+              />
+            </div>
           </S.ProfilePoint>
           <S.ProfilePoint onClick={goMemberClass}>
-            <S.ProfilePointLabel>나의 등급 &gt;</S.ProfilePointLabel>
-            <S.ProfilePointNumber>
-              Lv.{userClass.getCurrentClass().memberClassCode}
-            </S.ProfilePointNumber>
+            <div>
+              <S.ProfilePointLabel>나의 등급</S.ProfilePointLabel>
+              <S.ProfilePointNumber>
+                Lv.{userClass.getCurrentClass().memberClassCode}
+              </S.ProfilePointNumber>
+            </div>
+            <div>
+              <ArrowRightIcon
+                style={{
+                  fontFamily: 'Noto Sans KR',
+                  color: eventUColor.black60,
+                  height: '12px',
+                }}
+              />
+            </div>
           </S.ProfilePoint>
         </S.ProfilePointWrapper>
         <S.KeywordBtn
           chiptype="outlined"
-          label="관심 브랜드/경품 목록 바로가기"
+          label="관심 브랜드/경품 바로가기"
+          icon={
+            <ArrowRightIcon
+              style={{
+                fontFamily: 'Noto Sans KR',
+                color: eventUColor.black60,
+                height: '12px',
+              }}
+            />
+          }
           onClick={goInterestBrandPrize}
         />
       </S.ProfileContainer>

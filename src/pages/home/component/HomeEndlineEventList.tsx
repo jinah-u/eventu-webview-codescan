@@ -1,23 +1,28 @@
 import EventCard from 'components/cards/EventCard';
-import ListContainer from '../../../components/lists/ListContainer';
+import { HomeList, HomeListHeader } from '../../../components/lists/homeList/HomeList';
 import { styled } from '@mui/material';
-import EventUTypography from 'components/typography/EventUTypography';
 import { useEffect, useState } from 'react';
 import { SearchEventResponse } from 'Search';
 import useSearchQuery from 'queries/useSearchQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import dayjs from 'dayjs';
-import { ReactComponent as WaveHandIcon } from 'assets/icons/ico_wavehand.svg';
+import { ReactComponent as ClockIcon } from 'assets/icons/ico_clock.svg';
+import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
+import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
 
 const EventContents = styled('div')({
   display: 'grid',
-  margin: '0 20px',
   gap: 16,
 });
+const Highlight = styled('span')(({ theme }) => ({
+  ...theme.typography.subHeadingB,
+  color: theme.palette.brand50.main,
+}));
+
 const HomeEndlineEventList = () => {
   const navigate = useCustomNavigate();
 
-  const { mutateAsync: search } = useSearchQuery.useGetSearchResultQuery();
+  const { mutateAsync: search, isPending } = useSearchQuery.useGetSearchResultQuery();
   const [total, setTotal] = useState<number>(0);
   const [eventList, setEventList] = useState<SearchEventResponse[]>();
 
@@ -39,30 +44,37 @@ const HomeEndlineEventList = () => {
         'thumbnail_img_url',
         'block_yn',
         'delete_yn',
+        'total_apply_member_cnt',
       ],
       size: 3,
     }).then(res => {
-      setTotal(res.result.hits.total.value);
-      setEventList(res.result.hits.hits.map((item: any) => ({ ...item._source })));
+      if (!!res.result) {
+        setTotal(res.result.hits.total.value);
+        setEventList(res.result.hits.hits.map((item: any) => ({ ...item._source })));
+      }
     });
   }, [search]);
 
   return (
     <>
-      {!!eventList && eventList.length > 0 && (
-        <ListContainer
-          title={
-            <>
-              곧 사라지는 이벤트{' '}
-              <EventUTypography typographyKey="body1B" colorKey="brand50">
-                {Math.min(total, 9999)}
-              </EventUTypography>
-              건
-            </>
-          }
-          titleIcon={<WaveHandIcon />}
-          link="마감임박 이벤트"
-          onClickLink={() => navigate(`/event/endline`)}>
+      {isPending && (
+        <HomeList>
+          <HomeListHeaderSkeleton />
+          <EventCardListSkeleton listSize={3} isSearch />
+        </HomeList>
+      )}
+      {!isPending && !!eventList && eventList.length > 0 && (
+        <HomeList>
+          <HomeListHeader
+            title={
+              <>
+                마감임박 이벤트 <Highlight>{Math.min(total, 9999)}</Highlight>건
+              </>
+            }
+            titleIcon={<ClockIcon />}
+            link="이벤트 보러가기"
+            onClickLink={() => navigate(`/event/endline`)}
+          />
           <EventContents>
             {eventList.map(
               ({
@@ -80,6 +92,7 @@ const HomeEndlineEventList = () => {
                 keyword_nms,
                 register_member_id,
                 thumbnail_img_url,
+                total_apply_member_cnt,
               }) => (
                 <EventCard
                   key={event_id}
@@ -90,7 +103,7 @@ const HomeEndlineEventList = () => {
                   eventEndDt={event_end_dt ? dayjs.unix(event_end_dt) : dayjs()}
                   eventNm={event_nm || ''}
                   // todo: get applicant count from search service
-                  participants={0}
+                  participants={total_apply_member_cnt || 0}
                   prizeList={
                     keyword_nms
                       ? keyword_nms.split(',').map(nm => nm.substring(1, nm.length - 1))
@@ -100,7 +113,7 @@ const HomeEndlineEventList = () => {
               ),
             )}
           </EventContents>
-        </ListContainer>
+        </HomeList>
       )}
     </>
   );

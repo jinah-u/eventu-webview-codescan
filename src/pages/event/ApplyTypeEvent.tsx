@@ -1,7 +1,7 @@
 // TODO: 참여별 이벤트
 import { styled } from '@mui/material';
 import { EventCard, InfiniteScroll } from '../../components';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SearchOptions, TabInfoItem } from 'Search';
 import { SearchService } from '../../services/searchService';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -10,8 +10,9 @@ import ListTabs from '../../components/lists/ListTabs';
 import dayjs from 'dayjs';
 import NoEventContainer from '../../components/lists/NoEventContainer';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { eventStore } from '../../stores';
+import { useCheckSession } from 'queries/useMemberQuery';
 
 const EventListContainer = styled('div')(({ theme }) => ({
   minHeight: '100vh',
@@ -33,14 +34,16 @@ const EventItemsWrapper = styled('div')({
 });
 
 const ApplyTypeEvent = () => {
+  useCheckSession(true);
+
+  const [searchParams] = useSearchParams();
   const navigate = useCustomNavigate();
-  const [searchParmas] = useSearchParams();
   const webNavigate = useNavigate();
 
-  const applyTypeId = Number(searchParmas.get('applyTypeId')) || 0;
+  const applyTypeId = Number(searchParams.get('applyTypeId')) || 0;
 
   const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
-  const [timestamp, setTimestamp] = useState<number>(Date.now());
+  const [timestamp] = useState<number>(Date.now());
 
   const { applyTypes } = eventStore();
 
@@ -78,6 +81,7 @@ const ApplyTypeEvent = () => {
         'keyword_ids',
         'keyword_nms',
         'thumbnail_img_url',
+        'total_apply_member_cnt',
       ],
       timestamp: timestamp,
       applyTypeId: applyTypeId,
@@ -137,14 +141,11 @@ const ApplyTypeEvent = () => {
                         key={eventData.event_id}
                         image={eventData.thumbnail_img_url}
                         eventNm={eventData.event_nm}
-                        participants={0}
+                        participants={eventData.total_apply_member_cnt}
                         eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
-                        prizeList={[
-                          eventData.apply_platform_nm || '',
-                          ...(eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []),
-                          eventData.apply_type_nm || '',
-                        ]}
-                        eventApplyType={0}
+                        prizeList={eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []}
+                        eventApplyType={eventData.apply_type_id}
+                        eventApplyPlatform={eventData.apply_platform_id}
                         onClick={() => goEventDetailPage(eventData.event_id)}
                       />
                     );

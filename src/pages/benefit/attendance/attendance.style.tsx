@@ -3,6 +3,7 @@ import { styled } from '@mui/material';
 export const HeadTitle = styled('span')(({ theme }) => ({
   ...theme.typography.subHeadingB,
   color: theme.palette.black100.main,
+  paddingTop: '20px',
 }));
 export const HeadDateRange = styled('span')(({ theme }) => ({
   ...theme.typography.body2,
@@ -28,11 +29,12 @@ export const ThisWeekAttendanceText = styled('span')(({ theme }) => ({
 }));
 export const ContinualAttendanceBox = styled('div')(() => ({
   width: '100%',
-  display: 'flex',
+  display: 'grid',
+  gridTemplateColumns: '1fr 1fr 1fr',
   gap: 14,
   alignItems: 'center',
   justifyContent: 'center',
-  marginBottom: 80,
+  marginBottom: 30,
 }));
 export const IconBtn = styled('button')(() => ({
   border: 'none',

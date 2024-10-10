@@ -1,10 +1,10 @@
-import styled from '@emotion/styled';
-import { Button, ButtonProps } from '@mui/material';
-import { EventUColors } from 'constants/colors';
+import { Button, ButtonProps, styled } from '@mui/material';
+import { eventUColor, EventUColors } from 'constants/colors';
 import { PropsWithChildren } from 'react';
 
 type EventUButtonType =
   | 'primaryFilled'
+  | 'primaryFilled2'
   | 'primaryOutline'
   | 'secondaryFilled'
   | 'secondaryOutlineBrand50'
@@ -20,8 +20,8 @@ interface BtnProps {
   color: keyof EventUColors;
   variant: 'contained' | 'outlined' | 'text';
   disabled: {
-    color: keyof EventUColors;
-    backgroundColor?: keyof EventUColors;
+    color: string;
+    backgroundColor?: string;
   };
   fontSize?: string;
   fontWeight?: number;
@@ -39,8 +39,22 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     color: 'brand50',
     variant: 'contained',
     disabled: {
-      color: 'black30',
-      backgroundColor: 'black30',
+      color: 'white',
+      backgroundColor: eventUColor.black10,
+    },
+    gap: '4px',
+  },
+  primaryFilled2: {
+    fontSize: '16px',
+    fontWeight: 700,
+    height: '56px',
+    borderRadius: '12px',
+    padding: '0 12px',
+    color: 'brand20',
+    variant: 'contained',
+    disabled: {
+      color: 'white',
+      backgroundColor: eventUColor.black30,
     },
     gap: '4px',
   },
@@ -53,7 +67,7 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     color: 'brand50',
     variant: 'outlined',
     disabled: {
-      color: 'black30',
+      color: eventUColor.black30,
     },
     gap: '4px',
   },
@@ -66,7 +80,8 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     color: 'brand50',
     variant: 'outlined',
     disabled: {
-      color: 'black30',
+      color: eventUColor.black10,
+      backgroundColor: eventUColor.white,
     },
     gap: '4px',
   },
@@ -79,7 +94,8 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     color: 'black90',
     variant: 'outlined',
     disabled: {
-      color: 'black30',
+      color: eventUColor.black10,
+      backgroundColor: eventUColor.white,
     },
     gap: '6px',
   },
@@ -92,7 +108,8 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     color: 'black30',
     variant: 'outlined',
     disabled: {
-      color: 'black30',
+      color: eventUColor.black10,
+      backgroundColor: eventUColor.white,
     },
     gap: '6px',
   },
@@ -105,7 +122,8 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     color: 'black90',
     variant: 'outlined',
     disabled: {
-      color: 'black30',
+      color: eventUColor.black10,
+      backgroundColor: eventUColor.white,
     },
     gap: '4px',
   },
@@ -118,8 +136,8 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     color: 'brand5',
     variant: 'contained',
     disabled: {
-      color: 'black30',
-      backgroundColor: 'black30',
+      color: eventUColor.black30,
+      backgroundColor: eventUColor.black10,
     },
   },
   secondaryRoundSqure: {
@@ -130,8 +148,8 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     color: 'brand5',
     variant: 'contained',
     disabled: {
-      color: 'black30',
-      backgroundColor: 'black30',
+      color: eventUColor.black30,
+      backgroundColor: eventUColor.black30,
     },
   },
   text: {
@@ -143,7 +161,7 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     height: 'fit-content',
     borderRadius: '0',
     disabled: {
-      color: 'black30',
+      color: eventUColor.black30,
     },
   },
 };
@@ -156,6 +174,10 @@ export const BasicBtn = styled(Button)<EventUBtnProps>(({ buttontype }) => ({
   padding: eventUBtnStyles[buttontype].padding,
   ...(eventUBtnStyles[buttontype].width && { width: eventUBtnStyles[buttontype].width }),
   ...(eventUBtnStyles[buttontype].gap && { gap: eventUBtnStyles[buttontype].gap }),
+  ':disabled': {
+    color: eventUBtnStyles[buttontype].disabled.color,
+    backgroundColor: eventUBtnStyles[buttontype].disabled.backgroundColor,
+  },
 }));
 interface EventUBtnProps extends ButtonProps {
   buttontype: EventUButtonType;

@@ -12,10 +12,10 @@ export const useGetMonthlyEventList = () => {
   });
 };
 
-export const useGetHomeMonthlyEventList = () => {
+export const useGetHomeMonthlyEvent = () => {
   return useQuery({
     queryKey: ['homeMonthlyEvent', 'list'],
-    queryFn: async () => await monthlyEventService.getHomeMonthlyEventList(),
+    queryFn: async () => await monthlyEventService.getHomeMonthlyEvent(),
     staleTime: 0,
   });
 };
@@ -28,9 +28,24 @@ export const useGetMonthlyEvent = (status: string, eventId: number) => {
   });
 };
 
+export const useGetMyMonthlyEvent = (eventId: number) => {
+  return useQuery({
+    queryKey: ['monthlyEvent', 'my', eventId],
+    queryFn: async () => await monthlyEventService.getMyMonthlyEvent(eventId),
+    staleTime: 0,
+  });
+};
+
 export const useApplyMonthlyEvent = () => {
   return useMutation({
     mutationFn: async (eventId: number) => await monthlyEventService.applyMonthlyEvent(eventId),
+  });
+};
+
+export const useConfirmMonthlyEvent = () => {
+  return useMutation({
+    mutationFn: async (applicantId: number) =>
+      await monthlyEventService.confirmMyMonthlyEvent(applicantId),
   });
 };
 
@@ -42,10 +57,10 @@ export const useGetMyAddress = () => {
   });
 };
 
-export const useGetMyEventAddress = (applicantId: number) => {
+export const useGetMyEventAddress = (applicantId?: number) => {
   return useQuery({
     queryKey: ['monthlyEvent', 'myEventAddress'],
-    queryFn: async () => await monthlyEventService.getMyEventWinningAddress(applicantId),
+    queryFn: async () => await monthlyEventService.getMyEventWinningAddress(applicantId ?? 0),
     staleTime: 0,
     enabled: !!applicantId,
   });
@@ -53,7 +68,8 @@ export const useGetMyEventAddress = (applicantId: number) => {
 
 export const useRegisterWinningAddress = () => {
   return useMutation({
-    mutationFn: async (address: WinningAddress) =>
-      await monthlyEventService.registerWinningAddress(address),
+    mutationFn: async (address: WinningAddress) => {
+      return await monthlyEventService.registerWinningAddress(address);
+    },
   });
 };

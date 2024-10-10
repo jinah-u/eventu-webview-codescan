@@ -10,7 +10,7 @@ export type PushType =
 type SendType = 'token' | 'topic';
 type PushClassification = 'app' | 'marketing' | 'none';
 export type NotificationClassification = 'interest' | 'news';
-export type NotificationType = 'new' | 'winner' | 'expire' | 'benefit' | 'notify' | 'event';
+export type NotificationType = 'new' | 'winner' | 'endline' | 'benefit' | 'notify' | 'event';
 type PushMessageType = 'group' | 'individual' | 'data';
 type MessageGroupType = 'interest_keyword' | 'event_winners' | 'expire_event' | string;
 export interface Notifee {
@@ -57,7 +57,8 @@ export interface PushData {
   notificationClassification: NotificationClassification;
   notificationType: NotificationType;
   title: string;
-  body: string;
+  subtitle?: string;
+  body?: string;
   registerDtm?: string;
   notificationIconUrl?: string;
   notificationBannerImgUrl?: string;

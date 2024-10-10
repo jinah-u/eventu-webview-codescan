@@ -2,7 +2,7 @@
 import ListTabs from '../../components/lists/ListTabs';
 import EventUTypography from '../../components/typography/EventUTypography';
 import { styled } from '@mui/material';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SearchService } from '../../services/searchService';
 import { SearchOptions, TabInfoItem } from 'Search';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -11,10 +11,11 @@ import dayjs from 'dayjs';
 import NoEventContainer from '../../components/lists/NoEventContainer';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import BaseBanner from '../../components/banners/BaseBanner';
-import { useCheckSessionWithoutIntercept } from '../../queries/useMemberQuery';
-import { useGetBanner } from '../../queries/useBannerrQuery';
+import { useCheckSession } from '../../queries/useMemberQuery';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { eventStore } from '../../stores';
+import EventCardListSkeleton from '../../components/skeletons/EventCardListSkeleton';
+import TopBannerSkeleton from '../../components/skeletons/TopBannerSkeleton';
 
 const EndlineEventContainer = styled('div')(({ theme }) => ({
   minHeight: '100vh',
@@ -36,17 +37,15 @@ const EventItemsWrapper = styled('div')({
 });
 
 const EndlineEvent = () => {
-  const checkSession = useCheckSessionWithoutIntercept(true);
-  const isLogin = !checkSession.isLoading && !checkSession.isError;
-  const { data: bannerData } = useGetBanner('201007', isLogin, !checkSession.isLoading);
+  const checkSession = useCheckSession(true);
   const navigate = useCustomNavigate();
-  const [searchParmas] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const webNavigate = useNavigate();
 
-  const applyTypeId = Number(searchParmas.get('applyTypeId')) || 0;
+  const applyTypeId = Number(searchParams.get('applyTypeId')) || 0;
 
   const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
-  const [timestamp, setTimestamp] = useState<number>(Date.now());
+  const [timestamp] = useState<number>(Date.now());
 
   const { applyTypes } = eventStore();
 
@@ -83,6 +82,7 @@ const EndlineEvent = () => {
         'event_end_dt',
         'keyword_nms',
         'thumbnail_img_url',
+        'total_apply_member_cnt',
       ],
       timestamp: timestamp,
       applyTypeId: applyTypeId,
@@ -109,7 +109,7 @@ const EndlineEvent = () => {
     },
     staleTime: 1000 * 60 * 10,
   });
-
+  const { isLoading } = endlineEvents;
   const handleClickTab = (applyTypeId: number) => {
     webNavigate(`/event/endline?applyTypeId=${applyTypeId}`);
   };
@@ -120,62 +120,64 @@ const EndlineEvent = () => {
 
   return (
     <EndlineEventContainer>
-      {/* 배너 광고 */}
-      {/*<div style={{ height: '124px', backgroundColor: 'gray' }} />*/}
-      <BaseBanner
-        bannerInfo={[
-          {
-            bannerId: 0,
-            bannerNm: '',
-            bannerTypeCd: '',
-            linkUrl: '/',
-            orderNum: 0,
-            bannerImgUrl: 'https://dev-bimg.eventu.co.kr/images/banner/temp/temp.gif',
-          },
-        ]}
-        ratio={{ x: 360, y: 124 }}
-      />
-
+      {isLoading ? (
+        <TopBannerSkeleton />
+      ) : (
+        <BaseBanner
+          bannerInfo={[
+            {
+              bannerId: 0,
+              bannerNm: '',
+              bannerTypeCd: '',
+              linkUrl: '/',
+              orderNum: 0,
+              bannerImgUrl: 'https://dev-bimg.eventu.co.kr/images/banner/temp/temp.gif',
+            },
+          ]}
+          ratio={{ x: 360, y: 124 }}
+        />
+      )}
       <TitleWrapper>
         <EventUTypography typographyKey="body1B" colorKey="black90">
           <EventUTypography typographyKey="body1B" colorKey="brand50">
             {endlineEvents.data?.pages[0].total.value || 0}건
-          </EventUTypography>{' '}
+          </EventUTypography>
           이벤트
         </EventUTypography>
       </TitleWrapper>
       <ListTabs activeTab={applyTypeId} tabInfo={tabInfo} onClick={handleClickTab} />
-      <InfiniteScroll useInfiniteQueryResult={endlineEvents}>
-        {endlineEvents.data?.pages[0].total.value > 0 ? (
-          <EventListWrapper>
-            {endlineEvents.data?.pages.map((group: any, index: number) => (
-              <EventItemsWrapper key={index}>
-                {group.hits.map((el: any) => {
-                  const eventData = el._source;
-                  return (
-                    <EventCard
-                      key={eventData.event_id}
-                      image={eventData.thumbnail_img_url}
-                      eventNm={eventData.event_nm}
-                      participants={0}
-                      eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
-                      prizeList={[
-                        eventData.apply_platform_nm || '',
-                        ...(eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []),
-                        eventData.apply_type_nm || '',
-                      ]}
-                      eventApplyType={0}
-                      onClick={() => goEventDetailPage(eventData.event_id)}
-                    />
-                  );
-                })}
-              </EventItemsWrapper>
-            ))}
-          </EventListWrapper>
-        ) : (
-          <NoEventContainer minusHeight={229} />
-        )}
-      </InfiniteScroll>
+      {isLoading ? (
+        <EventCardListSkeleton />
+      ) : (
+        <InfiniteScroll useInfiniteQueryResult={endlineEvents}>
+          {endlineEvents.data?.pages[0].total.value > 0 ? (
+            <EventListWrapper>
+              {endlineEvents.data?.pages.map((group: any, index: number) => (
+                <EventItemsWrapper key={index}>
+                  {group.hits.map((el: any) => {
+                    const eventData = el._source;
+                    return (
+                      <EventCard
+                        key={eventData.event_id}
+                        image={eventData.thumbnail_img_url}
+                        eventNm={eventData.event_nm}
+                        participants={eventData.total_apply_member_cnt}
+                        eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
+                        prizeList={eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []}
+                        eventApplyType={eventData.apply_type_id}
+                        eventApplyPlatform={eventData.apply_platform_id}
+                        onClick={() => goEventDetailPage(eventData.event_id)}
+                      />
+                    );
+                  })}
+                </EventItemsWrapper>
+              ))}
+            </EventListWrapper>
+          ) : (
+            <NoEventContainer minusHeight={229} />
+          )}
+        </InfiniteScroll>
+      )}
     </EndlineEventContainer>
   );
 };

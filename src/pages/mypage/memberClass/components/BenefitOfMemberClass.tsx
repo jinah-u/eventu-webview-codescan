@@ -1,9 +1,6 @@
 import * as S from '../MemberClass.style';
 import { InformationOfMemberClass, MemberClassType } from '../MemberClass';
-import { Divider, Stack } from '@mui/material';
-import { Dispatch, ReactNode, SetStateAction, useEffect, useState } from 'react';
-import { ReactComponent as PointIcon } from 'assets/icons/icon_point_black.svg';
-import { ReactComponent as MultipleIcon } from 'assets/images/pages/mypage/memberClass/ico_close.svg';
+import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import lv1 from 'assets/images/pages/mypage/memberClass/LV1.png';
 import lv2 from 'assets/images/pages/mypage/memberClass/LV2.png';
 import lv3 from 'assets/images/pages/mypage/memberClass/LV3.png';
@@ -26,7 +23,7 @@ interface ClassGridItemProps extends MemberClassType {
   setActive: Dispatch<SetStateAction<number>>;
   current: boolean;
   active: boolean;
-  img?: ReactNode;
+  img: string;
 }
 const ClassGridItem = ({
   index,
@@ -40,8 +37,7 @@ const ClassGridItem = ({
     setActive(index);
   };
   return (
-    <S.ClassGridItemBox active={active} current={current} onClick={handleItemClick}>
-      <S.ClassGridItemImg src={img ?? lv1} alt={`${memberClassCode}등급`} />
+    <S.ClassGridItemBox active={active} current={current} url={img} onClick={handleItemClick}>
       <S.ClassGridItemLv active={active} current={current}>
         Lv. <span className={'number'}>{memberClassCode}</span>
       </S.ClassGridItemLv>
@@ -81,32 +77,24 @@ const BenefitOfMemberClass = ({ informationOfMemberClass }: BenefitOfMemberClass
             memberClass.memberClassCode,
         ),
     );
-  }, []);
+  }, [informationOfMemberClass]);
   return (
     <S.BenefitOfMemberClassContainer>
       <S.BenefitOfMemberClassBox>
-        <Stack divider={<Divider style={{ margin: '12px 0' }} />}>
+        <S.ContentsBox>
           <S.BenefitOfMemberClassTitle>적용혜택</S.BenefitOfMemberClassTitle>
-          <S.ContentsBox>
-            <S.ContentTitle>
-              <PointIcon />
-              이벤트 글쓰기 포인트 적립
-              <MultipleIcon />
-              <span className={'multiple'}>
-                {informationOfMemberClass.getBenefitMemberClasses()[active].writeApplyMultiple}
-              </span>
-            </S.ContentTitle>
-            <ClassGrid
-              active={active}
-              setActive={setActive}
-              informationOfMemberClass={informationOfMemberClass}
-            />
-            <S.ContentFooter>
-              <span className={'main-color'}>등급</span>이 오를수록
-              <span className={'main-color'}> 혜택</span>이 풍성해져요!
-            </S.ContentFooter>
-          </S.ContentsBox>
-        </Stack>
+          <S.ContentTitle>
+            <span>이벤트 글쓰기 포인트 적립</span>
+            <span className={'multiple'}>
+              x{informationOfMemberClass.getBenefitMemberClasses()[active].writeApplyMultiple}
+            </span>
+          </S.ContentTitle>
+        </S.ContentsBox>
+        <ClassGrid
+          active={active}
+          setActive={setActive}
+          informationOfMemberClass={informationOfMemberClass}
+        />
       </S.BenefitOfMemberClassBox>
     </S.BenefitOfMemberClassContainer>
   );
