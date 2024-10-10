@@ -83,7 +83,7 @@ class BenefitService extends Api {
 
   viewFeedTab = async () => {
     const response = await this.get<unknown>('/feed/view');
-    if (response.code === '000000') {
+    if (response.code === '000000' || response.code === '500110') {
       return true;
     } else {
       throw new Error(response.messages.join(', '));

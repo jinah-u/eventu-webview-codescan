@@ -86,7 +86,7 @@ const HomeMagazineList = () => {
               activeTab={activeTab}
               onClick={handleClickTab}
               tabInfo={tabInfo}
-              tabsWrapperStyle={{ padding: 0 }}
+              tabsWrapperStyle={{ padding: '0px' }}
             />
           </S.TabWrapper>
           <S.Content>

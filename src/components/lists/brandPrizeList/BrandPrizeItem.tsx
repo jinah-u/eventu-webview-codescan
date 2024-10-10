@@ -1,6 +1,6 @@
 import { styled } from '@mui/material';
 import defaultImg from 'assets/images/list/default_brand_prize_img.png';
-import { CSSProperties } from 'react';
+import { CSSProperties, forwardRef } from 'react';
 import { eventStore } from '../../../stores';
 
 export interface BrandPrizeItemProps {
@@ -53,32 +53,38 @@ const ItemIndex = styled('span')(({ theme }) => ({
   ...theme.typography.body3B,
   color: theme.palette.brand50.main,
 }));
-const BrandPrizeItem = ({
-  rank,
-  title = '키워드명',
-  image = defaultImg,
-  textAlign = 'center',
-  isRank = false,
-  isSelect = false,
-  width,
-  onClick,
-  categoryId,
-}: BrandPrizeItemProps) => {
-  const { keywordCategories } = eventStore();
+const BrandPrizeItem = forwardRef<HTMLDivElement, BrandPrizeItemProps>(
+  (
+    {
+      rank,
+      title = '키워드명',
+      image = defaultImg,
+      textAlign = 'center',
+      isRank = false,
+      isSelect = false,
+      width,
+      onClick,
+      categoryId,
+    },
+    ref,
+  ) => {
+    const { keywordCategories } = eventStore();
 
-  const categoryImg = keywordCategories?.filter(el => el.keywordCategoryId === categoryId)[0]
-    ?.categoryImageUrl;
+    const categoryImg = keywordCategories?.filter(el => el.keywordCategoryId === categoryId)[0]
+      ?.categoryImageUrl;
 
-  return (
-    <BrandPrizeItemContainer onClick={onClick} width={width}>
-      <BrandPrizeImgContainer isSelect={isSelect}>
-        <BrandPrizeItemImg src={image || categoryImg || defaultImg} alt={title} />
-      </BrandPrizeImgContainer>
-      <BrandPrizeItemKeyword textAlign={textAlign}>
-        {isRank && <ItemIndex>{rank + '  '}</ItemIndex>}
-        {title}
-      </BrandPrizeItemKeyword>
-    </BrandPrizeItemContainer>
-  );
-};
+    return (
+      <BrandPrizeItemContainer onClick={onClick} width={width} ref={ref}>
+        <BrandPrizeImgContainer isSelect={isSelect}>
+          <BrandPrizeItemImg src={image || categoryImg || defaultImg} alt={title} />
+        </BrandPrizeImgContainer>
+        <BrandPrizeItemKeyword textAlign={textAlign}>
+          {isRank && <ItemIndex>{rank + '  '}</ItemIndex>}
+          {title}
+        </BrandPrizeItemKeyword>
+      </BrandPrizeItemContainer>
+    );
+  },
+);
+
 export default BrandPrizeItem;
