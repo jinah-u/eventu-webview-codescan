@@ -25,6 +25,7 @@ export interface MagazineItem {
   registerMemberId: number;
   updateDtm: dayjs.Dayjs | number | undefined;
   updateMemberId: number | undefined;
+  getPoint: number;
 }
 
 export interface MagazineCategory {
