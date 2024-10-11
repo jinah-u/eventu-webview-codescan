@@ -58,7 +58,7 @@ const FriendInvit = () => {
 
   const openShareSheet = async () => {
     const content = '[이벤트U] 세상의 모든 이벤트';
-    const url = `${process.env.REACT_APP_DEEPLINK_SERVICE_URL}/invite-member`;
+    const url = `${process.env.REACT_APP_DEEPLINK_SERVICE_URL}/benefit/invite`;
 
     if (messageService.isWebView) {
       await shareSheet({ message: [content, url].join('\n') });
