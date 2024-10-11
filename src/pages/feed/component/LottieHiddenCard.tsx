@@ -1,5 +1,4 @@
 import { keyframes, styled } from '@mui/material';
-import React from 'react';
 import Lottie from 'lottie-react';
 import blueCardLottie from 'assets/lotties/feed_blue_card.json';
 import mintCardLottie from 'assets/lotties/feed_mint_card.json';

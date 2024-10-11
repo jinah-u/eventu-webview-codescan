@@ -46,7 +46,7 @@ const Notification = () => {
         </S.TabBtn>
       </S.ListTabBox>
       <S.ContentContainer>
-        {isLoading ? (
+        {false ? (
           <NotificationSkeleton />
         ) : (
           <NotificationList
