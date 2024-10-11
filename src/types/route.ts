@@ -1,8 +1,11 @@
-declare module Route {
-  type DirectionType = 'left' | 'right' | 'up' | 'down' | 'none';
-  type EventType = 'push' | 'replace' | 'pop';
+import { Message } from './message';
+import { Header } from './header';
 
-  interface Data extends Header.State {
+export namespace Route {
+  export type DirectionType = 'left' | 'right' | 'up' | 'down' | 'none';
+  export type EventType = 'push' | 'replace' | 'pop';
+
+  export interface Data extends Header.State {
     eventType: EventType;
     path: string;
     direction: DirectionType;
@@ -10,7 +13,7 @@ declare module Route {
     title?: string;
   }
 
-  type RouteNameType =
+  export type RouteNameType =
     | 'back'
     | 'home'
     | 'login'
@@ -63,13 +66,13 @@ declare module Route {
     | 'settingAccountPhone'
     | 'withdrawAccount';
 
-  type RouteOptionType = {
+  export type RouteOptionType = {
     overrides?: Partial<Message.RouteEvent>;
     pathParams?: { [key: string]: string | number };
     queryParams?: { [key: string]: string | number };
     state?: any;
   };
-  interface NavigateProps {
+  export interface NavigateProps {
     pathname: RouteNameType;
     option?: RouteOptionType;
   }

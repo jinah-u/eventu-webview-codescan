@@ -6,7 +6,7 @@ import footerText from 'assets/texts/explainFooterText.json';
 import InputField from './components/InputField';
 import { useGetMyInviteCode, useRegisterInviteCode } from 'queries/useMemberQuery';
 import { useForm } from 'react-hook-form';
-import { InviteCodeRequest } from 'types/member';
+import { Member } from 'types';
 import { PostMessageService } from 'services';
 import { useModal, usePostMessage } from 'hooks';
 import { snackbarStore } from 'stores';
@@ -27,11 +27,11 @@ const FriendInvit = () => {
     register,
     handleSubmit,
     formState: { isValid },
-  } = useForm<InviteCodeRequest>({
+  } = useForm<Member.InviteCodeRequest>({
     mode: 'onChange',
   });
 
-  const onRegisterInviteCode = (data: InviteCodeRequest) => {
+  const onRegisterInviteCode = (data: Member.InviteCodeRequest) => {
     registerInviteCode
       .mutateAsync(data.inviteCd)
       .then(async response => {

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import SearchNoData from './component/SearchNoData';
 import SearchActiveList from './component/SearchActiveList';
-import { IsShowProps, SearchKeywordResponse } from 'Search';
+import { Search } from 'types';
 import useSearchQuery from '../../queries/useSearchQuery';
 import { styled } from '@mui/material';
 import { useSearchParams } from 'react-router-dom';
@@ -15,7 +15,7 @@ interface SearchActiveProps {
   addRecentKeyword: (searchWord: string) => void;
 }
 
-const SearchActiveContainer = styled('div')<IsShowProps>(({ isShow }) => ({
+const SearchActiveContainer = styled('div')<Search.IsShowProps>(({ isShow }) => ({
   display: isShow ? 'block' : 'none',
 }));
 
@@ -31,7 +31,7 @@ const SearchActive = ({
 
   const searchWordParam = searchParams.get('searchWord');
 
-  const [matchKeywords, setMatchKeywords] = useState<SearchKeywordResponse[]>([]);
+  const [matchKeywords, setMatchKeywords] = useState<Search.SearchKeywordResponse[]>([]);
 
   const searchQuery = useSearchQuery.useGetSearchResultQuery();
 
@@ -52,7 +52,9 @@ const SearchActive = ({
       .then(response => {
         if (response && response.code === '000000')
           setMatchKeywords(
-            response.result.hits.hits.map((el: any) => el._source) as SearchKeywordResponse[],
+            response.result.hits.hits.map(
+              (el: any) => el._source,
+            ) as Search.SearchKeywordResponse[],
           );
       });
 

@@ -7,7 +7,7 @@ import { EventCard, InfiniteScroll } from '../../components';
 import dayjs from 'dayjs';
 import NoEventContainer from '../../components/lists/NoEventContainer';
 import { useState } from 'react';
-import { SearchOptions } from 'Search';
+import { Search } from 'types';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { SearchService } from '../../services/searchService';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -58,7 +58,7 @@ const PopularBrandPrize = () => {
   const trackingService = new TrackingService();
 
   const searchKindsOfEvents = async (pageParam: number) => {
-    const searchOptions: SearchOptions = {
+    const searchOptions: Search.SearchOptions = {
       index: 'event',
       queryType: 'kindsOfEvent',
       resultColumn: [

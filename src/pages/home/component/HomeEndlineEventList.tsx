@@ -2,7 +2,7 @@ import EventCard from 'components/cards/EventCard';
 import { HomeList, HomeListHeader } from '../../../components/lists/homeList/HomeList';
 import { styled } from '@mui/material';
 import { useEffect, useState } from 'react';
-import { SearchEventResponse } from 'Search';
+import { Search } from 'types';
 import useSearchQuery from 'queries/useSearchQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import dayjs from 'dayjs';
@@ -24,7 +24,7 @@ const HomeEndlineEventList = () => {
 
   const { mutateAsync: search, isPending } = useSearchQuery.useGetSearchResultQuery();
   const [total, setTotal] = useState<number>(0);
-  const [eventList, setEventList] = useState<SearchEventResponse[]>();
+  const [eventList, setEventList] = useState<Search.SearchEventResponse[]>();
 
   useEffect(() => {
     search({

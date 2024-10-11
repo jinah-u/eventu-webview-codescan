@@ -1,6 +1,6 @@
 import { SearchService } from '../services/searchService';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { SearchOptions } from 'Search';
+import { Search } from 'types';
 import searchQueryKeys from './queryKeys/searchQueryKeys';
 
 const searchService = new SearchService();
@@ -9,7 +9,7 @@ const useGetSearchResultQuery = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (searchOptions: SearchOptions) => {
+    mutationFn: async (searchOptions: Search.SearchOptions) => {
       const cacheKey = ['searchResults', searchOptions];
       const cachedData = queryClient.getQueryData<any>(cacheKey);
       if (cachedData) {

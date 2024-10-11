@@ -1,7 +1,7 @@
 import { styled } from '@mui/material';
 import { EventCard, InfiniteScroll } from '../../../components';
 import { useSearchParams } from 'react-router-dom';
-import { SearchOptions } from 'Search';
+import { Search } from 'types';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { SearchService } from '../../../services/searchService';
 import dayjs from 'dayjs';
@@ -37,7 +37,7 @@ const SearchEventResult = ({ timestamp }: SearchEventResultProps) => {
   const searchService = new SearchService();
 
   const searchEventResults = async (pageParam: number) => {
-    const searchOptions: SearchOptions = {
+    const searchOptions: Search.SearchOptions = {
       index: 'event',
       queryType: 'word',
       resultColumn: [

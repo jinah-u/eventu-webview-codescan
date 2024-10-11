@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { messageStore } from 'stores';
 import { PostMessageService } from 'services';
 import useRouteInterceptor from './useRouteInterceptor';
+import { Message, Route } from 'types';
 
 const useReceiveMessage = () => {
   const service = new PostMessageService();

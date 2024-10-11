@@ -3,9 +3,9 @@ import { BrandPrizeList, EventUBtn } from 'components';
 import { CustomGap } from '../friendInvit/friendInvite.style';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useParams } from 'react-router-dom';
-import useMagazineQuery from '../../../queries/useMagazineQuery';
+import useMagazineQuery from 'queries/useMagazineQuery';
 import { useEffect } from 'react';
-import { snackbarStore } from '../../../stores';
+import { snackbarStore } from 'stores';
 
 const MagazineMainImg = styled('img')({});
 const ListContainer = styled('div')({

@@ -1,12 +1,12 @@
 import { styled } from '@mui/material';
-import { InfiniteScroll } from '../../../components';
+import { InfiniteScroll } from 'components';
 import SearchBrandPrizeItem from '../component/SearchBrandPrizeItem';
 import { useSearchParams } from 'react-router-dom';
-import { SearchOptions } from 'Search';
+import { Search } from 'types';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { SearchService } from '../../../services/searchService';
-import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
-import SearchBrandSkeleton from '../../../components/skeletons/SearchBrandSkeleton';
+import { SearchService } from 'services/searchService';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import SearchBrandSkeleton from 'components/skeletons/SearchBrandSkeleton';
 
 interface SearchKeywordResultProps {
   timestamp: number;
@@ -37,7 +37,7 @@ const SearchKeywordResult = ({ timestamp }: SearchKeywordResultProps) => {
   const searchService = new SearchService();
 
   const searchBrandPrizeResults = async (pageParam: number) => {
-    const searchOptions: SearchOptions = {
+    const searchOptions: Search.SearchOptions = {
       index: 'keyword',
       queryType: 'word',
       resultColumn: ['category_id', 'category_nm', 'keyword_id', 'keyword_nm', 'thumbnail_img_url'],

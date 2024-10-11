@@ -1,14 +1,13 @@
 import { styled } from '@mui/material';
-import React from 'react';
 import blueCardImg from 'assets/images/card/blue_hidden_card.png';
 import mintCardImg from 'assets/images/card/mint_hidden_card.png';
 import pinkCardImg from 'assets/images/card/pink_hidden_card.png';
 import QuestionMarkLottie from 'assets/lotties/feed_question mark.json';
 import Lottie from 'lottie-react';
-import { RandomColor } from '../../../types/feed';
+import { Feed } from 'types';
 
 interface randomProps {
-  color: RandomColor;
+  color: Feed.RandomColor;
 }
 
 const DefaultCardContainer = styled('div')({

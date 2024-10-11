@@ -10,14 +10,14 @@ import {
   useApplyDrawing,
   useGetDrawing,
   useGetDrawingWiningUnconfirmed,
-} from '../../../queries/useDrawingQuery';
-import usePointQuery from '../../../queries/usePointQuery';
-import { DrawingResponse } from '../../../types/drawing';
+} from 'queries/useDrawingQuery';
+import usePointQuery from 'queries/usePointQuery';
+import { Drawing as DrawingType } from 'types/drawing';
 import CompleteBottomSheet from './component/CompleteBottomSheet';
-import { PostMessageService } from '../../../services';
-import { useModal } from '../../../hooks';
-import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
-import { snackbarStore } from '../../../stores';
+import { PostMessageService } from 'services';
+import { useModal } from 'hooks';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import { snackbarStore } from 'stores';
 
 const Container = styled('div')`
   padding: 20px;
@@ -83,9 +83,9 @@ const Drawing = () => {
   const { data: myPoint, refetch: refetchHavePoint } = useGetCurrentHavePoint();
   const [isOpenBottom, setIsOpenBottom] = useState(false);
   const [isOpenComplete, setIsOpenComplete] = useState(false);
-  const [drawingItem, setDrawingItem] = useState<DrawingResponse>();
+  const [drawingItem, setDrawingItem] = useState<DrawingType.Response>();
 
-  const openPointBottomSheet = (item: DrawingResponse) => {
+  const openPointBottomSheet = (item: DrawingType.Response) => {
     setDrawingItem(item);
     setIsOpenBottom(true);
   };

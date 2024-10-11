@@ -1,18 +1,17 @@
 import FeedCard from './FeedCard';
-import { SearchEventResponse } from 'Search';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import useSearchQuery from '../../../queries/useSearchQuery';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { styled } from '@mui/material';
 import HiddenCard from './HiddenCard';
-import { CardData, HiddenCardItem, RandomColor } from '../../../types/feed';
+import { Feed, Search } from 'types';
 import { useViewFeedQuery } from '../../../queries/useFeedQuery';
 import { useCheckSessionWithoutIntercept } from '../../../queries/useMemberQuery';
 import { useGetBanner } from '../../../queries/useBannerrQuery';
 import { Virtual } from 'swiper/modules';
 import useEventQuery from '../../../queries/useEventQuery';
 
-const colorPalette: RandomColor[] = ['blue', 'mint', 'pink'];
+const colorPalette: Feed.RandomColor[] = ['blue', 'mint', 'pink'];
 
 const FeedScrollWrapper = styled('div')({ position: 'relative' });
 
@@ -40,8 +39,10 @@ const FeedScroll = () => {
   const [totalEventCnt, setTotalEventCnt] = useState<number | null>(null);
   const [totalAdCnt, setTotalAdCnt] = useState<number | null>(null);
   const [showingCards, setShowingCards] = useState<number[] | null>([]);
-  const [cardDatas, setCardDatas] = useState<{ [key: string]: CardData }>({});
-  const [hiddenCardDatas, setHiddenCardDatas] = useState<{ [key: string]: HiddenCardItem }>({});
+  const [cardDatas, setCardDatas] = useState<{ [key: string]: Feed.CardData }>({});
+  const [hiddenCardDatas, setHiddenCardDatas] = useState<{ [key: string]: Feed.HiddenCardItem }>(
+    {},
+  );
   const [interestDatas, setInterestDatas] = useState<{ [key: string]: 'Y' | 'N' }>({});
 
   // 스크롤 상태값
@@ -115,8 +116,8 @@ const FeedScroll = () => {
   // 이벤트 or 히든카드 디폴트 목록 생성
   useEffect(() => {
     if (totalEventCnt !== null) {
-      const newCardDatas: { [key: string]: CardData } = { ...cardDatas };
-      const newHiddenCardDatas: { [key: string]: HiddenCardItem } = {};
+      const newCardDatas: { [key: string]: Feed.CardData } = { ...cardDatas };
+      const newHiddenCardDatas: { [key: string]: Feed.HiddenCardItem } = {};
       let cardKeyIdx = 1;
       let hiddenCardKeyIdx = 1;
 
@@ -203,7 +204,7 @@ const FeedScroll = () => {
       })
       .then(async response => {
         if (response && response.code === '000000') {
-          const newEventDatas: SearchEventResponse[] = response.result.hits.hits.map(
+          const newEventDatas: Search.SearchEventResponse[] = response.result.hits.hits.map(
             (el: any) => el._source,
           );
           const newCardDatas = { ...cardDatas };
@@ -289,7 +290,7 @@ const FeedScroll = () => {
               <SwiperSlide key={index} virtualIndex={index} style={{ height: 'auto' }}>
                 {cardData.dataType === 0 ? (
                   <FeedCard
-                    event={cardData.dataInfo as SearchEventResponse}
+                    event={cardData.dataInfo as Search.SearchEventResponse}
                     interestDatas={interestDatas}
                     setInterestDatas={setInterestDatas}
                   />

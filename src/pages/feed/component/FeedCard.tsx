@@ -4,7 +4,7 @@ import AspectRatioImage from '../../../components/image/AspectRatioImage';
 import { ReactComponent as HeartIcon } from 'assets/icons/ico_heart.svg';
 import { ReactComponent as HeartFilledIcon } from 'assets/icons/ico_heart_filled.svg';
 import React, { useState } from 'react';
-import { SearchEventResponse } from 'Search';
+import { Search } from 'types';
 import useEventQuery from '../../../queries/useEventQuery';
 import { snackbarStore } from '../../../stores';
 import heartOffLottie from 'assets/lotties/event-detail-heart-off.json';
@@ -15,7 +15,7 @@ import EventUChip from '../../../components/chips/EventUChip';
 import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 
 interface FeedCardProps {
-  event: SearchEventResponse;
+  event: Search.SearchEventResponse;
   interestDatas: { [p: string]: 'Y' | 'N' };
   setInterestDatas: React.Dispatch<React.SetStateAction<{ [p: string]: 'Y' | 'N' }>>;
 }

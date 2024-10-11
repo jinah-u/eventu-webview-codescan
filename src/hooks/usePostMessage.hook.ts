@@ -1,6 +1,7 @@
 import { PostMessageService } from 'services';
 import { messageStore } from 'stores';
 import { deferred } from 'utils';
+import { Message, Modal, ImageCrop } from 'types';
 
 const usePostMessage = (service: PostMessageService) => {
   /* 메시지 서비스 인스턴스 생성 */

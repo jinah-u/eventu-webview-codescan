@@ -1,21 +1,19 @@
-// TODO: 마감임박 이벤트 페이지 작업자 : 이나영
-import ListTabs from '../../components/lists/ListTabs';
-import EventUTypography from '../../components/typography/EventUTypography';
+import ListTabs from 'components/lists/ListTabs';
+import EventUTypography from 'components/typography/EventUTypography';
 import { styled } from '@mui/material';
 import { useEffect, useState } from 'react';
-import { SearchService } from '../../services/searchService';
-import { SearchOptions, TabInfoItem } from 'Search';
+import { SearchService } from 'services/searchService';
+import { Search } from 'types';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { EventCard, InfiniteScroll } from '../../components';
 import dayjs from 'dayjs';
-import NoEventContainer from '../../components/lists/NoEventContainer';
+import NoEventContainer from 'components/lists/NoEventContainer';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import BaseBanner from '../../components/banners/BaseBanner';
-import { useCheckSession } from '../../queries/useMemberQuery';
+import BaseBanner from 'components/banners/BaseBanner';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { eventStore } from '../../stores';
-import EventCardListSkeleton from '../../components/skeletons/EventCardListSkeleton';
-import TopBannerSkeleton from '../../components/skeletons/TopBannerSkeleton';
+import { eventStore } from 'stores';
+import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
+import TopBannerSkeleton from 'components/skeletons/TopBannerSkeleton';
 
 const EndlineEventContainer = styled('div')(({ theme }) => ({
   minHeight: '100vh',
@@ -37,14 +35,13 @@ const EventItemsWrapper = styled('div')({
 });
 
 const EndlineEvent = () => {
-  const checkSession = useCheckSession(true);
   const navigate = useCustomNavigate();
   const [searchParams] = useSearchParams();
   const webNavigate = useNavigate();
 
   const applyTypeId = Number(searchParams.get('applyTypeId')) || 0;
 
-  const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
+  const [tabInfo, setTabInfo] = useState<Search.TabInfoItem[]>([{ text: '전체', value: 0 }]);
   const [timestamp] = useState<number>(Date.now());
 
   const { applyTypes } = eventStore();
@@ -68,7 +65,7 @@ const EndlineEvent = () => {
   }, [applyTypes]);
 
   const searchEndlineEvents = async (pageParam: number) => {
-    const searchOptions: SearchOptions = {
+    const searchOptions: Search.SearchOptions = {
       index: 'event',
       queryType: 'endlineEvent',
       resultColumn: [

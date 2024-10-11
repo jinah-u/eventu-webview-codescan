@@ -3,7 +3,7 @@ import { Container, List, ListItem, styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { WinningAddress } from 'types/monthlyEvent';
+import { MonthlyEvent } from 'types';
 import {
   useGetMyAddress,
   useGetMyEventAddress,
@@ -46,7 +46,7 @@ const OpenPostButton = styled(EventUBtn)({
   lineHeight: '24px',
 });
 
-interface WinningAddressForm extends WinningAddress {
+interface WinningAddressForm extends MonthlyEvent.WinningAddress {
   isTermsCheck: boolean;
 }
 
@@ -75,7 +75,7 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
     mode: 'onChange',
   });
 
-  const onSubmit = async (data: WinningAddress) => {
+  const onSubmit = async (data: MonthlyEvent.WinningAddress) => {
     data.applicantId = applicantId;
     let confirm = false;
     if (messageService.isWebView) {

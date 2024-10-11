@@ -1,6 +1,6 @@
 import { createQueryKeys } from '@lukemorales/query-key-factory';
 import BenefitService from 'services/benefitService';
-import { MagazineListRequest } from '../../types/magazine';
+import { Magazine } from 'types';
 
 const service = new BenefitService();
 
@@ -17,7 +17,7 @@ const benefitQueryKeys = createQueryKeys('benefit', {
     queryKey: ['benefit', 'checkViewFeedToday'],
     queryFn: async () => await service.checkViewFeedToday(),
   }),
-  getMagazineList: (params: MagazineListRequest) => ({
+  getMagazineList: (params: Magazine.ListRequest) => ({
     queryKey: ['benefit', 'getMagazineList', params],
     queryFn: async () => await service.getMagazineList(params),
   }),

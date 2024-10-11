@@ -1,5 +1,6 @@
 import { usePostMessage } from 'hooks';
 import { PostMessageService } from 'services';
+import { Modal } from 'types';
 
 export type TakePointModalType =
   | 'attendance'

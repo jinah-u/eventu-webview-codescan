@@ -8,7 +8,7 @@ import { RadioGroup, styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
 import { EventUBtn, EventUInput, EventURadio } from 'components';
 import { useForm } from 'react-hook-form';
-import { Report } from 'types/member';
+import { Member } from 'types';
 import { useEffect } from 'react';
 import { PostMessageService } from 'services';
 import { useModal } from 'hooks';
@@ -77,7 +77,7 @@ const AuthorReport = () => {
     setValue,
     watch,
     trigger,
-  } = useForm<Report>({
+  } = useForm<Member.Report>({
     mode: 'onChange',
     defaultValues: {
       reportMemberId: memberId,
@@ -87,7 +87,7 @@ const AuthorReport = () => {
 
   const selectedId = watch('selectionId');
 
-  const onSubmit = async (data: Report) => {
+  const onSubmit = async (data: Member.Report) => {
     let confirm = false;
     if (messageService.isWebView) {
       confirm =

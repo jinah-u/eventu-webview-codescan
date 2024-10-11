@@ -8,6 +8,7 @@ import monthlyEventRoute from './monthlyEventRoute';
 import Feed from '../pages/feed/Feed';
 import { PostMessageService } from '../services';
 import NotFound404 from '../pages/error/NotFound404';
+import { Message } from 'types';
 
 export type CustomRouteObject = RouteObject & {
   routeEvent?: Message.RouteEvent & { isPullRequestLoading?: boolean };

@@ -1,16 +1,6 @@
 import axios, { AxiosRequestConfig } from 'axios';
 import Api, { EventURestResponse } from './api';
-import {
-  InviteCodeRequest,
-  InviteCodeResponse,
-  MyProfile,
-  ModifyProfile,
-  MemberProfile,
-  ReportSelections,
-  Report,
-  PassCertRequest,
-} from 'types/member';
-import { Page } from 'types/pagination';
+import { Pagination, Member } from 'types';
 
 class MemberService extends Api {
   constructor() {
@@ -18,7 +8,7 @@ class MemberService extends Api {
   }
 
   checkSession = () => {
-    return this.get<MyProfile>(`/v1/members/check-session`);
+    return this.get<Member.MyProfile>(`/v1/members/check-session`);
   };
 
   checkSessionWithoutIntercept = () => {
@@ -36,38 +26,38 @@ class MemberService extends Api {
       withCredentials: true,
       headers,
     };
-    return axios.get<EventURestResponse<MyProfile>>(
+    return axios.get<EventURestResponse<Member.MyProfile>>(
       `${process.env.REACT_APP_REST_API_URL}/v1/members/check-session`,
       config,
     );
   };
 
   getMyInviteCode = () => {
-    return this.get<InviteCodeResponse>(`/v1/members/invite-code`);
+    return this.get<Member.InviteCodeResponse>(`/v1/members/invite-code`);
   };
 
-  registerInviteCode = (request: InviteCodeRequest) => {
-    return this.post<undefined, InviteCodeRequest>(`/v1/members/invite-code`, request);
+  registerInviteCode = (request: Member.InviteCodeRequest) => {
+    return this.post<undefined, Member.InviteCodeRequest>(`/v1/members/invite-code`, request);
   };
 
   checkNickname = async (nickname: string) => {
     return this.get(`/v1/members/check-nickname/${nickname}`);
   };
 
-  updateProfile = async (request: ModifyProfile) => {
-    return this.post<undefined, ModifyProfile>(`/v1/members/profile`, request);
+  updateProfile = async (request: Member.ModifyProfile) => {
+    return this.post<undefined, Member.ModifyProfile>(`/v1/members/profile`, request);
   };
 
   getMemberProfile = async (memberId: number) => {
-    return this.get<MemberProfile>(`/v1/members/profile/${memberId}`);
+    return this.get<Member.MemberProfile>(`/v1/members/profile/${memberId}`);
   };
 
   getReportSelections = async () => {
-    return this.get<Page<ReportSelections>>(`/v1/members/report/selections`);
+    return this.get<Pagination.Page<Member.ReportSelections>>(`/v1/members/report/selections`);
   };
 
-  reportMember = async (report: Report) => {
-    return this.post<undefined, Report>(`/v1/members/report`, report);
+  reportMember = async (report: Member.Report) => {
+    return this.post<undefined, Member.Report>(`/v1/members/report`, report);
   };
 
   isReportMember = async (reportMemberId: number) => {
@@ -75,7 +65,7 @@ class MemberService extends Api {
   };
 
   requestPassPhone = async () => {
-    return this.post<PassCertRequest, undefined>('/v1/members/phone');
+    return this.post<Member.PassCertRequest, undefined>('/v1/members/phone');
   };
 
   withdrawMember = async () => {
