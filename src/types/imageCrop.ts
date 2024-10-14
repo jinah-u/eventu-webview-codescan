@@ -1,6 +1,6 @@
 // react-native-image-crop-picker
 // [react-native-image-crop-picker](https://github.com/ivpusic/react-native-image-crop-picker)
-export namespace ImageCrop {
+namespace ImageCrop {
   export type IOSSmartAlbumType =
     | 'PhotoStream'
     | 'Generic'
@@ -81,3 +81,4 @@ export namespace ImageCrop {
     creationDate?: string;
   }
 }
+export default ImageCrop;

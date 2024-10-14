@@ -1,4 +1,4 @@
-export namespace Pagination {
+namespace Pagination {
   export interface Page<T> {
     list: T[];
     pagination: Pagination;
@@ -14,3 +14,4 @@ export namespace Pagination {
     sortType: string;
   }
 }
+export default Pagination;

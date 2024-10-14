@@ -1,4 +1,4 @@
-export namespace Attendance {
+namespace Attendance {
   export interface AttendanceObject {
     id: string;
     name: string;
@@ -7,3 +7,4 @@ export namespace Attendance {
   }
   export type AttendanceList = AttendanceObject[];
 }
+export default Attendance;

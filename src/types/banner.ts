@@ -1,4 +1,4 @@
-export namespace Banner {
+namespace Banner {
   export interface Common {
     bannerId: number;
     bannerNm: string;
@@ -13,3 +13,4 @@ export namespace Banner {
     pointApplyOverYn: 'Y' | 'N';
   }
 }
+export default Banner;

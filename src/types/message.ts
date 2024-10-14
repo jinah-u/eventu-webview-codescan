@@ -2,7 +2,7 @@ import { ImageCrop } from './imageCrop';
 import { Modal } from './modal';
 import { Route } from './route';
 import { AppStorage } from './appStorage';
-export namespace Message {
+namespace Message {
   export type MessageType =
     | 'init'
     | 'route'
@@ -118,3 +118,4 @@ export namespace Message {
     rejectMessage: () => void;
   }
 }
+export default Message;

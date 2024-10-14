@@ -1,6 +1,6 @@
 import { Dayjs } from 'dayjs';
 
-export namespace Search {
+namespace Search {
   export type SearchIndexType = 'keyword' | 'event';
   export type MultiMatchType = 'phrase' | 'bool_prefix' | 'cross_fields' | 'phrase_prefix';
   export type SearchQueryType =
@@ -185,3 +185,4 @@ export namespace Search {
     count?: number;
   }
 }
+export default Search;

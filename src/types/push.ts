@@ -1,4 +1,4 @@
-export namespace Push {
+namespace Push {
   export type PushType =
     | 'benefit'
     | 'point'
@@ -69,3 +69,4 @@ export namespace Push {
     readDtm?: string;
   }
 }
+export default Push;

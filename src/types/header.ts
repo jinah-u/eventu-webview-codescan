@@ -1,4 +1,4 @@
-export namespace Header {
+namespace Header {
   export type BtnType =
     | 'notification'
     | 'back'
@@ -25,3 +25,4 @@ export namespace Header {
     clearHeader: () => void;
   }
 }
+export default Header;

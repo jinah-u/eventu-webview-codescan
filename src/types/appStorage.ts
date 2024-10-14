@@ -1,5 +1,5 @@
-import { Event } from './event';
-export namespace AppStorage {
+import Event from './event';
+namespace AppStorage {
   export type StorageKey =
     | 'user'
     | 'token'
@@ -37,3 +37,4 @@ export namespace AppStorage {
     linkCount: number;
   }
 }
+export default AppStorage;

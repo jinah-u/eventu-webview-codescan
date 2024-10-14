@@ -1,4 +1,4 @@
-export namespace Member {
+namespace Member {
   export interface InviteCodeResponse {
     inviteCd: string;
     inviteCnt: number;
@@ -54,3 +54,4 @@ export namespace Member {
     refreshToken: string;
   }
 }
+export default Member;
