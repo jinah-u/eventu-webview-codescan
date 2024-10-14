@@ -6,11 +6,11 @@ import EventUTypography from '../../components/typography/EventUTypography';
 import { EventCard, InfiniteScroll } from '../../components';
 import dayjs from 'dayjs';
 import NoEventContainer from '../../components/lists/NoEventContainer';
-import React, { useEffect, useRef, useState } from 'react';
-import { SearchOptions } from 'Search';
+import { useState } from 'react';
+import { Search } from 'types';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { SearchService } from '../../services/searchService';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useCustomNavigate } from '../../hooks/useCustomNavigate';
 import TrackingService from '../../services/trackingService';
 
@@ -49,40 +49,16 @@ const PopularBrandPrize = () => {
   const [searchParams] = useSearchParams();
   const navigate = useCustomNavigate();
   const webNavigate = useNavigate();
-  const listContentsRef = useRef<HTMLDivElement>(null);
-
   const selectedKeywordId = Number(searchParams.get('keywordId')) || 0;
 
-  const [timestamp, setTimestamp] = useState<number>(Date.now());
+  const [timestamp] = useState<number>(Date.now());
 
   const popularKeywords = useSearchQuery.useGetPopularKeywords();
   const searchService = new SearchService();
   const trackingService = new TrackingService();
 
-  // 스크롤 초기화
-  useEffect(() => {
-    setTimeout(() => window.scrollTo(0, 0), 0);
-  }, [selectedKeywordId]);
-
-  // 스크롤 제어
-  useEffect(() => {
-    // 불러오기
-    const xPosition = sessionStorage.getItem(`list-scroll-x`);
-    if (!!xPosition) setTimeout(() => listContentsRef.current?.scrollTo(Number(xPosition), 0), 0);
-
-    // 저장
-    const handleScroll = () =>
-      !!listContentsRef.current &&
-      sessionStorage.setItem(`list-scroll-x`, listContentsRef.current.scrollLeft.toString());
-    listContentsRef.current?.addEventListener('scroll', handleScroll);
-
-    return () => {
-      listContentsRef.current?.removeEventListener('scroll', handleScroll);
-    };
-  }, [listContentsRef]);
-
   const searchKindsOfEvents = async (pageParam: number) => {
-    const searchOptions: SearchOptions = {
+    const searchOptions: Search.SearchOptions = {
       index: 'event',
       queryType: 'kindsOfEvent',
       resultColumn: [
@@ -152,10 +128,21 @@ const PopularBrandPrize = () => {
   return (
     <PopularBrandPrizeContainer>
       <>
-        <ListContents ref={listContentsRef}>
+        <ListContents>
           {popularKeywords.data?.map((popularKeyword, index) => (
             <BrandPrizeItem
               key={popularKeyword.popularKeywordId}
+              ref={
+                selectedKeywordId === popularKeyword.keywordId
+                  ? elem =>
+                      elem &&
+                      elem.scrollIntoView({
+                        inline: 'start',
+                        block: 'center',
+                        behavior: 'smooth',
+                      })
+                  : null
+              }
               rank={index + 1}
               title={popularKeyword.keywordNm}
               image={popularKeyword.thumbnailImgUrl}
@@ -164,6 +151,7 @@ const PopularBrandPrize = () => {
               isSelect={selectedKeywordId === popularKeyword.keywordId}
               onClick={() => handleClickBrandPrize(popularKeyword.keywordId)}
               categoryId={popularKeyword.keywordCategoryId}
+              width="100px"
             />
           ))}
         </ListContents>

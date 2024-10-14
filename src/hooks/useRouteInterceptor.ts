@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { Route } from 'types';
 
 interface RouteInterceptorStoreState {
   callback: (routeData: Route.Data) => Promise<Route.Data | undefined>;

@@ -22,6 +22,7 @@ import { usePostMessage } from 'hooks';
 import EventDetailHeader from './component/header/Header';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useEventLink } from 'hooks/useEventLink';
+import { useThrottle } from 'hooks/useThrottle';
 
 const EventDetailPage = () => {
   const msgService = new PostMessageService();
@@ -37,6 +38,7 @@ const EventDetailPage = () => {
     timeMillis: 3000,
   });
   const { visibleCount, hideCount } = useVisibilityChange({});
+  const throttle = useThrottle();
 
   const eventDetail = useEventQuery.useGetEventDetailQuery(eventId);
   const isApplyStatus = useEventQuery.useGetIsEventApplyQuery(eventId);
@@ -73,16 +75,15 @@ const EventDetailPage = () => {
     }
   }, [eventDetail.data, eventDetail.isLoading]);
 
-  // handlers
-  const handleClickLink = async () => {
+  const handleClickLink = throttle(async () => {
     const hasOpened = await eventLink.open(eventDetail.data!.eventApplyUrl);
     if (hasOpened) {
       await registerLinkHistory();
       setIsLinkedThisTime(true);
     }
-  };
+  }, 500);
 
-  const handleClickApply = async () => {
+  const handleClickApply = throttle(async () => {
     const result = await setApplyStatus(!isApplied);
     const earnedPoint = result.earnedPoint;
 
@@ -92,7 +93,7 @@ const EventDetailPage = () => {
         earnedPoint ? `이벤트 참여완료! ${earnedPoint}P 적립되었어요` : `이벤트 참여완료!`,
       );
     }
-  };
+  }, 500);
 
   const handleClickShare = async () => {
     const content = '[이벤트U] 세상의 모든 이벤트';

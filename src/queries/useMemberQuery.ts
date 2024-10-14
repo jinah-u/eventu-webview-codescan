@@ -1,8 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import MemberService from 'services/memberService';
-import { ModifyProfile, Report } from 'types/member';
+import { Member, ImageFile } from 'types';
 import FileService from 'services/fileService';
-import { ImageFileRequest } from '../types/ImageFile';
 import dayjs from 'dayjs';
 
 const memberService = new MemberService();
@@ -28,6 +27,15 @@ export const useCheckSession = (enabled: boolean) => {
     queryFn: async () => await memberService.checkSession(),
     staleTime: 0,
     enabled,
+    refetchOnWindowFocus: false,
+  });
+};
+
+export const useCheckSessionM = () => {
+  return useMutation({
+    mutationFn: async () => {
+      return await memberService.checkSession();
+    },
   });
 };
 
@@ -58,7 +66,7 @@ export const useGetReportSelections = () => {
 
 export const useReportMember = () => {
   return useMutation({
-    mutationFn: async (report: Report) => await memberService.reportMember(report),
+    mutationFn: async (report: Member.Report) => await memberService.reportMember(report),
   });
 };
 
@@ -83,13 +91,13 @@ export const useCheckNickname = () => {
 
 export const useUpdateProfile = () => {
   return useMutation({
-    mutationFn: async (param: ModifyProfile) => await memberService.updateProfile(param),
+    mutationFn: async (param: Member.ModifyProfile) => await memberService.updateProfile(param),
   });
 };
 
 export const useUploadProfileImage = () => {
   return useMutation({
-    mutationFn: async (param: ImageFileRequest) => {
+    mutationFn: async (param: ImageFile.Request) => {
       return await fileService.uploadImage(param);
     },
   });

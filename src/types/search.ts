@@ -1,8 +1,9 @@
-declare module 'Search' {
-  import dayjs from 'dayjs';
-  type SearchIndexType = 'keyword' | 'event';
-  type MultiMatchType = 'phrase' | 'bool_prefix' | 'cross_fields' | 'phrase_prefix';
-  type SearchQueryType =
+import { Dayjs } from 'dayjs';
+
+export namespace Search {
+  export type SearchIndexType = 'keyword' | 'event';
+  export type MultiMatchType = 'phrase' | 'bool_prefix' | 'cross_fields' | 'phrase_prefix';
+  export type SearchQueryType =
     | 'word'
     | 'endlineEvent'
     | 'brandPrize'
@@ -10,60 +11,63 @@ declare module 'Search' {
     | 'feedEvent'
     | 'byEventIds';
 
-  interface Keyword {
+  export interface Keyword {
     keyword: string;
   }
 
-  interface SearchCommonOptions {
+  export interface SearchCommonOptions {
     size?: number;
     start?: number;
     resultColumn: string[];
     timestamp?: number;
   }
 
-  interface WordSearchRequest extends SearchCommonOptions {
+  export interface WordSearchRequest extends SearchCommonOptions {
     searchWord: string;
     index: SearchIndexType;
+    isDedupe?: boolean;
   }
 
-  interface BrandPrizeRequest extends SearchCommonOptions {
+  export interface BrandPrizeRequest extends SearchCommonOptions {
     applyTypeId?: number;
     categoryId?: number;
   }
 
-  interface EventRequest extends SearchCommonOptions {
+  export interface EventRequest extends SearchCommonOptions {
     applyTypeId?: number;
     keywordId?: number;
     keywordIds?: number[];
   }
 
-  interface FeedRequest extends SearchCommonOptions {
+  export interface FeedRequest extends SearchCommonOptions {
     randomSeed: number;
     eventIds?: number[];
   }
 
-  interface SearchByEventIdRequest extends SearchCommonOptions {
+  export interface SearchByEventIdRequest extends SearchCommonOptions {
     eventIds: number[];
   }
 
-  interface SearchQuery {
+  export interface SearchQuery {
     size: number;
     query: any;
     _source: object;
     from: number;
     min_score: number;
     sort: Array<object>;
+    collapse?: object;
   }
 
-  interface SearchQueryOptions extends SearchCommonOptions {
+  export interface SearchQueryOptions extends SearchCommonOptions {
     sortQuery?: SortQueryOptions;
     mustQuery?: MustQueryOptions;
     shouldQuery?: ShouldQueryOptions;
     randomSeed?: number;
     filterEventIds?: number[];
+    dedupeColumn?: string;
   }
 
-  interface SearchOptions extends SearchCommonOptions {
+  export interface SearchOptions extends SearchCommonOptions {
     index: SearchIndexType;
     queryType: SearchQueryType;
     searchWord?: string;
@@ -73,9 +77,10 @@ declare module 'Search' {
     keywordIds?: number[];
     eventIds?: number[];
     randomSeed?: number;
+    isDedupe?: boolean;
   }
 
-  interface SortQueryOptions {
+  export interface SortQueryOptions {
     _score?: 'asc' | 'desc';
     event_end_dt?: 'asc' | 'desc';
     event_cnt?: 'asc' | 'desc';
@@ -83,13 +88,13 @@ declare module 'Search' {
     'keyword_nm.keyword'?: 'asc' | 'desc';
   }
 
-  interface MustQueryOptions {
+  export interface MustQueryOptions {
     rangeQuery?: RangeQueryOptions;
     matchQuery?: MatchQueryOptions;
     termsQuery?: TermsQueryOptions;
   }
 
-  interface RangeQueryOptions {
+  export interface RangeQueryOptions {
     event_end_dt?: {
       gt?: number;
       gte?: number;
@@ -99,7 +104,7 @@ declare module 'Search' {
     register_dtm?: { lte?: number };
   }
 
-  interface MatchQueryOptions {
+  export interface MatchQueryOptions {
     delete_yn?: 'Y' | 'N';
     block_yn?: 'Y' | 'N';
     apply_type_id?: number;
@@ -108,17 +113,17 @@ declare module 'Search' {
     category_id?: number;
   }
 
-  interface TermsQueryOptions {
+  export interface TermsQueryOptions {
     event_id?: number[];
     keyword_ids?: number[];
   }
 
-  interface ShouldQueryOptions {
+  export interface ShouldQueryOptions {
     query: string;
     fields: ('keyword_nm' | 'keyword_nms' | 'event_nm')[];
   }
 
-  interface SearchKeywordResponse {
+  export interface SearchKeywordResponse {
     category_id?: number;
     category_nm?: string;
     keyword_id: number;
@@ -130,7 +135,7 @@ declare module 'Search' {
     register_dtm?: number; //unixtime
   }
 
-  interface SearchEventResponse {
+  export interface SearchEventResponse {
     event_id: number;
     event_nm: string;
     apply_type_id?: number;
@@ -149,32 +154,32 @@ declare module 'Search' {
     register_dtm?: number; //unixtime
   }
 
-  interface IsShowProps {
+  export interface IsShowProps {
     isShow: boolean;
   }
 
-  interface RecommendKeyword {
+  export interface RecommendKeyword {
     recommendKeywordId: number;
     keywordNm: string;
     displayOrder: number;
-    displayDate: dayjs | number;
-    registerDtm: dayjs | number;
-    updateDtm: dayjs | number | undefined;
+    displayDate: Dayjs | number;
+    registerDtm: Dayjs | number;
+    updateDtm: Dayjs | number | undefined;
   }
 
-  interface PopularKeyword {
+  export interface PopularKeyword {
     popularKeywordId: number;
     keywordId: number;
     keywordNm: string;
     keywordCategoryId: number;
     thumbnailImgUrl: string;
     displayOrder: number;
-    displayDate: dayjs | number;
-    registerDtm: dayjs | number;
-    updateDtm: dayjs | number | undefined;
+    displayDate: Dayjs | number;
+    registerDtm: Dayjs | number;
+    updateDtm: Dayjs | number | undefined;
   }
 
-  interface TabInfoItem {
+  export interface TabInfoItem {
     text: string;
     value: number;
     count?: number;

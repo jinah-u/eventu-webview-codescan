@@ -1,5 +1,7 @@
-declare module Button {
-  type EventUButtonType =
+import { EventUColors } from 'constants/colors';
+
+export namespace Button {
+  export type EventUButtonType =
     | 'primaryFilled'
     | 'primaryOutline'
     | 'secondaryFilled'
@@ -8,7 +10,7 @@ declare module Button {
     | 'secondaryOutlineGray'
     | 'secondaryRoundSqure'
     | 'text';
-  interface BtnProps {
+  export interface BtnProps {
     height: string;
     borderRadius: string;
     padding: string;
@@ -23,5 +25,5 @@ declare module Button {
     width?: string;
     gap?: string;
   }
-  type EventUBtnStyleRecord = Record<EventUButtonType, BtnProps>;
+  export type EventUBtnStyleRecord = Record<EventUButtonType, BtnProps>;
 }

@@ -154,14 +154,6 @@ const MinusBtn = styled(MinusIcon)`
   cursor: pointer;
 `;
 
-const ApplyPoint = styled('span')`
-  color: ${eventUColor.black60};
-  font-size: 12px;
-  font-style: normal;
-  font-weight: 500;
-  line-height: 18px;
-`;
-
 export interface PotinBottomSheetProps {
   title: string;
   myTotalPoint: number;

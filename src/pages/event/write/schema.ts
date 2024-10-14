@@ -2,6 +2,7 @@ import * as yup from 'yup';
 import { EventService } from 'services/eventService';
 import dayjs from 'dayjs';
 import { parserUtils } from 'utils';
+import { Keyword } from 'types';
 
 export const applyUrlSchema = yup
   .string()

@@ -44,7 +44,7 @@ const PointHistoryPage = () => {
   const [pointTypes, setPointTypes] = useState<PointType[]>([]);
   const { useGetInformationOfPoint, useGetPointTypes } = usePointQuery();
   const { data: typeData } = useGetPointTypes();
-  const { data: historyData } = useGetInformationOfPoint();
+  const { data: historyData, isLoading } = useGetInformationOfPoint();
   useEffect(() => {
     console.log(typeData?.result);
     if (typeData?.result) {
@@ -74,6 +74,7 @@ const PointHistoryPage = () => {
       <PointHistoryList
         pointHistoryList={information.getVisiblePointHistory()}
         pointTypes={pointTypes}
+        isLoading={isLoading}
       />
     </S.Container>
   );

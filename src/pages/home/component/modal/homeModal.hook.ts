@@ -8,7 +8,7 @@ const useHomeModal = (service: PostMessageService) => {
   /**
    * @returns isCancel
    */
-  const openHomeBanner = async (bannerList: Banner[]) => {
+  const openHomeBanner = async (bannerList: Banner.Common[]) => {
     if (service.isWebView && bannerList.length > 0) {
       const result = await openAdvertise({
         bannerList,

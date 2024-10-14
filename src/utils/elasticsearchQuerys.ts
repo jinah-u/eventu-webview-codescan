@@ -1,16 +1,4 @@
-import {
-  BrandPrizeRequest,
-  EventRequest,
-  FeedRequest,
-  MatchQueryOptions,
-  MultiMatchType,
-  SearchQuery,
-  SearchQueryOptions,
-  SortQueryOptions,
-  TermsQueryOptions,
-  WordSearchRequest,
-} from 'Search';
-
+import { Search } from 'types';
 // 쿼리폼 생성
 const searchQuery = ({
   size,
@@ -22,8 +10,9 @@ const searchQuery = ({
   shouldQuery,
   randomSeed, //피드용
   filterEventIds, //피드용
-}: SearchQueryOptions) => {
-  const newQuery: SearchQuery = {
+  dedupeColumn,
+}: Search.SearchQueryOptions) => {
+  const newQuery: Search.SearchQuery = {
     size: size || 20,
     _source: {
       includes: [...resultColumn],
@@ -47,7 +36,7 @@ const searchQuery = ({
   const boolQuery = newQuery.query.function_score.query.bool;
 
   if (!!sortQuery) {
-    (Object.keys(sortQuery) as (keyof SortQueryOptions)[]).forEach(key =>
+    (Object.keys(sortQuery) as (keyof Search.SortQueryOptions)[]).forEach(key =>
       newQuery.sort.push({ [key]: sortQuery[key] }),
     );
   }
@@ -55,17 +44,17 @@ const searchQuery = ({
   if (!!mustQuery) {
     if (!!mustQuery.rangeQuery) boolQuery.must.push({ range: mustQuery.rangeQuery });
     if (!!mustQuery.matchQuery)
-      (Object.keys(mustQuery.matchQuery) as (keyof MatchQueryOptions)[]).forEach(key =>
+      (Object.keys(mustQuery.matchQuery) as (keyof Search.MatchQueryOptions)[]).forEach(key =>
         boolQuery.must.push({ match: { [key]: mustQuery.matchQuery?.[key] } }),
       );
     if (!!mustQuery.termsQuery)
-      (Object.keys(mustQuery.termsQuery) as (keyof TermsQueryOptions)[]).forEach(key =>
+      (Object.keys(mustQuery.termsQuery) as (keyof Search.TermsQueryOptions)[]).forEach(key =>
         boolQuery.must.push({ terms: { [key]: mustQuery.termsQuery?.[key] } }),
       );
   }
 
   if (!!shouldQuery) {
-    const multiMatch = (type: MultiMatchType) => {
+    const multiMatch = (type: Search.MultiMatchType) => {
       const newMultiMatch = { query: shouldQuery.query, type: type, fields: shouldQuery.fields };
       if (type === 'bool_prefix') return newMultiMatch;
       else if (type === 'phrase') return { ...newMultiMatch, analyzer: 'synonym_analyzer' };
@@ -90,6 +79,10 @@ const searchQuery = ({
     }
   }
 
+  if (!!dedupeColumn) {
+    newQuery.collapse = { field: dedupeColumn };
+  }
+
   return newQuery;
 };
 
@@ -101,11 +94,12 @@ export const wordSearchQuery = ({
   timestamp,
   searchWord,
   index,
-}: WordSearchRequest) => {
+  isDedupe,
+}: Search.WordSearchRequest) => {
   if (index === 'event') {
     const today = new Date();
     const startRange = new Date(today).setHours(0, 0, 0, 0) / 1000;
-    const newQuery: SearchQueryOptions = {
+    const newQuery: Search.SearchQueryOptions = {
       size: size,
       start: start,
       resultColumn: resultColumn,
@@ -120,9 +114,10 @@ export const wordSearchQuery = ({
         fields: ['event_nm', 'keyword_nms'],
       },
     };
+
     return searchQuery(newQuery);
   } else {
-    const newQuery: SearchQueryOptions = {
+    const newQuery: Search.SearchQueryOptions = {
       size: size,
       start: start,
       resultColumn: resultColumn,
@@ -134,6 +129,7 @@ export const wordSearchQuery = ({
         fields: ['keyword_nm'],
       },
     };
+    if (isDedupe) newQuery.dedupeColumn = 'keyword_nm.keyword';
     return searchQuery(newQuery);
   }
 };
@@ -145,11 +141,11 @@ export const endlineEventQuery = ({
   resultColumn,
   timestamp,
   applyTypeId,
-}: EventRequest) => {
+}: Search.EventRequest) => {
   const today = new Date();
   const startRange = new Date(today).setHours(0, 0, 0, 0) / 1000;
   const endRange = new Date(today.setDate(today.getDate() + 3)).setHours(0, 0, 0, 0) / 1000;
-  const newQuery: SearchQueryOptions = {
+  const newQuery: Search.SearchQueryOptions = {
     size: size,
     start: start,
     resultColumn: resultColumn,
@@ -175,8 +171,8 @@ export const brandPrizeQuery = ({
   timestamp,
   applyTypeId,
   categoryId,
-}: BrandPrizeRequest) => {
-  const newQuery: SearchQueryOptions = {
+}: Search.BrandPrizeRequest) => {
+  const newQuery: Search.SearchQueryOptions = {
     size: size,
     start: start,
     resultColumn: resultColumn,
@@ -200,10 +196,10 @@ export const kindsOfEventQuery = ({
   applyTypeId,
   keywordId,
   keywordIds,
-}: EventRequest) => {
+}: Search.EventRequest) => {
   const today = new Date();
   const startRange = new Date(today).setHours(0, 0, 0, 0) / 1000;
-  const newQuery: SearchQueryOptions = {
+  const newQuery: Search.SearchQueryOptions = {
     size: size,
     start: start,
     resultColumn: resultColumn,
@@ -232,10 +228,10 @@ export const feedQuery = ({
   timestamp,
   randomSeed,
   eventIds,
-}: FeedRequest) => {
+}: Search.FeedRequest) => {
   const today = new Date();
   const startRange = new Date(today).setHours(0, 0, 0, 0) / 1000;
-  const newQuery: SearchQueryOptions = {
+  const newQuery: Search.SearchQueryOptions = {
     size: size,
     start: start,
     resultColumn: resultColumn,

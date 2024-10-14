@@ -1,22 +1,55 @@
 import { createBrowserRouter, RouteObject } from 'react-router-dom';
 import { RootLayout } from 'layouts';
-import { DesignSystem, Home, Notification, Search, WebViewInterfaceTest } from 'pages';
+import { Home, Notification, Search } from 'pages';
 import eventRoute from './eventRoute';
 import benefitRoute from './benefitRoute';
 import mypageRoute from './mypageRoute';
 import monthlyEventRoute from './monthlyEventRoute';
 import Feed from '../pages/feed/Feed';
 import { PostMessageService } from '../services';
-import PushTestPage from '../pages/PushTestPage';
+import NotFound404 from '../pages/error/NotFound404';
+import { Message } from 'types';
+
+export type CustomRouteObject = RouteObject & {
+  routeEvent?: Message.RouteEvent & { isPullRequestLoading?: boolean };
+  children?: CustomRouteObject[];
+};
 
 const handleRouteEvent = async (routeEvent: Message.RouteEvent, service: PostMessageService) => {
   service.postMessage({ type: 'route', payload: routeEvent });
   return true;
 };
 
-export type CustomRouteObject = RouteObject & {
-  routeEvent?: Message.RouteEvent & { isPullRequestLoading?: boolean };
-  children?: CustomRouteObject[];
+const pullRequestEvent = () => {
+  const service = new PostMessageService();
+  const rootDiv = document.getElementById('root');
+  if (!rootDiv) return;
+  if (rootDiv.scrollTop < 0) {
+    !rootDiv.classList.contains('scroll-lock') && rootDiv.classList.add('scroll-lock');
+    service.postMessage({ type: 'disable-scroll', payload: {} });
+    window.eventTarget.addEventListener(
+      'enable-scroll',
+      () => {
+        rootDiv.classList.contains('scroll-lock') && rootDiv.classList.remove('scroll-lock');
+      },
+      { once: true },
+    );
+  }
+};
+
+const enablePullRequestEvent = () => {
+  const rootDiv = document.getElementById('root');
+  if (window?.Platform?.os === 'ios' && !!rootDiv) {
+    rootDiv.addEventListener('scroll', pullRequestEvent);
+  }
+};
+
+const disablePullRequestEvent = () => {
+  const rootDiv = document.getElementById('root');
+  if (!!rootDiv) {
+    rootDiv.classList.contains('scroll-lock') && rootDiv.classList.remove('scroll-lock');
+    rootDiv.removeEventListener('scroll', pullRequestEvent);
+  }
 };
 
 const customRouteList: CustomRouteObject[] = [
@@ -57,8 +90,6 @@ const customRouteList: CustomRouteObject[] = [
           isBottomTab: false,
         },
       },
-      { path: 'design-system', element: <DesignSystem /> },
-      { path: 'interface-test', element: <WebViewInterfaceTest /> },
       {
         path: 'notification',
         element: <Notification />,
@@ -73,7 +104,7 @@ const customRouteList: CustomRouteObject[] = [
         },
       },
       { path: 'feed', element: <Feed /> },
-      { path: 'push-test', element: <PushTestPage /> },
+      { path: '*', element: <NotFound404 /> },
     ],
   },
 ];
@@ -85,7 +116,13 @@ const convertRouteObjectList = (routeList: CustomRouteObject[]): RouteObject[] =
       ...route,
       children: !!route.children ? convertRouteObjectList(route.children) : undefined,
       loader: async (args, handlerCtx) => {
-        console.warn(route.routeEvent);
+        if (window?.Platform?.os === 'ios') {
+          if (route.routeEvent?.isPullRequestLoading) {
+            enablePullRequestEvent();
+          } else {
+            disablePullRequestEvent();
+          }
+        }
         return route.routeEvent ? handleRouteEvent(route.routeEvent, service) : () => {};
       },
     } as RouteObject;

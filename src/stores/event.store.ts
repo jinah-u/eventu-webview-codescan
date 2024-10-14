@@ -1,5 +1,5 @@
 import { EventService } from 'services/eventService';
-import { Event } from 'types/event';
+import { Event, Keyword } from 'types';
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
 

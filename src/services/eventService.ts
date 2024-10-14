@@ -1,8 +1,7 @@
-import { Event } from 'types/event';
+import { Event, Pagination } from 'types';
 import Api from './api';
 import dayjs from 'dayjs';
 import { dateTimeUtils } from 'utils';
-import { Page } from 'types/pagination';
 
 class EventService extends Api {
   constructor() {
@@ -158,7 +157,7 @@ class EventService extends Api {
 
   // 이벤트 링크 이동(응모하기) 이력 조회
   requestGetEventLinkHistory = async (eventId: number) => {
-    const { result, code, messages } = await this.get<Page<Event.Response.LinkHistory>>(
+    const { result, code, messages } = await this.get<Pagination.Page<Event.Response.LinkHistory>>(
       `/${eventId}/link-history`,
     );
     if (code !== '000000') {
@@ -266,7 +265,7 @@ class EventService extends Api {
 
   // 사용자 작성 목록 조회
   requestGetMemberWriteEventList = async (memberId: number, page: number) => {
-    const { result, code, messages } = await this.get<Page<Event.Response.List>>(
+    const { result, code, messages } = await this.get<Pagination.Page<Event.Response.List>>(
       `member/${memberId}?page=${page}&perPage=10`,
     );
     if (code !== '000000') {
@@ -278,7 +277,7 @@ class EventService extends Api {
 
   // 마이 이벤트 - 관심 목록 조회
   requestGetMyInterestEventList = async (page: number) => {
-    const { result, code, messages } = await this.get<Page<Event.Response.List>>(
+    const { result, code, messages } = await this.get<Pagination.Page<Event.Response.List>>(
       `member/my/interest?page=${page}&perPage=10`,
     );
     if (code !== '000000') {
@@ -290,7 +289,7 @@ class EventService extends Api {
 
   // 마이 이벤트 - 응모 목록 조회
   requestGetMyApplyEventList = async (page: number) => {
-    const { result, code, messages } = await this.get<Page<Event.Response.List>>(
+    const { result, code, messages } = await this.get<Pagination.Page<Event.Response.List>>(
       `member/my/apply?page=${page}&perPage=10`,
     );
     if (code !== '000000') {
@@ -302,7 +301,7 @@ class EventService extends Api {
 
   // 마이 이벤트 - 작성 목록 조회
   requestGetMyWriteEventList = async (page: number) => {
-    const { result, code, messages } = await this.get<Page<Event.Response.List>>(
+    const { result, code, messages } = await this.get<Pagination.Page<Event.Response.List>>(
       `member/my?page=${page}&perPage=10`,
     );
     if (code !== '000000') {

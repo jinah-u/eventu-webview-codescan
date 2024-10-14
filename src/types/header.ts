@@ -1,5 +1,5 @@
-declare module Header {
-  type BtnType =
+export namespace Header {
+  export type BtnType =
     | 'notification'
     | 'back'
     | 'search'
@@ -9,18 +9,18 @@ declare module Header {
     | 'temp-save'
     | 'winning-history'
     | 'more';
-  interface Btn {
+  export interface Btn {
     type: BtnType;
     path?: string;
     title?: string;
   }
-  interface State {
+  export interface State {
     isHeader: boolean;
     title?: string;
     leftBtn?: Btn;
     rightBtn?: Btn;
   }
-  interface Action {
+  export interface Action {
     setHeader: (header: State) => void;
     clearHeader: () => void;
   }

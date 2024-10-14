@@ -1,4 +1,5 @@
-import { Container as MuiConTainer, styled } from '@mui/material';
+import { styled } from '@mui/material';
+import { FixedBottomContainer } from 'components/containers/FixedContainer';
 
 export const Container = styled('div')``;
 
@@ -6,10 +7,6 @@ export const ContentContainer = styled('div')`
   padding: 20px;
   margin-bottom: 64px;
 `;
-export const FooterContainer = styled(MuiConTainer)(({ theme }) => ({
-  position: 'fixed',
-  bottom: 0,
-  width: '100%',
+export const FooterContainer = styled(FixedBottomContainer)(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
-  padding: '4px 20px !important',
 }));

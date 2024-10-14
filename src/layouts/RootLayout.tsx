@@ -4,14 +4,17 @@ import { useEffect, useRef } from 'react';
 import { Outlet } from 'react-router-dom';
 import { PostMessageService } from 'services';
 import { eventStore, snackbarStore } from 'stores';
+import { ErrorBoundary } from 'react-error-boundary';
+import { FallbackError } from '../pages';
 const RootLayoutContainer = styled(Container)(() => ({
   minWidth: 320,
+  maxWidth: 430,
   padding: 0,
   userSelect: 'none',
 }));
 const RootLayout = () => {
   const service = new PostMessageService();
-  const { externalBrowser } = usePostMessage(service);
+  const { externalBrowser, sendToError } = usePostMessage(service);
   const { onClose, open: snackbar, message: snackbarMsg } = snackbarStore();
 
   useReceiveMessage();
@@ -55,10 +58,20 @@ const RootLayout = () => {
     }
   }, [snackbar, snackbarMsg]);
 
+  // 웹뷰 런타임 에러 발생 시, 네이티브로 에러 전송
+  const handleOnError = (error: Error) => {
+    sendToError(error);
+  };
+
   return (
     <RootLayoutContainer ref={rootRef}>
-      <Outlet />
-      {!service.isWebView && <Snackbar open={snackbar} onClose={onClose} message={snackbarMsg} />}
+      <ErrorBoundary
+        onError={handleOnError}
+        fallbackRender={FallbackError}
+        onReset={() => window.location.reload()}>
+        <Outlet />
+        {!service.isWebView && <Snackbar open={snackbar} onClose={onClose} message={snackbarMsg} />}
+      </ErrorBoundary>
     </RootLayoutContainer>
   );
 };

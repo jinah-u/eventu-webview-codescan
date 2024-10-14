@@ -2,7 +2,7 @@ import { styled } from '@mui/material';
 import { EventUChip } from '../../../components';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import useSearchQuery from '../../../queries/useSearchQuery';
-import { RecommendKeyword } from 'Search';
+import { Search } from 'types';
 import TrackingService from '../../../services/trackingService';
 
 interface RecommendKeywordsProps {
@@ -44,7 +44,7 @@ const RecommendKeywords = ({
 }: RecommendKeywordsProps) => {
   const navigate = useNavigate();
 
-  const [searchParams, setSearchParms] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
   const activeTab = Number(searchParams.get('activeTab')) || 0;
 
@@ -74,7 +74,7 @@ const RecommendKeywords = ({
         )}
       </RecommendKeywordsHeader>
       <KeywordChipsWrapper>
-        {recommendKeywords.data?.map((keyword: RecommendKeyword) => (
+        {recommendKeywords.data?.map((keyword: Search.RecommendKeyword) => (
           <RecommendKeywordChip
             key={keyword.recommendKeywordId}
             keyword={keyword.keywordNm}

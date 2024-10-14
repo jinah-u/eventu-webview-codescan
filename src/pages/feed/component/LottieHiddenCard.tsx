@@ -1,14 +1,13 @@
 import { keyframes, styled } from '@mui/material';
-import React from 'react';
 import Lottie from 'lottie-react';
 import blueCardLottie from 'assets/lotties/feed_blue_card.json';
 import mintCardLottie from 'assets/lotties/feed_mint_card.json';
 import pinkCardLottie from 'assets/lotties/feed_pink_card.json';
-import { RandomColor } from '../../../types/feed';
+import { Feed } from 'types';
 import pointStarImg from 'assets/images/pages/feed/point_star.png';
 
 interface randomProps {
-  color: RandomColor;
+  color: Feed.RandomColor;
   point: number;
 }
 

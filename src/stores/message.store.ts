@@ -1,5 +1,6 @@
 import { Deferred } from 'utils/deferred';
 import { create } from 'zustand';
+import { Message } from 'types';
 
 interface MessageState {
   messageProps: Message.MessageProps | undefined;

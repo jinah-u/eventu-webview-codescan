@@ -4,18 +4,19 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { messageStore } from 'stores';
 import { PostMessageService } from 'services';
 import useRouteInterceptor from './useRouteInterceptor';
+import { Message, Route } from 'types';
 
 const useReceiveMessage = () => {
   const service = new PostMessageService();
   const { route } = usePostMessage(service);
   const [isReceived, setIsReceived] = useState<boolean>(false);
-  const [data, setData] = useState<string>('');
+  const [data] = useState<string>('');
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
   const { interceptAsync } = useRouteInterceptor();
 
-  const pullRequestEvent = () => {
+  /*const pullRequestEvent = () => {
     const rootDiv = document.getElementById('root');
     if (!rootDiv) return;
     if (rootDiv.scrollTop < 0) {
@@ -29,7 +30,7 @@ const useReceiveMessage = () => {
         { once: true },
       );
     }
-  };
+  };*/
 
   /* message store */
   const { messageProps } = messageStore(state => state);
@@ -99,20 +100,11 @@ const useReceiveMessage = () => {
       window.eventTarget.dispatchEvent(new CustomEvent('enable-scroll'));
     }
 
-    if (type === 'enable-pull-request') {
-      const rootDiv = document.getElementById('root');
-      if (window?.Platform?.os === 'ios' && !!rootDiv) {
-        rootDiv.addEventListener('scroll', pullRequestEvent);
-      }
-    }
-
     if (type === 'post-code') {
       const address = payload as unknown as {
         mainAddress: string;
         postNum: number;
       };
-
-      console.warn('address :: ', address);
 
       window.eventTarget.dispatchEvent(
         new CustomEvent<{ mainAddress: string; postNum: number }>('post-code', {
@@ -124,10 +116,27 @@ const useReceiveMessage = () => {
     if (type === 'wanna-go-back') {
       window.dispatchEvent(new CustomEvent('wanna-go-back'));
     }
+
+    if (type === 'profile-image') {
+      const profileImage = payload as unknown as {
+        base64: string;
+      };
+
+      window.eventTarget.dispatchEvent(
+        new CustomEvent<{ base64: string }>('profile-image', {
+          detail: profileImage,
+        }),
+      );
+    }
+
+    if (type === 'close-page') {
+      window.eventTarget.dispatchEvent(new CustomEvent('close-page'));
+    }
   };
   const messageEventHandler = (event: any) => {
     setIsReceived(true);
     const data = event.data;
+    console.warn('type :: ', data);
     if (data) {
       dataHandler(JSON.parse(data));
     }

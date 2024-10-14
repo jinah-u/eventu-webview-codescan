@@ -1,5 +1,5 @@
 import Api from './api';
-import { ImageFileRequest, ImageFileResponse } from 'types/ImageFile';
+import { ImageFile } from 'types';
 
 class FileService extends Api {
   constructor() {
@@ -25,14 +25,14 @@ class FileService extends Api {
     );
   }
 
-  uploadImage = async (request: ImageFileRequest) => {
+  uploadImage = async (request: ImageFile.Request) => {
     const formData = new FormData();
     if (request.file) formData.append('file', request.file);
     if (request.height) formData.append('height', String(request.height));
     if (request.width) formData.append('width', String(request.width));
     if (request.savePath) formData.append('savePath', request.savePath);
 
-    return this.post<ImageFileResponse, FormData>(`/files/image`, formData, {
+    return this.post<ImageFile.Response, FormData>(`/files/image`, formData, {
       'Content-Type': 'multipart/form-data',
     });
   };

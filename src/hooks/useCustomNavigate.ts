@@ -12,7 +12,6 @@ export const useCustomNavigate = (): ((
   options?: NavigateOptions,
 ) => any) => {
   const postMessageService = new PostMessageService();
-
   const navigate = useNavigate();
 
   const handleWebviewNavigate = debounce(

@@ -1,3 +1,4 @@
+import { Platform } from './platform';
 declare global {
   interface Window {
     /**

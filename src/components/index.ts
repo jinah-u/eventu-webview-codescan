@@ -11,7 +11,6 @@ import ProgressBar from './progressBar/ProgressBar';
 
 import EventUList from './lists/EventUList';
 import InfiniteScroll from './lists/InfinityScroll';
-import ListContainer from './lists/ListContainer';
 
 import BrandPrizeList from './lists/brandPrizeList/BrandPrizeList';
 import BrandPrizeListItem from './lists/brandPrizeList/BrandPrizeItem';
@@ -47,7 +46,6 @@ export {
   ProgressBar,
   EventUList,
   InfiniteScroll,
-  ListContainer,
   BrandPrizeList,
   BrandPrizeListItem,
   EventUDatePicker,

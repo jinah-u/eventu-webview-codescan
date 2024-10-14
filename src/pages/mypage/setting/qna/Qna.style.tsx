@@ -1,22 +1,20 @@
 import { Container as MuiContainer, styled } from '@mui/material';
 import { EventUBtn } from 'components';
 import { QNA_STATUS_CD } from 'constants/cs';
-import { QnaStatusCd } from 'types/cs';
+import { CS } from 'types';
 import noResultWriteSrc from 'assets/images/pages/mypage/no_result_write.png';
+import { FixedBottomContainer } from 'components/containers/FixedContainer';
 
 export const Container = styled(MuiContainer)(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
   minHeight: '100dvh',
 }));
-/**
- * qnaList.length > 0
- */
+
 export const TitleText = styled('span')(({ theme }) => ({
   ...theme.typography.body1M,
   color: theme.palette.black90.main,
   maxHeight: 48,
   marginRight: 16,
-  // for ellipsis
   display: '-webkit-box',
   wordBreak: 'break-word',
   overflow: 'hidden',
@@ -26,7 +24,7 @@ export const TitleText = styled('span')(({ theme }) => ({
 }));
 
 interface StatusTextProps {
-  qnaStatusCd: QnaStatusCd;
+  qnaStatusCd: CS.QnaStatusCd;
 }
 export const StatusText = styled('span')<StatusTextProps>(({ theme, qnaStatusCd }) => ({
   ...theme.typography.body2,
@@ -41,9 +39,7 @@ export const Title = styled('div')`
   justify-content: space-between;
   align-items: center;
 `;
-/**
- * qnaList.length === 0
- */
+
 export const NoResultContainer = styled('div')`
   height: 100dvh;
   display: flex;
@@ -66,15 +62,8 @@ export const NoResultWriteIcon = styled(props => (
   height: 54px;
 `;
 
-/**
- * 푸터
- */
-export const FooterContainer = styled(MuiContainer)(({ theme }) => ({
-  position: 'fixed',
-  bottom: 0,
-  width: '100%',
+export const FooterContainer = styled(FixedBottomContainer)(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
-  padding: '4px 20px !important',
 }));
 
 export const BottomButton = styled(EventUBtn)`

@@ -11,6 +11,7 @@ import { ReactComponent as CheckIcon } from 'assets/icons/ico_point_attendance.c
 import useAttendanceQuery from 'queries/useAttendanceQuery';
 import { attendanceStore } from 'stores';
 import { styled } from '@mui/material';
+import { Message, Modal } from 'types';
 
 const AttendancePointWrapper = styled('div')(({ theme }) => ({
   ...theme.typography.body3,
@@ -20,27 +21,29 @@ const AttendancePointWrapper = styled('div')(({ theme }) => ({
   display: 'grid',
 }));
 
-const AttendancePointBox = styled('div')<{ img: React.ReactNode }>(({ theme, img }) => ({
-  paddingBottom: `calc(100% - 26px)`,
-  border: `${theme.palette.black8.main} 1px solid`,
-  borderRadius: 20,
-  background: `center /cover no-repeat url(${img})`,
-}));
+const AttendancePointBox = styled('div')<{ img: React.ReactNode; active?: boolean }>(
+  ({ theme, img, active }) => ({
+    paddingBottom: `calc(100% - 26px)`,
+    border: `${active ? theme.palette.brand50.main : theme.palette.black8.main} 1px solid`,
+    borderRadius: 25,
+    background: `center /cover no-repeat url(${img})`,
+  }),
+);
 
 const AttendancePointBoxEmpty = styled('div')`
   height: 26px;
 `;
 
-const AttendancePointBoxCnt = styled('div')(({ theme }) => ({
+const AttendancePointBoxCnt = styled('div')<{ active?: boolean }>(({ theme, active }) => ({
   ...theme.typography.body2M,
   display: 'flex',
   height: 26,
   flexDirection: 'column',
   justifyContent: 'center',
   flexShrink: 0,
-  color: theme.palette.black70.main,
+  color: active ? theme.palette.white.main : theme.palette.black70.main,
   textAlign: 'center',
-  backgroundColor: theme.palette.black8.main,
+  backgroundColor: active ? theme.palette.brand50.main : theme.palette.black8.main,
   borderRadius: '20px 20px 0 0',
 }));
 const AttendancePointDesc = styled('div')(({ theme }) => ({
@@ -158,8 +161,8 @@ const ContinualAttendance = ({ handleModalOpen }: ContinualAttendanceProps) => {
               <AttendancePointBoxEmpty />
             </AttendancePointBox>
           ) : (
-            <AttendancePointBox img={item.icon.incomplete}>
-              <AttendancePointBoxCnt>{item.point}p</AttendancePointBoxCnt>
+            <AttendancePointBox active={item.activate} img={item.icon.incomplete}>
+              <AttendancePointBoxCnt active={item.activate}>{item.point}p</AttendancePointBoxCnt>
             </AttendancePointBox>
           )}
           <AttendancePointDesc>

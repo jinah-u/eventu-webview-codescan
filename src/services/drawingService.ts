@@ -1,7 +1,6 @@
 import Api from './api';
 
-import { DrawingApplyRequest, DrawingResponse, WiningResponse } from 'types/drawing';
-import { Page } from '../types/pagination';
+import { Pagination, Drawing } from 'types';
 
 class DrawingService extends Api {
   constructor() {
@@ -9,11 +8,27 @@ class DrawingService extends Api {
   }
 
   getDrawings = () => {
-    return this.get<Page<DrawingResponse>>(`/v1/coupons/drawings`);
+    return this.get<Pagination.Page<Drawing.Response>>(`/v1/coupons/drawings`);
   };
 
-  applyDrawing = (request: DrawingApplyRequest) => {
-    return this.post<undefined, DrawingApplyRequest>(`/v1/coupons/drawings/apply`, request);
+  applyDrawing = (request: Drawing.ApplyRequest) => {
+    return this.post<undefined, Drawing.ApplyRequest>(`/v1/coupons/drawings/apply`, request);
+  };
+
+  getDrawingWiningUnconfirmed = () => {
+    return this.get<number>(`/v1/coupons/drawings/winging/unconfirmed`);
+  };
+
+  getDrawingWiningList = () => {
+    return this.get<Pagination.Page<Drawing.WiningResponse>>(`/v1/coupons/drawings/winging`);
+  };
+
+  getDrawingWiningById = (winingId: number) => {
+    return this.get<Drawing.WiningResponse>(`/v1/coupons/drawings/winging/${winingId}`);
+  };
+
+  confirmDrawingWinning = () => {
+    return this.put<undefined, undefined>(`/v1/coupons/drawings/winging/confirm`);
   };
 
   getDrawingWiningUnconfirmed = () => {

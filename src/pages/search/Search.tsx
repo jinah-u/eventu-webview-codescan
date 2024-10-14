@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import SearchActive from './SearchActive';
 import SearchResult from './SearchResult';
 import { useSearchParams } from 'react-router-dom';
@@ -11,7 +11,7 @@ const SearchContiner = styled('div')<{ isBackColor: boolean }>(({ isBackColor, t
 }));
 
 const Search = () => {
-  const [searchParams, setSearchParms] = useSearchParams();
+  const [searchParams] = useSearchParams();
 
   const searchWordParam = searchParams.get('searchWord');
   const recentRecords = localStorage.getItem('recent-keywords');

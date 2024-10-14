@@ -10,8 +10,6 @@ import HomePopularEventPrizeList from './component/HomePopularEventPrizeList';
 import HomeEndlineEventList from './component/HomeEndlineEventList';
 import HomeMonthlyEventList from './component/HomeMonthlyEventList';
 import HomeMagazineList from './component/HomeMagazineList';
-import dayjs from 'dayjs';
-import Cookies from 'js-cookie';
 import useExpirePoint from '../../hooks/useExpirePoint';
 
 const Home = () => {
@@ -20,16 +18,15 @@ const Home = () => {
 
   const checkSession = useCheckSessionWithoutIntercept(true);
   const isLogin = !checkSession.isLoading && !checkSession.isError;
-  const { data: bannerData, isSuccess: isBannerSuccess } = useGetBanner(
+  /*const { data: bannerData, isSuccess: isBannerSuccess } = useGetBanner(
     '201001',
     isLogin,
     !checkSession.isLoading,
-  );
-  const { query, querySuccess, isChecked, checking, openExpirePointsModal } =
-    useExpirePoint(isLogin); // 로그인 상태이면 fetch
+  );*/
+  const { query, querySuccess, checking, openExpirePointsModal } = useExpirePoint(isLogin); // 로그인 상태이면 fetch
 
   // 홈 팝업 배너
-  useEffect(() => {
+  /*useEffect(() => {
     (async () => {
       if (isBannerSuccess && service.isWebView) {
         const isDontShow = Cookies.get('home-popup-banner');
@@ -46,25 +43,21 @@ const Home = () => {
         }
       }
     })();
-  }, [isBannerSuccess]);
+  }, [isBannerSuccess]);*/
 
   // 소멸 예정 포인트 알림
   useEffect(() => {
     (async () => {
       if (query && querySuccess) {
         // 소멸 예정일이 0 이상일 때,
+        console.debug(`소멸 예정일이 ${query.result}일 남음`);
         if (query.result > 0) {
-          // 오늘 확인했는가?
-          console.debug('query', query);
-          const check = await isChecked();
-          if (!check) {
-            // 결과가 존재하면,
-            if (query.result) {
-              // 소멸예정팝업 노출
-              await openExpirePointsModal(query.result);
-              // 오늘 확인으로 처리
-              await checking();
-            }
+          // 결과가 존재하면,
+          if (query.result) {
+            // 소멸예정팝업 노출
+            await openExpirePointsModal(query.result);
+            // 오늘 확인으로 처리
+            await checking();
           }
         }
       }
@@ -75,7 +68,7 @@ const Home = () => {
     <>
       <S.HomeContainer>
         <HomeTopBanner />
-        <S.HomeContentContainer style={{ marginTop: 4 }}>
+        <S.HomeContentContainer>
           <HomePopularEventPrizeList />
           <HomeEndlineEventList />
           {isLogin && <HomeInterestPrizeList />}
