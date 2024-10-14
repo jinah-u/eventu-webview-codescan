@@ -162,7 +162,7 @@ export const endlineEventQuery = ({
     start: start,
     resultColumn: resultColumn,
     timestamp: timestamp,
-    sortQuery: { event_end_dt: 'asc' },
+    sortQuery: { event_end_dt: 'asc', 'event_nm.event': 'asc' },
     mustQuery: {
       rangeQuery: {
         event_end_dt: { gte: startRange, lt: endRange },
