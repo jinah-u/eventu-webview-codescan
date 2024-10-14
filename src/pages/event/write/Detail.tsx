@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   EventUBtn,
   EventUCheckbox,
@@ -11,7 +11,7 @@ import {
 import EventWriteCard from 'components/cards/EventWriteCard';
 import { Controller, SubmitHandler, useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Event } from 'types/event';
+import { Event } from 'types';
 import * as S from './Detail.style';
 import {
   applyUrlApiSchema,

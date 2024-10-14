@@ -9,7 +9,7 @@ import * as Container from './component/Container';
 import { eventStore } from 'stores';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Event } from 'types/event';
+import { Event } from 'types';
 import { reportFormDefaultValues } from 'constants/eventReport';
 import { Collapse } from '@mui/material';
 import useEventQuery from 'queries/useEventQuery';

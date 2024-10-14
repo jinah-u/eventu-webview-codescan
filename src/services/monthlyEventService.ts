@@ -30,16 +30,6 @@ class MonthlyEventService extends Api {
     );
   };
 
-  getMyMonthlyEvent = (eventId: number) => {
-    return this.get<MyMonthlyEventResponse>(`/v1/my/monthly-events/event/${eventId}`);
-  };
-
-  confirmMyMonthlyEvent = (applicantId: number) => {
-    return this.put<MyMonthlyEventConfirmResponse, undefined>(
-      `/v1/my/monthly-events/${applicantId}`,
-    );
-  };
-
   applyMonthlyEvent = (eventId: number) => {
     return this.post<MonthlyEvent.ApplyResponse, undefined>(`/v1/monthly-events/${eventId}`);
   };

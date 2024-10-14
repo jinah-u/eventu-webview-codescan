@@ -55,9 +55,3 @@ export const useConfirmDrawingWining = () => {
     mutationFn: async () => await drawingService.confirmDrawingWinning(),
   });
 };
-
-export const useConfirmDrawingWining = () => {
-  return useMutation({
-    mutationFn: async () => await drawingService.confirmDrawingWinning(),
-  });
-};

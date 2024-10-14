@@ -6,7 +6,7 @@ import {
   detailFormStep3Schema,
 } from 'pages/event/write/schema';
 import { InferType } from 'yup';
-import { Keyword } from './keyword';
+import Keyword from './keyword';
 
 namespace Event {
   export namespace Request {

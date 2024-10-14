@@ -1,6 +1,6 @@
 import { useModal } from 'hooks';
 import { PostMessageService } from 'services';
-import { Banner } from 'types/banner';
+import Banner from 'types/banner';
 
 const useHomeModal = (service: PostMessageService) => {
   const { openAdvertise } = useModal(service);

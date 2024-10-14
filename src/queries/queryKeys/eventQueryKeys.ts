@@ -1,6 +1,6 @@
 import { createQueryKeys } from '@lukemorales/query-key-factory';
 import { EventService } from 'services/eventService';
-import { Event } from 'types/event';
+import Event from 'types/event';
 
 const eventService = new EventService();
 

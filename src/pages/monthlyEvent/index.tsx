@@ -12,7 +12,7 @@ import { useModal } from 'hooks';
 import { PostMessageService } from 'services';
 import { MODAL } from 'constants/monthlyEvent';
 import { eventUColor } from 'constants/colors';
-import { MonthlyEvent as MonthlyEventType } from 'types/monthlyEvent';
+import { MonthlyEvent as MonthlyEventType } from 'types';
 import dayjs from 'dayjs';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { FixedBottomContainer } from 'components/containers/FixedContainer';

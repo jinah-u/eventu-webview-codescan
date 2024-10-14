@@ -1,7 +1,7 @@
-import { ImageCrop } from './imageCrop';
-import { Modal } from './modal';
-import { Route } from './route';
-import { AppStorage } from './appStorage';
+import ImageCrop from './imageCrop';
+import Modal from './modal';
+import Route from './route';
+import AppStorage from './appStorage';
 namespace Message {
   export type MessageType =
     | 'init'

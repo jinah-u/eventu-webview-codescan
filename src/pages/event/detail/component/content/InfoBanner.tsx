@@ -1,6 +1,6 @@
 import { styled } from '@mui/material';
 import { EventUTypography } from 'components';
-import { Event } from 'types/event';
+import { Event } from 'types';
 import { dateTimeUtils } from 'utils';
 import dayjs from 'dayjs';
 import EventDetailFireLottie from 'assets/lotties/EventDetailFireLottie';

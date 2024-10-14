@@ -12,7 +12,7 @@ import {
   useGetDrawingWiningUnconfirmed,
 } from 'queries/useDrawingQuery';
 import usePointQuery from 'queries/usePointQuery';
-import { Drawing as DrawingType } from 'types/drawing';
+import { Drawing as DrawingType } from 'types';
 import CompleteBottomSheet from './component/CompleteBottomSheet';
 import { PostMessageService } from 'services';
 import { useModal } from 'hooks';

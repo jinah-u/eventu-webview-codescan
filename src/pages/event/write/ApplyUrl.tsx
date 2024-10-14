@@ -1,7 +1,7 @@
 import { EventUBtn, EventUField, EventUInput } from 'components';
 import { Controller, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Event } from 'types/event';
+import Event from 'types/event';
 import * as S from './ApplyUrl.style';
 import { applyUrlFormDefaultValues } from 'constants/eventWrite';
 import { applyUrlApiSchema, applyUrlFormSchema } from './schema';

@@ -150,7 +150,7 @@ const useReceiveMessage = () => {
   useEffect(() => {
     const rootDiv = document.getElementById('root');
     if (window?.Platform?.os === 'ios' && !!rootDiv) {
-      rootDiv.removeEventListener('scroll', pullRequestEvent);
+      // rootDiv.removeEventListener('scroll', pullRequestEvent);
     }
   }, [pathname]);
 
