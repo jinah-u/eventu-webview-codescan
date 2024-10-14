@@ -3,9 +3,9 @@ import { Divider, styled } from '@mui/material';
 import RecommendKeywords from './RecommendKeywords';
 import noResultImg from 'assets/images/list/no_result_search.png';
 import React from 'react';
-import { IsShowProps } from 'Search';
+import { Search } from 'types';
 
-interface SearchNoDataProps extends IsShowProps {
+interface SearchNoDataProps extends Search.IsShowProps {
   noMatchKeyword?: boolean;
   noSearchResult?: boolean;
   recentKeywords: string[];
@@ -17,7 +17,7 @@ interface NoResultItemProps {
   noSearchResult: boolean | undefined;
 }
 
-const SearchNoDataContainer = styled('div')<IsShowProps>(({ isShow }) => ({
+const SearchNoDataContainer = styled('div')<Search.IsShowProps>(({ isShow }) => ({
   display: isShow ? 'block' : 'none',
   marginTop: '52px',
   padding: '20px 20px 0',

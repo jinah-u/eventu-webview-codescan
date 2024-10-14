@@ -5,7 +5,7 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import useCsQuery from 'queries/useCsQuery';
 import { useEffect } from 'react';
 import { PostMessageService } from 'services';
-import { TermsCd } from 'types/cs';
+import { CS } from 'types';
 
 const Container = styled('div')`
   padding: 20px;
@@ -14,7 +14,7 @@ const Content = styled('div')``;
 
 const TermsDetailPage = () => {
   const location = useCustomLocation();
-  const termsCd = location.pathname.split('/')[4] as TermsCd;
+  const termsCd = location.pathname.split('/')[4] as CS.TermsCd;
   const termsDetail = useCsQuery.useTermsDetailQuery(termsCd);
 
   const msgService = new PostMessageService();

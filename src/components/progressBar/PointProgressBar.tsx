@@ -1,6 +1,5 @@
 import { Box, LinearProgress, LinearProgressProps, styled } from '@mui/material';
 import EventUTypography from 'components/typography/EventUTypography';
-import { eventUColor } from 'constants/colors';
 
 const PointBottomBox = styled(Box)(() => ({
   display: 'flex',

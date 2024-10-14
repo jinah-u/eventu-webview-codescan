@@ -2,7 +2,7 @@ import axios, { AxiosError, AxiosInstance, AxiosResponse, HttpStatusCode } from 
 import { PostMessageService } from './messageService';
 import RequestQueue, { TokenType } from './RequestQueue';
 import { v4 } from 'uuid';
-import { Token } from '../types/member';
+import { Member, Modal } from 'types';
 
 type RequestQueryParams = {
   [key: string]: any;
@@ -111,7 +111,6 @@ class Api {
               if (postMessageService.isWebView) {
                 postMessageService.postMessage({ type: 'log-in', payload });
               } else {
-                // TODO
                 const uuid = v4();
                 window.open(
                   `${process.env.REACT_APP_REST_API_URL}/oauth2/authorization/kakao?uuid=${uuid}&platformId=4`,
@@ -139,6 +138,10 @@ class Api {
                         } else {
                           alert(response.messages.join('\n'));
                           clearToken();
+                          window.open(
+                            `${process.env.REACT_APP_REST_API_URL}/oauth2/authorization/kakao?uuid=${uuid}&platformId=4`,
+                            '_blank',
+                          );
                         }
                       })
                       .finally(() => {
@@ -256,11 +259,11 @@ class Api {
   }
 
   getToken = async (uuid: string) => {
-    return this.get<Token>(`${process.env.REACT_APP_REST_API_URL}/v1/members/token/${uuid}`);
+    return this.get<Member.Token>(`${process.env.REACT_APP_REST_API_URL}/v1/members/token/${uuid}`);
   };
 
   refreshToken = async () => {
-    return this.post<Token, undefined>(
+    return this.post<Member.Token, undefined>(
       `${process.env.REACT_APP_REST_API_URL}/v1/members/refresh-token`,
     );
   };

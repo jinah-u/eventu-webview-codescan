@@ -4,9 +4,14 @@ import * as S from './InterestBrandPrize.style';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { InterestBrandPrizeBanner } from './component/InterestBrandPrizeBanner';
 import { InterestBrandPrizeItem } from './component/InterestBrandPrizeItem';
+import { useThrottle } from 'hooks/useThrottle';
+import { snackbarStore } from 'stores';
+import { Keyword } from 'types';
 
 const InterestBrandPrizePage = () => {
   const navigate = useCustomNavigate();
+  const throttle = useThrottle();
+  const { openToSnackbar } = snackbarStore();
 
   const serverInterestList = useKeywordQuery.useGetInterestKeywordsQuery();
   const [interestList, setInterestList] = useState<Keyword.InterestKeyword[]>();
@@ -22,20 +27,23 @@ const InterestBrandPrizePage = () => {
     }
   }, [serverInterestList.data]);
 
-  const handleSubscription = ({ keywordId, interestYn }: Keyword.InterestKeyword) => {
-    const willIsInterest = !(interestYn === 'Y');
+  const handleSubscription = throttle((old: Keyword.InterestKeyword) => {
+    const newIsInterest = !(old.interestYn === 'Y');
 
-    setInterest({ keywordId: keywordId!, isInterest: willIsInterest })
-      .then(() => {
-        const newList: Keyword.InterestKeyword[] = interestList!.map(item =>
-          item.keywordId === keywordId!
-            ? { ...item, interestYn: willIsInterest ? 'Y' : 'N' }
-            : item,
-        );
-        setInterestList(newList);
-      })
-      .catch(ex => {});
-  };
+    setInterest({ keywordId: old.keywordId!, isInterest: newIsInterest }).then(() => {
+      const newList: Keyword.InterestKeyword[] = interestList!.map(interest =>
+        interest.keywordId === old.keywordId!
+          ? { ...interest, interestYn: newIsInterest ? 'Y' : 'N' }
+          : interest,
+      );
+      setInterestList(newList);
+      openToSnackbar(
+        newIsInterest
+          ? `${old.keywordNm} 알림 설정이 완료되었어요`
+          : `${old.keywordNm} 알림 설정이 취소되었어요`,
+      );
+    });
+  }, 500);
 
   const goBrandPrizeDetail = (keywordId: number) => {
     navigate(`/event/brand-prize/${keywordId}`);

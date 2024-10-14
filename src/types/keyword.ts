@@ -1,11 +1,11 @@
-declare module Keyword {
-  namespace Request {
-    type Interest = {
+export namespace Keyword {
+  export namespace Request {
+    export type Interest = {
       interestYn: 'Y' | 'N';
     };
   }
 
-  type Keyword = {
+  export type Keyword = {
     keywordCategoryId: number;
     keywordCategoryNm?: string;
     keywordId?: number;
@@ -14,14 +14,14 @@ declare module Keyword {
     deleteYn?: 'Y' | 'N';
   };
 
-  type KeywordCategory = {
+  export type KeywordCategory = {
     keywordCategoryId: number;
     keywordCategoryNm: string;
     categoryImageUrl: string;
     displayOrder: number;
   };
 
-  type InterestKeyword = Keyword & {
+  export type InterestKeyword = Keyword & {
     interestYn: 'Y' | 'N';
   };
 }

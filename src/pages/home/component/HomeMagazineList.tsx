@@ -4,9 +4,8 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { ReactComponent as FountainPenIcon } from 'assets/icons/ico_fountain_pen.svg';
 import ListTabs from 'components/lists/ListTabs';
 import { useEffect, useState } from 'react';
-import { TabInfoItem } from 'Search';
+import { Search, Magazine } from 'types';
 import useMagazineQuery from '../../../queries/useMagazineQuery';
-import { MagazineItem } from '../../../types/magazine';
 import { HomeList, HomeListHeader } from '../../../components/lists/homeList/HomeList';
 import { MagazineListSkeleton } from 'components/skeletons/MagazineSkeleton';
 import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
@@ -31,8 +30,8 @@ const HomeMagazineList = () => {
   const magazineCategories = useMagazineQuery.useGetHomeMagazineCategories();
 
   const [activeTab, setActiveTab] = useState<number>(0);
-  const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
-  const [magazines, setMagazines] = useState<MagazineItem[]>([]);
+  const [tabInfo, setTabInfo] = useState<Search.TabInfoItem[]>([{ text: '전체', value: 0 }]);
+  const [magazines, setMagazines] = useState<Magazine.Item[]>([]);
 
   useEffect(() => {
     const newTabInfoData = magazineCategories.data?.map(el => {
@@ -86,7 +85,7 @@ const HomeMagazineList = () => {
               activeTab={activeTab}
               onClick={handleClickTab}
               tabInfo={tabInfo}
-              tabsWrapperStyle={{ padding: 0 }}
+              tabsWrapperStyle={{ padding: '0px' }}
             />
           </S.TabWrapper>
           <S.Content>

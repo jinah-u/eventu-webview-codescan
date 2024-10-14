@@ -1,10 +1,10 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { IsShowProps, SearchEventResponse, SearchKeywordResponse } from 'Search';
+import React, { useEffect, useState } from 'react';
+import { Search } from 'types';
 import useSearchQuery from '../../queries/useSearchQuery';
 import { useSearchParams } from 'react-router-dom';
 import SearchNoData from './component/SearchNoData';
 import SearchResultSelector from './resultTab/SearchResultSelector';
-import { debounce, styled } from '@mui/material';
+import { styled } from '@mui/material';
 import { useQueryClient } from '@tanstack/react-query';
 
 interface SearchResultProps {
@@ -15,7 +15,7 @@ interface SearchResultProps {
   addRecentKeyword: (searchWord: string) => void;
 }
 
-const SearchResultContainer = styled('div')<IsShowProps>(({ isShow }) => ({
+const SearchResultContainer = styled('div')<Search.IsShowProps>(({ isShow }) => ({
   display: isShow ? 'block' : 'none',
 }));
 
@@ -26,14 +26,16 @@ const SearchResult = ({
   setIsResearching,
   addRecentKeyword,
 }: SearchResultProps) => {
-  const [searchParams, setSearchParms] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
 
   const queryClient = useQueryClient();
   const { mutateAsync, isPending } = useSearchQuery.useGetSearchResultQuery();
 
-  const [totalBrandPrizeResults, setTotalBrandPrizeResults] = useState<SearchKeywordResponse[]>([]);
-  const [totalEventResults, setTotalEventResults] = useState<SearchEventResponse[]>([]);
+  const [totalBrandPrizeResults, setTotalBrandPrizeResults] = useState<
+    Search.SearchKeywordResponse[]
+  >([]);
+  const [totalEventResults, setTotalEventResults] = useState<Search.SearchEventResponse[]>([]);
   const [totalBrandPrizeCnt, setTotalBrandPrizeCnt] = useState<number>(0);
   const [totalEventCnt, setTotalEventCnt] = useState<number>(0);
   const [timestamp, setTimestamp] = useState<number>(Date.now());
@@ -70,7 +72,7 @@ const SearchResult = ({
     }).then(response => {
       if (response && response.code === '000000')
         setTotalBrandPrizeResults(
-          response.result.hits.hits.map((el: any) => el._source) as SearchKeywordResponse[],
+          response.result.hits.hits.map((el: any) => el._source) as Search.SearchKeywordResponse[],
         );
       setTotalBrandPrizeCnt(response.result.hits.total.value);
     });
@@ -99,7 +101,7 @@ const SearchResult = ({
     }).then(response => {
       if (response && response.code === '000000')
         setTotalEventResults(
-          response.result.hits.hits.map((el: any) => el._source) as SearchEventResponse[],
+          response.result.hits.hits.map((el: any) => el._source) as Search.SearchEventResponse[],
         );
       setTotalEventCnt(response.result.hits.total.value);
     });

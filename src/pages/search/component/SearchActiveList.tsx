@@ -1,22 +1,22 @@
 import { styled } from '@mui/material';
 import { ReactComponent as SearchIcon } from 'assets/icons/ico_search.svg';
-import { IsShowProps, Keyword, SearchKeywordResponse } from 'Search';
+import { Search } from 'types';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import React from 'react';
 import TrackingService from '../../../services/trackingService';
 
-interface SearchActiveListProps extends IsShowProps {
+interface SearchActiveListProps extends Search.IsShowProps {
   inputText: string;
-  matchKeywords: SearchKeywordResponse[];
+  matchKeywords: Search.SearchKeywordResponse[];
   setIsResearching: React.Dispatch<React.SetStateAction<boolean>>;
   addRecentKeyword: (searchWord: string) => void;
 }
-interface KeywordLineWrapperProps extends Keyword {
+interface KeywordLineWrapperProps extends Search.Keyword {
   inputText: string;
   onClick: () => void;
 }
 
-const SearchActiveListWrapper = styled('div')<IsShowProps>(({ isShow }) => ({
+const SearchActiveListWrapper = styled('div')<Search.IsShowProps>(({ isShow }) => ({
   display: isShow ? 'block' : 'none',
   marginTop: '52px',
   padding: '20px 20px 0',
@@ -74,7 +74,7 @@ const SearchActiveList = ({
 }: SearchActiveListProps) => {
   const navigate = useNavigate();
 
-  const [searchParams, setSearchParms] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
   const activeTab = Number(searchParams.get('activeTab')) || 0;
 

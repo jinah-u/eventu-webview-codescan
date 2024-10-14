@@ -1,5 +1,6 @@
 import { usePostMessage } from 'hooks';
 import { PostMessageService } from 'services';
+import { ImageCrop } from 'types';
 
 const useImgCrop = (service: PostMessageService) => {
   const { imgCrop } = usePostMessage(service);

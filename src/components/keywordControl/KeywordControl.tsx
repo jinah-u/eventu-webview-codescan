@@ -9,7 +9,7 @@ import useSearchQuery from 'queries/useSearchQuery';
 import { getSearchOption, getTopKeywordList, isKeywordEquals } from './helper';
 import { debounce } from '@mui/material';
 import { parserUtils } from 'utils';
-import { SearchKeywordResponse } from 'Search';
+import { Search, Keyword } from 'types';
 
 const KEYWORD_LIST_MAX_SIZE = 5;
 const SEARCH_DEBOUNCE_INTERVAL = 500;
@@ -51,7 +51,7 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
           const result = await _search(searchOption);
           const resultList: Keyword.Keyword[] = result.result.hits.hits
             .map((el: any) => el._source)
-            .map((el: SearchKeywordResponse) => ({
+            .map((el: Search.SearchKeywordResponse) => ({
               keywordCategoryId: el.category_id,
               keywordCategoryNm: el.category_nm,
               keywordNm: el.keyword_nm,

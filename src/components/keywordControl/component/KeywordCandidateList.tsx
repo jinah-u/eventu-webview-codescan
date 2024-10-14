@@ -1,6 +1,7 @@
 import { styled } from '@mui/material';
 import ChipRadio from 'components/radioGroup/ChipRadio';
 import { useEffect, useState } from 'react';
+import { Keyword } from 'types';
 
 const Container = styled('div')`
   display: flex;

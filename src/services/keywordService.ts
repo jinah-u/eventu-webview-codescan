@@ -1,4 +1,5 @@
 import Api from './api';
+import { Keyword } from 'types';
 
 class KeywordService extends Api {
   constructor() {

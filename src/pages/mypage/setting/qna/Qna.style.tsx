@@ -1,7 +1,7 @@
 import { Container as MuiContainer, styled } from '@mui/material';
 import { EventUBtn } from 'components';
 import { QNA_STATUS_CD } from 'constants/cs';
-import { QnaStatusCd } from 'types/cs';
+import { CS } from 'types';
 import noResultWriteSrc from 'assets/images/pages/mypage/no_result_write.png';
 import { FixedBottomContainer } from 'components/containers/FixedContainer';
 
@@ -24,7 +24,7 @@ export const TitleText = styled('span')(({ theme }) => ({
 }));
 
 interface StatusTextProps {
-  qnaStatusCd: QnaStatusCd;
+  qnaStatusCd: CS.QnaStatusCd;
 }
 export const StatusText = styled('span')<StatusTextProps>(({ theme, qnaStatusCd }) => ({
   ...theme.typography.body2,

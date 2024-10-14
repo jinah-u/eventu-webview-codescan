@@ -1,5 +1,6 @@
 import { ReactComponent as CancelIcon } from 'assets/icons/ico_cancel.svg';
 import { styled } from '@mui/material';
+import { Keyword } from 'types';
 
 const Container = styled('div')`
   display: flex;

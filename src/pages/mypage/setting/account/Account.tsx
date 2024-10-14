@@ -1,11 +1,4 @@
-import {
-  MenuButton,
-  MenuDivider,
-  MenuItem,
-  MenuList,
-  MenuText,
-  MenuWrapper,
-} from '../setting/component/SettingMenu';
+import { MenuButton, MenuItem, MenuList, MenuWrapper } from '../setting/component/SettingMenu';
 import { styled } from '@mui/material';
 import { eventUColor } from '../../../../constants/colors';
 import { ReactComponent as KakaoIcon } from 'assets/icons/ico_sns_kakao.svg';

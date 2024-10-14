@@ -7,24 +7,19 @@ import { useEffect, useState } from 'react';
 import { InformationOfMemberClass } from '../memberClass/MemberClass';
 import usePointQuery from '../../../queries/usePointQuery';
 import { PostMessageService } from '../../../services';
-import Cookies from 'js-cookie';
-import dayjs from 'dayjs';
 import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 import { eventUColor } from '../../../constants/colors';
 
 const Mypage = () => {
-  const postMessageService = new PostMessageService();
   const navigate = useCustomNavigate();
   const goInterestBrandPrize = () => navigate('/mypage/interest-brand-prize');
   const { data, isSuccess, refetch } = useCheckSession(true);
 
   const goModifyProfile = () => {
-    //window.open('/mypage/profile');
     navigate('/mypage/profile');
   };
 
   const goMemberClass = () => navigate('/mypage/member-class');
-  // const goModifyProfile = () => to("/event");
   const { useGetInformationOfMemberClass, useGetCurrentHavePoint } = usePointQuery();
   const [userClass, setUserClass] = useState<InformationOfMemberClass>(
     new InformationOfMemberClass(0, []),
@@ -42,7 +37,14 @@ const Mypage = () => {
 
   useEffect(() => {
     if (isSuccess) {
-      postMessageService.postMessage({ type: 'open-marketing-push', payload: {} });
+      const postMessageService = new PostMessageService();
+      postMessageService.postMessage({
+        type: 'open-marketing-push',
+        payload: {
+          title: '매일 혜택을 놓칠 수 있어요!',
+          subTitle: '놓치면 아쉬운 신규 이벤트와 혜택을 푸시로 받아보세요',
+        },
+      });
     }
   }, [isSuccess]);
 

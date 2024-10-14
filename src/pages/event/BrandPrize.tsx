@@ -1,18 +1,17 @@
-// TODO: 브랜드 경품 페이지 작업자 :강위찬 이나영
-import React, { useEffect, useState } from 'react';
-import { SearchService } from '../../services/searchService';
-import { SearchOptions, TabInfoItem } from 'Search';
+import { useEffect, useState } from 'react';
+import { SearchService } from 'services/searchService';
+import { Search } from 'types';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import ListTabs from '../../components/lists/ListTabs';
-import { InfiniteScroll } from '../../components';
+import ListTabs from 'components/lists/ListTabs';
+import { InfiniteScroll } from 'components';
 import { styled } from '@mui/material';
-import BrandPrizeItem from '../../components/lists/brandPrizeList/BrandPrizeItem';
+import BrandPrizeItem from 'components/lists/brandPrizeList/BrandPrizeItem';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import BaseBanner from '../../components/banners/BaseBanner';
+import BaseBanner from 'components/banners/BaseBanner';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { eventStore } from '../../stores';
+import { eventStore } from 'stores';
 import { useCheckSession } from 'queries/useMemberQuery';
-import BrandPrizeSkeleton from '../../components/skeletons/BrandPrizeSkeleton';
+import BrandPrizeSkeleton from 'components/skeletons/BrandPrizeSkeleton';
 
 const BrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -38,8 +37,8 @@ const BrandPrize = () => {
 
   const categoryId = Number(searchParams.get('categoryId')) || 0;
 
-  const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
-  const [timestamp, setTimestamp] = useState<number>(Date.now());
+  const [tabInfo, setTabInfo] = useState<Search.TabInfoItem[]>([{ text: '전체', value: 0 }]);
+  const [timestamp] = useState<number>(Date.now());
 
   const { keywordCategories } = eventStore();
 
@@ -60,7 +59,7 @@ const BrandPrize = () => {
   }, [keywordCategories]);
 
   const searchBrandPrizes = async (pageParam: number) => {
-    const searchOptions: SearchOptions = {
+    const searchOptions: Search.SearchOptions = {
       index: 'keyword',
       queryType: 'brandPrize',
       resultColumn: ['keyword_id', 'keyword_nm', 'thumbnail_img_url'],
@@ -76,7 +75,7 @@ const BrandPrize = () => {
 
   const brandPrizes = useInfiniteQuery({
     queryKey: ['brandPrizes', categoryId, timestamp],
-    queryFn: ({ pageParam, queryKey }) => searchBrandPrizes(pageParam),
+    queryFn: ({ pageParam }) => searchBrandPrizes(pageParam),
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;

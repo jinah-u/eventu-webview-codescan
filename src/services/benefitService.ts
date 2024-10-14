@@ -1,6 +1,5 @@
 import Api from './api';
-import { MagazineCategory, MagazineItem, MagazineListRequest } from '../types/magazine';
-import { Page } from '../types/pagination';
+import { Magazine, Pagination } from 'types';
 
 export interface InformationOfAttendance {
   attendanceCount: number;
@@ -42,9 +41,9 @@ class BenefitService extends Api {
   requestMissionReward = async (request: RecordHistoryRequest) =>
     this.post<InformationOfMission, RecordHistoryRequest>('/mission/reward', request);
   checkViewFeedToday = async () => this.get<FeedCheckResponse>(`/feed/check`);
-  getMagazineList = async (params: MagazineListRequest) => {
+  getMagazineList = async (params: Magazine.ListRequest) => {
     const { page, perPage } = params;
-    const response = await this.get<Page<MagazineItem>>(
+    const response = await this.get<Pagination.Page<Magazine.Item>>(
       `/magazine?page=${page}&perPage=${perPage}`,
     );
     if (response.code === '000000') {
@@ -55,7 +54,7 @@ class BenefitService extends Api {
   };
 
   getMagazineById = async (magazineId: number) => {
-    const response = await this.get<MagazineItem>(`/magazine/${magazineId}`);
+    const response = await this.get<Magazine.Item>(`/magazine/${magazineId}`);
     if (response.code === '000000') {
       return response.result;
     } else {
@@ -64,7 +63,7 @@ class BenefitService extends Api {
   };
 
   getHomeMagazineList = async () => {
-    const response = await this.get<MagazineItem[]>(`/magazine/home`);
+    const response = await this.get<Magazine.Item[]>(`/magazine/home`);
     if (response.code === '000000') {
       return response.result;
     } else {
@@ -73,7 +72,7 @@ class BenefitService extends Api {
   };
 
   getHomeMagazineCategories = async () => {
-    const response = await this.get<MagazineCategory[]>(`/magazine/home/category`);
+    const response = await this.get<Magazine.Category[]>(`/magazine/home/category`);
     if (response.code === '000000') {
       return response.result;
     } else {
@@ -83,7 +82,7 @@ class BenefitService extends Api {
 
   viewFeedTab = async () => {
     const response = await this.get<unknown>('/feed/view');
-    if (response.code === '000000') {
+    if (response.code === '000000' || response.code === '500110') {
       return true;
     } else {
       throw new Error(response.messages.join(', '));

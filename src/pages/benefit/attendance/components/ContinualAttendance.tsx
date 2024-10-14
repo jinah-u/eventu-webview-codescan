@@ -11,6 +11,7 @@ import { ReactComponent as CheckIcon } from 'assets/icons/ico_point_attendance.c
 import useAttendanceQuery from 'queries/useAttendanceQuery';
 import { attendanceStore } from 'stores';
 import { styled } from '@mui/material';
+import { Message, Modal } from 'types';
 
 const AttendancePointWrapper = styled('div')(({ theme }) => ({
   ...theme.typography.body3,
