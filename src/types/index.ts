@@ -7,7 +7,7 @@ import Event from './event';
 import Magazine from './magazine';
 import Modal from './modal';
 import MonthlyEvent from './monthlyEvent';
-import { Pagination } from './pagination';
+import Pagination from './pagination';
 import Push from './push';
 import UploadImage from './upload';
 import Search from './search';
