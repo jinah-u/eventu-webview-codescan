@@ -6,6 +6,7 @@ import { InterestBrandPrizeBanner } from './component/InterestBrandPrizeBanner';
 import { InterestBrandPrizeItem } from './component/InterestBrandPrizeItem';
 import { useThrottle } from 'hooks/useThrottle';
 import { snackbarStore } from 'stores';
+import { Keyword } from 'types';
 
 const InterestBrandPrizePage = () => {
   const navigate = useCustomNavigate();

@@ -1,4 +1,4 @@
-import { TabInfoItem } from 'Search';
+import { Search } from 'types';
 import { EventCard, EventUTypography } from 'components';
 import ListTabs from 'components/lists/ListTabs';
 import dayjs from 'dayjs';
@@ -10,7 +10,7 @@ import { Event } from 'types/event';
 import { useCustomNavigate } from '../../../../../hooks/useCustomNavigate';
 
 const MyEventTabs = () => {
-  const tabInfo: TabInfoItem[] = [
+  const tabInfo: Search.TabInfoItem[] = [
     { text: '관심', value: 0 },
     { text: '참여', value: 1 },
     { text: '작성', value: 2 },

@@ -1,5 +1,6 @@
 import { usePostMessage } from 'hooks';
 import { PostMessageService } from 'services';
+import { AppStorage } from 'types';
 
 const useAppStorage = () => {
   const service = new PostMessageService();

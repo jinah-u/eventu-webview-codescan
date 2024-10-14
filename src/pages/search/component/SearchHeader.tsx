@@ -4,7 +4,6 @@ import SearchInput from './SearchInput';
 import { useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PostMessageService } from '../../../services';
-import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 interface SearchHeaderProps {
   inputText: string;
@@ -49,8 +48,7 @@ const SearchHeader = ({
 }: SearchHeaderProps) => {
   const postMessageService = new PostMessageService();
   const inputRef = useRef<HTMLInputElement>(null);
-  const navigate = useCustomNavigate();
-  const [searchParams, setSearchParms] = useSearchParams();
+  const [searchParams] = useSearchParams();
 
   const searchWordParam = searchParams.get('searchWord');
 

@@ -6,13 +6,14 @@ import {
   detailFormStep3Schema,
 } from 'pages/event/write/schema';
 import { InferType } from 'yup';
+import { Keyword } from './keyword';
 
-declare module Event {
-  namespace Request {
-    type Existence = {
+export namespace Event {
+  export namespace Request {
+    export type Existence = {
       eventApplyUrl: string;
     };
-    type Register = {
+    export type Register = {
       eventApplyUrl: string;
       eventNm: string;
       eventHint?: string;
@@ -28,27 +29,27 @@ declare module Event {
       eventThumbnailImageFileId?: number;
       keywordList: Keyword.Keyword[];
     };
-    type Modify = Register;
-    type SetInterest = {
+    export type Modify = Register;
+    export type SetInterest = {
       interestYn: 'Y' | 'N';
     };
-    type SetApply = {
+    export type SetApply = {
       applyYn: 'Y' | 'N';
     };
-    type Report = {
+    export type Report = {
       eventReportSelectionId: number;
       eventReportComment?: string;
     };
   }
 
-  namespace Response {
-    type Existence = {
+  export namespace Response {
+    export type Existence = {
       existYn: 'Y' | 'N';
     };
-    type Register = {
+    export type Register = {
       eventId: number;
     };
-    type Detail = {
+    export type Detail = {
       eventId: number;
       eventNm: string;
       eventApplyUrl: string;
@@ -78,31 +79,31 @@ declare module Event {
       updateMemberId: number;
       updateDtm: number;
     };
-    type LinkHistory = {
+    export type LinkHistory = {
       eventLinkHistoryId: number;
       registerMemberId: number;
       registerDtm: number;
     };
-    type ApplyHistory = {
+    export type ApplyHistory = {
       eventApplyHistoryId: number;
       registerMemberId: number;
       registerDtm: number;
     };
-    type RegisterApplyHistory = {
+    export type RegisterApplyHistory = {
       eventApplyHistoryId: number;
       pointHistoryId: number;
     };
-    type Codes = {
+    export type Codes = {
       eventApplyTypeList: ApplyType[];
       eventApplyPlatformList: ApplyPlatform[];
       keywordCategoryList: Keyword.KeywordCategory[];
       reportSelectionList: ReportSelection[];
     };
-    type Interest = {
+    export type Interest = {
       eventId?: number;
       interestYn: 'Y' | 'N';
     };
-    type List = {
+    export type List = {
       eventId: number;
       eventNm: string;
       eventApplyTypeId: number;
@@ -115,45 +116,45 @@ declare module Event {
       keywordList: Keyword.Keyword[];
       eventApplicants: number;
     };
-    type Apply = {
+    export type Apply = {
       applyYn: 'Y' | 'N';
     };
-    type SetApply = {
+    export type SetApply = {
       applyYn: 'Y' | 'N';
       earnedPoint: number;
     };
-    type Report = {
+    export type Report = {
       reportYn: 'Y' | 'N';
     };
   }
 
-  interface AnnouncementType {
+  export interface AnnouncementType {
     label: string;
     value: number;
     displayOrder: number;
     displayYn: 'Y' | 'N';
   }
-  interface ApplyPlatform {
+  export interface ApplyPlatform {
     label: string;
     value: number;
     iconUrl: string;
     displayOrder: number;
     displayYn: 'Y' | 'N';
   }
-  interface ApplyType {
+  export interface ApplyType {
     label: string;
     value: number;
     displayOrder: number;
     displayYn: 'Y' | 'N';
   }
-  interface ReportSelection {
+  export interface ReportSelection {
     eventReportSelectionId: number;
     selectionDesc: string;
     displayOrder: number;
     commentableYn: 'Y' | 'N';
   }
 
-  declare namespace Write {
+  export declare namespace Write {
     type ApplyUrlFormValues = InferType<typeof applyUrlFormSchema>;
     type Step1Values = InferType<typeof detailFormStep1Schema>;
     type Step2Values = InferType<typeof detailFormStep2Schema>;
@@ -161,7 +162,7 @@ declare module Event {
     type DetailFormValues = InferType<typeof detailFormSchema>;
   }
 
-  declare namespace Report {
+  export declare namespace Report {
     type FormValues = {
       eventReportSelectionId: number;
       eventReportComment?: string;

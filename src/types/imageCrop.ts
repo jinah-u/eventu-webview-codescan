@@ -1,7 +1,7 @@
 // react-native-image-crop-picker
 // [react-native-image-crop-picker](https://github.com/ivpusic/react-native-image-crop-picker)
-declare module ImageCrop {
-  type IOSSmartAlbumType =
+export namespace ImageCrop {
+  export type IOSSmartAlbumType =
     | 'PhotoStream'
     | 'Generic'
     | 'Panoramas'
@@ -19,7 +19,7 @@ declare module ImageCrop {
     | 'LivePhotos'
     | 'Animated'
     | 'LongExposures';
-  interface ImageCropRequest {
+  export interface ImageCropRequest {
     cropping?: boolean;
     width?: number;
     height?: number;
@@ -36,7 +36,7 @@ declare module ImageCrop {
     compressImageMaxHeight?: number;
     compressImageQuality?: number;
   }
-  interface ImageCropRequestIOS extends ImageCropRequest {
+  export interface ImageCropRequestIOS extends ImageCropRequest {
     // ios only
     writeTempFile?: boolean;
     avoidEmptySpaceAroundImage?: boolean;
@@ -52,9 +52,8 @@ declare module ImageCrop {
     cropperCancelColor?: string;
     crooperRoteButtonsHidden?: boolean;
   }
-  interface ImageCropRequestAndroid extends ImageCropRequest {
+  export interface ImageCropRequestAndroid extends ImageCropRequest {
     // android only
-    cropperActiveWidgetColor?: string;
     showCropGuidelines?: boolean;
     showCropFrame?: boolean;
     hideBottomControls?: boolean;
@@ -64,7 +63,7 @@ declare module ImageCrop {
     cropperStatusBarColor?: string;
     cropperTollbarColor?: string;
   }
-  interface ImageCropResponse {
+  export interface ImageCropResponse {
     path: string;
     width: number;
     height: number;

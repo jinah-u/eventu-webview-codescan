@@ -1,5 +1,5 @@
-declare module LuckyPrize {
-  interface Data {
+export namespace LuckyPrize {
+  export interface Data {
     havePoint: number;
     usePoint: number;
     enableNumberOfApply: number;

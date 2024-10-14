@@ -1,7 +1,7 @@
 import { styled } from '@mui/material';
 import React, { useState } from 'react';
 import DefaultHiddenCard from './DefaultHiddenCard';
-import { HiddenCardItem } from '../../../types/feed';
+import { Feed } from 'types';
 import LottieHiddenCard from './LottieHiddenCard';
 import usePostMessageHook from '../../../hooks/usePostMessage.hook';
 import { PostMessageService } from '../../../services';
@@ -9,9 +9,9 @@ import { useGetFeedBanner } from '../../../queries/useBannerrQuery';
 import { snackbarStore } from '../../../stores';
 
 interface HiddenCardProps {
-  hiddenCard: HiddenCardItem;
-  hiddenCardDatas: { [p: string]: HiddenCardItem };
-  setHiddenCardDatas: React.Dispatch<React.SetStateAction<{ [p: string]: HiddenCardItem }>>;
+  hiddenCard: Feed.HiddenCardItem;
+  hiddenCardDatas: { [p: string]: Feed.HiddenCardItem };
+  setHiddenCardDatas: React.Dispatch<React.SetStateAction<{ [p: string]: Feed.HiddenCardItem }>>;
   activeIndex: number;
   scrollDirection: 'up' | 'down' | null;
   swiperRef: React.MutableRefObject<any>;
@@ -39,20 +39,19 @@ const HiddenCard = ({
   activeIndex,
   scrollDirection,
   swiperRef,
-  index,
 }: HiddenCardProps) => {
   const [point, setPoint] = useState(0);
   const service = new PostMessageService();
   const { externalBrowser } = usePostMessageHook(service);
   const feedBanner = useGetFeedBanner();
   const { openToSnackbar } = snackbarStore();
-  const { id, color, isGavePoint, isShow } = hiddenCard;
+  const { id, color, isGavePoint } = hiddenCard;
 
   const changeHiddenCardData = (isGetPoint: boolean) => {
     const newHiddenCardData = { ...hiddenCardDatas };
     let unShowingNum = 0;
 
-    const newItem = (item: HiddenCardItem) => {
+    const newItem = (item: Feed.HiddenCardItem) => {
       if (item.isGavePoint && item.id < id) unShowingNum++;
 
       return {

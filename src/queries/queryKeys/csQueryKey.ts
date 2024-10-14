@@ -1,11 +1,11 @@
 import { createQueryKeys } from '@lukemorales/query-key-factory';
 import { CsService } from 'services/csService';
-import { TermsCd } from 'types/cs';
+import { CS } from 'types';
 
 const service = new CsService();
 
 const csQueryKeys = createQueryKeys('cs', {
-  getTermsDetail: (termsCd: TermsCd) => ({
+  getTermsDetail: (termsCd: CS.TermsCd) => ({
     queryKey: ['cs', 'getTermsDetail', termsCd],
     queryFn: () => service.getTermsDetail(termsCd),
   }),

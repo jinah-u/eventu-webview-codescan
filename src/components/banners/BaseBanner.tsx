@@ -3,13 +3,13 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 import { CSSProperties, useState } from 'react';
 import { Swiper as SwiperType } from 'swiper/types';
 import { Autoplay } from 'swiper/modules';
-import { Banner } from 'types/banner';
+import { Banner } from 'types';
 import { PostMessageService } from 'services';
 import { usePostMessage } from 'hooks';
 
 export interface BaseBannerProps {
   ratio?: { x: number; y: number };
-  bannerInfo?: Banner[];
+  bannerInfo?: Banner.Common[];
   style?: CSSProperties;
 }
 

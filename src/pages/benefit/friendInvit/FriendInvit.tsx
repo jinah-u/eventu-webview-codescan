@@ -6,14 +6,13 @@ import footerText from 'assets/texts/explainFooterText.json';
 import InputField from './components/InputField';
 import { useGetMyInviteCode, useRegisterInviteCode } from 'queries/useMemberQuery';
 import { useForm } from 'react-hook-form';
-import { InviteCodeRequest } from 'types/member';
+import { Member } from 'types';
 import { PostMessageService } from 'services';
 import { useModal, usePostMessage } from 'hooks';
 import { snackbarStore } from 'stores';
 import { useEffect, useState } from 'react';
 import { LinearProgress } from '@mui/material';
 import { ReactComponent as InviteMarker } from 'assets/icons/ico_invite_marker.svg';
-import { ProgressBarTitle, ProgressMarkerWrapper } from './friendInvite.style';
 
 const FriendInvit = () => {
   const messageService = new PostMessageService();
@@ -27,12 +26,12 @@ const FriendInvit = () => {
   const {
     register,
     handleSubmit,
-    formState: { errors, isValid },
-  } = useForm<InviteCodeRequest>({
+    formState: { isValid },
+  } = useForm<Member.InviteCodeRequest>({
     mode: 'onChange',
   });
 
-  const onRegisterInviteCode = (data: InviteCodeRequest) => {
+  const onRegisterInviteCode = (data: Member.InviteCodeRequest) => {
     registerInviteCode
       .mutateAsync(data.inviteCd)
       .then(async response => {
@@ -59,7 +58,7 @@ const FriendInvit = () => {
 
   const openShareSheet = async () => {
     const content = '[이벤트U] 세상의 모든 이벤트';
-    const url = `${process.env.REACT_APP_DEEPLINK_SERVICE_URL}/invite-member`;
+    const url = `${process.env.REACT_APP_DEEPLINK_SERVICE_URL}/benefit/invite`;
 
     if (messageService.isWebView) {
       await shareSheet({ message: [content, url].join('\n') });

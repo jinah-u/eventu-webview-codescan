@@ -2,7 +2,7 @@ import axios, { AxiosError, AxiosInstance, AxiosResponse, HttpStatusCode } from 
 import { PostMessageService } from './messageService';
 import RequestQueue, { TokenType } from './RequestQueue';
 import { v4 } from 'uuid';
-import { Token } from '../types/member';
+import { Member, Modal } from 'types';
 
 type RequestQueryParams = {
   [key: string]: any;
@@ -259,11 +259,11 @@ class Api {
   }
 
   getToken = async (uuid: string) => {
-    return this.get<Token>(`${process.env.REACT_APP_REST_API_URL}/v1/members/token/${uuid}`);
+    return this.get<Member.Token>(`${process.env.REACT_APP_REST_API_URL}/v1/members/token/${uuid}`);
   };
 
   refreshToken = async () => {
-    return this.post<Token, undefined>(
+    return this.post<Member.Token, undefined>(
       `${process.env.REACT_APP_REST_API_URL}/v1/members/refresh-token`,
     );
   };

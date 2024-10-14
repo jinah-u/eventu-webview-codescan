@@ -28,8 +28,8 @@
     "jsx": "react-jsx",
     "baseUrl": "./src",
     "paths": {
-      "src/**/*": [
-        "src/**/*"
+      "src/*": [
+        "src/*"
       ]
     },
     "noImplicitAny": true,

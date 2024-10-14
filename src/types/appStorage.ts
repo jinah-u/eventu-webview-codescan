@@ -1,5 +1,6 @@
-declare module AppStorage {
-  type StorageKey =
+import { Event } from './event';
+export namespace AppStorage {
+  export type StorageKey =
     | 'user'
     | 'token'
     | 'language'
@@ -11,28 +12,28 @@ declare module AppStorage {
     | 'homeBanner'
     | 'eventLink'
     | 'tempSave';
-  type StorageEventType = 'set' | 'get' | 'remove' | 'clear' | 'temp-save';
+  export type StorageEventType = 'set' | 'get' | 'remove' | 'clear' | 'temp-save';
 
-  interface Request {
+  export interface Request {
     eventType: StorageEventType;
     key: StorageKey;
     value?: string;
   }
 
-  interface Response {
+  export interface Response {
     eventType: StorageEventType;
     key: StorageKey;
     value?: boolean | string | object;
   }
 
-  type Data = { timestamp: number };
+  export type Data = { timestamp: number };
 
-  interface TempSaveData extends Data {
+  export interface TempSaveData extends Data {
     value: Event.Write.DetailFormValues;
   }
 
-  interface HomeBannerData extends Data {}
-  interface EventLinkData extends Data {
+  export interface HomeBannerData extends Data {}
+  export interface EventLinkData extends Data {
     linkCount: number;
   }
 }

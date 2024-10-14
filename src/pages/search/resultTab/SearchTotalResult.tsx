@@ -1,18 +1,17 @@
-import React from 'react';
 import { Divider, styled } from '@mui/material';
 import SearchBrandPrizeItem from '../component/SearchBrandPrizeItem';
-import { SearchEventResponse, SearchKeywordResponse } from 'Search';
-import { EventCard } from '../../../components';
+import { Search } from 'types';
+import { EventCard } from 'components';
 import dayjs from 'dayjs';
 import { useSearchParams } from 'react-router-dom';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import SearchBrandSkeleton from '../../../components/skeletons/SearchBrandSkeleton';
-import EventCardListSkeleton from '../../../components/skeletons/EventCardListSkeleton';
+import SearchBrandSkeleton from 'components/skeletons/SearchBrandSkeleton';
+import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
 
 interface SearchTotalResultProps {
   handleClickTab: (activeTab: number) => void;
-  totalBrandPrizeResults: SearchKeywordResponse[];
-  totalEventResults: SearchEventResponse[];
+  totalBrandPrizeResults: Search.SearchKeywordResponse[];
+  totalEventResults: Search.SearchEventResponse[];
   totalBrandPrizeCnt: number;
   totalEventCnt: number;
   isPending: boolean;
@@ -67,7 +66,7 @@ const SearchTotalResult = ({
 }: SearchTotalResultProps) => {
   const navigate = useCustomNavigate();
 
-  const [searchParams, setSearchParms] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
 
   const handleClickViewMoreBtn = (value: number) => {
@@ -93,7 +92,7 @@ const SearchTotalResult = ({
             {totalBrandPrizeCnt > 0 && (
               <ResultItemsWrapper dataValue={1}>
                 {totalBrandPrizeResults?.map(result => {
-                  const brandPrizeData = result as SearchKeywordResponse;
+                  const brandPrizeData = result as Search.SearchKeywordResponse;
                   return (
                     <SearchBrandPrizeItem
                       key={brandPrizeData.keyword_id}
@@ -126,7 +125,7 @@ const SearchTotalResult = ({
             {totalEventCnt > 0 && (
               <ResultItemsWrapper dataValue={2}>
                 {totalEventResults?.map(result => {
-                  const eventData = result as SearchEventResponse;
+                  const eventData = result as Search.SearchEventResponse;
                   return (
                     <EventCard
                       key={eventData.event_id}

@@ -1,6 +1,6 @@
 import { createBrowserRouter, RouteObject } from 'react-router-dom';
 import { RootLayout } from 'layouts';
-import { DesignSystem, Home, Notification, Search, WebViewInterfaceTest } from 'pages';
+import { Home, Notification, Search } from 'pages';
 import eventRoute from './eventRoute';
 import benefitRoute from './benefitRoute';
 import mypageRoute from './mypageRoute';
@@ -8,6 +8,7 @@ import monthlyEventRoute from './monthlyEventRoute';
 import Feed from '../pages/feed/Feed';
 import { PostMessageService } from '../services';
 import NotFound404 from '../pages/error/NotFound404';
+import { Message } from 'types';
 
 export type CustomRouteObject = RouteObject & {
   routeEvent?: Message.RouteEvent & { isPullRequestLoading?: boolean };
@@ -89,8 +90,6 @@ const customRouteList: CustomRouteObject[] = [
           isBottomTab: false,
         },
       },
-      { path: 'design-system', element: <DesignSystem /> },
-      { path: 'interface-test', element: <WebViewInterfaceTest /> },
       {
         path: 'notification',
         element: <Notification />,
