@@ -18,7 +18,7 @@ export const useCustomNavigate = (): ((
     (to: string | Partial<Path> | number, options?: NavigateOptions) => {
       postMessageService.postMessage({ type: 'navigate', payload: { to, options } });
     },
-    200,
+    500,
   );
 
   const customNavigate: CustomNavigateFunction = (to: string | Partial<Path> | number, options) => {

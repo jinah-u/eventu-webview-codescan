@@ -18,6 +18,10 @@ class MemberService extends Api {
   getFeedBanner = () => {
     return this.get<Banner.Feed>(`/v1/banners/feed`);
   };
+
+  getFeedBanner = () => {
+    return this.get<FeedBanner>(`/v1/banners/feed`);
+  };
 }
 
 export default MemberService;

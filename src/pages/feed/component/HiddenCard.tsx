@@ -39,6 +39,8 @@ const HiddenCard = ({
   activeIndex,
   scrollDirection,
   swiperRef,
+  point,
+  index,
 }: HiddenCardProps) => {
   const [point, setPoint] = useState(0);
   const service = new PostMessageService();

@@ -30,6 +30,22 @@ class DrawingService extends Api {
   confirmDrawingWinning = () => {
     return this.put<undefined, undefined>(`/v1/coupons/drawings/winging/confirm`);
   };
+
+  getDrawingWiningUnconfirmed = () => {
+    return this.get<number>(`/v1/coupons/drawings/winging/unconfirmed`);
+  };
+
+  getDrawingWiningList = () => {
+    return this.get<Page<WiningResponse>>(`/v1/coupons/drawings/winging`);
+  };
+
+  getDrawingWiningById = (winingId: number) => {
+    return this.get<WiningResponse>(`/v1/coupons/drawings/winging/${winingId}`);
+  };
+
+  confirmDrawingWinning = () => {
+    return this.put<undefined, undefined>(`/v1/coupons/drawings/winging/confirm`);
+  };
 }
 
 export default DrawingService;
