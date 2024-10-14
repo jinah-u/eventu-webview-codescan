@@ -1,4 +1,4 @@
-export namespace Keyword {
+namespace Keyword {
   export namespace Request {
     export type Interest = {
       interestYn: 'Y' | 'N';
@@ -25,3 +25,4 @@ export namespace Keyword {
     interestYn: 'Y' | 'N';
   };
 }
+export default Keyword;

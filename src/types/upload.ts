@@ -1,4 +1,4 @@
-export namespace UploadImage {
+namespace UploadImage {
   export type Param = {
     file: File;
     savePath: string;
@@ -17,3 +17,4 @@ export namespace UploadImage {
     fileSize: string;
   };
 }
+export default UploadImage;

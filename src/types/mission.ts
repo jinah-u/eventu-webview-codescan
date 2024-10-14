@@ -1,4 +1,4 @@
-export namespace Mission {
+namespace Mission {
   export interface MissionObject {
     id: string;
     name: string;
@@ -7,3 +7,4 @@ export namespace Mission {
   }
   export type MissionList = MissionObject[];
 }
+export default Mission;

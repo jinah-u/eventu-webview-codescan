@@ -1,6 +1,6 @@
 import { EventUColors } from 'constants/colors';
 
-export namespace Button {
+namespace Button {
   export type EventUButtonType =
     | 'primaryFilled'
     | 'primaryOutline'
@@ -27,3 +27,4 @@ export namespace Button {
   }
   export type EventUBtnStyleRecord = Record<EventUButtonType, BtnProps>;
 }
+export default Button;

@@ -1,4 +1,4 @@
-export namespace LuckyPrize {
+namespace LuckyPrize {
   export interface Data {
     havePoint: number;
     usePoint: number;
@@ -8,3 +8,4 @@ export namespace LuckyPrize {
     pointPerUnit: number;
   }
 }
+export default LuckyPrize;

@@ -1,4 +1,4 @@
-export namespace MonthlyEvent {
+namespace MonthlyEvent {
   export interface Response {
     eventId: number;
     applicantYn: string;
@@ -65,3 +65,4 @@ export namespace MonthlyEvent {
     applicantId: number;
   }
 }
+export default MonthlyEvent;

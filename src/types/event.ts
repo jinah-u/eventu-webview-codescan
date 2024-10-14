@@ -8,7 +8,7 @@ import {
 import { InferType } from 'yup';
 import { Keyword } from './keyword';
 
-export namespace Event {
+namespace Event {
   export namespace Request {
     export type Existence = {
       eventApplyUrl: string;
@@ -169,3 +169,4 @@ export namespace Event {
     };
   }
 }
+export default Event;
