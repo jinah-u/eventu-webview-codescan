@@ -54,7 +54,7 @@
     "start:dev": "env-cmd -f .env.development react-scripts start",
     "start:prod": "env-cmd -f .env.production react-scripts start",
     "start:https": "set PORT=443&&set HTTPS=true&&set SSL_CRT_FILE=cert.pem&&set SSL_KEY_FILE=key.pem&&react-scripts start",
-    "build": "react-scripts build",
+    "build": "GENERATE_SOURCEMAP=false react-scripts build",
     "build:dev": "env-cmd -f .env.development yarn run build",
     "build:prod": "env-cmd -f .env.production yarn run build",
     "test": "react-scripts test",
