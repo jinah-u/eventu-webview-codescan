@@ -68,5 +68,3 @@ yarn cm
 .
 
 ## 8. semantic-release
-
-- release test
