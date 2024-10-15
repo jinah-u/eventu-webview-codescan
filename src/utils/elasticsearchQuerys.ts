@@ -7,7 +7,6 @@ const searchQuery = ({
   timestamp,
   sortQuery,
   mustQuery,
-  shouldQuery,
   randomSeed, //피드용
   filterEventIds, //피드용
   dedupeColumn,
@@ -18,14 +17,14 @@ const searchQuery = ({
       includes: [...resultColumn],
     },
     from: start || 0,
-    min_score: !!sortQuery?._score ? 3 : 0,
+    // min_score: !!sortQuery?._score ? 2 : 0,
+    min_score: 0,
     sort: [],
     query: {
       function_score: {
         query: {
           bool: {
             must: [{ range: { register_dtm: { lte: timestamp } } }],
-            should: [],
           },
         },
         functions: [],
@@ -51,20 +50,30 @@ const searchQuery = ({
       (Object.keys(mustQuery.termsQuery) as (keyof Search.TermsQueryOptions)[]).forEach(key =>
         boolQuery.must.push({ terms: { [key]: mustQuery.termsQuery?.[key] } }),
       );
+    if (!!mustQuery.stringQuery) {
+      const searchWords = mustQuery.stringQuery.query.split(' ');
+      const newQuery = searchWords.map(el => `*${el}*`).join(' OR ');
+      boolQuery.must.push({
+        query_string: {
+          query: newQuery,
+          fields: mustQuery.stringQuery.fields,
+        },
+      });
+    }
   }
 
-  if (!!shouldQuery) {
-    const multiMatch = (type: Search.MultiMatchType) => {
-      const newMultiMatch = { query: shouldQuery.query, type: type, fields: shouldQuery.fields };
-      if (type === 'bool_prefix') return newMultiMatch;
-      else if (type === 'phrase') return { ...newMultiMatch, analyzer: 'synonym_analyzer' };
-      else return { ...newMultiMatch, analyzer: 'synonym_analyzer', operator: 'or' };
-    };
-    boolQuery.should.push({ multi_match: multiMatch('bool_prefix') });
-    boolQuery.should.push({ multi_match: multiMatch('phrase') });
-    boolQuery.should.push({ multi_match: multiMatch('cross_fields') });
-    boolQuery.should.push({ multi_match: multiMatch('phrase_prefix') });
-  }
+  // if (!!shouldQuery) {
+  //   const multiMatch = (type: Search.MultiMatchType) => {
+  //     const newMultiMatch = { query: shouldQuery.query, type: type, fields: shouldQuery.fields };
+  //     if (type === 'bool_prefix') return newMultiMatch;
+  //     else if (type === 'phrase') return { ...newMultiMatch, analyzer: 'synonym_analyzer' };
+  //     else return { ...newMultiMatch, analyzer: 'synonym_analyzer', operator: 'or' };
+  //   };
+  //   boolQuery.should.push({ multi_match: multiMatch('bool_prefix') });
+  //   boolQuery.should.push({ multi_match: multiMatch('phrase') });
+  //   boolQuery.should.push({ multi_match: multiMatch('cross_fields') });
+  //   boolQuery.should.push({ multi_match: multiMatch('phrase_prefix') });
+  // }
 
   if (!!randomSeed && randomSeed > 0) {
     newQuery.query.function_score.functions.push({
@@ -108,10 +117,7 @@ export const wordSearchQuery = ({
       mustQuery: {
         rangeQuery: { event_end_dt: { gte: startRange } },
         matchQuery: { delete_yn: 'N', block_yn: 'N' },
-      },
-      shouldQuery: {
-        query: searchWord,
-        fields: ['event_nm', 'keyword_nms'],
+        stringQuery: { query: searchWord, fields: ['event_nm', 'keyword_nms'] },
       },
     };
 
@@ -123,10 +129,9 @@ export const wordSearchQuery = ({
       resultColumn: resultColumn,
       timestamp: timestamp,
       sortQuery: { _score: 'desc', event_cnt: 'desc', 'keyword_nm.keyword': 'asc' },
-      mustQuery: { matchQuery: { delete_yn: 'N' } },
-      shouldQuery: {
-        query: searchWord,
-        fields: ['keyword_nm'],
+      mustQuery: {
+        matchQuery: { delete_yn: 'N' },
+        stringQuery: { query: searchWord, fields: ['keyword_nm'] },
       },
     };
     if (isDedupe) newQuery.dedupeColumn = 'keyword_nm.keyword';
