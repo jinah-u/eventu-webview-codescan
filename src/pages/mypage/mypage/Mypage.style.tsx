@@ -85,7 +85,7 @@ export const KeywordBtn = styled(EventUChip)`
   height: 56px;
   padding: 16px 16px 16px 5px;
   border-radius: 16px;
-  font-weight: 500;
+  font-weight: 400;
   font-size: 16px;
   line-height: 24px;
   flex-direction: row-reverse;

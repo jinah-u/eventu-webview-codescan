@@ -6,7 +6,7 @@ import defaultImg from 'assets/images/pages/notification/event.png';
 const S = {
   Container: styled('div')`
     display: flex;
-    gap: 20px;
+    gap: 12px;
   `,
   ThumbnailContainer: styled('div')`
     width: 100px;

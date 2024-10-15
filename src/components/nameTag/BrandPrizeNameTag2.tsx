@@ -17,7 +17,7 @@ const S = {
     maxWidth: 200,
   })),
   Container: styled('div')`
-    gap: 20px;
+    gap: 16px;
     display: flex;
     flex-direction: column;
   `,
@@ -28,7 +28,7 @@ const S = {
   `,
 
   SubscriptionActiveButton: styled(EventUBtn)`
-    border-radius: 40px;
+    border-radius: 10px;
     height: 38px;
     width: 100%;
     gap: 8px;
