@@ -26,12 +26,12 @@ const useGetSearchResultQuery = () => {
 };
 
 //keyword로 위치 이동
-const useGetRecommendKeywords = () => {
-  return useQuery({ ...searchQueryKeys.getRecommendKeywords() });
+const useGetRecommendKeywords = (displayDate: string) => {
+  return useQuery({ ...searchQueryKeys.getRecommendKeywords(displayDate) });
 };
 
-const useGetPopularKeywords = () => {
-  return useQuery({ ...searchQueryKeys.getPopularKeywords() });
+const useGetPopularKeywords = (displayDate: string) => {
+  return useQuery({ ...searchQueryKeys.getPopularKeywords(displayDate) });
 };
 
 const useGetKeywordById = (keywordId: number) => {
