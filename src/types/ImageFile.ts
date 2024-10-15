@@ -1,4 +1,4 @@
-export namespace ImageFile {
+namespace ImageFile {
   export interface Request {
     height: number;
     width: number;
@@ -17,3 +17,4 @@ export namespace ImageFile {
     fileSize: number;
   }
 }
+export default ImageFile;

@@ -1,7 +1,7 @@
-import { Message } from './message';
-import { Header } from './header';
+import Message from './message';
+import Header from './header';
 
-export namespace Route {
+namespace Route {
   export type DirectionType = 'left' | 'right' | 'up' | 'down' | 'none';
   export type EventType = 'push' | 'replace' | 'pop';
 
@@ -77,3 +77,4 @@ export namespace Route {
     option?: RouteOptionType;
   }
 }
+export default Route;

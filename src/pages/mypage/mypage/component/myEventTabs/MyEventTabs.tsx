@@ -6,7 +6,7 @@ import useEventQuery from 'queries/useEventQuery';
 import { useState } from 'react';
 import * as S from './MyEventTabs.style';
 import { snackbarStore } from 'stores';
-import { Event } from 'types/event';
+import { Event } from 'types';
 import { useCustomNavigate } from '../../../../../hooks/useCustomNavigate';
 
 const MyEventTabs = () => {

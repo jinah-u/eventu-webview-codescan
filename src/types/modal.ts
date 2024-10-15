@@ -1,9 +1,9 @@
 import { CSSProperties } from 'react';
-import { Banner } from './banner';
-import { LuckyPrize } from './luckyPrize';
+import Banner from './banner';
+import LuckyPrize from './luckyPrize';
 import { StyleProp, ViewStyle } from 'react-native';
 
-export namespace Modal {
+namespace Modal {
   export type ModalType =
     | 'alert'
     | 'confirm'
@@ -83,3 +83,4 @@ export namespace Modal {
     'value' | 'btns' | 'enabledFromDate' | 'enabledToDate'
   >;
 }
+export default Modal;

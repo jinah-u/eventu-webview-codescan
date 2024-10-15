@@ -1,6 +1,6 @@
 import dayjs from 'dayjs';
 
-export namespace Magazine {
+namespace Magazine {
   export interface Item {
     magazineId: number;
     magazineCategoryId: number;
@@ -38,3 +38,4 @@ export namespace Magazine {
     perPage: number;
   }
 }
+export default Magazine;

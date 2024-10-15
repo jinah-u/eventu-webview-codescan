@@ -1,11 +1,10 @@
 import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import { eventQueryKeys } from './queryKeys';
-import { Event } from 'types/event';
+import Event from 'types/event';
 import eventUQueryClient from './eventUQueryClient';
 import { EventService } from 'services/eventService';
 import { ImageFile } from 'types';
 import FileService from 'services/fileService';
-import { Image } from 'react-native';
 
 const eventService = new EventService();
 const fileService = new FileService();

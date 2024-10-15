@@ -2,7 +2,7 @@ import { QNA_STATUS_CD, TERMS_CD } from 'constants/cs';
 import { qnaWriteFormSchema } from 'pages/mypage/setting/qnaWrite/schema';
 import { InferType } from 'yup';
 
-export namespace CS {
+namespace CS {
   /**
    * 공지사항
    */
@@ -78,3 +78,4 @@ export namespace CS {
 
   export type QnaWrite = InferType<typeof qnaWriteFormSchema>;
 }
+export default CS;

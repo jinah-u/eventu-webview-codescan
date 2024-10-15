@@ -1,7 +1,7 @@
 import { eventUColor } from 'constants/colors';
 import { useModal } from 'hooks';
 import { PostMessageService } from 'services';
-import { Event } from 'types/event';
+import Event from 'types/event';
 import { dateTimeUtils } from 'utils';
 
 const useDetailFormModal = (service: PostMessageService) => {

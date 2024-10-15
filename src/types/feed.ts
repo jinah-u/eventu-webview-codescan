@@ -1,6 +1,6 @@
-import { Search } from './search';
+import Search from './search';
 
-export namespace Feed {
+namespace Feed {
   export type RandomColor = 'blue' | 'mint' | 'pink';
 
   export interface CardData {
@@ -15,3 +15,4 @@ export namespace Feed {
     isShow: boolean;
   }
 }
+export default Feed;

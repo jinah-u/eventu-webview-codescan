@@ -1,6 +1,6 @@
 import { usePostMessage } from 'hooks';
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { messageStore } from 'stores';
 import { PostMessageService } from 'services';
 import useRouteInterceptor from './useRouteInterceptor';
@@ -12,6 +12,7 @@ const useReceiveMessage = () => {
   const [isReceived, setIsReceived] = useState<boolean>(false);
   const [data] = useState<string>('');
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   const { interceptAsync } = useRouteInterceptor();
 
@@ -145,6 +146,13 @@ const useReceiveMessage = () => {
     service.receive(messageEventHandler);
     return () => service.detach(messageEventHandler);
   });
+
+  useEffect(() => {
+    const rootDiv = document.getElementById('root');
+    if (window?.Platform?.os === 'ios' && !!rootDiv) {
+      // rootDiv.removeEventListener('scroll', pullRequestEvent);
+    }
+  }, [pathname]);
 
   return { isReceived, data };
 };

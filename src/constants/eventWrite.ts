@@ -1,4 +1,4 @@
-import { Event } from 'types/event';
+import { Event } from 'types';
 
 export const applyUrlFormDefaultValues: Event.Write.ApplyUrlFormValues = {
   eventApplyUrl: 'https://',

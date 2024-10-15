@@ -1,4 +1,4 @@
-export namespace Drawing {
+namespace Drawing {
   export interface Response {
     drawingId: number;
     drawingNm: string;
@@ -52,3 +52,4 @@ export namespace Drawing {
     registerDtm: number;
   }
 }
+export default Drawing;

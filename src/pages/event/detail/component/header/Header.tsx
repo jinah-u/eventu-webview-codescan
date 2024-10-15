@@ -7,7 +7,7 @@ import { ReactComponent as PenIcon } from 'assets/icons/ico_pen.svg';
 import { useRef, useState } from 'react';
 import { EventService } from 'services/eventService';
 import { snackbarStore } from 'stores';
-import { Event } from 'types/event';
+import { Event } from 'types';
 import { useCustomNavigate } from '../../../../../hooks/useCustomNavigate';
 import useEventQuery from 'queries/useEventQuery';
 import { FixedTopContainer } from 'components/containers/FixedContainer';

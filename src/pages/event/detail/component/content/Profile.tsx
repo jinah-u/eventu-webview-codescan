@@ -4,7 +4,7 @@ import { EventUTypography } from 'components';
 import AspectRatioImage from 'components/image/AspectRatioImage';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useGetMemberProfile } from 'queries/useMemberQuery';
-import { Event } from 'types/event';
+import { Event } from 'types';
 import emptyProfile from 'assets/images/empty/empty_profile.png';
 
 const S = {

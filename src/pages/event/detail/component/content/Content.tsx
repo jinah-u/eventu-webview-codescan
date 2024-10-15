@@ -2,7 +2,7 @@ import { Container, styled } from '@mui/material';
 import { UseQueryResult } from '@tanstack/react-query';
 import { EventUChip, EventUTypography } from 'components';
 import { eventStore } from 'stores';
-import { Event } from 'types/event';
+import { Event } from 'types';
 
 const S = {
   Containers: {
