@@ -15,8 +15,11 @@ const WinningHistoryContainer = styled(Container)`
 `;
 
 const MmsNoticeImg = styled('img')`
-  width: 58px;
-  height: 58px;
+  width: 100%;
+  height: 88px;
+  position: absolute;
+  z-index: -1;
+  right: 9px;
 `;
 
 const Header = styled(Box)`
@@ -24,7 +27,8 @@ const Header = styled(Box)`
   top: 0;
   width: 100%;
   height: 88px;
-  background: ${eventUColor.brand5};
+  background: ${eventUColor.brand5} url(${mmsNoticeImage}) no-repeat center;
+  background-size: contain;
   display: flex;
   flex-direction: row;
   justify-content: space-between;
@@ -38,7 +42,7 @@ const HeaderText = styled('div')`
   font-family: 'Noto Sans KR';
   font-size: 14px;
   font-style: normal;
-  font-weight: 400;
+  font-weight: 700;
   line-height: 24px;
 `;
 
@@ -122,7 +126,6 @@ const WinningList = () => {
           <br />
           문자(MMS)를 통해 순차 발송돼요
         </HeaderText>
-        <MmsNoticeImg src={mmsNoticeImage} />
       </Header>
       {isLoading ? (
         <NotificationSkeleton />

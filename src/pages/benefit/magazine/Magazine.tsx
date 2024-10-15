@@ -12,6 +12,7 @@ const MagazineScroll = styled(InfiniteScroll)({
 });
 const CardContainer = styled('div')({
   padding: '0 20px',
+  marginBottom: '32px',
 });
 const DivideLine = styled(Divider)({
   borderBottomWidth: 'medium',
@@ -83,7 +84,6 @@ const Magazine = () => {
                         ]}
                       />
                     </CardContainer>
-                    {!isLast && <DivideLine />}
                   </div>
                 );
               })}

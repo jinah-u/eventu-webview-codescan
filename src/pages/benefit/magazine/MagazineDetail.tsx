@@ -5,7 +5,9 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useParams } from 'react-router-dom';
 import useMagazineQuery from '../../../queries/useMagazineQuery';
 
-const MagazineMainImg = styled('img')({});
+const MagazineMainImg = styled('img')({
+  marginBottom: '32px',
+});
 const ListContainer = styled('div')({
   padding: '0 20px',
 });
@@ -31,12 +33,7 @@ const MagazineDetail = () => {
 
   if (!magazine.data) return <></>;
   return (
-    <Stack
-      divider={
-        <DividerContainer>
-          <DivideLine />
-        </DividerContainer>
-      }>
+    <Stack>
       <MagazineMainImg src={magazine.data.imageUrl} />
       <ListContainer>
         <BrandPrizeList

@@ -54,7 +54,7 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     variant: 'contained',
     disabled: {
       color: 'white',
-      backgroundColor: eventUColor.black30,
+      backgroundColor: eventUColor.black10,
     },
     gap: '4px',
   },

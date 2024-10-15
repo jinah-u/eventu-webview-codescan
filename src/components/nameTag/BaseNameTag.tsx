@@ -7,7 +7,7 @@ import { eventUColor } from 'constants/colors';
 const S = {
   Container: styled('div')`
     display: flex;
-    gap: 20px;
+    gap: 12px;
   `,
   ThumbnailContainer: styled('div')`
     width: 100px;
