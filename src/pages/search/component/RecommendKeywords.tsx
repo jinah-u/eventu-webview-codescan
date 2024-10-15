@@ -4,6 +4,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import useSearchQuery from '../../../queries/useSearchQuery';
 import { Search } from 'types';
 import TrackingService from '../../../services/trackingService';
+import dayjs from 'dayjs';
+import dateTimeUtils from '../../../utils/dateTimeUtils';
 
 interface RecommendKeywordsProps {
   noSearchResult?: boolean;
@@ -48,7 +50,12 @@ const RecommendKeywords = ({
   const searchWordParam = searchParams.get('searchWord');
   const activeTab = Number(searchParams.get('activeTab')) || 0;
 
-  const recommendKeywords = useSearchQuery.useGetRecommendKeywords();
+  const todayNineAm = dayjs().set('hour', 9).set('minute', 0).set('second', 0);
+  const isBefore = dayjs().isBefore(todayNineAm);
+
+  const recommendKeywords = useSearchQuery.useGetRecommendKeywords(
+    dateTimeUtils.dashedYYYYMMDD(todayNineAm.add(isBefore ? -1 : 0, 'day')),
+  );
   const trackingService = new TrackingService();
 
   const handleMoveToResult = (searchWord: string) => {

@@ -122,8 +122,8 @@ class SearchService {
   };
 
   //keyword로 위치 이동
-  getRecommendKeywords = async () => {
-    const path = `/keyword/recommend`;
+  getRecommendKeywords = async (displayDate: string) => {
+    const path = `/keyword/recommend/${displayDate}`;
     const response = await this.api.get<Search.RecommendKeyword[]>(path);
     if (response.code === '000000') {
       return response.result;
@@ -132,8 +132,8 @@ class SearchService {
     }
   };
 
-  getPopularKeywords = async () => {
-    const path = `/keyword/popular`;
+  getPopularKeywords = async (displayDate: string) => {
+    const path = `/keyword/popular/${displayDate}`;
     const response = await this.api.get<Search.PopularKeyword[]>(path);
     if (response.code === '000000') {
       return response.result;

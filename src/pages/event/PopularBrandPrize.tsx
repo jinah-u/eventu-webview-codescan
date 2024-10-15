@@ -13,6 +13,7 @@ import { SearchService } from '../../services/searchService';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useCustomNavigate } from '../../hooks/useCustomNavigate';
 import TrackingService from '../../services/trackingService';
+import dateTimeUtils from '../../utils/dateTimeUtils';
 
 const PopularBrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -51,9 +52,14 @@ const PopularBrandPrize = () => {
   const webNavigate = useNavigate();
   const selectedKeywordId = Number(searchParams.get('keywordId')) || 0;
 
+  const todayNineAm = dayjs().set('hour', 9).set('minute', 0).set('second', 0);
+  const isBefore = dayjs().isBefore(todayNineAm);
+
   const [timestamp] = useState<number>(Date.now());
 
-  const popularKeywords = useSearchQuery.useGetPopularKeywords();
+  const popularKeywords = useSearchQuery.useGetPopularKeywords(
+    dateTimeUtils.dashedYYYYMMDD(todayNineAm.add(isBefore ? -1 : 0, 'day')),
+  );
   const searchService = new SearchService();
   const trackingService = new TrackingService();
 
