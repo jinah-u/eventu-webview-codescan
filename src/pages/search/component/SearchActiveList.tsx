@@ -4,12 +4,10 @@ import { Search } from 'types';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import React from 'react';
 import TrackingService from '../../../services/trackingService';
+import searchStore from '../../../stores/search.store';
 
 interface SearchActiveListProps extends Search.IsShowProps {
-  inputText: string;
   matchKeywords: Search.SearchKeywordResponse[];
-  setIsResearching: React.Dispatch<React.SetStateAction<boolean>>;
-  addRecentKeyword: (searchWord: string) => void;
 }
 interface KeywordLineWrapperProps extends Search.Keyword {
   inputText: string;
@@ -65,18 +63,14 @@ const KeywordLine = ({ keyword, inputText, onClick }: KeywordLineWrapperProps) =
   );
 };
 
-const SearchActiveList = ({
-  inputText,
-  matchKeywords,
-  setIsResearching,
-  addRecentKeyword,
-  isShow,
-}: SearchActiveListProps) => {
+const SearchActiveList = ({ matchKeywords, isShow }: SearchActiveListProps) => {
   const navigate = useNavigate();
 
   const [searchParams] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
   const activeTab = Number(searchParams.get('activeTab')) || 0;
+
+  const { inputText, setIsResearching, addRecentKeyword } = searchStore();
 
   const trackingService = new TrackingService();
 

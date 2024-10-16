@@ -6,11 +6,10 @@ import { Search } from 'types';
 import TrackingService from '../../../services/trackingService';
 import dayjs from 'dayjs';
 import dateTimeUtils from '../../../utils/dateTimeUtils';
+import searchStore from '../../../stores/search.store';
 
 interface RecommendKeywordsProps {
   noSearchResult?: boolean;
-  setIsResearching: React.Dispatch<React.SetStateAction<boolean>>;
-  addRecentKeyword: (searchWord: string) => void;
 }
 interface RecommendKeywordProps {
   keyword: string;
@@ -39,11 +38,7 @@ const RecommendKeywordChip = ({ keyword, onClick }: RecommendKeywordProps) => (
   </div>
 );
 
-const RecommendKeywords = ({
-  noSearchResult,
-  setIsResearching,
-  addRecentKeyword,
-}: RecommendKeywordsProps) => {
+const RecommendKeywords = ({ noSearchResult }: RecommendKeywordsProps) => {
   const navigate = useNavigate();
 
   const [searchParams] = useSearchParams();
@@ -52,6 +47,8 @@ const RecommendKeywords = ({
 
   const todayNineAm = dayjs().set('hour', 9).set('minute', 0).set('second', 0);
   const isBefore = dayjs().isBefore(todayNineAm);
+
+  const { setIsResearching, addRecentKeyword } = searchStore();
 
   const recommendKeywords = useSearchQuery.useGetRecommendKeywords(
     dateTimeUtils.dashedYYYYMMDD(todayNineAm.add(isBefore ? -1 : 0, 'day')),

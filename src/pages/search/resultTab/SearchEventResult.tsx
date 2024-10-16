@@ -7,10 +7,7 @@ import { SearchService } from '../../../services/searchService';
 import dayjs from 'dayjs';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import EventCardListSkeleton from '../../../components/skeletons/EventCardListSkeleton';
-
-interface SearchEventResultProps {
-  timestamp: number;
-}
+import searchStore from '../../../stores/search.store';
 
 const SearchResultListContainer = styled('div')({
   marginTop: '102px',
@@ -28,11 +25,13 @@ const ResultItemsWrapper = styled('div')({
   marginBottom: '16px',
 });
 
-const SearchEventResult = ({ timestamp }: SearchEventResultProps) => {
+const SearchEventResult = () => {
   const navigate = useCustomNavigate();
 
   const [searchParams] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
+
+  const { timestamp } = searchStore();
 
   const searchService = new SearchService();
 

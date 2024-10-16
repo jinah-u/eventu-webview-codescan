@@ -61,7 +61,7 @@ namespace Search {
   export interface SearchQueryOptions extends SearchCommonOptions {
     sortQuery?: SortQueryOptions;
     mustQuery?: MustQueryOptions;
-    stringQuery?: StringQueryOptions;
+    multiQuery?: MultiQueryOptions;
     // shouldQuery?: ShouldQueryOptions;
     randomSeed?: number;
     filterEventIds?: number[];
@@ -93,7 +93,7 @@ namespace Search {
     rangeQuery?: RangeQueryOptions;
     matchQuery?: MatchQueryOptions;
     termsQuery?: TermsQueryOptions;
-    stringQuery?: StringQueryOptions;
+    multiQuery?: MultiQueryOptions;
   }
 
   export interface RangeQueryOptions {
@@ -120,9 +120,9 @@ namespace Search {
     keyword_ids?: number[];
   }
 
-  export interface StringQueryOptions {
+  export interface MultiQueryOptions {
     query: string;
-    fields: ('keyword_nm' | 'keyword_nms' | 'event_nm')[];
+    fields: ('keyword_nm.search' | 'keyword_nms.search' | 'event_nm.search')[];
   }
 
   // export interface ShouldQueryOptions {

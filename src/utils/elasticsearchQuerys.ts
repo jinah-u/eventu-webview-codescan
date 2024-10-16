@@ -50,13 +50,13 @@ const searchQuery = ({
       (Object.keys(mustQuery.termsQuery) as (keyof Search.TermsQueryOptions)[]).forEach(key =>
         boolQuery.must.push({ terms: { [key]: mustQuery.termsQuery?.[key] } }),
       );
-    if (!!mustQuery.stringQuery) {
-      const searchWords = mustQuery.stringQuery.query.split(' ');
+    if (!!mustQuery.multiQuery) {
+      const searchWords = mustQuery.multiQuery.query.split(' ');
       const newQuery = searchWords.map(el => `*${el}*`).join(' OR ');
       boolQuery.must.push({
-        query_string: {
+        multi_match: {
           query: newQuery,
-          fields: mustQuery.stringQuery.fields,
+          fields: mustQuery.multiQuery.fields,
         },
       });
     }
@@ -117,7 +117,7 @@ export const wordSearchQuery = ({
       mustQuery: {
         rangeQuery: { event_end_dt: { gte: startRange } },
         matchQuery: { delete_yn: 'N', block_yn: 'N' },
-        stringQuery: { query: searchWord, fields: ['event_nm', 'keyword_nms'] },
+        multiQuery: { query: searchWord, fields: ['event_nm.search', 'keyword_nms.search'] },
       },
     };
 
@@ -131,7 +131,7 @@ export const wordSearchQuery = ({
       sortQuery: { _score: 'desc', event_cnt: 'desc', 'keyword_nm.keyword': 'asc' },
       mustQuery: {
         matchQuery: { delete_yn: 'N' },
-        stringQuery: { query: searchWord, fields: ['keyword_nm'] },
+        multiQuery: { query: searchWord, fields: ['keyword_nm.search'] },
       },
     };
     if (isDedupe) newQuery.dedupeColumn = 'keyword_nm.keyword';
