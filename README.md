@@ -5,7 +5,7 @@
 - 이 프로젝트는 이벤트유 앱 내의 웹뷰에서 기동되는 웹 프로젝트입니다.
 - SPA(Single Page Application)로 개발되었습니다.
 - React.js를 사용하여 개발되었습니다.
-- node version : 18.19.1
+- node version : pre: ~~18.19.1~~ cur: 20.18.0
 - package manager : yarn
 
 ## 2. 프로젝트 구조
@@ -68,5 +68,3 @@ yarn cm
 .
 
 ## 8. semantic-release
-
-
