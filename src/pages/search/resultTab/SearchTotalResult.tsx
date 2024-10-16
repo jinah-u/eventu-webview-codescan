@@ -25,7 +25,7 @@ const ResultTitle = styled('div')(({ theme }) => ({
 }));
 const ResultItemsWrapper = styled('div')<{ dataValue: number }>(({ dataValue }) => ({
   display: 'grid',
-  rowGap: dataValue === 1 ? '36px' : '16px',
+  rowGap: dataValue === 1 ? '40px' : '16px',
 }));
 const ViewMoreBtnWrapper = styled('div')({
   display: 'flex',
