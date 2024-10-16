@@ -138,7 +138,9 @@ const MyProfile = () => {
       defaultImgYn: 'N',
     },
   });
-  const { disabledBlock } = usePrompt({ when: sessionData?.nickname !== getValues('nickname') });
+  const { disabledBlock } = usePrompt({
+    when: sessionData?.nickname !== getValues('nickname') || !!getValues('file'),
+  });
 
   const isModify = !!(availableNickname || profileImageBase64 || getValues('defaultImgYn') === 'Y');
   const handleDuplicatedNickname = () => {
