@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import SearchActive from './SearchActive';
 import SearchResult from './SearchResult';
 import { useSearchParams } from 'react-router-dom';
 import SearchHeader from './component/SearchHeader';
 import { styled } from '@mui/material';
+import searchStore from '../../stores/search.store';
 
 const SearchContiner = styled('div')<{ isBackColor: boolean }>(({ isBackColor, theme }) => ({
   minHeight: 'calc(100vh - 102px)',
@@ -12,16 +13,13 @@ const SearchContiner = styled('div')<{ isBackColor: boolean }>(({ isBackColor, t
 
 const Search = () => {
   const [searchParams] = useSearchParams();
-
   const searchWordParam = searchParams.get('searchWord');
-  const recentRecords = localStorage.getItem('recent-keywords');
-  const allRecentKeywords: string[] = !!recentRecords ? JSON.parse(recentRecords) : [];
 
-  const [inputText, setInputText] = useState<string>(
-    !!searchWordParam && searchWordParam !== 'null' ? searchWordParam : '',
-  );
-  const [isResearching, setIsResearching] = useState<boolean>(false);
-  const [recentKeywords, setRecentKeywords] = useState<string[]>(allRecentKeywords.slice(0, 10));
+  const { setInputText, isResearching, resetStates } = searchStore();
+
+  useEffect(() => {
+    if (!searchWordParam) resetStates();
+  }, []);
 
   useEffect(() => {
     if (!!searchWordParam && searchWordParam !== 'null' && !isResearching) {
@@ -29,40 +27,11 @@ const Search = () => {
     }
   }, [isResearching, searchWordParam]);
 
-  const addRecentKeyword = (searchWord: string) => {
-    let newRecords = [];
-    if (allRecentKeywords.includes(searchWord)) {
-      newRecords = [searchWord, ...allRecentKeywords.filter(keyword => keyword !== searchWord)];
-    } else {
-      newRecords = [searchWord, ...allRecentKeywords];
-    }
-    setRecentKeywords(newRecords.slice(0, 10));
-    localStorage.setItem('recent-keywords', JSON.stringify(newRecords.slice(0, 20)));
-  };
-
   return (
     <SearchContiner isBackColor={!!searchWordParam && !isResearching}>
-      <SearchHeader
-        inputText={inputText}
-        setInputText={setInputText}
-        isResearching={isResearching}
-        setIsResearching={setIsResearching}
-      />
-      <SearchActive
-        inputText={inputText}
-        recentKeywords={recentKeywords}
-        setRecentKeywords={setRecentKeywords}
-        isResearching={isResearching}
-        setIsResearching={setIsResearching}
-        addRecentKeyword={addRecentKeyword}
-      />
-      <SearchResult
-        recentKeywords={recentKeywords}
-        setRecentKeywords={setRecentKeywords}
-        isResearching={isResearching}
-        setIsResearching={setIsResearching}
-        addRecentKeyword={addRecentKeyword}
-      />
+      <SearchHeader />
+      <SearchActive />
+      <SearchResult />
     </SearchContiner>
   );
 };

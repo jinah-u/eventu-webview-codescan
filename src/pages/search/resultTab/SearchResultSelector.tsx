@@ -6,13 +6,9 @@ import SearchKeywordResult from './SearchKeywordResult';
 import SearchEventResult from './SearchEventResult';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import ListTabs from '../../../components/lists/ListTabs';
+import searchStore from '../../../stores/search.store';
 
 interface SearchResultSelectorProps extends Search.IsShowProps {
-  totalBrandPrizeResults: Search.SearchKeywordResponse[];
-  totalEventResults: Search.SearchEventResponse[];
-  totalBrandPrizeCnt: number;
-  totalEventCnt: number;
-  timestamp: number;
   isPending: boolean;
 }
 
@@ -20,26 +16,21 @@ const SearchResultSelectorContainer = styled('div')<Search.IsShowProps>(({ isSho
   display: isShow ? 'block' : 'none',
 }));
 
-const SearchResultSelector = ({
-  totalBrandPrizeResults,
-  totalEventResults,
-  totalBrandPrizeCnt,
-  totalEventCnt,
-  isShow,
-  timestamp,
-  isPending,
-}: SearchResultSelectorProps) => {
-  const tabInfo = [
-    { text: '전체', value: 0 },
-    { text: '브랜드/경품', value: 1, count: totalBrandPrizeCnt },
-    { text: '이벤트', value: 2, count: totalEventCnt },
-  ];
-
+const SearchResultSelector = ({ isShow, isPending }: SearchResultSelectorProps) => {
   const [searchParams] = useSearchParams();
   const webNavigate = useNavigate();
 
   const searchWordParam = searchParams.get('searchWord');
   const activeTab = Number(searchParams.get('activeTab')) || 0;
+
+  const { totalBrandPrizeResults, totalEventResults, totalBrandPrizeCnt, totalEventCnt } =
+    searchStore();
+
+  const tabInfo = [
+    { text: '전체', value: 0 },
+    { text: '브랜드/경품', value: 1, count: totalBrandPrizeCnt },
+    { text: '이벤트', value: 2, count: totalEventCnt },
+  ];
 
   useEffect(() => {
     const initialActiveTab =
@@ -66,17 +57,10 @@ const SearchResultSelector = ({
         tabsWrapperStyle={{ position: 'fixed', margin: 'auto', top: '52px' }}
       />
       {activeTab === 0 && (
-        <SearchTotalResult
-          handleClickTab={handleClickTab}
-          totalBrandPrizeResults={totalBrandPrizeResults}
-          totalEventResults={totalEventResults}
-          totalBrandPrizeCnt={totalBrandPrizeCnt}
-          totalEventCnt={totalEventCnt}
-          isPending={isPending}
-        />
+        <SearchTotalResult handleClickTab={handleClickTab} isPending={isPending} />
       )}
-      {activeTab === 1 && <SearchKeywordResult timestamp={timestamp} />}
-      {activeTab === 2 && <SearchEventResult timestamp={timestamp} />}
+      {activeTab === 1 && <SearchKeywordResult />}
+      {activeTab === 2 && <SearchEventResult />}
     </SearchResultSelectorContainer>
   );
 };

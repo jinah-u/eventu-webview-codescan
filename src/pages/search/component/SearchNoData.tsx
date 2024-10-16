@@ -4,14 +4,11 @@ import RecommendKeywords from './RecommendKeywords';
 import noResultImg from 'assets/images/list/no_result_search.png';
 import React from 'react';
 import { Search } from 'types';
+import searchStore from '../../../stores/search.store';
 
 interface SearchNoDataProps extends Search.IsShowProps {
   noMatchKeyword?: boolean;
   noSearchResult?: boolean;
-  recentKeywords: string[];
-  setRecentKeywords: React.Dispatch<React.SetStateAction<string[]>>;
-  setIsResearching: React.Dispatch<React.SetStateAction<boolean>>;
-  addRecentKeyword: (searchWord: string) => void;
 }
 interface NoResultItemProps {
   noSearchResult: boolean | undefined;
@@ -48,35 +45,20 @@ const NoResultItem = ({ noSearchResult }: NoResultItemProps) => (
   </>
 );
 
-const SearchNoData = ({
-  noMatchKeyword,
-  noSearchResult,
-  recentKeywords,
-  setRecentKeywords,
-  setIsResearching,
-  addRecentKeyword,
-  isShow,
-}: SearchNoDataProps) => {
+const SearchNoData = ({ noMatchKeyword, noSearchResult, isShow }: SearchNoDataProps) => {
+  const { recentKeywords } = searchStore();
+
   return (
     <SearchNoDataContainer isShow={isShow}>
       {noMatchKeyword || noSearchResult || recentKeywords?.length === 0 ? (
         <NoResultItem noSearchResult={noSearchResult} />
       ) : (
         <>
-          <RecentKeywords
-            recentKeywords={recentKeywords}
-            setRecentKeywords={setRecentKeywords}
-            setIsResearching={setIsResearching}
-            addRecentKeyword={addRecentKeyword}
-          />
+          <RecentKeywords />
           <Divider style={{ marginTop: 0 }} />
         </>
       )}
-      <RecommendKeywords
-        noSearchResult={noSearchResult}
-        setIsResearching={setIsResearching}
-        addRecentKeyword={addRecentKeyword}
-      />
+      <RecommendKeywords noSearchResult={noSearchResult} />
     </SearchNoDataContainer>
   );
 };

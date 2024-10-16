@@ -7,13 +7,10 @@ import { useSearchParams } from 'react-router-dom';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import SearchBrandSkeleton from 'components/skeletons/SearchBrandSkeleton';
 import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
+import searchStore from '../../../stores/search.store';
 
 interface SearchTotalResultProps {
   handleClickTab: (activeTab: number) => void;
-  totalBrandPrizeResults: Search.SearchKeywordResponse[];
-  totalEventResults: Search.SearchEventResponse[];
-  totalBrandPrizeCnt: number;
-  totalEventCnt: number;
   isPending: boolean;
 }
 
@@ -56,18 +53,14 @@ const DivideLine = styled(Divider)({
   borderBottomWidth: 'medium',
 });
 
-const SearchTotalResult = ({
-  handleClickTab,
-  totalBrandPrizeResults,
-  totalEventResults,
-  totalBrandPrizeCnt,
-  totalEventCnt,
-  isPending,
-}: SearchTotalResultProps) => {
+const SearchTotalResult = ({ handleClickTab, isPending }: SearchTotalResultProps) => {
   const navigate = useCustomNavigate();
 
   const [searchParams] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
+
+  const { totalBrandPrizeResults, totalEventResults, totalBrandPrizeCnt, totalEventCnt } =
+    searchStore();
 
   const handleClickViewMoreBtn = (value: number) => {
     handleClickTab(value);
