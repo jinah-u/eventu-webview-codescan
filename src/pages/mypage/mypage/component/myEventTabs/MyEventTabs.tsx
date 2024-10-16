@@ -21,14 +21,9 @@ const MyEventTabs = () => {
   const total = queryResult.data?.pages.at(-1)?.pagination.total || 0;
 
   const navigate = useCustomNavigate();
-  const { openToSnackbar } = snackbarStore();
 
   const handleClickCard = (item: Event.Response.List) => {
-    if (!!item && item.deleteYn === 'N' && item.blockYn === 'N') {
-      navigate(`/event/${item.eventId}`);
-    } else {
-      openToSnackbar('삭제된 이벤트는 열람할 수 없어요.');
-    }
+    navigate(`/event/${item.eventId}`);
   };
 
   const handleClickTab = (clickedTab: number) => {

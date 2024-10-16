@@ -3,6 +3,7 @@ import { EventService } from 'services/eventService';
 import dayjs from 'dayjs';
 import { parserUtils } from 'utils';
 import { Keyword } from 'types';
+import BanWordService from 'services/banWordService';
 
 export const applyUrlSchema = yup
   .string()
@@ -39,6 +40,22 @@ export const applyUrlApiSchema = yup.string().test(async (value, ctx) => {
     }
   } catch (ex: any) {
     return ctx.createError({ message: ex.message });
+  }
+
+  return true;
+});
+
+export const banWordApiSchema = yup.string().test(async (value, ctx) => {
+  if (!value) {
+    return true;
+  }
+
+  const { validateEvent } = new BanWordService();
+  const result = await validateEvent(value);
+  if (result.length > 0) {
+    return ctx.createError({
+      message: `입력할 수 없는 단어가 포함되었어요 (${result[0].word}) `,
+    });
   }
 
   return true;

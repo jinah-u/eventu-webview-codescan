@@ -15,6 +15,7 @@ import { Event } from 'types';
 import * as S from './Detail.style';
 import {
   applyUrlApiSchema,
+  banWordApiSchema,
   detailFormSchema,
   detailFormStep1Schema,
   detailFormStep2Schema,
@@ -25,7 +26,7 @@ import ChipRadio from '../../../components/radioGroup/ChipRadio';
 import EventUHtmlSelect from 'components/forms/EventUHtmlSelect';
 import EventUHtmlDatePicker from 'components/forms/EventUHtmlDatePicker';
 import EventUHtmlPhotoPicker from 'components/forms/EventUHtmlPhotoPicker';
-import { ObjectSchema } from 'yup';
+import { ObjectSchema, ValidationError } from 'yup';
 import useEventQuery from 'queries/useEventQuery';
 import EventUPhotoPicker from 'components/forms/EventUPhotoPicker';
 import { PostMessageService } from 'services';
@@ -71,6 +72,7 @@ const EventWriteDetailPage = () => {
   const { openToSnackbar } = snackbarStore();
   const { announcementTypes, applyTypes, applyPlatforms } = eventStore();
 
+  const [shouldBlock, setShouldBlock] = useState<boolean>(false);
   const [currentStep, setCurrentStep] = useState<number>(1);
   const getSchemaByStep = (step: number) => {
     if (step === 1) return detailFormStep1Schema as ObjectSchema<Form>;
@@ -82,7 +84,7 @@ const EventWriteDetailPage = () => {
   const modifyEvent = useEventQuery.useModifyEventQuery();
   const uploadImages = useEventQuery.useUploadEventImagesQuery();
 
-  const { control, formState, handleSubmit, setError, setValue } = useForm<Form>({
+  const { control, handleSubmit, setError, setValue } = useForm<Form>({
     resolver: yupResolver(getSchemaByStep(currentStep)),
     mode: 'onChange',
     reValidateMode: 'onChange',
@@ -91,15 +93,36 @@ const EventWriteDetailPage = () => {
   const watchValues = useWatch<Form>({ control });
 
   const onFormValid: SubmitHandler<Form> = async submitValues => {
-    // eventApplyUrl 중복 검사
-    if (initValues.eventApplyUrl !== submitValues.eventApplyUrl) {
-      const isValidApplyUrl = await doApiValidateApplyUrl(submitValues.eventApplyUrl);
-      if (!isValidApplyUrl) return;
-    }
     // 최종 제출이 아니면 다음 스탭으로 이동
     if (currentStep < 3) {
       return setCurrentStep(currentStep + 1);
     }
+
+    // 서버 유효성 검증
+    let fieldName: keyof Form = 'eventApplyUrl';
+    try {
+      if (initValues.eventApplyUrl !== submitValues.eventApplyUrl) {
+        await applyUrlApiSchema.validate(submitValues[fieldName]);
+      }
+      fieldName = 'eventHost';
+      await banWordApiSchema.validate(submitValues[fieldName]);
+      fieldName = 'eventNm';
+      await banWordApiSchema.validate(submitValues[fieldName]);
+      fieldName = 'eventHint';
+      await banWordApiSchema.validate(submitValues[fieldName]);
+      fieldName = 'eventContent';
+      await banWordApiSchema.validate(submitValues[fieldName]);
+      fieldName = 'keywordList';
+      await banWordApiSchema.validate(
+        submitValues[fieldName].map(keyword => keyword.keywordNm).join('\n'),
+      );
+    } catch (error) {
+      if (error instanceof ValidationError) {
+        setError(fieldName, { message: error.message });
+        return onFormInvalid({ [fieldName]: fieldName });
+      }
+    }
+
     // 등록
     if (isNew) {
       const isConfirm = await openConfirmRegister();
@@ -122,7 +145,6 @@ const EventWriteDetailPage = () => {
         modifyEvent
           .mutateAsync({ eventId, formValues: submitValues })
           .then(async () => {
-            setShouldBlock(false);
             await openAlertModifyComplete();
             navigate(-1);
           })
@@ -134,8 +156,7 @@ const EventWriteDetailPage = () => {
 
   const onFormInvalid = (invalidFields: unknown) => {
     openToSnackbar('필수 항목을 확인해주세요');
-    const firstField = Object.keys(invalidFields as object)[0];
-
+    const firstField = Object.keys(invalidFields as object)[0] as keyof Form;
     if (Object.keys(detailFormStep1Schema.fields).includes(firstField)) setCurrentStep(1);
     else if (Object.keys(detailFormStep2Schema.fields).includes(firstField)) setCurrentStep(2);
     else if (Object.keys(detailFormStep3Schema.fields).includes(firstField)) setCurrentStep(3);
@@ -143,21 +164,6 @@ const EventWriteDetailPage = () => {
 
   const handleClickCardHeader = (clickedIndex: number) => {
     setCurrentStep(clickedIndex === currentStep ? 0 : clickedIndex);
-  };
-
-  const doApiValidateApplyUrl = async (applyUrl: string) => {
-    const isValid = await applyUrlApiSchema
-      .validate(applyUrl)
-      .then(() => {
-        return true;
-      })
-      .catch(ex => {
-        setCurrentStep(1);
-        setError('eventApplyUrl', { message: ex.message });
-        return false;
-      });
-
-    return isValid;
   };
 
   // 임시 저장
@@ -175,12 +181,6 @@ const EventWriteDetailPage = () => {
   }, [watchValues, tempSave, openToSnackbar]);
 
   // 뒤로가기 방어
-  const [shouldBlock, setShouldBlock] = useState<boolean>(false);
-
-  useEffect(() => {
-    setShouldBlock(formState.isDirty);
-  }, [formState.isDirty]);
-
   useEffect(() => {
     if (!shouldBlock) return;
 
@@ -196,6 +196,10 @@ const EventWriteDetailPage = () => {
     window.addEventListener('wanna-go-back', onReceiveWannaGoBack);
     return () => window.removeEventListener('wanna-go-back', onReceiveWannaGoBack);
   }, [isNew, shouldBlock, navigate, openConfirmOnBackPress, msgService]);
+
+  useEffect(() => {
+    isNew && setShouldBlock(true);
+  }, [isNew, watchValues]);
 
   // 썸네일 이미지 삭제 시
   useEffect(() => {
@@ -217,22 +221,13 @@ const EventWriteDetailPage = () => {
             <Controller
               name="eventApplyUrl"
               control={control}
-              render={({ field: { onBlur, ...field }, fieldState: { error } }) => (
+              render={({ field, fieldState: { error } }) => (
                 <EventUField
                   title="이벤트 중복 확인"
                   light
                   descLeft={error?.message}
                   error={!!error}>
-                  <EventUTextarea
-                    {...field}
-                    disabled={isNew}
-                    onBlur={() => {
-                      onBlur();
-                      initValues.eventApplyUrl !== field.value &&
-                        doApiValidateApplyUrl(field.value);
-                    }}
-                    error={!!error}
-                  />
+                  <EventUTextarea {...field} disabled={isNew} error={!!error} />
                 </EventUField>
               )}
             />
