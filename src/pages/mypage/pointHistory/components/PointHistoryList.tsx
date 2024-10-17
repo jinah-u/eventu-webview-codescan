@@ -3,6 +3,7 @@ import * as S from '../PointHistory.style';
 import { EventUList } from 'components';
 import DateTimeUtils from '../../../../utils/dateTimeUtils';
 import { Divider } from '@mui/material';
+import PointHistoryEmptyState from './PointHistoryEmptyState';
 
 interface PointHistoryListProps extends Pick<InformationOfPointState, 'pointHistoryList'> {
   pointTypes: PointType[];
@@ -35,6 +36,9 @@ const PointHistoryListItem = ({
 };
 
 const PointHistoryList = ({ pointHistoryList, pointTypes }: PointHistoryListProps) => {
+  if (!pointHistoryList || pointHistoryList.length === 0) {
+    return <PointHistoryEmptyState />;
+  }
   return (
     <S.PointHistoryListContainer>
       <S.ListTitle>포인트 내역</S.ListTitle>

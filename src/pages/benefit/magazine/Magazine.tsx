@@ -6,6 +6,8 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import BenefitService from '../../../services/benefitService';
 import { MagazineItem } from '../../../types/magazine';
 import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
+import MagazineEmptyState from './MagazineEmptyState';
+import { MagazineListSkeleton } from '../../../components/skeletons/MagazineSkeleton';
 
 const MagazineScroll = styled(InfiniteScroll)({
   marginBottom: '32px',
@@ -44,6 +46,26 @@ const Magazine = () => {
     navigate(`/event/brand-prize/${keywordId}`);
   };
 
+  if (magazineList.isLoading) {
+    return (
+      <Stack divider={<Divider />} style={{ padding: '20px' }}>
+        <MagazineListSkeleton />
+      </Stack>
+    );
+  }
+
+  if (
+    !magazineList.data ||
+    magazineList.data.pages.length === 0 ||
+    magazineList.data.pages[0].list.length === 0
+  ) {
+    return (
+      <>
+        <MagazineEmptyState />
+        <Footer />
+      </>
+    );
+  }
   return (
     <>
       <CustomGap height={20} />

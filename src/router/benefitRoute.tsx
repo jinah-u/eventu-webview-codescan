@@ -10,6 +10,7 @@ import Drawing from 'pages/benefit/drawing/Drawing';
 import WinningList from '../pages/benefit/drawing/winning/WinningList';
 import WinningDetail from '../pages/benefit/drawing/winning/WinningDetail';
 import { CustomRouteObject } from './rootRouter';
+import WinningEmptyState from '../pages/benefit/drawing/winning/WinningEmptyState';
 
 const benefitRoute: CustomRouteObject = {
   path: 'benefit',

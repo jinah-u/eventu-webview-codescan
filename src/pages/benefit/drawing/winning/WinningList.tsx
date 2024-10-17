@@ -9,6 +9,7 @@ import {
 import dayjs from 'dayjs';
 import { useEffect } from 'react';
 import NotificationSkeleton from '../../../../components/skeletons/NotificationSkeleton';
+import WinningEmptyState from './WinningEmptyState';
 
 const WinningHistoryContainer = styled(Container)`
   position: absolute;
@@ -118,6 +119,30 @@ const WinningList = () => {
     confirmWining.mutate();
   }, []);
 
+  const renderContent = () => {
+    if (isLoading) {
+      return <NotificationSkeleton />;
+    }
+
+    if (!data?.result.list || data.result.list.length === 0) {
+      return <WinningEmptyState />;
+    }
+
+    return (
+      <ProductList>
+        {data.result.list.map(item => (
+          <ProductListItem key={item.winingId} onClick={() => handleClickItem(item.winingId)}>
+            <ProductImage src={item.productImgUrl} />
+            <ProductWrapper>
+              <WinningDtm>당첨일자 {dayjs.unix(item.registerDtm).format('YYYY/MM/DD')}</WinningDtm>
+              <ProductNm>{item.drawingNm}</ProductNm>
+            </ProductWrapper>
+          </ProductListItem>
+        ))}
+      </ProductList>
+    );
+  };
+
   return (
     <WinningHistoryContainer>
       <Header>
@@ -127,23 +152,7 @@ const WinningList = () => {
           문자(MMS)를 통해 순차 발송돼요
         </HeaderText>
       </Header>
-      {isLoading ? (
-        <NotificationSkeleton />
-      ) : (
-        <ProductList>
-          {data?.result.list.map(item => (
-            <ProductListItem onClick={() => handleClickItem(item.winingId)}>
-              <ProductImage src={item.productImgUrl} />
-              <ProductWrapper>
-                <WinningDtm>
-                  당첨일자 {dayjs.unix(item.registerDtm).format('YYYY/MM/DD')}
-                </WinningDtm>
-                <ProductNm>{item.drawingNm}</ProductNm>
-              </ProductWrapper>
-            </ProductListItem>
-          ))}
-        </ProductList>
-      )}
+      {renderContent()}
       <Footer>최대 50개까지만 조회 가능해요</Footer>
     </WinningHistoryContainer>
   );
