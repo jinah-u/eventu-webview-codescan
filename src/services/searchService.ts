@@ -1,14 +1,5 @@
 import Api from './api';
-import {
-  BrandPrizeRequest,
-  PopularKeyword,
-  RecommendKeyword,
-  SearchOptions,
-  SearchQueryType,
-  WordSearchRequest,
-  EventRequest,
-  FeedRequest,
-} from 'Search';
+import { Search, Keyword } from 'types';
 import {
   wordSearchQuery,
   endlineEventQuery,
@@ -26,16 +17,17 @@ class SearchService {
     // this.api = new Api('http://localhost:8080/v1/search');
   }
 
-  setSearchQuery = (queryType: SearchQueryType, queryOptions: any) => {
+  setSearchQuery = (queryType: Search.SearchQueryType, queryOptions: any) => {
     let searchQuery;
-    if (queryType === 'word') searchQuery = wordSearchQuery(queryOptions as WordSearchRequest);
+    if (queryType === 'word')
+      searchQuery = wordSearchQuery(queryOptions as Search.WordSearchRequest);
     else if (queryType === 'endlineEvent')
-      searchQuery = endlineEventQuery(queryOptions as EventRequest);
+      searchQuery = endlineEventQuery(queryOptions as Search.EventRequest);
     else if (queryType === 'brandPrize')
-      searchQuery = brandPrizeQuery(queryOptions as BrandPrizeRequest);
+      searchQuery = brandPrizeQuery(queryOptions as Search.BrandPrizeRequest);
     else if (queryType === 'kindsOfEvent')
-      searchQuery = kindsOfEventQuery(queryOptions as EventRequest);
-    else if (queryType === 'feedEvent') searchQuery = feedQuery(queryOptions as FeedRequest);
+      searchQuery = kindsOfEventQuery(queryOptions as Search.EventRequest);
+    else if (queryType === 'feedEvent') searchQuery = feedQuery(queryOptions as Search.FeedRequest);
     // else if (queryType === 'byEventIds')
     //   searchQuery = byEventIdsQuery(queryOptions as SearchByEventIdRequest);
     return searchQuery;
@@ -56,7 +48,7 @@ class SearchService {
     eventIds,
     randomSeed,
     isDedupe,
-  }: SearchOptions) => {
+  }: Search.SearchOptions) => {
     const path = `/${index}/search`;
 
     const queryOptions = {
@@ -95,7 +87,7 @@ class SearchService {
     eventIds,
     randomSeed,
     isDedupe,
-  }: SearchOptions) => {
+  }: Search.SearchOptions) => {
     const path = `/${index}/search`;
 
     const queryOptions = {
@@ -130,9 +122,9 @@ class SearchService {
   };
 
   //keyword로 위치 이동
-  getRecommendKeywords = async () => {
-    const path = `/keyword/recommend`;
-    const response = await this.api.get<RecommendKeyword[]>(path);
+  getRecommendKeywords = async (displayDate: string) => {
+    const path = `/keyword/recommend/${displayDate}`;
+    const response = await this.api.get<Search.RecommendKeyword[]>(path);
     if (response.code === '000000') {
       return response.result;
     } else {
@@ -140,9 +132,9 @@ class SearchService {
     }
   };
 
-  getPopularKeywords = async () => {
-    const path = `/keyword/popular`;
-    const response = await this.api.get<PopularKeyword[]>(path);
+  getPopularKeywords = async (displayDate: string) => {
+    const path = `/keyword/popular/${displayDate}`;
+    const response = await this.api.get<Search.PopularKeyword[]>(path);
     if (response.code === '000000') {
       return response.result;
     } else {

@@ -7,24 +7,19 @@ import { useEffect, useState } from 'react';
 import { InformationOfMemberClass } from '../memberClass/MemberClass';
 import usePointQuery from '../../../queries/usePointQuery';
 import { PostMessageService } from '../../../services';
-import Cookies from 'js-cookie';
-import dayjs from 'dayjs';
 import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 import { eventUColor } from '../../../constants/colors';
 
 const Mypage = () => {
-  const postMessageService = new PostMessageService();
   const navigate = useCustomNavigate();
   const goInterestBrandPrize = () => navigate('/mypage/interest-brand-prize');
   const { data, isSuccess, refetch } = useCheckSession(true);
 
   const goModifyProfile = () => {
-    //window.open('/mypage/profile');
     navigate('/mypage/profile');
   };
 
   const goMemberClass = () => navigate('/mypage/member-class');
-  // const goModifyProfile = () => to("/event");
   const { useGetInformationOfMemberClass, useGetCurrentHavePoint } = usePointQuery();
   const [userClass, setUserClass] = useState<InformationOfMemberClass>(
     new InformationOfMemberClass(0, []),
@@ -42,6 +37,7 @@ const Mypage = () => {
 
   useEffect(() => {
     if (isSuccess) {
+      const postMessageService = new PostMessageService();
       postMessageService.postMessage({
         type: 'open-marketing-push',
         payload: {

@@ -1,8 +1,7 @@
 import { styled } from '@mui/material';
 import AspectRatioImage from 'components/image/AspectRatioImage';
 import { PropsWithChildren } from 'react';
-import { ReactComponent as GiftImage } from 'assets/images/pages/gift.svg';
-import { eventUColor } from 'constants/colors';
+import defaultImg from 'assets/images/pages/notification/event.png';
 
 const S = {
   Container: styled('div')`
@@ -45,21 +44,11 @@ export interface BaseNameTagProps extends PropsWithChildren {
   imageUrl?: string;
   onClickImage?: () => unknown;
 }
-export const BaseNameTag = ({ imageUrl, onClickImage, children }: BaseNameTagProps) => (
-  <S.Container>
-    <S.ThumbnailContainer onClick={onClickImage}>
-      {!!imageUrl && <S.Thumbnail ratio={{ x: 1, y: 1 }} src={imageUrl} />}
-      {!imageUrl && <GiftImage style={{ backgroundColor: eventUColor.brand5 }} />}
-    </S.ThumbnailContainer>
-    <S.ContentContainer>{children}</S.ContentContainer>
-  </S.Container>
-);
-
 export const BaseNameTag2 = ({ imageUrl, onClickImage, children }: BaseNameTagProps) => (
   <S.Container>
     <S.ThumbnailContainer2 onClick={onClickImage}>
-      {!!imageUrl && <S.Thumbnail ratio={{ x: 1, y: 1 }} src={imageUrl} />}
-      {!imageUrl && <GiftImage style={{ backgroundColor: eventUColor.brand5 }} />}
+      {!!imageUrl && <S.Thumbnail ratio={{ x: 1, y: 1 }} src={imageUrl} alt={imageUrl} />}
+      {!imageUrl && <S.Thumbnail ratio={{ x: 1, y: 1 }} src={defaultImg} alt={'이미지 없음'} />}
     </S.ThumbnailContainer2>
     <S.ContentContainer2>{children}</S.ContentContainer2>
   </S.Container>

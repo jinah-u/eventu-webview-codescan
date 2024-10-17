@@ -1,6 +1,9 @@
-module Message {
-  type MessageStateType = 'ready' | 'loading';
-  type MessageType =
+import ImageCrop from './imageCrop';
+import Modal from './modal';
+import Route from './route';
+import AppStorage from './appStorage';
+namespace Message {
+  export type MessageType =
     | 'init'
     | 'route'
     | 'error'
@@ -42,57 +45,57 @@ module Message {
     | 'page-block'
     | 'page-unblock';
 
-  interface InitEvent {
+  export interface InitEvent {
     webViewHeight: number;
   }
-  type RouteEvent = Route.Data;
-  type ModalEvent = Modal.ModalData;
-  type RequestStorageEvent = AppStorage.Request;
-  type ResponseStorageEvent = AppStorage.Response;
-  type ImageCropRequstEvent = ImageCropPicker.Request;
-  type ImageCropResponseEvent = ImageOrVideo;
-  interface ImageCropEvent {
+  export type RouteEvent = Route.Data;
+  export type ModalEvent = Modal.ModalData;
+  export type RequestStorageEvent = AppStorage.Request;
+  export type ResponseStorageEvent = AppStorage.Response;
+  export type ImageCropRequstEvent = ImageCrop.ImageCropRequest;
+  export type ImageCropResponseEvent = ImageCrop.ImageCropResponse;
+  export interface ImageCropEvent {
     data: string;
     mime: string;
     path: string;
   }
-  interface ErrorEvent {
+  export interface ErrorEvent {
     errCode: string;
     errMsg: string[];
   }
-  interface FireBaseEvent {
+  export interface FireBaseEvent {
     type: 'subscription' | '';
     data?: unknown;
   }
-  interface ExternalBrowserEvent {
+  export interface ExternalBrowserEvent {
     url: string;
     value?: boolean;
   }
-  interface AuthenticationEventData {
+  export interface AuthenticationEventData {
     os: string;
     token: string;
   }
-  interface AuthorizationEvent {
+  export interface AuthorizationEvent {
     type: 'login' | 'logout' | 'refresh' | 'auto-login' | 'auto-logout';
     data?: AuthenticationEventData;
   }
-  interface DeepLinkEvent {
+  export interface DeepLinkEvent {
     url: string;
   }
-  interface LoadingEvent {
+  export interface LoadingEvent {
     type: 'show' | 'hide';
   }
-  interface NotificationEvent {
+  export interface NotificationEvent {
     type: 'markAsRead';
     notificationId: string;
   }
-  interface ShareSheetEvent {
+  export interface ShareSheetEvent {
     message: string;
   }
-  interface FileDownEvent {
+  export interface FileDownEvent {
     url: string;
   }
-  type MessagePayloadType =
+  export type MessagePayloadType =
     | InitEvent
     | RouteEvent
     | ModalEvent
@@ -105,13 +108,14 @@ module Message {
     | DeepLinkEvent
     | LoadingEvent
     | ShareSheetEvent;
-  type MessageOption = { isAsync: boolean };
-  interface MessageData<PayloadType> {
+  export type MessageOption = { isAsync: boolean };
+  export interface MessageData<PayloadType> {
     type: MessageType;
     payload: PayloadType;
   }
-  interface MessageProps {
-    resolveMessage: (messageData: MessageData) => void;
+  export interface MessageProps {
+    resolveMessage: (messageData: MessageData<any>) => void;
     rejectMessage: () => void;
   }
 }
+export default Message;

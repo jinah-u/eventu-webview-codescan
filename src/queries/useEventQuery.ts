@@ -1,9 +1,9 @@
 import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import { eventQueryKeys } from './queryKeys';
-import { Event } from 'types/event';
+import Event from 'types/event';
 import eventUQueryClient from './eventUQueryClient';
 import { EventService } from 'services/eventService';
-import { ImageFileRequest } from 'types/ImageFile';
+import { ImageFile } from 'types';
 import FileService from 'services/fileService';
 
 const eventService = new EventService();
@@ -80,7 +80,7 @@ const useModifyEventQuery = () => {
 };
 const useUploadEventImagesQuery = () => {
   return useMutation({
-    mutationFn: async (paramList: ImageFileRequest[]) => {
+    mutationFn: async (paramList: ImageFile.Request[]) => {
       const result = await Promise.all(paramList.map(param => fileService.uploadImage(param)));
       return result;
     },

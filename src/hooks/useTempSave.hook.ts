@@ -1,4 +1,4 @@
-import { Event } from 'types/event';
+import { Event, AppStorage } from 'types';
 import useAppStorage from './useAppStorage.hook';
 import dayjs from 'dayjs';
 import { PostMessageService } from 'services';

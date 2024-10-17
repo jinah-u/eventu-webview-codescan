@@ -6,9 +6,8 @@ on:
       - master
       - refactor # deploy to production, but build with dev environment
       - develop
-      - release
 env:
-  node_version: 18
+  node_version: 20
   deploy_target: ${{ contains(github.ref, 'master') && 'production' || 'development' }}
   image_name: ${{ github.event.repository.name }}
   docker_registry: ghcr.io
@@ -18,6 +17,7 @@ env:
   CI: false
 jobs:
   build-and-deploy:
+    if: ${{ contains(github.event.head_commit.message, 'deploy') }}
     name: webview ci/cd
     runs-on: ubuntu-latest
     steps:
@@ -26,9 +26,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.node_version }}
-          cache: 'yarn'
+          cache: "yarn"
 
-      - run: yarn install --forozen-lockfile # optional, --immutable
+      - run: yarn install --immutable --immutable-cache --check-cache # optional
 
       - name: build to ${{ env.deploy_target }}
         run: ${{ env.build_script }}

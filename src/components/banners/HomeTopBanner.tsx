@@ -1,5 +1,4 @@
 import BaseBanner from './BaseBanner';
-import mockBannerImg1 from 'assets/images/banners/mock_banner_360_1.png';
 import { useCheckSessionWithoutIntercept } from '../../queries/useMemberQuery';
 import { useGetBanner } from '../../queries/useBannerrQuery';
 

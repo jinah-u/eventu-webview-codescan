@@ -1,10 +1,10 @@
 import { EventUTypography } from 'components';
 import * as S from './notification.styled';
-import { ReactComponent as EmptyIcon } from 'assets/images/empty/empty_bell.svg';
+import emptyBell from 'assets/images/empty/empty_bell.png';
 const EmptyContent = () => {
   return (
     <S.EmptyContents>
-      <EmptyIcon />
+      <img src={emptyBell} style={{ width: 54, height: 54 }} alt="emptyContents" />
       <EventUTypography colorKey="black90" typographyKey="body1">
         아직 도착한 알림이 없어요
       </EventUTypography>

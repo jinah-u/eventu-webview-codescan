@@ -9,7 +9,7 @@ import {
 import EventUHtmlSelect from 'components/forms/EventUHtmlSelect';
 import { Controller, useForm } from 'react-hook-form';
 import { PostMessageService } from 'services';
-import { QnaWrite } from 'types/cs';
+import { CS } from 'types';
 import * as S from './QnaWrite.style';
 import { qnaWriteDefaultValues as defaultValues } from 'constants/cs';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -28,13 +28,13 @@ const QnaWritePage = () => {
   const registerQna = useCsQuery.useRegisterQnaQuery();
   const { data: qnaCategories } = useCsQuery.useGetQnaCategoriesQuery();
 
-  const { control, formState, handleSubmit } = useForm<QnaWrite>({
+  const { control, formState, handleSubmit } = useForm<CS.QnaWrite>({
     defaultValues,
     resolver: yupResolver(qnaWriteFormSchema),
     mode: 'onChange',
   });
 
-  const onFormSubmit = async (qna: QnaWrite) => {
+  const onFormSubmit = async (qna: CS.QnaWrite) => {
     const isConfirm = isWebView
       ? (await openConfirm({
           title: [{ content: '1:1 문의를 접수하시겠어요?' }],
@@ -52,11 +52,11 @@ const QnaWritePage = () => {
         .then(async () => {
           isWebView
             ? await openAlert({
-                title: [{ content: '문의 접수되었어요\n답변은 1:1 문의에서 확인하세요' }],
+                title: [{ content: '문의 접수되었어요\n답변은 1:1 문의에서 확인해주세요' }],
                 description: [],
                 btns: [{ title: '확인', btnType: 'primaryFilled' }],
               })
-            : window.alert('문의 접수되었어요. 답변은 1:1 문의에서 확인하세요');
+            : window.alert('문의 접수되었어요. 답변은 1:1 문의에서 확인해주세요');
 
           navigate(-1);
         })

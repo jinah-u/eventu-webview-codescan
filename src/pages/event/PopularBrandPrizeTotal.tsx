@@ -3,6 +3,8 @@ import { styled } from '@mui/material';
 import React from 'react';
 import useSearchQuery from '../../queries/useSearchQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import dayjs from 'dayjs';
+import dateTimeUtils from '../../utils/dateTimeUtils';
 
 const PopularBrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -19,7 +21,12 @@ const ListContents = styled('div')({
 const PopularBrandPrizeTotal = () => {
   const navigate = useCustomNavigate();
 
-  const popularKeywords = useSearchQuery.useGetPopularKeywords();
+  const todayNineAm = dayjs().set('hour', 9).set('minute', 0).set('second', 0);
+  const isBefore = dayjs().isBefore(todayNineAm);
+
+  const popularKeywords = useSearchQuery.useGetPopularKeywords(
+    dateTimeUtils.dashedYYYYMMDD(todayNineAm.add(isBefore ? -1 : 0, 'day')),
+  );
 
   const handleClickBrandPrize = (keywordId: number) => {
     sessionStorage.setItem(`list-scroll-x`, `${(keywordId - 2) * 110}`);

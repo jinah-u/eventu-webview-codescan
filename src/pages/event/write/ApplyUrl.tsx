@@ -1,7 +1,7 @@
 import { EventUBtn, EventUField, EventUInput } from 'components';
 import { Controller, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Event } from 'types/event';
+import Event from 'types/event';
 import * as S from './ApplyUrl.style';
 import { applyUrlFormDefaultValues } from 'constants/eventWrite';
 import { applyUrlApiSchema, applyUrlFormSchema } from './schema';
@@ -30,9 +30,9 @@ const EventWriteApplyUrlPage = () => {
   const detailFormValues: Event.Write.DetailFormValues = location.state?.detailFormValues;
 
   const [isInfoBannerHidden, setIsInfoBannerHidden] = useState<boolean>(true);
-  const { control, handleSubmit, setError, formState } = useForm<Event.Write.ApplyUrlFormValues>({
+  const { control, handleSubmit, setError } = useForm<Event.Write.ApplyUrlFormValues>({
     resolver: yupResolver(applyUrlFormSchema),
-    mode: 'onChange',
+    mode: 'onSubmit',
     reValidateMode: 'onChange',
     defaultValues: { ...applyUrlFormDefaultValues },
   });
@@ -118,11 +118,7 @@ const EventWriteApplyUrlPage = () => {
           </Box>
         </S.FormContentContainer>
         <S.FooterContainer>
-          <EventUBtn
-            type="submit"
-            buttontype="primaryFilled"
-            fullWidth
-            disabled={!formState.isValid}>
+          <EventUBtn type="submit" buttontype="primaryFilled" fullWidth>
             다음
           </EventUBtn>
         </S.FooterContainer>

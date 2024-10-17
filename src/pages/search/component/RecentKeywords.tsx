@@ -2,13 +2,8 @@ import { styled } from '@mui/material';
 import { ReactComponent as CloseIcon } from 'assets/icons/ico_close_angular.svg';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import TrackingService from '../../../services/trackingService';
+import searchStore from '../../../stores/search.store';
 
-interface RecentKeywordsProps {
-  recentKeywords: string[];
-  setRecentKeywords: React.Dispatch<React.SetStateAction<string[]>>;
-  setIsResearching: React.Dispatch<React.SetStateAction<boolean>>;
-  addRecentKeyword: (searchWord: string) => void;
-}
 interface KeywordLineProps {
   keyword: string;
   onClick: () => void;
@@ -61,17 +56,20 @@ const KeywordLine = ({ keyword, onClick, deleteBtnClick }: KeywordLineProps) => 
   );
 };
 
-const RecentKeywords = ({
-  recentKeywords,
-  setRecentKeywords,
-  setIsResearching,
-  addRecentKeyword,
-}: RecentKeywordsProps) => {
+const RecentKeywords = () => {
   const navigate = useNavigate();
 
-  const [searchParams, setSearchParms] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
   const activeTab = Number(searchParams.get('activeTab')) || 0;
+
+  const {
+    setIsResearching,
+    recentKeywords,
+    addRecentKeyword,
+    deleteRecentKeyword,
+    deleteAllRecentKeyword,
+  } = searchStore();
 
   const trackingService = new TrackingService();
 
@@ -86,18 +84,11 @@ const RecentKeywords = ({
 
   const handleDeleteBtn = (e: any, selectKeyword: string) => {
     e.stopPropagation();
-
-    const recentRecords = localStorage.getItem('recent-keywords');
-    const allRecentKeywords: string[] = !!recentRecords ? JSON.parse(recentRecords) : [];
-
-    const newRecords: string[] = allRecentKeywords.filter(keyword => keyword !== selectKeyword);
-    setRecentKeywords(newRecords.slice(0, 10));
-    localStorage.setItem('recent-keywords', JSON.stringify(newRecords));
+    deleteRecentKeyword(selectKeyword);
   };
 
   const handleDeleteAllBtn = () => {
-    setRecentKeywords([]);
-    localStorage.removeItem('recent-keywords');
+    deleteAllRecentKeyword();
   };
 
   return (
@@ -108,7 +99,7 @@ const RecentKeywords = ({
           전체 삭제
         </RecentKeywordsDeleteBtn>
       </RecentKeywordsHeader>
-      {recentKeywords.map(keyword => (
+      {recentKeywords.slice(0, 10).map(keyword => (
         <KeywordLine
           key={keyword}
           keyword={keyword}

@@ -12,7 +12,7 @@ import { useModal } from 'hooks';
 import { PostMessageService } from 'services';
 import { MODAL } from 'constants/monthlyEvent';
 import { eventUColor } from 'constants/colors';
-import { MonthlyEventResponse } from 'types/monthlyEvent';
+import { MonthlyEvent as MonthlyEventType } from 'types';
 import dayjs from 'dayjs';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { FixedBottomContainer } from 'components/containers/FixedContainer';
@@ -132,7 +132,7 @@ const MonthlyEvent = () => {
     });
   };
 
-  const renderBtn = (_event: MonthlyEventResponse) => {
+  const renderBtn = (_event: MonthlyEventType.Response) => {
     let isActive = true;
     let label = '응모하기';
     let event = () => {};

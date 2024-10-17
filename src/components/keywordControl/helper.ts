@@ -1,7 +1,7 @@
-import { SearchOptions } from 'Search';
+import { Search, Keyword } from 'types';
 
 export const getSearchOption = (searchWord: string) => {
-  const searchOption: SearchOptions = {
+  const searchOption: Search.SearchOptions = {
     index: 'keyword',
     queryType: 'word',
     resultColumn: ['category_id', 'category_nm', 'keyword_id', 'keyword_nm'],

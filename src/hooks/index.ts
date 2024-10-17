@@ -2,14 +2,6 @@ import useModal from './useModal.hook';
 import useIntersectionObserver from './useIntersectionObserver.hook';
 import usePostMessage from './usePostMessage.hook';
 import useReceiveMessage from './useReceiveMessage.hook';
-import useRoute from './useRoute.hook';
 import useAppStorage from './useAppStorage.hook';
 
-export {
-  useModal,
-  useIntersectionObserver,
-  usePostMessage,
-  useReceiveMessage,
-  useRoute,
-  useAppStorage,
-};
+export { useModal, useIntersectionObserver, usePostMessage, useReceiveMessage, useAppStorage };

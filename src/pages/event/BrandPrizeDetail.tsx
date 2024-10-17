@@ -1,22 +1,21 @@
-// TODO: 브랜드 경품 상세 페이지
 import { styled } from '@mui/material';
-import { EventCard, InfiniteScroll } from '../../components';
+import { EventCard, InfiniteScroll } from 'components';
 import React, { useEffect, useState } from 'react';
-import { SearchOptions, TabInfoItem } from 'Search';
-import useSearchQuery from '../../queries/useSearchQuery';
-import { SearchService } from '../../services/searchService';
+import { Search } from 'types';
+import useSearchQuery from 'queries/useSearchQuery';
+import { SearchService } from 'services/searchService';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import EventUTypography from '../../components/typography/EventUTypography';
-import ListTabs from '../../components/lists/ListTabs';
+import EventUTypography from 'components/typography/EventUTypography';
+import ListTabs from 'components/lists/ListTabs';
 import dayjs from 'dayjs';
-import NoEventContainer from '../../components/lists/NoEventContainer';
+import NoEventContainer from 'components/lists/NoEventContainer';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import BrandPrizeNameTag2 from '../../components/nameTag/BrandPrizeNameTag2';
-import useKeywordQuery from '../../queries/useKeywordQuery';
+import BrandPrizeNameTag2 from 'components/nameTag/BrandPrizeNameTag2';
+import useKeywordQuery from 'queries/useKeywordQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import { eventStore } from '../../stores';
-import EventCardListSkeleton from '../../components/skeletons/EventCardListSkeleton';
-import { PostMessageService } from '../../services';
+import { eventStore } from 'stores';
+import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
+import { PostMessageService } from 'services';
 
 const NameTagWrapper = styled('div')(({ theme }) => ({
   padding: '20px',
@@ -50,8 +49,8 @@ const BrandPrizeDetail = () => {
   const keywordId = Number(params.keywordId);
   const applyTypeId = Number(searchParams.get('applyTypeId')) || 0;
 
-  const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
-  const [timestamp, setTimestamp] = useState<number>(Date.now());
+  const [tabInfo, setTabInfo] = useState<Search.TabInfoItem[]>([{ text: '전체', value: 0 }]);
+  const [timestamp] = useState<number>(Date.now());
 
   const { applyTypes } = eventStore();
 
@@ -77,7 +76,7 @@ const BrandPrizeDetail = () => {
   }, [applyTypes]);
 
   const searchKindsOfEvents = async (pageParam: number) => {
-    const searchOptions: SearchOptions = {
+    const searchOptions: Search.SearchOptions = {
       index: 'event',
       queryType: 'kindsOfEvent',
       resultColumn: [

@@ -15,7 +15,7 @@ import EventUInput from 'components/forms/EventUInput';
 import { PostMessageService } from 'services';
 import useImgCrop from 'hooks/useImgCrop.hook';
 import { fileUtils } from 'utils';
-import { ModifyProfile, MyProfile as Session } from 'types/member';
+import { Member } from 'types';
 import { useModal } from 'hooks';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import usePrompt from 'hooks/usePrompt';
@@ -113,12 +113,12 @@ interface NicknameForm {
 const MyProfile = () => {
   const postMessageService = new PostMessageService();
   const navigate = useCustomNavigate();
-  const [sessionData, setSessionData] = useState<Session>();
+  const [sessionData, setSessionData] = useState<Member.MyProfile>();
   const checkSession = useCheckSessionM();
   const checkNickname = useCheckNickname();
   const updateProfile = useUpdateProfile();
   const uploadProfileImageFile = useUploadProfileImage();
-  const { openConfirm, openAlert } = useModal(postMessageService);
+  const { openAlert } = useModal(postMessageService);
   const { openCropBase64 } = useImgCrop(postMessageService);
   const [profileImageBase64, setProfileImageBase64] = useState<string | null>(null);
   const [availableNickname, setAvailableNickname] = useState<boolean>(false);
@@ -138,7 +138,9 @@ const MyProfile = () => {
       defaultImgYn: 'N',
     },
   });
-  const { disabledBlock } = usePrompt({ when: sessionData?.nickname !== getValues('nickname') });
+  const { disabledBlock } = usePrompt({
+    when: sessionData?.nickname !== getValues('nickname') || !!getValues('file'),
+  });
 
   const isModify = !!(availableNickname || profileImageBase64 || getValues('defaultImgYn') === 'Y');
   const handleDuplicatedNickname = () => {
@@ -164,7 +166,7 @@ const MyProfile = () => {
   };
 
   const onSubmit = async (data: NicknameForm) => {
-    const requestParam: ModifyProfile = {
+    const requestParam: Member.ModifyProfile = {
       nickname: data.nickname === sessionData?.nickname ? '' : data.nickname,
       profileFileId: undefined,
     };

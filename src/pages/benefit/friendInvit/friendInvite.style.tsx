@@ -1,5 +1,4 @@
 import { styled } from '@mui/material';
-import { EventUFieldBox } from 'components/forms/EventUField';
 import { eventUColor } from '../../../constants/colors';
 export const ImgContainer = styled('div')({
   width: '100%',

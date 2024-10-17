@@ -4,7 +4,7 @@ import { EventUTypography } from 'components';
 import AspectRatioImage from 'components/image/AspectRatioImage';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useGetMemberProfile } from 'queries/useMemberQuery';
-import { Event } from 'types/event';
+import { Event } from 'types';
 import emptyProfile from 'assets/images/empty/empty_profile.png';
 
 const S = {
@@ -35,9 +35,7 @@ const Profile = ({ eventDetail }: ProfileProps) => {
 
   const registerMemberId = eventDetail.data?.registerMemberId || 0;
   const memberProfile = useGetMemberProfile(registerMemberId);
-
   const isMemberWithdrawn = memberProfile.data?.code === '100110';
-  const nickname = isMemberWithdrawn ? '탈퇴한 사용자' : memberProfile.data?.result?.nickname;
 
   const handleClickProfile = () => {
     if (eventDetail.isLoading || memberProfile.isLoading) return;
@@ -53,17 +51,15 @@ const Profile = ({ eventDetail }: ProfileProps) => {
     <>
       {!!eventDetail.data && !!memberProfile.data && (
         <S.Containers.Profile onClick={handleClickProfile}>
-          {memberProfile.data.result && (
-            <S.Wrappers.ProfileImage>
-              <AspectRatioImage
-                ratio={{ x: 1, y: 1 }}
-                src={emptyProfile}
-                srcSet={memberProfile.data.result?.profileImgUrl}
-              />
-            </S.Wrappers.ProfileImage>
-          )}
+          <S.Wrappers.ProfileImage>
+            <AspectRatioImage
+              ratio={{ x: 1, y: 1 }}
+              srcSet={memberProfile.data.result?.profileImgUrl || emptyProfile}
+            />
+          </S.Wrappers.ProfileImage>
+
           <EventUTypography typographyKey="body1M" colorKey="black90">
-            {nickname}
+            {isMemberWithdrawn ? '탈퇴한 사용자' : memberProfile.data.result?.nickname}
           </EventUTypography>
         </S.Containers.Profile>
       )}

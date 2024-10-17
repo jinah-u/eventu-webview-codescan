@@ -7,6 +7,8 @@ import { HomeRoundedButton } from './button/HomeRoundedButton';
 import { ReactComponent as FireIcon } from 'assets/icons/ico_fire.svg';
 import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
 import { HomeBrandPrizeListSkeleton } from 'components/skeletons/HomeBrandPrizeSkeleton';
+import dayjs from 'dayjs';
+import dateTimeUtils from '../../../utils/dateTimeUtils';
 
 const HomeEventPrizeListContainer = styled('div')({
   display: 'grid',
@@ -24,7 +26,12 @@ const ListContents = styled('div')({
 });
 
 const HomePopularEventPrizeList = () => {
-  const { data, isLoading } = useSearchQuery.useGetPopularKeywords();
+  const todayNineAm = dayjs().set('hour', 9).set('minute', 0).set('second', 0);
+  const isBefore = dayjs().isBefore(todayNineAm);
+
+  const { data, isLoading } = useSearchQuery.useGetPopularKeywords(
+    dateTimeUtils.dashedYYYYMMDD(todayNineAm.add(isBefore ? -1 : 0, 'day')),
+  );
   const navigate = useCustomNavigate();
 
   return (

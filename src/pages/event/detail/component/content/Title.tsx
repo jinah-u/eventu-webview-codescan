@@ -3,7 +3,7 @@ import EventDetailHeartLottie from 'assets/lotties/EventDetailHeartLottie';
 import { EventUTypography } from 'components';
 import useEventQuery from 'queries/useEventQuery';
 import { snackbarStore } from 'stores';
-import { Event } from 'types/event';
+import Event from 'types/event';
 import { dateTimeUtils } from 'utils';
 import verifiedBadgeSrc from 'assets/images/pages/event/verified_badge.png';
 import { UseQueryResult } from '@tanstack/react-query';

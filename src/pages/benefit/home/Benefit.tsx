@@ -23,7 +23,7 @@ const Benefit = () => {
   const navigate = useCustomNavigate();
   const menuList: BenefitHomeList = [
     {
-      description: { top: '하루에 2번! 잊지말고', bottom: '출석체크' },
+      description: { top: '매주 연속 출석 도전!', bottom: '출석체크' },
       icon: <S.LabelItemImg src={attendance} alt="출석" />,
       path: '/benefit/attendance',
     },
