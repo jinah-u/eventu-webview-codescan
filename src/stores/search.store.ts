@@ -1,29 +1,85 @@
-import { ReactNode } from 'react';
 import { create } from 'zustand';
 import { devtools, persist } from 'zustand/middleware';
-import TrackingService from '../services/trackingService';
+import { Search } from '../types';
 
 interface SearchState {
   inputText: string;
   isResearching: boolean;
   recentKeywords: string[];
+  totalBrandPrizeResults: Search.SearchKeywordResponse[];
+  totalEventResults: Search.SearchEventResponse[];
+  totalBrandPrizeCnt: number;
+  totalEventCnt: number;
+  timestamp: number;
+  isBrandPrizePending: boolean;
+  isEventPending: boolean;
 }
 
 interface SearchAction {
+  resetStates: () => void;
+  readyToSearch: (newText: string, newTime: number) => void;
+  setInputText: (newText: string) => void;
+  setIsResearching: (tf: boolean) => void;
+  setRecentKeywords: (newRecentKeywords: string[]) => void;
   addRecentKeyword: (newKeyword: string) => void;
-  submitSearchWord: (searchWordParam: string, searchWord: string) => 'goNew' | 'stay';
+  deleteRecentKeyword: (deleteKeyword: string) => void;
+  deleteAllRecentKeyword: () => void;
+  setTotalBrandPrizeResults: (newBrandPrizes: Search.SearchKeywordResponse[]) => void;
+  setTotalEventResults: (newEvents: Search.SearchEventResponse[]) => void;
+  setTotalBrandPrizeCnt: (totalCnt: number) => void;
+  setTotalEventCnt: (totalCnt: number) => void;
+  setTimestamp: (newTime: number) => void;
+  setIsBrandPrizePending: (tf: boolean) => void;
+  setIsEventPending: (tf: boolean) => void;
 }
 
-const trackingService = new TrackingService();
 const recentKeywordsRecord = localStorage.getItem('recent-keywords');
 
 const searchStore = create<SearchState & SearchAction>()(
   devtools(
     persist(
       (set, get) => ({
+        resetStates: () => {
+          set({
+            inputText: '',
+            isResearching: false,
+            totalBrandPrizeResults: [],
+            totalEventResults: [],
+            totalBrandPrizeCnt: 0,
+            totalEventCnt: 0,
+            timestamp: Date.now(),
+            isBrandPrizePending: false,
+            isEventPending: false,
+          });
+        },
+
+        readyToSearch: (newText: string, newTime: number) => {
+          set({
+            inputText: newText,
+            timestamp: newTime,
+            totalBrandPrizeResults: [],
+            totalEventResults: [],
+            totalBrandPrizeCnt: 0,
+            totalEventCnt: 0,
+            isBrandPrizePending: true,
+            isEventPending: true,
+          });
+        },
+
         inputText: '',
+        setInputText: (newText: string) => {
+          set({ inputText: newText });
+        },
+
         isResearching: false,
+        setIsResearching: (tf: boolean) => {
+          set({ isResearching: tf });
+        },
+
         recentKeywords: !!recentKeywordsRecord ? JSON.parse(recentKeywordsRecord) : [],
+        setRecentKeywords: (newRecentKeywords: string[]) => {
+          set({ recentKeywords: newRecentKeywords });
+        },
         addRecentKeyword: (newKeyword: string) => {
           let newRecentKeywords = [];
           if (get().recentKeywords.includes(newKeyword)) {
@@ -37,11 +93,48 @@ const searchStore = create<SearchState & SearchAction>()(
           localStorage.setItem('recent-keywords', JSON.stringify(newRecentKeywords.slice(0, 20)));
           set({ recentKeywords: newRecentKeywords.slice(0, 20) });
         },
-        submitSearchWord: (searchWordParam: string, searchWord: string) => {
-          get().addRecentKeyword(searchWord);
-          set({ isResearching: false });
-          trackingService.track({ searchWord: searchWord });
-          return searchWordParam === searchWord ? 'goNew' : 'stay';
+        deleteRecentKeyword: (deleteKeyword: string) => {
+          const newRecentKeywords: string[] = get().recentKeywords.filter(
+            keyword => keyword !== deleteKeyword,
+          );
+          localStorage.setItem('recent-keywords', JSON.stringify(newRecentKeywords));
+          set({ recentKeywords: newRecentKeywords });
+        },
+        deleteAllRecentKeyword: () => {
+          localStorage.removeItem('recent-keywords');
+          set({ recentKeywords: [] });
+        },
+
+        totalBrandPrizeResults: [],
+        setTotalBrandPrizeResults: (newBrandPrizes: Search.SearchKeywordResponse[]) => {
+          set({ totalBrandPrizeResults: newBrandPrizes });
+        },
+        totalEventResults: [],
+        setTotalEventResults: (newEvents: Search.SearchEventResponse[]) => {
+          set({ totalEventResults: newEvents });
+        },
+        totalBrandPrizeCnt: 0,
+        setTotalBrandPrizeCnt: (totalCnt: number) => {
+          set({ totalBrandPrizeCnt: totalCnt });
+        },
+        totalEventCnt: 0,
+        setTotalEventCnt: (totalCnt: number) => {
+          set({ totalEventCnt: totalCnt });
+        },
+
+        timestamp: Date.now(),
+        setTimestamp: (newTime: number) => {
+          set({ timestamp: newTime });
+        },
+
+        isBrandPrizePending: false,
+        setIsBrandPrizePending: (tf: boolean) => {
+          set({ isBrandPrizePending: tf });
+        },
+
+        isEventPending: false,
+        setIsEventPending: (tf: boolean) => {
+          set({ isEventPending: tf });
         },
       }),
       { name: 'searchStorage' },

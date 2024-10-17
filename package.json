@@ -4,10 +4,6 @@
   "version": "1.0.0",
   "private": true,
   "dependencies": {
-    "@elastic/react-search-ui": "^1.21.5",
-    "@elastic/react-search-ui-views": "^1.21.5",
-    "@elastic/search-ui": "^1.21.5",
-    "@elastic/search-ui-elasticsearch-connector": "^1.21.5",
     "@emotion/react": "^11.13.3",
     "@emotion/styled": "^11.13.0",
     "@fontsource/noto-sans-kr": "^5.1.0",

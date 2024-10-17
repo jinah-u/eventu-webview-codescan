@@ -5,31 +5,18 @@ import { Search } from 'types';
 import useSearchQuery from '../../queries/useSearchQuery';
 import { styled } from '@mui/material';
 import { useSearchParams } from 'react-router-dom';
-
-interface SearchActiveProps {
-  inputText: string;
-  recentKeywords: string[];
-  setRecentKeywords: React.Dispatch<React.SetStateAction<string[]>>;
-  isResearching: boolean;
-  setIsResearching: React.Dispatch<React.SetStateAction<boolean>>;
-  addRecentKeyword: (searchWord: string) => void;
-}
+import searchStore from '../../stores/search.store';
 
 const SearchActiveContainer = styled('div')<Search.IsShowProps>(({ isShow }) => ({
   display: isShow ? 'block' : 'none',
 }));
 
-const SearchActive = ({
-  inputText,
-  recentKeywords,
-  setRecentKeywords,
-  isResearching,
-  setIsResearching,
-  addRecentKeyword,
-}: SearchActiveProps) => {
+const SearchActive = () => {
   const [searchParams] = useSearchParams();
 
   const searchWordParam = searchParams.get('searchWord');
+
+  const { inputText, isResearching } = searchStore();
 
   const [matchKeywords, setMatchKeywords] = useState<Search.SearchKeywordResponse[]>([]);
 
@@ -61,32 +48,16 @@ const SearchActive = ({
   return (
     <SearchActiveContainer isShow={!searchWordParam || (!!searchWordParam && isResearching)}>
       {/* 기본(최근검색어) */}
-      <SearchNoData
-        recentKeywords={recentKeywords}
-        setRecentKeywords={setRecentKeywords}
-        setIsResearching={setIsResearching}
-        addRecentKeyword={addRecentKeyword}
-        isShow={!inputText}
-      />
+      <SearchNoData isShow={!inputText} />
 
       {/* 검색어입력중 */}
       <SearchActiveList
-        inputText={inputText}
         matchKeywords={matchKeywords}
-        setIsResearching={setIsResearching}
-        addRecentKeyword={addRecentKeyword}
         isShow={!!inputText && matchKeywords.length > 0}
       />
 
       {/* 매치단어없음 */}
-      <SearchNoData
-        noMatchKeyword
-        recentKeywords={recentKeywords}
-        setRecentKeywords={setRecentKeywords}
-        setIsResearching={setIsResearching}
-        addRecentKeyword={addRecentKeyword}
-        isShow={!!inputText && matchKeywords.length === 0}
-      />
+      <SearchNoData noMatchKeyword isShow={!!inputText && matchKeywords.length === 0} />
     </SearchActiveContainer>
   );
 };

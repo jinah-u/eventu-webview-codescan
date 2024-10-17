@@ -28,7 +28,7 @@ jobs:
           node-version: ${{ env.node_version }}
           cache: "yarn"
 
-      - run: yarn install --forozen-lockfile # optional, --immutable
+      - run: yarn install --immutable --immutable-cache --check-cache # optional
 
       - name: build to ${{ env.deploy_target }}
         run: ${{ env.build_script }}

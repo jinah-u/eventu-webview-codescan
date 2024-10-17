@@ -23,6 +23,10 @@ const BaseBanner = ({ ratio, bannerInfo, style }: BaseBannerProps) => {
   const onSlideChange = (swiper: SwiperType) => setPage(swiper.realIndex);
 
   const handleClick = (link: string) => {
+    if (link.length === 0) {
+      return;
+    }
+
     const isExternalLink = link.startsWith('http');
 
     if (isExternalLink) {

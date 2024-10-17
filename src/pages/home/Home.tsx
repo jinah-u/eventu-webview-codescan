@@ -1,7 +1,6 @@
 import * as S from './Home.style';
 import { Footer, HomeTopBanner } from 'components';
 import { useEffect } from 'react';
-import { PostMessageService } from 'services';
 import { useCheckSessionWithoutIntercept } from 'queries/useMemberQuery';
 import HomeInterestPrizeList from 'pages/home/component/HomeInterestPrizeList';
 import HomePopularEventPrizeList from './component/HomePopularEventPrizeList';
