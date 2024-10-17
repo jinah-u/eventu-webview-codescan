@@ -48,7 +48,7 @@ const HomeMagazineList = () => {
         );
         setMagazines(sortedMagazineList);
       } else {
-        setMagazines(magazineList.data.filter(el => !!el.magazineId));
+        setMagazines(magazineList.data.filter(el => !!el));
       }
     }
   }, [magazineList.data, activeTab]);
