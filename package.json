@@ -168,7 +168,8 @@
       [
         "@semantic-release/github",
         {
-          "success": false
+          "successComment": false,
+          "releasedLabels": false
         }
       ],
       "@semantic-release/git"
