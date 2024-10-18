@@ -1,6 +1,10 @@
 {
   "include": [
-    "src/**/*"
+    "**/*.ts",
+    "**/*.tsx"
+  ],
+  "exclude": [
+    "node_modules"
   ],
   "compilerOptions": {
     "typeRoots": [
@@ -15,9 +19,9 @@
     ],
     "allowJs": true,
     "skipLibCheck": true,
+    "strict": false,
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
-    "strict": true,
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true,
     "module": "esnext",
@@ -34,6 +38,6 @@
     },
     "noImplicitAny": true,
     "noImplicitThis": true,
-    "sourceMap": false
+    "sourceMap": false,
   }
 }

@@ -103,7 +103,17 @@ const customRouteList: CustomRouteObject[] = [
           isBottomTab: false,
         },
       },
-      { path: 'feed', element: <Feed /> },
+      {
+        path: 'feed',
+        element: <Feed />,
+        routeEvent: {
+          path: '/feed',
+          eventType: 'push',
+          direction: 'left',
+          isHeader: false,
+          isBottomTab: true,
+        },
+      },
       { path: '*', element: <NotFound404 /> },
     ],
   },
@@ -134,6 +144,5 @@ const createCustomBrowserRouter = (routeList: CustomRouteObject[]): any => {
 };
 
 const router = createCustomBrowserRouter(customRouteList);
-//const router = createBrowserRouter(customRouteList);
 
 export default router;

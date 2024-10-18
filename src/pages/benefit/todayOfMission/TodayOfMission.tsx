@@ -8,8 +8,8 @@ import { PostMessageService } from 'services';
 import attendance from 'assets/images/pages/benefit/item_attendance.png';
 import eventApply from 'assets/images/pages/benefit/item_event_apply.png';
 import feed from 'assets/images/pages/benefit/item_feed.png';
-import { missionStore } from '../../../stores';
-import useMissionQuery from '../../../queries/useMissionQuery';
+import { missionStore } from 'stores';
+import useMissionQuery from 'queries/useMissionQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import dayjs from 'dayjs';
 

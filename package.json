@@ -72,13 +72,28 @@
       "react-app",
       "react-app/jest"
     ],
+    "settings": {
+      "import/resolver": {
+        "typescript": true,
+        "node": true
+      }
+    },
+    "plugins": [
+      "import"
+    ],
     "overrides": [
       {
         "files": [
           "**/*.ts?(x)"
         ]
       }
-    ]
+    ],
+    "rules": {
+      "no-unused-vars": "off",
+      "@typescript-eslint/no-unused-vars": "error",
+      "@typescript-eslint/no-unused-expressions": "error",
+      "@typescript-eslint/no-require-imports": "error"
+    }
   },
   "browserslist": {
     "production": [
@@ -150,7 +165,12 @@
           "npmPublish": false
         }
       ],
-      "@semantic-release/github",
+      [
+        "@semantic-release/github",
+        {
+          "success": false
+        }
+      ],
       "@semantic-release/git"
     ]
   }

@@ -16,10 +16,6 @@ const CardContainer = styled('div')({
   padding: '0 20px',
   marginBottom: '32px',
 });
-const DivideLine = styled(Divider)({
-  borderBottomWidth: 'medium',
-});
-
 const Magazine = () => {
   const navigate = useCustomNavigate();
 
@@ -73,10 +69,7 @@ const Magazine = () => {
         <MagazineScroll useInfiniteQueryResult={magazineList}>
           {magazineList.data?.pages.map((group: any, pageIdx: number) => (
             <div key={pageIdx}>
-              {group.list.map((magazine: MagazineType.Item, index: number) => {
-                const totalCnt = group.pagination.total;
-                const isLast =
-                  pageIdx === Math.floor(totalCnt / 10) && index === (totalCnt % 10) - 1;
+              {group.list.map((magazine: MagazineType.Item) => {
                 return (
                   <div key={magazine.magazineId}>
                     <CardContainer>

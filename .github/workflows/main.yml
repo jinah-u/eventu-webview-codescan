@@ -14,7 +14,7 @@ env:
   docker_username: pessimondatau
   build_script: ${{ contains(github.ref, 'master') && 'yarn build:prod' || 'yarn build:dev' }}
   namespace: eventu
-  CI: false
+  CI: true
 jobs:
   build-and-deploy:
     if: ${{ contains(github.event.head_commit.message, 'deploy') }}

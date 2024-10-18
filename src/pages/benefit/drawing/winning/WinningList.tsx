@@ -15,14 +15,6 @@ const WinningHistoryContainer = styled(Container)`
   position: absolute;
 `;
 
-const MmsNoticeImg = styled('img')`
-  width: 100%;
-  height: 88px;
-  position: absolute;
-  z-index: -1;
-  right: 9px;
-`;
-
 const Header = styled(Box)`
   position: fixed;
   top: 0;

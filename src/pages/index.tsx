@@ -17,7 +17,6 @@ import MemberClass from './mypage/memberClass/MemberClass';
 import Setting from './mypage/setting/setting/Setting';
 import Faq from './mypage/setting/faq/Faq';
 import Notice from './mypage/setting/notice/Notice';
-import NotificationManage from './mypage/setting/notificationManage/NotificationManage';
 import Qna from './mypage/setting/qna/Qna';
 import QnaDetail from './mypage/setting/qnaDetail/QnaDetail';
 import QnaWrite from './mypage/setting/qnaWrite/QnaWrite';
@@ -44,7 +43,6 @@ export {
   Setting,
   Faq,
   Notice,
-  NotificationManage,
   Qna,
   QnaDetail,
   QnaWrite,
