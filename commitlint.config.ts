@@ -1,5 +1,6 @@
+import { UserConfig } from '@commitlint/types'
 
-const Configuration = {
+const Configuration: UserConfig = {
   /*
      * Resolve and load @commitlint/config-conventional from node_modules.
      * Referenced packages must be installed
@@ -17,7 +18,11 @@ const Configuration = {
      * To see full list, check https://github.com/conventional-changelog/commitlint/blob/master/%40commitlint/is-ignored/src/defaults.ts.
      * To disable those ignores and run rules always, set `defaultIgnores: false` as shown below.
      */
-  ignores: [(commit) => commit],
+  ignores: [(commit) => !!commit],
+  rules: {
+    'body-max-length': [0],
+    'footer-max-length': [0]
+  }
 }
 
 export default Configuration

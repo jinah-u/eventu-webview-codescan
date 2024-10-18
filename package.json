@@ -3,6 +3,11 @@
   "sideEffects": false,
   "version": "1.0.0",
   "private": true,
+  "homepage": "https://www.eventu.co.kr",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/datauniverse-lab/eventu-webview.git"
+  },
   "dependencies": {
     "@emotion/react": "^11.13.3",
     "@emotion/styled": "^11.13.0",
@@ -90,6 +95,7 @@
   "devDependencies": {
     "@commitlint/cli": "^19.5.0",
     "@commitlint/config-conventional": "^19.5.0",
+    "@commitlint/types": "^19.5.0",
     "@semantic-release/changelog": "^6.0.3",
     "@semantic-release/git": "^10.0.1",
     "@testing-library/jest-dom": "^6.5.0",
@@ -120,11 +126,6 @@
       "path": "cz-conventional-changelog"
     }
   },
-  "commitlint": {
-    "extends": [
-      "@commitlint/config-conventional"
-    ]
-  },
   "babel": {
     "presets": [
       [
@@ -137,7 +138,7 @@
   },
   "release": {
     "branches": [
-      "feat/semantic-release"
+      "release"
     ],
     "plugins": [
       "@semantic-release/commit-analyzer",

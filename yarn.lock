@@ -1921,7 +1921,7 @@
 
 "@commitlint/types@^19.5.0":
   version "19.5.0"
-  resolved "https://registry.npmjs.org/@commitlint/types/-/types-19.5.0.tgz"
+  resolved "https://registry.yarnpkg.com/@commitlint/types/-/types-19.5.0.tgz#c5084d1231d4dd50e40bdb656ee7601f691400b3"
   integrity sha512-DSHae2obMSMkAtTBSOulg5X7/z+rGLxcXQIkg3OmWvY6wifojge5uVMydfhUvs7yQj+V7jNmRZ2Xzl8GJyqRgg==
   dependencies:
     "@types/conventional-commits-parser" "^5.0.0"
