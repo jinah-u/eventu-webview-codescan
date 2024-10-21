@@ -1,0 +1,11 @@
+name: issue comment test
+on:
+  issue_comment:
+    types:
+      - created
+jobs:
+  test:
+    if: ${{ contain(github.event.comment.body, 'test') }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ${{ github.event.comment.body }}
