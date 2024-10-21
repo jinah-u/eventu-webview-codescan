@@ -4,17 +4,17 @@ on:
   push:
     branches:
       - master
-      - refactor # deploy to production, but build with dev environment
+      - staging
       - develop
 env:
   node_version: 20
-  deploy_target: ${{ contains(github.ref, 'master') && 'production' || 'development' }}
+  deploy_target: ${{ contains(github.ref, 'staging') && 'production' || 'development' }}
   image_name: ${{ github.event.repository.name }}
   docker_registry: ghcr.io
   docker_username: pessimondatau
-  build_script: ${{ contains(github.ref, 'master') && 'yarn build:prod' || 'yarn build:dev' }}
+  build_script: ${{ contains(github.ref, 'staging') && 'yarn build:prod' || 'yarn build:dev' }}
   namespace: eventu
-  CI: true
+  CI: false
 jobs:
   build-and-deploy:
     if: ${{ contains(github.event.head_commit.message, 'deploy') }}
@@ -26,7 +26,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.node_version }}
-          cache: 'yarn'
+          cache: "yarn"
 
       - run: yarn install --immutable --immutable-cache --check-cache # optional
 

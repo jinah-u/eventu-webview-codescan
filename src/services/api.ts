@@ -113,7 +113,7 @@ class Api {
               } else {
                 const uuid = v4();
                 window.open(
-                  `${process.env.REACT_APP_REST_API_URL}/oauth2/authorization/kakao?uuid=${uuid}&platformId=4`,
+                  `${process.env.REACT_APP_REST_API_URL}/oauth2/authorization/kakao?uuid=${uuid}&platformId=0`,
                   '_blank',
                 );
                 const listener: EventListener = () => {
@@ -139,7 +139,7 @@ class Api {
                           alert(response.messages.join('\n'));
                           clearToken();
                           window.open(
-                            `${process.env.REACT_APP_REST_API_URL}/oauth2/authorization/kakao?uuid=${uuid}&platformId=4`,
+                            `${process.env.REACT_APP_REST_API_URL}/oauth2/authorization/kakao?uuid=${uuid}&platformId=0`,
                             '_blank',
                           );
                         }
