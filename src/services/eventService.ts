@@ -66,17 +66,21 @@ class EventService extends Api {
       eventNm,
       eventContent,
       eventApplyUrl,
-      eventHint,
       eventApplyTypeId,
       eventApplyPlatformId,
       keywordList,
       eventHost,
-      eventAnnouncementTypeId,
-      eventImageFileId,
-      eventThumbnailImageFileId,
     } = values;
+    const eventImageFileId = values.eventImageFileId ? values.eventImageFileId : undefined;
+    const eventThumbnailImageFileId = values.eventThumbnailImageFileId
+      ? values.eventThumbnailImageFileId
+      : undefined;
+    const eventHint = values.eventHint ? values.eventHint : undefined;
     const eventStartDt = dayjs(values.eventDtRange.eventStartDt, 'YYYY.MM.DD').unix();
     const eventEndDt = dayjs(values.eventDtRange.eventEndDt, 'YYYY.MM.DD').unix();
+    const eventAnnouncementTypeId = values.eventAnnouncementTypeId
+      ? values.eventAnnouncementTypeId
+      : undefined;
     const eventAnnouncementDt = values.eventAnnouncementDt
       ? dayjs(values.eventAnnouncementDt, 'YYYY.MM.DD').unix()
       : undefined;
@@ -126,18 +130,21 @@ class EventService extends Api {
       eventNm,
       eventContent,
       eventApplyUrl,
-      eventHint,
       eventApplyTypeId,
       eventApplyPlatformId,
       keywordList,
       eventHost,
-      eventAnnouncementTypeId,
-      eventImageFileId,
-      eventThumbnailImageFileId,
     } = values;
-
+    const eventImageFileId = values.eventImageFileId ? values.eventImageFileId : undefined;
+    const eventThumbnailImageFileId = values.eventThumbnailImageFileId
+      ? values.eventThumbnailImageFileId
+      : undefined;
+    const eventHint = values.eventHint ? values.eventHint : undefined;
     const eventStartDt = dayjs(values.eventDtRange.eventStartDt, 'YYYY.MM.DD').unix();
     const eventEndDt = dayjs(values.eventDtRange.eventEndDt, 'YYYY.MM.DD').unix();
+    const eventAnnouncementTypeId = values.eventAnnouncementTypeId
+      ? values.eventAnnouncementTypeId
+      : undefined;
     const eventAnnouncementDt = values.eventAnnouncementDt
       ? dayjs(values.eventAnnouncementDt, 'YYYY.MM.DD').unix()
       : undefined;

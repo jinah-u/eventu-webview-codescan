@@ -84,11 +84,12 @@ const EventWriteDetailPage = () => {
   const modifyEvent = useEventQuery.useModifyEventQuery();
   const uploadImages = useEventQuery.useUploadEventImagesQuery();
 
-  const { control, handleSubmit, setError, setValue } = useForm<Form>({
+  const { control, handleSubmit, setError, setValue, clearErrors } = useForm<Form>({
     resolver: yupResolver(getSchemaByStep(currentStep)),
-    mode: 'onChange',
-    reValidateMode: 'onChange',
+    mode: 'onSubmit',
+    reValidateMode: 'onSubmit',
     defaultValues: { ...defaultValues, ...initValues },
+    shouldFocusError: false,
   });
   const watchValues = useWatch<Form>({ control });
 
@@ -227,7 +228,12 @@ const EventWriteDetailPage = () => {
                   light
                   descLeft={error?.message}
                   error={!!error}>
-                  <EventUTextarea {...field} disabled={isNew} error={!!error} />
+                  <EventUTextarea
+                    {...field}
+                    disabled={isNew}
+                    error={!!error}
+                    onFocus={() => clearErrors('eventApplyUrl')}
+                  />
                 </EventUField>
               )}
             />
@@ -249,6 +255,7 @@ const EventWriteDetailPage = () => {
                           checked={String(e.value) === String(value)}
                           error={!!error}
                           ref={i === 0 ? ref : undefined}
+                          onClick={() => clearErrors('eventApplyPlatformId')}
                         />
                       ))}
                   </S.ApplyPlatformInputContainer>
@@ -266,6 +273,7 @@ const EventWriteDetailPage = () => {
                     error={!!error}
                     onChange={ev => onChange(parserUtils.trimSpecialChars(ev.target.value))}
                     maxLength={15}
+                    onFocus={() => clearErrors('eventHost')}
                   />
                 </EventUField>
               )}
@@ -280,6 +288,8 @@ const EventWriteDetailPage = () => {
                       {...field}
                       isLoading={uploadImages.isPending}
                       onClick={async () => {
+                        clearErrors('eventImageFile');
+
                         const base64 = await openCropBase64({ width: 720, height: 800 });
                         if (!base64) return;
 
@@ -315,6 +325,7 @@ const EventWriteDetailPage = () => {
                         setValue('eventImageFileId', mainResult.result.fileId);
                         setValue('eventThumbnailImageFileId', thumbnailResult.result.fileId);
                       }}
+                      onClick={() => clearErrors('eventImageFile')}
                       error={!!error}
                     />
                   )}
@@ -346,6 +357,8 @@ const EventWriteDetailPage = () => {
                       placeholder={applyTypes.find(type => type.value === value)?.label}
                       selected={!!value}
                       onClick={async () => {
+                        clearErrors('eventApplyTypeId');
+
                         const result = await openSelectEventApplyTypeId(applyTypes, value);
                         field.onChange(result);
                       }}
@@ -357,6 +370,7 @@ const EventWriteDetailPage = () => {
                       {...field}
                       options={applyTypes}
                       value={value}
+                      onClick={() => clearErrors('eventApplyTypeId')}
                       error={!!error}
                     />
                   )}
@@ -379,6 +393,7 @@ const EventWriteDetailPage = () => {
                     placeholder="이벤트 제목을 작성해주세요"
                     error={!!error}
                     maxLength={30}
+                    onFocus={() => clearErrors('eventNm')}
                   />
                 </EventUField>
               )}
@@ -393,6 +408,7 @@ const EventWriteDetailPage = () => {
                     placeholder="정답 또는 힌트를 작성해주세요"
                     error={!!error}
                     maxLength={30}
+                    onFocus={() => clearErrors('eventHint')}
                   />
                 </EventUField>
               )}
@@ -413,6 +429,7 @@ const EventWriteDetailPage = () => {
                     value={value}
                     error={!!error}
                     maxLength={300}
+                    onFocus={() => clearErrors('eventContent')}
                   />
                 </EventUField>
               )}
@@ -428,7 +445,11 @@ const EventWriteDetailPage = () => {
               control={control}
               render={({ field, fieldState: { error } }) => (
                 <EventUField title="이벤트 경품" light descLeft={error?.message} error={!!error}>
-                  <KeywordControl {...field} error={!!error} />
+                  <KeywordControl
+                    {...field}
+                    error={!!error}
+                    onClick={() => clearErrors('keywordList')}
+                  />
                 </EventUField>
               )}
             />
@@ -454,6 +475,8 @@ const EventWriteDetailPage = () => {
                           selected={!!value.eventStartDt}
                           value={value.eventStartDt}
                           onClick={async () => {
+                            clearErrors('eventDtRange');
+
                             const result = await openDatePicker({
                               selectedDate: value.eventStartDt,
                               enabledToDate: watchValues.eventDtRange?.eventEndDt,
@@ -470,6 +493,8 @@ const EventWriteDetailPage = () => {
                           selected={!!value.eventEndDt}
                           value={value.eventEndDt}
                           onClick={async () => {
+                            clearErrors('eventDtRange');
+
                             const result = await openDatePicker({
                               selectedDate: value.eventEndDt,
                               enabledFromDate: watchValues.eventDtRange?.eventStartDt
@@ -492,6 +517,7 @@ const EventWriteDetailPage = () => {
                       <>
                         <EventUHtmlDatePicker
                           value={value?.eventStartDt}
+                          onClick={() => clearErrors('eventDtRange')}
                           onChange={({ target: { value: pickedValue } }) =>
                             onChange({ ...value, eventStartDt: pickedValue })
                           }
@@ -500,6 +526,7 @@ const EventWriteDetailPage = () => {
                         />
                         <EventUHtmlDatePicker
                           value={value?.eventEndDt}
+                          onClick={() => clearErrors('eventDtRange')}
                           onChange={({ target: { value: pickedValue } }) =>
                             onChange({ ...value, eventEndDt: pickedValue })
                           }
@@ -531,6 +558,8 @@ const EventWriteDetailPage = () => {
                           key={type.value}
                           selected={type.value === field.value}
                           onClick={() => {
+                            clearErrors('eventAnnouncementTypeId');
+
                             if (type.value === field.value) {
                               setValue('eventAnnouncementDt', defaultValues.eventAnnouncementDt);
                               field.onChange(0);
@@ -557,6 +586,8 @@ const EventWriteDetailPage = () => {
                         placeholder={value}
                         selected={!!value}
                         onClick={async () => {
+                          clearErrors('eventAnnouncementDt');
+
                           const result = await openDatePicker({
                             selectedDate: value,
                             enabledFromDate: dateTimeUtils.toDayYYYYMMDD(),
@@ -569,6 +600,7 @@ const EventWriteDetailPage = () => {
                         {...field}
                         value={value}
                         onChange={onChange}
+                        onClick={() => clearErrors('eventAnnouncementDt')}
                         error={!!error}
                       />
                     )}
@@ -583,6 +615,7 @@ const EventWriteDetailPage = () => {
                 <EventUField light descLeft={error?.message} error={!!error}>
                   <EventUCheckbox
                     {...field}
+                    onClick={() => clearErrors('isGuidelineChecked')}
                     label={
                       <S.Guideline>
                         <S.GuidelineBlue

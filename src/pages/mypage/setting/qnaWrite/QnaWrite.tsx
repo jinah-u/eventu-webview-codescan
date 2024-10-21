@@ -28,10 +28,12 @@ const QnaWritePage = () => {
   const registerQna = useCsQuery.useRegisterQnaQuery();
   const { data: qnaCategories } = useCsQuery.useGetQnaCategoriesQuery();
 
-  const { control, formState, handleSubmit } = useForm<CS.QnaWrite>({
+  const { control, handleSubmit, clearErrors } = useForm<CS.QnaWrite>({
     defaultValues,
     resolver: yupResolver(qnaWriteFormSchema),
-    mode: 'onChange',
+    mode: 'onSubmit',
+    reValidateMode: 'onSubmit',
+    shouldFocusError: false,
   });
 
   const onFormSubmit = async (qna: CS.QnaWrite) => {
@@ -85,6 +87,7 @@ const QnaWritePage = () => {
                     placeholder="제목을 입력해주세요."
                     error={!!error}
                     maxLength={20}
+                    onFocus={() => clearErrors('questionTitle')}
                   />
                 </EventUField>
               )}
@@ -104,6 +107,8 @@ const QnaWritePage = () => {
                           ?.categoryTitle || '문의유형을 선택해주세요.'
                       }
                       onClick={async () => {
+                        clearErrors('categoryId');
+
                         const selectOptions = qnaCategories.result.list.map(category => ({
                           label: category.categoryTitle,
                           value: category.categoryId,
@@ -122,6 +127,7 @@ const QnaWritePage = () => {
                     <EventUHtmlSelect
                       {...field}
                       value={value}
+                      onClick={() => clearErrors('categoryId')}
                       options={qnaCategories.result.list.map(category => ({
                         label: category.categoryTitle,
                         value: category.categoryId,
@@ -146,6 +152,7 @@ const QnaWritePage = () => {
                     placeholder="내용을 입력해주세요."
                     minRows={3}
                     maxLength={1000}
+                    onFocus={() => clearErrors('questionContent')}
                   />
                 </EventUField>
               )}
@@ -155,17 +162,17 @@ const QnaWritePage = () => {
               control={control}
               render={({ field, fieldState: { error } }) => (
                 <EventUField error={!!error} descLeft={error?.message}>
-                  <EventUCheckbox {...field} label="개인정보 약관 동의" />
+                  <EventUCheckbox
+                    {...field}
+                    label="개인정보 약관 동의"
+                    onClick={() => clearErrors('isAgree')}
+                  />
                 </EventUField>
               )}
             />
           </S.ContentContainer>
           <S.FooterContainer>
-            <EventUBtn
-              type="submit"
-              buttontype="primaryFilled"
-              fullWidth
-              disabled={!formState.isValid}>
+            <EventUBtn type="submit" buttontype="primaryFilled" fullWidth>
               문의하기
             </EventUBtn>
           </S.FooterContainer>

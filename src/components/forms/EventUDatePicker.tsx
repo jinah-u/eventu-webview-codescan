@@ -4,6 +4,16 @@ import { EventUSelectProps } from './fromType';
 import { ReactComponent as CalendarIcon } from 'assets/icons/icon_calendar.svg';
 import { forwardRef } from 'react';
 import { dateTimeUtils } from 'utils';
+import { styled } from '@mui/material';
+
+const DatePickerStyle = styled(SelectStyle)(({ theme }) => ({
+  justifyContent: 'end',
+}));
+
+const PlaceholderStyle = styled('div')(({ theme }) => ({
+  ...theme.typography.body2M,
+  width: '100%',
+}));
 
 const EventUDatePicker = forwardRef<HTMLButtonElement, EventUSelectProps>(
   ({ placeholder, ...props }, ref) => {
@@ -16,10 +26,10 @@ const EventUDatePicker = forwardRef<HTMLButtonElement, EventUSelectProps>(
     );
 
     return (
-      <SelectStyle type="button" ref={ref} {...props}>
-        {placeholder}
+      <DatePickerStyle type="button" ref={ref} {...props}>
+        <PlaceholderStyle>{placeholder}</PlaceholderStyle>
         <CalendarIcon />
-      </SelectStyle>
+      </DatePickerStyle>
     );
   },
 );

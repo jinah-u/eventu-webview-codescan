@@ -14,6 +14,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useCustomNavigate } from '../../hooks/useCustomNavigate';
 import TrackingService from '../../services/trackingService';
 import dateTimeUtils from '../../utils/dateTimeUtils';
+import { eventStore } from 'stores';
 
 const PopularBrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -50,6 +51,7 @@ const PopularBrandPrize = () => {
   const [searchParams] = useSearchParams();
   const navigate = useCustomNavigate();
   const webNavigate = useNavigate();
+  const { keywordCategories } = eventStore();
   const selectedKeywordId = Number(searchParams.get('keywordId')) || 0;
 
   const todayNineAm = dayjs().set('hour', 9).set('minute', 0).set('second', 0);
@@ -151,12 +153,16 @@ const PopularBrandPrize = () => {
               }
               rank={index + 1}
               title={popularKeyword.keywordNm}
-              image={popularKeyword.thumbnailImgUrl}
+              image={
+                popularKeyword.thumbnailImgUrl ||
+                keywordCategories.find(
+                  ({ keywordCategoryId }) => keywordCategoryId === popularKeyword.keywordCategoryId,
+                ).categoryImageUrl
+              }
               textAlign={'left'}
               isRank
               isSelect={selectedKeywordId === popularKeyword.keywordId}
               onClick={() => handleClickBrandPrize(popularKeyword.keywordId)}
-              categoryId={popularKeyword.keywordCategoryId}
               width="100px"
             />
           ))}
