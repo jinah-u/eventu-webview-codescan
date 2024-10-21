@@ -12,7 +12,7 @@ class MonthlyEventService extends Api {
   };
 
   getHomeMonthlyEvent = () => {
-    const platformId = 4;
+    const platformId = 0;
     return this.get<MonthlyEvent.Response>(`/v1/platforms/${platformId}/event`);
   };
 
