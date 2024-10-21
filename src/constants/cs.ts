@@ -7,7 +7,7 @@ export const TERMS_CD = {
   TERM_OF_MARKETING: '302004',
 } as const;
 
-export const TERMS_CD_DATA: { [key in CS.TermsCd]: CS.Terms } = {
+export const TERMS_CD_DATA: Record<CS.TermsCd, CS.Terms> = {
   '302001': {
     termsCd: '302001',
     termsTitle: '서비스 이용약관',
@@ -40,7 +40,7 @@ export const QNA_STATUS_CD = {
   REJECTED: '301003',
 } as const;
 
-export const QNA_STATUS_CD_DATA: { [key in CS.QnaStatusCd]: CS.QnaStatus } = {
+export const QNA_STATUS_CD_DATA: Record<CS.QnaStatusCd, CS.QnaStatus> = {
   '301001': {
     qnaStatusCd: '301001',
     label: '답변대기',
