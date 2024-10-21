@@ -14,7 +14,7 @@ env:
   docker_username: pessimondatau
   build_script: ${{ contains(github.ref, 'master') && 'yarn build:prod' || 'yarn build:dev' }}
   namespace: eventu
-  CI: true
+  CI: false
 jobs:
   build-and-deploy:
     if: ${{ contains(github.event.head_commit.message, 'deploy') }}
@@ -26,7 +26,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.node_version }}
-          cache: 'yarn'
+          cache: "yarn"
 
       - run: yarn install --immutable --immutable-cache --check-cache # optional
 
