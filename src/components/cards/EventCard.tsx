@@ -63,7 +63,7 @@ const PlatformIconWrapper = styled('div')`
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: ${({ theme }) => theme.palette.black4.main};
+  background-color: ${({ theme }) => theme.palette.black2.main};
   border-radius: 100px;
 `;
 const PlatformIcon = styled('img')`

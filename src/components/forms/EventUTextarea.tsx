@@ -12,6 +12,7 @@ const S = {
     '& > textarea': {
       ...theme.typography.body1,
       ...theme.palette.black40,
+      width: '100%',
       display: 'block',
       border: !error
         ? `1px solid ${theme.palette.black20.main}`
@@ -38,7 +39,7 @@ const S = {
 const EventUTextarea = forwardRef<HTMLTextAreaElement, EventUTextareaProps>(
   ({ correct, error, ...props }, ref) => (
     <S.Wrapper correct={correct} error={error}>
-      <TextareaAutosize style={{ width: '100%' }} {...props} ref={ref} />
+      <TextareaAutosize {...props} ref={ref} />
     </S.Wrapper>
   ),
 );

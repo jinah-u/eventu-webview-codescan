@@ -4,26 +4,22 @@ import { ReactComponent as ArrowLeftIcon } from 'assets/icons/secondary_ico_left
 import { ReactComponent as MoreIcon } from 'assets/icons/secondary_ico_more.svg';
 import { ReactComponent as SirenIcon } from 'assets/icons/ico_siren.svg';
 import { ReactComponent as PenIcon } from 'assets/icons/ico_pen.svg';
-import dayjs from 'dayjs';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { EventService } from 'services/eventService';
 import { snackbarStore } from 'stores';
-import { Event } from 'types/event';
+import { Event } from 'types';
 import { useCustomNavigate } from '../../../../../hooks/useCustomNavigate';
 import useEventQuery from 'queries/useEventQuery';
+import { FixedTopContainer } from 'components/containers/FixedContainer';
 
 const S = {
   BackIcon: styled(ArrowLeftIcon)(() => ({})),
   MoreIcon: styled(MoreIcon)(() => ({})),
-  PenIcon: styled(PenIcon)(() => ({})),
+  PenIcon: styled(PenIcon)(() => ({ height: 24, width: 24 })),
   SirenIcon: styled(SirenIcon)(() => ({ height: 24, width: 24 })),
-  Container: styled('div')`
-    position: absolute;
-    top: 0;
-    left: 0;
+  Container: styled(FixedTopContainer)`
     padding: 10px 20px;
     z-index: 1000;
-    width: 100%;
     display: flex;
     justify-content: space-between;
   `,
@@ -53,6 +49,7 @@ const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
   const isReportedEvent = useEventQuery.useGetIsReportQuery(eventDetail.data?.eventId || 0);
 
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   const handleClickBack = () => {
     navigate(-1);
@@ -93,8 +90,17 @@ const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
           <S.BackIcon onClick={handleClickBack} />
           <S.MoreIcon onClick={handleClickMore} />
           <S.Menu
+            ref={menuRef}
             open={!!menuAnchor}
             anchorEl={menuAnchor}
+            anchorOrigin={{
+              vertical: 'bottom',
+              horizontal: 'right',
+            }}
+            transformOrigin={{
+              vertical: 'top',
+              horizontal: 'right',
+            }}
             onClose={() => setMenuAnchor(null)}
             onClick={() => setMenuAnchor(null)}
             autoFocus={false}>

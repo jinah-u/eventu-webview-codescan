@@ -1,14 +1,15 @@
 {
-  "include": ["src/**/*"],
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["node_modules"],
   "compilerOptions": {
     "typeRoots": ["./@types", "./node_modules/@types"],
     "target": "es6",
     "lib": ["dom", "dom.iterable", "esnext"],
     "allowJs": true,
     "skipLibCheck": true,
+    "strict": false,
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
-    "strict": true,
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true,
     "module": "esnext",
@@ -19,9 +20,10 @@
     "jsx": "react-jsx",
     "baseUrl": "./src",
     "paths": {
-      "src/**/*": ["src/**/*"]
+      "src/*": ["src/*"]
     },
     "noImplicitAny": true,
-    "noImplicitThis": true
+    "noImplicitThis": true,
+    "sourceMap": false
   }
 }

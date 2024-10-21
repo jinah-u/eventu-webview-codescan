@@ -80,10 +80,9 @@ const AccountWithdraw = () => {
   const messageService = new PostMessageService();
   const { openConfirm } = useModal(messageService);
   const {
-    setValue,
     register,
     handleSubmit,
-    formState: { errors, isValid },
+    formState: { isValid },
   } = useForm<WithdrawFormProp>({
     mode: 'onChange',
   });

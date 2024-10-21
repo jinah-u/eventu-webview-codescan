@@ -12,9 +12,10 @@ import { useModal } from 'hooks';
 import { PostMessageService } from 'services';
 import { MODAL } from 'constants/monthlyEvent';
 import { eventUColor } from 'constants/colors';
-import { MonthlyEventResponse } from 'types/monthlyEvent';
+import { MonthlyEvent as MonthlyEventType } from 'types';
 import dayjs from 'dayjs';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import { FixedBottomContainer } from 'components/containers/FixedContainer';
 
 const EventImage = styled('img')({
   display: 'block',
@@ -22,12 +23,8 @@ const EventImage = styled('img')({
   width: '100%',
 });
 
-const ButtonWrapper = styled(Container)(({ theme }) => ({
-  position: 'fixed',
-  bottom: '0',
-  padding: '4px 20px 20px 20px  !important',
-  width: '100%',
-  backgroundColor: 'white',
+const ButtonWrapper = styled(FixedBottomContainer)(({ theme }) => ({
+  backgroundColor: theme.palette.white.main,
 }));
 
 const TextContainer = styled('div')`
@@ -50,7 +47,7 @@ const MonthlyEvent = () => {
     isLoading,
   } = useGetMonthlyEvent(status, Number(eventId));
   const { data: myEvent, refetch: refetchMyEvent } = useGetMyMonthlyEvent(Number(eventId));
-  const { data: winingAddress } = useGetMyEventAddress(myEvent?.result.applicantId);
+  const { data: winingAddress } = useGetMyEventAddress(myEvent?.result?.applicantId);
   const confirmEvent = useConfirmMonthlyEvent();
   const apply = useApplyMonthlyEvent();
   const { openAlert } = useModal(messageService);
@@ -65,6 +62,14 @@ const MonthlyEvent = () => {
         btns: [{ title: '확인', btnType: 'primaryFilled' }],
       });
     }
+
+    messageService.postMessage({
+      type: 'open-marketing-push',
+      payload: {
+        title: '다음 달 월간 이벤트 소식을 알려드려요!',
+        subTitle: '놓치면 아쉬운 신규 이벤트와 혜택을 푸시로 받아보세요',
+      },
+    });
   };
 
   const handleApply = (eventId: number) => {
@@ -127,7 +132,7 @@ const MonthlyEvent = () => {
     });
   };
 
-  const renderBtn = (_event: MonthlyEventResponse) => {
+  const renderBtn = (_event: MonthlyEventType.Response) => {
     let isActive = true;
     let label = '응모하기';
     let event = () => {};

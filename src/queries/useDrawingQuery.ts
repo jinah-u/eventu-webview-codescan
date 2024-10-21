@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import DrawingService from 'services/drawingService';
-import { DrawingApplyRequest } from '../types/drawing';
+import { Drawing } from 'types';
 
 const drawingService = new DrawingService();
 
@@ -46,7 +46,7 @@ export const useGetDrawingWiningUnconfirmed = () => {
 
 export const useApplyDrawing = () => {
   return useMutation({
-    mutationFn: async (param: DrawingApplyRequest) => await drawingService.applyDrawing(param),
+    mutationFn: async (param: Drawing.ApplyRequest) => await drawingService.applyDrawing(param),
   });
 };
 

@@ -1,10 +1,9 @@
 import useCsQuery from 'queries/useCsQuery';
 import * as S from './QnaDetail.style';
-import { EventUBtn, EventUField, EventUInput, EventUTextarea } from 'components';
+import { EventUField, EventUInput, EventUTextarea } from 'components';
 import { useParams } from 'react-router-dom';
 import { eventUColor } from 'constants/colors';
 import { QNA_STATUS_CD } from 'constants/cs';
-import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 const QnaDetailPage = () => {
   const params = useParams();
@@ -14,10 +13,6 @@ const QnaDetailPage = () => {
   const { data: qnaDetail } = useCsQuery.useGetQnaDetailQuery(qnaId);
 
   const isWaitingForAnswer = qnaDetail?.result.qnaStatusCd !== QNA_STATUS_CD.COMPLETED;
-
-  const navigate = useCustomNavigate();
-  const handleButtonClick = () => navigate(-1);
-
   return (
     <S.Container>
       {!!qnaDetail && !!qnaCategories && (
@@ -42,22 +37,24 @@ const QnaDetailPage = () => {
               />
             </EventUField>
             <EventUField light title="문의 내용">
-              <EventUTextarea disabled value={qnaDetail.result.questionContent} />
+              <EventUTextarea
+                disabled
+                value={qnaDetail.result.questionContent}
+                style={{ color: eventUColor.black90 }}
+              />
             </EventUField>
             {!!qnaDetail.result.answerContent && (
               <EventUField light title="문의 답변">
-                <EventUTextarea disabled value={qnaDetail.result.answerContent} />
+                <EventUTextarea
+                  disabled
+                  value={qnaDetail.result.answerContent}
+                  style={{ color: eventUColor.black90 }}
+                />
               </EventUField>
             )}
           </S.ContentContainer>
           <S.FooterContainer>
-            <EventUBtn
-              buttontype="primaryFilled"
-              fullWidth
-              disabled={isWaitingForAnswer}
-              onClick={handleButtonClick}>
-              {isWaitingForAnswer ? '아직 답변을 기다리고있어요' : '확인'}
-            </EventUBtn>
+            <S.AnswerStatus>{isWaitingForAnswer && '아직 답변을 기다리고있어요'}</S.AnswerStatus>
           </S.FooterContainer>
         </>
       )}

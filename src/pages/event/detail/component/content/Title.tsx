@@ -3,12 +3,13 @@ import EventDetailHeartLottie from 'assets/lotties/EventDetailHeartLottie';
 import { EventUTypography } from 'components';
 import useEventQuery from 'queries/useEventQuery';
 import { snackbarStore } from 'stores';
-import { Event } from 'types/event';
+import Event from 'types/event';
 import { dateTimeUtils } from 'utils';
 import verifiedBadgeSrc from 'assets/images/pages/event/verified_badge.png';
 import { UseQueryResult } from '@tanstack/react-query';
 import { useState } from 'react';
 import { HeartIcon } from 'assets/icons/HeartIcon';
+import { useThrottle } from 'hooks/useThrottle';
 
 const S = {
   Containers: {
@@ -59,24 +60,21 @@ const Title = ({ eventDetail }: TitleProps) => {
   const eventId = eventDetail.data?.eventId || 0;
   const { openToSnackbar } = snackbarStore();
   const [shouldShowLottie, setShouldShowLottie] = useState<boolean>(false);
+  const throttle = useThrottle();
 
   const interest = useEventQuery.useGetEventInterestQuery(eventId);
   const { mutateAsync: setInterest } = useEventQuery.useSetEventInterestQuery(eventId);
 
-  const onClickInterest = () => {
+  const onClickInterest = throttle(() => {
     const { interestYn } = interest.data!;
     setShouldShowLottie(true);
 
-    try {
-      interestYn === 'Y'
-        ? setInterest(false)
-        : setInterest(true).then(() => {
-            openToSnackbar('관심 이벤트로 등록되었어요');
-          });
-    } catch (ex) {
-      console.error(ex);
-    }
-  };
+    interestYn === 'Y'
+      ? setInterest(false)
+      : setInterest(true).then(() => {
+          openToSnackbar('관심 이벤트로 등록되었어요');
+        });
+  }, 500);
 
   return (
     <S.Containers.Title>

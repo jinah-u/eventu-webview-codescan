@@ -1,5 +1,5 @@
 import { styled } from '@mui/material';
-import { SearchOptions } from 'Search';
+import { Search } from 'types';
 import clockImg from 'assets/images/pages/event/endline_banner_clock.png';
 import { EventUChip } from 'components';
 import useSearchQuery from 'queries/useSearchQuery';
@@ -64,7 +64,7 @@ interface EndlineEventBannerProps {
 
 const EndlineEventBanner = ({ onClickButton }: EndlineEventBannerProps) => {
   const search = useSearchQuery.useGetSearchResultQuery();
-  const searchOptions: SearchOptions = {
+  const searchOptions: Search.SearchOptions = {
     index: 'event',
     queryType: 'endlineEvent',
     resultColumn: ['event_id'],

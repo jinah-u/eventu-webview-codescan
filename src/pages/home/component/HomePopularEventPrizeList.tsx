@@ -1,11 +1,15 @@
 import { styled } from '@mui/material';
 import BrandPrizeItem from '../../../components/lists/brandPrizeList/BrandPrizeItem';
-import ListContainer from '../../../components/lists/ListContainer';
-import EventUTypography from 'components/typography/EventUTypography';
+import { HomeList, HomeListHeader } from '../../../components/lists/homeList/HomeList';
 import useSearchQuery from 'queries/useSearchQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { HomeRoundedButton } from './button/HomeRoundedButton';
 import { ReactComponent as FireIcon } from 'assets/icons/ico_fire.svg';
+import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
+import { HomeBrandPrizeListSkeleton } from 'components/skeletons/HomeBrandPrizeSkeleton';
+import dayjs from 'dayjs';
+import dateTimeUtils from '../../../utils/dateTimeUtils';
+import { eventStore } from 'stores';
 
 const HomeEventPrizeListContainer = styled('div')({
   display: 'grid',
@@ -17,31 +21,50 @@ const ListContents = styled('div')({
   display: 'flex',
   gap: 10,
   overflow: 'scroll',
-  padding: '2px 20px 0',
+  paddingTop: 2,
   scrollbarWidth: 'none',
   webkitScrollbar: 'none',
 });
 
 const HomePopularEventPrizeList = () => {
-  const { data } = useSearchQuery.useGetPopularKeywords();
+  const { keywordCategories } = eventStore();
+
+  const todayNineAm = dayjs().set('hour', 9).set('minute', 0).set('second', 0);
+  const isBefore = dayjs().isBefore(todayNineAm);
+
+  const { data, isLoading } = useSearchQuery.useGetPopularKeywords(
+    dateTimeUtils.dashedYYYYMMDD(todayNineAm.add(isBefore ? -1 : 0, 'day')),
+  );
   const navigate = useCustomNavigate();
 
   return (
     <>
-      {!!data && data.length > 0 && (
-        <ListContainer title="요즘 인기있는 이벤트 경품" titleIcon={<FireIcon />}>
+      {isLoading && (
+        <HomeList>
+          <HomeListHeaderSkeleton />
+          <HomeBrandPrizeListSkeleton />
+        </HomeList>
+      )}
+      {!isLoading && !!data && data.length > 0 && (
+        <HomeList>
+          <HomeListHeader title="요즘 인기있는 이벤트 경품" titleIcon={<FireIcon />} />
           <HomeEventPrizeListContainer>
             <ListContents>
               {data.slice(0, 7).map((item, index) => (
                 <BrandPrizeItem
-                  key={item.keywordId}
+                  key={item.popularKeywordId}
                   title={item.keywordNm}
-                  image={item.thumbnailImgUrl}
+                  image={
+                    item.thumbnailImgUrl ||
+                    keywordCategories.find(
+                      ({ keywordCategoryId }) => keywordCategoryId === item.keywordCategoryId,
+                    )?.categoryImageUrl
+                  }
                   onClick={() => navigate(`/event/popular?keywordId=${item.keywordId}`)}
                   rank={index + 1}
                   textAlign={'left'}
                   isRank
-                  categoryId={item.keywordCategoryId}
+                  width="100px"
                 />
               ))}
               <HomeRoundedButton iconType="arrowRight" onClick={() => navigate(`/event/popular`)}>
@@ -49,7 +72,7 @@ const HomePopularEventPrizeList = () => {
               </HomeRoundedButton>
             </ListContents>
           </HomeEventPrizeListContainer>
-        </ListContainer>
+        </HomeList>
       )}
     </>
   );

@@ -10,9 +10,6 @@ import 'swiper/css';
 import 'swiper/css/autoplay';
 import { eventUTheme } from 'styles';
 
-import { useQueryErrorResetBoundary } from '@tanstack/react-query';
-import FallbackError from 'pages/FallbackError';
-import { ErrorBoundary } from 'react-error-boundary';
 import { useEffect } from 'react';
 import { PostMessageService } from './services';
 
@@ -20,17 +17,11 @@ const eventTarget = new EventTarget();
 window.eventTarget = eventTarget;
 
 function App() {
-  const postMessageService = new PostMessageService();
-
-  const { reset } = useQueryErrorResetBoundary();
   useEffect(() => {
+    const postMessageService = new PostMessageService();
     window.originalOpen = window.open;
     if (postMessageService.isWebView) {
-      window.open = (
-        url?: string | URL | undefined,
-        target?: string | undefined,
-        features?: string | undefined,
-      ): Window | null => {
+      window.open = (url?: string | URL | undefined): Window | null => {
         postMessageService.postMessage({ type: 'open-window', payload: { url } });
         return null;
       };
@@ -60,11 +51,9 @@ function App() {
     }*/
   }, []);
   return (
-    <ErrorBoundary onReset={reset} fallbackRender={FallbackError}>
-      <ThemeProvider theme={eventUTheme}>
-        <RouterProvider router={router} />
-      </ThemeProvider>
-    </ErrorBoundary>
+    <ThemeProvider theme={eventUTheme}>
+      <RouterProvider router={router} />
+    </ThemeProvider>
   );
 }
 

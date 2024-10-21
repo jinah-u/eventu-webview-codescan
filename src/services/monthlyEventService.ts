@@ -1,14 +1,6 @@
 import Api from './api';
-import {
-  ApplyResponse,
-  MonthlyEventResponse,
-  MyAddress,
-  MyEventAddress,
-  MyMonthlyEventConfirmResponse,
-  MyMonthlyEventResponse,
-  WinningAddress,
-} from 'types/monthlyEvent';
-import { Page } from 'types/pagination';
+
+import { Pagination, MonthlyEvent } from 'types';
 
 class MonthlyEventService extends Api {
   constructor() {
@@ -16,42 +8,42 @@ class MonthlyEventService extends Api {
   }
 
   getMonthlyEventList = () => {
-    return this.get<Page<MonthlyEventResponse>>(`/v1/monthly-events/inprogress`);
+    return this.get<Pagination.Page<MonthlyEvent.Response>>(`/v1/monthly-events/inprogress`);
   };
 
-  getHomeMonthlyEventList = () => {
+  getHomeMonthlyEvent = () => {
     const platformId = 4;
-    return this.get<MonthlyEventResponse>(`/v1/platforms/${platformId}/event`);
+    return this.get<MonthlyEvent.Response>(`/v1/platforms/${platformId}/event`);
   };
 
   getMonthlyEvent = (status: string, eventId: number) => {
-    return this.get<MonthlyEventResponse>(`/v1/monthly-events/${status}/${eventId}`);
+    return this.get<MonthlyEvent.Response>(`/v1/monthly-events/${status}/${eventId}`);
   };
 
   getMyMonthlyEvent = (eventId: number) => {
-    return this.get<MyMonthlyEventResponse>(`/v1/my/monthly-events/event/${eventId}`);
+    return this.get<MonthlyEvent.Response>(`/v1/my/monthly-events/event/${eventId}`);
   };
 
   confirmMyMonthlyEvent = (applicantId: number) => {
-    return this.put<MyMonthlyEventConfirmResponse, undefined>(
+    return this.put<MonthlyEvent.ConfirmResponse, undefined>(
       `/v1/my/monthly-events/${applicantId}`,
     );
   };
 
   applyMonthlyEvent = (eventId: number) => {
-    return this.post<ApplyResponse, undefined>(`/v1/monthly-events/${eventId}`);
+    return this.post<MonthlyEvent.ApplyResponse, undefined>(`/v1/monthly-events/${eventId}`);
   };
 
   getMyAddress = () => {
-    return this.get<MyAddress>(`/v1/my/monthly-events/address`);
+    return this.get<MonthlyEvent.MyAddress>(`/v1/my/monthly-events/address`);
   };
 
   getMyEventWinningAddress = (applicantId: number) => {
-    return this.get<MyEventAddress>(`/v1/my/monthly-events/${applicantId}/address`);
+    return this.get<MonthlyEvent.MyEventAddress>(`/v1/my/monthly-events/${applicantId}/address`);
   };
 
-  registerWinningAddress = (address: WinningAddress) => {
-    return this.post<undefined, WinningAddress>(
+  registerWinningAddress = (address: MonthlyEvent.WinningAddress) => {
+    return this.post<undefined, MonthlyEvent.WinningAddress>(
       `/v1/my/monthly-events/${address.applicantId}/address`,
       address,
     );

@@ -2,7 +2,7 @@ import { Container, styled } from '@mui/material';
 import { UseQueryResult } from '@tanstack/react-query';
 import { EventUChip, EventUTypography } from 'components';
 import { eventStore } from 'stores';
-import { Event } from 'types/event';
+import { Event } from 'types';
 
 const S = {
   Containers: {
@@ -13,8 +13,11 @@ const S = {
     `,
     ContentLine1: styled(Container)`
       white-space: pre-wrap;
+      word-break: break-word;
     `,
-    ContentLine2: styled(Container)``,
+    ContentLine2: styled(Container)`
+      word-break: break-word;
+    `,
     ContentLine3: styled(Container)`
       display: flex;
       gap: 8px;

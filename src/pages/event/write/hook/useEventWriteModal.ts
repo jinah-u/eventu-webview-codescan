@@ -1,7 +1,7 @@
 import { eventUColor } from 'constants/colors';
 import { useModal } from 'hooks';
 import { PostMessageService } from 'services';
-import { Event } from 'types/event';
+import Event from 'types/event';
 import { dateTimeUtils } from 'utils';
 
 const useDetailFormModal = (service: PostMessageService) => {
@@ -55,22 +55,42 @@ const useDetailFormModal = (service: PostMessageService) => {
   /**
    * Confirm, Alerts
    */
-  const openConfirmOnBackPress = async () => {
-    if (service.isWebView) {
-      const result = await openConfirm({
-        title: [{ content: '잠깐! 작성 중인 내용이 있어요' }],
-        description: [
-          { content: '임시 저장하지 않고 화면을 벗어나면 지금까지 작성한 내용이 사라져요' },
-        ],
-        btns: [
-          { title: '머무르기', btnType: 'primaryOutline' },
-          { title: '나가기', btnType: 'primaryFilled' },
-        ],
-      });
+  const openConfirmOnBackPress = async (isNew: boolean) => {
+    // 등록
+    if (isNew) {
+      if (service.isWebView) {
+        const result = await openConfirm({
+          title: [{ content: '잠깐! 작성 중인 내용이 있어요' }],
+          description: [
+            { content: '임시 저장하지 않고 화면을 벗어나면 지금까지 작성한 내용이 사라져요' },
+          ],
+          btns: [
+            { title: '머무르기', btnType: 'primaryOutline' },
+            { title: '나가기', btnType: 'primaryFilled' },
+          ],
+        });
 
-      return result === 'pressConfirm';
-    } else {
-      return window.confirm('임시 저장하지 않고 화면을 벗어나면 지금까지 작성한 내용이 사라져요');
+        return result === 'pressConfirm';
+      } else {
+        return window.confirm('임시 저장하지 않고 화면을 벗어나면 지금까지 작성한 내용이 사라져요');
+      }
+    }
+    // 수정
+    else {
+      if (service.isWebView) {
+        const result = await openConfirm({
+          title: [{ content: '이벤트 수정을 그만할까요?' }],
+          description: [{ content: '변경된 내용은 저장되지 않아요' }],
+          btns: [
+            { title: '계속 수정하기', btnType: 'primaryOutline' },
+            { title: '그만하기', btnType: 'primaryFilled' },
+          ],
+        });
+
+        return result === 'pressConfirm';
+      } else {
+        return window.confirm('이벤트 수정을 그만할까요?');
+      }
     }
   };
 

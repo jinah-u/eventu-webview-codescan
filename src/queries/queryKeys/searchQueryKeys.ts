@@ -4,14 +4,14 @@ import { SearchService } from '../../services/searchService';
 const searchService = new SearchService();
 
 const searchQueryKeys = createQueryKeys('event', {
-  getRecommendKeywords: () => ({
-    queryKey: ['search', 'getRecommendKeywords'],
-    queryFn: async () => await searchService.getRecommendKeywords(),
+  getRecommendKeywords: (displayDate: string) => ({
+    queryKey: ['search', 'getRecommendKeywords', displayDate],
+    queryFn: async () => await searchService.getRecommendKeywords(displayDate),
   }),
 
-  getPopularKeywords: () => ({
-    queryKey: ['search', 'getPopularKeywords'],
-    queryFn: async () => await searchService.getPopularKeywords(),
+  getPopularKeywords: (displayDate: string) => ({
+    queryKey: ['search', 'getPopularKeywords', displayDate],
+    queryFn: async () => await searchService.getPopularKeywords(displayDate),
   }),
 
   getKeywordById: (keywordId: number) => ({

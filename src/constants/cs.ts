@@ -1,4 +1,4 @@
-import { QnaStatus, QnaStatusCd, QnaWrite, Terms, TermsCd } from 'types/cs';
+import { CS } from 'types';
 
 export const TERMS_CD = {
   TERM_OF_USE: '302001',
@@ -7,7 +7,7 @@ export const TERMS_CD = {
   TERM_OF_MARKETING: '302004',
 } as const;
 
-export const TERMS_CD_DATA: { [key in TermsCd]: Terms } = {
+export const TERMS_CD_DATA: Record<CS.TermsCd, CS.Terms> = {
   '302001': {
     termsCd: '302001',
     termsTitle: '서비스 이용약관',
@@ -40,7 +40,7 @@ export const QNA_STATUS_CD = {
   REJECTED: '301003',
 } as const;
 
-export const QNA_STATUS_CD_DATA: { [key in QnaStatusCd]: QnaStatus } = {
+export const QNA_STATUS_CD_DATA: Record<CS.QnaStatusCd, CS.QnaStatus> = {
   '301001': {
     qnaStatusCd: '301001',
     label: '답변대기',
@@ -55,7 +55,7 @@ export const QNA_STATUS_CD_DATA: { [key in QnaStatusCd]: QnaStatus } = {
   },
 } as const;
 
-export const qnaWriteDefaultValues: QnaWrite = {
+export const qnaWriteDefaultValues: CS.QnaWrite = {
   questionTitle: '',
   questionContent: '',
   categoryId: 0,

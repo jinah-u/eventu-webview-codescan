@@ -3,7 +3,7 @@ import { Container, List, ListItem, styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { WinningAddress } from 'types/monthlyEvent';
+import { MonthlyEvent } from 'types';
 import {
   useGetMyAddress,
   useGetMyEventAddress,
@@ -12,9 +12,8 @@ import {
 import { useModal } from 'hooks';
 import { PostMessageService } from 'services';
 import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
-import { useCustomLocation } from '../../../hooks/useCustomLocation';
 import { useParams } from 'react-router-dom';
-import { TERMS_CD } from '../../../constants/cs';
+import { FixedBottomContainer } from 'components/containers/FixedContainer';
 
 const CheckboxLabel = styled('span')({
   display: 'block',
@@ -26,12 +25,8 @@ const Highlight = styled('span')({
   color: eventUColor.blue50,
 });
 
-const ButtonWrapper = styled(Container)(({ theme }) => ({
-  position: 'fixed',
-  bottom: '0',
-  padding: '4px 20px !important',
-  width: '100%',
-  backgroundColor: 'white',
+const ButtonWrapper = styled(FixedBottomContainer)(({ theme }) => ({
+  backgroundColor: theme.palette.white.main,
 }));
 
 const PostNumFieldWrapper = styled('div')({
@@ -51,7 +46,7 @@ const OpenPostButton = styled(EventUBtn)({
   lineHeight: '24px',
 });
 
-interface WinningAddressForm extends WinningAddress {
+interface WinningAddressForm extends MonthlyEvent.WinningAddress {
   isTermsCheck: boolean;
 }
 
@@ -68,7 +63,7 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
   const navigate = useCustomNavigate();
   const { applicantId = 0 } = useParams() as unknown as Params;
   const { data: winingAddress } = useGetMyEventAddress(applicantId);
-  const { data: myAddress, isLoading } = useGetMyAddress();
+  const { data: myAddress } = useGetMyAddress();
   const registerAddress = useRegisterWinningAddress();
   const { openConfirm, openAlert } = useModal(messageService);
   const {
@@ -80,7 +75,7 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
     mode: 'onChange',
   });
 
-  const onSubmit = async (data: WinningAddress) => {
+  const onSubmit = async (data: MonthlyEvent.WinningAddress) => {
     data.applicantId = applicantId;
     let confirm = false;
     if (messageService.isWebView) {

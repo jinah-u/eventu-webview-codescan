@@ -8,8 +8,8 @@ import { PostMessageService } from 'services';
 import attendance from 'assets/images/pages/benefit/item_attendance.png';
 import eventApply from 'assets/images/pages/benefit/item_event_apply.png';
 import feed from 'assets/images/pages/benefit/item_feed.png';
-import { missionStore } from '../../../stores';
-import useMissionQuery from '../../../queries/useMissionQuery';
+import { missionStore } from 'stores';
+import useMissionQuery from 'queries/useMissionQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import dayjs from 'dayjs';
 
@@ -115,6 +115,14 @@ const TodayOfMission = () => {
     if (code === '000000') {
       setInformationOfMission(result);
       await openTakePoint('missionAllComplete');
+
+      service.postMessage({
+        type: 'open-marketing-push',
+        payload: {
+          title: '매일 적립하는 포인트 혜택을 알려드려요!',
+          subTitle: '놓치면 아쉬운 신규 이벤트와 혜택을 푸시로 받아보세요',
+        },
+      });
     }
   };
   return (

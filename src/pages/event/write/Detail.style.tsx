@@ -1,4 +1,5 @@
 import { Container, styled } from '@mui/material';
+import { FixedBottomContainer } from 'components/containers/FixedContainer';
 
 export const PageContainer = styled(Container)`
   min-height: 100dvh;
@@ -23,12 +24,7 @@ export const Lifter = styled('div')`
   height: 84px;
 `;
 
-export const FooterContainer = styled(Container)`
-  position: fixed;
-  bottom: 0;
-  width: 100%;
-  height: 80px;
-  padding: 4px 20px 20px 20px !important;
+export const FooterContainer = styled(FixedBottomContainer)`
   background-color: ${({ theme }) => theme.palette.black2.main};
 `;
 

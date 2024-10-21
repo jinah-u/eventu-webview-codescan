@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { MagazineListRequest } from '../types/magazine';
+import { Magazine } from 'types';
 import benefitQueryKeys from './queryKeys/benefitQueryKeys';
 
-const useGetMagazineList = (params: MagazineListRequest) => {
+const useGetMagazineList = (params: Magazine.ListRequest) => {
   return useQuery({ ...benefitQueryKeys.getMagazineList(params) });
 };
 

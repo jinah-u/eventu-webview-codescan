@@ -1,17 +1,17 @@
 import EventCard from 'components/cards/EventCard';
-import ListContainer from '../../../components/lists/ListContainer';
+import { HomeList, HomeListHeader } from '../../../components/lists/homeList/HomeList';
 import { styled } from '@mui/material';
-import EventUTypography from 'components/typography/EventUTypography';
 import { useEffect, useState } from 'react';
-import { SearchEventResponse } from 'Search';
+import { Search } from 'types';
 import useSearchQuery from 'queries/useSearchQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import dayjs from 'dayjs';
 import { ReactComponent as ClockIcon } from 'assets/icons/ico_clock.svg';
+import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
+import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
 
 const EventContents = styled('div')({
   display: 'grid',
-  margin: '0 20px',
   gap: 16,
 });
 const Highlight = styled('span')(({ theme }) => ({
@@ -22,9 +22,9 @@ const Highlight = styled('span')(({ theme }) => ({
 const HomeEndlineEventList = () => {
   const navigate = useCustomNavigate();
 
-  const { mutateAsync: search } = useSearchQuery.useGetSearchResultQuery();
+  const { mutateAsync: search, isPending } = useSearchQuery.useGetSearchResultQuery();
   const [total, setTotal] = useState<number>(0);
-  const [eventList, setEventList] = useState<SearchEventResponse[]>();
+  const [eventList, setEventList] = useState<Search.SearchEventResponse[]>();
 
   useEffect(() => {
     search({
@@ -57,16 +57,24 @@ const HomeEndlineEventList = () => {
 
   return (
     <>
-      {!!eventList && eventList.length > 0 && (
-        <ListContainer
-          title={
-            <>
-              마감임박 이벤트 <Highlight>{Math.min(total, 9999)}</Highlight>건
-            </>
-          }
-          titleIcon={<ClockIcon />}
-          link="이벤트 보러가기"
-          onClickLink={() => navigate(`/event/endline`)}>
+      {isPending && (
+        <HomeList>
+          <HomeListHeaderSkeleton />
+          <EventCardListSkeleton listSize={3} isSearch />
+        </HomeList>
+      )}
+      {!isPending && !!eventList && eventList.length > 0 && (
+        <HomeList>
+          <HomeListHeader
+            title={
+              <>
+                마감임박 이벤트 <Highlight>{Math.min(total, 9999)}</Highlight>건
+              </>
+            }
+            titleIcon={<ClockIcon />}
+            link="이벤트 보러가기"
+            onClickLink={() => navigate(`/event/endline`)}
+          />
           <EventContents>
             {eventList.map(
               ({
@@ -105,7 +113,7 @@ const HomeEndlineEventList = () => {
               ),
             )}
           </EventContents>
-        </ListContainer>
+        </HomeList>
       )}
     </>
   );

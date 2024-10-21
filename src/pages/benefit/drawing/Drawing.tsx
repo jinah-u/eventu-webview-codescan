@@ -1,6 +1,5 @@
 import { List, ListItem, styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
-
 import { ReactComponent as PointIcon } from 'assets/icons/drawing_point.svg';
 import giftImg from 'assets/images/pages/gift2.png';
 import dayjs from 'dayjs';
@@ -11,13 +10,14 @@ import {
   useApplyDrawing,
   useGetDrawing,
   useGetDrawingWiningUnconfirmed,
-} from '../../../queries/useDrawingQuery';
-import usePointQuery from '../../../queries/usePointQuery';
-import { DrawingResponse } from '../../../types/drawing';
+} from 'queries/useDrawingQuery';
+import usePointQuery from 'queries/usePointQuery';
+import { Drawing as DrawingType } from 'types';
 import CompleteBottomSheet from './component/CompleteBottomSheet';
-import { PostMessageService } from '../../../services';
-import { useModal } from '../../../hooks';
-import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
+import { PostMessageService } from 'services';
+import { useModal } from 'hooks';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import { snackbarStore } from 'stores';
 
 const Container = styled('div')`
   padding: 20px;
@@ -73,6 +73,7 @@ const PointItem = styled(ListItem)`
 
 const Drawing = () => {
   const postMessageService = new PostMessageService();
+  const { openToSnackbar } = snackbarStore();
   const { openAlert } = useModal(postMessageService);
   const navigate = useCustomNavigate();
   const { data, refetch: refetchGetDrawing } = useGetDrawing();
@@ -82,9 +83,9 @@ const Drawing = () => {
   const { data: myPoint, refetch: refetchHavePoint } = useGetCurrentHavePoint();
   const [isOpenBottom, setIsOpenBottom] = useState(false);
   const [isOpenComplete, setIsOpenComplete] = useState(false);
-  const [drawingItem, setDrawingItem] = useState<DrawingResponse>();
+  const [drawingItem, setDrawingItem] = useState<DrawingType.Response>();
 
-  const openPointBottomSheet = (item: DrawingResponse) => {
+  const openPointBottomSheet = (item: DrawingType.Response) => {
     setDrawingItem(item);
     setIsOpenBottom(true);
   };
@@ -94,7 +95,6 @@ const Drawing = () => {
   };
 
   const openComplete = (quantity: number) => {
-    setIsOpenComplete(true);
     if (!drawingItem) return;
 
     apply
@@ -103,7 +103,11 @@ const Drawing = () => {
         applyQuantity: quantity,
       })
       .then(response => {
-        console.warn(response);
+        if (response.code !== '000000') {
+          openToSnackbar(response.messages.join('\n'));
+        } else {
+          setIsOpenComplete(true);
+        }
       })
       .finally(() => {
         refetchHavePoint();
@@ -154,7 +158,7 @@ const Drawing = () => {
             <div>원하는 경품을 응모해보세요!</div>
           </span>
           <span>
-            <img src={giftImg} style={{ height: '54px' }} />
+            <img src={giftImg} alt="경품 이미지" style={{ height: '54px' }} />
           </span>
         </SubTitle>
         <List>
@@ -163,8 +167,8 @@ const Drawing = () => {
               <PointCard
                 title={item.drawingNm}
                 nesesaryPoint={item.applyPoint}
-                numberOfApplied={item.totalApplyQuantity}
-                numberOfWinners={item.applyLimitQuantity}
+                numberOfApplied={item.applyLimitQuantity - item.totalApplyQuantity}
+                numberOfWinners={item.quantity}
                 endDt={dayjs(item.endDtm * 1000)}
                 image={item.imgUrl}
                 description={item.drawingNm}
@@ -204,7 +208,7 @@ const Drawing = () => {
             <>당첨자 선정은 추첨 방식으로 공정히 진행됩니다.</>,
             <>
               추첨 및 당첨자 안내는 마감일 기준 7일 이내에 당첨이력 조회 페이지를 통해 확인
-              가능하며,  미당첨일 시 당첨이력 조회 페이지에 노출되지 않습니다.
+              가능하며, 미당첨일 시 당첨이력 조회 페이지에 노출되지 않습니다.
             </>,
             <>
               당첨 상품이 5만 원을 초과하는 경우, 제세공과금(22%)은 당첨자 본인이 부담합니다.

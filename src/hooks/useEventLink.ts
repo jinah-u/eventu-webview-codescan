@@ -4,6 +4,7 @@ import usePostMessage from './usePostMessage.hook';
 import useAppStorage from './useAppStorage.hook';
 import dayjs from 'dayjs';
 import { eventUColor } from 'constants/colors';
+import { AppStorage } from 'types';
 
 const EVENT_LINK_STORAGE_KEY: AppStorage.StorageKey = 'eventLink';
 const EVENT_LINK_MODAL_OPEN_LIMIT = 2;

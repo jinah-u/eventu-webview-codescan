@@ -1,6 +1,7 @@
 import { PostMessageService } from 'services';
 import { messageStore } from 'stores';
 import { deferred } from 'utils';
+import { Message, Modal, ImageCrop } from 'types';
 
 const usePostMessage = (service: PostMessageService) => {
   /* 메시지 서비스 인스턴스 생성 */
@@ -54,10 +55,8 @@ const usePostMessage = (service: PostMessageService) => {
     service.postMessage({ type: 'file-down', payload });
     return createDeferredMessage<{ isSuccess: boolean }>();
   };
-  const requestLogin = () => {
-    const payload: Message.FileDownEvent = { url: '' };
-    service.postMessage({ type: 'log-in', payload });
-    return createDeferredMessage<{ accessToken: string }>();
+  const sendToError = (payload: Error) => {
+    service.postMessage<Error>({ type: 'error', payload });
   };
   return {
     route,
@@ -69,6 +68,7 @@ const usePostMessage = (service: PostMessageService) => {
     notification,
     shareSheet,
     fileDown,
+    sendToError,
   };
 };
 export default usePostMessage;
