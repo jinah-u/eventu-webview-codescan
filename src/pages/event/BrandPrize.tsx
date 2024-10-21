@@ -62,7 +62,7 @@ const BrandPrize = () => {
     const searchOptions: Search.SearchOptions = {
       index: 'keyword',
       queryType: 'brandPrize',
-      resultColumn: ['keyword_id', 'keyword_nm', 'thumbnail_img_url'],
+      resultColumn: ['keyword_id', 'keyword_nm', 'thumbnail_img_url', 'category_id'],
       timestamp: timestamp,
       categoryId: categoryId,
     };
@@ -125,9 +125,13 @@ const BrandPrize = () => {
                   <BrandPrizeItem
                     key={brandPrizeData.keyword_id}
                     title={brandPrizeData.keyword_nm}
-                    image={brandPrizeData.thumbnail_img_url}
+                    image={
+                      brandPrizeData.thumbnail_img_url ||
+                      keywordCategories.find(
+                        ({ keywordCategoryId }) => keywordCategoryId === brandPrizeData.category_id,
+                      )?.categoryImageUrl
+                    }
                     onClick={() => handleClickBrandPrizeItem(brandPrizeData.keyword_id)}
-                    categoryId={categoryId}
                   />
                 );
               })}
