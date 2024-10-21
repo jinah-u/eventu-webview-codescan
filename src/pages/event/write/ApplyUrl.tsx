@@ -30,11 +30,12 @@ const EventWriteApplyUrlPage = () => {
   const detailFormValues: Event.Write.DetailFormValues = location.state?.detailFormValues;
 
   const [isInfoBannerHidden, setIsInfoBannerHidden] = useState<boolean>(true);
-  const { control, handleSubmit, setError } = useForm<Event.Write.ApplyUrlFormValues>({
+  const { control, handleSubmit, setError, clearErrors } = useForm<Event.Write.ApplyUrlFormValues>({
     resolver: yupResolver(applyUrlFormSchema),
     mode: 'onSubmit',
-    reValidateMode: 'onChange',
+    reValidateMode: 'onSubmit',
     defaultValues: { ...applyUrlFormDefaultValues },
+    shouldFocusError: false,
   });
 
   // yup validate 성공 시
@@ -105,6 +106,7 @@ const EventWriteApplyUrlPage = () => {
                     }}
                     value={value}
                     onChange={ev => sanitizeApplyUrl(ev.target.value, onChange)}
+                    onFocus={() => clearErrors('eventApplyUrl')}
                     error={!!error}
                   />
                 </EventUField>
