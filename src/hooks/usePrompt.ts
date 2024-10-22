@@ -13,7 +13,7 @@ type Params = {
 
 const usePrompt = ({
   when,
-  message = '저장 버튼을 누루지 않으면 \n 변경사항이 반영되지 않아요',
+  message = '저장 버튼을 누르지 않으면 \n 변경사항이 반영되지 않아요',
   cancelButtonText = '취소',
   okButtonText = '나가기',
 }: Params) => {
