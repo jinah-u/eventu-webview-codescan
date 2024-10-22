@@ -13,8 +13,9 @@ import { snackbarStore } from 'stores';
 import { ReactComponent as InfoIcon } from 'assets/icons/ico_info.svg';
 import ShieldImgSrc from 'assets/images/list/shield_checked.png';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import { useCustomLocation } from 'hooks/useCustomLocation';
 import { useCheckSession } from 'queries/useMemberQuery';
+import { useSearchParams } from 'react-router-dom';
+import { parserUtils } from 'utils';
 
 /**
  * 이벤트 응모 URL 검사 페이지
@@ -24,10 +25,11 @@ const EventWriteApplyUrlPage = () => {
   useCheckSession(true);
 
   const navigate = useCustomNavigate();
-  const location = useCustomLocation();
+  const [searchParams] = useSearchParams();
   const { openToSnackbar } = snackbarStore();
 
-  const detailFormValues: Event.Write.DetailFormValues = location.state?.detailFormValues;
+  const initValues =
+    parserUtils.decode<Event.Write.DetailFormValues>(searchParams.get('initValues')) || {};
 
   const [isInfoBannerHidden, setIsInfoBannerHidden] = useState<boolean>(true);
   const { control, handleSubmit, setError, clearErrors } = useForm<Event.Write.ApplyUrlFormValues>({
@@ -39,18 +41,20 @@ const EventWriteApplyUrlPage = () => {
   });
 
   // yup validate 성공 시
-  const onFormValid = async ({ eventApplyUrl }: Event.Write.ApplyUrlFormValues) => {
-    try {
-      // 중복 확인
-      await applyUrlApiSchema.validate(eventApplyUrl);
-      // 작성 상세(step) 페이지로 이동
-      navigate(`/event/0/register/detail`, {
-        replace: true,
-        state: { detailFormValues: { ...detailFormValues, eventApplyUrl } },
+  const onFormValid = ({ eventApplyUrl }: Event.Write.ApplyUrlFormValues) => {
+    applyUrlApiSchema
+      .validate(eventApplyUrl)
+      .then(() => {
+        navigate(
+          `/event/0/register/detail?initValues=${parserUtils.encode({ ...initValues, eventApplyUrl })}`,
+          {
+            replace: true,
+          },
+        );
+      })
+      .catch(error => {
+        setError('eventApplyUrl', { message: error.message });
       });
-    } catch (ex: any) {
-      setError('eventApplyUrl', { message: ex.message });
-    }
   };
 
   // yup validate 실패 시
