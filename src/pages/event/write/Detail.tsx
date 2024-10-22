@@ -34,12 +34,11 @@ import { dateTimeUtils, fileUtils, parserUtils } from 'utils';
 import useDetailFormModal from './hook/useEventWriteModal';
 import useImgCrop from 'hooks/useImgCrop.hook';
 import KeywordControl from 'components/keywordControl/KeywordControl';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { detailFormDefaultValues as defaultValues, UPLOAD } from 'constants/eventWrite';
 import { Box } from '@mui/material';
 import { useTempSave } from 'hooks/useTempSave.hook';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import { useCustomLocation } from 'hooks/useCustomLocation';
 import dayjs from 'dayjs';
 import { TERMS_CD } from 'constants/cs';
 import { AnnouncementTypeButton } from './component/form-control/AnnouncementTypeButton';
@@ -47,13 +46,13 @@ import { AnnouncementTypeButton } from './component/form-control/AnnouncementTyp
 type Form = Event.Write.DetailFormValues;
 
 const EventWriteDetailPage = () => {
-  const location = useCustomLocation();
+  const [searchParams] = useSearchParams();
   const pathParams = useParams();
   const navigate = useCustomNavigate();
 
   const eventId = Number(pathParams.eventId) || 0;
   const isNew = eventId === 0;
-  const initValues: Form = location.state?.detailFormValues;
+  const initValues = parserUtils.decode<Form>(searchParams.get('initValues')) || {};
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const msgService = new PostMessageService();

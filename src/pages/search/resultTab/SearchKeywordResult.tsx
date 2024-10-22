@@ -8,6 +8,7 @@ import { SearchService } from 'services/searchService';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import SearchBrandSkeleton from 'components/skeletons/SearchBrandSkeleton';
 import searchStore from '../../../stores/search.store';
+import { eventStore } from 'stores';
 
 const SearchResultListContainer = styled('div')({
   marginTop: '102px',
@@ -32,6 +33,7 @@ const SearchKeywordResult = () => {
   const searchWordParam = searchParams.get('searchWord');
 
   const { timestamp } = searchStore();
+  const { keywordCategories } = eventStore();
 
   const searchService = new SearchService();
 
@@ -88,7 +90,12 @@ const SearchKeywordResult = () => {
                     key={brandPrizeData.keyword_id}
                     categoryNm={brandPrizeData.category_nm}
                     keywordNm={brandPrizeData.keyword_nm}
-                    thumbnailImgUrl={brandPrizeData.thumbnail_img_url}
+                    thumbnailImgUrl={
+                      brandPrizeData.thumbnail_img_url ||
+                      keywordCategories.find(
+                        ({ keywordCategoryId }) => keywordCategoryId === brandPrizeData.category_id,
+                      )?.categoryImageUrl
+                    }
                     onClick={() => goBrandPrizeDetailPage(brandPrizeData.keyword_id)}
                   />
                 );
