@@ -8,6 +8,7 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import SearchBrandSkeleton from 'components/skeletons/SearchBrandSkeleton';
 import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
 import searchStore from '../../../stores/search.store';
+import { eventStore } from 'stores';
 
 interface SearchTotalResultProps {
   handleClickTab: (activeTab: number) => void;
@@ -61,6 +62,7 @@ const SearchTotalResult = ({ handleClickTab, isPending }: SearchTotalResultProps
 
   const { totalBrandPrizeResults, totalEventResults, totalBrandPrizeCnt, totalEventCnt } =
     searchStore();
+  const { keywordCategories } = eventStore();
 
   const handleClickViewMoreBtn = (value: number) => {
     handleClickTab(value);
@@ -91,7 +93,13 @@ const SearchTotalResult = ({ handleClickTab, isPending }: SearchTotalResultProps
                       key={brandPrizeData.keyword_id}
                       categoryNm={brandPrizeData.category_nm}
                       keywordNm={brandPrizeData.keyword_nm}
-                      thumbnailImgUrl={brandPrizeData.thumbnail_img_url}
+                      thumbnailImgUrl={
+                        brandPrizeData.thumbnail_img_url ||
+                        keywordCategories.find(
+                          ({ keywordCategoryId }) =>
+                            keywordCategoryId === brandPrizeData.category_id,
+                        )?.categoryImageUrl
+                      }
                       onClick={() => goBrandPrizeDetailPage(brandPrizeData.keyword_id)}
                     />
                   );
