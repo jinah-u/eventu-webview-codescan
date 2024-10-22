@@ -45,10 +45,10 @@ const QnaDetailPage = () => {
             </EventUField>
             {!!qnaDetail.result.answerContent && (
               <EventUField light title="문의 답변">
-                <EventUTextarea
-                  disabled
-                  value={qnaDetail.result.answerContent}
-                  style={{ color: eventUColor.black90 }}
+                <S.AnswerContent
+                  dangerouslySetInnerHTML={{
+                    __html: qnaDetail.result.answerContent,
+                  }}
                 />
               </EventUField>
             )}
