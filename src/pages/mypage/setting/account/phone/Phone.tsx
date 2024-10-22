@@ -10,6 +10,7 @@ import { useModal } from '../../../../../hooks';
 const InputPhone = styled(EventUInput)`
   &:disabled {
       color: ${eventUColor.black90};
+      opacity: 1.0;
   },     
 `;
 
