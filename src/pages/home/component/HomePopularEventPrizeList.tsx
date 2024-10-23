@@ -67,7 +67,9 @@ const HomePopularEventPrizeList = () => {
                   width="100px"
                 />
               ))}
-              <HomeRoundedButton iconType="arrowRight" onClick={() => navigate(`/event/popular`)}>
+              <HomeRoundedButton
+                iconType="arrowRight"
+                onClick={() => navigate(`/event/popular/total`)}>
                 더보기
               </HomeRoundedButton>
             </ListContents>
