@@ -73,6 +73,7 @@ const EventWriteDetailPage = () => {
 
   const [shouldBlock, setShouldBlock] = useState<boolean>(false);
   const [currentStep, setCurrentStep] = useState<number>(1);
+
   const getSchemaByStep = (step: number) => {
     if (step === 1) return detailFormStep1Schema as ObjectSchema<Form>;
     if (step === 2) return detailFormStep2Schema as ObjectSchema<Form>;
@@ -94,34 +95,43 @@ const EventWriteDetailPage = () => {
   const isInitialMount = useRef<boolean>(true);
 
   const onFormValid: SubmitHandler<Form> = async submitValues => {
-    // 최종 제출이 아니면 다음 스탭으로 이동
-    if (currentStep < 3) {
-      return setCurrentStep(currentStep + 1);
-    }
-
     // 서버 유효성 검증
-    let fieldName: keyof Form = 'eventApplyUrl';
+    let fieldName: keyof Form | null;
     try {
-      if (initValues.eventApplyUrl !== submitValues.eventApplyUrl) {
-        await applyUrlApiSchema.validate(submitValues[fieldName]);
+      if ([1, 3].includes(currentStep)) {
+        if (initValues.eventApplyUrl !== submitValues.eventApplyUrl) {
+          fieldName = 'eventApplyUrl';
+          await applyUrlApiSchema.validate(submitValues[fieldName]);
+        }
+        fieldName = 'eventHost';
+        await banWordApiSchema.validate(submitValues[fieldName]);
       }
-      fieldName = 'eventHost';
-      await banWordApiSchema.validate(submitValues[fieldName]);
-      fieldName = 'eventNm';
-      await banWordApiSchema.validate(submitValues[fieldName]);
-      fieldName = 'eventHint';
-      await banWordApiSchema.validate(submitValues[fieldName]);
-      fieldName = 'eventContent';
-      await banWordApiSchema.validate(submitValues[fieldName]);
-      fieldName = 'keywordList';
-      await banWordApiSchema.validate(
-        submitValues[fieldName].map(keyword => keyword.keywordNm).join('\n'),
-      );
+      if ([2, 3].includes(currentStep)) {
+        fieldName = 'eventNm';
+        await banWordApiSchema.validate(submitValues[fieldName]);
+        fieldName = 'eventHint';
+        await banWordApiSchema.validate(submitValues[fieldName]);
+        fieldName = 'eventContent';
+        await banWordApiSchema.validate(submitValues[fieldName]);
+      }
+      if (currentStep === 3) {
+        fieldName = 'keywordList';
+        await banWordApiSchema.validate(
+          submitValues[fieldName].map(keyword => keyword.keywordNm).join('\n'),
+        );
+      }
     } catch (error) {
       if (error instanceof ValidationError) {
         setError(fieldName, { message: error.message });
         return onFormInvalid({ [fieldName]: fieldName });
+      } else {
+        throw error;
       }
+    }
+
+    // 최종 제출이 아니면 다음 스탭으로 이동
+    if (currentStep < 3) {
+      return setCurrentStep(currentStep + 1);
     }
 
     // 등록
