@@ -90,7 +90,6 @@ const ProductWrapper = styled(Box)`
 
 const ProductList = styled(List)`
   padding-top: 88px;
-  padding-bottom: 80px;
 `;
 
 const ProductListItem = styled(ListItem)`
@@ -145,7 +144,6 @@ const WinningList = () => {
         </HeaderText>
       </Header>
       {renderContent()}
-      <Footer>최대 50개까지만 조회 가능해요</Footer>
     </WinningHistoryContainer>
   );
 };
