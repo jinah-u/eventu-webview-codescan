@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router-dom';
 import SearchHeader from './component/SearchHeader';
 import { styled } from '@mui/material';
 import searchStore from '../../stores/search.store';
+import { useCheckSession } from 'queries/useMemberQuery';
 
 const SearchContiner = styled('div')<{ isBackColor: boolean }>(({ isBackColor, theme }) => ({
   minHeight: 'calc(100vh - 102px)',
@@ -12,6 +13,9 @@ const SearchContiner = styled('div')<{ isBackColor: boolean }>(({ isBackColor, t
 }));
 
 const Search = () => {
+  // 로그인 여부 확인
+  useCheckSession(true);
+
   const [searchParams] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
 

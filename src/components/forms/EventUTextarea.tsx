@@ -31,6 +31,9 @@ const S = {
       ':disabled': {
         color: theme.palette.black90.main,
         backgroundColor: theme.palette.black2.main,
+        opacity: 1,
+        '-webkit-opacity': 1,
+        '-webkit-text-fill-color': '#000',
       },
     },
   })),

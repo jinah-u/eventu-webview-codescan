@@ -106,6 +106,7 @@ const QnaWritePage = () => {
                         qnaCategories.result.list.find(category => category.categoryId === value)
                           ?.categoryTitle || '문의유형을 선택해주세요.'
                       }
+                      error={!!error}
                       onClick={async () => {
                         clearErrors('categoryId');
 
@@ -127,6 +128,7 @@ const QnaWritePage = () => {
                     <EventUHtmlSelect
                       {...field}
                       value={value}
+                      error={!!error}
                       onClick={() => clearErrors('categoryId')}
                       options={qnaCategories.result.list.map(category => ({
                         label: category.categoryTitle,
@@ -150,6 +152,7 @@ const QnaWritePage = () => {
                   <EventUTextarea
                     {...field}
                     placeholder="내용을 입력해주세요."
+                    error={!!error}
                     minRows={3}
                     maxLength={1000}
                     onFocus={() => clearErrors('questionContent')}

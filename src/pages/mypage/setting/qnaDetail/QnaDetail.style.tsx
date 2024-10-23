@@ -21,7 +21,9 @@ export const AnswerContent = styled('div')(({ theme }) => ({
   },
 }));
 
-export const FooterContainer = styled(FixedBottomContainer)(({ theme }) => ({}));
+export const FooterContainer = styled(FixedBottomContainer)(({ theme }) => ({
+  backgroundColor: theme.palette.white.main,
+}));
 
 export const AnswerStatus = styled('div')(({ theme }) => ({
   ...theme.typography.body1B,
