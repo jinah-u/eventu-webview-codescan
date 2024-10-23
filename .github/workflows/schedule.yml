@@ -3,7 +3,7 @@ run-name: ${{ github.repository }} at workDay 10:00 AM
 on:
   schedule:
     # UTC time, KST is UTC+9 'minute, hour, dayOfTheMonth, month, dayOfTheWeek'
-    - cron: '0 * * * 1-5'
+    - cron: "0 * * * 1-5"
 env:
   node_version: 20
   deploy_target: "development"
@@ -20,6 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { ref: develop }
 
       - uses: actions/setup-node@v4
         with:
