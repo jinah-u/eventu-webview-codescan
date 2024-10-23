@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   EventUBtn,
   EventUCheckbox,
@@ -91,6 +91,7 @@ const EventWriteDetailPage = () => {
     shouldFocusError: false,
   });
   const watchValues = useWatch<Form>({ control });
+  const isInitialMount = useRef<boolean>(true);
 
   const onFormValid: SubmitHandler<Form> = async submitValues => {
     // 최종 제출이 아니면 다음 스탭으로 이동
@@ -130,6 +131,7 @@ const EventWriteDetailPage = () => {
         registerEvent
           .mutateAsync({ formValues: submitValues })
           .then(async result => {
+            setShouldBlock(false);
             await tempSave.clear();
             await openAlertRegisterComplete();
             navigate(`/event/${result.eventId}`, { replace: true });
@@ -145,6 +147,7 @@ const EventWriteDetailPage = () => {
         modifyEvent
           .mutateAsync({ eventId, formValues: submitValues })
           .then(async () => {
+            setShouldBlock(false);
             await openAlertModifyComplete();
             navigate(-1);
           })
@@ -197,17 +200,14 @@ const EventWriteDetailPage = () => {
     return () => window.removeEventListener('wanna-go-back', onReceiveWannaGoBack);
   }, [isNew, shouldBlock, navigate, openConfirmOnBackPress, msgService]);
 
+  // 최초 진입 이후 폼 내용 변경 시 block
   useEffect(() => {
-    isNew && setShouldBlock(true);
-  }, [isNew, watchValues]);
-
-  // 썸네일 이미지 삭제 시
-  useEffect(() => {
-    if (!watchValues.eventImageFile) {
-      setValue('eventImageFileId', defaultValues.eventImageFileId);
-      setValue('eventThumbnailImageFileId', defaultValues.eventThumbnailImageFileId);
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+    } else {
+      setShouldBlock(true);
     }
-  }, [watchValues.eventImageFile, setValue]);
+  }, [watchValues]);
 
   return (
     <S.PageContainer>
@@ -286,6 +286,16 @@ const EventWriteDetailPage = () => {
                     <EventUPhotoPicker
                       {...field}
                       isLoading={uploadImages.isPending}
+                      onChange={v => {
+                        if (!v) {
+                          setValue('eventImageFileId', defaultValues.eventImageFileId);
+                          setValue(
+                            'eventThumbnailImageFileId',
+                            defaultValues.eventThumbnailImageFileId,
+                          );
+                        }
+                        field.onChange(v);
+                      }}
                       onClick={async () => {
                         clearErrors('eventImageFile');
 
