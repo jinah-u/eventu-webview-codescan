@@ -69,7 +69,15 @@ const AccountPhone = () => {
       if (messageService.isWebView) {
         await openAlert({
           title: [],
-          description: [{ content: '휴대폰번호 변경이 완료되었어요' }],
+          description: [
+            {
+              content: '휴대폰번호 변경이 완료되었어요',
+              fontSize: '18px',
+              color: eventUColor.black90,
+              fontFamily: 'Noto Sans KR',
+              fontWeight: '700',
+            },
+          ],
           btns: [{ title: '확인', btnType: 'primaryFilled' }],
         });
       } else {
