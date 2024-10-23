@@ -8,7 +8,7 @@ on:
 jobs:
   release:
     name: Release
-    runs-on: ubuntu-latest
+    runs-on: datau-runner
     permissions:
       contents: write
       issues: write
@@ -20,7 +20,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: 'yarn'
+          cache: "yarn"
       - run: yarn install --immutable --immutable-cache --check-cache # optional
       - run: yarn release
         env:
