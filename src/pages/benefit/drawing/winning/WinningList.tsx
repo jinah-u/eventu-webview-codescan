@@ -39,21 +39,6 @@ const HeaderText = styled('div')`
   line-height: 24px;
 `;
 
-const Footer = styled(Box)`
-  color: ${eventUColor.black50};
-  font-family: 'Noto Sans KR';
-  text-align: center;
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 24px;
-  background-color: ${eventUColor.white};
-  position: fixed;
-  bottom: 0;
-  padding: 20px;
-  width: 100%;
-`;
-
 const ProductImage = styled('img')`
   width: 72px;
   height: 72px;
