@@ -1,5 +1,5 @@
 name: Scheduled deploy on Develop
-run-name: ${{ github.repository }} at workDay 10:00 AM
+run-name: webview(develop) at workDay 10:00 AM
 on:
   schedule:
     # UTC time, KST is UTC+9 'minute, hour, dayOfTheMonth, month, dayOfTheWeek'
