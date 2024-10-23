@@ -3,7 +3,7 @@ run-name: webview(develop) at workDay 10:00 AM
 on:
   schedule:
     # UTC time, KST is UTC+9 'minute, hour, dayOfTheMonth, month, dayOfTheWeek'
-    - cron: "0 * * * 1-5"
+    - cron: "0 1 * * 1-5"
 env:
   node_version: 20
   deploy_target: "development"
@@ -65,11 +65,11 @@ jobs:
       # Set the target AKS cluster.
       - uses: Azure/aks-set-context@v3
         with:
-          cluster-name: ${{ env.deploy_target == 'production' && 'du-service-live-cluster' || 'du-service-dev-cluster' }}
-          resource-group: ${{ env.deploy_target == 'production' && 'RG-DU-SERVICE-LIVE-GROUP' || 'RG-DU-SERVICE-DEV-GROUP' }}
+          cluster-name: "du-service-dev-cluster"
+          resource-group: "RG-DU-SERVICE-DEV-GROUP"
 
       - uses: Azure/k8s-deploy@v5
         with:
           namespace: ${{ env.namespace  }}
-          manifests: ${{ env.deploy_target == 'production' && './deploy/live-dep.yaml' || './deploy/dev-dep.yaml' }}
+          manifests: "./deploy/dev-dep.yaml"
           images: ${{ env.docker_registry }}/datauniverse-lab/eventu/${{ env.image_name }}:v${{ github.run_number }}
