@@ -1,9 +1,9 @@
-name: scheduled-deploy
+name: Scheduled deploy on Develop
 run-name: ${{ github.repository }} at workDay 10:00 AM
 on:
   schedule:
     # UTC time, KST is UTC+9 'minute, hour, dayOfTheMonth, month, dayOfTheWeek'
-    - cron: "10 1 * * 1,2,3,4,5"
+    - cron: "20 1 * * 1-5"
 env:
   node_version: 20
   deploy_target: "development"
