@@ -325,37 +325,43 @@ const MyProfile = () => {
     const checkRegx = /^[a-zA-Z0-9가-힣]{2,12}$/;
 
     const size = nickname.length;
-    let isValid = true;
+    let _isValid = true;
 
     if (koreanRegex.test(nickname)) {
       if (size < 2 || size > 10) {
-        isValid = false;
+        _isValid = false;
       }
     }
 
     if (englishRegex.test(nickname)) {
       if (size < 6 || size > 12) {
-        isValid = false;
+        _isValid = false;
       }
     }
 
     if (koreanRegex.test(nickname) && alphanumericRegex.test(nickname)) {
       if (size < 6 || size > 12) {
-        isValid = false;
+        _isValid = false;
       }
     }
 
     if (numericRegex.test(nickname)) {
       if (size < 6 || size > 12) {
-        isValid = false;
+        _isValid = false;
+      }
+    }
+
+    if (alphanumericRegex.test(nickname)) {
+      if (size < 6 || size > 12) {
+        _isValid = false;
       }
     }
 
     if (!checkRegx.test(nickname)) {
-      isValid = false;
+      _isValid = false;
     }
 
-    if (!isValid) {
+    if (!_isValid) {
       return '사용불가한 닉네임이에요';
     }
     return undefined;
