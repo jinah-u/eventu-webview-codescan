@@ -7,7 +7,7 @@ import {
   EventUTextarea,
 } from 'components';
 import EventUHtmlSelect from 'components/forms/EventUHtmlSelect';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { PostMessageService } from 'services';
 import { CS } from 'types';
 import * as S from './QnaWrite.style';
@@ -17,6 +17,7 @@ import { qnaWriteFormSchema } from './schema';
 import useCsQuery from 'queries/useCsQuery';
 import { useModal } from 'hooks';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
 
 const QnaWritePage = () => {
   const msgService = new PostMessageService();
@@ -35,6 +36,8 @@ const QnaWritePage = () => {
     reValidateMode: 'onSubmit',
     shouldFocusError: false,
   });
+  const formValues = useWatch<CS.QnaWrite>({ control });
+  useObjectChangeObserver(formValues, ({ changedFieldName }) => clearErrors(changedFieldName));
 
   const onFormSubmit = async (qna: CS.QnaWrite) => {
     const isConfirm = isWebView
@@ -87,7 +90,6 @@ const QnaWritePage = () => {
                     placeholder="제목을 입력해주세요."
                     error={!!error}
                     maxLength={20}
-                    onFocus={() => clearErrors('questionTitle')}
                   />
                 </EventUField>
               )}
@@ -108,8 +110,6 @@ const QnaWritePage = () => {
                       }
                       error={!!error}
                       onClick={async () => {
-                        clearErrors('categoryId');
-
                         const selectOptions = qnaCategories.result.list.map(category => ({
                           label: category.categoryTitle,
                           value: category.categoryId,
@@ -129,7 +129,6 @@ const QnaWritePage = () => {
                       {...field}
                       value={value}
                       error={!!error}
-                      onClick={() => clearErrors('categoryId')}
                       options={qnaCategories.result.list.map(category => ({
                         label: category.categoryTitle,
                         value: category.categoryId,
@@ -155,7 +154,6 @@ const QnaWritePage = () => {
                     error={!!error}
                     minRows={3}
                     maxLength={1000}
-                    onFocus={() => clearErrors('questionContent')}
                   />
                 </EventUField>
               )}
@@ -165,11 +163,7 @@ const QnaWritePage = () => {
               control={control}
               render={({ field, fieldState: { error } }) => (
                 <EventUField error={!!error} descLeft={error?.message}>
-                  <EventUCheckbox
-                    {...field}
-                    label="개인정보 약관 동의"
-                    onClick={() => clearErrors('isAgree')}
-                  />
+                  <EventUCheckbox {...field} label="개인정보 약관 동의" />
                 </EventUField>
               )}
             />

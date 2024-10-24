@@ -10,22 +10,28 @@ import { getSearchOption, getTopKeywordList, isKeywordEquals } from './helper';
 import { debounce } from '@mui/material';
 import { parserUtils } from 'utils';
 import { Search, Keyword } from 'types';
+import { KeywordControlValue } from 'pages/event/write/schema';
 
 const KEYWORD_LIST_MAX_SIZE = 5;
 const SEARCH_DEBOUNCE_INTERVAL = 500;
 
 interface KeywordControlProps {
-  value: Keyword.Keyword[];
-  error?: boolean;
-  onChange?: (v: Keyword.Keyword[]) => any;
+  value: KeywordControlValue;
+  errorKeywordList?: boolean;
+  errorCandidateList?: boolean;
+  errorInput?: boolean;
+  onChange?: (value: KeywordControlValue) => any;
   onBlur?: () => any;
   onClick?: () => any;
 }
 
 const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
-  ({ value, error, onChange, onClick, onBlur }, forwardedRef) => {
+  (
+    { value, errorKeywordList, errorCandidateList, errorInput, onChange, onClick, onBlur },
+    forwardedRef,
+  ) => {
     // 키워드 목록
-    const [keywordList, setKeywordList] = useState<Keyword.Keyword[]>(value);
+    const [keywordList, setKeywordList] = useState<Keyword.Keyword[]>(value.keywordList);
     // 선택된 후보 키워드
     const [candidate, setCandidate] = useState<Keyword.Keyword>();
     // 후보 키워드 목록
@@ -155,9 +161,15 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
     }, [keywordList]);
 
     useEffect(() => {
-      onChange && onChange(keywordList);
-      onBlur && onBlur();
-    }, [keywordList, onBlur, onChange]);
+      if (onChange) {
+        if (
+          JSON.stringify(value) !==
+          JSON.stringify({ keywordList, candidateList, candidate, inputValue })
+        ) {
+          onChange({ keywordList, candidateList, candidate, inputValue });
+        }
+      }
+    }, [keywordList, candidateList, candidate, inputValue, onBlur, onChange, value]);
 
     /**
      * input의 show 상태가 변경되었을 때
@@ -213,7 +225,7 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
             <KeywordInputCompleted
               key={`${k.keywordNm}${k.keywordCategoryId}`}
               keyword={k}
-              error={error}
+              error={errorKeywordList}
               onClickDelete={handleClickDelete}
             />
           ))}
@@ -224,7 +236,7 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
               ref={inputRef}
               onChange={handleChangeInput}
               onBlur={handleBlurInput}
-              error={error}
+              error={errorInput}
               maxLength={30}
             />
           )}
@@ -235,7 +247,7 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
         {inputValue.length >= 2 && candidateList.length > 0 && (
           <KeywordCandidateList
             list={candidateList}
-            error={error}
+            error={errorCandidateList}
             onChange={handleClickCandidate}
           />
         )}

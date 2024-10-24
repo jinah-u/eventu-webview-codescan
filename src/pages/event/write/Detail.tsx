@@ -20,6 +20,7 @@ import {
   detailFormStep1Schema,
   detailFormStep2Schema,
   detailFormStep3Schema,
+  keywordBanWordApiSchema,
 } from './schema';
 import { eventStore, snackbarStore } from 'stores';
 import ChipRadio from '../../../components/radioGroup/ChipRadio';
@@ -42,6 +43,7 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import dayjs from 'dayjs';
 import { TERMS_CD } from 'constants/cs';
 import { AnnouncementTypeButton } from './component/form-control/AnnouncementTypeButton';
+import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
 
 type Form = Event.Write.DetailFormValues;
 
@@ -91,8 +93,12 @@ const EventWriteDetailPage = () => {
     defaultValues: { ...defaultValues, ...initValues },
     shouldFocusError: false,
   });
-  const watchValues = useWatch<Form>({ control });
+  const curFormValues = useWatch<Form>({ control });
   const isInitialMount = useRef<boolean>(true);
+
+  useObjectChangeObserver(curFormValues, ({ changedFieldName }) => {
+    clearErrors(changedFieldName as keyof Form);
+  });
 
   const onFormValid: SubmitHandler<Form> = async submitValues => {
     // 서버 유효성 검증
@@ -115,14 +121,14 @@ const EventWriteDetailPage = () => {
         await banWordApiSchema.validate(submitValues[fieldName]);
       }
       if (currentStep === 3) {
-        fieldName = 'keywordList';
-        await banWordApiSchema.validate(
-          submitValues[fieldName].map(keyword => keyword.keywordNm).join('\n'),
+        fieldName = 'keyword';
+        await keywordBanWordApiSchema.validate(
+          submitValues[fieldName].keywordList.map(keyword => keyword.keywordNm).join('\n'),
         );
       }
     } catch (error) {
       if (error instanceof ValidationError) {
-        setError(fieldName, { message: error.message });
+        setError(fieldName, { type: error.type, message: error.message });
         return onFormInvalid({ [fieldName]: fieldName });
       } else {
         throw error;
@@ -168,7 +174,6 @@ const EventWriteDetailPage = () => {
   };
 
   const onFormInvalid = (invalidFields: unknown) => {
-    openToSnackbar('필수 항목을 확인해주세요');
     const firstField = Object.keys(invalidFields as object)[0] as keyof Form;
     if (Object.keys(detailFormStep1Schema.fields).includes(firstField)) setCurrentStep(1);
     else if (Object.keys(detailFormStep2Schema.fields).includes(firstField)) setCurrentStep(2);
@@ -182,7 +187,7 @@ const EventWriteDetailPage = () => {
   // 임시 저장
   useEffect(() => {
     const onReceiveTempSave = async () => {
-      const result = await tempSave.set(watchValues as Form);
+      const result = await tempSave.set(curFormValues as Form);
       !!result && setShouldBlock(false);
       !!result
         ? openToSnackbar('임시 저장이 완료되었어요')
@@ -191,7 +196,7 @@ const EventWriteDetailPage = () => {
 
     window.addEventListener('temp-save', onReceiveTempSave);
     return () => window.removeEventListener('temp-save', onReceiveTempSave);
-  }, [watchValues, tempSave, openToSnackbar]);
+  }, [curFormValues, tempSave, openToSnackbar]);
 
   // 뒤로가기 방어
   useEffect(() => {
@@ -217,7 +222,7 @@ const EventWriteDetailPage = () => {
     } else {
       setShouldBlock(true);
     }
-  }, [watchValues]);
+  }, [curFormValues]);
 
   return (
     <S.PageContainer>
@@ -237,12 +242,7 @@ const EventWriteDetailPage = () => {
                   light
                   descLeft={error?.message}
                   error={!!error}>
-                  <EventUTextarea
-                    {...field}
-                    disabled={isNew}
-                    error={!!error}
-                    onFocus={() => clearErrors('eventApplyUrl')}
-                  />
+                  <EventUTextarea {...field} disabled={isNew} error={!!error} />
                 </EventUField>
               )}
             />
@@ -264,7 +264,6 @@ const EventWriteDetailPage = () => {
                           checked={String(e.value) === String(value)}
                           error={!!error}
                           ref={i === 0 ? ref : undefined}
-                          onClick={() => clearErrors('eventApplyPlatformId')}
                         />
                       ))}
                   </S.ApplyPlatformInputContainer>
@@ -282,7 +281,6 @@ const EventWriteDetailPage = () => {
                     error={!!error}
                     onChange={ev => onChange(parserUtils.trimSpecialChars(ev.target.value))}
                     maxLength={15}
-                    onFocus={() => clearErrors('eventHost')}
                   />
                 </EventUField>
               )}
@@ -307,8 +305,6 @@ const EventWriteDetailPage = () => {
                         field.onChange(v);
                       }}
                       onClick={async () => {
-                        clearErrors('eventImageFile');
-
                         const base64 = await openCropBase64({ width: 720, height: 800 });
                         if (!base64) return;
 
@@ -344,7 +340,6 @@ const EventWriteDetailPage = () => {
                         setValue('eventImageFileId', mainResult.result.fileId);
                         setValue('eventThumbnailImageFileId', thumbnailResult.result.fileId);
                       }}
-                      onClick={() => clearErrors('eventImageFile')}
                       error={!!error}
                     />
                   )}
@@ -376,8 +371,6 @@ const EventWriteDetailPage = () => {
                       placeholder={applyTypes.find(type => type.value === value)?.label}
                       selected={!!value}
                       onClick={async () => {
-                        clearErrors('eventApplyTypeId');
-
                         const result = await openSelectEventApplyTypeId(applyTypes, value);
                         field.onChange(result);
                       }}
@@ -389,7 +382,6 @@ const EventWriteDetailPage = () => {
                       {...field}
                       options={applyTypes}
                       value={value}
-                      onClick={() => clearErrors('eventApplyTypeId')}
                       error={!!error}
                     />
                   )}
@@ -412,7 +404,6 @@ const EventWriteDetailPage = () => {
                     placeholder="이벤트 제목을 작성해주세요"
                     error={!!error}
                     maxLength={30}
-                    onFocus={() => clearErrors('eventNm')}
                   />
                 </EventUField>
               )}
@@ -427,7 +418,6 @@ const EventWriteDetailPage = () => {
                     placeholder="정답 또는 힌트를 작성해주세요"
                     error={!!error}
                     maxLength={30}
-                    onFocus={() => clearErrors('eventHint')}
                   />
                 </EventUField>
               )}
@@ -448,7 +438,6 @@ const EventWriteDetailPage = () => {
                     value={value}
                     error={!!error}
                     maxLength={300}
-                    onFocus={() => clearErrors('eventContent')}
                   />
                 </EventUField>
               )}
@@ -460,14 +449,16 @@ const EventWriteDetailPage = () => {
             isExpanded={currentStep === 3}
             onClickHeader={handleClickCardHeader}>
             <Controller
-              name="keywordList"
+              name="keyword"
               control={control}
               render={({ field, fieldState: { error } }) => (
                 <EventUField title="이벤트 경품" light descLeft={error?.message} error={!!error}>
                   <KeywordControl
                     {...field}
-                    error={!!error}
-                    onClick={() => clearErrors('keywordList')}
+                    value={field.value}
+                    errorInput={error?.type === 'keyword-list-is-empty'}
+                    errorKeywordList={error?.type === 'includes-banword'}
+                    errorCandidateList={error?.type === 'category-is-not-selected'}
                   />
                 </EventUField>
               )}
@@ -476,16 +467,7 @@ const EventWriteDetailPage = () => {
               name="eventDtRange"
               control={control}
               render={({ field: { value, onChange, ref }, fieldState: { error } }) => (
-                <EventUField
-                  title="이벤트 기간"
-                  light
-                  descLeft={
-                    error &&
-                    (error.message ||
-                      (error as any).eventStartDt?.message ||
-                      (error as any).eventEndDt?.message)
-                  }
-                  error={!!error}>
+                <EventUField title="이벤트 기간" light descLeft={error?.message} error={!!error}>
                   <Box display="flex" gap="12px">
                     {msgService.isWebView && (
                       <>
@@ -494,11 +476,9 @@ const EventWriteDetailPage = () => {
                           selected={!!value.eventStartDt}
                           value={value.eventStartDt}
                           onClick={async () => {
-                            clearErrors('eventDtRange');
-
                             const result = await openDatePicker({
                               selectedDate: value.eventStartDt,
-                              enabledToDate: watchValues.eventDtRange?.eventEndDt,
+                              enabledToDate: curFormValues.eventDtRange?.eventEndDt,
                             });
                             !!result
                               ? onChange({ ...value, eventStartDt: result })
@@ -512,14 +492,12 @@ const EventWriteDetailPage = () => {
                           selected={!!value.eventEndDt}
                           value={value.eventEndDt}
                           onClick={async () => {
-                            clearErrors('eventDtRange');
-
                             const result = await openDatePicker({
                               selectedDate: value.eventEndDt,
-                              enabledFromDate: watchValues.eventDtRange?.eventStartDt
+                              enabledFromDate: curFormValues.eventDtRange?.eventStartDt
                                 ? dayjs
                                     .max(
-                                      dayjs(watchValues.eventDtRange.eventStartDt),
+                                      dayjs(curFormValues.eventDtRange.eventStartDt),
                                       dateTimeUtils.today(),
                                     )!
                                     .format()
@@ -536,7 +514,6 @@ const EventWriteDetailPage = () => {
                       <>
                         <EventUHtmlDatePicker
                           value={value?.eventStartDt}
-                          onClick={() => clearErrors('eventDtRange')}
                           onChange={({ target: { value: pickedValue } }) =>
                             onChange({ ...value, eventStartDt: pickedValue })
                           }
@@ -545,7 +522,6 @@ const EventWriteDetailPage = () => {
                         />
                         <EventUHtmlDatePicker
                           value={value?.eventEndDt}
-                          onClick={() => clearErrors('eventDtRange')}
                           onChange={({ target: { value: pickedValue } }) =>
                             onChange({ ...value, eventEndDt: pickedValue })
                           }
@@ -577,8 +553,6 @@ const EventWriteDetailPage = () => {
                           key={type.value}
                           selected={type.value === field.value}
                           onClick={() => {
-                            clearErrors('eventAnnouncementTypeId');
-
                             if (type.value === field.value) {
                               setValue('eventAnnouncementDt', defaultValues.eventAnnouncementDt);
                               field.onChange(0);
@@ -593,7 +567,7 @@ const EventWriteDetailPage = () => {
                 </EventUField>
               )}
             />
-            {!!watchValues.eventAnnouncementTypeId && (
+            {!!curFormValues.eventAnnouncementTypeId && (
               <Controller
                 name="eventAnnouncementDt"
                 control={control}
@@ -605,8 +579,6 @@ const EventWriteDetailPage = () => {
                         placeholder={value}
                         selected={!!value}
                         onClick={async () => {
-                          clearErrors('eventAnnouncementDt');
-
                           const result = await openDatePicker({
                             selectedDate: value,
                             enabledFromDate: dateTimeUtils.toDayYYYYMMDD(),
@@ -619,7 +591,6 @@ const EventWriteDetailPage = () => {
                         {...field}
                         value={value}
                         onChange={onChange}
-                        onClick={() => clearErrors('eventAnnouncementDt')}
                         error={!!error}
                       />
                     )}
@@ -634,7 +605,6 @@ const EventWriteDetailPage = () => {
                 <EventUField light descLeft={error?.message} error={!!error}>
                   <EventUCheckbox
                     {...field}
-                    onClick={() => clearErrors('isGuidelineChecked')}
                     label={
                       <S.Guideline>
                         <S.GuidelineBlue

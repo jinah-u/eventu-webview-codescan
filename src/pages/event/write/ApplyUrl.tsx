@@ -1,5 +1,5 @@
 import { EventUBtn, EventUField, EventUInput } from 'components';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import Event from 'types/event';
 import * as S from './ApplyUrl.style';
@@ -9,13 +9,13 @@ import { useState } from 'react';
 import { Box, Collapse } from '@mui/material';
 import ApplyUrlInfoBanner from './component/banner/ApplyUrlInfoBanner';
 import { eventUColor } from 'constants/colors';
-import { snackbarStore } from 'stores';
 import { ReactComponent as InfoIcon } from 'assets/icons/ico_info.svg';
 import ShieldImgSrc from 'assets/images/list/shield_checked.png';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useCheckSession } from 'queries/useMemberQuery';
 import { useSearchParams } from 'react-router-dom';
 import { parserUtils } from 'utils';
+import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
 
 /**
  * 이벤트 응모 URL 검사 페이지
@@ -26,7 +26,6 @@ const EventWriteApplyUrlPage = () => {
 
   const navigate = useCustomNavigate();
   const [searchParams] = useSearchParams();
-  const { openToSnackbar } = snackbarStore();
 
   const initValues =
     parserUtils.decode<Event.Write.DetailFormValues>(searchParams.get('initValues')) || {};
@@ -39,6 +38,8 @@ const EventWriteApplyUrlPage = () => {
     defaultValues: { ...applyUrlFormDefaultValues },
     shouldFocusError: false,
   });
+  const formValues = useWatch<Event.Write.ApplyUrlFormValues>({ control });
+  useObjectChangeObserver(formValues, ({ changedFieldName }) => clearErrors(changedFieldName));
 
   // yup validate 성공 시
   const onFormValid = ({ eventApplyUrl }: Event.Write.ApplyUrlFormValues) => {
@@ -55,11 +56,6 @@ const EventWriteApplyUrlPage = () => {
       .catch(error => {
         setError('eventApplyUrl', { message: error.message });
       });
-  };
-
-  // yup validate 실패 시
-  const onFormInvalid = () => {
-    openToSnackbar('필수 항목을 확인해주세요');
   };
 
   const sanitizeApplyUrl = (value: string, callback: (e: unknown) => unknown) => {
@@ -83,7 +79,7 @@ const EventWriteApplyUrlPage = () => {
 
   return (
     <S.PageContainer>
-      <form onSubmit={handleSubmit(onFormValid, onFormInvalid)}>
+      <form onSubmit={handleSubmit(onFormValid)}>
         <S.FormContentContainer>
           <Box marginTop="74px">
             <img src={ShieldImgSrc} width={86} height={86} alt="체크 아이콘" />
@@ -110,7 +106,6 @@ const EventWriteApplyUrlPage = () => {
                     }}
                     value={value}
                     onChange={ev => sanitizeApplyUrl(ev.target.value, onChange)}
-                    onFocus={() => clearErrors('eventApplyUrl')}
                     error={!!error}
                   />
                 </EventUField>
