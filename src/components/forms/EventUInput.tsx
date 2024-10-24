@@ -16,8 +16,11 @@ const EventUInput = styled('input')<EventUInputProps>(({ theme, error = false })
     border: `1px solid ${theme.palette.brand50.main}`,
   },
   ':disabled': {
-    color: theme.palette.black10.main,
+    color: theme.palette.black90.main,
     backgroundColor: theme.palette.black2.main,
+    opacity: 1,
+    '-webkit-opacity': 1,
+    '-webkit-text-fill-color': '#000',
   },
 }));
 export default EventUInput;

@@ -17,15 +17,15 @@ const HomeMonthlyEventList = () => {
   };
 
   return (
-    <HomeList>
+    <>
       {isLoading && (
-        <>
+        <HomeList>
           <HomeListHeaderSkeleton />
           <MonthlyEventSkeleton />
-        </>
+        </HomeList>
       )}
       {!isLoading && monthlyEvent && monthlyEvent.result && (
-        <>
+        <HomeList>
           <HomeListHeader title="매월 진행되는 경품 이벤트" titleIcon={<FireworkIcon />} />
           <MonthlyEventCard
             eventId={monthlyEvent.result.eventId}
@@ -35,10 +35,10 @@ const HomeMonthlyEventList = () => {
             onFinish={handleFinish}
             style={{ marginBottom: 16 }}
           />
-        </>
+          <OneClickComponentBanner />
+        </HomeList>
       )}
-      <OneClickComponentBanner />
-    </HomeList>
+    </>
   );
 };
 export default HomeMonthlyEventList;

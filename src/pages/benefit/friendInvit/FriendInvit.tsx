@@ -84,7 +84,7 @@ const FriendInvit = () => {
       if (data && data.result?.inviteCd) {
         await copyToClipboard(data.result.inviteCd);
       }
-      openToSnackbar('추천 코드가 복사되었습니다.');
+      openToSnackbar('추천 코드가 복사되었어요');
     } catch (err) {
       console.error(err);
       openToSnackbar('추천 코드가 복사가 실패되었습니다. 다시 시도해주세요.');
@@ -133,7 +133,7 @@ const FriendInvit = () => {
                 <S.InputContainer>
                   <EventUInput readOnly value={data.result?.inviteCd} />
                   <S.Btn type="button" onClick={handleCopyInviteCode}>
-                    복사
+                    복사하기
                   </S.Btn>
                 </S.InputContainer>
               </InputField>

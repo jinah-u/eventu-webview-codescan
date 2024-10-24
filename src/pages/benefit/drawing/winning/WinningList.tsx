@@ -39,21 +39,6 @@ const HeaderText = styled('div')`
   line-height: 24px;
 `;
 
-const Footer = styled(Box)`
-  color: ${eventUColor.black50};
-  font-family: 'Noto Sans KR';
-  text-align: center;
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 24px;
-  background-color: ${eventUColor.white};
-  position: fixed;
-  bottom: 0;
-  padding: 20px;
-  width: 100%;
-`;
-
 const ProductImage = styled('img')`
   width: 72px;
   height: 72px;
@@ -90,7 +75,6 @@ const ProductWrapper = styled(Box)`
 
 const ProductList = styled(List)`
   padding-top: 88px;
-  padding-bottom: 80px;
 `;
 
 const ProductListItem = styled(ListItem)`
@@ -145,7 +129,6 @@ const WinningList = () => {
         </HeaderText>
       </Header>
       {renderContent()}
-      <Footer>최대 50개까지만 조회 가능해요</Footer>
     </WinningHistoryContainer>
   );
 };

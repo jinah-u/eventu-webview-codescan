@@ -12,6 +12,17 @@ const TodayOfMissionPrimary = ({
   completed,
   handleOnClick,
 }: TodayOfMissionPrimaryProps) => {
+  const btnTxt = ({ disabled, completed }: { disabled: boolean; completed: boolean }) => {
+    if (completed) {
+      return '내일 다시 만나요';
+    } else {
+      if (disabled) {
+        return '완료 보상받기';
+      } else {
+        return '완료 보상받기';
+      }
+    }
+  };
   return (
     <C.PrimaryContainer>
       <C.HeadBox>
@@ -25,8 +36,7 @@ const TodayOfMissionPrimary = ({
           fullWidth
           disabled={disabled || completed}
           onClick={handleOnClick}>
-          오늘의 미션 완료하기
-          {completed && <S.CheckIcon />}
+          {btnTxt({ disabled: disabled || completed, completed })}
         </EventUBtn>
       </C.PrimaryInteractionContainer>
     </C.PrimaryContainer>

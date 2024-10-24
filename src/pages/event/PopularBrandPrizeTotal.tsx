@@ -6,6 +6,7 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import dayjs from 'dayjs';
 import dateTimeUtils from '../../utils/dateTimeUtils';
 import { eventStore } from 'stores';
+import { useCheckSession } from 'queries/useMemberQuery';
 
 const PopularBrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -20,6 +21,9 @@ const ListContents = styled('div')({
 });
 
 const PopularBrandPrizeTotal = () => {
+  // 로그인 여부 확인
+  useCheckSession(true);
+
   const navigate = useCustomNavigate();
   const { keywordCategories } = eventStore();
 

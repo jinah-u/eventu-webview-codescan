@@ -15,6 +15,7 @@ import { useCustomNavigate } from '../../hooks/useCustomNavigate';
 import TrackingService from '../../services/trackingService';
 import dateTimeUtils from '../../utils/dateTimeUtils';
 import { eventStore } from 'stores';
+import { useCheckSession } from 'queries/useMemberQuery';
 
 const PopularBrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -48,6 +49,9 @@ const DivideLine = styled(Divider)({
 });
 
 const PopularBrandPrize = () => {
+  // 로그인 여부 확인
+  useCheckSession(true);
+
   const [searchParams] = useSearchParams();
   const navigate = useCustomNavigate();
   const webNavigate = useNavigate();
