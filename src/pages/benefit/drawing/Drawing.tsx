@@ -4,8 +4,7 @@ import { ReactComponent as PointIcon } from 'assets/icons/drawing_point.svg';
 import giftImg from 'assets/images/pages/gift2.png';
 import dayjs from 'dayjs';
 import { ExplainFooter, PointCard } from 'components';
-import PotinBottomSheet from './component/PotinBottomSheet';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import {
   useApplyDrawing,
   useGetDrawing,
@@ -13,7 +12,6 @@ import {
 } from 'queries/useDrawingQuery';
 import usePointQuery from 'queries/usePointQuery';
 import { Drawing as DrawingType } from 'types';
-import CompleteBottomSheet from './component/CompleteBottomSheet';
 import { PostMessageService } from 'services';
 import { useModal } from 'hooks';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
@@ -81,32 +79,21 @@ const Drawing = () => {
   const apply = useApplyDrawing();
   const { useGetCurrentHavePoint } = usePointQuery();
   const { data: myPoint, refetch: refetchHavePoint } = useGetCurrentHavePoint();
-  const [isOpenBottom, setIsOpenBottom] = useState(false);
-  const [isOpenComplete, setIsOpenComplete] = useState(false);
-  const [drawingItem, setDrawingItem] = useState<DrawingType.Response>();
 
-  const openPointBottomSheet = (item: DrawingType.Response) => {
-    setDrawingItem(item);
-    setIsOpenBottom(true);
-  };
-
-  const closePointBottomSheet = () => {
-    setIsOpenBottom(false);
-  };
-
-  const openComplete = (quantity: number) => {
-    if (!drawingItem) return;
-
+  const applyDrawing = (drawingId: number, quantity: number) => {
     apply
       .mutateAsync({
-        drawingId: drawingItem.drawingId,
+        drawingId: drawingId,
         applyQuantity: quantity,
       })
       .then(response => {
-        if (response.code !== '000000') {
-          openToSnackbar(response.messages.join('\n'));
+        if (response.code === '000000') {
+          postMessageService.postMessage({
+            type: 'open-point-card-complete',
+            payload: {},
+          });
         } else {
-          setIsOpenComplete(true);
+          openToSnackbar(response.messages.join('\n'));
         }
       })
       .finally(() => {
@@ -115,8 +102,28 @@ const Drawing = () => {
       });
   };
 
-  const closeComplete = () => {
-    setIsOpenComplete(false);
+  const applyListener = (e: Event) => {
+    const event = e as CustomEvent<{ drawingId: number; quantity: number }>;
+    const drawingId = event.detail.drawingId;
+    const quantity = event.detail.quantity;
+
+    applyDrawing(drawingId, quantity);
+  };
+
+  const openPointBottomSheet = (item: DrawingType.Response) => {
+    if (item.applyPoint > myPoint.result.point) {
+      openToSnackbar('보유 포인트가 부족해요');
+      return;
+    }
+    window.eventTarget.removeEventListener('open-point-card', applyListener);
+    postMessageService.postMessage({
+      type: 'open-point-card',
+      payload: {
+        drawingId: item.drawingId,
+      },
+    });
+
+    window.eventTarget.addEventListener('open-point-card', applyListener, { once: true });
   };
 
   useEffect(() => {
@@ -229,17 +236,6 @@ const Drawing = () => {
           ]}
         />
       </Container>
-      <PotinBottomSheet
-        title={drawingItem?.drawingNm || ''}
-        myTotalPoint={myPoint?.result.point || 0}
-        maxApplyCnt={drawingItem?.applyLimitQuantity || 0}
-        totalApplyCnt={drawingItem?.totalApplyQuantity || 0}
-        applyPoint={drawingItem?.applyPoint || 0}
-        open={isOpenBottom}
-        onApply={openComplete}
-        onClose={closePointBottomSheet}
-      />
-      <CompleteBottomSheet open={isOpenComplete} onClose={closeComplete} />
     </>
   );
 };

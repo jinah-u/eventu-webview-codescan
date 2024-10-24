@@ -43,7 +43,9 @@ namespace Message {
     | 'dont-go-back'
     | 'profile-image'
     | 'page-block'
-    | 'page-unblock';
+    | 'page-unblock'
+    | 'open-point-card'
+    | 'open-point-card-complete';
 
   export interface InitEvent {
     webViewHeight: number;
