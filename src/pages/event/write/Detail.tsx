@@ -174,7 +174,6 @@ const EventWriteDetailPage = () => {
   };
 
   const onFormInvalid = (invalidFields: unknown) => {
-    openToSnackbar('필수 항목을 확인해주세요');
     const firstField = Object.keys(invalidFields as object)[0] as keyof Form;
     if (Object.keys(detailFormStep1Schema.fields).includes(firstField)) setCurrentStep(1);
     else if (Object.keys(detailFormStep2Schema.fields).includes(firstField)) setCurrentStep(2);
