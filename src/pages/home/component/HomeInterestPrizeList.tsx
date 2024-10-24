@@ -38,7 +38,7 @@ const HomeInterestPrizeList = () => {
       )}
       {!isLoading && data && (
         <HomeList>
-          <HomeListHeader title="내가 관심있는 브랜드경품" titleIcon={<ThumbupIcon />} />
+          <HomeListHeader title="내가 관심있는 브랜드/경품" titleIcon={<ThumbupIcon />} />
           <S.Content>
             {data.map(({ keywordNm, thumbnailImageUrl, keywordId, keywordCategoryId }) => (
               <BrandPrizeItem
