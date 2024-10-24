@@ -3,7 +3,7 @@ run-name: webview(develop) at workDay 10:00 AM
 on:
   schedule:
     # UTC time, KST is UTC+9 'minute, hour, dayOfTheMonth, month, dayOfTheWeek'
-    - cron: "0 * * * 1-5"
+    - cron: "0 1 * * 1-5"
 env:
   node_version: 20
   deploy_target: "development"
