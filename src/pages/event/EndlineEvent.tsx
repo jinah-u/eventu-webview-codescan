@@ -14,6 +14,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { eventStore } from 'stores';
 import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
 import TopBannerSkeleton from 'components/skeletons/TopBannerSkeleton';
+import { useCheckSession } from 'queries/useMemberQuery';
 
 const EndlineEventContainer = styled('div')(({ theme }) => ({
   minHeight: '100vh',
@@ -35,6 +36,9 @@ const EventItemsWrapper = styled('div')({
 });
 
 const EndlineEvent = () => {
+  // 로그인 여부 확인
+  useCheckSession(true);
+
   const navigate = useCustomNavigate();
   const [searchParams] = useSearchParams();
   const webNavigate = useNavigate();
