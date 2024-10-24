@@ -9,7 +9,6 @@ import { useState } from 'react';
 import { Box, Collapse } from '@mui/material';
 import ApplyUrlInfoBanner from './component/banner/ApplyUrlInfoBanner';
 import { eventUColor } from 'constants/colors';
-import { snackbarStore } from 'stores';
 import { ReactComponent as InfoIcon } from 'assets/icons/ico_info.svg';
 import ShieldImgSrc from 'assets/images/list/shield_checked.png';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
@@ -26,7 +25,6 @@ const EventWriteApplyUrlPage = () => {
 
   const navigate = useCustomNavigate();
   const [searchParams] = useSearchParams();
-  const { openToSnackbar } = snackbarStore();
 
   const initValues =
     parserUtils.decode<Event.Write.DetailFormValues>(searchParams.get('initValues')) || {};
@@ -57,11 +55,6 @@ const EventWriteApplyUrlPage = () => {
       });
   };
 
-  // yup validate 실패 시
-  const onFormInvalid = () => {
-    openToSnackbar('필수 항목을 확인해주세요');
-  };
-
   const sanitizeApplyUrl = (value: string, callback: (e: unknown) => unknown) => {
     let newValue = value;
     newValue = newValue.replaceAll(' ', '');
@@ -83,7 +76,7 @@ const EventWriteApplyUrlPage = () => {
 
   return (
     <S.PageContainer>
-      <form onSubmit={handleSubmit(onFormValid, onFormInvalid)}>
+      <form onSubmit={handleSubmit(onFormValid)}>
         <S.FormContentContainer>
           <Box marginTop="74px">
             <img src={ShieldImgSrc} width={86} height={86} alt="체크 아이콘" />
