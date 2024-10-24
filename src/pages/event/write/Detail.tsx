@@ -468,16 +468,7 @@ const EventWriteDetailPage = () => {
               name="eventDtRange"
               control={control}
               render={({ field: { value, onChange, ref }, fieldState: { error } }) => (
-                <EventUField
-                  title="이벤트 기간"
-                  light
-                  descLeft={
-                    error &&
-                    (error.message ||
-                      (error as any).eventStartDt?.message ||
-                      (error as any).eventEndDt?.message)
-                  }
-                  error={!!error}>
+                <EventUField title="이벤트 기간" light descLeft={error?.message} error={!!error}>
                   <Box display="flex" gap="12px">
                     {msgService.isWebView && (
                       <>

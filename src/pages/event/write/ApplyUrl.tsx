@@ -1,5 +1,5 @@
 import { EventUBtn, EventUField, EventUInput } from 'components';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import Event from 'types/event';
 import * as S from './ApplyUrl.style';
@@ -15,6 +15,7 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useCheckSession } from 'queries/useMemberQuery';
 import { useSearchParams } from 'react-router-dom';
 import { parserUtils } from 'utils';
+import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
 
 /**
  * 이벤트 응모 URL 검사 페이지
@@ -37,6 +38,8 @@ const EventWriteApplyUrlPage = () => {
     defaultValues: { ...applyUrlFormDefaultValues },
     shouldFocusError: false,
   });
+  const formValues = useWatch<Event.Write.ApplyUrlFormValues>({ control });
+  useObjectChangeObserver(formValues, ({ changedFieldName }) => clearErrors(changedFieldName));
 
   // yup validate 성공 시
   const onFormValid = ({ eventApplyUrl }: Event.Write.ApplyUrlFormValues) => {
@@ -103,7 +106,6 @@ const EventWriteApplyUrlPage = () => {
                     }}
                     value={value}
                     onChange={ev => sanitizeApplyUrl(ev.target.value, onChange)}
-                    onFocus={() => clearErrors('eventApplyUrl')}
                     error={!!error}
                   />
                 </EventUField>
