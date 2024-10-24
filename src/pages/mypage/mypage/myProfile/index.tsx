@@ -244,7 +244,9 @@ const MyProfile = () => {
           }
         } else {
           const errorMsg = response.messages.at(0) || '일시적인 에러가 발생했습니다.';
-          if (postMessageService.isWebView) {
+          openToSnackbar(errorMsg);
+          /*if (postMessageService.isWebView) {
+
             await openAlert({
               title: [],
               description: [
@@ -260,7 +262,7 @@ const MyProfile = () => {
             });
           } else {
             alert(errorMsg);
-          }
+          }*/
         }
       })
       .catch(async reason => {
