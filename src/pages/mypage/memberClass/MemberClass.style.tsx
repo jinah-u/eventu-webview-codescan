@@ -94,6 +94,7 @@ export const ClassGridItemBox = styled('button')<MemberClassHighlight & { url: s
     alignItems: 'center',
     justifyContent: 'end',
     padding: 0,
+    isolation: 'isolate',
   }),
 );
 export const UpperImgBox = styled('div')({

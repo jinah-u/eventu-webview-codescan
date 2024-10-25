@@ -69,7 +69,7 @@ export class InformationOfMemberClass implements InformationOfMemberClassInterfa
 const MemberClass = () => {
   const { useGetInformationOfMemberClass } = usePointQuery();
   const [information, setInformation] = useState<InformationOfMemberClass>(
-    new InformationOfMemberClass(116, [
+    new InformationOfMemberClass(0, [
       {
         memberClassId: 1,
         memberClassCode: 1,
@@ -81,7 +81,7 @@ const MemberClass = () => {
       {
         memberClassId: 2,
         memberClassCode: 2,
-        minRequirementPoint: 50,
+        minRequirementPoint: 500,
         writeApplyMultiple: 1.1,
         registerDtm: '2021-01-01',
         memberId: 1,
@@ -89,7 +89,7 @@ const MemberClass = () => {
       {
         memberClassId: 3,
         memberClassCode: 3,
-        minRequirementPoint: 200,
+        minRequirementPoint: 2000,
         writeApplyMultiple: 1.2,
         registerDtm: '2021-01-01',
         memberId: 1,
@@ -97,7 +97,7 @@ const MemberClass = () => {
       {
         memberClassId: 4,
         memberClassCode: 4,
-        minRequirementPoint: 500,
+        minRequirementPoint: 5000,
         writeApplyMultiple: 1.3,
         registerDtm: '2021-01-01',
         memberId: 1,
@@ -105,7 +105,7 @@ const MemberClass = () => {
       {
         memberClassId: 5,
         memberClassCode: 5,
-        minRequirementPoint: 1000,
+        minRequirementPoint: 10000,
         writeApplyMultiple: 1.4,
         registerDtm: '2021-01-01',
         memberId: 1,
@@ -113,7 +113,7 @@ const MemberClass = () => {
       {
         memberClassId: 6,
         memberClassCode: 6,
-        minRequirementPoint: 3000,
+        minRequirementPoint: 30000,
         writeApplyMultiple: 1.5,
         registerDtm: '2021-01-01',
         memberId: 1,
@@ -121,7 +121,7 @@ const MemberClass = () => {
       {
         memberClassId: 7,
         memberClassCode: 7,
-        minRequirementPoint: 5000,
+        minRequirementPoint: 50000,
         writeApplyMultiple: 1.6,
         registerDtm: '2021-01-01',
         memberId: 1,
@@ -129,16 +129,16 @@ const MemberClass = () => {
       {
         memberClassId: 8,
         memberClassCode: 8,
-        minRequirementPoint: 10000,
-        writeApplyMultiple: 1.7,
+        minRequirementPoint: 100000,
+        writeApplyMultiple: 1.8,
         registerDtm: '2021-01-01',
         memberId: 1,
       },
       {
         memberClassId: 9,
         memberClassCode: 9,
-        minRequirementPoint: 25000,
-        writeApplyMultiple: 1.8,
+        minRequirementPoint: 250000,
+        writeApplyMultiple: 2.0,
         registerDtm: '2021-01-01',
         memberId: 1,
       },
