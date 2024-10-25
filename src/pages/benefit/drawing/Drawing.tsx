@@ -174,7 +174,7 @@ const Drawing = () => {
               <PointCard
                 title={item.drawingNm}
                 nesesaryPoint={item.applyPoint}
-                numberOfApplied={item.applyLimitQuantity - item.totalApplyQuantity}
+                numberOfApplied={item.totalApplyQuantity}
                 numberOfWinners={item.quantity}
                 endDt={dayjs(item.endDtm * 1000)}
                 image={item.imgUrl}
