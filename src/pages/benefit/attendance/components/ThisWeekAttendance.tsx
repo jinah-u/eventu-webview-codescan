@@ -7,6 +7,7 @@ interface ThisWeekAttendanceProps {
   attendanceCount?: number;
   isTodayCompleted?: boolean;
   attendanceClick?: () => void;
+  isLoading?: boolean;
 }
 
 const Container = styled(PrimaryInteractionContainer)`
@@ -24,6 +25,7 @@ const ThisWeekAttendance = ({
   attendanceCount = 0,
   isTodayCompleted = true,
   attendanceClick,
+  isLoading = true,
 }: ThisWeekAttendanceProps) => {
   return (
     <Container>
@@ -36,7 +38,7 @@ const ThisWeekAttendance = ({
           fullWidth
           onClick={attendanceClick}
           disabled={isTodayCompleted}>
-          출석하기
+          {isLoading ? '출석하기' : isTodayCompleted ? '출석완료' : '출석하기'}
         </EventUBtn>
       </ButtonWrapper>
     </Container>

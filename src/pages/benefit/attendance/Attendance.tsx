@@ -27,7 +27,7 @@ const Attendance = () => {
   const { openTakePoint } = useModal(service);
   const { informationOfAttendance, setAttendance } = attendanceStore(state => state);
   const { useGetInformationOfAttendance, useRequestTodayOfAttendance } = useAttendanceQuery();
-  const { data } = useGetInformationOfAttendance(dayjs().unix());
+  const { data, isLoading } = useGetInformationOfAttendance(dayjs().unix());
   useEffect(() => {
     if (data?.result) {
       setAttendance(data.result);
@@ -58,6 +58,7 @@ const Attendance = () => {
           attendanceCount={informationOfAttendance.attendanceCount}
           isTodayCompleted={informationOfAttendance.attendanceToday}
           attendanceClick={handleAttendanceClick}
+          isLoading={isLoading}
         />
       </HeadBox>
       <C.Container>
