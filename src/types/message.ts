@@ -97,6 +97,13 @@ namespace Message {
   export interface FileDownEvent {
     url: string;
   }
+  export interface ToastEvent {
+    text: string;
+    text1?: string;
+    text2?: string;
+    url?: string;
+    position?: 'top' | 'bottom';
+  }
   export type MessagePayloadType =
     | InitEvent
     | RouteEvent
@@ -109,7 +116,8 @@ namespace Message {
     | AuthorizationEvent
     | DeepLinkEvent
     | LoadingEvent
-    | ShareSheetEvent;
+    | ShareSheetEvent
+    | ToastEvent;
   export type MessageOption = { isAsync: boolean };
   export interface MessageData<PayloadType> {
     type: MessageType;
