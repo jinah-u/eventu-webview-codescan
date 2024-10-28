@@ -97,13 +97,6 @@ const FeedCard = ({ event, interestDatas, setInterestDatas }: FeedCardProps) => 
 
   const { mutateAsync: setInterest } = useEventQuery.useSetEventInterestQuery(eventId);
 
-  const joinKeywords = (keywords: string[]) => {
-    let str = keywords[0];
-    if (keywords.length >= 2) str = str + ' · ' + keywords[1];
-    if (keywords.length === 3) str = str + ' · ' + keywords[2];
-    return str;
-  };
-
   let clickTimeout: any = null;
 
   const handleCardClick = () => {
@@ -185,7 +178,7 @@ const FeedCard = ({ event, interestDatas, setInterestDatas }: FeedCardProps) => 
             </InterestBtn>
           </BottomLine>
           <BottomLine>
-            <TextLine>{keywords && joinKeywords(keywords)}</TextLine>
+            <TextLine>{keywords && keywords.slice(0, 2).join(' · ')}</TextLine>
           </BottomLine>
         </BottomContainer>
       </FeedCardContainer>
