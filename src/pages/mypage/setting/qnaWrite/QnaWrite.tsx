@@ -37,9 +37,11 @@ const QnaWritePage = () => {
     shouldFocusError: false,
   });
   const formValues = useWatch<CS.QnaWrite>({ control });
-  useObjectChangeObserver(formValues, ({ changedFieldName }) => clearErrors(changedFieldName));
+  useObjectChangeObserver(formValues, ({ changedFieldName }) => {
+    clearErrors(changedFieldName);
+  });
 
-  const onFormSubmit = async (qna: CS.QnaWrite) => {
+  const onFormValid = async (qna: CS.QnaWrite) => {
     const isConfirm = isWebView
       ? (await openConfirm({
           title: [{ content: '1:1 문의를 접수하시겠어요?' }],
@@ -75,10 +77,16 @@ const QnaWritePage = () => {
     }
   };
 
+  const onFormInvalid = async (invalidFields: unknown) => {
+    const firstFieldName = Object.keys(invalidFields as object)[0] as keyof CS.QnaWrite;
+    const firstField = document.getElementsByName(firstFieldName)[0];
+    firstField.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
     <S.Container>
       {!!qnaCategories && (
-        <form onSubmit={handleSubmit(onFormSubmit)}>
+        <form onSubmit={handleSubmit(onFormValid, onFormInvalid)}>
           <S.ContentContainer>
             <Controller
               name="questionTitle"
