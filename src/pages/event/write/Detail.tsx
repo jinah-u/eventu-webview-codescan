@@ -472,9 +472,12 @@ const EventWriteDetailPage = () => {
                           selected={!!value.eventStartDt}
                           value={value.eventStartDt}
                           onClick={async () => {
+                            const selectedDate = value.eventStartDt || '';
+                            const enabledToDate = curFormValues.eventDtRange.eventEndDt || '';
+
                             const result = await openDatePicker({
-                              selectedDate: value.eventStartDt,
-                              enabledToDate: curFormValues.eventDtRange?.eventEndDt,
+                              selectedDate,
+                              enabledToDate,
                             });
                             !!result
                               ? onChange({ ...value, eventStartDt: result })
@@ -488,16 +491,17 @@ const EventWriteDetailPage = () => {
                           selected={!!value.eventEndDt}
                           value={value.eventEndDt}
                           onClick={async () => {
+                            const selectedDate = value.eventEndDt || '';
+                            const enabledFromDate = dayjs
+                              .max(
+                                (dayjs(curFormValues.eventDtRange.eventStartDt, 'YYYY.MM.DD'),
+                                dateTimeUtils.today()),
+                              )
+                              .format('YYYY.MM.DD');
+
                             const result = await openDatePicker({
-                              selectedDate: value.eventEndDt,
-                              enabledFromDate: curFormValues.eventDtRange?.eventStartDt
-                                ? dayjs
-                                    .max(
-                                      dayjs(curFormValues.eventDtRange.eventStartDt),
-                                      dateTimeUtils.today(),
-                                    )!
-                                    .format()
-                                : dateTimeUtils.toDayYYYYMMDD(),
+                              selectedDate,
+                              enabledFromDate,
                             });
                             !!result ? onChange({ ...value, eventEndDt: result }) : onChange(value);
                           }}
