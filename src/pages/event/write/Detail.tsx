@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   EventUBtn,
   EventUCheckbox,
@@ -94,10 +94,12 @@ const EventWriteDetailPage = () => {
     shouldFocusError: false,
   });
   const curFormValues = useWatch<Form>({ control });
-  const isInitialMount = useRef<boolean>(true);
 
   useObjectChangeObserver(curFormValues, ({ changedFieldName }) => {
+    // 필드 변경 시 해당 필드의 에러 제거
     clearErrors(changedFieldName as keyof Form);
+    // 필드 변경 시 뒤로가기 방지
+    setShouldBlock(true);
   });
 
   const onFormValid: SubmitHandler<Form> = async submitValues => {
@@ -174,10 +176,13 @@ const EventWriteDetailPage = () => {
   };
 
   const onFormInvalid = (invalidFields: unknown) => {
-    const firstField = Object.keys(invalidFields as object)[0] as keyof Form;
-    if (Object.keys(detailFormStep1Schema.fields).includes(firstField)) setCurrentStep(1);
-    else if (Object.keys(detailFormStep2Schema.fields).includes(firstField)) setCurrentStep(2);
-    else if (Object.keys(detailFormStep3Schema.fields).includes(firstField)) setCurrentStep(3);
+    const firstFieldName = Object.keys(invalidFields as object)[0] as keyof Form;
+    if (Object.keys(detailFormStep1Schema.fields).includes(firstFieldName)) setCurrentStep(1);
+    else if (Object.keys(detailFormStep2Schema.fields).includes(firstFieldName)) setCurrentStep(2);
+    else if (Object.keys(detailFormStep3Schema.fields).includes(firstFieldName)) setCurrentStep(3);
+
+    const firstField = document.getElementsByName(firstFieldName)[0];
+    firstField && firstField.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
   const handleClickCardHeader = (clickedIndex: number) => {
@@ -214,15 +219,6 @@ const EventWriteDetailPage = () => {
     window.addEventListener('wanna-go-back', onReceiveWannaGoBack);
     return () => window.removeEventListener('wanna-go-back', onReceiveWannaGoBack);
   }, [isNew, shouldBlock, navigate, openConfirmOnBackPress, msgService]);
-
-  // 최초 진입 이후 폼 내용 변경 시 block
-  useEffect(() => {
-    if (isInitialMount.current) {
-      isInitialMount.current = false;
-    } else {
-      setShouldBlock(true);
-    }
-  }, [curFormValues]);
 
   return (
     <S.PageContainer>

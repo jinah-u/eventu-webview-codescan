@@ -12,6 +12,7 @@ import { missionStore } from 'stores';
 import useMissionQuery from 'queries/useMissionQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import dayjs from 'dayjs';
+import { Message } from '../../../types';
 
 type MissionList = Omit<MissionListItemProps, 'isPending'>[];
 const TodayOfMission = () => {
@@ -99,7 +100,13 @@ const TodayOfMission = () => {
     const { code, result } = await mutateAsync({ pointTypeCode: pointTypeCode + index });
     if (code === '000000') {
       setInformationOfMission(result);
-      await openTakePoint('eachMission');
+      const txt: Message.ToastEvent = {
+        text: '미션 완료! 10P 적립되었어요',
+      };
+      service.postMessage({
+        type: 'toast',
+        payload: txt,
+      });
       setList(prevList => {
         const newList = [...prevList];
         newList[index].completed = true;
