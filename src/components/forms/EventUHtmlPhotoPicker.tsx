@@ -28,6 +28,7 @@ const S = {
     padding-bottom: 2px;
     border-radius: 16px;
     object-fit: cover;
+    object-position: top;
   `,
   CancelButtonContainer: styled('div')`
     position: absolute;
