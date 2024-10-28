@@ -39,10 +39,12 @@ const EventWriteApplyUrlPage = () => {
     shouldFocusError: false,
   });
   const formValues = useWatch<Event.Write.ApplyUrlFormValues>({ control });
-  useObjectChangeObserver(formValues, ({ changedFieldName }) => clearErrors(changedFieldName));
+  useObjectChangeObserver(formValues, ({ changedFieldName }) => {
+    clearErrors(changedFieldName);
+  });
 
   // yup validate 성공 시
-  const onFormValid = ({ eventApplyUrl }: Event.Write.ApplyUrlFormValues) => {
+  const onFormValid = ({ eventApplyUrl }: Event.Write.ApplyUrlFormValues) =>
     applyUrlApiSchema
       .validate(eventApplyUrl)
       .then(() => {
@@ -56,23 +58,9 @@ const EventWriteApplyUrlPage = () => {
       .catch(error => {
         setError('eventApplyUrl', { message: error.message });
       });
-  };
 
-  const sanitizeApplyUrl = (value: string, callback: (e: unknown) => unknown) => {
-    let newValue = value;
-    newValue = newValue.replaceAll(' ', '');
-
-    if (newValue.startsWith('http://http://'))
-      newValue = newValue.replace('http://http://', 'http://');
-    if (newValue.startsWith('http://https://'))
-      newValue = newValue.replace('http://https://', 'https://');
-    if (newValue.startsWith('https://http://'))
-      newValue = newValue.replace('https://http://', 'http://');
-    if (newValue.startsWith('https://https://'))
-      newValue = newValue.replace('https://https://', 'https://');
-
-    callback(newValue);
-  };
+  const removeDuplicatedHttp = (url: string) =>
+    url.replace(/^(https?:\/\/){1,}(https?:\/\/)/, '$2');
 
   const handleClickInfoOpen = () => setIsInfoBannerHidden(false);
   const handleClickInfoClose = () => setIsInfoBannerHidden(true);
@@ -105,7 +93,10 @@ const EventWriteApplyUrlPage = () => {
                         : eventUColor.black100,
                     }}
                     value={value}
-                    onChange={ev => sanitizeApplyUrl(ev.target.value, onChange)}
+                    onChange={ev => {
+                      const result = removeDuplicatedHttp(ev.target.value);
+                      onChange(result);
+                    }}
                     error={!!error}
                   />
                 </EventUField>
