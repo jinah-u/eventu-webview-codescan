@@ -182,7 +182,7 @@ const EventWriteDetailPage = () => {
     else if (Object.keys(detailFormStep3Schema.fields).includes(firstFieldName)) setCurrentStep(3);
 
     const firstField = document.getElementsByName(firstFieldName)[0];
-    firstField.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    firstField && firstField.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
   const handleClickCardHeader = (clickedIndex: number) => {

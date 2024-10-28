@@ -80,7 +80,7 @@ const QnaWritePage = () => {
   const onFormInvalid = async (invalidFields: unknown) => {
     const firstFieldName = Object.keys(invalidFields as object)[0] as keyof CS.QnaWrite;
     const firstField = document.getElementsByName(firstFieldName)[0];
-    firstField.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    firstField && firstField.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
   return (
