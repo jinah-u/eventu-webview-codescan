@@ -11,7 +11,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { PostMessageService } from 'services';
 import { CS } from 'types';
 import * as S from './QnaWrite.style';
-import { qnaWriteDefaultValues as defaultValues } from 'constants/cs';
+import { qnaWriteDefaultValues as defaultValues, TERMS_CD } from 'constants/cs';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { qnaWriteFormSchema } from './schema';
 import useCsQuery from 'queries/useCsQuery';
@@ -171,7 +171,15 @@ const QnaWritePage = () => {
               control={control}
               render={({ field, fieldState: { error } }) => (
                 <EventUField error={!!error} descLeft={error?.message}>
-                  <EventUCheckbox {...field} label="개인정보 약관 동의" />
+                  <EventUCheckbox
+                    {...field}
+                    label="개인정보 약관 동의"
+                    arrow
+                    onClickArrow={ev => {
+                      ev.preventDefault();
+                      window.open(`/mypage/setting/terms/${TERMS_CD.TERM_OF_PRIVACY}`);
+                    }}
+                  />
                 </EventUField>
               )}
             />
