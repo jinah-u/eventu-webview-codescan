@@ -121,7 +121,7 @@ export const ClassGridItemLv = styled('div')<MemberClassHighlight>(
       : current
         ? theme.palette.brand40.main
         : theme.palette.black8.main,
-    borderRadius: '0 0 20px 20px',
+    borderRadius: '0 0 16px 16px',
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
