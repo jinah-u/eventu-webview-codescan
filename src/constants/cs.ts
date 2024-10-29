@@ -50,7 +50,7 @@ export const TERMS_CD_DATA: Record<CS.TermsCd, CS.Terms> = {
   '302012': {
     termsCd: '302012',
     termsTitle: '마케팅 정보 수신 동의',
-    requiredYn: 'Y',
+    requiredYn: 'N',
     displayYn: 'Y',
   },
 };
