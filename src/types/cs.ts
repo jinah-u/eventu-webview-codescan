@@ -1,5 +1,7 @@
+import { QNA_STATUS_CD, TERMS_CD } from 'constants/cs';
 import { qnaWriteFormSchema } from 'pages/mypage/setting/qnaWrite/schema';
 import { InferType } from 'yup';
+import { valueOf } from './util';
 
 namespace CS {
   /**
@@ -15,7 +17,7 @@ namespace CS {
   /**
    * 약관
    */
-  export type TermsCd = '302001' | '302002' | '302010' | '302004';
+  export type TermsCd = valueOf<typeof TERMS_CD>;
 
   export type Terms = {
     termsCd: TermsCd;
@@ -46,10 +48,10 @@ namespace CS {
   /**
    * 1:1 문의
    */
-  export type QnaStatusCd = '301001' | '301002' | '301003';
+  export type QnaStatusCd = valueOf<typeof QNA_STATUS_CD>;
 
   export type QnaStatus = {
-    qnaStatusCd: string;
+    qnaStatusCd: QnaStatusCd;
     label: string;
   };
 
