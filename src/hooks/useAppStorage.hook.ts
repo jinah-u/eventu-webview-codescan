@@ -1,6 +1,7 @@
 import { usePostMessage } from 'hooks';
 import { PostMessageService } from 'services';
 import { AppStorage } from 'types';
+import { debounce } from '@mui/material';
 
 const useAppStorage = () => {
   const service = new PostMessageService();
@@ -15,10 +16,10 @@ const useAppStorage = () => {
 
     return result.payload.value;
   };
-  const getItem = async (key: AppStorage.StorageKey) => {
+  const getItem = debounce(async (key: AppStorage.StorageKey) => {
     const result = await storage({ eventType: 'get', key });
     return result.payload.value;
-  };
+  }, 500);
   const removeItem = async (key: AppStorage.StorageKey) => {
     await storage({ eventType: 'remove', key });
 

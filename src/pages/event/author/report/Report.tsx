@@ -182,6 +182,7 @@ const AuthorReport = () => {
                   key={`input-text-${item.selectionId}`}
                   placeholder="신고 사유를 입력하세요"
                   maxLength={30}
+                  style={{ width: '100%' }}
                 />
               )}
             </>

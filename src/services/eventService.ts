@@ -68,7 +68,7 @@ class EventService extends Api {
       eventApplyUrl,
       eventApplyTypeId,
       eventApplyPlatformId,
-      keywordList,
+      keyword,
       eventHost,
     } = values;
     const eventImageFileId = values.eventImageFileId ? values.eventImageFileId : undefined;
@@ -84,6 +84,7 @@ class EventService extends Api {
     const eventAnnouncementDt = values.eventAnnouncementDt
       ? dayjs(values.eventAnnouncementDt, 'YYYY.MM.DD').unix()
       : undefined;
+    const keywordList = keyword.keywordList;
 
     const data: Event.Request.Register = {
       // ...values,
@@ -132,7 +133,7 @@ class EventService extends Api {
       eventApplyUrl,
       eventApplyTypeId,
       eventApplyPlatformId,
-      keywordList,
+      keyword,
       eventHost,
     } = values;
     const eventImageFileId = values.eventImageFileId ? values.eventImageFileId : undefined;
@@ -148,6 +149,7 @@ class EventService extends Api {
     const eventAnnouncementDt = values.eventAnnouncementDt
       ? dayjs(values.eventAnnouncementDt, 'YYYY.MM.DD').unix()
       : undefined;
+    const keywordList = keyword.keywordList;
 
     const data: Event.Request.Modify = {
       eventHint,
@@ -360,7 +362,12 @@ class EventService extends Api {
       eventHint: detail.eventHint || '',
       eventContent: detail.eventContent || '',
       // step3
-      keywordList: detail.keywordList || [],
+      keyword: {
+        keywordList: [...detail.keywordList],
+        candidateList: [],
+        candidate: undefined,
+        inputValue: '',
+      },
       eventDtRange: {
         eventStartDt: detail.eventStartDt
           ? dateTimeUtils.YYYYMMDD(dayjs.unix(detail.eventStartDt))

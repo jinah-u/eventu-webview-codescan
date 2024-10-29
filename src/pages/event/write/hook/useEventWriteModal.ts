@@ -107,7 +107,7 @@ const useDetailFormModal = (service: PostMessageService) => {
         ],
         btns: [
           { title: '취소', btnType: 'primaryOutline' },
-          { title: '확인', btnType: 'primaryFilled' },
+          { title: '등록하기', btnType: 'primaryFilled' },
         ],
       });
 

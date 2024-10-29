@@ -89,6 +89,8 @@ const EventCard = ({
   eventApplyPlatform,
   ...props
 }: EventCardProps) => {
+  const MAX_CARD_PRIZE_COUNT = 2;
+
   const { applyPlatforms, applyTypes } = eventStore();
   const applyTypeLabel = applyTypes.find(t => t.value === eventApplyType)?.label;
   const applyPlatformIconUrl = applyPlatforms.find(t => t.value === eventApplyPlatform)?.iconUrl;
@@ -123,7 +125,7 @@ const EventCard = ({
                 <PlatformIcon src={applyPlatformIconUrl} />
               </PlatformIconWrapper>
             )}
-            {prizeList.map((prize, idx) => (
+            {prizeList.slice(0, MAX_CARD_PRIZE_COUNT).map((prize, idx) => (
               <EventUChip key={idx} label={prize} chiptype="filled" />
             ))}
             {!!applyTypeLabel && <EventUChip label={applyTypeLabel} chiptype="filled" />}

@@ -1,3 +1,6 @@
+import { keywordSchema } from 'pages/event/write/schema';
+import { InferType } from 'yup';
+
 namespace Keyword {
   export namespace Request {
     export type Interest = {
@@ -5,14 +8,7 @@ namespace Keyword {
     };
   }
 
-  export type Keyword = {
-    keywordCategoryId: number;
-    keywordCategoryNm?: string;
-    keywordId?: number;
-    keywordNm: string;
-    thumbnailImageUrl?: string;
-    deleteYn?: 'Y' | 'N';
-  };
+  export type Keyword = InferType<typeof keywordSchema>;
 
   export type KeywordCategory = {
     keywordCategoryId: number;

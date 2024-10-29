@@ -7,16 +7,17 @@ import {
   EventUTextarea,
 } from 'components';
 import EventUHtmlSelect from 'components/forms/EventUHtmlSelect';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { PostMessageService } from 'services';
 import { CS } from 'types';
 import * as S from './QnaWrite.style';
-import { qnaWriteDefaultValues as defaultValues } from 'constants/cs';
+import { qnaWriteDefaultValues as defaultValues, TERMS_CD } from 'constants/cs';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { qnaWriteFormSchema } from './schema';
 import useCsQuery from 'queries/useCsQuery';
 import { useModal } from 'hooks';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
 
 const QnaWritePage = () => {
   const msgService = new PostMessageService();
@@ -35,8 +36,12 @@ const QnaWritePage = () => {
     reValidateMode: 'onSubmit',
     shouldFocusError: false,
   });
+  const formValues = useWatch<CS.QnaWrite>({ control });
+  useObjectChangeObserver(formValues, ({ changedFieldName }) => {
+    clearErrors(changedFieldName);
+  });
 
-  const onFormSubmit = async (qna: CS.QnaWrite) => {
+  const onFormValid = async (qna: CS.QnaWrite) => {
     const isConfirm = isWebView
       ? (await openConfirm({
           title: [{ content: '1:1 문의를 접수하시겠어요?' }],
@@ -72,10 +77,16 @@ const QnaWritePage = () => {
     }
   };
 
+  const onFormInvalid = async (invalidFields: unknown) => {
+    const firstFieldName = Object.keys(invalidFields as object)[0] as keyof CS.QnaWrite;
+    const firstField = document.getElementsByName(firstFieldName)[0];
+    firstField && firstField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
   return (
     <S.Container>
       {!!qnaCategories && (
-        <form onSubmit={handleSubmit(onFormSubmit)}>
+        <form onSubmit={handleSubmit(onFormValid, onFormInvalid)}>
           <S.ContentContainer>
             <Controller
               name="questionTitle"
@@ -87,7 +98,6 @@ const QnaWritePage = () => {
                     placeholder="제목을 입력해주세요."
                     error={!!error}
                     maxLength={20}
-                    onFocus={() => clearErrors('questionTitle')}
                   />
                 </EventUField>
               )}
@@ -108,8 +118,6 @@ const QnaWritePage = () => {
                       }
                       error={!!error}
                       onClick={async () => {
-                        clearErrors('categoryId');
-
                         const selectOptions = qnaCategories.result.list.map(category => ({
                           label: category.categoryTitle,
                           value: category.categoryId,
@@ -129,7 +137,6 @@ const QnaWritePage = () => {
                       {...field}
                       value={value}
                       error={!!error}
-                      onClick={() => clearErrors('categoryId')}
                       options={qnaCategories.result.list.map(category => ({
                         label: category.categoryTitle,
                         value: category.categoryId,
@@ -155,7 +162,6 @@ const QnaWritePage = () => {
                     error={!!error}
                     minRows={3}
                     maxLength={1000}
-                    onFocus={() => clearErrors('questionContent')}
                   />
                 </EventUField>
               )}
@@ -168,7 +174,11 @@ const QnaWritePage = () => {
                   <EventUCheckbox
                     {...field}
                     label="개인정보 약관 동의"
-                    onClick={() => clearErrors('isAgree')}
+                    arrow
+                    onClickArrow={ev => {
+                      ev.preventDefault();
+                      window.open(`/mypage/setting/terms/${TERMS_CD.TERM_OF_PRIVACY}`);
+                    }}
                   />
                 </EventUField>
               )}

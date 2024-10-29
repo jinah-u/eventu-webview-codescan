@@ -65,6 +65,10 @@ const ClassGrid = ({ active, setActive, informationOfMemberClass }: ClassGridPro
     </S.ClassGrid>
   );
 };
+const multipleToString = (multiple: number) => {
+  let temp = multiple.toString();
+  return temp.length < 2 ? `${temp}.0` : temp;
+};
 const BenefitOfMemberClass = ({ informationOfMemberClass }: BenefitOfMemberClassProps) => {
   const [active, setActive] = useState<number>(0);
   useEffect(() => {
@@ -86,7 +90,10 @@ const BenefitOfMemberClass = ({ informationOfMemberClass }: BenefitOfMemberClass
           <S.ContentTitle>
             <span>이벤트 글쓰기 포인트 적립</span>
             <span className={'multiple'}>
-              x{informationOfMemberClass.getBenefitMemberClasses()[active].writeApplyMultiple}
+              x
+              {multipleToString(
+                informationOfMemberClass.getBenefitMemberClasses()[active].writeApplyMultiple,
+              )}
             </span>
           </S.ContentTitle>
         </S.ContentsBox>

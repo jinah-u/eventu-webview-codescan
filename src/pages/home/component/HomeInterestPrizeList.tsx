@@ -17,6 +17,8 @@ const S = {
     paddingTop: 2,
     scrollbarWidth: 'none',
     webkitScrollbar: 'none',
+    alignItems: 'center',
+    minHeight: 126,
   })),
 };
 
