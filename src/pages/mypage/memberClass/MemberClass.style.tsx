@@ -79,9 +79,9 @@ type MemberClassHighlight = {
 export const ClassGridItemBox = styled('button')<MemberClassHighlight & { url: string }>(
   ({ theme, active, current, url }) => ({
     aspectRatio: 1,
-    border: 'none',
+    outline: 'none',
     background: `center / contain url(${url})`,
-    outline: `1.5px solid ${
+    border: `1.5px solid ${
       active
         ? theme.palette.brand50.main
         : current
