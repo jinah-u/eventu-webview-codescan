@@ -114,6 +114,7 @@ const eventRoute: CustomRouteObject = {
         eventType: 'push',
         direction: 'left',
         leftBtn: { type: 'back' },
+        rightBtn: { type: 'search' },
         isHeader: true,
         isBottomTab: false,
       },
