@@ -84,7 +84,7 @@ const Content = ({ eventDetail }: ContentProps) => {
         )}
 
         {chipList.map(e => (
-          <EventUChip chiptype="filled" key={e} label={e} />
+          <EventUChip chiptype="filled" key={e} label={e} disablePointerEvent />
         ))}
       </S.Containers.ContentLine3>
     </S.Containers.Content>

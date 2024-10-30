@@ -257,7 +257,7 @@ const EventWriteDetailPage = () => {
                           key={e.value}
                           label={e.label}
                           value={e.value}
-                          checked={String(e.value) === String(value)}
+                          selected={String(e.value) === String(value)}
                           error={!!error}
                           ref={i === 0 ? ref : undefined}
                         />
