@@ -32,6 +32,7 @@ yarn install & yarn start
 
 - 개발기 배포 -> development branch 병합 후
 - 상용기 배포 -> master branch 병합 후
+- 개발기 정기배포, 월 ~ 금 09:00, 13:00, 17:00 
 - 커밋 메시지 작성 시,
 
 ```bash
