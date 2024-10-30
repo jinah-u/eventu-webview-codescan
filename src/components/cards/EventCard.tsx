@@ -56,19 +56,14 @@ const SubTitleBox = styled(Box)({
   gap: '8px',
 });
 const PlatformIconWrapper = styled('div')`
-  width: 32px;
-  min-width: 32px;
-  height: 32px;
-  min-height: 32px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
   background-color: ${({ theme }) => theme.palette.black2.main};
   border-radius: 100px;
 `;
 const PlatformIcon = styled('img')`
+  display: block;
   width: 20px;
   height: 20px;
+  margin: 6px;
 `;
 const EventChipsList = styled(Box)({
   display: 'flex',
