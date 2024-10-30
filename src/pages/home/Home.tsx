@@ -1,5 +1,5 @@
 import * as S from './Home.style';
-import { EventUChip, Footer, HomeTopBanner } from 'components';
+import { Footer, HomeTopBanner } from 'components';
 import { useEffect } from 'react';
 import { useCheckSessionWithoutIntercept } from 'queries/useMemberQuery';
 import HomeInterestPrizeList from 'pages/home/component/HomeInterestPrizeList';
@@ -34,11 +34,6 @@ const Home = () => {
     <>
       <S.HomeContainer>
         <HomeTopBanner />
-        <div style={{ backgroundColor: 'white' }}>
-          <EventUChip chiptype="filled" label="필드" error />
-          <EventUChip chiptype="filled2" label="필드2" />
-          <EventUChip chiptype="outlined" label="아웃라인드" />
-        </div>
         <S.HomeContentContainer>
           <HomePopularEventPrizeList />
           <HomeEndlineEventList />
