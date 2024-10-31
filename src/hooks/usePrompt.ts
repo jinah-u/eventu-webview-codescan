@@ -1,8 +1,8 @@
 import { useBlocker } from 'react-router-dom';
-import { useDidMountEffect } from './useDidMountEffect';
 import { PostMessageService } from '../services';
 import { eventUColor } from '../constants/colors';
 import { useModal } from './index';
+import { useEffect } from 'react';
 
 type Params = {
   when: boolean;
@@ -60,7 +60,7 @@ const usePrompt = ({
     window.eventTarget.addEventListener('close-page', blockCallback);
   };
 
-  useDidMountEffect(() => {
+  useEffect(() => {
     if (when) {
       enableBlock();
     } else {
@@ -71,7 +71,7 @@ const usePrompt = ({
     };
   }, [when]);
 
-  useDidMountEffect(() => {
+  useEffect(() => {
     if (blocker.state !== 'blocked') return;
 
     if (window.confirm(message)) {
