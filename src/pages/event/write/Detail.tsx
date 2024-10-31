@@ -90,7 +90,7 @@ const EventWriteDetailPage = () => {
     resolver: yupResolver(getSchemaByStep(currentStep)),
     mode: 'onSubmit',
     reValidateMode: 'onSubmit',
-    defaultValues: { ...defaultValues, ...initValues },
+    defaultValues: { ...defaultValues, ...initValues, isGuidelineChecked: false },
     shouldFocusError: false,
   });
   const curFormValues = useWatch<Form>({ control });
@@ -182,7 +182,7 @@ const EventWriteDetailPage = () => {
     else if (Object.keys(detailFormStep3Schema.fields).includes(firstFieldName)) setCurrentStep(3);
 
     const firstField = document.getElementsByName(firstFieldName)[0];
-    firstField && firstField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    firstField && firstField.scrollIntoView({ block: 'center' });
   };
 
   const handleClickCardHeader = (clickedIndex: number) => {
@@ -238,7 +238,7 @@ const EventWriteDetailPage = () => {
                   light
                   descLeft={error?.message}
                   error={!!error}>
-                  <EventUTextarea {...field} disabled={isNew} error={!!error} />
+                  <EventUTextarea {...field} disabled error={!!error} />
                 </EventUField>
               )}
             />

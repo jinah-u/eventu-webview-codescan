@@ -13,7 +13,7 @@ import { ReactComponent as InfoIcon } from 'assets/icons/ico_info.svg';
 import ShieldImgSrc from 'assets/images/list/shield_checked.png';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useCheckSession } from 'queries/useMemberQuery';
-import { useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { parserUtils } from 'utils';
 import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
 
@@ -26,6 +26,8 @@ const EventWriteApplyUrlPage = () => {
 
   const navigate = useCustomNavigate();
   const [searchParams] = useSearchParams();
+  const pathParams = useParams();
+  const eventId = Number(pathParams.eventId) || 0;
 
   const initValues =
     parserUtils.decode<Event.Write.DetailFormValues>(searchParams.get('initValues')) || {};
@@ -35,7 +37,7 @@ const EventWriteApplyUrlPage = () => {
     resolver: yupResolver(applyUrlFormSchema),
     mode: 'onSubmit',
     reValidateMode: 'onSubmit',
-    defaultValues: { ...applyUrlFormDefaultValues },
+    defaultValues: { ...applyUrlFormDefaultValues, ...initValues },
     shouldFocusError: false,
   });
   const formValues = useWatch<Event.Write.ApplyUrlFormValues>({ control });
@@ -44,20 +46,22 @@ const EventWriteApplyUrlPage = () => {
   });
 
   // yup validate 성공 시
-  const onFormValid = ({ eventApplyUrl }: Event.Write.ApplyUrlFormValues) =>
-    applyUrlApiSchema
-      .validate(eventApplyUrl)
-      .then(() => {
-        navigate(
-          `/event/0/register/detail?initValues=${parserUtils.encode({ ...initValues, eventApplyUrl })}`,
-          {
-            replace: true,
-          },
-        );
-      })
-      .catch(error => {
-        setError('eventApplyUrl', { message: error.message });
-      });
+  const onFormValid = async ({ eventApplyUrl }: Event.Write.ApplyUrlFormValues) => {
+    if (eventApplyUrl !== initValues.eventApplyUrl) {
+      try {
+        await applyUrlApiSchema.validate(eventApplyUrl);
+      } catch (error) {
+        return setError('eventApplyUrl', { message: error.message });
+      }
+    }
+
+    navigate(
+      `/event/${eventId}/write?initValues=${parserUtils.encode({ ...initValues, eventApplyUrl })}`,
+      {
+        replace: true,
+      },
+    );
+  };
 
   const removeDuplicatedHttp = (url: string) =>
     url.replace(/^(https?:\/\/){1,}(https?:\/\/)/, '$2');
