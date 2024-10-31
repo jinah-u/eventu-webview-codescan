@@ -70,8 +70,10 @@ const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
       return openToSnackbar(ex.message);
     }
 
-    const detailFormValues = eventService.convertToFormValues(detail);
-    navigate(`/event/${detail.eventId}/modify?initValues=${parserUtils.encode(detailFormValues)}`);
+    const initValues = eventService.convertToFormValues(detail);
+    navigate(
+      `/event/${detail.eventId}/write/apply-url?initValues=${parserUtils.encode(initValues)}`,
+    );
   };
 
   const handleClickReport = () => {

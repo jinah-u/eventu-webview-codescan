@@ -159,7 +159,7 @@ const FeedCard = ({ event, interestDatas, setInterestDatas }: FeedCardProps) => 
         )}
         <BottomContainer>
           <BottomLine>
-            <BottomChip label={event?.apply_type_nm || ''} chiptype="filled" />
+            <BottomChip label={event?.apply_type_nm || ''} chiptype="filled" disablePointerEvent />
             <InterestBtn onClick={e => onClickInterestBtn(e)}>
               {showDefaultIcon ? (
                 isInterest === 'Y' ? (

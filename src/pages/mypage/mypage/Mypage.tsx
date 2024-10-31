@@ -106,7 +106,7 @@ const Mypage = () => {
         </S.ProfilePointWrapper>
         <S.KeywordBtn
           chiptype="outlined"
-          label="관심 브랜드/경품 보로가기"
+          label="관심 브랜드/경품 보러가기"
           icon={
             <ArrowRightIcon
               style={{
