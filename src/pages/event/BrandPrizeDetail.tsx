@@ -13,7 +13,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import BrandPrizeNameTag2 from 'components/nameTag/BrandPrizeNameTag2';
 import useKeywordQuery from 'queries/useKeywordQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import { eventStore } from 'stores';
+import { eventStore, snackbarStore } from 'stores';
 import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
 import { PostMessageService } from 'services';
 
@@ -53,6 +53,7 @@ const BrandPrizeDetail = () => {
   const [timestamp] = useState<number>(Date.now());
 
   const { applyTypes } = eventStore();
+  const { openToSnackbar } = snackbarStore();
 
   const keyword = useSearchQuery.useGetKeywordById(keywordId);
   const isInterestKeyword = useKeywordQuery.useGetIsInterestKeywordById(keywordId);
@@ -140,6 +141,12 @@ const BrandPrizeDetail = () => {
               url: '/mypage/interest-brand-prize',
             },
           });
+        } else {
+          openToSnackbar(
+            isInterestKeyword.data?.interestYn !== 'Y'
+              ? `${keyword.data.keywordNm} 알림 설정이 완료되었어요`
+              : `${keyword.data.keywordNm} 알림 설정이 취소되었어요`,
+          );
         }
 
         postMessageService.postMessage({
