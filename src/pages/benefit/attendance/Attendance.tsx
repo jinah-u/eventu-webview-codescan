@@ -44,8 +44,12 @@ const Attendance = () => {
     if (informationOfAttendance.attendanceCount === 7 || isPending) return;
     const { code, result } = await mutateAsync();
     if (code === '000000') {
-      setAttendance(result);
-      await openTakePoint('attendance');
+      if (result) {
+        setAttendance(result);
+        if (result.history) {
+          await openTakePoint('attendance', result.history[0].point);
+        }
+      }
     }
   };
 
