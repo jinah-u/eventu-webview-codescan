@@ -55,7 +55,7 @@ const InterestBrandPrizePage = () => {
   return (
     <S.PageContainer>
       <InterestBrandPrizeBanner onClickButton={goBrandPrize} />
-      {interestList &&
+      {interestList && interestList.length > 0 ? (
         interestList.map(item => (
           <InterestBrandPrizeItem
             key={item.keywordId}
@@ -63,7 +63,13 @@ const InterestBrandPrizePage = () => {
             onClickItem={() => goBrandPrizeDetail(item.keywordId!)}
             onClickButton={() => handleSubscription(item)}
           />
-        ))}
+        ))
+      ) : (
+        <S.EmptyContentContainer minusHeight={163}>
+          <S.NoResultIcon />
+          관심 브랜드/경품이 없어요.
+        </S.EmptyContentContainer>
+      )}
     </S.PageContainer>
   );
 };

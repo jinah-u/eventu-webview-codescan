@@ -19,5 +19,13 @@ function decode<T>(str: string): T | null {
   }
 }
 
-const utils = { trimSpaces, trimSpecialChars, encode, decode };
+function toKiloString(n: number) {
+  if (n < 1000) {
+    return n.toString();
+  }
+
+  return (Math.floor(n / 100) / 10).toLocaleString() + 'k';
+}
+
+const utils = { trimSpaces, trimSpecialChars, encode, decode, toKiloString };
 export default utils;
