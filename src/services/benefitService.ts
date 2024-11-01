@@ -1,12 +1,25 @@
 import Api from './api';
 import { Magazine, Pagination } from 'types';
 
+interface PointHistory {
+  pointHistoryId: number;
+  pointTypeId: number;
+  pointTypeCode: number;
+  memberId: number;
+  occurrenceType: string;
+  point: number;
+  getScheduleDtm: string;
+  extinctScheduleDtm: string;
+  occurrenceDtm: string;
+}
+
 export interface InformationOfAttendance {
   attendanceCount: number;
   attendanceToday: boolean;
   attendance3Days: boolean;
   attendance5Days: boolean;
   attendance7Days: boolean;
+  history: PointHistory[];
 }
 
 export interface RecordHistoryRequest {
@@ -22,6 +35,7 @@ export interface InformationOfMission {
   event: Mission;
   feed: Mission;
   todayOfMission: Mission;
+  history: PointHistory[];
 }
 interface FeedCheckResponse {
   feedCheck: boolean;
