@@ -19,7 +19,7 @@ export interface InformationOfAttendance {
   attendance3Days: boolean;
   attendance5Days: boolean;
   attendance7Days: boolean;
-  history: PointHistory[];
+  history?: PointHistory[];
 }
 
 export interface RecordHistoryRequest {
@@ -35,7 +35,7 @@ export interface InformationOfMission {
   event: Mission;
   feed: Mission;
   todayOfMission: Mission;
-  history: PointHistory[];
+  history?: PointHistory[];
 }
 interface FeedCheckResponse {
   feedCheck: boolean;
