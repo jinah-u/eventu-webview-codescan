@@ -2,6 +2,7 @@ import { styled } from '@mui/material';
 import { UseInfiniteQueryResult } from '@tanstack/react-query';
 import useIntersectionObserver from 'hooks/useIntersectionObserver.hook';
 import { CSSProperties, PropsWithChildren } from 'react';
+import LoadingSpinner from '../../assets/lotties/LoadingSpinner';
 
 type InfinityScrollStyleProps = Pick<
   CSSProperties,
@@ -19,17 +20,29 @@ const InfinityScrollDiv = styled('div')<InfinityScrollStyleProps>(
     padding,
   }),
 );
+const SpinnerBox = styled('div')({
+  width: '100%',
+  height: 40,
+  display: 'flex',
+  justifyContent: 'center',
+  margin: '8px 0',
+});
 const InfinityScroll = ({
   children,
   useInfiniteQueryResult,
   ...props
 }: PropsWithChildren<InfinityScrollProps>) => {
-  const { hasNextPage, fetchNextPage } = useInfiniteQueryResult;
+  const { hasNextPage, fetchNextPage, isLoading } = useInfiniteQueryResult;
   const { setTarget } = useIntersectionObserver({ hasNextPage, fetchNextPage });
   return (
     <InfinityScrollDiv {...props}>
       {children}
       <div ref={setTarget} />
+      {isLoading && (
+        <SpinnerBox>
+          <LoadingSpinner />
+        </SpinnerBox>
+      )}
     </InfinityScrollDiv>
   );
 };

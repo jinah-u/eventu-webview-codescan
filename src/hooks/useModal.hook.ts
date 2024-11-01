@@ -99,31 +99,31 @@ const useModal = (service: PostMessageService) => {
     });
     return result.payload.value ?? 'none';
   };
-  const openTakePoint = async (takePointModalType: TakePointModalType) => {
+  const openTakePoint = async (takePointModalType: TakePointModalType, point?: number) => {
     const modalData: RequestTakePointModal = {
       attendance: {
         title: [{ content: '출석완료!' }],
-        description: [{ content: '+3P' }, { content: '적립!' }, { content: 'coin1' }],
+        description: [{ content: `+${point}P` }, { content: '적립!' }, { content: 'coin1' }],
       },
       attendance3: {
         title: [{ content: '3회연속 출석완료!' }],
-        description: [{ content: '+20P' }, { content: '적립!' }, { content: 'coin2' }],
+        description: [{ content: `+${point}P` }, { content: '적립!' }, { content: 'coin2' }],
       },
       attendance5: {
         title: [{ content: '5회연속 출석완료!' }],
-        description: [{ content: '+50P' }, { content: '적립!' }, { content: 'coin3' }],
+        description: [{ content: `+${point}P` }, { content: '적립!' }, { content: 'coin3' }],
       },
       attendance7: {
         title: [{ content: '7회연속 출석완료!' }],
-        description: [{ content: '+100P' }, { content: '적립!' }, { content: 'coin4' }],
+        description: [{ content: `+${point}P` }, { content: '적립!' }, { content: 'coin4' }],
       },
       eachMission: {
         title: [{ content: '오늘의 미션 추가 적립' }],
-        description: [{ content: '+10P' }, { content: '적립!' }, { content: 'coin2' }],
+        description: [{ content: `+${point}P` }, { content: '적립!' }, { content: 'coin2' }],
       },
       missionAllComplete: {
         title: [{ content: '오늘의 미션 완료' }],
-        description: [{ content: '+50P' }, { content: '적립!' }, { content: 'coin2' }],
+        description: [{ content: `+${point}P` }, { content: '적립!' }, { content: 'coin2' }],
       },
     };
     return await modal({
