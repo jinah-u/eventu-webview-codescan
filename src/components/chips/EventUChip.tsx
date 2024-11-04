@@ -87,16 +87,16 @@ interface EventUChipProps extends Omit<ChipProps, 'variant'> {
   disablePointerEvent?: boolean;
 }
 
-const EventUChip = styled(Chip, { shouldForwardProp: name => name !== 'error' })<EventUChipProps>(
-  ({ theme, chiptype, selected, disabled, error, disablePointerEvent }) => ({
-    ...theme.typography.body3,
-    ...chipStyles[chiptype].default,
-    ...(() => selected && chipStyles[chiptype]?.selected)(),
-    ...(() => disabled && chipStyles[chiptype]?.disabled)(),
-    ...(() => error && chipStyles[chiptype]?.error)(),
-    // ':hover': chipStyles[chiptype]?.pressed, // todo
-    pointerEvents: disablePointerEvent ? 'none' : 'auto',
-  }),
-);
+const EventUChip = styled(Chip, {
+  shouldForwardProp: prop => !['error', 'disablePointerEvent'].includes(prop as string),
+})<EventUChipProps>(({ theme, chiptype, selected, disabled, error, disablePointerEvent }) => ({
+  ...theme.typography.body3,
+  ...chipStyles[chiptype].default,
+  ...(() => selected && chipStyles[chiptype]?.selected)(),
+  ...(() => disabled && chipStyles[chiptype]?.disabled)(),
+  ...(() => error && chipStyles[chiptype]?.error)(),
+  // ':hover': chipStyles[chiptype]?.pressed, // todo
+  pointerEvents: disablePointerEvent ? 'none' : 'auto',
+}));
 
 export default EventUChip;
