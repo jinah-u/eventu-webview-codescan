@@ -103,7 +103,6 @@ const HomeEndlineEventList = () => {
                   image={thumbnail_img_url}
                   eventEndDt={event_end_dt ? dayjs.unix(event_end_dt) : dayjs()}
                   eventNm={event_nm || ''}
-                  // todo: get applicant count from search service
                   participants={total_apply_member_cnt || 0}
                   prizeList={
                     keyword_nms
