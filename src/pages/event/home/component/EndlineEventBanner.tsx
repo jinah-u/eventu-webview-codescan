@@ -47,6 +47,11 @@ const S = {
     bottom: 20px;
     left: 20px;
   `,
+  Chip: styled(EventUChip)(({ theme }) => ({
+    ':hover': {
+      backgroundColor: theme.palette.white.main,
+    },
+  })),
 };
 
 interface EndlineEventBannerProps {
@@ -82,7 +87,7 @@ const EndlineEventBanner = ({ onClickButton }: EndlineEventBannerProps) => {
         </S.DescLine2>
       </S.DescContainer>
       <S.ButtonContainer>
-        <EventUChip chiptype="filled2" label="지금 참여하기" onClick={onClickButton} />
+        <S.Chip chiptype="filled2" label="지금 참여하기" onClick={onClickButton} />
       </S.ButtonContainer>
     </S.Container>
   );
