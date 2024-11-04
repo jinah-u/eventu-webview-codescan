@@ -152,7 +152,11 @@ const useReceiveMessage = () => {
     setIsReceived(true);
     const data = event.data;
     if (data) {
-      dataHandler(typeof data === 'object' ? data : JSON.parse(data));
+      try {
+        dataHandler(JSON.parse(data));
+      } catch (_) {
+        // 파싱 불가능한 이벤트인 경우 (webkitHotReload 등)
+      }
     }
   };
 
