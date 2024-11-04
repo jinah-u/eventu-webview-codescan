@@ -108,7 +108,6 @@ const SaveButton = styled(EventUBtn)`
 interface NicknameForm {
   nickname: string;
   file: File;
-  defaultImgYn: 'Y' | 'N';
 }
 
 const MyProfile = () => {
@@ -124,13 +123,14 @@ const MyProfile = () => {
   const { openCropBase64 } = useImgCrop(postMessageService);
   const [profileImageBase64, setProfileImageBase64] = useState<string | null>(null);
   const [availableNickname, setAvailableNickname] = useState<boolean>(false);
+  const [defaultImgYn, setDefaultImgYn] = useState<'N' | 'Y'>('N');
   const {
     getValues,
     register,
     handleSubmit,
     /*setError,*/
     setValue,
-    resetField,
+    // resetField,
     formState: { errors, isValid },
     watch,
   } = useForm<NicknameForm>({
@@ -138,11 +138,13 @@ const MyProfile = () => {
     defaultValues: {
       nickname: '',
       file: undefined,
-      defaultImgYn: 'N',
     },
   });
   const { disabledBlock } = usePrompt({
-    when: sessionData?.nickname !== getValues('nickname') || !!getValues('file'),
+    when:
+      sessionData?.nickname !== getValues('nickname') ||
+      !!getValues('file') ||
+      defaultImgYn === 'Y',
   });
 
   const koreanRegex = /^[가-힣]+$/;
@@ -150,7 +152,7 @@ const MyProfile = () => {
   const numericRegex = /^[0-9]+$/;
   const alphanumericRegex = /[A-Za-z0-9]/;
 
-  const isModify = !!(availableNickname || profileImageBase64 || getValues('defaultImgYn') === 'Y');
+  const isModify = !!(availableNickname || profileImageBase64 || defaultImgYn === 'Y');
   const handleDuplicatedNickname = () => {
     const nickname = getValues('nickname');
     checkNickname
@@ -208,9 +210,9 @@ const MyProfile = () => {
       }
     }
 
-    requestParam.defaultImgYn = data.defaultImgYn;
+    requestParam.defaultImgYn = defaultImgYn;
 
-    if (data.defaultImgYn === 'Y') {
+    if (defaultImgYn === 'Y') {
       requestParam.profileFileId = -1;
     }
 
@@ -285,13 +287,16 @@ const MyProfile = () => {
     setProfileImageBase64(base64);
     const imgFile = fileUtils.convertBase64ToFile(base64, 'myProfile');
     setValue('file', imgFile);
-    setValue('defaultImgYn', 'N');
+    // setValue('defaultImgYn', 'N');
+    setDefaultImgYn('N');
   };
 
   const handleDefaultProfile = () => {
     setProfileImageBase64(null);
-    resetField('file');
-    setValue('defaultImgYn', 'Y');
+    // resetField('file');
+    setValue('file', undefined);
+    // setValue('defaultImgYn', 'Y');
+    setDefaultImgYn('Y');
   };
 
   const handleSelectPhoto = () => {
@@ -309,7 +314,7 @@ const MyProfile = () => {
             setProfileImageBase64(base64);
             const imgFile = fileUtils.convertBase64ToFile(base64, 'myProfile');
             setValue('file', imgFile);
-            setValue('defaultImgYn', 'N');
+            setDefaultImgYn('N');
           }
         },
         { once: true },
@@ -382,10 +387,10 @@ const MyProfile = () => {
         <ProfileImage
           src={emptyProfile}
           loading="lazy"
-          srcSet={`${getValues('defaultImgYn') === 'N' ? profileImageBase64 || sessionData?.profileImgUrl : emptyProfile}`}
+          srcSet={`${defaultImgYn === 'N' ? profileImageBase64 || sessionData?.profileImgUrl : emptyProfile}`}
           onClick={() =>
             handleOpenProfileIamge(
-              `${getValues('defaultImgYn') === 'N' ? profileImageBase64 || sessionData?.profileImgUrl : emptyProfile}`,
+              `${defaultImgYn === 'N' ? profileImageBase64 || sessionData?.profileImgUrl : emptyProfile}`,
             )
           }
         />
@@ -395,7 +400,6 @@ const MyProfile = () => {
       </ProfileWrapper>
       <ProfileForm onSubmit={handleSubmit(onSubmit)}>
         <input type="hidden" {...register('file')} />
-        <input type="hidden" {...register('defaultImgYn')} />
         <EventUField
           title=""
           descLeft={'닉네임 수정은 월 최대 1회까지만 가능해요'}
