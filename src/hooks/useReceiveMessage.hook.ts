@@ -151,9 +151,8 @@ const useReceiveMessage = () => {
   const messageEventHandler = (event: any) => {
     setIsReceived(true);
     const data = event.data;
-    console.warn('type :: ', data);
     if (data) {
-      dataHandler(JSON.parse(data));
+      dataHandler(typeof data === 'object' ? data : JSON.parse(data));
     }
   };
 
