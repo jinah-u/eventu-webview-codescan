@@ -113,7 +113,12 @@ export const wordSearchQuery = ({
       start: start,
       resultColumn: resultColumn,
       timestamp: timestamp,
-      sortQuery: { _score: 'desc', event_end_dt: 'asc', 'event_nm.event': 'asc' },
+      sortQuery: {
+        _score: 'desc',
+        event_end_dt: 'asc',
+        'event_nm.keyword_lowercase': 'asc',
+        'event_nm.keyword': 'desc',
+      },
       mustQuery: {
         rangeQuery: { event_end_dt: { gte: startRange } },
         matchQuery: { delete_yn: 'N', block_yn: 'N' },
@@ -128,7 +133,12 @@ export const wordSearchQuery = ({
       start: start,
       resultColumn: resultColumn,
       timestamp: timestamp,
-      sortQuery: { _score: 'desc', event_cnt: 'desc', 'keyword_nm.keyword': 'asc' },
+      sortQuery: {
+        _score: 'desc',
+        event_cnt: 'desc',
+        'keyword_nm.keyword_lowercase': 'asc',
+        'keyword_nm.keyword': 'desc',
+      },
       mustQuery: {
         matchQuery: { delete_yn: 'N' },
         multiQuery: { query: searchWord, fields: ['keyword_nm.search'] },
@@ -155,7 +165,11 @@ export const endlineEventQuery = ({
     start: start,
     resultColumn: resultColumn,
     timestamp: timestamp,
-    sortQuery: { event_end_dt: 'asc', 'event_nm.event': 'asc' },
+    sortQuery: {
+      event_end_dt: 'asc',
+      'event_nm.keyword_lowercase': 'asc',
+      'event_nm.keyword': 'desc',
+    },
     mustQuery: {
       rangeQuery: {
         event_end_dt: { gte: startRange, lt: endRange },
@@ -182,7 +196,11 @@ export const brandPrizeQuery = ({
     start: start,
     resultColumn: resultColumn,
     timestamp: timestamp,
-    sortQuery: { event_cnt: 'desc', 'keyword_nm.keyword': 'asc' },
+    sortQuery: {
+      event_cnt: 'desc',
+      'keyword_nm.keyword_lowercase': 'asc',
+      'keyword_nm.keyword': 'desc',
+    },
     mustQuery: { matchQuery: { delete_yn: 'N' } },
   };
   if (!!applyTypeId && applyTypeId > 0 && newQuery.mustQuery?.matchQuery)
@@ -209,7 +227,11 @@ export const kindsOfEventQuery = ({
     start: start,
     resultColumn: resultColumn,
     timestamp: timestamp,
-    sortQuery: { event_end_dt: 'asc', 'event_nm.event': 'asc' },
+    sortQuery: {
+      event_end_dt: 'asc',
+      'event_nm.keyword_lowercase': 'asc',
+      'event_nm.keyword': 'desc',
+    },
     mustQuery: {
       rangeQuery: { event_end_dt: { gte: startRange } },
       matchQuery: { delete_yn: 'N', block_yn: 'N' },
