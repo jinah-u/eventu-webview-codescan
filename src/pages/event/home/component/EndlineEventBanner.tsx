@@ -5,6 +5,7 @@ import { EventUChip } from 'components';
 import useSearchQuery from 'queries/useSearchQuery';
 import { useEffect } from 'react';
 import { ReactComponent as FireIcon } from 'assets/icons/ico_fire.svg';
+import { parserUtils } from 'utils';
 
 const S = {
   Container: styled('div')`
@@ -80,7 +81,7 @@ const EndlineEventBanner = ({ onClickButton }: EndlineEventBannerProps) => {
       <S.DescContainer>
         <S.DescLine1>마감임박 이벤트</S.DescLine1>
         <S.DescLine2>
-          {Math.min(total, 9999)}건
+          {parserUtils.toLimitedString(total, 9999)}건
           <S.IconWrapper>
             <FireIcon style={{ position: 'absolute', width: 32, height: 32, bottom: -2 }} />
           </S.IconWrapper>
