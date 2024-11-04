@@ -57,11 +57,15 @@ const FriendInvit = () => {
   };
 
   const openShareSheet = async () => {
-    const content = '[이벤트U] 세상의 모든 이벤트';
+    const title = '친구가 보낸 포인트 선물 도착!';
+    const content = [
+      `\n추천코드: ${data.result?.inviteCd}`,
+      '\n지금 1000포인트 받고 메일 새로운 이벤트의 행운의 주인공이 되어보세요!\n',
+    ];
     const url = `${process.env.REACT_APP_DEEPLINK_SERVICE_URL}/benefit/invite`;
 
     if (messageService.isWebView) {
-      await shareSheet({ message: [content, url].join('\n') });
+      await shareSheet({ message: [title, ...content, url].join('\n') });
     }
   };
 
@@ -84,7 +88,7 @@ const FriendInvit = () => {
       if (data && data.result?.inviteCd) {
         await copyToClipboard(data.result.inviteCd);
       }
-      openToSnackbar('추천 코드가 복사되었습니다.');
+      openToSnackbar('추천 코드가 복사되었어요');
     } catch (err) {
       console.error(err);
       openToSnackbar('추천 코드가 복사가 실패되었습니다. 다시 시도해주세요.');
@@ -133,7 +137,7 @@ const FriendInvit = () => {
                 <S.InputContainer>
                   <EventUInput readOnly value={data.result?.inviteCd} />
                   <S.Btn type="button" onClick={handleCopyInviteCode}>
-                    복사
+                    복사하기
                   </S.Btn>
                 </S.InputContainer>
               </InputField>

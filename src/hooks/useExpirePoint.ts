@@ -23,12 +23,16 @@ const useExpirePoint = (enabled: boolean) => {
   };
 
   const openExpirePointsModal = async (days: number) => {
+    if (await isChecked()) return;
     const res = await openAlert({
       title: [{ content: `적립한 포인트가 ${days}일 뒤에 소멸할 예정이에요!` }],
       description: [],
       btns: [{ btnType: 'primaryFilled', title: '지금 확인하기' }],
     });
-    if (res === 'pressConfirm') navigate('/mypage/point-history');
+    if (res === 'pressConfirm') {
+      await checking();
+      navigate('/mypage/point-history');
+    }
   };
 
   return {

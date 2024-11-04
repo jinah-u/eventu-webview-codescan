@@ -19,6 +19,7 @@ import { Member } from 'types';
 import { useModal } from 'hooks';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import usePrompt from 'hooks/usePrompt';
+import { snackbarStore } from '../../../../stores';
 
 const Container = styled('div')`
   display: flex;
@@ -119,6 +120,7 @@ const MyProfile = () => {
   const updateProfile = useUpdateProfile();
   const uploadProfileImageFile = useUploadProfileImage();
   const { openAlert } = useModal(postMessageService);
+  const { openToSnackbar } = snackbarStore();
   const { openCropBase64 } = useImgCrop(postMessageService);
   const [profileImageBase64, setProfileImageBase64] = useState<string | null>(null);
   const [availableNickname, setAvailableNickname] = useState<boolean>(false);
@@ -126,10 +128,11 @@ const MyProfile = () => {
     getValues,
     register,
     handleSubmit,
-    setError,
+    /*setError,*/
     setValue,
     resetField,
     formState: { errors, isValid },
+    watch,
   } = useForm<NicknameForm>({
     mode: 'onChange',
     defaultValues: {
@@ -138,7 +141,14 @@ const MyProfile = () => {
       defaultImgYn: 'N',
     },
   });
-  const { disabledBlock } = usePrompt({ when: sessionData?.nickname !== getValues('nickname') });
+  const { disabledBlock } = usePrompt({
+    when: sessionData?.nickname !== getValues('nickname') || !!getValues('file'),
+  });
+
+  const koreanRegex = /^[가-힣]+$/;
+  const englishRegex = /^[A-Za-z]+$/;
+  const numericRegex = /^[0-9]+$/;
+  const alphanumericRegex = /[A-Za-z0-9]/;
 
   const isModify = !!(availableNickname || profileImageBase64 || getValues('defaultImgYn') === 'Y');
   const handleDuplicatedNickname = () => {
@@ -147,14 +157,19 @@ const MyProfile = () => {
       .mutateAsync(nickname)
       .then(response => {
         if (response.code !== '000000') {
-          response.messages &&
-            setError('nickname', {
+          if (!!response.messages) {
+            /*setError('nickname', {
               type: 'manual',
               message: response.messages.at(0),
-            });
+            });*/
+
+            const msg = response.messages.at(0);
+            openToSnackbar(msg);
+          }
 
           setAvailableNickname(false);
         } else {
+          openToSnackbar('사용 가능한 닉네임이에요');
           setAvailableNickname(true);
         }
       })
@@ -229,7 +244,9 @@ const MyProfile = () => {
           }
         } else {
           const errorMsg = response.messages.at(0) || '일시적인 에러가 발생했습니다.';
-          if (postMessageService.isWebView) {
+          openToSnackbar(errorMsg);
+          /*if (postMessageService.isWebView) {
+
             await openAlert({
               title: [],
               description: [
@@ -245,7 +262,7 @@ const MyProfile = () => {
             });
           } else {
             alert(errorMsg);
-          }
+          }*/
         }
       })
       .catch(async reason => {
@@ -306,6 +323,52 @@ const MyProfile = () => {
     url && postMessageService.postMessage({ type: 'open-image', payload: { url: url } });
   };
 
+  const handleValidateNickname = (nickname: string) => {
+    const checkRegx = /^[a-zA-Z0-9가-힣]{2,12}$/;
+
+    const size = nickname.length;
+    let _isValid = true;
+
+    if (koreanRegex.test(nickname)) {
+      if (size < 2 || size > 10) {
+        _isValid = false;
+      }
+    }
+
+    if (englishRegex.test(nickname)) {
+      if (size < 6 || size > 12) {
+        _isValid = false;
+      }
+    }
+
+    if (koreanRegex.test(nickname) && alphanumericRegex.test(nickname)) {
+      if (size < 6 || size > 12) {
+        _isValid = false;
+      }
+    }
+
+    if (numericRegex.test(nickname)) {
+      if (size < 6 || size > 12) {
+        _isValid = false;
+      }
+    }
+
+    if (alphanumericRegex.test(nickname)) {
+      if (size < 6 || size > 12) {
+        _isValid = false;
+      }
+    }
+
+    if (!checkRegx.test(nickname)) {
+      _isValid = false;
+    }
+
+    if (!_isValid) {
+      return '사용불가한 닉네임이에요';
+    }
+    return undefined;
+  };
+
   useEffect(() => {
     checkSession.mutateAsync().then(sessionData => {
       setValue('nickname', sessionData.result.nickname);
@@ -335,29 +398,21 @@ const MyProfile = () => {
         <input type="hidden" {...register('defaultImgYn')} />
         <EventUField
           title=""
-          descLeft={
-            availableNickname
-              ? '사용 가능한 닉네임이에요'
-              : errors.nickname?.message
-                ? errors.nickname?.message
-                : '닉네임 수정은 월 최대 1회까지만 가능해요'
-          }
+          descLeft={'닉네임 수정은 월 최대 1회까지만 가능해요'}
           defaultText
           descRight={''}
-          correct={availableNickname}
-          error={!!errors.nickname}>
+          /*correct={false}
+          error={!!errors.nickname}*/
+        >
           <NicknameFieldWrapper
             inputComponent={
               <NicknameInput
                 {...register('nickname', {
                   required: '닉네임을 입력해주세요.',
-                  pattern: {
-                    value: /^[a-zA-Z0-9가-힣]{2,12}$/,
-                    message: '사용불가한 닉네임이에요',
-                  },
+                  validate: handleValidateNickname,
                 })}
                 placeholder="닉네임을 입력해주세요."
-                maxLength={12}
+                maxLength={koreanRegex.test(watch('nickname')) ? 10 : 12}
                 error={!!errors.nickname}
               />
             }

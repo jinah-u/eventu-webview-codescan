@@ -4,7 +4,7 @@ import { EventUTypography } from 'components';
 import useEventQuery from 'queries/useEventQuery';
 import { snackbarStore } from 'stores';
 import Event from 'types/event';
-import { dateTimeUtils } from 'utils';
+import { dateTimeUtils, parserUtils } from 'utils';
 import verifiedBadgeSrc from 'assets/images/pages/event/verified_badge.png';
 import { UseQueryResult } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -93,7 +93,7 @@ const Title = ({ eventDetail }: TitleProps) => {
                     <HeartIcon filled={interest.data.interestYn === 'Y'} />
                   )}
                 </S.Wrappers.HeartIcon>
-                {eventDetail.data.eventInterests}
+                {parserUtils.toKiloString(eventDetail.data.eventInterests)}
               </S.Containers.Interests>
             </EventUTypography>
           </S.Containers.TitleLine1>

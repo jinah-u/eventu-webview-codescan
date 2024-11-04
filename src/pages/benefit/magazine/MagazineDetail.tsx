@@ -1,4 +1,4 @@
-import { Divider, Stack, styled } from '@mui/material';
+import { Stack, styled } from '@mui/material';
 import { BrandPrizeList, EventUBtn } from 'components';
 import { CustomGap } from '../friendInvit/friendInvite.style';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
@@ -13,14 +13,6 @@ const MagazineMainImg = styled('img')({
 const ListContainer = styled('div')({
   padding: '0 20px',
 });
-const DividerContainer = styled('div')({
-  width: '100%',
-  padding: '0 20px',
-});
-const DivideLine = styled(Divider)({
-  borderBottomWidth: 'medium',
-});
-
 const MagazineDetail = () => {
   const navigate = useCustomNavigate();
   const { openToSnackbar } = snackbarStore();

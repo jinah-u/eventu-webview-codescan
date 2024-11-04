@@ -16,7 +16,7 @@ const Mypage = () => {
   const { data, isSuccess, refetch } = useCheckSession(true);
 
   const goModifyProfile = () => {
-    navigate('/mypage/profile');
+    window.open('/mypage/profile');
   };
 
   const goMemberClass = () => navigate('/mypage/member-class');
@@ -106,7 +106,7 @@ const Mypage = () => {
         </S.ProfilePointWrapper>
         <S.KeywordBtn
           chiptype="outlined"
-          label="관심 브랜드/경품 바로가기"
+          label="관심 브랜드/경품 보러가기"
           icon={
             <ArrowRightIcon
               style={{

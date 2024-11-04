@@ -132,6 +132,21 @@ const useReceiveMessage = () => {
     if (type === 'close-page') {
       window.eventTarget.dispatchEvent(new CustomEvent('close-page'));
     }
+
+    if (type === 'open-point-card') {
+      const { drawingId, quantity } = payload as unknown as {
+        drawingId: number;
+        quantity: number;
+      };
+      window.eventTarget.dispatchEvent(
+        new CustomEvent<{ drawingId: number; quantity: number }>('open-point-card', {
+          detail: {
+            drawingId: drawingId,
+            quantity: quantity,
+          },
+        }),
+      );
+    }
   };
   const messageEventHandler = (event: any) => {
     setIsReceived(true);

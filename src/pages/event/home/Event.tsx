@@ -6,6 +6,7 @@ import useEventModal from './hook/useEventModal';
 import { PostMessageService } from 'services';
 import { useTempSave } from 'hooks/useTempSave.hook';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import { parserUtils } from 'utils';
 
 const EventPage = () => {
   const msgService = new PostMessageService();
@@ -20,17 +21,17 @@ const EventPage = () => {
   const goEventWrite = async () => {
     const tempSaveData = await tempSave.get();
     if (!tempSaveData) {
-      navigate('/event/0/register');
+      navigate('/event/0/write/apply-url');
       return;
     }
 
     // 임시 저장 데이터를 사용하시겠습니까?
     const actionName = await openConfirmTempSave();
     if (actionName === 'pressConfirm') {
-      navigate('/event/0/register', { state: { detailFormValues: tempSaveData.value } });
+      navigate(`/event/0/write/apply-url?initValues=${parserUtils.encode(tempSaveData.value)}`);
     } else if (actionName === 'pressCancel') {
       await tempSave.clear();
-      navigate('/event/0/register');
+      navigate('/event/0/write/apply-url');
     }
   };
 

@@ -29,6 +29,13 @@ const S = {
       }
     `,
   },
+  Platform: {
+    Wrapper: styled('div')`
+      background-color: ${({ theme }) => theme.palette.black2.main};
+      border-radius: 100px;
+    `,
+    Icon: styled('img')({ display: 'block', width: 20, height: 20, margin: 6 }),
+  },
 };
 
 interface ContentProps {
@@ -39,7 +46,7 @@ const Content = ({ eventDetail }: ContentProps) => {
     return <></>;
   }
 
-  const { applyTypes, announcementTypes } = eventStore();
+  const { applyTypes, announcementTypes, applyPlatforms } = eventStore();
 
   const keywordList = eventDetail.data.keywordList || [];
   const chipList = [
@@ -50,6 +57,10 @@ const Content = ({ eventDetail }: ContentProps) => {
     // 발표 유형
     announcementTypes.find(t => t.value === eventDetail.data.eventAnnouncementTypeId)?.label,
   ].filter(e => !!e);
+
+  const applyPlatform = applyPlatforms.find(
+    platform => eventDetail.data.eventApplyPlatformId === platform.value,
+  );
 
   return (
     <S.Containers.Content>
@@ -66,8 +77,14 @@ const Content = ({ eventDetail }: ContentProps) => {
         </S.Containers.ContentLine2>
       )}
       <S.Containers.ContentLine3>
+        {applyPlatform && (
+          <S.Platform.Wrapper>
+            <S.Platform.Icon src={applyPlatform.iconUrl} alt={`${applyPlatform.label} 아이콘`} />
+          </S.Platform.Wrapper>
+        )}
+
         {chipList.map(e => (
-          <EventUChip chiptype="filled" key={e} label={e} />
+          <EventUChip chiptype="filled" key={e} label={e} disablePointerEvent />
         ))}
       </S.Containers.ContentLine3>
     </S.Containers.Content>

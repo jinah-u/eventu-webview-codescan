@@ -11,6 +11,7 @@ import { Event } from 'types';
 import { useCustomNavigate } from '../../../../../hooks/useCustomNavigate';
 import useEventQuery from 'queries/useEventQuery';
 import { FixedTopContainer } from 'components/containers/FixedContainer';
+import { parserUtils } from 'utils';
 
 const S = {
   BackIcon: styled(ArrowLeftIcon)(() => ({})),
@@ -69,8 +70,10 @@ const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
       return openToSnackbar(ex.message);
     }
 
-    const detailFormValues = eventService.convertToFormValues(detail);
-    navigate(`/event/${detail.eventId}/modify`, { state: { detailFormValues } });
+    const initValues = eventService.convertToFormValues(detail);
+    navigate(
+      `/event/${detail.eventId}/write/apply-url?initValues=${parserUtils.encode(initValues)}`,
+    );
   };
 
   const handleClickReport = () => {

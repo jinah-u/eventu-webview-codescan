@@ -9,6 +9,7 @@ import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
 import { HomeBrandPrizeListSkeleton } from 'components/skeletons/HomeBrandPrizeSkeleton';
 import dayjs from 'dayjs';
 import dateTimeUtils from '../../../utils/dateTimeUtils';
+import { eventStore } from 'stores';
 
 const HomeEventPrizeListContainer = styled('div')({
   display: 'grid',
@@ -26,6 +27,8 @@ const ListContents = styled('div')({
 });
 
 const HomePopularEventPrizeList = () => {
+  const { keywordCategories } = eventStore();
+
   const todayNineAm = dayjs().set('hour', 9).set('minute', 0).set('second', 0);
   const isBefore = dayjs().isBefore(todayNineAm);
 
@@ -51,16 +54,22 @@ const HomePopularEventPrizeList = () => {
                 <BrandPrizeItem
                   key={item.popularKeywordId}
                   title={item.keywordNm}
-                  image={item.thumbnailImgUrl}
+                  image={
+                    item.thumbnailImgUrl ||
+                    keywordCategories.find(
+                      ({ keywordCategoryId }) => keywordCategoryId === item.keywordCategoryId,
+                    )?.categoryImageUrl
+                  }
                   onClick={() => navigate(`/event/popular?keywordId=${item.keywordId}`)}
                   rank={index + 1}
                   textAlign={'left'}
                   isRank
                   width="100px"
-                  categoryId={item.keywordCategoryId}
                 />
               ))}
-              <HomeRoundedButton iconType="arrowRight" onClick={() => navigate(`/event/popular`)}>
+              <HomeRoundedButton
+                iconType="arrowRight"
+                onClick={() => navigate(`/event/popular/total`)}>
                 더보기
               </HomeRoundedButton>
             </ListContents>

@@ -35,6 +35,10 @@ const EmailText = styled('div')`
   font-style: normal;
   font-weight: 400;
   line-height: 24px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: calc(100% - 100px);
 `;
 
 const SNSIcon = styled('div')`

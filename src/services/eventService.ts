@@ -1,7 +1,7 @@
-import { Event, Pagination } from 'types';
-import Api from './api';
 import dayjs from 'dayjs';
+import { Event, Pagination } from 'types';
 import { dateTimeUtils } from 'utils';
+import Api from './api';
 
 class EventService extends Api {
   constructor() {
@@ -62,11 +62,20 @@ class EventService extends Api {
 
   // 이벤트 등록
   requestRegisterEvent = async (values: Event.Write.DetailFormValues) => {
-    const eventHint = values.eventHint ? values.eventHint : undefined;
+    const {
+      eventNm,
+      eventContent,
+      eventApplyUrl,
+      eventApplyTypeId,
+      eventApplyPlatformId,
+      keyword,
+      eventHost,
+    } = values;
     const eventImageFileId = values.eventImageFileId ? values.eventImageFileId : undefined;
     const eventThumbnailImageFileId = values.eventThumbnailImageFileId
       ? values.eventThumbnailImageFileId
       : undefined;
+    const eventHint = values.eventHint ? values.eventHint : undefined;
     const eventStartDt = dayjs(values.eventDtRange.eventStartDt, 'YYYY.MM.DD').unix();
     const eventEndDt = dayjs(values.eventDtRange.eventEndDt, 'YYYY.MM.DD').unix();
     const eventAnnouncementTypeId = values.eventAnnouncementTypeId
@@ -75,9 +84,10 @@ class EventService extends Api {
     const eventAnnouncementDt = values.eventAnnouncementDt
       ? dayjs(values.eventAnnouncementDt, 'YYYY.MM.DD').unix()
       : undefined;
+    const keywordList = keyword.keywordList;
 
     const data: Event.Request.Register = {
-      ...values,
+      // ...values,
       eventHint,
       eventImageFileId,
       eventThumbnailImageFileId,
@@ -85,6 +95,13 @@ class EventService extends Api {
       eventEndDt,
       eventAnnouncementTypeId,
       eventAnnouncementDt,
+      eventApplyUrl,
+      eventNm,
+      eventContent,
+      eventHost,
+      eventApplyTypeId,
+      eventApplyPlatformId,
+      keywordList,
     };
 
     const { result, code, messages } = await this.post<
@@ -110,11 +127,20 @@ class EventService extends Api {
 
   // 이벤트 수정
   requestModifyEvent = async (eventId: number, values: Event.Write.DetailFormValues) => {
-    const eventHint = values.eventHint ? values.eventHint : undefined;
+    const {
+      eventNm,
+      eventContent,
+      eventApplyUrl,
+      eventApplyTypeId,
+      eventApplyPlatformId,
+      keyword,
+      eventHost,
+    } = values;
     const eventImageFileId = values.eventImageFileId ? values.eventImageFileId : undefined;
     const eventThumbnailImageFileId = values.eventThumbnailImageFileId
       ? values.eventThumbnailImageFileId
       : undefined;
+    const eventHint = values.eventHint ? values.eventHint : undefined;
     const eventStartDt = dayjs(values.eventDtRange.eventStartDt, 'YYYY.MM.DD').unix();
     const eventEndDt = dayjs(values.eventDtRange.eventEndDt, 'YYYY.MM.DD').unix();
     const eventAnnouncementTypeId = values.eventAnnouncementTypeId
@@ -123,9 +149,9 @@ class EventService extends Api {
     const eventAnnouncementDt = values.eventAnnouncementDt
       ? dayjs(values.eventAnnouncementDt, 'YYYY.MM.DD').unix()
       : undefined;
+    const keywordList = keyword.keywordList;
 
     const data: Event.Request.Modify = {
-      ...values,
       eventHint,
       eventImageFileId,
       eventThumbnailImageFileId,
@@ -133,6 +159,13 @@ class EventService extends Api {
       eventEndDt,
       eventAnnouncementTypeId,
       eventAnnouncementDt,
+      eventApplyUrl,
+      eventNm,
+      eventContent,
+      eventHost,
+      eventApplyTypeId,
+      eventApplyPlatformId,
+      keywordList,
     };
 
     const { result, code, messages } = await this.put<null, Event.Request.Modify>(
@@ -329,7 +362,12 @@ class EventService extends Api {
       eventHint: detail.eventHint || '',
       eventContent: detail.eventContent || '',
       // step3
-      keywordList: detail.keywordList || [],
+      keyword: {
+        keywordList: [...detail.keywordList],
+        candidateList: [],
+        candidate: undefined,
+        inputValue: '',
+      },
       eventDtRange: {
         eventStartDt: detail.eventStartDt
           ? dateTimeUtils.YYYYMMDD(dayjs.unix(detail.eventStartDt))

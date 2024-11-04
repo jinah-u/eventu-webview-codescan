@@ -3,6 +3,8 @@ import MagazineCard from 'components/cards/MagazineCard';
 import { Footer, InfiniteScroll } from 'components';
 import { CustomGap } from '../friendInvit/friendInvite.style';
 import { useInfiniteQuery } from '@tanstack/react-query';
+import MagazineEmptyState from './MagazineEmptyState';
+import { MagazineListSkeleton } from 'components/skeletons/MagazineSkeleton';
 import BenefitService from 'services/benefitService';
 import { Magazine as MagazineType } from 'types';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
@@ -14,10 +16,6 @@ const CardContainer = styled('div')({
   padding: '0 20px',
   marginBottom: '32px',
 });
-const DivideLine = styled(Divider)({
-  borderBottomWidth: 'medium',
-});
-
 const Magazine = () => {
   const navigate = useCustomNavigate();
 
@@ -44,6 +42,26 @@ const Magazine = () => {
     navigate(`/event/brand-prize/${keywordId}`);
   };
 
+  if (magazineList.isLoading) {
+    return (
+      <Stack divider={<Divider />} style={{ padding: '20px' }}>
+        <MagazineListSkeleton />
+      </Stack>
+    );
+  }
+
+  if (
+    !magazineList.data ||
+    magazineList.data.pages.length === 0 ||
+    magazineList.data.pages[0].list.length === 0
+  ) {
+    return (
+      <>
+        <MagazineEmptyState />
+        <Footer />
+      </>
+    );
+  }
   return (
     <>
       <CustomGap height={20} />
@@ -51,10 +69,7 @@ const Magazine = () => {
         <MagazineScroll useInfiniteQueryResult={magazineList}>
           {magazineList.data?.pages.map((group: any, pageIdx: number) => (
             <div key={pageIdx}>
-              {group.list.map((magazine: MagazineType.Item, index: number) => {
-                const totalCnt = group.pagination.total;
-                const isLast =
-                  pageIdx === Math.floor(totalCnt / 10) && index === (totalCnt % 10) - 1;
+              {group.list.map((magazine: MagazineType.Item) => {
                 return (
                   <div key={magazine.magazineId}>
                     <CardContainer>

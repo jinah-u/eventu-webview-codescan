@@ -5,6 +5,8 @@ import useSearchQuery from '../../queries/useSearchQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import dayjs from 'dayjs';
 import dateTimeUtils from '../../utils/dateTimeUtils';
+import { eventStore } from 'stores';
+import { useCheckSession } from 'queries/useMemberQuery';
 
 const PopularBrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -19,7 +21,11 @@ const ListContents = styled('div')({
 });
 
 const PopularBrandPrizeTotal = () => {
+  // 로그인 여부 확인
+  useCheckSession(true);
+
   const navigate = useCustomNavigate();
+  const { keywordCategories } = eventStore();
 
   const todayNineAm = dayjs().set('hour', 9).set('minute', 0).set('second', 0);
   const isBefore = dayjs().isBefore(todayNineAm);
@@ -41,11 +47,15 @@ const PopularBrandPrizeTotal = () => {
             key={popularKeyword.popularKeywordId}
             rank={index + 1}
             title={popularKeyword.keywordNm}
-            image={popularKeyword.thumbnailImgUrl}
+            image={
+              popularKeyword.thumbnailImgUrl ||
+              keywordCategories.find(
+                ({ keywordCategoryId }) => popularKeyword.keywordCategoryId === keywordCategoryId,
+              ).categoryImageUrl
+            }
             textAlign={'left'}
             isRank
             onClick={() => handleClickBrandPrize(popularKeyword.keywordId)}
-            categoryId={popularKeyword.keywordCategoryId}
           />
         ))}
       </ListContents>

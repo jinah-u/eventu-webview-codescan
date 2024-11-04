@@ -105,7 +105,7 @@ const MonthlyEvent = () => {
               { content: `${event?.result.eventNm} 당첨!` },
               { content: '* 경품 발송을 위해 정보를 꼭 입력해주세요', color: eventUColor.red50 },
             ],
-            btns: [{ title: '당첨 정보 입력', btnType: 'primaryFilled' }],
+            btns: [{ title: '확인', btnType: 'primaryFilled' }],
           });
         }
 
@@ -128,6 +128,10 @@ const MonthlyEvent = () => {
             btns: [{ title: '확인', btnType: 'primaryFilled' }],
           });
         }
+
+        refetchEvent().finally(async () => {
+          await refetchMyEvent();
+        });
       }
     });
   };

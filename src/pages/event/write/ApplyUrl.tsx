@@ -1,5 +1,5 @@
 import { EventUBtn, EventUField, EventUInput } from 'components';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import Event from 'types/event';
 import * as S from './ApplyUrl.style';
@@ -9,12 +9,13 @@ import { useState } from 'react';
 import { Box, Collapse } from '@mui/material';
 import ApplyUrlInfoBanner from './component/banner/ApplyUrlInfoBanner';
 import { eventUColor } from 'constants/colors';
-import { snackbarStore } from 'stores';
 import { ReactComponent as InfoIcon } from 'assets/icons/ico_info.svg';
 import ShieldImgSrc from 'assets/images/list/shield_checked.png';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import { useCustomLocation } from 'hooks/useCustomLocation';
 import { useCheckSession } from 'queries/useMemberQuery';
+import { useParams, useSearchParams } from 'react-router-dom';
+import { parserUtils } from 'utils';
+import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
 
 /**
  * 이벤트 응모 URL 검사 페이지
@@ -24,61 +25,53 @@ const EventWriteApplyUrlPage = () => {
   useCheckSession(true);
 
   const navigate = useCustomNavigate();
-  const location = useCustomLocation();
-  const { openToSnackbar } = snackbarStore();
+  const [searchParams] = useSearchParams();
+  const pathParams = useParams();
+  const eventId = Number(pathParams.eventId) || 0;
 
-  const detailFormValues: Event.Write.DetailFormValues = location.state?.detailFormValues;
+  const initValues =
+    parserUtils.decode<Event.Write.DetailFormValues>(searchParams.get('initValues')) || {};
 
   const [isInfoBannerHidden, setIsInfoBannerHidden] = useState<boolean>(true);
-  const { control, handleSubmit, setError, formState } = useForm<Event.Write.ApplyUrlFormValues>({
+  const { control, handleSubmit, setError, clearErrors } = useForm<Event.Write.ApplyUrlFormValues>({
     resolver: yupResolver(applyUrlFormSchema),
-    mode: 'onChange',
-    reValidateMode: 'onChange',
-    defaultValues: { ...applyUrlFormDefaultValues },
+    mode: 'onSubmit',
+    reValidateMode: 'onSubmit',
+    defaultValues: { ...applyUrlFormDefaultValues, ...initValues },
+    shouldFocusError: false,
+  });
+  const formValues = useWatch<Event.Write.ApplyUrlFormValues>({ control });
+  useObjectChangeObserver(formValues, ({ changedFieldName }) => {
+    clearErrors(changedFieldName);
   });
 
   // yup validate 성공 시
   const onFormValid = async ({ eventApplyUrl }: Event.Write.ApplyUrlFormValues) => {
-    try {
-      // 중복 확인
-      await applyUrlApiSchema.validate(eventApplyUrl);
-      // 작성 상세(step) 페이지로 이동
-      navigate(`/event/0/register/detail`, {
-        replace: true,
-        state: { detailFormValues: { ...detailFormValues, eventApplyUrl } },
-      });
-    } catch (ex: any) {
-      setError('eventApplyUrl', { message: ex.message });
+    if (eventApplyUrl !== initValues.eventApplyUrl) {
+      try {
+        await applyUrlApiSchema.validate(eventApplyUrl);
+      } catch (error) {
+        return setError('eventApplyUrl', { message: error.message });
+      }
     }
+
+    navigate(
+      `/event/${eventId}/write?initValues=${parserUtils.encode({ ...initValues, eventApplyUrl })}`,
+      {
+        replace: true,
+      },
+    );
   };
 
-  // yup validate 실패 시
-  const onFormInvalid = () => {
-    openToSnackbar('필수 항목을 확인해주세요');
-  };
-
-  const sanitizeApplyUrl = (value: string, callback: (e: unknown) => unknown) => {
-    let newValue = value;
-    newValue = newValue.replaceAll(' ', '');
-
-    if (newValue.startsWith('http://http://'))
-      newValue = newValue.replace('http://http://', 'http://');
-    if (newValue.startsWith('http://https://'))
-      newValue = newValue.replace('http://https://', 'https://');
-    if (newValue.startsWith('https://http://'))
-      newValue = newValue.replace('https://http://', 'http://');
-    if (newValue.startsWith('https://https://'))
-      newValue = newValue.replace('https://https://', 'https://');
-
-    callback(newValue);
-  };
+  const removeDuplicatedHttp = (url: string) =>
+    url.replace(/^(https?:\/\/){1,}(https?:\/\/)/, '$2');
 
   const handleClickInfoOpen = () => setIsInfoBannerHidden(false);
   const handleClickInfoClose = () => setIsInfoBannerHidden(true);
 
   return (
     <S.PageContainer>
-      <form onSubmit={handleSubmit(onFormValid, onFormInvalid)}>
+      <form onSubmit={handleSubmit(onFormValid)}>
         <S.FormContentContainer>
           <Box marginTop="74px">
             <img src={ShieldImgSrc} width={86} height={86} alt="체크 아이콘" />
@@ -104,7 +97,10 @@ const EventWriteApplyUrlPage = () => {
                         : eventUColor.black100,
                     }}
                     value={value}
-                    onChange={ev => sanitizeApplyUrl(ev.target.value, onChange)}
+                    onChange={ev => {
+                      const result = removeDuplicatedHttp(ev.target.value);
+                      onChange(result);
+                    }}
                     error={!!error}
                   />
                 </EventUField>
@@ -118,11 +114,7 @@ const EventWriteApplyUrlPage = () => {
           </Box>
         </S.FormContentContainer>
         <S.FooterContainer>
-          <EventUBtn
-            type="submit"
-            buttontype="primaryFilled"
-            fullWidth
-            disabled={!formState.isValid}>
+          <EventUBtn type="submit" buttontype="primaryFilled" fullWidth>
             다음
           </EventUBtn>
         </S.FooterContainer>

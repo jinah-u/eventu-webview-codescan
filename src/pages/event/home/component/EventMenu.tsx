@@ -1,4 +1,5 @@
 import { styled } from '@mui/material';
+import { useThrottle } from 'hooks/useThrottle';
 
 const S = {
   Container: styled('div')`
@@ -29,9 +30,11 @@ interface EventMenuProps {
   style?: React.CSSProperties;
 }
 
-const EventMenu = ({ subTitle, subTitleColor, title, icon, ...props }: EventMenuProps) => {
+const EventMenu = ({ subTitle, subTitleColor, title, icon, onClick, ...props }: EventMenuProps) => {
+  const throttle = useThrottle();
+
   return (
-    <S.Container {...props}>
+    <S.Container onClick={throttle(onClick, 500)} {...props}>
       <S.DescContainer>
         <S.SubTitle subTitleColor={subTitleColor}>{subTitle}</S.SubTitle>
         <S.Title>{title}</S.Title>

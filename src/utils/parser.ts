@@ -1,20 +1,31 @@
-/**
- * string을 utf-8로, utf-8을 base64로 인코딩합니다.
- */
-const utfBase64Serialize = (rawString: string): string => {
-  return btoa(encodeURIComponent(rawString));
-};
+function trimSpaces(str: string) {
+  return str.replaceAll(' ', '');
+}
 
-/**
- * base64, utf-8로 인코딩된 string을 복원합니다.
- */
-const utfBase64Deserialize = (utf8base64encoded: string): string => {
-  return decodeURIComponent(window.atob(utf8base64encoded));
-};
+function trimSpecialChars(str: string) {
+  return str.replaceAll(/[^ㆍᆞᆢa-z0-9ㄱ-ㅎㅏ-ㅣ가-힣]/gi, '');
+}
 
-const trimSpaces = (str: string) => str.replaceAll(' ', '');
+function encode(obj: object) {
+  return encodeURIComponent(JSON.stringify(obj));
+}
 
-const trimSpecialChars = (str: string) => str.replaceAll(/[^ㆍᆞᆢa-z0-9ㄱ-ㅎㅏ-ㅣ가-힣]/gi, '');
+function decode<T>(str: string): T | null {
+  try {
+    const obj = JSON.parse(decodeURIComponent(str));
+    return obj as T;
+  } catch (_) {
+    return null;
+  }
+}
 
-const utils = { utfBase64Serialize, utfBase64Deserialize, trimSpaces, trimSpecialChars };
+function toKiloString(n: number) {
+  if (n < 1000) {
+    return n.toString();
+  }
+
+  return (Math.floor(n / 100) / 10).toLocaleString() + 'k';
+}
+
+const utils = { trimSpaces, trimSpecialChars, encode, decode, toKiloString };
 export default utils;

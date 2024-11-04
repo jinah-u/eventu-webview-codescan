@@ -2,6 +2,7 @@ import { InformationOfPointState, PointHistory, PointType } from 'services/point
 import * as S from '../PointHistory.style';
 import { EventUList } from 'components';
 import DateTimeUtils from '../../../../utils/dateTimeUtils';
+import PointHistoryEmptyState from './PointHistoryEmptyState';
 import { Box, Container, Divider, styled } from '@mui/material';
 import PointHistoryListSkeleton from 'components/skeletons/PointHistoryListSkeleton';
 import background from 'assets/images/empty/empty_profile.png';
@@ -67,6 +68,10 @@ const PointHistoryListItem = ({
 };
 
 const PointHistoryList = ({ pointHistoryList, pointTypes, isLoading }: PointHistoryListProps) => {
+  if (!pointHistoryList || pointHistoryList.length === 0) {
+    return <PointHistoryEmptyState />;
+  }
+
   return (
     <S.PointHistoryListContainer>
       <S.ListTitle>포인트 내역</S.ListTitle>

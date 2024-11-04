@@ -3,11 +3,12 @@
   "sideEffects": false,
   "version": "1.0.0",
   "private": true,
+  "homepage": "https://www.eventu.co.kr",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/datauniverse-lab/eventu-webview.git"
+  },
   "dependencies": {
-    "@elastic/react-search-ui": "^1.21.5",
-    "@elastic/react-search-ui-views": "^1.21.5",
-    "@elastic/search-ui": "^1.21.5",
-    "@elastic/search-ui-elasticsearch-connector": "^1.21.5",
     "@emotion/react": "^11.13.3",
     "@emotion/styled": "^11.13.0",
     "@fontsource/noto-sans-kr": "^5.1.0",
@@ -71,13 +72,28 @@
       "react-app",
       "react-app/jest"
     ],
+    "settings": {
+      "import/resolver": {
+        "typescript": true,
+        "node": true
+      }
+    },
+    "plugins": [
+      "import"
+    ],
     "overrides": [
       {
         "files": [
           "**/*.ts?(x)"
         ]
       }
-    ]
+    ],
+    "rules": {
+      "no-unused-vars": "off",
+      "@typescript-eslint/no-unused-vars": "error",
+      "@typescript-eslint/no-unused-expressions": "error",
+      "@typescript-eslint/no-require-imports": "error"
+    }
   },
   "browserslist": {
     "production": [
@@ -94,6 +110,7 @@
   "devDependencies": {
     "@commitlint/cli": "^19.5.0",
     "@commitlint/config-conventional": "^19.5.0",
+    "@commitlint/types": "^19.5.0",
     "@semantic-release/changelog": "^6.0.3",
     "@semantic-release/git": "^10.0.1",
     "@testing-library/jest-dom": "^6.5.0",
@@ -124,11 +141,6 @@
       "path": "cz-conventional-changelog"
     }
   },
-  "commitlint": {
-    "extends": [
-      "@commitlint/config-conventional"
-    ]
-  },
   "babel": {
     "presets": [
       [
@@ -141,7 +153,7 @@
   },
   "release": {
     "branches": [
-      "feat/semantic-release"
+      "release"
     ],
     "plugins": [
       "@semantic-release/commit-analyzer",
@@ -153,7 +165,13 @@
           "npmPublish": false
         }
       ],
-      "@semantic-release/github",
+      [
+        "@semantic-release/github",
+        {
+          "successComment": false,
+          "releasedLabels": false
+        }
+      ],
       "@semantic-release/git"
     ]
   }

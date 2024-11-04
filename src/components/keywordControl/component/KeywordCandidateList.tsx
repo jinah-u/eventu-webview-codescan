@@ -1,6 +1,6 @@
 import { styled } from '@mui/material';
 import ChipRadio from 'components/radioGroup/ChipRadio';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Keyword } from 'types';
 
 const Container = styled('div')`
@@ -17,23 +17,26 @@ const Container = styled('div')`
 
 interface KeywordCandidateListProps {
   list: Keyword.Keyword[];
+  error?: boolean;
   onChange?: (item: Keyword.Keyword) => any;
 }
 
-const KeywordCandidateList = ({ list, onChange }: KeywordCandidateListProps) => {
+const KeywordCandidateList = ({ list, error, onChange }: KeywordCandidateListProps) => {
   const [selected, setSelected] = useState<Keyword.Keyword>();
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     selected && onChange && onChange(selected);
   }, [selected, onChange]);
 
   return (
-    <Container>
+    <Container ref={ref}>
       {list.map(item => (
         <ChipRadio
           key={`${item.keywordNm}${item.keywordCategoryId}`}
           label={item.keywordCategoryNm!}
-          checked={item.keywordCategoryId === selected?.keywordCategoryId}
+          error={error}
+          selected={item.keywordCategoryId === selected?.keywordCategoryId}
           onClick={() => setSelected(item)}
         />
       ))}

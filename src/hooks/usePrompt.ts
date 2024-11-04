@@ -1,8 +1,8 @@
 import { useBlocker } from 'react-router-dom';
-import { useDidMountEffect } from './useDidMountEffect';
 import { PostMessageService } from '../services';
 import { eventUColor } from '../constants/colors';
 import { useModal } from './index';
+import { useEffect } from 'react';
 
 type Params = {
   when: boolean;
@@ -13,7 +13,7 @@ type Params = {
 
 const usePrompt = ({
   when,
-  message = '저장 버튼을 누루지 않으면 \n 변경사항이 반영되지 않아요',
+  message = '저장 버튼을 누르지 않으면 \n 변경사항이 반영되지 않아요',
   cancelButtonText = '취소',
   okButtonText = '나가기',
 }: Params) => {
@@ -60,7 +60,7 @@ const usePrompt = ({
     window.eventTarget.addEventListener('close-page', blockCallback);
   };
 
-  useDidMountEffect(() => {
+  useEffect(() => {
     if (when) {
       enableBlock();
     } else {
@@ -71,7 +71,7 @@ const usePrompt = ({
     };
   }, [when]);
 
-  useDidMountEffect(() => {
+  useEffect(() => {
     if (blocker.state !== 'blocked') return;
 
     if (window.confirm(message)) {

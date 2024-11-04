@@ -3,7 +3,6 @@ import { ReactComponent as AddIcon } from 'assets/icons/ico_add.svg';
 import { ReactComponent as CancelIcon } from 'assets/icons/ico_cancel.svg';
 import { EventUPhotoPickerProps } from './fromType';
 import EventUTypography from 'components/typography/EventUTypography';
-import { useDidMountEffect } from 'hooks/useDidMountEffect';
 import { forwardRef } from 'react';
 
 const S = {
@@ -28,6 +27,7 @@ const S = {
     padding-bottom: 2px;
     border-radius: 16px;
     object-fit: cover;
+    object-position: top;
   `,
   CancelButtonContainer: styled('div')`
     position: absolute;
@@ -51,10 +51,6 @@ const EventUPhotoPicker = forwardRef<HTMLDivElement, EventUPhotoPickerProps>(
       event.stopPropagation();
       onChange && onChange('');
     };
-
-    useDidMountEffect(() => {
-      onBlur && onBlur();
-    }, [value]);
 
     return (
       <S.PhotoPickerContainer onClick={onClick} error={error} tabIndex={0} ref={ref}>
