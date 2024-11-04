@@ -99,14 +99,19 @@ const TodayOfMission = () => {
     }
     const { code, result } = await mutateAsync({ pointTypeCode: pointTypeCode + index });
     if (code === '000000') {
+      if (result) {
+        if (result.history) {
+          const txt: Message.ToastEvent = {
+            text: `미션 완료! ${result.history[0].point}P 적립되었어요`,
+          };
+          service.postMessage({
+            type: 'toast',
+            payload: txt,
+          });
+        }
+      }
       setInformationOfMission(result);
-      const txt: Message.ToastEvent = {
-        text: '미션 완료! 10P 적립되었어요',
-      };
-      service.postMessage({
-        type: 'toast',
-        payload: txt,
-      });
+
       setList(prevList => {
         const newList = [...prevList];
         newList[index].completed = true;
@@ -120,9 +125,12 @@ const TodayOfMission = () => {
     }
     const { code, result } = await mutateAsync({ pointTypeCode: 12 });
     if (code === '000000') {
-      setInformationOfMission(result);
-      await openTakePoint('missionAllComplete');
-
+      if (result) {
+        setInformationOfMission(result);
+        if (result.history) {
+          await openTakePoint('missionAllComplete', result.history[0].point);
+        }
+      }
       service.postMessage({
         type: 'open-marketing-push',
         payload: {
