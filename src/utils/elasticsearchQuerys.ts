@@ -1,4 +1,5 @@
 import { Search } from 'types';
+
 // 쿼리폼 생성
 const searchQuery = ({
   size,
@@ -272,17 +273,3 @@ export const feedQuery = ({
   };
   return searchQuery(newQuery);
 };
-
-// export const byEventIdsQuery = ({ resultColumn, eventIds }: SearchByEventIdRequest) => {
-//   const newQuery: SearchQueryOptions = {
-//     size: eventIds ? eventIds.length : 20,
-//     start: 0,
-//     resultColumn: resultColumn,
-//     mustQuery: {
-//       termsQuery: {},
-//     },
-//   };
-//   if (!!eventIds && eventIds.length > 0 && newQuery.mustQuery?.termsQuery)
-//     newQuery.mustQuery.termsQuery.event_id = eventIds;
-//   return searchQuery(newQuery);
-// };
