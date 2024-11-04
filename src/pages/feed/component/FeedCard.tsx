@@ -7,13 +7,10 @@ import React, { useState } from 'react';
 import { Feed, Search } from 'types';
 import useEventQuery from '../../../queries/useEventQuery';
 import { snackbarStore } from '../../../stores';
-import heartOffLottie from 'assets/lotties/event-detail-heart-off.json';
-import heartOnLottie from 'assets/lotties/event-detail-heart-on.json';
-import heartOnEffectLottie from 'assets/lotties/event-detail-heart-on-effect.json';
-import Lottie from 'lottie-react';
 import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 import { useThrottle } from 'hooks/useThrottle';
 import { parserUtils } from 'utils';
+import HeartLottie from 'assets/lotties/HeartLottie';
 
 interface FeedCardProps {
   event: Search.SearchEventResponse;
@@ -62,26 +59,10 @@ const InterestBtn = styled('button')(({ theme }) => ({
   border: 'none',
   borderRadius: 100,
   height: 28,
-  position: 'relative',
 }));
 const InterestLottieWrapper = styled('div')({
   width: 20,
   height: 20,
-  positon: 'relative',
-});
-const InterestEffectLottie = styled(Lottie)({
-  position: 'absolute',
-  left: '-10px',
-  top: '-15px',
-});
-const InterestLottie = styled(Lottie)({
-  width: 20,
-  height: 20,
-});
-const UnInterestLottie = styled(Lottie)({
-  width: 20,
-  height: 20,
-  marginTop: '2px',
 });
 const InterestIcon = styled(HeartFilledIcon)(({ theme }) => ({
   width: 20,
@@ -182,19 +163,17 @@ const FeedCard = ({ event, interestDatas, setInterestDatas }: FeedCardProps) => 
           <BottomLine>
             <ApplyPlatform>{event?.apply_type_nm || ''}</ApplyPlatform>
             <InterestBtn onClick={e => onClickInterestBtn(e)}>
-              {showDefaultIcon ? (
-                interestData.yn === 'Y' ? (
-                  <InterestIcon />
-                ) : (
-                  <UnInterestIcon />
-                )
-              ) : interestData.yn === 'Y' ? (
+              {showDefaultIcon && (
+                <>
+                  {interestData.yn === 'Y' && <InterestIcon />}
+                  {interestData.yn === 'N' && <UnInterestIcon />}
+                </>
+              )}
+              {!showDefaultIcon && (
                 <InterestLottieWrapper>
-                  <InterestEffectLottie animationData={heartOnEffectLottie} loop={false} />
-                  <InterestLottie animationData={heartOnLottie} loop={false} />
+                  {interestData.yn === 'Y' && <HeartLottie filled />}
+                  {interestData.yn === 'N' && <HeartLottie />}
                 </InterestLottieWrapper>
-              ) : (
-                <UnInterestLottie animationData={heartOffLottie} loop={false} />
               )}
               <InterestCount>{parserUtils.toKiloString(interestData.count)}</InterestCount>
             </InterestBtn>
