@@ -1,7 +1,7 @@
 import { Box, Card, CardContent, CardProps, styled } from '@mui/material';
 import { EventUChip, EventUTypography } from 'components';
 import dayjs from 'dayjs';
-import { dateTimeUtils } from 'utils';
+import { dateTimeUtils, parserUtils } from 'utils';
 import fallbackCardImg from 'assets/images/card/fallback_event_card.png';
 import { eventStore } from 'stores';
 import AspectRatioImage from 'components/image/AspectRatioImage';
@@ -110,7 +110,7 @@ const EventCard = ({
                 {dateTimeUtils.eventEndDateCalculation(eventEndDt)}
               </EventUTypography>
               <EventUTypography typographyKey="body3" colorKey="black40">
-                {participants}명 참여중
+                {parserUtils.toLimitedString(participants, 999, '+')}명 참여중
               </EventUTypography>
             </SubTitleBox>
           </DescBox>

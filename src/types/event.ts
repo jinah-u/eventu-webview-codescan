@@ -103,6 +103,10 @@ namespace Event {
       eventId?: number;
       interestYn: 'Y' | 'N';
     };
+    export type InterestCount = {
+      eventId?: number;
+      interestCount: number;
+    };
     export type List = {
       eventId: number;
       eventNm: string;
