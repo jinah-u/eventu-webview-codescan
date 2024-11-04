@@ -43,7 +43,9 @@ const FeedScroll = () => {
   const [hiddenCardDatas, setHiddenCardDatas] = useState<{ [key: string]: Feed.HiddenCardItem }>(
     {},
   );
-  const [interestDatas, setInterestDatas] = useState<{ [key: string]: 'Y' | 'N' }>({});
+  const [interestDatas, setInterestDatas] = useState<{
+    [key: string]: Feed.InterestData;
+  }>({});
 
   // 스크롤 상태값
   const [isScrolling, setIsScrolling] = useState<boolean>(false);
@@ -70,6 +72,9 @@ const FeedScroll = () => {
 
   const { mutateAsync: viewFeedMutate } = useViewFeedQuery();
   const { mutateAsync: getInterestsMutate } = useEventQuery.useGetEventInterestListQuery();
+  const { mutateAsync: getInterestsCountMutate } =
+    useEventQuery.useGetEventInterestCountListQuery();
+
   const searchQuery = useSearchQuery.useGetSearchResultQuery();
   const checkSession = useCheckSessionWithoutIntercept(true);
   const isLogin = !checkSession.isLoading && !checkSession.isError;
@@ -224,11 +229,16 @@ const FeedScroll = () => {
 
           const newEventIds = newEventDatas.map(el => el.event_id);
           if (newEventIds.some(id => !interestDatas[`${id}`])) {
-            const res = await getInterestsMutate(newEventIds);
-            if (res && res.length > 0) {
+            const ynResult = await getInterestsMutate(newEventIds);
+            const countResult = await getInterestsCountMutate(newEventIds);
+
+            if (ynResult && countResult) {
               const newInterestDatas = { ...interestDatas };
-              for (let i = 0; i < res.length; i++) {
-                newInterestDatas[`${res[i].eventId}`] = res[i].interestYn;
+              for (let i = 0; i < ynResult.length; i++) {
+                newInterestDatas[`${ynResult[i].eventId}`] = {
+                  yn: ynResult[i].interestYn,
+                  count: countResult[i].interestCount,
+                };
               }
               setInterestDatas(newInterestDatas);
             }
