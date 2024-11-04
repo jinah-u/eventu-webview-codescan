@@ -131,6 +131,7 @@ const MonthlyEvent = () => {
 
         refetchEvent().finally(async () => {
           await refetchMyEvent();
+          messageService.postMessage({ type: 'close-page', payload: {} });
         });
       }
     });
