@@ -94,7 +94,7 @@ const EventUChip = styled(Chip, { shouldForwardProp: name => name !== 'error' })
     ...(() => selected && chipStyles[chiptype]?.selected)(),
     ...(() => disabled && chipStyles[chiptype]?.disabled)(),
     ...(() => error && chipStyles[chiptype]?.error)(),
-    ':hover': chipStyles[chiptype]?.pressed,
+    // ':hover': chipStyles[chiptype]?.pressed, // todo
     pointerEvents: disablePointerEvent ? 'none' : 'auto',
   }),
 );
