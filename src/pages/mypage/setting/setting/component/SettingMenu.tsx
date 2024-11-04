@@ -14,6 +14,9 @@ export const MenuWrapper = styled(ListItem)`
 
 export const MenuButton = styled(ListItemButton)`
   padding: 20px;
+  :hover {
+    background-color: unset;
+  }
 `;
 
 export const MenuText = styled(ListItemText)`
