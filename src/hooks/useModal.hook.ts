@@ -1,3 +1,4 @@
+import { eventUColor } from 'constants/colors';
 import { usePostMessage } from 'hooks';
 import { PostMessageService } from 'services';
 import { Modal } from 'types';
@@ -132,6 +133,35 @@ const useModal = (service: PostMessageService) => {
       ...modalData[takePointModalType],
     });
   };
+  const openApplyComplete = async () => {
+    return await modal({
+      modalType: 'apply-complete',
+      title: [
+        { content: '이벤트 응모 완료!' },
+        {
+          content: '이벤트U 카카오채널을 통해\n 당첨결과를 알려드릴게요!',
+          fontSize: 14,
+          fontWeight: 400,
+        },
+      ],
+      description: [
+        {
+          content:
+            '*당첨 결과를 꼭 확인하세요. 결과 확인 및 배송지 등 추가 정보 미입력 시 당첨이 취소될 수 있어요.',
+          fontSize: 10,
+          fontWeight: 400,
+          color: eventUColor.black50,
+        },
+        {
+          content:
+            '*(주)데이터유니버스는 통신판매 당사자가 아닌 통신판매중개자로 입점 판매자가 등록한 상품정보 및 거래에 대해 일체 책임을 지지 않습니다.',
+          fontSize: 10,
+          fontWeight: 400,
+        },
+      ],
+      btns: [{ title: '확인', btnType: 'primaryFilled' }],
+    });
+  };
   return {
     openAlert,
     openConfirm,
@@ -143,6 +173,7 @@ const useModal = (service: PostMessageService) => {
     openLuckPrize,
     openDatePicker,
     openTakePoint,
+    openApplyComplete,
   };
 };
 export default useModal;

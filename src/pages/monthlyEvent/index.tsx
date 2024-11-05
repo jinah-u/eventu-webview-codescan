@@ -50,17 +50,13 @@ const MonthlyEvent = () => {
   const { data: winingAddress } = useGetMyEventAddress(myEvent?.result?.applicantId);
   const confirmEvent = useConfirmMonthlyEvent();
   const apply = useApplyMonthlyEvent();
-  const { openAlert } = useModal(messageService);
+  const { openAlert, openApplyComplete } = useModal(messageService);
 
   const openApplyCompleteModal = async () => {
     if (!messageService.isWebView) {
       alert('이벤트 응모 완료!');
     } else {
-      await openAlert({
-        title: [{ content: '이벤트 응모 완료!' }],
-        description: [...MODAL.APPLY_COMPLETE_DESC],
-        btns: [{ title: '확인', btnType: 'primaryFilled' }],
-      });
+      await openApplyComplete();
     }
 
     messageService.postMessage({
