@@ -157,6 +157,7 @@ const useModal = (service: PostMessageService) => {
             '*(주)데이터유니버스는 통신판매 당사자가 아닌 통신판매중개자로 입점 판매자가 등록한 상품정보 및 거래에 대해 일체 책임을 지지 않습니다.',
           fontSize: 10,
           fontWeight: 400,
+          color: eventUColor.black50,
         },
       ],
       btns: [{ title: '확인', btnType: 'primaryFilled' }],
