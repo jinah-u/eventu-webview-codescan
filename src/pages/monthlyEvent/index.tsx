@@ -10,7 +10,6 @@ import {
 import { useParams } from 'react-router-dom';
 import { useModal } from 'hooks';
 import { PostMessageService } from 'services';
-import { MODAL } from 'constants/monthlyEvent';
 import { eventUColor } from 'constants/colors';
 import { MonthlyEvent as MonthlyEventType } from 'types';
 import dayjs from 'dayjs';
