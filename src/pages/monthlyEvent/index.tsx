@@ -10,7 +10,6 @@ import {
 import { useParams } from 'react-router-dom';
 import { useModal } from 'hooks';
 import { PostMessageService } from 'services';
-import { MODAL } from 'constants/monthlyEvent';
 import { eventUColor } from 'constants/colors';
 import { MonthlyEvent as MonthlyEventType } from 'types';
 import dayjs from 'dayjs';
@@ -50,17 +49,13 @@ const MonthlyEvent = () => {
   const { data: winingAddress } = useGetMyEventAddress(myEvent?.result?.applicantId);
   const confirmEvent = useConfirmMonthlyEvent();
   const apply = useApplyMonthlyEvent();
-  const { openAlert } = useModal(messageService);
+  const { openAlert, openApplyComplete } = useModal(messageService);
 
   const openApplyCompleteModal = async () => {
     if (!messageService.isWebView) {
       alert('이벤트 응모 완료!');
     } else {
-      await openAlert({
-        title: [{ content: '이벤트 응모 완료!' }],
-        description: [...MODAL.APPLY_COMPLETE_DESC],
-        btns: [{ title: '확인', btnType: 'primaryFilled' }],
-      });
+      await openApplyComplete();
     }
 
     messageService.postMessage({
@@ -117,10 +112,10 @@ const MonthlyEvent = () => {
           navigate(`/monthly-event/winning/address/${myEvent?.result.applicantId}/edit`);
       } else {
         if (!messageService.isWebView) {
-          alert('아쉽게도 당청되지 않았어요');
+          alert('아쉽게도 당첨되지 않았어요');
         } else {
           await openAlert({
-            title: [{ content: '아쉽게도 당청되지 않았어요' }],
+            title: [{ content: '아쉽게도 당첨되지 않았어요' }],
             description: [
               { content: `다음 경품 이벤트를 응모해보세요` },
               { content: '*응모한 이벤트의 당첨 결과를 꼭 확인해주세요', color: eventUColor.red50 },

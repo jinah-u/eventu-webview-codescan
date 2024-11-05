@@ -25,9 +25,9 @@ const benefitQueryKeys = createQueryKeys('benefit', {
     queryKey: ['benefit', 'getMagazineById', magazineId],
     queryFn: async () => await service.getMagazineById(magazineId),
   }),
-  getHomeMagazineList: () => ({
-    queryKey: ['benefit', 'getHomeMagazineList'],
-    queryFn: async () => await service.getHomeMagazineList(),
+  getHomeMagazineList: (magazineCategoryId: number) => ({
+    queryKey: ['benefit', 'getHomeMagazineList', magazineCategoryId],
+    queryFn: async () => await service.getHomeMagazineList(magazineCategoryId),
   }),
   getHomeMagazineCategories: () => ({
     queryKey: ['benefit', 'getHomeMagazineCategories'],

@@ -76,8 +76,8 @@ class BenefitService extends Api {
     }
   };
 
-  getHomeMagazineList = async () => {
-    const response = await this.get<Magazine.Item[]>(`/magazine/home`);
+  getHomeMagazineList = async (magazineCategoryId: number) => {
+    const response = await this.get<Magazine.Item[]>(`/magazine/home/${magazineCategoryId}`);
     if (response.code === '000000') {
       return response.result;
     } else {

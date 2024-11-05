@@ -10,8 +10,8 @@ const useGetMagazineById = (magazineId: number) => {
   return useQuery({ ...benefitQueryKeys.getMagazineById(magazineId) });
 };
 
-const useGetHomeMagazineList = () => {
-  return useQuery({ ...benefitQueryKeys.getHomeMagazineList() });
+const useGetHomeMagazineList = (magazineCategoryId: number) => {
+  return useQuery({ ...benefitQueryKeys.getHomeMagazineList(magazineCategoryId) });
 };
 
 const useGetHomeMagazineCategories = () => {

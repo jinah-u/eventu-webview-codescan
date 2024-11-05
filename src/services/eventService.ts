@@ -247,9 +247,22 @@ class EventService extends Api {
     return result;
   };
 
+  // 이벤트 관심 조회 (다 건)
   requestGetEventInterestList = async (eventIds: number[]) => {
     const { result, code, messages } = await this.get<Event.Response.Interest[]>(
       `interest?eventIds=${eventIds}`,
+    );
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
+    return result;
+  };
+
+  // 이벤트 관심 수 조회 (다 건)
+  requestGetEventInterestCountList = async (eventIds: number[]) => {
+    const { result, code, messages } = await this.get<Event.Response.InterestCount[]>(
+      `interest/count?eventIds=${eventIds}`,
     );
     if (code !== '000000') {
       throw new Error(messages.join(', '));

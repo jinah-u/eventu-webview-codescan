@@ -85,8 +85,10 @@ namespace Search {
     _score?: 'asc' | 'desc';
     event_end_dt?: 'asc' | 'desc';
     event_cnt?: 'asc' | 'desc';
-    'event_nm.event'?: 'asc' | 'desc';
+    'event_nm.keyword'?: 'asc' | 'desc';
+    'event_nm.keyword_lowercase'?: 'asc' | 'desc';
     'keyword_nm.keyword'?: 'asc' | 'desc';
+    'keyword_nm.keyword_lowercase'?: 'asc' | 'desc';
   }
 
   export interface MustQueryOptions {
