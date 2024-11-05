@@ -47,8 +47,6 @@ const useReceiveMessage = () => {
           const { eventType, path } = routeData;
           route(routeData);
           eventType === 'pop' ? navigate(-1) : navigate(path, { replace: eventType === 'replace' });
-          //eventType === 'pop' ? navigate(path, { replace: true, relative: 'route' }) : navigate(path, { replace: eventType === 'replace' });
-          // navigate(path, { replace: true, relative: 'route' })
         }
       });
     }
