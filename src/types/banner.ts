@@ -4,7 +4,7 @@ namespace Banner {
     bannerNm: string;
     bannerTypeCd: string;
     bannerImgUrl: string;
-    linkUrl: string;
+    linkUrl?: string;
     orderNum: number;
   }
 

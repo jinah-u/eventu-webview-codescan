@@ -105,9 +105,8 @@ const BrandPrize = () => {
             bannerId: 0,
             bannerNm: '',
             bannerTypeCd: '',
-            linkUrl: '/',
             orderNum: 0,
-            bannerImgUrl: 'https://dev-bimg.eventu.co.kr/images/banner/temp/temp2.png',
+            bannerImgUrl: 'https://dev-bimg.eventu.co.kr/images/banner/temp/temp2.png', // TODO
           },
         ]}
         ratio={{ x: 360, y: 124 }}
