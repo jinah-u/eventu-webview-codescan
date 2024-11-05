@@ -27,5 +27,13 @@ function toKiloString(n: number) {
   return (Math.floor(n / 100) / 10).toLocaleString() + 'k';
 }
 
-const utils = { trimSpaces, trimSpecialChars, encode, decode, toKiloString };
+function toLimitedString(n: number, limit: number, postfix: string = '') {
+  if (n > limit) {
+    return limit + postfix;
+  }
+
+  return n.toString();
+}
+
+const utils = { trimSpaces, trimSpecialChars, encode, decode, toKiloString, toLimitedString };
 export default utils;

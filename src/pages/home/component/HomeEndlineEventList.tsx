@@ -9,6 +9,7 @@ import dayjs from 'dayjs';
 import { ReactComponent as ClockIcon } from 'assets/icons/ico_clock.svg';
 import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
 import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
+import { parserUtils } from 'utils';
 
 const EventContents = styled('div')({
   display: 'grid',
@@ -68,7 +69,7 @@ const HomeEndlineEventList = () => {
           <HomeListHeader
             title={
               <>
-                마감임박 이벤트 <Highlight>{Math.min(total, 9999)}</Highlight>건
+                마감임박 이벤트 <Highlight>{parserUtils.toLimitedString(total, 9999)}</Highlight>건
               </>
             }
             titleIcon={<ClockIcon />}
@@ -102,7 +103,6 @@ const HomeEndlineEventList = () => {
                   image={thumbnail_img_url}
                   eventEndDt={event_end_dt ? dayjs.unix(event_end_dt) : dayjs()}
                   eventNm={event_nm || ''}
-                  // todo: get applicant count from search service
                   participants={total_apply_member_cnt || 0}
                   prizeList={
                     keyword_nms

@@ -214,7 +214,7 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
                   },
                 })}
                 maxLength={20}
-                placeholder="이름을 입력"
+                placeholder="이름을 입력해주세요"
                 error={!!errors.receiveNm}
                 disabled={!isEdit}
               />
@@ -222,11 +222,11 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
           </ListItem>
           <ListItem>
             <EventUField
-              title="휴대폰 번호"
+              title="휴대폰번호"
               descLeft={errors.phoneNum?.message}
               error={!!errors.phoneNum}>
               <EventUInput
-                type="number"
+                type="tel"
                 {...register('phoneNum', {
                   onChange: event => {
                     errors.phoneNum && clearErrors('phoneNum');
@@ -240,7 +240,7 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
                     }
                   },
                 })}
-                placeholder="- 없이 휴대폰번호를 입력"
+                placeholder="휴대폰번호를 입력해주세요"
                 error={!!errors.phoneNum}
                 disabled={!isEdit}
               />
@@ -254,10 +254,11 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
                     {...register('postNum')}
                     placeholder="우편번호"
                     error={!!errors.addressSub}
+                    style={{ width: '100%' }}
                     disabled
                   />
                   <OpenPostButton buttontype="secondaryFilled" onClick={openDaumPost}>
-                    주소검색
+                    주소 검색
                   </OpenPostButton>
                 </PostNumFieldWrapper>
               )}
@@ -293,7 +294,7 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
                 })}
                 disabled={!isEdit}
                 error={!!errors.addressSub}
-                placeholder="상세 주소 입력"
+                placeholder="상세 주소를 입력해주세요"
               />
             </EventUField>
           </ListItem>

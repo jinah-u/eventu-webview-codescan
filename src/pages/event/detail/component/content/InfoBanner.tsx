@@ -1,7 +1,7 @@
 import { styled } from '@mui/material';
 import { EventUTypography } from 'components';
 import { Event } from 'types';
-import { dateTimeUtils } from 'utils';
+import { dateTimeUtils, parserUtils } from 'utils';
 import dayjs from 'dayjs';
 import EventDetailFireLottie from 'assets/lotties/EventDetailFireLottie';
 import { UseQueryResult } from '@tanstack/react-query';
@@ -66,8 +66,11 @@ const InfoBanner = ({ eventDetail }: InfoBannerProps) => {
     const isOutdated = dateTimeUtils.calcDDay(eventEndDt) < 0;
 
     const dDayString = dateTimeUtils.eventEndDateCalculation(eventEndDt);
-    const applicantsString =
-      eventDetail.data.eventApplicants < 1000 ? eventDetail.data.eventApplicants : `999+`;
+    const applicantsString = parserUtils.toLimitedString(
+      eventDetail.data.eventApplicants,
+      999,
+      '+',
+    );
 
     return (
       <>

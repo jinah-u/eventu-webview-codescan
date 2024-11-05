@@ -14,5 +14,10 @@ namespace Feed {
     isGavePoint: boolean;
     isShow: boolean;
   }
+
+  export type InterestData = {
+    yn: 'Y' | 'N';
+    count: number;
+  };
 }
 export default Feed;

@@ -167,6 +167,13 @@ const useGetEventInterestListQuery = () => {
   });
 };
 
+const useGetEventInterestCountListQuery = () => {
+  return useMutation({
+    mutationFn: async (eventIds: number[]) =>
+      await eventService.requestGetEventInterestCountList(eventIds),
+  });
+};
+
 const useEventQuery = {
   useGetEventDetailQuery,
   useGetEventLinkHistoryQuery,
@@ -182,6 +189,7 @@ const useEventQuery = {
   useSetIsApplyQuery,
   useRegisterEventLinkHistoryQuery,
   useSetEventInterestQuery,
+  useGetEventInterestCountListQuery,
   useRegisterEventReportQuery,
 };
 
