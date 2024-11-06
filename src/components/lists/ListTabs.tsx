@@ -37,10 +37,13 @@ const ListTabsWrapper = styled('div')<ListTabsWrapperProps>(({ theme, tabsWrappe
   backgroundColor: theme.palette.black2.main,
   whiteSpace: 'nowrap',
   overflowX: 'scroll',
+  '-ms-overflow-style': 'none',
   top: !!tabsWrapperStyle?.top ? tabsWrapperStyle?.top : 0,
   zIndex: 10,
   scrollbarWidth: 'none',
-  webkitScrollbar: 'none',
+  '::-webkit-scrollbar': {
+    display: 'none',
+  },
 
   [theme.breakpoints.up('lg')]: {
     maxWidth: '884px',
