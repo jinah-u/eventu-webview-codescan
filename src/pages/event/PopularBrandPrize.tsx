@@ -72,10 +72,8 @@ const PopularBrandPrize = () => {
 
   useEffect(() => {
     getItem('popularTotal').then(res => {
-      // if (!!res) {
       setSelectedKeywordId(Number(res));
       removeItem('popularTotal');
-      // }
     });
   }, [visibleCount]);
 
