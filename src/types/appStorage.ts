@@ -11,7 +11,8 @@ namespace AppStorage {
     | 'isFirstLogin'
     | 'homeBanner'
     | 'eventLink'
-    | 'tempSave';
+    | 'tempSave'
+    | 'popularTotal';
   export type StorageEventType = 'set' | 'get' | 'remove' | 'clear' | 'temp-save';
 
   export interface Request {
