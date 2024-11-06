@@ -6,16 +6,17 @@ import EventUTypography from '../../components/typography/EventUTypography';
 import { EventCard, InfiniteScroll } from '../../components';
 import dayjs from 'dayjs';
 import NoEventContainer from '../../components/lists/NoEventContainer';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Search } from 'types';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { SearchService } from '../../services/searchService';
-import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useCustomNavigate } from '../../hooks/useCustomNavigate';
 import TrackingService from '../../services/trackingService';
 import dateTimeUtils from '../../utils/dateTimeUtils';
 import { eventStore } from 'stores';
 import { useCheckSession } from 'queries/useMemberQuery';
+import { useAppStorage } from '../../hooks';
+import useVisibilityChange from '../../hooks/useVisibilityChange.hook';
 
 const PopularBrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -52,22 +53,29 @@ const PopularBrandPrize = () => {
   // 로그인 여부 확인
   useCheckSession(true);
 
-  const [searchParams] = useSearchParams();
   const navigate = useCustomNavigate();
-  const webNavigate = useNavigate();
   const { keywordCategories } = eventStore();
-  const selectedKeywordId = Number(searchParams.get('keywordId')) || 0;
+  const { getItem, setItem, removeItem } = useAppStorage();
+  const { visibleCount } = useVisibilityChange({});
 
   const todayNineAm = dayjs().set('hour', 9).set('minute', 0).set('second', 0);
   const isBefore = dayjs().isBefore(todayNineAm);
 
   const [timestamp] = useState<number>(Date.now());
+  const [selectedKeywordId, setSelectedKeywordId] = useState(0);
 
   const popularKeywords = useSearchQuery.useGetPopularKeywords(
     dateTimeUtils.dashedYYYYMMDD(todayNineAm.add(isBefore ? -1 : 0, 'day')),
   );
   const searchService = new SearchService();
   const trackingService = new TrackingService();
+
+  useEffect(() => {
+    getItem('popularTotal').then(res => {
+      setSelectedKeywordId(Number(res));
+      removeItem('popularTotal');
+    });
+  }, [visibleCount]);
 
   const searchKindsOfEvents = async (pageParam: number) => {
     const searchOptions: Search.SearchOptions = {
@@ -88,12 +96,8 @@ const PopularBrandPrize = () => {
         'total_apply_member_cnt',
       ],
       timestamp: timestamp,
+      keywordId: selectedKeywordId,
     };
-    if (selectedKeywordId === 0 && !!popularKeywords.data) {
-      searchOptions.keywordIds = popularKeywords.data.map(el => el.keywordId);
-    } else {
-      searchOptions.keywordId = selectedKeywordId;
-    }
     return searchService.getInfinitySearchResults({
       ...searchOptions,
       start: pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10,
@@ -119,18 +123,18 @@ const PopularBrandPrize = () => {
   });
 
   const handleClickBrandPrize = (keywordId: number) => {
-    if (selectedKeywordId === keywordId) {
-      webNavigate(`/event/popular`);
-    } else {
+    if (selectedKeywordId !== keywordId) {
       const cur = `/event/popular${selectedKeywordId > 0 ? `?keywordId=${selectedKeywordId}` : ''}`;
       const to = `/event/popular?keywordId=${keywordId}`;
       trackingService.track({ cur: cur, to: to });
-      webNavigate(to);
+      setSelectedKeywordId(keywordId);
     }
   };
 
   const handleMoveToTotal = () => {
-    navigate(`/event/popular/total`);
+    setItem('popularTotal', selectedKeywordId.toString()).then(() => {
+      navigate(`/event/popular/total?isStack=1`);
+    });
   };
 
   const goEventDetailPage = (eventId: number) => {
@@ -149,7 +153,7 @@ const PopularBrandPrize = () => {
                   ? elem =>
                       elem &&
                       elem.scrollIntoView({
-                        inline: 'start',
+                        inline: 'center',
                         block: 'center',
                         behavior: 'smooth',
                       })
