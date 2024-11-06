@@ -115,7 +115,6 @@ export const wordSearchQuery = ({
         multiQuery: { query: searchWord, fields: ['event_nm.search', 'keyword_nms.search'] },
       },
     };
-
     return searchQuery(newQuery);
   } else {
     const newQuery: Search.SearchQueryOptions = {
