@@ -27,7 +27,9 @@ class CsService extends Api {
   }
 
   getNoticeList = (page: number) => {
-    return this.get<Pagination.Page<CS.Notice>>(`/notices?page=${page}&perPage=10`);
+    return this.get<Pagination.Page<CS.Notice>>(
+      `/notices?page=${page}&perPage=10&sortField=registerDtm&sortType=DESC`,
+    );
   };
 
   getTermsDetail = (termsCd: CS.TermsCd) => {
@@ -35,11 +37,15 @@ class CsService extends Api {
   };
 
   getFaqList = (page: number) => {
-    return this.get<Pagination.Page<CS.Faq>>(`/faqs?page=${page}&perPage=10`);
+    return this.get<Pagination.Page<CS.Faq>>(
+      `/faqs?page=${page}&perPage=10&sortField=registerDtm&sortType=DESC`,
+    );
   };
 
   getQnaList = (page: number) => {
-    return this.get<Pagination.Page<CS.QnaSummary>>(`/qnas?page=${page}&perPage=10`);
+    return this.get<Pagination.Page<CS.QnaSummary>>(
+      `/qnas?page=${page}&perPage=10&sortField=registerDtm&sortType=DESC`,
+    );
   };
 
   getQnaDetail = (qnaId: number) => {
