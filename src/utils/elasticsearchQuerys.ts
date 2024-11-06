@@ -25,7 +25,7 @@ const searchQuery = ({
       function_score: {
         query: {
           bool: {
-            must: [{ range: { register_dtm: { lte: timestamp } } }],
+            must: [{ range: { update_dtm: { lte: timestamp } } }],
           },
         },
         functions: [],
@@ -42,7 +42,10 @@ const searchQuery = ({
   }
 
   if (!!mustQuery) {
-    if (!!mustQuery.rangeQuery) boolQuery.must.push({ range: mustQuery.rangeQuery });
+    if (!!mustQuery.rangeQuery)
+      (Object.keys(mustQuery.rangeQuery) as (keyof Search.RangeQueryOptions)[]).forEach(key =>
+        boolQuery.must.push({ range: { [key]: mustQuery.rangeQuery?.[key] } }),
+      );
     if (!!mustQuery.matchQuery)
       (Object.keys(mustQuery.matchQuery) as (keyof Search.MatchQueryOptions)[]).forEach(key =>
         boolQuery.must.push({ match: { [key]: mustQuery.matchQuery?.[key] } }),
@@ -62,19 +65,6 @@ const searchQuery = ({
       });
     }
   }
-
-  // if (!!shouldQuery) {
-  //   const multiMatch = (type: Search.MultiMatchType) => {
-  //     const newMultiMatch = { query: shouldQuery.query, type: type, fields: shouldQuery.fields };
-  //     if (type === 'bool_prefix') return newMultiMatch;
-  //     else if (type === 'phrase') return { ...newMultiMatch, analyzer: 'synonym_analyzer' };
-  //     else return { ...newMultiMatch, analyzer: 'synonym_analyzer', operator: 'or' };
-  //   };
-  //   boolQuery.should.push({ multi_match: multiMatch('bool_prefix') });
-  //   boolQuery.should.push({ multi_match: multiMatch('phrase') });
-  //   boolQuery.should.push({ multi_match: multiMatch('cross_fields') });
-  //   boolQuery.should.push({ multi_match: multiMatch('phrase_prefix') });
-  // }
 
   if (!!randomSeed && randomSeed > 0) {
     newQuery.query.function_score.functions.push({
@@ -107,8 +97,7 @@ export const wordSearchQuery = ({
   isDedupe,
 }: Search.WordSearchRequest) => {
   if (index === 'event') {
-    const today = new Date();
-    const startRange = new Date(today).setHours(0, 0, 0, 0) / 1000;
+    const today = new Date().setHours(0, 0, 0, 0) / 1000;
     const newQuery: Search.SearchQueryOptions = {
       size: size,
       start: start,
@@ -121,8 +110,8 @@ export const wordSearchQuery = ({
         'event_nm.keyword': 'desc',
       },
       mustQuery: {
-        rangeQuery: { event_end_dt: { gte: startRange } },
-        matchQuery: { delete_yn: 'N', block_yn: 'N' },
+        rangeQuery: { event_start_dt: { lte: today }, event_end_dt: { gte: today } },
+        matchQuery: { delete_yn: 'N', block_yn: 'N', block_delete_yn: 'N' },
         multiQuery: { query: searchWord, fields: ['event_nm.search', 'keyword_nms.search'] },
       },
     };
@@ -173,9 +162,10 @@ export const endlineEventQuery = ({
     },
     mustQuery: {
       rangeQuery: {
+        event_start_dt: { lte: startRange },
         event_end_dt: { gte: startRange, lt: endRange },
       },
-      matchQuery: { delete_yn: 'N', block_yn: 'N' },
+      matchQuery: { delete_yn: 'N', block_yn: 'N', block_delete_yn: 'N' },
     },
   };
   if (!!applyTypeId && applyTypeId > 0 && newQuery.mustQuery?.matchQuery)
@@ -221,8 +211,7 @@ export const kindsOfEventQuery = ({
   keywordId,
   keywordIds,
 }: Search.EventRequest) => {
-  const today = new Date();
-  const startRange = new Date(today).setHours(0, 0, 0, 0) / 1000;
+  const today = new Date().setHours(0, 0, 0, 0) / 1000;
   const newQuery: Search.SearchQueryOptions = {
     size: size,
     start: start,
@@ -234,8 +223,8 @@ export const kindsOfEventQuery = ({
       'event_nm.keyword': 'desc',
     },
     mustQuery: {
-      rangeQuery: { event_end_dt: { gte: startRange } },
-      matchQuery: { delete_yn: 'N', block_yn: 'N' },
+      rangeQuery: { event_start_dt: { lte: today }, event_end_dt: { gte: today } },
+      matchQuery: { delete_yn: 'N', block_yn: 'N', block_delete_yn: 'N' },
       termsQuery: {},
     },
   };
@@ -257,16 +246,15 @@ export const feedQuery = ({
   randomSeed,
   eventIds,
 }: Search.FeedRequest) => {
-  const today = new Date();
-  const startRange = new Date(today).setHours(0, 0, 0, 0) / 1000;
+  const today = new Date().setHours(0, 0, 0, 0) / 1000;
   const newQuery: Search.SearchQueryOptions = {
     size: size,
     start: start,
     resultColumn: resultColumn,
     timestamp: timestamp,
     mustQuery: {
-      rangeQuery: { event_end_dt: { gte: startRange } },
-      matchQuery: { delete_yn: 'N', block_yn: 'N' },
+      rangeQuery: { event_start_dt: { lte: today }, event_end_dt: { gte: today } },
+      matchQuery: { delete_yn: 'N', block_yn: 'N', block_delete_yn: 'N' },
     },
     randomSeed: randomSeed,
     filterEventIds: eventIds,
