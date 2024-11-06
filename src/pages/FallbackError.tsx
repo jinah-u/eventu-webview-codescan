@@ -11,9 +11,13 @@ const ErrorContainer = styled('div')(() => ({
   gap: 20,
 }));
 
+const ErrText = styled('div')({});
+
 const FallbackError = ({ error, resetErrorBoundary }: FallbackProps) => {
   return (
     <ErrorContainer>
+      {error.code && <ErrText>{error.code}</ErrText>}
+      {error.messages && error.messages.map((msg: string) => <ErrText>{msg}</ErrText>)}
       <EventUBtn buttontype={'primaryFilled'} onClick={resetErrorBoundary}>
         새로고침
       </EventUBtn>
