@@ -65,28 +65,31 @@ const RecommendKeywords = ({ noSearchResult }: RecommendKeywordsProps) => {
   };
 
   return (
-    <>
-      <RecommendKeywordsHeader>
-        {!!noSearchResult ? (
-          <>
-            혹시 이런 <Highlight>경품</Highlight>은 어떠신가요?
-          </>
-        ) : (
-          <>
-            많은 사람들이 찾고 있는 <Highlight>추천경품</Highlight>이에요!
-          </>
-        )}
-      </RecommendKeywordsHeader>
-      <KeywordChipsWrapper>
-        {recommendKeywords.data?.map((keyword: Search.RecommendKeyword) => (
-          <RecommendKeywordChip
-            key={keyword.recommendKeywordId}
-            keyword={keyword.keywordNm}
-            onClick={() => handleMoveToResult(keyword.keywordNm)}
-          />
-        ))}
-      </KeywordChipsWrapper>
-    </>
+    !!recommendKeywords?.data &&
+    recommendKeywords?.data?.length > 0 && (
+      <>
+        <RecommendKeywordsHeader>
+          {!!noSearchResult ? (
+            <>
+              혹시 이런 <Highlight>경품</Highlight>은 어떠신가요?
+            </>
+          ) : (
+            <>
+              많은 사람들이 찾고 있는 <Highlight>추천경품</Highlight>이에요!
+            </>
+          )}
+        </RecommendKeywordsHeader>
+        <KeywordChipsWrapper>
+          {recommendKeywords.data?.map((keyword: Search.RecommendKeyword) => (
+            <RecommendKeywordChip
+              key={keyword.recommendKeywordId}
+              keyword={keyword.keywordNm}
+              onClick={() => handleMoveToResult(keyword.keywordNm)}
+            />
+          ))}
+        </KeywordChipsWrapper>
+      </>
+    )
   );
 };
 
