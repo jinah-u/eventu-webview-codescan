@@ -95,7 +95,7 @@ const EventUChip = styled(Chip, {
   ...(() => selected && chipStyles[chiptype]?.selected)(),
   ...(() => disabled && chipStyles[chiptype]?.disabled)(),
   ...(() => error && chipStyles[chiptype]?.error)(),
-  // ':hover': chipStyles[chiptype]?.pressed, // todo
+  // ':hover': chipStyles[chiptype]?.pressed, // fixme
   pointerEvents: disablePointerEvent ? 'none' : 'auto',
 }));
 

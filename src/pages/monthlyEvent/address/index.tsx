@@ -83,6 +83,7 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
     when: isEdit,
     okButtonText: '나가기',
     cancelButtonText: '계속 입력하기',
+    message: '당첨 정보가 저장되지 않았어요! \n화면을 이탈하면 입력 정보는 사라져요',
   });
 
   const onSubmit = async (data: MonthlyEvent.WinningAddress) => {
@@ -229,6 +230,8 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
                 type="tel"
                 {...register('phoneNum', {
                   onChange: event => {
+                    const value = event.target.value;
+                    event.target.value = value.replace(/[^0-9]/g, '');
                     errors.phoneNum && clearErrors('phoneNum');
                   },
                   validate: value => {
@@ -242,6 +245,7 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
                 })}
                 placeholder="휴대폰번호를 입력해주세요"
                 error={!!errors.phoneNum}
+                maxLength={11}
                 disabled={!isEdit}
               />
             </EventUField>
@@ -295,6 +299,7 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
                 disabled={!isEdit}
                 error={!!errors.addressSub}
                 placeholder="상세 주소를 입력해주세요"
+                maxLength={20}
               />
             </EventUField>
           </ListItem>

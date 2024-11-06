@@ -15,6 +15,7 @@ import { eventStore } from 'stores';
 import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
 import TopBannerSkeleton from 'components/skeletons/TopBannerSkeleton';
 import { useCheckSession } from 'queries/useMemberQuery';
+import endlineTopBanner from 'assets/images/banners/endline_top_banner.png';
 
 const EndlineEventContainer = styled('div')(({ theme }) => ({
   minHeight: '100vh',
@@ -130,9 +131,8 @@ const EndlineEvent = () => {
               bannerId: 0,
               bannerNm: '',
               bannerTypeCd: '',
-              linkUrl: '/',
               orderNum: 0,
-              bannerImgUrl: 'https://dev-bimg.eventu.co.kr/images/banner/temp/temp.gif',
+              bannerImgUrl: endlineTopBanner,
             },
           ]}
           ratio={{ x: 360, y: 124 }}

@@ -38,9 +38,19 @@ const S = {
 };
 
 const EventUTextarea = forwardRef<HTMLTextAreaElement, EventUTextareaProps>(
-  ({ correct, error, ...props }, ref) => (
+  ({ correct, error, onChange, ...props }, ref) => (
     <S.Wrapper correct={correct} error={error}>
-      <TextareaAutosize {...props} ref={ref} />
+      <TextareaAutosize
+        {...props}
+        onChange={ev => {
+          // AOS 키보드에서 인풋이 maxLength를 넘어가는 현상 해결
+          if (typeof props.maxLength === 'number' && ev.target.value) {
+            ev.target.value = ev.target.value.slice(0, props.maxLength);
+          }
+          onChange(ev);
+        }}
+        ref={ref}
+      />
     </S.Wrapper>
   ),
 );

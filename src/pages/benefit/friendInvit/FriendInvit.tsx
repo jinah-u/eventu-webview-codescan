@@ -46,6 +46,8 @@ const FriendInvit = () => {
           } else {
             alert('추천인 입력 완료');
           }
+
+          messageService.postMessage({ type: 'close-page', payload: {} });
         } else {
           openToSnackbar(response.messages);
         }
