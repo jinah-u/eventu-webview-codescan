@@ -8,8 +8,6 @@ import PointHistoryListSkeleton from 'components/skeletons/PointHistoryListSkele
 import background from 'assets/images/empty/empty_profile.png';
 import usePointQuery from '../../../../queries/usePointQuery';
 
-interface PointHistoryListProps {}
-
 interface PointHistoryListItemProps {
   pointHistory: PointHistory;
   pointTypes: PointType[];

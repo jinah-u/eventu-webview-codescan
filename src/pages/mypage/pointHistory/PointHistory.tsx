@@ -1,7 +1,7 @@
 import * as S from './PointHistory.style';
 import usePointQuery from '../../../queries/usePointQuery';
 import { useEffect, useState } from 'react';
-import { InformationOfPointState, PointType } from 'services/pointService';
+import { InformationOfPointState } from 'services/pointService';
 import CurrentPoint from './components/CurrentPoint';
 import SchedulePoints from './components/SchedulePoints';
 import PointHistoryList from './components/PointHistoryList';
