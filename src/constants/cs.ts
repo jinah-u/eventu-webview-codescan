@@ -2,13 +2,12 @@ import { CS } from 'types';
 
 export const TERMS_CD = {
   TERM_OF_USE: '302001', // 통합
-  TERM_OF_PRIVACY: '302002', // 통합
+  TERM_OF_PRIVACY_COLLECT_AND_USE: '302002', // 통합
   TERM_OF_PRIVACY_FOR_3RD_PARTY_TRANSFER: '302003', // 통합
-  TERM_OF_PRIVACY_COLLECT_AND_USE: '302004', // 통합
+  TERM_OF_MARKETING: '302004', // 통합
   TERM_OF_PRIVACY_POLICY: '302006', // APP
   TERM_OF_EVENT_WRITE: '302010', // APP
   TERM_OF_PRIVACY_QNA_FOR_3RD_PART_TRANSFER: '302011', // APP
-  TERM_OF_MARKETING: '302012', // APP
 } as const;
 
 export const TERMS_CD_DATA: Record<CS.TermsCd, CS.Terms> = {
@@ -45,12 +44,6 @@ export const TERMS_CD_DATA: Record<CS.TermsCd, CS.Terms> = {
   '302011': {
     termsCd: '302011',
     termsTitle: '개인정보 수집 및 이용 동의', // 1:1 문의
-    requiredYn: 'N',
-    displayYn: 'Y',
-  },
-  '302012': {
-    termsCd: '302012',
-    termsTitle: '마케팅 정보 수신 동의',
     requiredYn: 'N',
     displayYn: 'Y',
   },
