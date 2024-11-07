@@ -44,11 +44,11 @@ const PointHistoryList = () => {
     <S.PointHistoryListContainer>
       <S.ListTitle>포인트 내역</S.ListTitle>
       <Divider style={{ margin: 0 }} />
-      {data && data.pages.length > 0 ? (
-        <PointHistoryEmptyState />
+      {isLoading ? (
+        <PointHistoryListSkeleton />
       ) : (
         <InfiniteScroll useInfiniteQueryResult={pointHistoryList}>
-          {!isLoading ? (
+          {data && data.pages.length > 0 ? (
             data.pages.map((page, pageIdx) => (
               <div key={`point-history-${pageIdx}`}>
                 {page.list.map((history, historyIdx) => (
@@ -61,7 +61,7 @@ const PointHistoryList = () => {
               </div>
             ))
           ) : (
-            <PointHistoryListSkeleton />
+            <PointHistoryEmptyState />
           )}
         </InfiniteScroll>
       )}
