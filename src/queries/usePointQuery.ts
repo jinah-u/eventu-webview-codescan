@@ -24,6 +24,7 @@ const usePointQuery = () => {
     return useInfiniteQuery<Pagination.Page<PointHistory>>({
       queryKey: ['infinitePointHistories'],
       queryFn: async ({ pageParam }) => {
+        await new Promise(resolve => setTimeout(resolve, 500));
         const searchParams: URLSearchParams = new URLSearchParams();
         searchParams.set('perPage', '10');
         searchParams.set('page', `${pageParam}`);
@@ -34,7 +35,7 @@ const usePointQuery = () => {
         console.log(`page: ${page}, totalPage: ${totalPage}`);
         return page < 10 && page < totalPage ? page + 1 : undefined;
       },
-      staleTime: 0,
+      staleTime: 1000 * 60 * 10,
     });
   };
   return {
