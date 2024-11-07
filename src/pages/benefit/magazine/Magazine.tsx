@@ -23,7 +23,8 @@ const Magazine = () => {
 
   const magazineList = useInfiniteQuery({
     queryKey: ['magazineList'],
-    queryFn: ({ pageParam }) => {
+    queryFn: async ({ pageParam }) => {
+      await new Promise(resolve => setTimeout(resolve, 500));
       return benefitService.getMagazineList({ page: pageParam, perPage: 10 });
     },
     initialPageParam: 1,

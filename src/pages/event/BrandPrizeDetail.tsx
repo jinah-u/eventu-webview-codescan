@@ -30,7 +30,7 @@ const TitleWrapper = styled('div')({
   padding: '12px 20px 20px',
   height: '64px',
 });
-const EventListWrapper = styled('div')({
+const EventListWrapper = styled(InfiniteScroll)({
   padding: '0 20px 24px',
 });
 const EventItemsWrapper = styled('div')({
@@ -107,7 +107,10 @@ const BrandPrizeDetail = () => {
 
   const brandPrizeEvents = useInfiniteQuery({
     queryKey: ['brandPrizeEvents', keywordId, applyTypeId, timestamp],
-    queryFn: ({ pageParam, queryKey }) => searchKindsOfEvents(pageParam),
+    queryFn: async ({ pageParam, queryKey }) => {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      return searchKindsOfEvents(pageParam);
+    },
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;
@@ -194,7 +197,7 @@ const BrandPrizeDetail = () => {
                     이벤트
                   </EventUTypography>
                 </TitleWrapper>
-                <EventListWrapper>
+                <EventListWrapper useInfiniteQueryResult={brandPrizeEvents}>
                   {brandPrizeEvents.data?.pages.map((group: any, index: number) => (
                     <EventItemsWrapper key={index}>
                       {group.hits.map((el: any) => {

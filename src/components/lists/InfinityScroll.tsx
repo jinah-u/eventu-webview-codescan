@@ -38,7 +38,7 @@ const InfinityScroll = ({
     <InfinityScrollDiv {...props}>
       {children}
       <div ref={setTarget} />
-      {isFetching && (
+      {hasNextPage && isFetching && (
         <SpinnerBox>
           <LoadingSpinner />
         </SpinnerBox>

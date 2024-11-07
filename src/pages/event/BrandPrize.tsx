@@ -75,7 +75,10 @@ const BrandPrize = () => {
 
   const brandPrizes = useInfiniteQuery({
     queryKey: ['brandPrizes', categoryId, timestamp],
-    queryFn: ({ pageParam }) => searchBrandPrizes(pageParam),
+    queryFn: async ({ pageParam }) => {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      return searchBrandPrizes(pageParam);
+    },
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;
@@ -88,6 +91,7 @@ const BrandPrize = () => {
     },
     staleTime: 1000 * 60 * 10,
   });
+
   const { isLoading } = brandPrizes;
   const handleClickTab = (categoryId: number) => {
     webNavigate(`/event/brand-prize?categoryId=${categoryId}`);

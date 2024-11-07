@@ -107,7 +107,10 @@ const PopularBrandPrize = () => {
 
   const popularBrandPrizeEvents = useInfiniteQuery({
     queryKey: ['popularBrandPrizeEvents', selectedKeywordId, timestamp],
-    queryFn: ({ pageParam, queryKey }) => searchKindsOfEvents(pageParam),
+    queryFn: async ({ pageParam, queryKey }) => {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      return searchKindsOfEvents(pageParam);
+    },
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;
