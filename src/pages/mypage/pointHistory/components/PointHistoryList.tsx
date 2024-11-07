@@ -1,15 +1,20 @@
-import { InformationOfPointState, PointHistory, PointType } from 'services/pointService';
+import { PointHistory, PointType } from 'services/pointService';
 import * as S from '../PointHistory.style';
-import { EventUList } from 'components';
-import DateTimeUtils from '../../../../utils/dateTimeUtils';
+import { InfiniteScroll } from 'components';
+import DateTimeUtils from 'utils/dateTimeUtils';
 import PointHistoryEmptyState from './PointHistoryEmptyState';
 import { Box, Container, Divider, styled } from '@mui/material';
 import PointHistoryListSkeleton from 'components/skeletons/PointHistoryListSkeleton';
 import background from 'assets/images/empty/empty_profile.png';
+import { Pagination } from 'types';
+import { InfiniteData, UseInfiniteQueryResult } from '@tanstack/react-query';
 
-interface PointHistoryListProps extends Pick<InformationOfPointState, 'pointHistoryList'> {
+interface PointHistoryListProps {
+  pointHistoryList: UseInfiniteQueryResult<
+    InfiniteData<Pagination.Page<PointHistory>, unknown>,
+    Error
+  >;
   pointTypes: PointType[];
-  isLoading: boolean;
 }
 
 interface PointHistoryListItemProps {
@@ -67,8 +72,9 @@ const PointHistoryListItem = ({
   );
 };
 
-const PointHistoryList = ({ pointHistoryList, pointTypes, isLoading }: PointHistoryListProps) => {
-  if (!pointHistoryList || pointHistoryList.length === 0) {
+const PointHistoryList = ({ pointHistoryList, pointTypes }: PointHistoryListProps) => {
+  const { data, isLoading } = pointHistoryList;
+  if (!data || data.pages.length === 0) {
     return <PointHistoryEmptyState />;
   }
 
@@ -79,19 +85,23 @@ const PointHistoryList = ({ pointHistoryList, pointTypes, isLoading }: PointHist
       {isLoading ? (
         <PointHistoryListSkeleton />
       ) : (
-        <EventUList listType={'pointList'}>
-          {pointHistoryList.length > 0 ? (
-            pointHistoryList.map((pointHistory, index) => (
-              <PointHistoryListItem
-                key={index}
-                pointHistory={pointHistory}
-                pointTypes={pointTypes}
-              />
+        <InfiniteScroll useInfiniteQueryResult={pointHistoryList}>
+          {data.pages.length > 0 ? (
+            data.pages.map((page, pageIdx) => (
+              <div key={`point-history-${pageIdx}`}>
+                {page.list.map((history, historyIdx) => (
+                  <PointHistoryListItem
+                    key={`${pageIdx}-${historyIdx}`}
+                    pointHistory={history}
+                    pointTypes={pointTypes}
+                  />
+                ))}
+              </div>
             ))
           ) : (
             <PointHistoryEmpty />
           )}
-        </EventUList>
+        </InfiniteScroll>
       )}
     </S.PointHistoryListContainer>
   );

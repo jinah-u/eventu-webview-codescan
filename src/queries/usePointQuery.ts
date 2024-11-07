@@ -1,7 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { pointQueryKeys } from './queryKeys';
+import PointService, { PointHistory } from '../services/pointService';
+import { Pagination } from '../types';
 
 const usePointQuery = () => {
+  const api = new PointService();
+
   const useGetPointTypes = () => {
     return useQuery({ ...pointQueryKeys.getPointTypes() });
   };
@@ -16,12 +20,31 @@ const usePointQuery = () => {
   };
   const useCheckExpirePointsQuery = (enabled: boolean) =>
     useQuery({ ...pointQueryKeys.checkExpirePoints(), enabled });
+  const useGetPointHistories = () => {
+    return useInfiniteQuery<Pagination.Page<PointHistory>>({
+      queryKey: ['infinitePointHistories'],
+      queryFn: async ({ pageParam }) => {
+        const searchParams: URLSearchParams = new URLSearchParams();
+        searchParams.set('perPage', '10');
+        searchParams.set('page', `${pageParam}`);
+        return await api.getInfinitePointHistories(searchParams);
+      },
+      initialPageParam: 1,
+      getNextPageParam: (lastPage, allPages) => {
+        if (lastPage.pagination.totalPage > allPages.length) {
+          return allPages.length + 1;
+        }
+      },
+      staleTime: 1000 * 60 * 10,
+    });
+  };
   return {
     useGetPointTypes,
     useGetInformationOfPoint,
     useGetInformationOfMemberClass,
     useGetCurrentHavePoint,
     useCheckExpirePointsQuery,
+    useGetPointHistories,
   };
 };
 export default usePointQuery;
