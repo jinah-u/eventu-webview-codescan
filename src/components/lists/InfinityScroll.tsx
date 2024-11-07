@@ -29,8 +29,7 @@ const SpinnerBox = styled('div')({
 });
 const TargetDiv = styled('div')({
   width: '100%',
-  height: 10,
-  backgroundColor: 'yellow',
+  height: 20,
 });
 const InfinityScroll = ({
   children,
@@ -46,12 +45,12 @@ const InfinityScroll = ({
   return (
     <InfinityScrollDiv {...props}>
       {children}
-      <TargetDiv ref={setTarget} />
       {hasNextPage && isFetchingNextPage && (
         <SpinnerBox>
           <LoadingSpinner />
         </SpinnerBox>
       )}
+      <TargetDiv ref={setTarget} />
     </InfinityScrollDiv>
   );
 };
