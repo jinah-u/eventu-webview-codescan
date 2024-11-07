@@ -3,45 +3,15 @@ import * as S from '../PointHistory.style';
 import { InfiniteScroll } from 'components';
 import DateTimeUtils from 'utils/dateTimeUtils';
 import PointHistoryEmptyState from './PointHistoryEmptyState';
-import { Box, Container, Divider, styled } from '@mui/material';
+import { Divider } from '@mui/material';
 import PointHistoryListSkeleton from 'components/skeletons/PointHistoryListSkeleton';
-import background from 'assets/images/empty/empty_profile.png';
 import usePointQuery from 'queries/usePointQuery';
-import { useEffect } from 'react';
 
 interface PointHistoryListItemProps {
   pointHistory: PointHistory;
   pointTypes: PointType[];
 }
-const PointHistoryEmptyContainer = styled(Container)({
-  height: '90vh',
-  display: 'flex',
-  flexDirection: 'row',
-  justifyContent: 'center',
-});
-const PointHistoryEmptyContentsBox = styled(Box)({
-  height: 'fit-content',
-  paddingTop: 200,
-});
-const PointHistoryEmptyImgBox = styled(Box)({
-  width: 200,
-  height: 200,
-  background: `center / cover no-repeat url(${background})`,
-});
-const PointHistoryEmptyText = styled('span')(({ theme }) => ({
-  ...theme.typography.body1B,
-  textAlign: 'center',
-}));
-const PointHistoryEmpty = () => {
-  return (
-    <PointHistoryEmptyContainer>
-      <PointHistoryEmptyContentsBox>
-        <PointHistoryEmptyImgBox></PointHistoryEmptyImgBox>
-        <PointHistoryEmptyText>포인트 내역이 없어요(임시)</PointHistoryEmptyText>
-      </PointHistoryEmptyContentsBox>
-    </PointHistoryEmptyContainer>
-  );
-};
+
 const PointHistoryListItem = ({
   pointHistory: { point, occurrenceType, occurrenceDtm, pointTypeCode },
   pointTypes,
@@ -69,22 +39,16 @@ const PointHistoryList = () => {
   const { data: pointTypes } = useGetPointTypes();
   const pointHistoryList = useGetPointHistories();
   const { data, isLoading } = pointHistoryList;
-  useEffect(() => {
-    console.log(pointHistoryList.data);
-  }, []);
-  if (!data || data.pages.length === 0) {
-    return <PointHistoryEmptyState />;
-  }
 
   return (
     <S.PointHistoryListContainer>
       <S.ListTitle>포인트 내역</S.ListTitle>
       <Divider style={{ margin: 0 }} />
-      {isLoading ? (
-        <PointHistoryListSkeleton />
+      {data && data.pages.length > 0 ? (
+        <PointHistoryEmptyState />
       ) : (
         <InfiniteScroll useInfiniteQueryResult={pointHistoryList}>
-          {data.pages.length > 0 ? (
+          {!isLoading ? (
             data.pages.map((page, pageIdx) => (
               <div key={`point-history-${pageIdx}`}>
                 {page.list.map((history, historyIdx) => (
@@ -97,7 +61,7 @@ const PointHistoryList = () => {
               </div>
             ))
           ) : (
-            <PointHistoryEmpty />
+            <PointHistoryListSkeleton />
           )}
         </InfiniteScroll>
       )}
