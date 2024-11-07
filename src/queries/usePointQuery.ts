@@ -30,17 +30,11 @@ const usePointQuery = () => {
         return await api.getInfinitePointHistories(searchParams);
       },
       initialPageParam: 1,
-      getNextPageParam: (lastPage, allPages) => {
-        console.log(
-          `totalPage: ${lastPage.pagination.totalPage}, allPages.length: ${allPages.length}`,
-        );
-        if (lastPage.pagination.totalPage > allPages.length && allPages.length < 10) {
-          return allPages.length + 1;
-        } else {
-          return undefined;
-        }
+      getNextPageParam: ({ pagination: { page, totalPage } }) => {
+        console.log(`page: ${page}, totalPage: ${totalPage}`);
+        return page < 10 && page < totalPage ? page + 1 : undefined;
       },
-      staleTime: 1000 * 60 * 10,
+      staleTime: 0,
     });
   };
   return {
