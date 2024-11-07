@@ -32,13 +32,13 @@ const InfinityScroll = ({
   useInfiniteQueryResult,
   ...props
 }: PropsWithChildren<InfinityScrollProps>) => {
-  const { hasNextPage, fetchNextPage, isLoading } = useInfiniteQueryResult;
+  const { hasNextPage, fetchNextPage, isFetching } = useInfiniteQueryResult;
   const { setTarget } = useIntersectionObserver({ hasNextPage, fetchNextPage });
   return (
     <InfinityScrollDiv {...props}>
       {children}
       <div ref={setTarget} />
-      {isLoading && (
+      {isFetching && (
         <SpinnerBox>
           <LoadingSpinner />
         </SpinnerBox>
