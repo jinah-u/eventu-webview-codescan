@@ -83,12 +83,11 @@ const ProductListItem = styled(ListItem)`
 `;
 
 const WinningList = () => {
-  const navigate = useCustomNavigate();
   const { data, isLoading } = useGetDrawingWiningList();
   const confirmWining = useConfirmDrawingWining();
 
   const handleClickItem = (winingId: number) => {
-    navigate(`/benefit/drawing/winning/${winingId}`);
+    window.open(`/benefit/drawing/winning/${winingId}`);
   };
 
   useEffect(() => {
