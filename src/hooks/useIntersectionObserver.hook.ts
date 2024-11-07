@@ -1,5 +1,6 @@
 import { InfiniteQueryObserverResult } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
+import { debounce } from '@mui/material';
 
 interface IuseIntersectionObserverProps {
   threshold?: number;
@@ -20,7 +21,7 @@ const useIntersectionObserver = ({
       entries.forEach(entry => {
         // target이 화면에 관찰되고, 다음페이지가 있다면 다음페이지를 호출
         if (entry.isIntersecting && hasNextPage) {
-          fetchNextPage().then(() => {});
+          debounce(() => fetchNextPage().then(() => {}), 500);
         }
       });
     },
