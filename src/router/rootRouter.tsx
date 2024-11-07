@@ -88,6 +88,7 @@ const customRouteList: CustomRouteObject[] = [
           direction: 'left',
           isHeader: false,
           isBottomTab: false,
+          isPullRequestLoading: true,
         },
       },
       {

@@ -14,9 +14,12 @@ const S = {
     display: 'flex',
     gap: 10,
     overflow: 'scroll',
+    '-ms-overflow-style': 'none',
     paddingTop: 2,
     scrollbarWidth: 'none',
-    webkitScrollbar: 'none',
+    '::-webkit-scrollbar': {
+      display: 'none',
+    },
     alignItems: 'center',
     minHeight: 126,
   })),

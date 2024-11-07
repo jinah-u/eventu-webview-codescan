@@ -1,7 +1,6 @@
-import { Divider, styled } from '@mui/material';
-import pointHistoryEmptyImage from '../../../../assets/images/pages/mypage/img_point_empty.png';
-import { eventUColor } from '../../../../constants/colors';
-import * as S from '../PointHistory.style';
+import { styled } from '@mui/material';
+import pointHistoryEmptyImage from 'assets/images/pages/mypage/img_point_empty.png';
+import { eventUColor } from 'constants/colors';
 
 const EmptyPanel = styled('div')`
   width: 100%;
@@ -42,16 +41,12 @@ const EmptySubText = styled('p')`
 
 const PointHistoryEmptyState = () => {
   return (
-    <S.PointHistoryListContainer>
-      <S.ListTitle>포인트 내역</S.ListTitle>
-      <Divider style={{ margin: 0 }} />
-      <EmptyPanel>
-        <EmptyPanelBox>
-          <EmptyImageBox />
-          <EmptySubText>포인트 내역이 없어요.</EmptySubText>
-        </EmptyPanelBox>
-      </EmptyPanel>
-    </S.PointHistoryListContainer>
+    <EmptyPanel>
+      <EmptyPanelBox>
+        <EmptyImageBox />
+        <EmptySubText>포인트 내역이 없어요.</EmptySubText>
+      </EmptyPanelBox>
+    </EmptyPanel>
   );
 };
 export default PointHistoryEmptyState;
