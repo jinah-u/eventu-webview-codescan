@@ -36,6 +36,8 @@ const usePointQuery = () => {
         );
         if (lastPage.pagination.totalPage > allPages.length && allPages.length < 10) {
           return allPages.length + 1;
+        } else {
+          return undefined;
         }
       },
       staleTime: 1000 * 60 * 10,
