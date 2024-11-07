@@ -1,7 +1,6 @@
 import mmsNoticeImage from 'assets/images/pages/mms_notice.png';
 import { Box, Container, styled, List, ListItem } from '@mui/material';
 import { eventUColor } from 'constants/colors';
-import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import {
   useConfirmDrawingWining,
   useGetDrawingWiningList,
