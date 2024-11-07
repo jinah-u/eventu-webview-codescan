@@ -3,13 +3,13 @@ import { useCallback, useEffect, useState } from 'react';
 import dayjs from 'dayjs';
 
 interface IuseIntersectionObserverProps {
-  isFetch: boolean;
   fetchNextPage: () => Promise<InfiniteQueryObserverResult>;
+  isFetch?: boolean;
   threshold?: number;
 }
 
 const useIntersectionObserver = ({
-  isFetch,
+  isFetch = false,
   fetchNextPage,
   threshold = 1,
 }: IuseIntersectionObserverProps) => {
@@ -20,10 +20,13 @@ const useIntersectionObserver = ({
     entries => {
       entries.forEach(entry => {
         // target이 화면에 관찰되고, 다음페이지가 있다면 다음페이지를 호출, 다음페이지를 가져오는 중이 아닐 때
-        if (entry.isIntersecting && isFetch) {
-          fetchNextPage().then(() =>
-            console.log(`fetchNextPage ${dayjs().format('YYYYMMDD HH:mm:ss')}`),
-          );
+        if (entry.isIntersecting) {
+          console.log('isIntersecting');
+          if (isFetch) {
+            fetchNextPage().then(() =>
+              console.log(`fetchNextPage ${dayjs().format('YYYYMMDD HH:mm:ss')}`),
+            );
+          }
         }
       });
     },

@@ -32,7 +32,6 @@ const usePointQuery = () => {
       },
       initialPageParam: 1,
       getNextPageParam: ({ pagination: { page, totalPage } }) => {
-        console.log(`page: ${page}, totalPage: ${totalPage}`);
         return page < 10 && page < totalPage ? page + 1 : undefined;
       },
       staleTime: 1000 * 60 * 10,

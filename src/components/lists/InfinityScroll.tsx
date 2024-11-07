@@ -42,7 +42,7 @@ const InfinityScroll = ({
     () => !isLoading && !isFetchingNextPage && hasNextPage,
     [hasNextPage, isLoading, isFetchingNextPage],
   );
-  const { setTarget } = useIntersectionObserver({ fetchNextPage, isFetch });
+  const { setTarget } = useIntersectionObserver({ fetchNextPage, isFetch, threshold: 0.2 });
   return (
     <InfinityScrollDiv {...props}>
       {children}
