@@ -80,9 +80,10 @@ class PointService extends Api {
   };
 
   async getInfinitePointHistories(searchParams: URLSearchParams) {
-    const { code, result } = await this.get<Pagination.Page<PointHistory>>(`histories`, {
-      params: searchParams,
-    });
+    const { code, result } = await this.get<Pagination.Page<PointHistory>>(
+      `histories`,
+      searchParams,
+    );
     if (code === '000000') {
       return result;
     }
