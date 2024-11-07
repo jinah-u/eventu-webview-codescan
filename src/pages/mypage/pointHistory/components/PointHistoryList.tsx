@@ -6,16 +6,9 @@ import PointHistoryEmptyState from './PointHistoryEmptyState';
 import { Box, Container, Divider, styled } from '@mui/material';
 import PointHistoryListSkeleton from 'components/skeletons/PointHistoryListSkeleton';
 import background from 'assets/images/empty/empty_profile.png';
-import { Pagination } from 'types';
-import { InfiniteData, UseInfiniteQueryResult } from '@tanstack/react-query';
+import usePointQuery from '../../../../queries/usePointQuery';
 
-interface PointHistoryListProps {
-  pointHistoryList: UseInfiniteQueryResult<
-    InfiniteData<Pagination.Page<PointHistory>, unknown>,
-    Error
-  >;
-  pointTypes: PointType[];
-}
+interface PointHistoryListProps {}
 
 interface PointHistoryListItemProps {
   pointHistory: PointHistory;
@@ -72,7 +65,10 @@ const PointHistoryListItem = ({
   );
 };
 
-const PointHistoryList = ({ pointHistoryList, pointTypes }: PointHistoryListProps) => {
+const PointHistoryList = () => {
+  const { useGetPointTypes, useGetPointHistories } = usePointQuery();
+  const { data: pointTypes } = useGetPointTypes();
+  const pointHistoryList = useGetPointHistories();
   const { data, isLoading } = pointHistoryList;
   if (!data || data.pages.length === 0) {
     return <PointHistoryEmptyState />;
@@ -93,7 +89,7 @@ const PointHistoryList = ({ pointHistoryList, pointTypes }: PointHistoryListProp
                   <PointHistoryListItem
                     key={`${pageIdx}-${historyIdx}`}
                     pointHistory={history}
-                    pointTypes={pointTypes}
+                    pointTypes={pointTypes.result}
                   />
                 ))}
               </div>

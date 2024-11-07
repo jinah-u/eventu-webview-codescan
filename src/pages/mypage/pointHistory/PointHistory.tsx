@@ -25,17 +25,8 @@ const PointHistoryPage = () => {
   const [information, setInformation] = useState<InformationOfPointInterface>(
     new InformationOfPoint(0, 0, 0),
   );
-  const [pointTypes, setPointTypes] = useState<PointType[]>([]);
-  const { useGetInformationOfPoint, useGetPointTypes, useGetPointHistories } = usePointQuery();
-  const { data: typeData } = useGetPointTypes();
+  const { useGetInformationOfPoint } = usePointQuery();
   const { data: historyData } = useGetInformationOfPoint();
-  const pointHistoryList = useGetPointHistories();
-  useEffect(() => {
-    console.log(typeData?.result);
-    if (typeData?.result) {
-      setPointTypes(typeData.result);
-    }
-  }, [typeData]);
   useEffect(() => {
     console.log(historyData?.result);
     if (historyData?.result) {
@@ -53,7 +44,7 @@ const PointHistoryPage = () => {
         />
       </S.PointParts>
       <Divider style={{ margin: 0, borderWidth: 4 }} />
-      <PointHistoryList pointTypes={pointTypes} pointHistoryList={pointHistoryList} />
+      <PointHistoryList />
     </S.Container>
   );
 };

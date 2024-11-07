@@ -31,7 +31,10 @@ const usePointQuery = () => {
       },
       initialPageParam: 1,
       getNextPageParam: (lastPage, allPages) => {
-        if (lastPage.pagination.totalPage > allPages.length) {
+        console.debug(
+          `totalPage: ${lastPage.pagination.totalPage}, allPages.length: ${allPages.length}`,
+        );
+        if (lastPage.pagination.totalPage > allPages.length && allPages.length < 10) {
           return allPages.length + 1;
         }
       },
