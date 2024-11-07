@@ -6,7 +6,8 @@ import PointHistoryEmptyState from './PointHistoryEmptyState';
 import { Box, Container, Divider, styled } from '@mui/material';
 import PointHistoryListSkeleton from 'components/skeletons/PointHistoryListSkeleton';
 import background from 'assets/images/empty/empty_profile.png';
-import usePointQuery from '../../../../queries/usePointQuery';
+import usePointQuery from 'queries/usePointQuery';
+import { useEffect } from 'react';
 
 interface PointHistoryListItemProps {
   pointHistory: PointHistory;
@@ -68,6 +69,9 @@ const PointHistoryList = () => {
   const { data: pointTypes } = useGetPointTypes();
   const pointHistoryList = useGetPointHistories();
   const { data, isLoading } = pointHistoryList;
+  useEffect(() => {
+    console.log(pointHistoryList.data);
+  }, []);
   if (!data || data.pages.length === 0) {
     return <PointHistoryEmptyState />;
   }
