@@ -101,7 +101,6 @@ const SearchResult = () => {
     <SearchResultContainer isShow={!!searchWordParam && !isResearching}>
       {/* 검색결과없음 */}
       <SearchNoData noSearchResult isShow={!!searchWordParam && !isSearchResult} />
-
       {/* 결과목록화면 */}
       <SearchResultSelector isShow={!!searchWordParam && isSearchResult} isPending={isPending} />
     </SearchResultContainer>
