@@ -8,6 +8,7 @@ import { MagazineListSkeleton } from 'components/skeletons/MagazineSkeleton';
 import BenefitService from 'services/benefitService';
 import { Magazine as MagazineType } from 'types';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import { eventStore } from 'stores';
 
 const MagazineScroll = styled(InfiniteScroll)({
   marginBottom: '32px',
@@ -18,6 +19,7 @@ const CardContainer = styled('div')({
 });
 const Magazine = () => {
   const navigate = useCustomNavigate();
+  const { keywordCategories } = eventStore();
 
   const benefitService = new BenefitService();
 
@@ -82,19 +84,37 @@ const Magazine = () => {
                           {
                             id: magazine.keywordId1,
                             title: magazine.keywordNm1,
-                            image: magazine.keywordImgUrl1,
+                            image:
+                              magazine.keywordImgUrl1 ||
+                              keywordCategories.find(
+                                category =>
+                                  category.keywordCategoryId === magazine.keywordCategoryId1,
+                              )?.categoryImageUrl ||
+                              '',
                             onClick: () => goBrandPrizeDetail(magazine.keywordId1),
                           },
                           {
                             id: magazine.keywordId2,
                             title: magazine.keywordNm2,
-                            image: magazine.keywordImgUrl2,
+                            image:
+                              magazine.keywordImgUrl2 ||
+                              keywordCategories.find(
+                                category =>
+                                  category.keywordCategoryId === magazine.keywordCategoryId2,
+                              )?.categoryImageUrl ||
+                              '',
                             onClick: () => goBrandPrizeDetail(magazine.keywordId2),
                           },
                           {
                             id: magazine.keywordId3,
                             title: magazine.keywordNm3,
-                            image: magazine.keywordImgUrl3,
+                            image:
+                              magazine.keywordImgUrl3 ||
+                              keywordCategories.find(
+                                category =>
+                                  category.keywordCategoryId === magazine.keywordCategoryId3,
+                              )?.categoryImageUrl ||
+                              '',
                             onClick: () => goBrandPrizeDetail(magazine.keywordId3),
                           },
                         ]}
