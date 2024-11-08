@@ -324,7 +324,7 @@ class EventService extends Api {
   // 마이 이벤트 - 관심 목록 조회
   requestGetMyInterestEventList = async (page: number) => {
     const { result, code, messages } = await this.get<Pagination.Page<Event.Response.List>>(
-      `member/my/interest?page=${page}&perPage=10`,
+      `member/my/interest?page=${page}&perPage=${page === 1000 ? 9 : 10}`,
     );
     if (code !== '000000') {
       throw new Error(messages.join(', '));
@@ -336,7 +336,7 @@ class EventService extends Api {
   // 마이 이벤트 - 응모 목록 조회
   requestGetMyApplyEventList = async (page: number) => {
     const { result, code, messages } = await this.get<Pagination.Page<Event.Response.List>>(
-      `member/my/apply?page=${page}&perPage=10`,
+      `member/my/apply?page=${page}&perPage=${page === 1000 ? 9 : 10}`,
     );
     if (code !== '000000') {
       throw new Error(messages.join(', '));
@@ -348,7 +348,7 @@ class EventService extends Api {
   // 마이 이벤트 - 작성 목록 조회
   requestGetMyWriteEventList = async (page: number) => {
     const { result, code, messages } = await this.get<Pagination.Page<Event.Response.List>>(
-      `member/my?page=${page}&perPage=10`,
+      `member/my?page=${page}&perPage=${page === 1000 ? 9 : 10}`,
     );
     if (code !== '000000') {
       throw new Error(messages.join(', '));

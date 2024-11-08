@@ -1,6 +1,6 @@
 import { styled } from '@mui/material';
 import { EventCard, InfiniteScroll } from 'components';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Search } from 'types';
 import useSearchQuery from 'queries/useSearchQuery';
 import { SearchService } from 'services/searchService';
@@ -30,7 +30,7 @@ const TitleWrapper = styled('div')({
   padding: '12px 20px 20px',
   height: '64px',
 });
-const EventListWrapper = styled(InfiniteScroll)({
+const EventListWrapper = styled('div')({
   padding: '0 20px 24px',
 });
 const EventItemsWrapper = styled('div')({
@@ -60,10 +60,12 @@ const BrandPrizeDetail = () => {
   const searchService = new SearchService();
   const keywordQuery = useKeywordQuery.useSetInterestQuery();
 
+  const listRef = useRef<HTMLDivElement>(null);
+
   // 스크롤 초기화
   useEffect(() => {
-    setTimeout(() => window.scrollTo(0, 0), 0);
-  }, [applyTypeId]);
+    if (listRef.current) listRef.current.scrollIntoView();
+  }, [applyTypeId, listRef]);
 
   // 탭바 제어
   useEffect(() => {
@@ -98,10 +100,11 @@ const BrandPrizeDetail = () => {
       applyTypeId: applyTypeId,
       keywordId: keywordId,
     };
+    const start = pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10;
     return searchService.getInfinitySearchResults({
       ...searchOptions,
-      start: pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10,
-      size: pageParam === 1 ? 20 : 10,
+      start: start,
+      size: pageParam === 1 ? 20 : start === 9990 ? 9 : 10,
     });
   };
 
@@ -114,7 +117,7 @@ const BrandPrizeDetail = () => {
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;
-      const totalPageLength = totalCnt <= 20 ? 1 : Math.ceil(totalCnt / 10);
+      const totalPageLength = totalCnt <= 20 ? 1 : Math.ceil(Math.min(totalCnt, 9999) / 10) - 1;
       if (totalPageLength > pages.length) {
         return pages.length + 1;
       } else {
@@ -171,7 +174,7 @@ const BrandPrizeDetail = () => {
   };
 
   return (
-    <>
+    <div ref={listRef}>
       <NameTagWrapper>
         <BrandPrizeNameTag2
           imageUrl={keyword.data?.thumbnailImageUrl || ''}
@@ -192,12 +195,12 @@ const BrandPrizeDetail = () => {
                 <TitleWrapper>
                   <EventUTypography typographyKey="body1B" colorKey="black90">
                     <EventUTypography typographyKey="body1B" colorKey="brand50">
-                      {brandPrizeEvents.data?.pages[0].total.value ?? 0}건
+                      {Math.min(brandPrizeEvents.data?.pages[0].total.value, 9999) || 0}건
                     </EventUTypography>{' '}
                     이벤트
                   </EventUTypography>
                 </TitleWrapper>
-                <EventListWrapper useInfiniteQueryResult={brandPrizeEvents}>
+                <EventListWrapper>
                   {brandPrizeEvents.data?.pages.map((group: any, index: number) => (
                     <EventItemsWrapper key={index}>
                       {group.hits.map((el: any) => {
@@ -228,7 +231,7 @@ const BrandPrizeDetail = () => {
           </InfiniteScroll>
         )}
       </EventListContainer>
-    </>
+    </div>
   );
 };
 

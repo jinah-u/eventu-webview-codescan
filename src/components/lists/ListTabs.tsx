@@ -74,7 +74,7 @@ const TabBtnItem = ({
     {!isTotal && <TabDivider orientation="vertical" />}
     <TabBtn isActive={isActive} onClick={onClick}>
       {text}
-      {!isTotal && showCnt && !!count && ` ${count}${count > 999 ? '+' : ''}`}
+      {!isTotal && showCnt && !!count && ` ${Math.min(count, 999)}${count > 999 ? '+' : ''}`}
     </TabBtn>
   </>
 );
