@@ -52,7 +52,7 @@ const BrandPrizeDetail = () => {
   const [tabInfo, setTabInfo] = useState<Search.TabInfoItem[]>([{ text: '전체', value: 0 }]);
   const [timestamp] = useState<number>(Date.now());
 
-  const { applyTypes } = eventStore();
+  const { applyTypes, keywordCategories } = eventStore();
   const { openToSnackbar } = snackbarStore();
 
   const keyword = useSearchQuery.useGetKeywordById(keywordId);
@@ -174,7 +174,13 @@ const BrandPrizeDetail = () => {
     <>
       <NameTagWrapper>
         <BrandPrizeNameTag2
-          imageUrl={keyword.data?.thumbnailImageUrl || ''}
+          imageUrl={
+            keyword.data?.thumbnailImageUrl ||
+            keywordCategories.find(
+              ({ keywordCategoryId }) => keyword.data?.keywordCategoryId === keywordCategoryId,
+            )?.categoryImageUrl ||
+            ''
+          }
           subTitle={keyword.data?.keywordCategoryNm || ''}
           title={keyword.data?.keywordNm || ''}
           subscribed={isInterestKeyword.data?.interestYn === 'Y'}

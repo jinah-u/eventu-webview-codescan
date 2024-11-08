@@ -9,12 +9,15 @@ namespace Magazine {
     thumbnailImgUrl: string;
     imageUrl: string;
     keywordId1: number;
+    keywordCategoryId1: number | null;
     keywordNm1: string;
     keywordImgUrl1: string;
     keywordId2: number;
+    keywordCategoryId2: number | null;
     keywordNm2: string;
     keywordImgUrl2: string;
     keywordId3: number;
+    keywordCategoryId3: number | null;
     keywordNm3: string;
     keywordImgUrl3: string;
     displayOrder: number;
