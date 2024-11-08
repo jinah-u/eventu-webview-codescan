@@ -303,6 +303,14 @@ class EventService extends Api {
       data,
     );
     if (code !== '000000') {
+      /**
+       * 200112: 검수된 이벤트는 신고 불가
+       * https://www.notion.so/datau/04-00-a47e11d9c24243c69954d46d713ce589?pvs=4#138fdd70e86c80479799d6aa4e5b49aa
+       */
+      if (code === '200112') {
+        return result;
+      }
+
       throw new Error(messages.join(', '));
     }
 
