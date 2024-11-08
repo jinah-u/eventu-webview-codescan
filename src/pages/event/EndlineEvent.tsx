@@ -1,7 +1,7 @@
 import ListTabs from 'components/lists/ListTabs';
 import EventUTypography from 'components/typography/EventUTypography';
 import { styled } from '@mui/material';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SearchService } from 'services/searchService';
 import { Search } from 'types';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -53,10 +53,12 @@ const EndlineEvent = () => {
 
   const searchService = new SearchService();
 
+  const listRef = useRef<HTMLDivElement>(null);
+
   // 스크롤 초기화
   useEffect(() => {
-    setTimeout(() => window.scrollTo(0, 0), 0);
-  }, [applyTypeId]);
+    if (listRef.current) listRef.current.scrollIntoView();
+  }, [applyTypeId, listRef]);
 
   // 탭바 제어
   useEffect(() => {
@@ -89,10 +91,11 @@ const EndlineEvent = () => {
       timestamp: timestamp,
       applyTypeId: applyTypeId,
     };
+    const start = pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10;
     return searchService.getInfinitySearchResults({
       ...searchOptions,
-      start: pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10,
-      size: pageParam === 1 ? 20 : 10,
+      start: start,
+      size: pageParam === 1 ? 20 : start === 9990 ? 9 : 10,
     });
   };
 
@@ -105,7 +108,7 @@ const EndlineEvent = () => {
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;
-      const totalPageLength = totalCnt <= 20 ? 1 : Math.ceil(totalCnt / 10);
+      const totalPageLength = totalCnt <= 20 ? 1 : Math.ceil(Math.min(totalCnt, 9999) / 10) - 1;
       if (totalPageLength > pages.length) {
         return pages.length + 1;
       } else {
@@ -124,7 +127,7 @@ const EndlineEvent = () => {
   };
 
   return (
-    <EndlineEventContainer>
+    <EndlineEventContainer ref={listRef}>
       {isLoading ? (
         <TopBannerSkeleton />
       ) : (
@@ -144,7 +147,7 @@ const EndlineEvent = () => {
       <TitleWrapper>
         <EventUTypography typographyKey="body1B" colorKey="black90">
           <EventUTypography typographyKey="body1B" colorKey="brand50">
-            {endlineEvents.data?.pages[0].total.value || 0}건
+            {Math.min(endlineEvents.data?.pages[0].total.value, 9999) || 0}건
           </EventUTypography>
           이벤트
         </EventUTypography>

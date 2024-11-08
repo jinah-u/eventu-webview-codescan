@@ -56,6 +56,7 @@ const useMyEventListInfiniteQuery = (activeTab: number) => {
     initialPageParam: 1,
     getNextPageParam: lastPage => {
       if (!lastPage) return;
+      if (lastPage.pagination.page > 999) return;
       if (lastPage.pagination.page === lastPage.pagination.totalPage) return;
       return lastPage.pagination.page + 1;
     },

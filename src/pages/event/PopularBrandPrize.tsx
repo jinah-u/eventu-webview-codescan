@@ -98,10 +98,11 @@ const PopularBrandPrize = () => {
       timestamp: timestamp,
       keywordId: selectedKeywordId,
     };
+    const start = pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10;
     return searchService.getInfinitySearchResults({
       ...searchOptions,
-      start: pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10,
-      size: pageParam === 1 ? 20 : 10,
+      start: start,
+      size: pageParam === 1 ? 20 : start === 9990 ? 9 : 10,
     });
   };
 
@@ -114,7 +115,7 @@ const PopularBrandPrize = () => {
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;
-      const totalPageLength = totalCnt <= 20 ? 1 : Math.ceil(totalCnt / 10);
+      const totalPageLength = totalCnt <= 20 ? 1 : Math.ceil(Math.min(totalCnt, 9999) / 10) - 1;
       if (totalPageLength > pages.length) {
         return pages.length + 1;
       } else {
@@ -194,7 +195,7 @@ const PopularBrandPrize = () => {
             <TitleWrapper>
               <EventUTypography typographyKey="body1B" colorKey="black90">
                 <EventUTypography typographyKey="body1B" colorKey="brand50">
-                  {popularBrandPrizeEvents.data?.pages[0].total.value}건
+                  {Math.min(popularBrandPrizeEvents.data?.pages[0].total.value, 9999) || 0}건
                 </EventUTypography>{' '}
                 이벤트
               </EventUTypography>

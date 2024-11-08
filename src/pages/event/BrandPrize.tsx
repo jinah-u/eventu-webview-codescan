@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SearchService } from 'services/searchService';
 import { Search } from 'types';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -44,10 +44,12 @@ const BrandPrize = () => {
 
   const searchService = new SearchService();
 
+  const listRef = useRef<HTMLDivElement>(null);
+
   // 스크롤 초기화
   useEffect(() => {
-    setTimeout(() => window.scrollTo(0, 0), 0);
-  }, [categoryId]);
+    if (listRef.current) listRef.current.scrollIntoView();
+  }, [categoryId, listRef]);
 
   // 탭바 제어
   useEffect(() => {
@@ -102,7 +104,7 @@ const BrandPrize = () => {
   };
 
   return (
-    <BrandPrizeContainer>
+    <BrandPrizeContainer ref={listRef}>
       <BaseBanner
         bannerInfo={[
           {
