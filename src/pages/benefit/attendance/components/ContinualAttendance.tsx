@@ -61,6 +61,7 @@ const AttendancePointDesc = styled('div')(({ theme }) => ({
 interface ContinualAttendanceProps {
   handleModalOpen: (
     takePointModalType: TakePointModalType,
+    point: number,
   ) => Promise<Message.MessageData<Modal.ModalData>>;
 }
 interface ContinualAttendanceType {
@@ -85,21 +86,21 @@ const ContinualAttendance = ({ handleModalOpen }: ContinualAttendanceProps) => {
       icon: { complete: attendance3comp, incomplete: attendance3 },
       completed: false,
       activate: false,
-      point: 20,
+      point: 5,
     },
     {
       label: '5회 연속',
       icon: { complete: attendance5comp, incomplete: attendance5 },
       completed: false,
       activate: false,
-      point: 50,
+      point: 10,
     },
     {
       label: '7회 연속',
       icon: { complete: attendance7comp, incomplete: attendance7 },
       completed: false,
       activate: false,
-      point: 100,
+      point: 20,
     },
   ]);
   const handleContinualAttendanceClick = async (index: number) => {
@@ -109,7 +110,7 @@ const ContinualAttendance = ({ handleModalOpen }: ContinualAttendanceProps) => {
       const { code, result } = await mutateAsync({ pointTypeCode: pointTypeCode + index });
       if (code === '000000') {
         setAttendance(result);
-        await handleModalOpen('attendance3');
+        await handleModalOpen('attendance3', result.history[0].point ?? 5);
         setList(prev =>
           prev.map((item, index) =>
             index === 0 ? { ...item, completed: true, activate: false } : item,
@@ -120,7 +121,7 @@ const ContinualAttendance = ({ handleModalOpen }: ContinualAttendanceProps) => {
       const { code, result } = await mutateAsync({ pointTypeCode: pointTypeCode + index });
       if (code === '000000') {
         setAttendance(result);
-        await handleModalOpen('attendance5');
+        await handleModalOpen('attendance5', result.history[0].point ?? 10);
         setList(prev =>
           prev.map((item, index) =>
             index === 1 ? { ...item, completed: true, activate: false } : item,
@@ -131,7 +132,7 @@ const ContinualAttendance = ({ handleModalOpen }: ContinualAttendanceProps) => {
       const { code, result } = await mutateAsync({ pointTypeCode: pointTypeCode + index });
       if (code === '000000') {
         setAttendance(result);
-        await handleModalOpen('attendance7');
+        await handleModalOpen('attendance7', result.history[0].point ?? 20);
         setList(prev =>
           prev.map((item, index) =>
             index === 2 ? { ...item, completed: true, activate: false } : item,

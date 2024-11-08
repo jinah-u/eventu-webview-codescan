@@ -13,6 +13,7 @@ namespace Feed {
     color: RandomColor;
     isGavePoint: boolean;
     isShow: boolean;
+    point?: number;
   }
 
   export type InterestData = {

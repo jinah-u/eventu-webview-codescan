@@ -1,7 +1,6 @@
 import mmsNoticeImage from 'assets/images/pages/mms_notice.png';
 import { Box, Container, styled, List, ListItem } from '@mui/material';
 import { eventUColor } from 'constants/colors';
-import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import {
   useConfirmDrawingWining,
   useGetDrawingWiningList,
@@ -83,12 +82,11 @@ const ProductListItem = styled(ListItem)`
 `;
 
 const WinningList = () => {
-  const navigate = useCustomNavigate();
   const { data, isLoading } = useGetDrawingWiningList();
   const confirmWining = useConfirmDrawingWining();
 
   const handleClickItem = (winingId: number) => {
-    navigate(`/benefit/drawing/winning/${winingId}`);
+    window.open(`/benefit/drawing/winning/${winingId}`);
   };
 
   useEffect(() => {

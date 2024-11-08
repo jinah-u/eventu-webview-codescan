@@ -6,7 +6,9 @@ import { List, ExpandableItem } from 'components/lists/settingList/SettingList';
 import { dateTimeUtils } from 'utils';
 
 const S = {
-  Container: styled('div')``,
+  Container: styled('div')`
+    padding-bottom: 1px;
+  `,
   Title: styled('div')`
     display: flex;
     flex-direction: column;

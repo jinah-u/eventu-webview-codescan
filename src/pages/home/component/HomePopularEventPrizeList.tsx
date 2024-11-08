@@ -10,6 +10,7 @@ import { HomeBrandPrizeListSkeleton } from 'components/skeletons/HomeBrandPrizeS
 import dayjs from 'dayjs';
 import dateTimeUtils from '../../../utils/dateTimeUtils';
 import { eventStore } from 'stores';
+import { useAppStorage } from '../../../hooks';
 
 const HomeEventPrizeListContainer = styled('div')({
   display: 'grid',
@@ -21,13 +22,17 @@ const ListContents = styled('div')({
   display: 'flex',
   gap: 10,
   overflow: 'scroll',
+  '-ms-overflow-style': 'none',
   paddingTop: 2,
   scrollbarWidth: 'none',
-  webkitScrollbar: 'none',
+  '::-webkit-scrollbar': {
+    display: 'none',
+  },
 });
 
 const HomePopularEventPrizeList = () => {
   const { keywordCategories } = eventStore();
+  const { setItem } = useAppStorage();
 
   const todayNineAm = dayjs().set('hour', 9).set('minute', 0).set('second', 0);
   const isBefore = dayjs().isBefore(todayNineAm);
@@ -60,7 +65,11 @@ const HomePopularEventPrizeList = () => {
                       ({ keywordCategoryId }) => keywordCategoryId === item.keywordCategoryId,
                     )?.categoryImageUrl
                   }
-                  onClick={() => navigate(`/event/popular?keywordId=${item.keywordId}`)}
+                  onClick={() => {
+                    setItem('popularTotal', item.keywordId.toString()).then(() =>
+                      navigate(`/event/popular`),
+                    );
+                  }}
                   rank={index + 1}
                   textAlign={'left'}
                   isRank

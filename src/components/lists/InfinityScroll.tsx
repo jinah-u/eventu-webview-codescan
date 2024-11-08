@@ -1,7 +1,7 @@
 import { styled } from '@mui/material';
 import { UseInfiniteQueryResult } from '@tanstack/react-query';
 import useIntersectionObserver from 'hooks/useIntersectionObserver.hook';
-import { CSSProperties, PropsWithChildren } from 'react';
+import { CSSProperties, PropsWithChildren, useMemo } from 'react';
 import LoadingSpinner from '../../assets/lotties/LoadingSpinner';
 
 type InfinityScrollStyleProps = Pick<
@@ -27,22 +27,30 @@ const SpinnerBox = styled('div')({
   justifyContent: 'center',
   margin: '8px 0',
 });
+const TargetDiv = styled('div')({
+  width: '100%',
+  height: 20,
+});
 const InfinityScroll = ({
   children,
   useInfiniteQueryResult,
   ...props
 }: PropsWithChildren<InfinityScrollProps>) => {
-  const { hasNextPage, fetchNextPage, isLoading } = useInfiniteQueryResult;
-  const { setTarget } = useIntersectionObserver({ hasNextPage, fetchNextPage });
+  const { hasNextPage, fetchNextPage, isLoading, isFetchingNextPage } = useInfiniteQueryResult;
+  const isFetch = useMemo(
+    () => !isLoading && !isFetchingNextPage && hasNextPage,
+    [hasNextPage, isLoading, isFetchingNextPage],
+  );
+  const { setTarget } = useIntersectionObserver({ fetchNextPage, isFetch, threshold: 0.2 });
   return (
     <InfinityScrollDiv {...props}>
       {children}
-      <div ref={setTarget} />
-      {isLoading && (
+      {hasNextPage && isFetchingNextPage && (
         <SpinnerBox>
           <LoadingSpinner />
         </SpinnerBox>
       )}
+      <TargetDiv ref={setTarget} />
     </InfinityScrollDiv>
   );
 };

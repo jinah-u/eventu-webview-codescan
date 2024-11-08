@@ -98,7 +98,7 @@ const EventWriteApplyUrlPage = () => {
                     }}
                     value={value}
                     onChange={ev => {
-                      const result = removeDuplicatedHttp(ev.target.value);
+                      const result = parserUtils.trimSpaces(removeDuplicatedHttp(ev.target.value));
                       onChange(result);
                     }}
                     error={!!error}

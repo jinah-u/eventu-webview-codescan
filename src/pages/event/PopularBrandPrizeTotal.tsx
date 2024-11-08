@@ -7,6 +7,8 @@ import dayjs from 'dayjs';
 import dateTimeUtils from '../../utils/dateTimeUtils';
 import { eventStore } from 'stores';
 import { useCheckSession } from 'queries/useMemberQuery';
+import { useSearchParams } from 'react-router-dom';
+import { useAppStorage } from '../../hooks';
 
 const PopularBrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -26,6 +28,9 @@ const PopularBrandPrizeTotal = () => {
 
   const navigate = useCustomNavigate();
   const { keywordCategories } = eventStore();
+  const { setItem } = useAppStorage();
+  const [searchParams] = useSearchParams();
+  const isStack = !!Number(searchParams.get('isStack')) || false;
 
   const todayNineAm = dayjs().set('hour', 9).set('minute', 0).set('second', 0);
   const isBefore = dayjs().isBefore(todayNineAm);
@@ -35,8 +40,13 @@ const PopularBrandPrizeTotal = () => {
   );
 
   const handleClickBrandPrize = (keywordId: number) => {
-    sessionStorage.setItem(`list-scroll-x`, `${(keywordId - 2) * 110}`);
-    navigate(`/event/popular?keywordId=${keywordId}`);
+    setItem('popularTotal', keywordId.toString()).then(() => {
+      if (isStack) {
+        navigate(-1);
+      } else {
+        navigate(`/event/popular`, { replace: true });
+      }
+    });
   };
 
   return (

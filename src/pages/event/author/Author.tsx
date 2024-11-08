@@ -3,7 +3,7 @@ import emptyProfile from 'assets/images/empty/empty_profile.png';
 import { useGetMemberProfile, useIsReportMember } from 'queries/useMemberQuery';
 import useEventQuery from 'queries/useEventQuery';
 import { useParams } from 'react-router-dom';
-import { useModal } from 'hooks';
+// import { useModal } from 'hooks';
 import { useEffect } from 'react';
 import { styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
@@ -12,6 +12,7 @@ import { EventCard, InfiniteScroll } from 'components';
 import dayjs from 'dayjs';
 import noResultWriteSrc from '../../../assets/images/pages/mypage/no_result_write.png';
 import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
+import { snackbarStore } from '../../../stores';
 
 const EventContentInfiniteScroll = styled(InfiniteScroll)`
   padding: 6px 20px 30px 20px;
@@ -44,7 +45,8 @@ const NoResultWriteIcon = styled(() => <img src={noResultWriteSrc} alt="결과�
 const AuthorProfile = () => {
   const messageService = new PostMessageService();
   const params = useParams();
-  const { openAlert } = useModal(messageService);
+  // const { openAlert } = useModal(messageService);
+  const { openToSnackbar } = snackbarStore();
   const navigate = useCustomNavigate();
   const memberId = Number(params.memberId);
   const { data, isError } = useGetMemberProfile(memberId);
@@ -58,7 +60,7 @@ const AuthorProfile = () => {
       } else {
         const errorMsg = response.messages.at(0) || '';
         if (messageService.isWebView) {
-          openAlert({
+          /*openAlert({
             title: [],
             description: [
               {
@@ -70,7 +72,9 @@ const AuthorProfile = () => {
               },
             ],
             btns: [{ title: '확인', btnType: 'primaryFilled' }],
-          });
+          });*/
+
+          openToSnackbar(errorMsg);
         } else {
           alert(errorMsg);
         }

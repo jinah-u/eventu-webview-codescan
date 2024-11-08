@@ -165,17 +165,17 @@ const FeedCard = ({ event, interestDatas, setInterestDatas }: FeedCardProps) => 
             <InterestBtn onClick={e => onClickInterestBtn(e)}>
               {showDefaultIcon && (
                 <>
-                  {interestData.yn === 'Y' && <InterestIcon />}
-                  {interestData.yn === 'N' && <UnInterestIcon />}
+                  {interestData?.yn === 'Y' && <InterestIcon />}
+                  {interestData?.yn === 'N' && <UnInterestIcon />}
                 </>
               )}
               {!showDefaultIcon && (
                 <InterestLottieWrapper>
-                  {interestData.yn === 'Y' && <HeartLottie filled />}
-                  {interestData.yn === 'N' && <HeartLottie />}
+                  {interestData?.yn === 'Y' && <HeartLottie filled />}
+                  {interestData?.yn === 'N' && <HeartLottie />}
                 </InterestLottieWrapper>
               )}
-              <InterestCount>{parserUtils.toKiloString(interestData.count)}</InterestCount>
+              <InterestCount>{parserUtils.toKiloString(interestData?.count)}</InterestCount>
             </InterestBtn>
           </BottomLine>
           <BottomLine>

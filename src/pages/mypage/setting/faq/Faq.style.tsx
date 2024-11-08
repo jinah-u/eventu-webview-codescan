@@ -22,7 +22,9 @@ export const TitleText = styled('span')(({ theme }) => ({
   WebkitBoxOrient: 'vertical',
 }));
 
-export const Container = styled('div')``;
+export const Container = styled('div')`
+  padding-bottom: 1px;
+`;
 
 export const Content = styled('div')``;
 
