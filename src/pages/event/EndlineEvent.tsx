@@ -89,10 +89,11 @@ const EndlineEvent = () => {
       timestamp: timestamp,
       applyTypeId: applyTypeId,
     };
+    const start = pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10;
     return searchService.getInfinitySearchResults({
       ...searchOptions,
-      start: pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10,
-      size: pageParam === 1 ? 20 : 10,
+      start: start,
+      size: pageParam === 1 ? 20 : start === 90 ? 9 : 10,
     });
   };
 
@@ -102,7 +103,7 @@ const EndlineEvent = () => {
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;
-      const totalPageLength = totalCnt <= 20 ? 1 : Math.ceil(totalCnt / 10);
+      const totalPageLength = totalCnt <= 20 ? 1 : Math.ceil(Math.min(totalCnt, 99) / 10);
       if (totalPageLength > pages.length) {
         return pages.length + 1;
       } else {
