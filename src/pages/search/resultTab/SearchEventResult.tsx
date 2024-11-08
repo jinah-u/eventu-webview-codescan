@@ -65,7 +65,10 @@ const SearchEventResult = () => {
 
   const eventResults = useInfiniteQuery({
     queryKey: ['searchEventResults', searchWordParam, timestamp],
-    queryFn: ({ pageParam, queryKey }) => searchEventResults(pageParam),
+    queryFn: async ({ pageParam, queryKey }) => {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      return searchEventResults(pageParam);
+    },
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;

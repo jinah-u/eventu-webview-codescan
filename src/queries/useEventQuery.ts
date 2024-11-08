@@ -29,6 +29,7 @@ const useMemberWriteEventListInfiniteQuery = (memberId: number) => {
   return useInfiniteQuery({
     queryKey: ['useEventListInfiniteQuery', memberId],
     queryFn: async ({ pageParam }) => {
+      new Promise(resolve => setTimeout(resolve, 500));
       return await eventService.requestGetMemberWriteEventList(memberId, pageParam);
     },
     initialPageParam: 1,
@@ -43,6 +44,7 @@ const useMyEventListInfiniteQuery = (activeTab: number) => {
   return useInfiniteQuery({
     queryKey: ['useMyEventInfiniteQuery', activeTab],
     queryFn: async ({ pageParam }) => {
+      new Promise(resolve => setTimeout(resolve, 500));
       if (activeTab === 1) {
         return await eventService.requestGetMyApplyEventList(pageParam);
       } else if (activeTab === 2) {

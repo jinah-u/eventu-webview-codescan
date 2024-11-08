@@ -12,7 +12,8 @@ namespace AppStorage {
     | 'homeBanner'
     | 'eventLink'
     | 'tempSave'
-    | 'popularTotal';
+    | 'popularTotal'
+    | 'todayExpirePoint';
   export type StorageEventType = 'set' | 'get' | 'remove' | 'clear' | 'temp-save';
 
   export interface Request {

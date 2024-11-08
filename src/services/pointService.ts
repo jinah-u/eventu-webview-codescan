@@ -1,5 +1,6 @@
 import Api from './api';
 import { InformationOfMemberClassState } from '../pages/mypage/memberClass/MemberClass';
+import { Pagination } from '../types';
 
 export interface HavePointResponse {
   point: number;
@@ -37,7 +38,6 @@ export interface InformationOfPointState {
   havePoint: number;
   getSchedulePoint: number;
   extinctSchedulePoint: number;
-  pointHistoryList: PointHistory[];
 }
 
 class PointService extends Api {
@@ -78,6 +78,16 @@ class PointService extends Api {
   checkExpirePoints = async () => {
     return await this.get<number>('/expire-points');
   };
+
+  async getInfinitePointHistories(searchParams: URLSearchParams) {
+    const { code, result } = await this.get<Pagination.Page<PointHistory>>(
+      `histories`,
+      searchParams,
+    );
+    if (code === '000000') {
+      return result;
+    }
+  }
 }
 
 export default PointService;

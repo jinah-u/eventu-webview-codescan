@@ -117,6 +117,7 @@ const eventRoute: CustomRouteObject = {
         rightBtn: { type: 'search' },
         isHeader: true,
         isBottomTab: false,
+        isPullRequestLoading: true,
       },
     },
     {
@@ -146,6 +147,7 @@ const eventRoute: CustomRouteObject = {
         rightBtn: { type: 'search' },
         isHeader: true,
         isBottomTab: false,
+        isPullRequestLoading: true,
       },
     },
     {

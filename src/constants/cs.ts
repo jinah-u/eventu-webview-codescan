@@ -2,12 +2,12 @@ import { CS } from 'types';
 
 export const TERMS_CD = {
   TERM_OF_USE: '302001', // 통합
-  TERM_OF_PRIVACY: '302002', // 통합
+  TERM_OF_PRIVACY_COLLECT_AND_USE: '302002', // 통합
   TERM_OF_PRIVACY_FOR_3RD_PARTY_TRANSFER: '302003', // 통합
-  TERM_OF_PRIVACY_COLLECT_AND_USE: '302006', // 통합
+  TERM_OF_MARKETING: '302004', // 통합
+  TERM_OF_PRIVACY_POLICY: '302006', // APP
   TERM_OF_EVENT_WRITE: '302010', // APP
   TERM_OF_PRIVACY_QNA_FOR_3RD_PART_TRANSFER: '302011', // APP
-  TERM_OF_MARKETING: '302012', // APP
 } as const;
 
 export const TERMS_CD_DATA: Record<CS.TermsCd, CS.Terms> = {
@@ -19,7 +19,7 @@ export const TERMS_CD_DATA: Record<CS.TermsCd, CS.Terms> = {
   },
   '302002': {
     termsCd: '302002',
-    termsTitle: '개인정보처리방침',
+    termsTitle: '개인정보 수집 및 이용 동의',
     requiredYn: 'Y',
     displayYn: 'Y',
   },
@@ -29,15 +29,15 @@ export const TERMS_CD_DATA: Record<CS.TermsCd, CS.Terms> = {
     requiredYn: 'Y',
     displayYn: 'Y',
   },
-  '302006': {
-    termsCd: '302006',
-    termsTitle: '개인정보 수집 및 이용 동의',
+  '302004': {
+    termsCd: '302004',
+    termsTitle: '마케팅 정보 수신 동의',
     requiredYn: 'Y',
     displayYn: 'Y',
   },
   '302010': {
     termsCd: '302010',
-    termsTitle: '이벤트글쓰기 등록 약관',
+    termsTitle: '이벤트 글쓰기 등록 약관',
     requiredYn: 'Y',
     displayYn: 'Y',
   },
@@ -47,9 +47,9 @@ export const TERMS_CD_DATA: Record<CS.TermsCd, CS.Terms> = {
     requiredYn: 'N',
     displayYn: 'Y',
   },
-  '302012': {
-    termsCd: '302012',
-    termsTitle: '마케팅 정보 수신 동의',
+  '302006': {
+    termsCd: '302006',
+    termsTitle: '개인정보처리방침',
     requiredYn: 'N',
     displayYn: 'Y',
   },

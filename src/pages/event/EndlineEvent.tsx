@@ -99,7 +99,10 @@ const EndlineEvent = () => {
 
   const endlineEvents = useInfiniteQuery({
     queryKey: ['endlineEvents', applyTypeId, timestamp],
-    queryFn: ({ pageParam, queryKey }) => searchEndlineEvents(pageParam),
+    queryFn: async ({ pageParam, queryKey }) => {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      return searchEndlineEvents(pageParam);
+    },
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;

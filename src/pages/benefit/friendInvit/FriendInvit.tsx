@@ -59,15 +59,20 @@ const FriendInvit = () => {
   };
 
   const openShareSheet = async () => {
-    const title = '친구가 보낸 포인트 선물 도착!';
-    const content = [
-      `\n추천코드: ${data.result?.inviteCd}`,
-      '\n지금 1000포인트 받고 메일 새로운 이벤트의 행운의 주인공이 되어보세요!\n',
-    ];
     const url = `${process.env.REACT_APP_DEEPLINK_SERVICE_URL}/benefit/invite`;
+    const message = [
+      `[당첨] 1,000원 포인트 지급완료!`,
+      '',
+      `추천코드 : ${data.result?.inviteCd}`,
+      '',
+      `추천코드 입력하고 당첨된 포인트를 수령하세요!`,
+      '',
+      `▼ 지금 포인트로 인기 경품 교환하기▼`,
+      url,
+    ].join('\n');
 
     if (messageService.isWebView) {
-      await shareSheet({ message: [title, ...content, url].join('\n') });
+      await shareSheet({ message });
     }
   };
 
