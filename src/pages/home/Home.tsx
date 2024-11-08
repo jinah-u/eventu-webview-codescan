@@ -18,10 +18,10 @@ const Home = () => {
   useEffect(() => {
     (async () => {
       if (query && querySuccess) {
-        // 소멸 예정일이 0 이상일 때,
-        if (query.result > 0) {
-          // 결과가 존재하면,
-          if (query.result) {
+        // 결과가 존재하면,
+        if (query.result) {
+          // 소멸 예정일이 0 이상일 때,
+          if (query.result > 0) {
             // 소멸예정팝업 노출
             await openExpirePointsModal(query.result);
           }
