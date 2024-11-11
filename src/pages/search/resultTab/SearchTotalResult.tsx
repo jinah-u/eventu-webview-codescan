@@ -78,7 +78,7 @@ const SearchTotalResult = ({ handleClickTab, isPending }: SearchTotalResultProps
 
   return (
     <>
-      <SearchResultListContainer style={{ marginTop: '102px', paddingTop: '16px' }}>
+      <SearchResultListContainer style={{ paddingTop: '16px' }}>
         <ResultTitle>브랜드/경품</ResultTitle>
         {isPending ? (
           <SearchBrandSkeleton />
