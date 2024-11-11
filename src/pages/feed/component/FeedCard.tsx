@@ -114,6 +114,7 @@ const FeedCard = ({ event, interestDatas, setInterestDatas }: FeedCardProps) => 
   };
 
   const handleInterest = throttle(async () => {
+    if (!interestData) return;
     if (interestData.yn === 'Y') {
       await setInterest(false).then(() => {
         setInterestDatas({

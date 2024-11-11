@@ -21,6 +21,8 @@ const MagazineCardStyle = styled(Card)({
 const MagazineCardHeader = styled(CardHeader)(({ theme }) => ({
   marginBottom: '20px',
   color: theme.palette.black90.main,
+  '& > div': { maxWidth: '100%' },
+  '& > div > span': { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
 }));
 const MagazineCardMedia = styled(CardMedia)({
   marginBottom: '10px',

@@ -23,6 +23,7 @@ const KeywordLineWrapper = styled('button')({
   display: 'flex',
   alignItems: 'center',
   marginBottom: '16px',
+  width: '100%',
   backgroundColor: 'transparent',
   border: 'none',
 });
@@ -44,17 +45,19 @@ const HighLight = styled('span')(({ theme }) => ({
 }));
 
 const KeywordLine = ({ keyword, inputText, onClick }: KeywordLineWrapperProps) => {
-  const prefix = keyword.split(inputText)[0];
-  const suffix = keyword.replace(prefix + inputText, '');
+  const lowerKeyword = keyword.toLowerCase();
+  const lowerInput = inputText.toLowerCase();
+  const startIdx = lowerKeyword.indexOf(lowerInput);
+  const endIdx = startIdx + inputText.length - 1;
 
   return (
     <KeywordLineWrapper onClick={onClick}>
       <IconItem />
-      {keyword.includes(inputText) ? (
+      {startIdx >= 0 ? (
         <KeywordText>
-          {prefix}
-          <HighLight>{inputText}</HighLight>
-          {suffix}
+          {keyword.slice(0, startIdx)}
+          <HighLight>{keyword.slice(startIdx, endIdx + 1)}</HighLight>
+          {keyword.slice(endIdx + 1)}
         </KeywordText>
       ) : (
         <KeywordText>{keyword}</KeywordText>

@@ -11,7 +11,7 @@ import searchStore from '../../../stores/search.store';
 import { eventStore } from 'stores';
 
 const SearchResultListContainer = styled('div')({
-  marginTop: '102px',
+  // marginTop: '102px',
   padding: '16px 20px 40px',
 });
 const ResultTitle = styled('div')(({ theme }) => ({
