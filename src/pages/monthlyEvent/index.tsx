@@ -97,7 +97,7 @@ const MonthlyEvent = () => {
           await openAlert({
             title: [{ content: '축하합니다!' }],
             description: [
-              { content: `${event?.result.eventNm} 당첨!` },
+              { content: `‘${event?.result.eventNm}’  당첨!` },
               { content: '* 경품 발송을 위해 정보를 꼭 입력해주세요', color: eventUColor.red50 },
             ],
             btns: [{ title: '확인', btnType: 'primaryFilled' }],
@@ -176,7 +176,7 @@ const MonthlyEvent = () => {
           handleConfirmed(_myEvent.applicantId);
         };
       }
-    } else if (!!_myEvent && dayjs.unix(_myEvent.eventEndDtm).isBefore(dayjs())) {
+    } else if (dayjs.unix(_event.eventApplyEndDtm).isBefore(dayjs())) {
       label = '응모마감';
       isActive = false;
     }
