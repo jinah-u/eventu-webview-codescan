@@ -3,7 +3,7 @@ import emptyProfile from 'assets/images/empty/empty_profile.png';
 import { ReactComponent as ArrowRightIcon } from 'assets/icons/ico_arrow_right.svg';
 import { useCheckSession } from '../../../queries/useMemberQuery';
 import * as S from './Mypage.style';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { InformationOfMemberClass } from '../memberClass/MemberClass';
 import usePointQuery from '../../../queries/usePointQuery';
 import { PostMessageService } from '../../../services';
@@ -12,20 +12,23 @@ import { eventUColor } from '../../../constants/colors';
 
 const Mypage = () => {
   const navigate = useCustomNavigate();
-  const goInterestBrandPrize = () => navigate('/mypage/interest-brand-prize');
+
   const { data, isSuccess, refetch } = useCheckSession(true);
-
-  const goModifyProfile = () => {
-    window.open('/mypage/profile');
-  };
-
-  const goMemberClass = () => navigate('/mypage/member-class');
   const { useGetInformationOfMemberClass, useGetCurrentHavePoint } = usePointQuery();
+  const { data: uc } = useGetInformationOfMemberClass();
+  const { data: hp } = useGetCurrentHavePoint();
+
   const [userClass, setUserClass] = useState<InformationOfMemberClass>(
     new InformationOfMemberClass(0, []),
   );
-  const { data: uc } = useGetInformationOfMemberClass();
-  const { data: hp } = useGetCurrentHavePoint();
+  const [activeTab, setActiveTab] = useState<number>(0);
+
+  const listRef = useRef<HTMLDivElement>(null);
+
+  // 스크롤 초기화
+  useEffect(() => {
+    if (listRef.current) listRef.current.scrollIntoView();
+  }, [listRef, activeTab]);
 
   useEffect(() => {
     if (uc) {
@@ -60,8 +63,16 @@ const Mypage = () => {
     };
   }, []);
 
+  const goInterestBrandPrize = () => navigate('/mypage/interest-brand-prize');
+
+  const goModifyProfile = () => {
+    window.open('/mypage/profile');
+  };
+
+  const goMemberClass = () => navigate('/mypage/member-class');
+
   return (
-    <S.Container>
+    <S.Container ref={listRef}>
       <S.ProfileContainer>
         <S.ProfileRow>
           <S.ProfileImg src={emptyProfile} srcSet={data?.result?.profileImgUrl} />
@@ -119,7 +130,7 @@ const Mypage = () => {
           onClick={goInterestBrandPrize}
         />
       </S.ProfileContainer>
-      <MyEventTabs />
+      <MyEventTabs activeTab={activeTab} setActiveTab={setActiveTab} />
     </S.Container>
   );
 };

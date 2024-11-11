@@ -1,6 +1,6 @@
 import { styled } from '@mui/material';
 import { EventCard, InfiniteScroll } from '../../components';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Search } from 'types';
 import { SearchService } from '../../services/searchService';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -23,7 +23,7 @@ const TitleWrapper = styled('div')({
   padding: '12px 20px 20px',
   height: '64px',
 });
-const EventListWrapper = styled(InfiniteScroll)({
+const EventListWrapper = styled('div')({
   padding: '0 20px 24px',
 });
 const EventItemsWrapper = styled('div')({
@@ -48,10 +48,12 @@ const ApplyTypeEvent = () => {
 
   const searchService = new SearchService();
 
+  const listRef = useRef<HTMLDivElement>(null);
+
   // 스크롤 초기화
   useEffect(() => {
-    setTimeout(() => window.scrollTo(0, 0), 0);
-  }, [applyTypeId]);
+    if (listRef.current) listRef.current.scrollIntoView();
+  }, [applyTypeId, listRef]);
 
   // 탭바 제어
   useEffect(() => {
@@ -85,10 +87,11 @@ const ApplyTypeEvent = () => {
       timestamp: timestamp,
       applyTypeId: applyTypeId,
     };
+    const start = pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10;
     return searchService.getInfinitySearchResults({
       ...searchOptions,
-      start: pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10,
-      size: pageParam === 1 ? 20 : 10,
+      start: start,
+      size: pageParam === 1 ? 20 : start === 9990 ? 9 : 10,
     });
   };
 
@@ -101,7 +104,7 @@ const ApplyTypeEvent = () => {
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;
-      const totalPageLength = totalCnt <= 20 ? 1 : Math.ceil(totalCnt / 10);
+      const totalPageLength = totalCnt <= 20 ? 1 : Math.ceil(Math.min(totalCnt, 9999) / 10) - 1;
       if (totalPageLength > pages.length) {
         return pages.length + 1;
       } else {
@@ -120,7 +123,7 @@ const ApplyTypeEvent = () => {
   };
 
   return (
-    <EventListContainer>
+    <EventListContainer ref={listRef}>
       <ListTabs activeTab={applyTypeId} tabInfo={tabInfo} onClick={handleClickTab} />
       <InfiniteScroll useInfiniteQueryResult={applyTypeEvents}>
         {applyTypeEvents.data?.pages[0].total.value > 0 ? (
@@ -128,12 +131,12 @@ const ApplyTypeEvent = () => {
             <TitleWrapper>
               <EventUTypography typographyKey="body1B" colorKey="black90">
                 <EventUTypography typographyKey="body1B" colorKey="brand50">
-                  {applyTypeEvents.data?.pages[0].total.value}건
+                  {Math.min(applyTypeEvents.data?.pages[0].total.value, 9999) || 0}건
                 </EventUTypography>{' '}
                 이벤트
               </EventUTypography>
             </TitleWrapper>
-            <EventListWrapper useInfiniteQueryResult={applyTypeEvents}>
+            <EventListWrapper>
               {applyTypeEvents.data?.pages.map((group: any, index: number) => (
                 <EventItemsWrapper key={index}>
                   {group.hits.map((el: any) => {

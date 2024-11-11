@@ -155,7 +155,7 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
   };
 
   const openTerms = (e: any) => {
-    window.open(`/mypage/setting/terms/302002`); // FIXME 302003
+    window.open(`/mypage/setting/terms/302003`);
     e.preventDefault();
   };
 

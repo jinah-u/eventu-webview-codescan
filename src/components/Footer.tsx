@@ -37,7 +37,7 @@ const Footer = () => {
     navigate(`/mypage/setting/terms/${TERMS_CD.TERM_OF_USE}`);
   };
   const goTermsOfPrivacy = () => {
-    navigate(`/mypage/setting/terms/${TERMS_CD.TERM_OF_PRIVACY}`);
+    navigate(`/mypage/setting/terms/${TERMS_CD.TERM_OF_PRIVACY_POLICY}`);
   };
 
   return (

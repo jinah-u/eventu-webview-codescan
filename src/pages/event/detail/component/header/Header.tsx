@@ -83,6 +83,10 @@ const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
       return openToSnackbar('이미 신고 접수된 게시글이에요');
     }
 
+    if (eventDetail.data!.verifyYn === 'Y') {
+      return openToSnackbar('이벤트 검수가 완료된 게시물은 신고할 수 없어요');
+    }
+
     navigate(`/event/${eventDetail.data!.eventId}/report`);
   };
 
