@@ -111,6 +111,11 @@ const Drawing = () => {
   };
 
   const openPointBottomSheet = (item: DrawingType.Response) => {
+    if (item.applyLimitQuantity <= item.totalApplyQuantity) {
+      openToSnackbar('이미 최대 응모 수를 초과했어요');
+      return;
+    }
+
     if (item.applyPoint > myPoint.result.point) {
       openToSnackbar('보유 포인트가 부족해요');
       return;
