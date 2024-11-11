@@ -61,7 +61,7 @@ const PopularBrandPrizeTotal = () => {
               popularKeyword.thumbnailImgUrl ||
               keywordCategories.find(
                 ({ keywordCategoryId }) => popularKeyword.keywordCategoryId === keywordCategoryId,
-              ).categoryImageUrl
+              )?.categoryImageUrl
             }
             textAlign={'left'}
             isRank

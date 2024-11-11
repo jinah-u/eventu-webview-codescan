@@ -10,7 +10,6 @@ import { HomeBrandPrizeListSkeleton } from 'components/skeletons/HomeBrandPrizeS
 import dayjs from 'dayjs';
 import dateTimeUtils from '../../../utils/dateTimeUtils';
 import { eventStore } from 'stores';
-import { useAppStorage } from '../../../hooks';
 
 const HomeEventPrizeListContainer = styled('div')({
   display: 'grid',
@@ -32,7 +31,6 @@ const ListContents = styled('div')({
 
 const HomePopularEventPrizeList = () => {
   const { keywordCategories } = eventStore();
-  const { setItem } = useAppStorage();
 
   const todayNineAm = dayjs().set('hour', 9).set('minute', 0).set('second', 0);
   const isBefore = dayjs().isBefore(todayNineAm);
@@ -66,9 +64,8 @@ const HomePopularEventPrizeList = () => {
                     )?.categoryImageUrl
                   }
                   onClick={() => {
-                    setItem('popularTotal', item.keywordId.toString()).then(() =>
-                      navigate(`/event/popular`),
-                    );
+                    localStorage.setItem('popular-total', item.keywordId.toString());
+                    navigate(`/event/popular`);
                   }}
                   rank={index + 1}
                   textAlign={'left'}

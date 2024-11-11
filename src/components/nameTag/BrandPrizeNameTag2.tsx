@@ -14,7 +14,7 @@ const S = {
     whiteSpace: 'nowrap',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
-    maxWidth: 200,
+    maxWidth: 'calc(100vw - 104px)',
   })),
   Container: styled('div')`
     gap: 16px;

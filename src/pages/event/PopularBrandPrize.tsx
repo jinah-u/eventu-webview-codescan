@@ -6,7 +6,7 @@ import EventUTypography from '../../components/typography/EventUTypography';
 import { EventCard, InfiniteScroll } from '../../components';
 import dayjs from 'dayjs';
 import NoEventContainer from '../../components/lists/NoEventContainer';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Search } from 'types';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { SearchService } from '../../services/searchService';
@@ -64,6 +64,8 @@ const PopularBrandPrize = () => {
   const [timestamp] = useState<number>(Date.now());
   const [selectedKeywordId, setSelectedKeywordId] = useState(0);
 
+  const brandPrizeRef = useRef<HTMLDivElement>(null);
+
   const popularKeywords = useSearchQuery.useGetPopularKeywords(
     dateTimeUtils.dashedYYYYMMDD(todayNineAm.add(isBefore ? -1 : 0, 'day')),
   );
@@ -71,11 +73,28 @@ const PopularBrandPrize = () => {
   const trackingService = new TrackingService();
 
   useEffect(() => {
-    getItem('popularTotal').then(res => {
-      setSelectedKeywordId(Number(res));
-      removeItem('popularTotal');
-    });
+    const localStorageId = localStorage.getItem('popular-total');
+    if (!!localStorageId && Number(localStorageId) > 0) {
+      setSelectedKeywordId(Number(localStorageId));
+      localStorage.removeItem('popular-total');
+    } else {
+      getItem('popularTotal').then(res => {
+        if (!!res && Number(res) > 0) {
+          setSelectedKeywordId(Number(res));
+          removeItem('popularTotal');
+        }
+      });
+    }
   }, [visibleCount]);
+
+  useEffect(() => {
+    if (selectedKeywordId > 0 && !!brandPrizeRef.current && !!popularKeywords.data)
+      brandPrizeRef.current.scrollTo({
+        top: 0,
+        left: 110 * popularKeywords.data.map(el => el.keywordId).indexOf(selectedKeywordId),
+        behavior: 'smooth',
+      });
+  }, [selectedKeywordId, brandPrizeRef, popularKeywords]);
 
   const searchKindsOfEvents = async (pageParam: number) => {
     const searchOptions: Search.SearchOptions = {
@@ -142,34 +161,25 @@ const PopularBrandPrize = () => {
   };
 
   const goEventDetailPage = (eventId: number) => {
-    navigate(`/event/${eventId}`);
+    setItem('popularTotal', selectedKeywordId.toString()).then(() => {
+      navigate(`/event/${eventId}`);
+    });
   };
 
   return (
     <PopularBrandPrizeContainer>
       <>
-        <ListContents>
+        <ListContents ref={brandPrizeRef}>
           {popularKeywords.data?.map((popularKeyword, index) => (
             <BrandPrizeItem
               key={popularKeyword.popularKeywordId}
-              ref={
-                selectedKeywordId === popularKeyword.keywordId
-                  ? elem =>
-                      elem &&
-                      elem.scrollIntoView({
-                        inline: 'center',
-                        block: 'center',
-                        behavior: 'smooth',
-                      })
-                  : null
-              }
               rank={index + 1}
               title={popularKeyword.keywordNm}
               image={
                 popularKeyword.thumbnailImgUrl ||
                 keywordCategories.find(
                   ({ keywordCategoryId }) => keywordCategoryId === popularKeyword.keywordCategoryId,
-                ).categoryImageUrl
+                )?.categoryImageUrl
               }
               textAlign={'left'}
               isRank

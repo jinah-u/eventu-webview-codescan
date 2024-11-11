@@ -10,7 +10,6 @@ import EventCardListSkeleton from '../../../components/skeletons/EventCardListSk
 import searchStore from '../../../stores/search.store';
 
 const SearchResultListContainer = styled('div')({
-  marginTop: '102px',
   padding: '16px 20px 40px',
 });
 const ResultTitle = styled('div')(({ theme }) => ({

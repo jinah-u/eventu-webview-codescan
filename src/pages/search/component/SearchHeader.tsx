@@ -83,9 +83,10 @@ const SearchHeader = () => {
   };
 
   const submitText = () => {
-    addRecentKeyword(inputText);
+    inputRef.current?.blur();
+    !!inputText.trim() && addRecentKeyword(inputText);
     setIsResearching(false);
-    trackingService.track({ searchWord: inputText });
+    !!inputText.trim() && trackingService.track({ searchWord: inputText });
     if (searchWordParam === inputText)
       navigate(`/search?searchWord=${inputText}&activeTab=${activeTab}`);
     else navigate(`/search?searchWord=${inputText}`);
