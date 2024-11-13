@@ -176,7 +176,7 @@ const MonthlyEvent = () => {
           handleConfirmed(_myEvent.applicantId);
         };
       }
-    } else if (dayjs.unix(_event.eventApplyEndDtm).isBefore(dayjs())) {
+    } else if (!!_myEvent && dayjs.unix(_myEvent.eventEndDtm).isBefore(dayjs())) {
       label = '응모마감';
       isActive = false;
     }
