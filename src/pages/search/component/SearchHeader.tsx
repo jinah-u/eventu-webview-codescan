@@ -108,7 +108,6 @@ const SearchHeader = () => {
           onCompositionStart={() => setIsComposing(true)}
           onCompositionEnd={() => setIsComposing(false)}
           onKeyDown={e => handleKeyDown(e)}
-          enterKeyHint={'search'}
           onSubmit={() => submitText()}
         />
       </SearchHeaderContainer>

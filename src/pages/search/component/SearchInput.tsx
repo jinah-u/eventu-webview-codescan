@@ -35,7 +35,7 @@ const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
         <SearchInputBase
           inputRef={ref}
           {...props}
-          inputProps={{ maxLength }}
+          inputProps={{ maxLength, enterKeyHint: 'search' }}
           onChange={ev => {
             // AOS 키보드에서 인풋이 maxLength를 넘어가는 현상 해결
             if (ev.target.value) {
