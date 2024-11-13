@@ -251,11 +251,13 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
             </EventUField>
           </ListItem>
           <ListItem style={{ paddingBottom: 0 }}>
-            <EventUField title="배송지" descLeft={errors.postNum?.message} error={!!errors.postNum}>
+            <EventUField title="배송지">
               {isEdit && (
                 <PostNumFieldWrapper>
                   <EventUInput
-                    {...register('postNum')}
+                    {...register('postNum', {
+                      required: true,
+                    })}
                     placeholder="우편번호"
                     error={!!errors.postNum}
                     style={{ width: '100%' }}
@@ -269,12 +271,13 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
             </EventUField>
           </ListItem>
           <ListItem style={{ paddingBottom: 0, paddingTop: 0 }}>
-            <EventUField descLeft={errors.addressMain?.message} error={!!errors.addressMain}>
+            <EventUField>
               <EventUInput
                 {...register('addressMain', {
                   onChange: event => {
                     errors.addressMain && clearErrors('addressMain');
                   },
+                  required: true,
                 })}
                 placeholder="‘주소 검색’ 버튼을 눌러주세요"
                 onClick={openDaumPost}
