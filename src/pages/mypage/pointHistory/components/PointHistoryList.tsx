@@ -48,7 +48,7 @@ const PointHistoryList = () => {
         <PointHistoryListSkeleton />
       ) : (
         <InfiniteScroll useInfiniteQueryResult={pointHistoryList}>
-          {data && data.pages.length > 0 ? (
+          {data && data.pages[0].list.length > 0 ? (
             data.pages.map((page, pageIdx) => (
               <div key={`point-history-${pageIdx}`}>
                 {page.list.map((history, historyIdx) => (
