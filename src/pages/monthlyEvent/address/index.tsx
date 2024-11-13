@@ -257,7 +257,7 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
                   <EventUInput
                     {...register('postNum')}
                     placeholder="우편번호"
-                    error={!!errors.addressSub}
+                    error={!!errors.postNum}
                     style={{ width: '100%' }}
                     disabled
                   />
@@ -273,12 +273,12 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
               <EventUInput
                 {...register('addressMain', {
                   onChange: event => {
-                    errors.addressSub && clearErrors('addressSub');
+                    errors.addressMain && clearErrors('addressMain');
                   },
                 })}
                 placeholder="‘주소 검색’ 버튼을 눌러주세요"
                 onClick={openDaumPost}
-                error={!!errors.addressSub}
+                error={!!errors.addressMain}
                 disabled
               />
             </EventUField>
@@ -297,7 +297,6 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
                   },
                 })}
                 disabled={!isEdit}
-                error={!!errors.addressSub}
                 placeholder="상세 주소를 입력해주세요"
                 maxLength={20}
               />
