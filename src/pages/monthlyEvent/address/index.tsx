@@ -73,7 +73,8 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
     register,
     handleSubmit,
     clearErrors,
-    formState: { errors, trigger },
+    trigger,
+    formState: { errors },
   } = useForm<WinningAddressForm>({
     mode: 'onSubmit',
     reValidateMode: 'onSubmit',
