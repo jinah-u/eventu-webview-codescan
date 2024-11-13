@@ -73,7 +73,7 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
     register,
     handleSubmit,
     clearErrors,
-    formState: { errors },
+    formState: { errors, trigger },
   } = useForm<WinningAddressForm>({
     mode: 'onSubmit',
     reValidateMode: 'onSubmit',
@@ -149,6 +149,8 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
         const address = e as CustomEvent<{ mainAddress: string; postNum: number }>;
         setValue('addressMain', address.detail.mainAddress);
         setValue('postNum', String(address.detail.postNum));
+        trigger('addressMain');
+        trigger('postNum');
       },
       { once: true },
     );
