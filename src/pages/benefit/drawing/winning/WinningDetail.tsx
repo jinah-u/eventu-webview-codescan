@@ -1,7 +1,6 @@
 import Lottie from 'lottie-react';
 import { Container, styled } from '@mui/material';
-import winningHeaderImage from 'assets/images/pages/drawing_winning_header.png';
-import { ReactComponent as DownIcon } from 'assets/icons/ico_download.svg';
+import winningHeaderImage from 'assets/images/pages/drawing_winning_header2.png';
 import { EventUBtn } from '../../../../components';
 import { eventUColor } from '../../../../constants/colors';
 import particleLottie from 'assets/lotties/event-popup-particle.json';
@@ -11,6 +10,7 @@ import { PostMessageService } from '../../../../services';
 import { snackbarStore } from '../../../../stores';
 import { useGetDrawingWiningById } from '../../../../queries/useDrawingQuery';
 import { useParams } from 'react-router-dom';
+import { dateTimeUtils } from 'utils';
 
 const ParticleWrapper = styled('div')`
   position: absolute;
@@ -18,31 +18,88 @@ const ParticleWrapper = styled('div')`
   z-index: 10;
 `;
 
+const ButtonWrapper = styled('div')`
+  display: flex;
+  width: 320px;
+  height: 80px;
+  padding: 4px 0px 20px 0px;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  flex-shrink: 0;
+`;
+
 const WinningContainer = styled(Container)`
   position: relative;
+  height: 100vh;
   padding: 20px !important;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  justify-content: space-between;
+  gap: 12px;
+`;
+
+const WinningWrapper = styled('div')`
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  gap: 12px;
 `;
 
 const WinningHeaderImg = styled('img')`
   width: 320px;
 `;
 
-const CouponImg = styled('img')`
-  width: 320px;
+const WinningHeaderTextWrapper = styled('div')`
+  color: ${eventUColor.black90};
+  text-align: center;
+  font-family: 'Noto Sans KR';
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 32px;
 `;
 
-const WarnningText = styled('span')`
-  color: ${eventUColor.red50};
-  text-align: center;
+const CouponImgWrapper = styled('img')`
+  width: 100%;
+  height: 315px;
+  align-self: stretch;
+  border-radius: 16px;
+  padding: 2px;
+  background: linear-gradient(
+    133.97deg,
+    ${eventUColor.brand50} 0%,
+    #42cacc 50%,
+    ${eventUColor.brand50} 100%
+  );
+  box-shadow: 0px 0px 4px 0px rgba(121, 16, 225, 0.15);
+`;
+
+const DetailWrapper = styled('div')`
+  display: flex;
+  padding: 20px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  align-self: stretch;
+
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0px 0px 4px 0px rgba(0, 0, 0, 0.15);
+`;
+
+const InfoTextWrapper = styled('div')`
+  color: ${eventUColor.black90};
   font-family: 'Noto Sans KR';
   font-size: 12px;
   font-style: normal;
   font-weight: 400;
   line-height: 18px;
+`;
+
+const WarningTextWrapper = styled(InfoTextWrapper)`
+  color: ${eventUColor.red50};
 `;
 
 const WinningDetail = () => {
@@ -53,6 +110,7 @@ const WinningDetail = () => {
   const { openToSnackbar } = snackbarStore();
   const { fileDown } = usePostMessage(service);
   const [startAnimation, setStartAnimation] = useState(0);
+
   useEffect(() => {
     setStartAnimation(1);
   }, []);
@@ -70,20 +128,34 @@ const WinningDetail = () => {
 
   return (
     <WinningContainer>
-      <ParticleWrapper>
-        <Lottie animationData={particleLottie} loop={false} start={startAnimation} />
-      </ParticleWrapper>
-      <WinningHeaderImg src={winningHeaderImage} />
-      <CouponImg src={data?.result.barcodeImgUrl} />
-      <EventUBtn buttontype="secondaryOutlineBlack90" onClick={handleImageDown}>
-        이미지 저장
-        <DownIcon />
-      </EventUBtn>
-      <WarnningText>
-        본 쿠폰은 프로모션(B2B) 발송상품으로
-        <br />
-        유효기간 연장 및 환불 대상이 아닙니다.
-      </WarnningText>
+      <WinningWrapper>
+        <ParticleWrapper>
+          <Lottie animationData={particleLottie} loop={false} start={startAnimation} />
+        </ParticleWrapper>
+        <WinningHeaderImg src={winningHeaderImage} />
+        <WinningHeaderTextWrapper>행운경품 당첨을 축하드려요!</WinningHeaderTextWrapper>
+        <CouponImgWrapper src={data?.result.barcodeImgUrl} />
+        <DetailWrapper>
+          <InfoTextWrapper>
+            교환처: 해피콘[금액권] <br />
+            상품명: {data?.result.productNm} <br />
+            유효기간:{' '}
+            {data?.result.validStartDt &&
+              data?.result.validEndDt &&
+              `${dateTimeUtils.slashYYMMDD(data.result.validStartDt)} ~ ${dateTimeUtils.slashYYMMDD(data.result.validEndDt)}`}
+          </InfoTextWrapper>
+          <WarningTextWrapper>
+            본 쿠폰은 프로모션(B2B) 발송상품으로
+            <br />
+            유효기간 연장 및 환불 대상이 아닙니다.
+          </WarningTextWrapper>
+        </DetailWrapper>
+      </WinningWrapper>
+      <ButtonWrapper>
+        <EventUBtn buttontype="primaryFilled" onClick={handleImageDown} style={{ width: '100%' }}>
+          이미지 저장
+        </EventUBtn>
+      </ButtonWrapper>
     </WinningContainer>
   );
 };
