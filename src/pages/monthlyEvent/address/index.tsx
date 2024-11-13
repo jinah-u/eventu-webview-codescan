@@ -291,7 +291,7 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
                     errors.addressSub && clearErrors('addressSub');
                   },
                   validate: value => {
-                    if (!getValues('addressMain') || !getValues('postNum') || !value) {
+                    if (!getValues('addressMain') || !getValues('postNum')) {
                       return '주소 검색을 통해 입력해주세요';
                     }
                   },
