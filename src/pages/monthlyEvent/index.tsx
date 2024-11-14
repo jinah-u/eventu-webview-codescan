@@ -194,9 +194,12 @@ const MonthlyEvent = () => {
     if (event?.result) {
       const remainTime = dayjs.unix(event?.result.eventApplyEndDtm).diff(dayjs(), 'second');
       if (remainTime > 0) {
-        timeoutId = setTimeout(() => {
-          messageService.postMessage({ type: 'close-page', payload: {} });
-        }, remainTime + 2);
+        timeoutId = setTimeout(
+          () => {
+            messageService.postMessage({ type: 'close-page', payload: {} });
+          },
+          (remainTime + 2) * 1000,
+        );
       }
     }
 
