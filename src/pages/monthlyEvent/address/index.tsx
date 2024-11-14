@@ -73,6 +73,7 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
     register,
     handleSubmit,
     clearErrors,
+    trigger,
     formState: { errors },
   } = useForm<WinningAddressForm>({
     mode: 'onSubmit',
@@ -149,6 +150,8 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
         const address = e as CustomEvent<{ mainAddress: string; postNum: number }>;
         setValue('addressMain', address.detail.mainAddress);
         setValue('postNum', String(address.detail.postNum));
+        trigger('addressMain');
+        trigger('postNum');
       },
       { once: true },
     );
@@ -251,13 +254,15 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
             </EventUField>
           </ListItem>
           <ListItem style={{ paddingBottom: 0 }}>
-            <EventUField title="배송지" descLeft={errors.postNum?.message} error={!!errors.postNum}>
+            <EventUField title="배송지">
               {isEdit && (
                 <PostNumFieldWrapper>
                   <EventUInput
-                    {...register('postNum')}
+                    {...register('postNum', {
+                      required: true,
+                    })}
                     placeholder="우편번호"
-                    error={!!errors.addressSub}
+                    error={!!errors.postNum}
                     style={{ width: '100%' }}
                     disabled
                   />
@@ -269,16 +274,17 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
             </EventUField>
           </ListItem>
           <ListItem style={{ paddingBottom: 0, paddingTop: 0 }}>
-            <EventUField descLeft={errors.addressMain?.message} error={!!errors.addressMain}>
+            <EventUField>
               <EventUInput
                 {...register('addressMain', {
                   onChange: event => {
-                    errors.addressSub && clearErrors('addressSub');
+                    errors.addressMain && clearErrors('addressMain');
                   },
+                  required: true,
                 })}
                 placeholder="‘주소 검색’ 버튼을 눌러주세요"
                 onClick={openDaumPost}
-                error={!!errors.addressSub}
+                error={!!errors.addressMain}
                 disabled
               />
             </EventUField>
@@ -291,13 +297,12 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
                     errors.addressSub && clearErrors('addressSub');
                   },
                   validate: value => {
-                    if (!getValues('addressMain') || !getValues('postNum') || !value) {
+                    if (!getValues('addressMain') || !getValues('postNum')) {
                       return '주소 검색을 통해 입력해주세요';
                     }
                   },
                 })}
                 disabled={!isEdit}
-                error={!!errors.addressSub}
                 placeholder="상세 주소를 입력해주세요"
                 maxLength={20}
               />

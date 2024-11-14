@@ -3,6 +3,7 @@ import * as S from './QnaDetail.style';
 import { EventUField, EventUInput, EventUTextarea } from 'components';
 import { useParams } from 'react-router-dom';
 import { QNA_STATUS_CD } from 'constants/cs';
+import InnerHtmlContainer from 'components/containers/InnerHtmlContainer';
 
 const QnaDetailPage = () => {
   const params = useParams();
@@ -35,11 +36,9 @@ const QnaDetailPage = () => {
             </EventUField>
             {!!qnaDetail.result.answerContent && (
               <EventUField light title="문의 답변">
-                <S.AnswerContent
-                  dangerouslySetInnerHTML={{
-                    __html: qnaDetail.result.answerContent,
-                  }}
-                />
+                <S.AnswerContent>
+                  <InnerHtmlContainer html={qnaDetail.result.answerContent} />
+                </S.AnswerContent>
               </EventUField>
             )}
           </S.ContentContainer>

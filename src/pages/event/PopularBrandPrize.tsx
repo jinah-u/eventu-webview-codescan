@@ -31,6 +31,12 @@ const ListContents = styled('div')({
   webkitScrollbar: 'none',
 });
 const BtnContainer = styled('div')({ textAlign: 'center' });
+const MoveTotalBtn = styled(EventUBtn)(({ theme }) => ({
+  backgroundColor: theme.palette.white.main,
+  ':hover': {
+    backgroundColor: theme.palette.white.main,
+  },
+}));
 const TitleWrapper = styled('div')({
   display: 'flex',
   alignItems: 'center',
@@ -190,12 +196,12 @@ const PopularBrandPrize = () => {
           ))}
         </ListContents>
         <BtnContainer>
-          <EventUBtn
+          <MoveTotalBtn
             buttontype="secondaryOutlineBrand50"
             color="brand50"
             onClick={handleMoveToTotal}>
             인기순위 전체보기
-          </EventUBtn>
+          </MoveTotalBtn>
         </BtnContainer>
       </>
       <DivideLine />
