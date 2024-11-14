@@ -44,6 +44,17 @@ const S = {
       height: 20px;
       width: 20px;
     `,
+    EventNm: styled('div')(({ theme }) => ({
+      ...theme.typography.heading3B,
+      color: theme.palette.black90.main,
+      // for ellipsis
+      display: '-webkit-box',
+      wordBreak: 'break-word',
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      WebkitLineClamp: 2,
+      WebkitBoxOrient: 'vertical',
+    })),
   },
   Dividers: {
     Vertical: styled('div')`
@@ -105,7 +116,7 @@ const Title = ({ eventDetail }: TitleProps) => {
           </S.Containers.TitleLine1>
           <S.Containers.TitleLine2>
             <EventUTypography typographyKey="heading3B" colorKey="black90">
-              {eventDetail.data.eventNm}
+              <S.Wrappers.EventNm>{eventDetail.data.eventNm}</S.Wrappers.EventNm>
             </EventUTypography>
           </S.Containers.TitleLine2>
           <S.Containers.TitleLine3>
