@@ -78,6 +78,7 @@ const ContentsTitle = styled('span')(({ theme }) => ({
   display: '-webkit-box',
   webkitLineClamp: 2,
   webkitBoxOrient: 'vertical',
+  wordBreak: 'break-all',
 }));
 const transferNotiTypeToString = (notificationType: Push.NotificationType | undefined) => {
   switch (notificationType) {
