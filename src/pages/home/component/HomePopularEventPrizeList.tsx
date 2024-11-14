@@ -10,7 +10,6 @@ import { HomeBrandPrizeListSkeleton } from 'components/skeletons/HomeBrandPrizeS
 import dayjs from 'dayjs';
 import dateTimeUtils from '../../../utils/dateTimeUtils';
 import { eventStore } from 'stores';
-import { useAppStorage } from '../../../hooks';
 
 const HomeEventPrizeListContainer = styled('div')({
   display: 'grid',
@@ -31,8 +30,8 @@ const ListContents = styled('div')({
 });
 
 const HomePopularEventPrizeList = () => {
+  const navigate = useCustomNavigate();
   const { keywordCategories } = eventStore();
-  const { setItem } = useAppStorage();
 
   const todayNineAm = dayjs().set('hour', 9).set('minute', 0).set('second', 0);
   const isBefore = dayjs().isBefore(todayNineAm);
@@ -40,7 +39,6 @@ const HomePopularEventPrizeList = () => {
   const { data, isLoading } = useSearchQuery.useGetPopularKeywords(
     dateTimeUtils.dashedYYYYMMDD(todayNineAm.add(isBefore ? -1 : 0, 'day')),
   );
-  const navigate = useCustomNavigate();
 
   return (
     <>
@@ -55,27 +53,26 @@ const HomePopularEventPrizeList = () => {
           <HomeListHeader title="요즘 인기있는 이벤트 경품" titleIcon={<FireIcon />} />
           <HomeEventPrizeListContainer>
             <ListContents>
-              {data.slice(0, 7).map((item, index) => (
-                <BrandPrizeItem
-                  key={item.popularKeywordId}
-                  title={item.keywordNm}
-                  image={
-                    item.thumbnailImgUrl ||
-                    keywordCategories.find(
-                      ({ keywordCategoryId }) => keywordCategoryId === item.keywordCategoryId,
-                    )?.categoryImageUrl
-                  }
-                  onClick={() => {
-                    setItem('popularTotal', item.keywordId.toString()).then(() =>
-                      navigate(`/event/popular`),
-                    );
-                  }}
-                  rank={index + 1}
-                  textAlign={'left'}
-                  isRank
-                  width="100px"
-                />
-              ))}
+              {data
+                .filter(item => !!item.keywordNm)
+                .slice(0, 7)
+                .map((item, index) => (
+                  <BrandPrizeItem
+                    key={item.popularKeywordId}
+                    title={item.keywordNm || ''}
+                    image={
+                      item.thumbnailImgUrl ||
+                      keywordCategories.find(
+                        ({ keywordCategoryId }) => keywordCategoryId === item.keywordCategoryId,
+                      )?.categoryImageUrl
+                    }
+                    onClick={() => navigate(`/event/popular?keywordId=${item.keywordId}`)}
+                    rank={index + 1}
+                    textAlign={'left'}
+                    isRank
+                    width="100px"
+                  />
+                ))}
               <HomeRoundedButton
                 iconType="arrowRight"
                 onClick={() => navigate(`/event/popular/total`)}>

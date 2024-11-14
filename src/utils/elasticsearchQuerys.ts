@@ -25,7 +25,7 @@ const searchQuery = ({
       function_score: {
         query: {
           bool: {
-            must: [{ range: { update_dtm: { lte: timestamp } } }],
+            must: [{ range: { register_dtm: { lte: timestamp } } }],
           },
         },
         functions: [],

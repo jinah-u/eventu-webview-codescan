@@ -90,4 +90,10 @@ export const KeywordBtn = styled(EventUChip)`
   line-height: 24px;
   flex-direction: row-reverse;
   justify-content: space-between;
+  :hover {
+    background-color: ${eventUColor.black2};
+  }
+  :focus {
+    background-color: ${eventUColor.black2};
+  }
 `;

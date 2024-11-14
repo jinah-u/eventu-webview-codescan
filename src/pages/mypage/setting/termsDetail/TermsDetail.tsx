@@ -1,4 +1,5 @@
 import { styled } from '@mui/material';
+import InnerHtmlContainer from 'components/containers/InnerHtmlContainer';
 import { useModal } from 'hooks';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import useCsQuery from 'queries/useCsQuery';
@@ -42,7 +43,9 @@ const TermsDetailPage = () => {
   return (
     <Container>
       {!!termsDetail.data?.result && (
-        <Content dangerouslySetInnerHTML={{ __html: termsDetail.data.result.termsContent }} />
+        <Content>
+          <InnerHtmlContainer html={termsDetail.data.result.termsContent} />
+        </Content>
       )}
     </Container>
   );

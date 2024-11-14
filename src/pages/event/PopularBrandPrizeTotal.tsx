@@ -40,34 +40,36 @@ const PopularBrandPrizeTotal = () => {
   );
 
   const handleClickBrandPrize = (keywordId: number) => {
-    setItem('popularTotal', keywordId.toString()).then(() => {
-      if (isStack) {
+    if (isStack) {
+      setItem('popularTotal', keywordId.toString()).then(() => {
         navigate(-1);
-      } else {
-        navigate(`/event/popular`, { replace: true });
-      }
-    });
+      });
+    } else {
+      navigate(`/event/popular?keywordId=${keywordId}`, { replace: true });
+    }
   };
 
   return (
     <PopularBrandPrizeContainer>
       <ListContents>
-        {popularKeywords.data?.map((popularKeyword, index) => (
-          <BrandPrizeItem
-            key={popularKeyword.popularKeywordId}
-            rank={index + 1}
-            title={popularKeyword.keywordNm}
-            image={
-              popularKeyword.thumbnailImgUrl ||
-              keywordCategories.find(
-                ({ keywordCategoryId }) => popularKeyword.keywordCategoryId === keywordCategoryId,
-              ).categoryImageUrl
-            }
-            textAlign={'left'}
-            isRank
-            onClick={() => handleClickBrandPrize(popularKeyword.keywordId)}
-          />
-        ))}
+        {popularKeywords.data
+          ?.filter(popularKeyword => !!popularKeyword.keywordNm)
+          .map((popularKeyword, index) => (
+            <BrandPrizeItem
+              key={popularKeyword.popularKeywordId}
+              rank={index + 1}
+              title={popularKeyword.keywordNm}
+              image={
+                popularKeyword.thumbnailImgUrl ||
+                keywordCategories.find(
+                  ({ keywordCategoryId }) => popularKeyword.keywordCategoryId === keywordCategoryId,
+                )?.categoryImageUrl
+              }
+              textAlign={'left'}
+              isRank
+              onClick={() => handleClickBrandPrize(popularKeyword.keywordId)}
+            />
+          ))}
       </ListContents>
     </PopularBrandPrizeContainer>
   );

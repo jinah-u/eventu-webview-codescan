@@ -8,7 +8,7 @@ import searchStore from '../../stores/search.store';
 import { useCheckSession } from 'queries/useMemberQuery';
 
 const SearchContiner = styled('div')<{ isBackColor: boolean }>(({ isBackColor, theme }) => ({
-  minHeight: 'calc(100vh - 102px)',
+  minHeight: '100vh',
   backgroundColor: isBackColor ? theme.palette.black2.main : 'white',
 }));
 

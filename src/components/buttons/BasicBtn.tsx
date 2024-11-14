@@ -23,6 +23,9 @@ interface BtnProps {
     color: string;
     backgroundColor?: string;
   };
+  active?: {
+    backgroundColor?: string;
+  };
   fontSize?: string;
   fontWeight?: number;
   width?: string;
@@ -42,6 +45,9 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
       color: 'white',
       backgroundColor: eventUColor.black10,
     },
+    active: {
+      backgroundColor: eventUColor.brand70,
+    },
     gap: '4px',
   },
   primaryFilled2: {
@@ -55,6 +61,9 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     disabled: {
       color: 'white',
       backgroundColor: eventUColor.black10,
+    },
+    active: {
+      backgroundColor: eventUColor.brand40,
     },
     gap: '4px',
   },
@@ -177,6 +186,12 @@ export const BasicBtn = styled(Button)<EventUBtnProps>(({ buttontype }) => ({
   ':disabled': {
     color: eventUBtnStyles[buttontype].disabled.color,
     backgroundColor: eventUBtnStyles[buttontype].disabled.backgroundColor,
+  },
+  ':hover': {
+    backgroundColor: eventUColor[eventUBtnStyles[buttontype].color],
+  },
+  ':active': {
+    backgroundColor: eventUBtnStyles[buttontype].active?.backgroundColor,
   },
 }));
 interface EventUBtnProps extends ButtonProps {

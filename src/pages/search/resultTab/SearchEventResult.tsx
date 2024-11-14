@@ -10,7 +10,6 @@ import EventCardListSkeleton from '../../../components/skeletons/EventCardListSk
 import searchStore from '../../../stores/search.store';
 
 const SearchResultListContainer = styled('div')({
-  marginTop: '102px',
   padding: '16px 20px 40px',
 });
 const ResultTitle = styled('div')(({ theme }) => ({
@@ -106,7 +105,7 @@ const SearchEventResult = () => {
                     eventNm={eventData.event_nm}
                     participants={eventData.total_apply_member_cnt}
                     eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
-                    prizeList={eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []}
+                    prizeList={eventData.keyword_nms?.slice(1, -1).split('],[') || []}
                     eventApplyType={eventData.apply_type_id}
                     eventApplyPlatform={eventData.apply_platform_id}
                     onClick={() => goEventDetailPage(eventData.event_id)}
