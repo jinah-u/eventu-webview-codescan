@@ -529,6 +529,7 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
     MuiButtonBase: {
       defaultProps: {
         disableRipple: true,
+        disableTouchRipple: true,
       },
     },
     MuiButton: {
@@ -541,6 +542,8 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
           ':hover': { boxShadow: 'none' },
         },
         disableElevation: true,
+        disableFocusRipple: true,
+        disableRipple: true,
       },
     },
     // Divider 컴포넌트 설정
@@ -721,7 +724,9 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
     },
     // chip 컴포넌트 설정
     MuiChip: {
-      defaultProps: {},
+      defaultProps: {
+        clickable: false,
+      },
       styleOverrides: {
         root: {
           fontSize: '12px',
