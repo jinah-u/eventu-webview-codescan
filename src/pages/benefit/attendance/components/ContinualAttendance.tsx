@@ -12,6 +12,7 @@ import useAttendanceQuery from 'queries/useAttendanceQuery';
 import { attendanceStore } from 'stores';
 import { styled } from '@mui/material';
 import { Message, Modal } from 'types';
+import usePointQuery from '../../../../queries/usePointQuery';
 
 const AttendancePointWrapper = styled('div')(({ theme }) => ({
   ...theme.typography.body3,
@@ -23,6 +24,7 @@ const AttendancePointWrapper = styled('div')(({ theme }) => ({
 
 const AttendancePointBox = styled('div')<{ img: React.ReactNode; active?: boolean }>(
   ({ theme, img, active }) => ({
+    aspectRatio: 1,
     paddingBottom: `calc(100% - 26px)`,
     border: `${active ? theme.palette.brand50.main : theme.palette.black8.main} 1px solid`,
     borderRadius: 25,
@@ -32,9 +34,37 @@ const AttendancePointBox = styled('div')<{ img: React.ReactNode; active?: boolea
   }),
 );
 
-const AttendancePointBoxEmpty = styled('div')`
-  height: 26px;
-`;
+const AttendancePointCompleteBox = styled(AttendancePointBox)({
+  display: 'inline-flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+});
+
+const Box = styled('div')({});
+const PointOutline = styled('div')({
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+  height: 30,
+  transform: 'rotate(-30deg)',
+  outline: '1.5px solid white',
+  padding: '0 12px',
+  borderRadius: 40,
+  boxShadow: '0 0 4px 0 rgba(0,0,0,0.5)',
+});
+const PointTxt = styled('div')(({ theme }) => ({
+  ...theme.typography.body3M,
+  color: theme.palette.white.main,
+}));
+const AttendancePointBoxComplete = ({ point }: { point: number }) => {
+  return (
+    <Box>
+      <PointOutline>
+        <PointTxt>{point}P 적립</PointTxt>
+      </PointOutline>
+    </Box>
+  );
+};
 
 const AttendancePointBoxCnt = styled('div')<{ active?: boolean }>(({ theme, active }) => ({
   ...theme.typography.body2M,
@@ -78,6 +108,8 @@ const ContinualAttendance = ({ handleModalOpen }: ContinualAttendanceProps) => {
     informationOfAttendance: { attendanceCount, attendance3Days, attendance5Days, attendance7Days },
     setAttendance,
   } = attendanceStore(state => state);
+  const { useGetPointTypes } = usePointQuery();
+  const { data: pointTypeData, isSuccess: pointTypeIsSuccess } = useGetPointTypes();
   const { useRequestConsecutiveReward } = useAttendanceQuery();
   const { mutateAsync, isPending } = useRequestConsecutiveReward();
   const [list, setList] = useState<ContinualAttendanceList>([
@@ -142,6 +174,16 @@ const ContinualAttendance = ({ handleModalOpen }: ContinualAttendanceProps) => {
     }
   };
   useEffect(() => {
+    if (pointTypeIsSuccess && pointTypeData.result) {
+      setList(prev =>
+        prev.map((value, index) => ({
+          ...value,
+          point: pointTypeData.result.find(value => value.pointTypeCode === index + 6).point ?? 0,
+        })),
+      );
+    }
+  }, [pointTypeData, pointTypeIsSuccess]);
+  useEffect(() => {
     setList(prev =>
       prev.map((value, index) => ({
         ...value,
@@ -158,13 +200,17 @@ const ContinualAttendance = ({ handleModalOpen }: ContinualAttendanceProps) => {
   return (
     <S.ContinualAttendanceBox>
       {list.map((item, index) => (
-        <AttendancePointWrapper onClick={() => handleContinualAttendanceClick(index)}>
+        <AttendancePointWrapper
+          key={item.label}
+          onClick={() => handleContinualAttendanceClick(index)}>
           {item.completed ? (
-            <AttendancePointBox img={item.icon.complete}>
-              <AttendancePointBoxEmpty />
-            </AttendancePointBox>
+            <AttendancePointCompleteBox img={item.icon.complete}>
+              <AttendancePointBoxComplete point={item.point} />
+            </AttendancePointCompleteBox>
           ) : (
-            <AttendancePointBox active={item.activate} img={item.icon.incomplete}>
+            <AttendancePointBox
+              active={item.activate && pointTypeIsSuccess}
+              img={item.icon.incomplete}>
               <AttendancePointBoxCnt active={item.activate}>{item.point}p</AttendancePointBoxCnt>
             </AttendancePointBox>
           )}
