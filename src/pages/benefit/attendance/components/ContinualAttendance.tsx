@@ -24,6 +24,8 @@ const AttendancePointWrapper = styled('div')(({ theme }) => ({
 
 const AttendancePointBox = styled('div')<{ img: React.ReactNode; active?: boolean }>(
   ({ theme, img, active }) => ({
+    width: 100,
+    height: 100,
     aspectRatio: 1,
     paddingBottom: `calc(100% - 26px)`,
     border: `${active ? theme.palette.brand50.main : theme.palette.black8.main} 1px solid`,
@@ -34,14 +36,17 @@ const AttendancePointBox = styled('div')<{ img: React.ReactNode; active?: boolea
   }),
 );
 
-const AttendancePointCompleteBox = styled(AttendancePointBox)({
-  display: 'inline-flex',
+const AttendancePointCompleteBox = styled(AttendancePointBox)({});
+
+const Box = styled('div')({
+  width: 100,
+  height: 100,
+  display: 'flex',
   justifyContent: 'center',
   alignItems: 'center',
 });
-
-const Box = styled('div')({});
 const PointOutline = styled('div')({
+  width: 74,
   display: 'flex',
   justifyContent: 'center',
   alignItems: 'center',
@@ -86,6 +91,7 @@ const AttendancePointDesc = styled('div')(({ theme }) => ({
   justifyContent: 'center',
   color: theme.palette.black90.main,
   paddingTop: 8,
+  width: 100,
 }));
 
 interface ContinualAttendanceProps {
