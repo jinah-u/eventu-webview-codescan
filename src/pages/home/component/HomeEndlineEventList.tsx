@@ -104,11 +104,7 @@ const HomeEndlineEventList = () => {
                   eventEndDt={event_end_dt ? dayjs.unix(event_end_dt) : dayjs()}
                   eventNm={event_nm || ''}
                   participants={total_apply_member_cnt || 0}
-                  prizeList={
-                    keyword_nms
-                      ? keyword_nms.split(',').map(nm => nm.substring(1, nm.length - 1))
-                      : []
-                  }
+                  prizeList={keyword_nms?.slice(1, -1).split('],[') || []}
                 />
               ),
             )}

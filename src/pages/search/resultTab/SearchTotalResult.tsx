@@ -134,7 +134,7 @@ const SearchTotalResult = ({ handleClickTab, isPending }: SearchTotalResultProps
                       eventNm={eventData.event_nm}
                       participants={eventData.total_apply_member_cnt || 0}
                       eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
-                      prizeList={eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []}
+                      prizeList={eventData.keyword_nms?.slice(1, -1).split('],[') || []}
                       eventApplyType={eventData.apply_type_id || 0}
                       eventApplyPlatform={eventData.apply_platform_id}
                       onClick={() => goEventDetailPage(eventData.event_id)}

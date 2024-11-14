@@ -17,6 +17,7 @@ import { eventStore } from 'stores';
 import { useCheckSession } from 'queries/useMemberQuery';
 import { useAppStorage } from '../../hooks';
 import useVisibilityChange from '../../hooks/useVisibilityChange.hook';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 const PopularBrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -60,15 +61,18 @@ const PopularBrandPrize = () => {
   useCheckSession(true);
 
   const navigate = useCustomNavigate();
+  const webNavigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const selectedKeywordId = Number(searchParams.get('keywordId')) || 0;
+
   const { keywordCategories } = eventStore();
-  const { getItem, setItem, removeItem } = useAppStorage();
+  const { getItem, removeItem } = useAppStorage();
   const { visibleCount } = useVisibilityChange({});
 
   const todayNineAm = dayjs().set('hour', 9).set('minute', 0).set('second', 0);
   const isBefore = dayjs().isBefore(todayNineAm);
 
   const [timestamp] = useState<number>(Date.now());
-  const [selectedKeywordId, setSelectedKeywordId] = useState(0);
 
   const brandPrizeRef = useRef<HTMLDivElement>(null);
 
@@ -79,25 +83,19 @@ const PopularBrandPrize = () => {
   const trackingService = new TrackingService();
 
   useEffect(() => {
-    const localStorageId = localStorage.getItem('popular-total');
-    if (!!localStorageId && Number(localStorageId) > 0) {
-      setSelectedKeywordId(Number(localStorageId));
-      localStorage.removeItem('popular-total');
-    } else {
-      getItem('popularTotal').then(res => {
-        if (!!res && Number(res) > 0) {
-          setSelectedKeywordId(Number(res));
-          removeItem('popularTotal');
-        }
-      });
-    }
+    getItem('popularTotal').then(res => {
+      if (!!res && Number(res) > 0) {
+        removeItem('popularTotal');
+        webNavigate(`/event/popular?keywordId=${res}`);
+      }
+    });
   }, [visibleCount]);
 
   useEffect(() => {
     if (selectedKeywordId > 0 && !!brandPrizeRef.current && !!popularKeywords.data)
       brandPrizeRef.current.scrollTo({
         top: 0,
-        left: 110 * popularKeywords.data.map(el => el.keywordId).indexOf(selectedKeywordId),
+        left: 110 * (popularKeywords.data.map(el => el.keywordId).indexOf(selectedKeywordId) - 1),
         behavior: 'smooth',
       });
   }, [selectedKeywordId, brandPrizeRef, popularKeywords]);
@@ -156,44 +154,43 @@ const PopularBrandPrize = () => {
       const cur = `/event/popular${selectedKeywordId > 0 ? `?keywordId=${selectedKeywordId}` : ''}`;
       const to = `/event/popular?keywordId=${keywordId}`;
       trackingService.track({ cur: cur, to: to });
-      setSelectedKeywordId(keywordId);
+      webNavigate(`/event/popular?keywordId=${keywordId}`);
     }
   };
 
   const handleMoveToTotal = () => {
-    setItem('popularTotal', selectedKeywordId.toString()).then(() => {
-      navigate(`/event/popular/total?isStack=1`);
-    });
+    navigate(`/event/popular/total?isStack=1`);
   };
 
   const goEventDetailPage = (eventId: number) => {
-    setItem('popularTotal', selectedKeywordId.toString()).then(() => {
-      navigate(`/event/${eventId}`);
-    });
+    navigate(`/event/${eventId}`);
   };
 
   return (
     <PopularBrandPrizeContainer>
       <>
         <ListContents ref={brandPrizeRef}>
-          {popularKeywords.data?.map((popularKeyword, index) => (
-            <BrandPrizeItem
-              key={popularKeyword.popularKeywordId}
-              rank={index + 1}
-              title={popularKeyword.keywordNm}
-              image={
-                popularKeyword.thumbnailImgUrl ||
-                keywordCategories.find(
-                  ({ keywordCategoryId }) => keywordCategoryId === popularKeyword.keywordCategoryId,
-                )?.categoryImageUrl
-              }
-              textAlign={'left'}
-              isRank
-              isSelect={selectedKeywordId === popularKeyword.keywordId}
-              onClick={() => handleClickBrandPrize(popularKeyword.keywordId)}
-              width="100px"
-            />
-          ))}
+          {popularKeywords.data
+            ?.filter(popularKeyword => !!popularKeyword.keywordNm)
+            .map((popularKeyword, index) => (
+              <BrandPrizeItem
+                key={popularKeyword.popularKeywordId}
+                rank={index + 1}
+                title={popularKeyword.keywordNm}
+                image={
+                  popularKeyword.thumbnailImgUrl ||
+                  keywordCategories.find(
+                    ({ keywordCategoryId }) =>
+                      keywordCategoryId === popularKeyword.keywordCategoryId,
+                  )?.categoryImageUrl
+                }
+                textAlign={'left'}
+                isRank
+                isSelect={selectedKeywordId === popularKeyword.keywordId}
+                onClick={() => handleClickBrandPrize(popularKeyword.keywordId)}
+                width="100px"
+              />
+            ))}
         </ListContents>
         <BtnContainer>
           <MoveTotalBtn
@@ -228,7 +225,7 @@ const PopularBrandPrize = () => {
                         eventNm={eventData.event_nm}
                         participants={eventData.total_apply_member_cnt}
                         eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
-                        prizeList={eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []}
+                        prizeList={eventData.keyword_nms?.slice(1, -1).split('],[') || []}
                         eventApplyType={eventData.apply_type_id}
                         eventApplyPlatform={eventData.apply_platform_id}
                         onClick={() => goEventDetailPage(eventData.event_id)}
