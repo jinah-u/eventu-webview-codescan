@@ -88,7 +88,7 @@ const FeedCard = ({ event, interestDatas, setInterestDatas }: FeedCardProps) => 
   // const [cardImg, setCardImg] = useState(event.thumbnail_img_url);
   const [showDefaultIcon, setShowDefaultIcon] = useState<boolean>(true);
 
-  const keywords = event?.keyword_nms?.split(',').map(el => el.replace(/\[|\]/g, ''));
+  const keywords = event?.keyword_nms?.slice(1, -1).split('],[');
   const eventId = event?.event_id || 0;
   const interestData = interestDatas[`${eventId}`];
 
