@@ -15,6 +15,7 @@ import { MonthlyEvent as MonthlyEventType } from 'types';
 import dayjs from 'dayjs';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { FixedBottomContainer } from 'components/containers/FixedContainer';
+import { useEffect } from 'react';
 
 const EventImage = styled('img')({
   display: 'block',
@@ -187,6 +188,22 @@ const MonthlyEvent = () => {
       </EventUBtn>
     );
   };
+
+  useEffect(() => {
+    let timeoutId: ReturnType<typeof setTimeout>;
+    if (event?.result) {
+      const remainTime = dayjs.unix(event?.result.eventApplyEndDtm).diff(dayjs(), 'second');
+      if (remainTime > 0) {
+        timeoutId = setTimeout(() => {
+          messageService.postMessage({ type: 'close-page', payload: {} });
+        }, remainTime + 2);
+      }
+    }
+
+    return () => {
+      timeoutId && clearTimeout(timeoutId);
+    };
+  }, [event?.result]);
 
   return (
     !isLoading &&

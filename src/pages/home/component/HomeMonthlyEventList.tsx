@@ -8,11 +8,13 @@ import { MonthlyEventSkeleton } from 'components/skeletons/MonthlyEventSkeleton'
 import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
 
 const HomeMonthlyEventList = () => {
-  const { data: monthlyEvent, isLoading, refetch: refetchMonthlyEvent } = useGetHomeMonthlyEvent();
+  const { data: monthlyEvent, isLoading /*refetch: refetchMonthlyEvent*/ } =
+    useGetHomeMonthlyEvent();
 
   const handleFinish = () => {
     setTimeout(() => {
-      refetchMonthlyEvent();
+      // refetchMonthlyEvent();
+      window.location.reload();
     }, 2000);
   };
 
