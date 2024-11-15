@@ -54,6 +54,10 @@ const LeftBox = styled('div')({
 const Keyword = styled('span')(({ theme }) => ({
   ...theme.typography.body3,
   color: theme.palette.black50.main,
+  maxWidth: 120,
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
 }));
 const NotificationTypeWord = styled('span')<{
   notificationType: Push.NotificationType | undefined;
@@ -75,6 +79,10 @@ const DeliveredTime = styled('div')(({ theme }) => ({
 const ContentsTitle = styled('span')(({ theme }) => ({
   ...theme.typography.body2B,
   color: theme.palette.black90.main,
+  maxWidth: 300,
+  maxHeight: 50,
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
   display: '-webkit-box',
   webkitLineClamp: 2,
   webkitBoxOrient: 'vertical',
@@ -179,7 +187,8 @@ const NotificationList = ({
   ) => {
     return notifications
       .filter(n => n.notificationClassification === type)
-      .sort((a, b) => dayjs(b.deliveredDtm).diff(dayjs(a.deliveredDtm)));
+      .sort((a, b) => dayjs(b.deliveredDtm).diff(dayjs(a.deliveredDtm)))
+      .slice(0, 99);
   };
   const updateReadDtm = async (notification: Push.PushData) => {
     let update = [...notifications];
