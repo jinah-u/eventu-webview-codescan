@@ -15,7 +15,7 @@ const Notification = () => {
     setNotificationClassification: setActiveTab,
   } = notificationStore(state => state);
 
-  const { data, isSuccess } = useMyNotifications();
+  const { data, isLoading, isSuccess } = useMyNotifications();
   const handleTabClick = (tab: 'interest' | 'news') => {
     setActiveTab(tab);
   };
@@ -32,7 +32,7 @@ const Notification = () => {
       if (oldFirstIdx === -1) {
         setNotifications(data.result);
       } else if (oldFirstIdx > 0) {
-        setNotifications(data.result.slice(0, oldFirstIdx).concat(notifications).slice(0, 100));
+        setNotifications(data.result.slice(0, oldFirstIdx).concat(notifications).slice(0, 99));
       }
     }
   }, [isSuccess]);
@@ -49,7 +49,7 @@ const Notification = () => {
         </S.TabBtn>
       </S.ListTabBox>
       <S.ContentContainer>
-        {false ? (
+        {isLoading ? (
           <NotificationSkeleton />
         ) : (
           <NotificationList
