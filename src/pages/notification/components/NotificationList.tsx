@@ -215,7 +215,7 @@ const NotificationList = ({
           )}
         </NotificationListContainer>
       ) : (
-        <EmptyContent />
+        <EmptyContent activeTab={activeTab} />
       )}
     </>
   );
