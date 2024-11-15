@@ -185,7 +185,8 @@ const NotificationList = ({
   ) => {
     return notifications
       .filter(n => n.notificationClassification === type)
-      .sort((a, b) => dayjs(b.deliveredDtm).diff(dayjs(a.deliveredDtm)));
+      .sort((a, b) => dayjs(b.deliveredDtm).diff(dayjs(a.deliveredDtm)))
+      .slice(0, 100);
   };
   const updateReadDtm = async (notification: Push.PushData) => {
     let update = [...notifications];

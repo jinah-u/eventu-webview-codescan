@@ -32,7 +32,7 @@ const Notification = () => {
       if (oldFirstIdx === -1) {
         setNotifications(data.result);
       } else if (oldFirstIdx > 0) {
-        setNotifications(data.result.slice(0, oldFirstIdx).concat(notifications).slice(0, 99));
+        setNotifications(data.result.slice(0, oldFirstIdx).concat(notifications).slice(0, 100));
       }
     }
   }, [isSuccess]);
