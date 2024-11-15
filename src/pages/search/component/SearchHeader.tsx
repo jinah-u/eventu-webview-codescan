@@ -28,7 +28,6 @@ const SearchHeaderContainer = styled('div')({
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
-  paddingRight: '8px',
   width: '100%',
 });
 const BackBtn = styled(SearchleftArrow)({

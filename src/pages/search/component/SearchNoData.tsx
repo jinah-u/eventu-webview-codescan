@@ -18,7 +18,7 @@ const SearchNoDataContainer = styled('div')<Search.IsShowProps>(({ isShow }) => 
   display: isShow ? 'block' : 'none',
   marginTop: '52px',
   padding: '20px 20px 0',
-  height: 'calc(100vh - 52px)',
+  // height: 'calc(100vh - 52px)',
   backgroundColor: 'white',
 }));
 const NoResultImgWrapper = styled('div')<{ isWithText: boolean }>(({ isWithText }) => ({
