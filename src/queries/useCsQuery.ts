@@ -16,37 +16,46 @@ const useGetQnaDetailQuery = (qnaId: number) => useQuery({ ...csQueryKeys.getQna
 const useNoticeInfiniteQuery = () =>
   useInfiniteQuery({
     queryKey: ['useNoticeInfiniteQuery'],
-    queryFn: async ({ pageParam }) => await csService.getNoticeList(pageParam),
+    queryFn: async ({ pageParam }) => {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      return await csService.getNoticeList(pageParam);
+    },
     initialPageParam: 1,
     getNextPageParam: ({
       result: {
         pagination: { page, totalPage },
       },
-    }) => (page === totalPage ? undefined : page + 1),
+    }) => (page >= totalPage ? undefined : page + 1),
   });
 
 const useFaqInfiniteQuery = () =>
   useInfiniteQuery({
     queryKey: ['useFaqInfiniteQuery'],
-    queryFn: async ({ pageParam }) => await csService.getFaqList(pageParam),
+    queryFn: async ({ pageParam }) => {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      return await csService.getFaqList(pageParam);
+    },
     initialPageParam: 1,
     getNextPageParam: ({
       result: {
         pagination: { page, totalPage },
       },
-    }) => (page === totalPage ? undefined : page + 1),
+    }) => (page >= totalPage ? undefined : page + 1),
   });
 
 const useQnaInfiniteQuery = () =>
   useInfiniteQuery({
     queryKey: ['useQnaInfiniteQuery'],
-    queryFn: async ({ pageParam }) => await csService.getQnaList(pageParam),
+    queryFn: async ({ pageParam }) => {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      return await csService.getQnaList(pageParam);
+    },
     initialPageParam: 1,
     getNextPageParam: ({
       result: {
         pagination: { page, totalPage },
       },
-    }) => (page === totalPage ? undefined : page + 1),
+    }) => (page >= totalPage ? undefined : page + 1),
   });
 
 const useRegisterQnaQuery = () =>

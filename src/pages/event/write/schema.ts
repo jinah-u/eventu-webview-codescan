@@ -2,8 +2,25 @@ import * as yup from 'yup';
 import { EventService } from 'services/eventService';
 import dayjs from 'dayjs';
 import { parserUtils } from 'utils';
-import { Keyword } from 'types';
 import BanWordService from 'services/banWordService';
+
+export type KeywordControlValue = yup.InferType<typeof keywordControlSchema>;
+
+export const keywordSchema = yup.object().shape({
+  keywordCategoryId: yup.number(),
+  keywordCategoryNm: yup.string(),
+  keywordId: yup.number(),
+  keywordNm: yup.string(),
+  thumbnailImageUrl: yup.string(),
+  deleteYn: yup.mixed<'Y' | 'N'>().oneOf(['Y', 'N']),
+});
+
+export const keywordControlSchema = yup.object().shape({
+  keywordList: yup.array().of(keywordSchema),
+  candidateList: yup.array().of(keywordSchema),
+  candidate: keywordSchema,
+  inputValue: yup.string(),
+});
 
 export const applyUrlSchema = yup
   .string()
@@ -27,6 +44,7 @@ export const applyUrlSchema = yup
   })
   .max(300, '이벤트 주소는 300자 이하이여야 해요.');
 
+// 응모 URL 중복 검사
 export const applyUrlApiSchema = yup.string().test(async (value, ctx) => {
   if (!value) {
     return ctx.createError({ message: '올바른 이벤트 주소를 입력해주세요' });
@@ -45,6 +63,7 @@ export const applyUrlApiSchema = yup.string().test(async (value, ctx) => {
   return true;
 });
 
+// 금지어 검사
 export const banWordApiSchema = yup.string().test(async (value, ctx) => {
   if (!value) {
     return true;
@@ -61,10 +80,30 @@ export const banWordApiSchema = yup.string().test(async (value, ctx) => {
   return true;
 });
 
+// 키워드 금지어 검사
+export const keywordBanWordApiSchema = yup.string().test(async (value, ctx) => {
+  if (!value) {
+    return true;
+  }
+
+  const { validateEvent } = new BanWordService();
+  const result = await validateEvent(value);
+  if (result.length > 0) {
+    return ctx.createError({
+      type: 'includes-banword',
+      message: `입력할 수 없는 단어가 포함되었어요 (${result[0].word}) `,
+    });
+  }
+
+  return true;
+});
+
+// 응모 URL폼
 export const applyUrlFormSchema = yup.object({
   eventApplyUrl: applyUrlSchema,
 });
 
+// 상세폼 스탭1
 export const detailFormStep1Schema = yup.object({
   eventApplyUrl: applyUrlSchema,
   eventApplyPlatformId: yup
@@ -86,6 +125,7 @@ export const detailFormStep1Schema = yup.object({
     .min(1, '응모방법을 선택해주세요'),
 });
 
+// 상세폼 스탭2
 export const detailFormStep2Schema = yup.object({
   eventNm: yup
     .string()
@@ -105,21 +145,34 @@ export const detailFormStep2Schema = yup.object({
     .max(300, '내용은 300자 이하이여야 해요'),
 });
 
+// 상세폼 스탭3
 export const detailFormStep3Schema = yup.object({
-  keywordList: yup
-    .array<null, Keyword.Keyword>()
-    .required('경품을 입력해주세요')
-    .test('keyword-list-01', '경품을 입력해주세요', arr => arr.length > 0 && arr.length <= 5),
+  keyword: keywordControlSchema
+    .test('category-is-not-selected', '카테고리를 입력해주세요', ({ candidate, candidateList }) => {
+      if (candidateList?.length === 0) return true;
+    })
+    .test(
+      'keyword-list-is-empty',
+      '경품을 입력해주세요',
+      ({ keywordList }) => keywordList.length > 0 && keywordList.length <= 5,
+    ),
   eventDtRange: yup
-    .object({
-      eventStartDt: yup.string().required('이벤트 시작일을 선택해주세요'),
-      eventEndDt: yup.string().required('이벤트 종료일을 선택해주세요'),
+    .object()
+    .shape({
+      eventStartDt: yup.string(),
+      eventEndDt: yup.string(),
     })
     .test(
       'event-dt-not-selected',
       '이벤트 기간을 선택해주세요',
       ({ eventStartDt, eventEndDt }) => !!eventStartDt || !!eventEndDt,
-    ),
+    )
+    .test(
+      'choose-event-start-dt',
+      '이벤트 시작일을 선택해주세요',
+      ({ eventStartDt }) => !!eventStartDt,
+    )
+    .test('choose-event-end-dt', '이벤트 종료일을 선택해주세요', ({ eventEndDt }) => !!eventEndDt),
   eventAnnouncementTypeId: yup.number(),
   eventAnnouncementDt: yup
     .string()
@@ -134,6 +187,7 @@ export const detailFormStep3Schema = yup.object({
     .oneOf([true], '약관을 확인 후 동의해주세요'),
 });
 
+// 상세폼 전체
 export const detailFormSchema = detailFormStep3Schema
   .concat(detailFormStep2Schema)
   .concat(detailFormStep1Schema);

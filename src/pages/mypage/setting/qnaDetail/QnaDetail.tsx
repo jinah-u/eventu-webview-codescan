@@ -2,8 +2,8 @@ import useCsQuery from 'queries/useCsQuery';
 import * as S from './QnaDetail.style';
 import { EventUField, EventUInput, EventUTextarea } from 'components';
 import { useParams } from 'react-router-dom';
-import { eventUColor } from 'constants/colors';
 import { QNA_STATUS_CD } from 'constants/cs';
+import InnerHtmlContainer from 'components/containers/InnerHtmlContainer';
 
 const QnaDetailPage = () => {
   const params = useParams();
@@ -19,11 +19,7 @@ const QnaDetailPage = () => {
         <>
           <S.ContentContainer>
             <EventUField light title="제목">
-              <EventUInput
-                disabled
-                value={qnaDetail.result.questionTitle}
-                style={{ color: eventUColor.black90 }}
-              />
+              <EventUInput disabled value={qnaDetail.result.questionTitle} />
             </EventUField>
             <EventUField light title="문의 유형">
               <EventUInput
@@ -33,29 +29,24 @@ const QnaDetailPage = () => {
                     category => category.categoryId === qnaDetail.result.categoryId,
                   )?.categoryTitle
                 }
-                style={{ color: eventUColor.black90 }}
               />
             </EventUField>
             <EventUField light title="문의 내용">
-              <EventUTextarea
-                disabled
-                value={qnaDetail.result.questionContent}
-                style={{ color: eventUColor.black90 }}
-              />
+              <EventUTextarea disabled value={qnaDetail.result.questionContent} />
             </EventUField>
             {!!qnaDetail.result.answerContent && (
               <EventUField light title="문의 답변">
-                <EventUTextarea
-                  disabled
-                  value={qnaDetail.result.answerContent}
-                  style={{ color: eventUColor.black90 }}
-                />
+                <S.AnswerContent>
+                  <InnerHtmlContainer html={qnaDetail.result.answerContent} />
+                </S.AnswerContent>
               </EventUField>
             )}
           </S.ContentContainer>
-          <S.FooterContainer>
-            <S.AnswerStatus>{isWaitingForAnswer && '아직 답변을 기다리고있어요'}</S.AnswerStatus>
-          </S.FooterContainer>
+          {isWaitingForAnswer && (
+            <S.FooterContainer>
+              <S.AnswerStatus>{'아직 답변을 기다리고있어요'}</S.AnswerStatus>
+            </S.FooterContainer>
+          )}
         </>
       )}
     </S.Container>

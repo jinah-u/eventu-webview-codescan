@@ -7,16 +7,17 @@ import {
   EventUTextarea,
 } from 'components';
 import EventUHtmlSelect from 'components/forms/EventUHtmlSelect';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { PostMessageService } from 'services';
 import { CS } from 'types';
 import * as S from './QnaWrite.style';
-import { qnaWriteDefaultValues as defaultValues } from 'constants/cs';
+import { qnaWriteDefaultValues as defaultValues, TERMS_CD, TERMS_CD_DATA } from 'constants/cs';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { qnaWriteFormSchema } from './schema';
 import useCsQuery from 'queries/useCsQuery';
 import { useModal } from 'hooks';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
 
 const QnaWritePage = () => {
   const msgService = new PostMessageService();
@@ -28,13 +29,19 @@ const QnaWritePage = () => {
   const registerQna = useCsQuery.useRegisterQnaQuery();
   const { data: qnaCategories } = useCsQuery.useGetQnaCategoriesQuery();
 
-  const { control, formState, handleSubmit } = useForm<CS.QnaWrite>({
+  const { control, handleSubmit, clearErrors } = useForm<CS.QnaWrite>({
     defaultValues,
     resolver: yupResolver(qnaWriteFormSchema),
-    mode: 'onChange',
+    mode: 'onSubmit',
+    reValidateMode: 'onSubmit',
+    shouldFocusError: false,
+  });
+  const formValues = useWatch<CS.QnaWrite>({ control });
+  useObjectChangeObserver(formValues, ({ changedFieldName }) => {
+    clearErrors(changedFieldName);
   });
 
-  const onFormSubmit = async (qna: CS.QnaWrite) => {
+  const onFormValid = async (qna: CS.QnaWrite) => {
     const isConfirm = isWebView
       ? (await openConfirm({
           title: [{ content: '1:1 문의를 접수하시겠어요?' }],
@@ -70,10 +77,16 @@ const QnaWritePage = () => {
     }
   };
 
+  const onFormInvalid = async (invalidFields: unknown) => {
+    const firstFieldName = Object.keys(invalidFields as object)[0] as keyof CS.QnaWrite;
+    const firstField = document.getElementsByName(firstFieldName)[0];
+    firstField && firstField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
   return (
     <S.Container>
       {!!qnaCategories && (
-        <form onSubmit={handleSubmit(onFormSubmit)}>
+        <form onSubmit={handleSubmit(onFormValid, onFormInvalid)}>
           <S.ContentContainer>
             <Controller
               name="questionTitle"
@@ -103,6 +116,7 @@ const QnaWritePage = () => {
                         qnaCategories.result.list.find(category => category.categoryId === value)
                           ?.categoryTitle || '문의유형을 선택해주세요.'
                       }
+                      error={!!error}
                       onClick={async () => {
                         const selectOptions = qnaCategories.result.list.map(category => ({
                           label: category.categoryTitle,
@@ -122,6 +136,7 @@ const QnaWritePage = () => {
                     <EventUHtmlSelect
                       {...field}
                       value={value}
+                      error={!!error}
                       options={qnaCategories.result.list.map(category => ({
                         label: category.categoryTitle,
                         value: category.categoryId,
@@ -144,6 +159,7 @@ const QnaWritePage = () => {
                   <EventUTextarea
                     {...field}
                     placeholder="내용을 입력해주세요."
+                    error={!!error}
                     minRows={3}
                     maxLength={1000}
                   />
@@ -155,17 +171,25 @@ const QnaWritePage = () => {
               control={control}
               render={({ field, fieldState: { error } }) => (
                 <EventUField error={!!error} descLeft={error?.message}>
-                  <EventUCheckbox {...field} label="개인정보 약관 동의" />
+                  <EventUCheckbox
+                    {...field}
+                    label={
+                      TERMS_CD_DATA[TERMS_CD.TERM_OF_PRIVACY_QNA_FOR_3RD_PART_TRANSFER].termsTitle
+                    }
+                    arrow
+                    onClickArrow={ev => {
+                      ev.preventDefault();
+                      window.open(
+                        `/mypage/setting/terms/${TERMS_CD.TERM_OF_PRIVACY_QNA_FOR_3RD_PART_TRANSFER}`,
+                      );
+                    }}
+                  />
                 </EventUField>
               )}
             />
           </S.ContentContainer>
           <S.FooterContainer>
-            <EventUBtn
-              type="submit"
-              buttontype="primaryFilled"
-              fullWidth
-              disabled={!formState.isValid}>
+            <EventUBtn type="submit" buttontype="primaryFilled" fullWidth>
               문의하기
             </EventUBtn>
           </S.FooterContainer>

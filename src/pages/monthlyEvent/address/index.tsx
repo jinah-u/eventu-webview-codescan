@@ -14,6 +14,7 @@ import { PostMessageService } from 'services';
 import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 import { useParams } from 'react-router-dom';
 import { FixedBottomContainer } from 'components/containers/FixedContainer';
+import usePrompt from '../../../hooks/usePrompt';
 
 const CheckboxLabel = styled('span')({
   display: 'block',
@@ -67,12 +68,23 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
   const registerAddress = useRegisterWinningAddress();
   const { openConfirm, openAlert } = useModal(messageService);
   const {
+    getValues,
     setValue,
     register,
     handleSubmit,
-    formState: { errors, isValid },
+    clearErrors,
+    trigger,
+    formState: { errors },
   } = useForm<WinningAddressForm>({
-    mode: 'onChange',
+    mode: 'onSubmit',
+    reValidateMode: 'onSubmit',
+  });
+
+  const { disabledBlock } = usePrompt({
+    when: isEdit,
+    okButtonText: '나가기',
+    cancelButtonText: '계속 입력하기',
+    message: '당첨 정보가 저장되지 않았어요! \n화면을 이탈하면 입력 정보는 사라져요',
   });
 
   const onSubmit = async (data: MonthlyEvent.WinningAddress) => {
@@ -81,8 +93,14 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
     if (messageService.isWebView) {
       confirm =
         (await openConfirm({
-          title: [{ content: '당첨정보 입력을 완료하시겠어요?' }],
-          description: [{ content: '당첨정보 입력기간까지만 정보 수정이 가능합니다.' }],
+          title: [{ content: '당첨 정보 입력을 완료하셨나요?' }],
+          description: [
+            {
+              content: '*정보 수정은 입력 기간 내에만 할 수 있어요.',
+              color: eventUColor.red50,
+              fontSize: '14px',
+            },
+          ],
           btns: [
             { title: '취소', btnType: 'primaryOutline' },
             { title: '확인', btnType: 'primaryFilled' },
@@ -96,10 +114,12 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
       registerAddress
         .mutateAsync(data)
         .then(async response => {
+          disabledBlock();
+
           if (messageService.isWebView) {
             await openAlert({
-              title: [{ content: '당첨 정보 입력 완료' }],
-              description: [{ content: '당첨 정보 저장이 완료되었습니다.' }],
+              title: [{ content: '당첨 정보 저장이 완료되었습니다.' }],
+              description: [],
               btns: [{ title: '확인', btnType: 'primaryFilled' }],
             });
           } else {
@@ -130,13 +150,15 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
         const address = e as CustomEvent<{ mainAddress: string; postNum: number }>;
         setValue('addressMain', address.detail.mainAddress);
         setValue('postNum', String(address.detail.postNum));
+        trigger('addressMain');
+        trigger('postNum');
       },
       { once: true },
     );
   };
 
   const openTerms = (e: any) => {
-    window.open(`/mypage/setting/terms/302002`); // FIXME 302003
+    window.open(`/mypage/setting/terms/302003`);
     e.preventDefault();
   };
 
@@ -171,7 +193,10 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
 
   return (
     <Container fixed>
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form
+        onSubmit={handleSubmit(onSubmit, errors1 => {
+          console.warn(errors1);
+        })}>
         <List>
           <ListItem>
             <EventUField
@@ -179,8 +204,21 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
               descLeft={errors.receiveNm?.message}
               error={!!errors.receiveNm}>
               <EventUInput
-                {...register('receiveNm', { required: '수령인을 입력해주세요.' })}
-                placeholder="이름을 입력"
+                {...register('receiveNm', {
+                  onChange: event => {
+                    errors.receiveNm && clearErrors('receiveNm');
+                  },
+                  validate: value => {
+                    if (value.length < 2) {
+                      return '수령인을 확인해주세요';
+                    }
+                    if (!/^[가-힣a-zA-Z0-9`~!@#$%^&*()_\-+=\[\]{}|\\;:'",.<>/?]+$/.test(value)) {
+                      return '수령인을 확인해주세요';
+                    }
+                  },
+                })}
+                maxLength={20}
+                placeholder="이름을 입력해주세요"
                 error={!!errors.receiveNm}
                 disabled={!isEdit}
               />
@@ -188,46 +226,63 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
           </ListItem>
           <ListItem>
             <EventUField
-              title="휴대폰 번호"
+              title="휴대폰번호"
               descLeft={errors.phoneNum?.message}
               error={!!errors.phoneNum}>
               <EventUInput
+                type="tel"
                 {...register('phoneNum', {
-                  required: '휴대폰번호를 입력해주세요.',
-                  pattern: {
-                    value: /^[0-9]+$/,
-                    message: '숫자만 입력 가능합니다.',
+                  onChange: event => {
+                    const value = event.target.value;
+                    event.target.value = value.replace(/[^0-9]/g, '');
+                    errors.phoneNum && clearErrors('phoneNum');
+                  },
+                  validate: value => {
+                    if (value.length < 11) {
+                      return '휴대폰 번호를 확인해주세요';
+                    }
+                    if (!/^[0-9]+$/.test(value)) {
+                      return '휴대폰 번호를 확인해주세요';
+                    }
                   },
                 })}
-                placeholder="- 없이 휴대폰번호를 입력"
+                placeholder="휴대폰번호를 입력해주세요"
                 error={!!errors.phoneNum}
+                maxLength={11}
                 disabled={!isEdit}
               />
             </EventUField>
           </ListItem>
           <ListItem style={{ paddingBottom: 0 }}>
-            <EventUField title="배송지" descLeft={errors.postNum?.message} error={!!errors.postNum}>
+            <EventUField title="배송지">
               {isEdit && (
                 <PostNumFieldWrapper>
                   <EventUInput
-                    {...register('postNum', { required: '우편번호를 입력해주세요.' })}
-                    placeholder="우편번호 입력"
-                    style={{ width: '100%' }}
+                    {...register('postNum', {
+                      required: true,
+                    })}
+                    placeholder="우편번호"
                     error={!!errors.postNum}
+                    style={{ width: '100%' }}
                     disabled
                   />
                   <OpenPostButton buttontype="secondaryFilled" onClick={openDaumPost}>
-                    주소검색
+                    주소 검색
                   </OpenPostButton>
                 </PostNumFieldWrapper>
               )}
             </EventUField>
           </ListItem>
           <ListItem style={{ paddingBottom: 0, paddingTop: 0 }}>
-            <EventUField descLeft={errors.addressMain?.message} error={!!errors.addressMain}>
+            <EventUField>
               <EventUInput
-                {...register('addressMain', { required: '주소를 입력해주세요.' })}
-                placeholder="주소 입력"
+                {...register('addressMain', {
+                  onChange: event => {
+                    errors.addressMain && clearErrors('addressMain');
+                  },
+                  required: true,
+                })}
+                placeholder="‘주소 검색’ 버튼을 눌러주세요"
                 onClick={openDaumPost}
                 error={!!errors.addressMain}
                 disabled
@@ -237,10 +292,19 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
           <ListItem style={{ paddingBottom: 0, paddingTop: 0 }}>
             <EventUField descLeft={errors.addressSub?.message} error={!!errors.addressSub}>
               <EventUInput
-                {...register('addressSub', { required: '세부 배송지를 입력해주세요.' })}
+                {...register('addressSub', {
+                  onChange: event => {
+                    errors.addressSub && clearErrors('addressSub');
+                  },
+                  validate: value => {
+                    if (!getValues('addressMain') || !getValues('postNum')) {
+                      return '주소 검색을 통해 입력해주세요';
+                    }
+                  },
+                })}
                 disabled={!isEdit}
-                error={!!errors.addressSub}
-                placeholder="상세 주소 입력"
+                placeholder="상세 주소를 입력해주세요"
+                maxLength={20}
               />
             </EventUField>
           </ListItem>
@@ -249,14 +313,23 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
               <EventUField descLeft={errors.isTermsCheck?.message} error={!!errors.isTermsCheck}>
                 <EventUCheckbox
                   label={renderCheckboxLabel()}
-                  {...register('isTermsCheck', { required: '제3자 정보제공 동의해주세요.' })}
+                  {...register('isTermsCheck', {
+                    onChange: event => {
+                      errors.isTermsCheck && clearErrors('isTermsCheck');
+                    },
+                    validate: value => {
+                      if (!value) {
+                        return '제3자 정보제공 동의해주세요.';
+                      }
+                    },
+                  })}
                 />
               </EventUField>
             </ListItem>
           )}
           <ButtonWrapper fixed>
             {isEdit ? (
-              <EventUBtn fullWidth buttontype="primaryFilled" type="submit" disabled={!isValid}>
+              <EventUBtn fullWidth buttontype="primaryFilled" type="submit">
                 완료
               </EventUBtn>
             ) : (

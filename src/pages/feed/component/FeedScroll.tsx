@@ -13,6 +13,14 @@ import useEventQuery from '../../../queries/useEventQuery';
 
 const colorPalette: Feed.RandomColor[] = ['blue', 'mint', 'pink'];
 
+const ShoreScrollWrapper = styled('div')(({ isOne }: { isOne: boolean }) => ({
+  display: 'flex',
+  flexDirection: 'column',
+  justifyContent: 'center',
+  padding: '100px 0',
+  height: isOne ? '100vh' : 'none',
+}));
+
 const FeedScrollWrapper = styled('div')({ position: 'relative' });
 
 const FeedSwiper = styled(Swiper)({
@@ -43,7 +51,9 @@ const FeedScroll = () => {
   const [hiddenCardDatas, setHiddenCardDatas] = useState<{ [key: string]: Feed.HiddenCardItem }>(
     {},
   );
-  const [interestDatas, setInterestDatas] = useState<{ [key: string]: 'Y' | 'N' }>({});
+  const [interestDatas, setInterestDatas] = useState<{
+    [key: string]: Feed.InterestData;
+  }>({});
 
   // 스크롤 상태값
   const [isScrolling, setIsScrolling] = useState<boolean>(false);
@@ -67,9 +77,11 @@ const FeedScroll = () => {
   const totalViewEventIds = [...new Set([...oldViewEventIdsArray, ...newViewEventIdsArray])];
 
   // 히든카드 상태값
-
   const { mutateAsync: viewFeedMutate } = useViewFeedQuery();
   const { mutateAsync: getInterestsMutate } = useEventQuery.useGetEventInterestListQuery();
+  const { mutateAsync: getInterestsCountMutate } =
+    useEventQuery.useGetEventInterestCountListQuery();
+
   const searchQuery = useSearchQuery.useGetSearchResultQuery();
   const checkSession = useCheckSessionWithoutIntercept(true);
   const isLogin = !checkSession.isLoading && !checkSession.isError;
@@ -154,8 +166,8 @@ const FeedScroll = () => {
     const newShowingCards = [];
     for (let key of Object.keys(cardDatas)) {
       const cardData = cardDatas[`${key}`];
-      if (cardData.dataType === 0) newShowingCards.push(Number(key));
-      else if (hiddenCardDatas[`${cardData.dataInfo}`].isShow) newShowingCards.push(Number(key));
+      if (cardData.dataType === 0 || hiddenCardDatas[`${cardData.dataInfo}`].isShow)
+        newShowingCards.push(Number(key));
     }
     setShowingCards(newShowingCards);
   }, [hiddenCardDatas]);
@@ -224,11 +236,16 @@ const FeedScroll = () => {
 
           const newEventIds = newEventDatas.map(el => el.event_id);
           if (newEventIds.some(id => !interestDatas[`${id}`])) {
-            const res = await getInterestsMutate(newEventIds);
-            if (res && res.length > 0) {
+            const ynResult = await getInterestsMutate(newEventIds);
+            const countResult = await getInterestsCountMutate(newEventIds);
+
+            if (ynResult && countResult) {
               const newInterestDatas = { ...interestDatas };
-              for (let i = 0; i < res.length; i++) {
-                newInterestDatas[`${res[i].eventId}`] = res[i].interestYn;
+              for (let i = 0; i < ynResult.length; i++) {
+                newInterestDatas[`${ynResult[i].eventId}`] = {
+                  yn: ynResult[i].interestYn,
+                  count: countResult[i].interestCount,
+                };
               }
               setInterestDatas(newInterestDatas);
             }
@@ -258,10 +275,25 @@ const FeedScroll = () => {
     else if (nextIndex < activeIndex) setScrollDirection('up');
     setActiveIndex(nextIndex);
   };
-  console.log(Object.values(interestDatas));
-  return (
-    showingCards !== null &&
-    showingCards.length > 0 && (
+
+  if (showingCards === null) return <></>;
+  else if (showingCards.length <= 2)
+    return (
+      <ShoreScrollWrapper isOne={showingCards.length === 1}>
+        {showingCards.map((key, index) => {
+          const cardData = cardDatas[`${key}`];
+          return (
+            <FeedCard
+              event={cardData.dataInfo as Search.SearchEventResponse}
+              interestDatas={interestDatas}
+              setInterestDatas={setInterestDatas}
+            />
+          );
+        })}
+      </ShoreScrollWrapper>
+    );
+  else
+    return (
       <FeedScrollWrapper>
         {isScrolling && <BlockScreen />}
         <FeedSwiper
@@ -269,7 +301,7 @@ const FeedScroll = () => {
           slidesPerView={slidesPerView}
           centeredSlides={true}
           spaceBetween={4}
-          initialSlide={3}
+          initialSlide={2}
           speed={200}
           virtual
           modules={[Virtual]}
@@ -310,8 +342,7 @@ const FeedScroll = () => {
           })}
         </FeedSwiper>
       </FeedScrollWrapper>
-    )
-  );
+    );
 };
 
 export default FeedScroll;

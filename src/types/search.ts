@@ -85,8 +85,10 @@ namespace Search {
     _score?: 'asc' | 'desc';
     event_end_dt?: 'asc' | 'desc';
     event_cnt?: 'asc' | 'desc';
-    'event_nm.event'?: 'asc' | 'desc';
+    'event_nm.keyword'?: 'asc' | 'desc';
+    'event_nm.keyword_lowercase'?: 'asc' | 'desc';
     'keyword_nm.keyword'?: 'asc' | 'desc';
+    'keyword_nm.keyword_lowercase'?: 'asc' | 'desc';
   }
 
   export interface MustQueryOptions {
@@ -97,6 +99,12 @@ namespace Search {
   }
 
   export interface RangeQueryOptions {
+    event_start_dt?: {
+      gt?: number;
+      gte?: number;
+      lt?: number;
+      lte?: number;
+    };
     event_end_dt?: {
       gt?: number;
       gte?: number;
@@ -109,6 +117,7 @@ namespace Search {
   export interface MatchQueryOptions {
     delete_yn?: 'Y' | 'N';
     block_yn?: 'Y' | 'N';
+    block_delete_yn?: 'Y' | 'N';
     apply_type_id?: number;
     apply_type_ids?: number;
     keyword_ids?: number;

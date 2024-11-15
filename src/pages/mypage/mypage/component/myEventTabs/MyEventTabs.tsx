@@ -3,22 +3,24 @@ import { EventCard, EventUTypography } from 'components';
 import ListTabs from 'components/lists/ListTabs';
 import dayjs from 'dayjs';
 import useEventQuery from 'queries/useEventQuery';
-import { useState } from 'react';
 import * as S from './MyEventTabs.style';
-import { snackbarStore } from 'stores';
 import { Event } from 'types';
-import { useCustomNavigate } from '../../../../../hooks/useCustomNavigate';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
-const MyEventTabs = () => {
+interface MyEventTabsProps {
+  activeTab: number;
+  setActiveTab: React.Dispatch<React.SetStateAction<number>>;
+}
+
+const MyEventTabs = ({ activeTab, setActiveTab }: MyEventTabsProps) => {
   const tabInfo: Search.TabInfoItem[] = [
     { text: '관심', value: 0 },
     { text: '참여', value: 1 },
     { text: '작성', value: 2 },
   ];
-  const [activeTab, setActiveTab] = useState<number>(0);
 
   const queryResult = useEventQuery.useMyEventListInfiniteQuery(activeTab);
-  const total = queryResult.data?.pages.at(-1)?.pagination.total || 0;
+  const total = Math.min(queryResult.data?.pages.at(-1)?.pagination.total, 9999) || 0;
 
   const navigate = useCustomNavigate();
 

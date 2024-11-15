@@ -4,20 +4,18 @@ import AspectRatioImage from '../../../components/image/AspectRatioImage';
 import { ReactComponent as HeartIcon } from 'assets/icons/ico_heart.svg';
 import { ReactComponent as HeartFilledIcon } from 'assets/icons/ico_heart_filled.svg';
 import React, { useState } from 'react';
-import { Search } from 'types';
+import { Feed, Search } from 'types';
 import useEventQuery from '../../../queries/useEventQuery';
 import { snackbarStore } from '../../../stores';
-import heartOffLottie from 'assets/lotties/event-detail-heart-off.json';
-import heartOnLottie from 'assets/lotties/event-detail-heart-on.json';
-import heartOnEffectLottie from 'assets/lotties/event-detail-heart-on-effect.json';
-import Lottie from 'lottie-react';
-import EventUChip from '../../../components/chips/EventUChip';
 import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
+import { useThrottle } from 'hooks/useThrottle';
+import { parserUtils } from 'utils';
+import HeartLottie from 'assets/lotties/HeartLottie';
 
 interface FeedCardProps {
   event: Search.SearchEventResponse;
-  interestDatas: { [p: string]: 'Y' | 'N' };
-  setInterestDatas: React.Dispatch<React.SetStateAction<{ [p: string]: 'Y' | 'N' }>>;
+  interestDatas: { [p: string]: Feed.InterestData };
+  setInterestDatas: React.Dispatch<React.SetStateAction<{ [p: string]: Feed.InterestData }>>;
 }
 
 const FeedCardWrapper = styled('div')(({ theme }) => ({
@@ -40,12 +38,9 @@ const BottomLine = styled('div')({
   justifyContent: 'space-between',
   alignItems: 'center',
 });
-const BottomChip = styled(EventUChip)(({ theme }) => ({
-  height: 'auto',
-  border: 'none',
-  backgroundColor: theme.palette.black60.main,
+const ApplyPlatform = styled('span')(({ theme }) => ({
+  ...theme.typography.body3,
   color: theme.palette.black8.main,
-  '& span': { padding: '4px 12px' },
 }));
 const TextLine = styled('div')(({ theme }) => ({
   ...theme.typography.subHeadingB,
@@ -55,54 +50,49 @@ const TextLine = styled('div')(({ theme }) => ({
   overflow: 'hidden',
   textOverflow: 'ellipsis',
 }));
-const InterestBtn = styled('button')({
+const InterestBtn = styled('button')(({ theme }) => ({
+  backgroundColor: theme.palette.white.main,
   display: 'flex',
-  padding: 0,
-  background: 'none',
+  gap: 4,
+  alignItems: 'center',
+  padding: '0 8px',
   border: 'none',
-  width: '32px',
-  height: '32px',
-  position: 'relative',
-});
+  borderRadius: 100,
+  height: 28,
+}));
 const InterestLottieWrapper = styled('div')({
-  positon: 'relative',
-});
-const InterestEffectLottie = styled(Lottie)({
-  position: 'absolute',
-  top: '-15px',
-});
-const InterestLottie = styled(Lottie)({});
-const UnInterestLottie = styled(Lottie)({
-  paddingTop: '1.5px',
-  'svg > g > g:first-of-type path': { fill: 'white' },
+  width: 20,
+  height: 20,
 });
 const InterestIcon = styled(HeartFilledIcon)(({ theme }) => ({
-  paddingTop: '2px',
+  width: 20,
+  height: 20,
+  marginTop: '2px',
 }));
 const UnInterestIcon = styled(HeartIcon)(({ theme }) => ({
-  path: { fill: 'white' },
+  width: 20,
+  height: 20,
+  marginTop: '2px',
+}));
+const InterestCount = styled('span')(({ theme }) => ({
+  ...theme.typography.body3,
+  lineHeight: '18px',
 }));
 
 const FeedCard = ({ event, interestDatas, setInterestDatas }: FeedCardProps) => {
   const navigate = useCustomNavigate();
+  const throttle = useThrottle();
 
   const { openToSnackbar } = snackbarStore();
 
   // const [cardImg, setCardImg] = useState(event.thumbnail_img_url);
   const [showDefaultIcon, setShowDefaultIcon] = useState<boolean>(true);
 
-  const keywords = event?.keyword_nms?.split(',').map(el => el.replace(/\[|\]/g, ''));
+  const keywords = event?.keyword_nms?.slice(1, -1).split('],[');
   const eventId = event?.event_id || 0;
-  const isInterest = interestDatas[`${eventId}`] || 'N';
+  const interestData = interestDatas[`${eventId}`];
 
   const { mutateAsync: setInterest } = useEventQuery.useSetEventInterestQuery(eventId);
-
-  const joinKeywords = (keywords: string[]) => {
-    let str = keywords[0];
-    if (keywords.length >= 2) str = str + ' · ' + keywords[1];
-    if (keywords.length === 3) str = str + ' · ' + keywords[2];
-    return str;
-  };
 
   let clickTimeout: any = null;
 
@@ -118,25 +108,31 @@ const FeedCard = ({ event, interestDatas, setInterestDatas }: FeedCardProps) => 
       }, 300); // 더블 클릭 간격을 300ms로 설정
     }
   };
-
   const onClickInterestBtn = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     handleInterest();
   };
 
-  const handleInterest = async () => {
-    if (isInterest === 'Y') {
+  const handleInterest = throttle(async () => {
+    if (!interestData) return;
+    if (interestData.yn === 'Y') {
       await setInterest(false).then(() => {
-        setInterestDatas({ ...interestDatas, [`${eventId}`]: 'N' });
+        setInterestDatas({
+          ...interestDatas,
+          [`${eventId}`]: { yn: 'N', count: interestData.count - 1 },
+        });
       });
     } else {
       await setInterest(true).then(() => {
-        setInterestDatas({ ...interestDatas, [`${eventId}`]: 'Y' });
+        setInterestDatas({
+          ...interestDatas,
+          [`${eventId}`]: { yn: 'Y', count: interestData.count + 1 },
+        });
         openToSnackbar('관심 이벤트로 등록되었어요');
       });
     }
     if (showDefaultIcon) setShowDefaultIcon(false);
-  };
+  }, 500);
 
   const goEventDetailPage = () => {
     const newViewEventIds = localStorage.getItem('new-view-events');
@@ -166,26 +162,25 @@ const FeedCard = ({ event, interestDatas, setInterestDatas }: FeedCardProps) => 
         )}
         <BottomContainer>
           <BottomLine>
-            <BottomChip label={event?.apply_type_nm || ''} chiptype="filled" />
+            <ApplyPlatform>{event?.apply_type_nm || ''}</ApplyPlatform>
             <InterestBtn onClick={e => onClickInterestBtn(e)}>
-              {showDefaultIcon ? (
-                isInterest === 'Y' ? (
-                  <InterestIcon />
-                ) : (
-                  <UnInterestIcon />
-                )
-              ) : isInterest === 'Y' ? (
-                <InterestLottieWrapper>
-                  <InterestEffectLottie animationData={heartOnEffectLottie} loop={false} />
-                  <InterestLottie animationData={heartOnLottie} loop={false} />
-                </InterestLottieWrapper>
-              ) : (
-                <UnInterestLottie animationData={heartOffLottie} loop={false} />
+              {showDefaultIcon && (
+                <>
+                  {interestData?.yn === 'Y' && <InterestIcon />}
+                  {interestData?.yn === 'N' && <UnInterestIcon />}
+                </>
               )}
+              {!showDefaultIcon && (
+                <InterestLottieWrapper>
+                  {interestData?.yn === 'Y' && <HeartLottie filled />}
+                  {interestData?.yn === 'N' && <HeartLottie />}
+                </InterestLottieWrapper>
+              )}
+              <InterestCount>{parserUtils.toKiloString(interestData?.count)}</InterestCount>
             </InterestBtn>
           </BottomLine>
           <BottomLine>
-            <TextLine>{keywords && joinKeywords(keywords)}</TextLine>
+            <TextLine>{keywords && keywords.slice(0, 2).join(' · ')}</TextLine>
           </BottomLine>
         </BottomContainer>
       </FeedCardContainer>

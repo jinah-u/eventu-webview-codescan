@@ -1,11 +1,11 @@
-import { Divider, Stack, styled } from '@mui/material';
+import { Stack, styled } from '@mui/material';
 import { BrandPrizeList, EventUBtn } from 'components';
 import { CustomGap } from '../friendInvit/friendInvite.style';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useParams } from 'react-router-dom';
 import useMagazineQuery from 'queries/useMagazineQuery';
 import { useEffect } from 'react';
-import { snackbarStore } from 'stores';
+import { eventStore, snackbarStore } from 'stores';
 
 const MagazineMainImg = styled('img')({
   marginBottom: '32px',
@@ -13,17 +13,10 @@ const MagazineMainImg = styled('img')({
 const ListContainer = styled('div')({
   padding: '0 20px',
 });
-const DividerContainer = styled('div')({
-  width: '100%',
-  padding: '0 20px',
-});
-const DivideLine = styled(Divider)({
-  borderBottomWidth: 'medium',
-});
-
 const MagazineDetail = () => {
   const navigate = useCustomNavigate();
   const { openToSnackbar } = snackbarStore();
+  const { keywordCategories } = eventStore();
 
   const params = useParams();
   const magazineId = Number(params.magazineId);
@@ -51,19 +44,34 @@ const MagazineDetail = () => {
             {
               id: magazine.data.keywordId1,
               title: magazine.data.keywordNm1,
-              image: magazine.data.keywordImgUrl1,
+              image:
+                magazine.data.keywordImgUrl1 ||
+                keywordCategories.find(
+                  category => category.keywordCategoryId === magazine.data.keywordCategoryId1,
+                )?.categoryImageUrl ||
+                '',
               onClick: () => goBrandPrizeDetail(magazine.data.keywordId1),
             },
             {
               id: magazine.data.keywordId2,
               title: magazine.data.keywordNm2,
-              image: magazine.data.keywordImgUrl2,
+              image:
+                magazine.data.keywordImgUrl2 ||
+                keywordCategories.find(
+                  category => category.keywordCategoryId === magazine.data.keywordCategoryId2,
+                )?.categoryImageUrl ||
+                '',
               onClick: () => goBrandPrizeDetail(magazine.data.keywordId2),
             },
             {
               id: magazine.data.keywordId3,
               title: magazine.data.keywordNm3,
-              image: magazine.data.keywordImgUrl3,
+              image:
+                magazine.data.keywordImgUrl3 ||
+                keywordCategories.find(
+                  category => category.keywordCategoryId === magazine.data.keywordCategoryId3,
+                )?.categoryImageUrl ||
+                '',
               onClick: () => goBrandPrizeDetail(magazine.data.keywordId3),
             },
           ]}

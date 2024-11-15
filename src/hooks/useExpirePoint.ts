@@ -13,22 +13,31 @@ const useExpirePoint = (enabled: boolean) => {
   const navigate = useCustomNavigate();
 
   const isChecked = async () => {
-    const app = await getItem('isFirstVisit');
+    const app = await getItem('todayExpirePoint');
     const temp = app as string;
-    return dayjs(temp).isToday();
+    console.log('checked days: ', app);
+    return temp ? dayjs(temp).isToday() : false;
   };
 
   const checking = async () => {
-    await setItem('isFirstVisit', dayjs().toISOString());
+    await setItem('todayExpirePoint', dayjs().toISOString());
   };
 
   const openExpirePointsModal = async (days: number) => {
+    const check = await isChecked();
+    if (check) {
+      console.log('오늘 이미 확인했습니다.');
+      return;
+    }
     const res = await openAlert({
       title: [{ content: `적립한 포인트가 ${days}일 뒤에 소멸할 예정이에요!` }],
       description: [],
       btns: [{ btnType: 'primaryFilled', title: '지금 확인하기' }],
     });
-    if (res === 'pressConfirm') navigate('/mypage/point-history');
+    if (res === 'pressConfirm') {
+      await checking();
+      navigate('/mypage/point-history');
+    }
   };
 
   return {

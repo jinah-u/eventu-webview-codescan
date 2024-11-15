@@ -8,24 +8,26 @@ import { MonthlyEventSkeleton } from 'components/skeletons/MonthlyEventSkeleton'
 import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
 
 const HomeMonthlyEventList = () => {
-  const { data: monthlyEvent, isLoading, refetch: refetchMonthlyEvent } = useGetHomeMonthlyEvent();
+  const { data: monthlyEvent, isLoading /*refetch: refetchMonthlyEvent*/ } =
+    useGetHomeMonthlyEvent();
 
   const handleFinish = () => {
     setTimeout(() => {
-      refetchMonthlyEvent();
+      // refetchMonthlyEvent();
+      window.location.reload();
     }, 2000);
   };
 
   return (
-    <HomeList>
+    <>
       {isLoading && (
-        <>
+        <HomeList>
           <HomeListHeaderSkeleton />
           <MonthlyEventSkeleton />
-        </>
+        </HomeList>
       )}
       {!isLoading && monthlyEvent && monthlyEvent.result && (
-        <>
+        <HomeList>
           <HomeListHeader title="매월 진행되는 경품 이벤트" titleIcon={<FireworkIcon />} />
           <MonthlyEventCard
             eventId={monthlyEvent.result.eventId}
@@ -35,10 +37,10 @@ const HomeMonthlyEventList = () => {
             onFinish={handleFinish}
             style={{ marginBottom: 16 }}
           />
-        </>
+          <OneClickComponentBanner />
+        </HomeList>
       )}
-      <OneClickComponentBanner />
-    </HomeList>
+    </>
   );
 };
 export default HomeMonthlyEventList;

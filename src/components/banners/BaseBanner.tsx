@@ -49,7 +49,7 @@ const BaseBanner = ({ ratio, bannerInfo, style }: BaseBannerProps) => {
               <S.Image
                 ratio={ratio}
                 src={info.bannerImgUrl}
-                onClick={() => handleClick(info.linkUrl)}
+                onClick={() => info.linkUrl && handleClick(info.linkUrl)}
               />
             </SwiperSlide>
           ))}

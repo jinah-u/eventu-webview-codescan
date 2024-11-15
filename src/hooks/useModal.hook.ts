@@ -1,3 +1,4 @@
+import { eventUColor } from 'constants/colors';
 import { usePostMessage } from 'hooks';
 import { PostMessageService } from 'services';
 import { Modal } from 'types';
@@ -99,37 +100,67 @@ const useModal = (service: PostMessageService) => {
     });
     return result.payload.value ?? 'none';
   };
-  const openTakePoint = async (takePointModalType: TakePointModalType) => {
+  const openTakePoint = async (takePointModalType: TakePointModalType, point?: number) => {
     const modalData: RequestTakePointModal = {
       attendance: {
         title: [{ content: '출석완료!' }],
-        description: [{ content: '+3P' }, { content: '적립!' }, { content: 'coin1' }],
+        description: [{ content: `+${point}P` }, { content: '적립!' }, { content: 'coin1' }],
       },
       attendance3: {
         title: [{ content: '3회연속 출석완료!' }],
-        description: [{ content: '+20P' }, { content: '적립!' }, { content: 'coin2' }],
+        description: [{ content: `+${point}P` }, { content: '적립!' }, { content: 'coin2' }],
       },
       attendance5: {
         title: [{ content: '5회연속 출석완료!' }],
-        description: [{ content: '+50P' }, { content: '적립!' }, { content: 'coin3' }],
+        description: [{ content: `+${point}P` }, { content: '적립!' }, { content: 'coin3' }],
       },
       attendance7: {
         title: [{ content: '7회연속 출석완료!' }],
-        description: [{ content: '+100P' }, { content: '적립!' }, { content: 'coin4' }],
+        description: [{ content: `+${point}P` }, { content: '적립!' }, { content: 'coin4' }],
       },
       eachMission: {
         title: [{ content: '오늘의 미션 추가 적립' }],
-        description: [{ content: '+10P' }, { content: '적립!' }, { content: 'coin2' }],
+        description: [{ content: `+${point}P` }, { content: '적립!' }, { content: 'coin2' }],
       },
       missionAllComplete: {
         title: [{ content: '오늘의 미션 완료' }],
-        description: [{ content: '+50P' }, { content: '적립!' }, { content: 'coin2' }],
+        description: [{ content: `+${point}P` }, { content: '적립!' }, { content: 'coin2' }],
       },
     };
     return await modal({
       modalType: 'point',
       btns: [{ title: '확인', btnType: 'primaryFilled' }],
       ...modalData[takePointModalType],
+    });
+  };
+  const openApplyComplete = async () => {
+    return await modal({
+      modalType: 'apply-complete',
+      title: [
+        { content: '이벤트 응모 완료!' },
+        {
+          content: '이벤트U 카카오채널을 통해\n 당첨결과를 알려드릴게요!',
+          fontSize: 14,
+          fontWeight: 400,
+        },
+      ],
+      description: [
+        {
+          content:
+            '*당첨 결과를 꼭 확인하세요. 결과 확인 및 배송지 등 추가 정보 미입력 시 당첨이 취소될 수 있어요.',
+          fontSize: 10,
+          fontWeight: 400,
+          color: eventUColor.black50,
+        },
+        {
+          content:
+            '*(주)데이터유니버스는 통신판매 당사자가 아닌 통신판매중개자로 입점 판매자가 등록한 상품정보 및 거래에 대해 일체 책임을 지지 않습니다.',
+          fontSize: 10,
+          fontWeight: 400,
+          color: eventUColor.black50,
+        },
+      ],
+      btns: [{ title: '확인', btnType: 'primaryFilled' }],
     });
   };
   return {
@@ -143,6 +174,7 @@ const useModal = (service: PostMessageService) => {
     openLuckPrize,
     openDatePicker,
     openTakePoint,
+    openApplyComplete,
   };
 };
 export default useModal;

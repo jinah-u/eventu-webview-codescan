@@ -7,19 +7,27 @@ import { HomeRoundedButton } from './button/HomeRoundedButton';
 import { ReactComponent as ThumbupIcon } from 'assets/icons/ico_thumbup_heart.svg';
 import { HomeBrandPrizeSkeleton } from 'components/skeletons/HomeBrandPrizeSkeleton';
 import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
+import { eventStore } from 'stores';
 
 const S = {
   Content: styled('div')(() => ({
     display: 'flex',
     gap: 10,
     overflow: 'scroll',
+    '-ms-overflow-style': 'none',
     paddingTop: 2,
     scrollbarWidth: 'none',
-    webkitScrollbar: 'none',
+    '::-webkit-scrollbar': {
+      display: 'none',
+    },
+    alignItems: 'center',
+    minHeight: 126,
   })),
 };
 
 const HomeInterestPrizeList = () => {
+  const { keywordCategories } = eventStore();
+
   const navigate = useCustomNavigate();
   const { data, isLoading } = useKeywordQuery.useGetInterestKeywordsQuery(true);
 
@@ -35,11 +43,15 @@ const HomeInterestPrizeList = () => {
         <HomeList>
           <HomeListHeader title="내가 관심있는 브랜드/경품" titleIcon={<ThumbupIcon />} />
           <S.Content>
-            {data.map(({ keywordNm, thumbnailImageUrl, keywordId }) => (
+            {data.map(({ keywordNm, thumbnailImageUrl, keywordId, keywordCategoryId }) => (
               <BrandPrizeItem
                 key={keywordId}
                 title={keywordNm}
-                image={thumbnailImageUrl}
+                image={
+                  thumbnailImageUrl ||
+                  keywordCategories.find(el => el.keywordCategoryId === keywordCategoryId)
+                    .categoryImageUrl
+                }
                 width="100px"
                 onClick={() => navigate(`/event/brand-prize/${keywordId}`)}
               />

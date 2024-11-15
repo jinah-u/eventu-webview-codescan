@@ -15,7 +15,7 @@ export const detailFormDefaultValues: Event.Write.DetailFormValues = {
   eventNm: '',
   eventHint: '',
   eventContent: '',
-  keywordList: [],
+  keyword: { keywordList: [], candidateList: [], candidate: undefined, inputValue: '' },
   eventDtRange: {
     eventStartDt: '',
     eventEndDt: '',

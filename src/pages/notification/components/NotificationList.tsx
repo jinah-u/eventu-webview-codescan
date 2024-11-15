@@ -23,6 +23,7 @@ const NotificationListContainer = styled('div')(() => ({
   display: 'grid',
 }));
 const NotificationListItemBox = styled('div')<{ isRead: boolean }>(({ theme, isRead = false }) => ({
+  maxWidth: '100vw',
   background: isRead ? theme.palette.black4.main : theme.palette.common.white,
   padding: '12px 20px',
   display: 'flex',
@@ -54,6 +55,10 @@ const LeftBox = styled('div')({
 const Keyword = styled('span')(({ theme }) => ({
   ...theme.typography.body3,
   color: theme.palette.black50.main,
+  maxWidth: 120,
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
 }));
 const NotificationTypeWord = styled('span')<{
   notificationType: Push.NotificationType | undefined;
@@ -72,10 +77,12 @@ const DeliveredTime = styled('div')(({ theme }) => ({
   textAlign: 'right',
   width: 120,
 }));
-const ContentsTitle = styled('span')(({ theme }) => ({
+const ContentsTitle = styled('div')(({ theme }) => ({
   ...theme.typography.body2B,
+  maxWidth: 'calc(100vw - 130px)',
   color: theme.palette.black90.main,
-  display: '-webkit-box',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
   webkitLineClamp: 2,
   webkitBoxOrient: 'vertical',
 }));
@@ -178,7 +185,8 @@ const NotificationList = ({
   ) => {
     return notifications
       .filter(n => n.notificationClassification === type)
-      .sort((a, b) => dayjs(b.deliveredDtm).diff(dayjs(a.deliveredDtm)));
+      .sort((a, b) => dayjs(b.deliveredDtm).diff(dayjs(a.deliveredDtm)))
+      .slice(0, 100);
   };
   const updateReadDtm = async (notification: Push.PushData) => {
     let update = [...notifications];
@@ -214,7 +222,7 @@ const NotificationList = ({
           )}
         </NotificationListContainer>
       ) : (
-        <EmptyContent />
+        <EmptyContent activeTab={activeTab} />
       )}
     </>
   );

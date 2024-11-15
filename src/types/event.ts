@@ -16,18 +16,18 @@ namespace Event {
     export type Register = {
       eventApplyUrl: string;
       eventNm: string;
-      eventHint?: string;
       eventContent: string;
       eventHost: string;
       eventApplyTypeId: number;
       eventApplyPlatformId: number;
-      eventAnnouncementTypeId?: number;
-      eventAnnouncementDt?: number;
       eventStartDt: number;
       eventEndDt: number;
+      keywordList: Keyword.Keyword[];
+      eventHint?: string;
       eventImageFileId?: number;
       eventThumbnailImageFileId?: number;
-      keywordList: Keyword.Keyword[];
+      eventAnnouncementTypeId?: number;
+      eventAnnouncementDt?: number;
     };
     export type Modify = Register;
     export type SetInterest = {
@@ -102,6 +102,10 @@ namespace Event {
     export type Interest = {
       eventId?: number;
       interestYn: 'Y' | 'N';
+    };
+    export type InterestCount = {
+      eventId?: number;
+      interestCount: number;
     };
     export type List = {
       eventId: number;

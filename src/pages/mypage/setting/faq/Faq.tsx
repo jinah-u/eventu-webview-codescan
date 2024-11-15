@@ -1,34 +1,12 @@
-import { styled } from '@mui/material';
-import { EventUBtn, InfiniteScroll } from 'components';
+import { InfiniteScroll } from 'components';
 import { List, ExpandableItem } from 'components/lists/settingList/SettingList';
 import useCsQuery from 'queries/useCsQuery';
 import { useState } from 'react';
-import { ReactComponent as PenIcon } from 'assets/icons/ico_pen.svg';
+
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { FixedBottomContainer } from 'components/containers/FixedContainer';
-
-const S = {
-  Container: styled('div')``,
-  Content: styled('div')``,
-  QnaButton: styled(EventUBtn)(({ theme }) => ({
-    ...theme.typography.body1B,
-    backgroundColor: theme.palette.white.main,
-    position: 'absolute',
-    bottom: 20,
-    right: 16,
-    borderRadius: 40,
-    padding: '12px 16px 12px 20px',
-    gap: 4,
-    ':hover': {
-      backgroundColor: theme.palette.white.main,
-    },
-  })),
-  PenIcon: styled(PenIcon)(() => ({
-    width: 20,
-    height: 20,
-    display: 'block',
-  })),
-};
+import * as S from './Faq.style';
+import InnerHtmlContainer from 'components/containers/InnerHtmlContainer';
 
 const FaqPage = () => {
   const navigate = useCustomNavigate();
@@ -52,8 +30,16 @@ const FaqPage = () => {
               page.result.list.map(({ faqId, faqTitle, faqContent }) => (
                 <ExpandableItem
                   key={faqId}
-                  title={faqTitle}
-                  content={<S.Content dangerouslySetInnerHTML={{ __html: faqContent }} />}
+                  title={
+                    <S.Title>
+                      <S.TitleText>{faqTitle}</S.TitleText>
+                    </S.Title>
+                  }
+                  content={
+                    <S.Content>
+                      <InnerHtmlContainer html={faqContent} />
+                    </S.Content>
+                  }
                   onClick={() => handleClickItem(faqId)}
                   isExpanded={faqId === activeItemId}
                 />

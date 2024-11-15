@@ -57,7 +57,7 @@ const EventReportPage = () => {
     const condition = (() => {
       if (!curSel) return false;
       if (curSel.commentableYn === 'Y') {
-        if (!formValues.eventReportComment || formValues.eventReportComment.length < 2)
+        if (!formValues.eventReportComment || formValues.eventReportComment.length < 1)
           return false;
       }
       return true;
@@ -107,7 +107,7 @@ const EventReportPage = () => {
                               <EventUInput
                                 {...field}
                                 placeholder="신고 사유를 입력하세요"
-                                maxLength={50}
+                                maxLength={30}
                                 style={{ width: '100%', marginTop: 16 }}
                               />
                             )}

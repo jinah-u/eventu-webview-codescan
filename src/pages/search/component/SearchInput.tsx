@@ -23,18 +23,38 @@ const SearchInputContainer = styled('div')(({ theme }) => ({
 
 const SearchInputBase = styled(InputBase)(({ theme }) => ({
   ...theme.typography.body1,
+  width: '100%',
   color: theme.palette.black100.main,
+  '& > input': { width: '100%' },
 }));
 
+const InputDeleteBtn = styled(EventUIconBtn)({
+  height: '100%',
+  paddingLeft: '8px',
+});
+
+const maxLength = 15;
+
 const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
-  ({ deleteBtnClick, ...props }, ref) => {
+  ({ deleteBtnClick, onChange, ...props }, ref) => {
     return (
       <SearchInputContainer>
-        <SearchInputBase inputRef={ref} {...props} inputProps={{ maxLength: 15 }} />
+        <SearchInputBase
+          inputRef={ref}
+          {...props}
+          inputProps={{ maxLength, enterKeyHint: 'search' }}
+          onChange={ev => {
+            // AOS 키보드에서 인풋이 maxLength를 넘어가는 현상 해결
+            if (ev.target.value) {
+              ev.target.value = ev.target.value.slice(0, maxLength);
+            }
+            onChange(ev);
+          }}
+        />
         {!!props.value && (
-          <EventUIconBtn type="button" aria-label="delete" onClick={deleteBtnClick}>
+          <InputDeleteBtn type="button" aria-label="delete" onClick={deleteBtnClick}>
             <CloseIcon />
-          </EventUIconBtn>
+          </InputDeleteBtn>
         )}
       </SearchInputContainer>
     );

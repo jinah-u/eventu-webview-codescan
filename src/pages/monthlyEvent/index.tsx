@@ -10,12 +10,12 @@ import {
 import { useParams } from 'react-router-dom';
 import { useModal } from 'hooks';
 import { PostMessageService } from 'services';
-import { MODAL } from 'constants/monthlyEvent';
 import { eventUColor } from 'constants/colors';
 import { MonthlyEvent as MonthlyEventType } from 'types';
 import dayjs from 'dayjs';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { FixedBottomContainer } from 'components/containers/FixedContainer';
+import { useEffect } from 'react';
 
 const EventImage = styled('img')({
   display: 'block',
@@ -50,17 +50,13 @@ const MonthlyEvent = () => {
   const { data: winingAddress } = useGetMyEventAddress(myEvent?.result?.applicantId);
   const confirmEvent = useConfirmMonthlyEvent();
   const apply = useApplyMonthlyEvent();
-  const { openAlert } = useModal(messageService);
+  const { openAlert, openApplyComplete } = useModal(messageService);
 
   const openApplyCompleteModal = async () => {
     if (!messageService.isWebView) {
       alert('이벤트 응모 완료!');
     } else {
-      await openAlert({
-        title: [{ content: '이벤트 응모 완료!' }],
-        description: [...MODAL.APPLY_COMPLETE_DESC],
-        btns: [{ title: '확인', btnType: 'primaryFilled' }],
-      });
+      await openApplyComplete();
     }
 
     messageService.postMessage({
@@ -102,10 +98,10 @@ const MonthlyEvent = () => {
           await openAlert({
             title: [{ content: '축하합니다!' }],
             description: [
-              { content: `${event?.result.eventNm} 당첨!` },
+              { content: `‘${event?.result.eventNm}’  당첨!` },
               { content: '* 경품 발송을 위해 정보를 꼭 입력해주세요', color: eventUColor.red50 },
             ],
-            btns: [{ title: '당첨 정보 입력', btnType: 'primaryFilled' }],
+            btns: [{ title: '확인', btnType: 'primaryFilled' }],
           });
         }
 
@@ -117,10 +113,10 @@ const MonthlyEvent = () => {
           navigate(`/monthly-event/winning/address/${myEvent?.result.applicantId}/edit`);
       } else {
         if (!messageService.isWebView) {
-          alert('아쉽게도 당청되지 않았어요');
+          alert('아쉽게도 당첨되지 않았어요');
         } else {
           await openAlert({
-            title: [{ content: '아쉽게도 당청되지 않았어요' }],
+            title: [{ content: '아쉽게도 당첨되지 않았어요' }],
             description: [
               { content: `다음 경품 이벤트를 응모해보세요` },
               { content: '*응모한 이벤트의 당첨 결과를 꼭 확인해주세요', color: eventUColor.red50 },
@@ -128,6 +124,11 @@ const MonthlyEvent = () => {
             btns: [{ title: '확인', btnType: 'primaryFilled' }],
           });
         }
+
+        refetchEvent().finally(async () => {
+          await refetchMyEvent();
+          messageService.postMessage({ type: 'close-page', payload: {} });
+        });
       }
     });
   };
@@ -176,7 +177,7 @@ const MonthlyEvent = () => {
           handleConfirmed(_myEvent.applicantId);
         };
       }
-    } else if (!!_myEvent && dayjs.unix(_myEvent.eventEndDtm).isBefore(dayjs())) {
+    } else if (dayjs.unix(_event.eventApplyEndDtm).isBefore(dayjs())) {
       label = '응모마감';
       isActive = false;
     }
@@ -188,6 +189,25 @@ const MonthlyEvent = () => {
     );
   };
 
+  useEffect(() => {
+    let timeoutId: ReturnType<typeof setTimeout>;
+    if (event?.result) {
+      const remainTime = dayjs.unix(event?.result.eventApplyEndDtm).diff(dayjs(), 'second');
+      if (remainTime > 0) {
+        timeoutId = setTimeout(
+          () => {
+            messageService.postMessage({ type: 'close-page', payload: {} });
+          },
+          (remainTime + 2) * 1000,
+        );
+      }
+    }
+
+    return () => {
+      timeoutId && clearTimeout(timeoutId);
+    };
+  }, [event?.result]);
+
   return (
     !isLoading &&
     event?.result && (
@@ -198,14 +218,17 @@ const MonthlyEvent = () => {
           <ExplainFooter
             title="이벤트U 유의사항"
             contents={[
-              <>응모 당첨은 1개의 이벤트에서 회원당 1회만 가능하며, 중복 응모 불가합니다.</>,
+              <>
+                응모 당첨은 1개의 이벤트에서 회원당 1회만 무료로 응모 가능하며, 중복 응모
+                불가합니다.
+              </>,
               <>
                 본인 인증 및 응모 완료한 회원 대상으로 추첨을 진행하며, 프로그램을 통해 랜덤하게
                 선정 됩니다.
               </>,
               <>
-                당첨된 회원에게 이벤트U 채널(카카오톡, LMS 등)을 통해 개별 연락되며 지난
-                이벤트에서도 확인 할 수 있습니다.
+                당첨된 회원에게 이벤트U 채널(카카오톡, LMS 등)을 통해 개별 연락되며 앱 내에서 당첨
+                사실을 확인 할 수 있습니다.
               </>,
               <>
                 회원정보 불일치, 부당한 방법으로 응모한 경우 당첨 취소 및 추후 응모에 불이익을 받을
@@ -223,6 +246,7 @@ const MonthlyEvent = () => {
               <>배송지 오 기입으로 인해 경품을 수령받지 못한 경우 재발송이 불가합니다.</>,
               <>당첨자가 당첨 포기를 원하는 경우, 당첨 및 경품에 대한 권리는 자동 소멸됩니다.</>,
               <>본 이벤트는 당사 사정에 따라 사전 고지 없이 변경 또는 종료될 수 있습니다.</>,
+              <>본 이벤트는 Google 및 Apple과 무관하며, 해당 이벤트의 후원사가 아닙니다.</>,
             ]}
           />
         </TextContainer>

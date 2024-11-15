@@ -14,7 +14,9 @@ namespace Modal {
     | 'lucky-prize'
     | 'notification'
     | 'advertise'
-    | 'select';
+    | 'select'
+    | 'update'
+    | 'apply-complete';
   export type DescriptionType = {
     content: string;
     fontSize?: CSSProperties['fontSize'];
@@ -49,6 +51,7 @@ namespace Modal {
     | 'pressSelectOption'
     | 'openExternalBrowser'
     | 'canNotOpenExternalBrowser'
+    | 'pressHardwareBack'
     | string
     | number
     | LuckyPrize.Data;

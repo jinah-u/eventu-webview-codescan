@@ -1,6 +1,6 @@
 import { styled } from '@mui/material';
 import { EventCard, InfiniteScroll } from '../../components';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Search } from 'types';
 import { SearchService } from '../../services/searchService';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -48,10 +48,12 @@ const ApplyTypeEvent = () => {
 
   const searchService = new SearchService();
 
+  const listRef = useRef<HTMLDivElement>(null);
+
   // 스크롤 초기화
   useEffect(() => {
-    setTimeout(() => window.scrollTo(0, 0), 0);
-  }, [applyTypeId]);
+    if (listRef.current) listRef.current.scrollIntoView();
+  }, [applyTypeId, listRef]);
 
   // 탭바 제어
   useEffect(() => {
@@ -85,20 +87,24 @@ const ApplyTypeEvent = () => {
       timestamp: timestamp,
       applyTypeId: applyTypeId,
     };
+    const start = pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10;
     return searchService.getInfinitySearchResults({
       ...searchOptions,
-      start: pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10,
-      size: pageParam === 1 ? 20 : 10,
+      start: start,
+      size: pageParam === 1 ? 20 : start === 9990 ? 9 : 10,
     });
   };
 
   const applyTypeEvents = useInfiniteQuery({
     queryKey: ['applyTypeEvents', applyTypeId, timestamp],
-    queryFn: ({ pageParam, queryKey }) => searchKindsOfEvents(pageParam),
+    queryFn: async ({ pageParam, queryKey }) => {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      return searchKindsOfEvents(pageParam);
+    },
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;
-      const totalPageLength = totalCnt <= 20 ? 1 : Math.ceil(totalCnt / 10);
+      const totalPageLength = totalCnt <= 20 ? 1 : Math.ceil(Math.min(totalCnt, 9999) / 10) - 1;
       if (totalPageLength > pages.length) {
         return pages.length + 1;
       } else {
@@ -117,7 +123,7 @@ const ApplyTypeEvent = () => {
   };
 
   return (
-    <EventListContainer>
+    <EventListContainer ref={listRef}>
       <ListTabs activeTab={applyTypeId} tabInfo={tabInfo} onClick={handleClickTab} />
       <InfiniteScroll useInfiniteQueryResult={applyTypeEvents}>
         {applyTypeEvents.data?.pages[0].total.value > 0 ? (
@@ -125,7 +131,7 @@ const ApplyTypeEvent = () => {
             <TitleWrapper>
               <EventUTypography typographyKey="body1B" colorKey="black90">
                 <EventUTypography typographyKey="body1B" colorKey="brand50">
-                  {applyTypeEvents.data?.pages[0].total.value}건
+                  {Math.min(applyTypeEvents.data?.pages[0].total.value, 9999) || 0}건
                 </EventUTypography>{' '}
                 이벤트
               </EventUTypography>
@@ -142,7 +148,7 @@ const ApplyTypeEvent = () => {
                         eventNm={eventData.event_nm}
                         participants={eventData.total_apply_member_cnt}
                         eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
-                        prizeList={eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []}
+                        prizeList={eventData.keyword_nms?.slice(1, -1).split('],[') || []}
                         eventApplyType={eventData.apply_type_id}
                         eventApplyPlatform={eventData.apply_platform_id}
                         onClick={() => goEventDetailPage(eventData.event_id)}

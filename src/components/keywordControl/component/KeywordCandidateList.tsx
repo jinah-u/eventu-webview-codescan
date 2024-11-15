@@ -36,7 +36,7 @@ const KeywordCandidateList = ({ list, error, onChange }: KeywordCandidateListPro
           key={`${item.keywordNm}${item.keywordCategoryId}`}
           label={item.keywordCategoryNm!}
           error={error}
-          checked={item.keywordCategoryId === selected?.keywordCategoryId}
+          selected={item.keywordCategoryId === selected?.keywordCategoryId}
           onClick={() => setSelected(item)}
         />
       ))}

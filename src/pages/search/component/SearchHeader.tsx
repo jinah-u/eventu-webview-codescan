@@ -28,7 +28,6 @@ const SearchHeaderContainer = styled('div')({
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
-  paddingRight: '8px',
   width: '100%',
 });
 const BackBtn = styled(SearchleftArrow)({
@@ -37,7 +36,6 @@ const BackBtn = styled(SearchleftArrow)({
 
 const SearchHeader = () => {
   const navigate = useNavigate();
-
   const trackingService = new TrackingService();
   const postMessageService = new PostMessageService();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -52,8 +50,15 @@ const SearchHeader = () => {
   const [isComposing, setIsComposing] = useState(false);
 
   const handleDelete = () => {
-    inputRef.current?.focus();
-    resetInputText();
+    const tempInp = document.createElement('input');
+    document.body.appendChild(tempInp);
+    tempInp.focus();
+
+    setTimeout(() => {
+      inputRef.current?.focus();
+      tempInp.remove();
+      resetInputText();
+    });
   };
 
   const handleOnChange = (value: string) => {
@@ -77,9 +82,10 @@ const SearchHeader = () => {
   };
 
   const submitText = () => {
-    addRecentKeyword(inputText);
+    inputRef.current?.blur();
+    !!inputText.trim() && addRecentKeyword(inputText);
     setIsResearching(false);
-    trackingService.track({ searchWord: inputText });
+    !!inputText.trim() && trackingService.track({ searchWord: inputText });
     if (searchWordParam === inputText)
       navigate(`/search?searchWord=${inputText}&activeTab=${activeTab}`);
     else navigate(`/search?searchWord=${inputText}`);

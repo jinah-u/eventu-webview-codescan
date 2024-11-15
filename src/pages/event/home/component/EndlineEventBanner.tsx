@@ -5,6 +5,7 @@ import { EventUChip } from 'components';
 import useSearchQuery from 'queries/useSearchQuery';
 import { useEffect } from 'react';
 import { ReactComponent as FireIcon } from 'assets/icons/ico_fire.svg';
+import { parserUtils } from 'utils';
 
 const S = {
   Container: styled('div')`
@@ -47,15 +48,11 @@ const S = {
     bottom: 20px;
     left: 20px;
   `,
-  ChipButton: styled(EventUChip)`
-    box-shadow: 0px 0px 4px 0px rgba(0, 0, 0, 0.15);
-    border: 0;
-    background-color: ${({ theme }) => theme.palette.white.main};
-    color: ${({ theme }) => theme.palette.brand50.main};
-    :hover {
-      background-color: ${({ theme }) => theme.palette.brand20.main};
-    }
-  `,
+  Chip: styled(EventUChip)(({ theme }) => ({
+    ':hover': {
+      backgroundColor: theme.palette.white.main,
+    },
+  })),
 };
 
 interface EndlineEventBannerProps {
@@ -84,14 +81,14 @@ const EndlineEventBanner = ({ onClickButton }: EndlineEventBannerProps) => {
       <S.DescContainer>
         <S.DescLine1>마감임박 이벤트</S.DescLine1>
         <S.DescLine2>
-          {Math.min(total, 9999)}건
+          {parserUtils.toLimitedString(total, 9999)}건
           <S.IconWrapper>
             <FireIcon style={{ position: 'absolute', width: 32, height: 32, bottom: -2 }} />
           </S.IconWrapper>
         </S.DescLine2>
       </S.DescContainer>
       <S.ButtonContainer>
-        <S.ChipButton chiptype="filled" label="지금 참여하기" onClick={onClickButton} />
+        <S.Chip chiptype="filled2" label="지금 참여하기" onClick={onClickButton} />
       </S.ButtonContainer>
     </S.Container>
   );

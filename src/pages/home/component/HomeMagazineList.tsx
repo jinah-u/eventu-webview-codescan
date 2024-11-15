@@ -10,6 +10,7 @@ import { HomeList, HomeListHeader } from '../../../components/lists/homeList/Hom
 import { MagazineListSkeleton } from 'components/skeletons/MagazineSkeleton';
 import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
 import { TextSkeleton } from 'components/skeletons/skeletons.style';
+import { eventStore } from 'stores';
 
 const S = {
   TabWrapper: styled('div')({
@@ -26,12 +27,13 @@ const S = {
 const HomeMagazineList = () => {
   const navigate = useCustomNavigate();
 
-  const magazineList = useMagazineQuery.useGetHomeMagazineList();
-  const magazineCategories = useMagazineQuery.useGetHomeMagazineCategories();
-
   const [activeTab, setActiveTab] = useState<number>(0);
   const [tabInfo, setTabInfo] = useState<Search.TabInfoItem[]>([{ text: '전체', value: 0 }]);
   const [magazines, setMagazines] = useState<Magazine.Item[]>([]);
+
+  const magazineList = useMagazineQuery.useGetHomeMagazineList(activeTab || 0);
+  const magazineCategories = useMagazineQuery.useGetHomeMagazineCategories();
+  const { keywordCategories } = eventStore();
 
   useEffect(() => {
     const newTabInfoData = magazineCategories.data?.map(el => {
@@ -73,52 +75,69 @@ const HomeMagazineList = () => {
           <MagazineListSkeleton listSize={1} />
         </HomeList>
       ) : (
-        <HomeList>
-          <HomeListHeader
-            title="매거진"
-            titleIcon={<FountainPenIcon />}
-            link="이야기 보러가기"
-            onClickLink={() => navigate(`/benefit/magazine`)}
-          />
-          <S.TabWrapper>
-            <ListTabs
-              activeTab={activeTab}
-              onClick={handleClickTab}
-              tabInfo={tabInfo}
-              tabsWrapperStyle={{ padding: '0px' }}
+        magazines.length > 0 && (
+          <HomeList>
+            <HomeListHeader
+              title="매거진"
+              titleIcon={<FountainPenIcon />}
+              link="이야기 보러가기"
+              onClickLink={() => navigate(`/benefit/magazine`)}
             />
-          </S.TabWrapper>
-          <S.Content>
-            {magazines.map((magazine, index) => (
-              <MagazineCard
-                key={magazine.magazineId}
-                id={magazine.magazineId}
-                title={magazine.magazineNm}
-                mainImg={magazine.thumbnailImgUrl}
-                prizes={[
-                  {
-                    id: magazine.keywordId1,
-                    title: magazine.keywordNm1,
-                    image: magazine.keywordImgUrl1,
-                    onClick: () => goBrandPrizeDetail(magazine.keywordId1),
-                  },
-                  {
-                    id: magazine.keywordId2,
-                    title: magazine.keywordNm2,
-                    image: magazine.keywordImgUrl2,
-                    onClick: () => goBrandPrizeDetail(magazine.keywordId2),
-                  },
-                  {
-                    id: magazine.keywordId3,
-                    title: magazine.keywordNm3,
-                    image: magazine.keywordImgUrl3,
-                    onClick: () => goBrandPrizeDetail(magazine.keywordId3),
-                  },
-                ]}
+            <S.TabWrapper>
+              <ListTabs
+                activeTab={activeTab}
+                onClick={handleClickTab}
+                tabInfo={tabInfo}
+                tabsWrapperStyle={{ padding: '0px' }}
               />
-            ))}
-          </S.Content>
-        </HomeList>
+            </S.TabWrapper>
+            <S.Content>
+              {magazines.map((magazine, index) => (
+                <MagazineCard
+                  key={magazine.magazineId}
+                  id={magazine.magazineId}
+                  title={magazine.magazineNm}
+                  mainImg={magazine.thumbnailImgUrl}
+                  prizes={[
+                    {
+                      id: magazine.keywordId1,
+                      title: magazine.keywordNm1,
+                      image:
+                        magazine.keywordImgUrl1 ||
+                        keywordCategories.find(
+                          category => category.keywordCategoryId === magazine.keywordCategoryId1,
+                        )?.categoryImageUrl ||
+                        '',
+                      onClick: () => goBrandPrizeDetail(magazine.keywordId1),
+                    },
+                    {
+                      id: magazine.keywordId2,
+                      title: magazine.keywordNm2,
+                      image:
+                        magazine.keywordImgUrl2 ||
+                        keywordCategories.find(
+                          category => category.keywordCategoryId === magazine.keywordCategoryId2,
+                        )?.categoryImageUrl ||
+                        '',
+                      onClick: () => goBrandPrizeDetail(magazine.keywordId2),
+                    },
+                    {
+                      id: magazine.keywordId3,
+                      title: magazine.keywordNm3,
+                      image:
+                        magazine.keywordImgUrl3 ||
+                        keywordCategories.find(
+                          category => category.keywordCategoryId === magazine.keywordCategoryId3,
+                        )?.categoryImageUrl ||
+                        '',
+                      onClick: () => goBrandPrizeDetail(magazine.keywordId3),
+                    },
+                  ]}
+                />
+              ))}
+            </S.Content>
+          </HomeList>
+        )
       )}
     </>
   );

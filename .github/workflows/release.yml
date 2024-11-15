@@ -3,18 +3,25 @@ name: Release
 on:
   push:
     branches:
-      - test/release
+      - release
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    name: Release
+    runs-on: datau-runner
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - name: Use Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
-      - run: yarn install
+          node-version: 20
+          cache: "yarn"
+      - run: yarn install --immutable --immutable-cache --check-cache # optional
       - run: yarn release
         env:
           GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}

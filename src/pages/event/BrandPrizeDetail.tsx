@@ -1,6 +1,6 @@
 import { styled } from '@mui/material';
 import { EventCard, InfiniteScroll } from 'components';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Search } from 'types';
 import useSearchQuery from 'queries/useSearchQuery';
 import { SearchService } from 'services/searchService';
@@ -13,7 +13,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import BrandPrizeNameTag2 from 'components/nameTag/BrandPrizeNameTag2';
 import useKeywordQuery from 'queries/useKeywordQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import { eventStore } from 'stores';
+import { eventStore, snackbarStore } from 'stores';
 import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
 import { PostMessageService } from 'services';
 
@@ -52,17 +52,20 @@ const BrandPrizeDetail = () => {
   const [tabInfo, setTabInfo] = useState<Search.TabInfoItem[]>([{ text: '전체', value: 0 }]);
   const [timestamp] = useState<number>(Date.now());
 
-  const { applyTypes } = eventStore();
+  const { applyTypes, keywordCategories } = eventStore();
+  const { openToSnackbar } = snackbarStore();
 
   const keyword = useSearchQuery.useGetKeywordById(keywordId);
   const isInterestKeyword = useKeywordQuery.useGetIsInterestKeywordById(keywordId);
   const searchService = new SearchService();
   const keywordQuery = useKeywordQuery.useSetInterestQuery();
 
+  const listRef = useRef<HTMLDivElement>(null);
+
   // 스크롤 초기화
   useEffect(() => {
-    setTimeout(() => window.scrollTo(0, 0), 0);
-  }, [applyTypeId]);
+    if (listRef.current) listRef.current.scrollIntoView();
+  }, [applyTypeId, listRef]);
 
   // 탭바 제어
   useEffect(() => {
@@ -97,20 +100,24 @@ const BrandPrizeDetail = () => {
       applyTypeId: applyTypeId,
       keywordId: keywordId,
     };
+    const start = pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10;
     return searchService.getInfinitySearchResults({
       ...searchOptions,
-      start: pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10,
-      size: pageParam === 1 ? 20 : 10,
+      start: start,
+      size: pageParam === 1 ? 20 : start === 9990 ? 9 : 10,
     });
   };
 
   const brandPrizeEvents = useInfiniteQuery({
     queryKey: ['brandPrizeEvents', keywordId, applyTypeId, timestamp],
-    queryFn: ({ pageParam, queryKey }) => searchKindsOfEvents(pageParam),
+    queryFn: async ({ pageParam, queryKey }) => {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      return searchKindsOfEvents(pageParam);
+    },
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;
-      const totalPageLength = totalCnt <= 20 ? 1 : Math.ceil(totalCnt / 10);
+      const totalPageLength = totalCnt <= 20 ? 1 : Math.ceil(Math.min(totalCnt, 9999) / 10) - 1;
       if (totalPageLength > pages.length) {
         return pages.length + 1;
       } else {
@@ -140,6 +147,12 @@ const BrandPrizeDetail = () => {
               url: '/mypage/interest-brand-prize',
             },
           });
+        } else {
+          openToSnackbar(
+            isInterestKeyword.data?.interestYn !== 'Y'
+              ? `${keyword.data.keywordNm} 알림 설정이 완료되었어요`
+              : `${keyword.data.keywordNm} 알림 설정이 취소되었어요`,
+          );
         }
 
         postMessageService.postMessage({
@@ -161,10 +174,16 @@ const BrandPrizeDetail = () => {
   };
 
   return (
-    <>
+    <div ref={listRef}>
       <NameTagWrapper>
         <BrandPrizeNameTag2
-          imageUrl={keyword.data?.thumbnailImageUrl || ''}
+          imageUrl={
+            keyword.data?.thumbnailImageUrl ||
+            keywordCategories.find(
+              ({ keywordCategoryId }) => keyword.data?.keywordCategoryId === keywordCategoryId,
+            )?.categoryImageUrl ||
+            ''
+          }
           subTitle={keyword.data?.keywordCategoryNm || ''}
           title={keyword.data?.keywordNm || ''}
           subscribed={isInterestKeyword.data?.interestYn === 'Y'}
@@ -182,7 +201,7 @@ const BrandPrizeDetail = () => {
                 <TitleWrapper>
                   <EventUTypography typographyKey="body1B" colorKey="black90">
                     <EventUTypography typographyKey="body1B" colorKey="brand50">
-                      {brandPrizeEvents.data?.pages[0].total.value ?? 0}건
+                      {Math.min(brandPrizeEvents.data?.pages[0].total.value, 9999) || 0}건
                     </EventUTypography>{' '}
                     이벤트
                   </EventUTypography>
@@ -199,9 +218,7 @@ const BrandPrizeDetail = () => {
                             eventNm={eventData.event_nm}
                             participants={eventData.total_apply_member_cnt}
                             eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
-                            prizeList={
-                              eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []
-                            }
+                            prizeList={eventData.keyword_nms?.slice(1, -1).split('],[') || []}
                             eventApplyType={eventData.apply_type_id}
                             eventApplyPlatform={eventData.apply_platform_id}
                             onClick={() => goEventDetailPage(eventData.event_id)}
@@ -218,7 +235,7 @@ const BrandPrizeDetail = () => {
           </InfiniteScroll>
         )}
       </EventListContainer>
-    </>
+    </div>
   );
 };
 
