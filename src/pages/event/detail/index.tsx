@@ -32,7 +32,7 @@ const EventDetailPage = () => {
   const eventId = Number(pathParams.eventId) || 0;
 
   const { openToSnackbar } = snackbarStore();
-  const { shareSheet, logAnalyticsEvent } = usePostMessage(msgService);
+  const { shareSheet } = usePostMessage(msgService);
   const { openAlertNotFound } = useDetailModal(msgService);
   const { start: startTooltipTimer, isCounting: isTooltipOpen } = useTimer({
     timeMillis: 3000,
@@ -99,7 +99,7 @@ const EventDetailPage = () => {
     const content = '[이벤트U] 세상의 모든 이벤트';
     const url = `${process.env.REACT_APP_DEEPLINK_SERVICE_URL}/event/${eventId}`;
 
-    logAnalyticsEvent({ eventName: 'event_click_share' });
+    // logAnalyticsEvent({ eventName: 'event_click_share' });
     shareSheet({ message: [content, url].join('\n') });
   };
 

@@ -148,7 +148,7 @@ export const detailFormStep2Schema = yup.object({
 // 상세폼 스탭3
 export const detailFormStep3Schema = yup.object({
   keyword: keywordControlSchema
-    .test('category-is-not-selected', '카테고리를 입력해주세요', ({ candidate, candidateList }) => {
+    .test('category-is-not-selected', '경품 카테고리를 선택해주세요', ({ candidateList }) => {
       if (candidateList?.length === 0) return true;
     })
     .test(
