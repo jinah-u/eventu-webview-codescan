@@ -7,6 +7,6 @@ const HomeTopBanner = () => {
   const isLogin = !checkSession.isLoading && !checkSession.isError;
   const { data } = useGetBanner(isLogin ? '201003' : '201004', isLogin, !checkSession.isLoading);
 
-  return <BaseBanner ratio={{ x: 720, y: 400 }} bannerInfo={data?.result.list} />;
+  return <BaseBanner ratio={{ x: 720, y: 400 }} bannerInfo={data?.result.list} isAllowEmpty />;
 };
 export default HomeTopBanner;

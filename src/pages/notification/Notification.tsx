@@ -15,7 +15,7 @@ const Notification = () => {
     setNotificationClassification: setActiveTab,
   } = notificationStore(state => state);
 
-  const { data, isSuccess } = useMyNotifications();
+  const { data, isLoading, isSuccess } = useMyNotifications();
   const handleTabClick = (tab: 'interest' | 'news') => {
     setActiveTab(tab);
   };
@@ -49,7 +49,7 @@ const Notification = () => {
         </S.TabBtn>
       </S.ListTabBox>
       <S.ContentContainer>
-        {false ? (
+        {isLoading ? (
           <NotificationSkeleton />
         ) : (
           <NotificationList

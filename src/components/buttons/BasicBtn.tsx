@@ -187,12 +187,6 @@ export const BasicBtn = styled(Button)<EventUBtnProps>(({ buttontype }) => ({
     color: eventUBtnStyles[buttontype].disabled.color,
     backgroundColor: eventUBtnStyles[buttontype].disabled.backgroundColor,
   },
-  ':hover': {
-    backgroundColor: eventUColor[eventUBtnStyles[buttontype].color],
-  },
-  ':active': {
-    backgroundColor: eventUBtnStyles[buttontype].active?.backgroundColor,
-  },
 }));
 interface EventUBtnProps extends ButtonProps {
   buttontype: EventUButtonType;
