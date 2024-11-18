@@ -1,11 +1,11 @@
 import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import { CsService } from 'services/csService';
 import csQueryKeys from './queryKeys/csQueryKey';
-import { QnaWrite, TermsCd } from 'types/cs';
+import { CS } from 'types';
 
 const csService = new CsService();
 
-const useTermsDetailQuery = (termsCd: TermsCd) =>
+const useTermsDetailQuery = (termsCd: CS.TermsCd) =>
   useQuery({ ...csQueryKeys.getTermsDetail(termsCd) });
 
 const useGetQnaCategoriesQuery = () =>
@@ -16,41 +16,50 @@ const useGetQnaDetailQuery = (qnaId: number) => useQuery({ ...csQueryKeys.getQna
 const useNoticeInfiniteQuery = () =>
   useInfiniteQuery({
     queryKey: ['useNoticeInfiniteQuery'],
-    queryFn: async ({ pageParam }) => await csService.getNoticeList(pageParam),
+    queryFn: async ({ pageParam }) => {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      return await csService.getNoticeList(pageParam);
+    },
     initialPageParam: 1,
     getNextPageParam: ({
       result: {
         pagination: { page, totalPage },
       },
-    }) => (page === totalPage ? undefined : page + 1),
+    }) => (page >= totalPage ? undefined : page + 1),
   });
 
 const useFaqInfiniteQuery = () =>
   useInfiniteQuery({
     queryKey: ['useFaqInfiniteQuery'],
-    queryFn: async ({ pageParam }) => await csService.getFaqList(pageParam),
+    queryFn: async ({ pageParam }) => {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      return await csService.getFaqList(pageParam);
+    },
     initialPageParam: 1,
     getNextPageParam: ({
       result: {
         pagination: { page, totalPage },
       },
-    }) => (page === totalPage ? undefined : page + 1),
+    }) => (page >= totalPage ? undefined : page + 1),
   });
 
 const useQnaInfiniteQuery = () =>
   useInfiniteQuery({
     queryKey: ['useQnaInfiniteQuery'],
-    queryFn: async ({ pageParam }) => await csService.getQnaList(pageParam),
+    queryFn: async ({ pageParam }) => {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      return await csService.getQnaList(pageParam);
+    },
     initialPageParam: 1,
     getNextPageParam: ({
       result: {
         pagination: { page, totalPage },
       },
-    }) => (page === totalPage ? undefined : page + 1),
+    }) => (page >= totalPage ? undefined : page + 1),
   });
 
 const useRegisterQnaQuery = () =>
-  useMutation({ mutationFn: (qna: QnaWrite) => csService.registerQna(qna) });
+  useMutation({ mutationFn: (qna: CS.QnaWrite) => csService.registerQna(qna) });
 
 const useCsQuery = {
   useTermsDetailQuery,

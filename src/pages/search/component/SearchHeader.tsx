@@ -2,16 +2,10 @@ import { styled } from '@mui/material';
 import { ReactComponent as SearchleftArrow } from 'assets/icons/ico_search_left_arrow.svg';
 import SearchInput from './SearchInput';
 import { useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { PostMessageService } from '../../../services';
-import { useCustomNavigate } from 'hooks/useCustomNavigate';
-
-interface SearchHeaderProps {
-  inputText: string;
-  setInputText?: React.Dispatch<React.SetStateAction<string>>;
-  isResearching: boolean;
-  setIsResearching: React.Dispatch<React.SetStateAction<boolean>>;
-}
+import searchStore from '../../../stores/search.store';
+import TrackingService from '../../../services/trackingService';
 
 const SearchHeaderWrapper = styled('div')(({ theme }) => ({
   position: 'fixed',
@@ -34,31 +28,37 @@ const SearchHeaderContainer = styled('div')({
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
-  paddingRight: '8px',
   width: '100%',
 });
 const BackBtn = styled(SearchleftArrow)({
   marginRight: '12px',
 });
 
-const SearchHeader = ({
-  inputText,
-  setInputText,
-  isResearching,
-  setIsResearching,
-}: SearchHeaderProps) => {
+const SearchHeader = () => {
+  const navigate = useNavigate();
+  const trackingService = new TrackingService();
   const postMessageService = new PostMessageService();
   const inputRef = useRef<HTMLInputElement>(null);
-  const navigate = useCustomNavigate();
-  const [searchParams, setSearchParms] = useSearchParams();
 
+  const [searchParams] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
+  const activeTab = Number(searchParams.get('activeTab')) || 0;
+
+  const { inputText, setInputText, isResearching, setIsResearching, addRecentKeyword } =
+    searchStore();
 
   const [isComposing, setIsComposing] = useState(false);
 
   const handleDelete = () => {
-    inputRef.current?.focus();
-    resetInputText();
+    const tempInp = document.createElement('input');
+    document.body.appendChild(tempInp);
+    tempInp.focus();
+
+    setTimeout(() => {
+      inputRef.current?.focus();
+      tempInp.remove();
+      resetInputText();
+    });
   };
 
   const handleOnChange = (value: string) => {
@@ -76,6 +76,21 @@ const SearchHeader = ({
     else postMessageService.postMessage({ type: 'close-page', payload: {} });
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement | HTMLInputElement>) => {
+    if (e.key === 'Enter') submitText();
+    else setIsComposing(true);
+  };
+
+  const submitText = () => {
+    inputRef.current?.blur();
+    !!inputText.trim() && addRecentKeyword(inputText);
+    setIsResearching(false);
+    !!inputText.trim() && trackingService.track({ searchWord: inputText });
+    if (searchWordParam === inputText)
+      navigate(`/search?searchWord=${inputText}&activeTab=${activeTab}`);
+    else navigate(`/search?searchWord=${inputText}`);
+  };
+
   const resetInputText = () => !!inputText && !!setInputText && setInputText('');
 
   return (
@@ -91,7 +106,8 @@ const SearchHeader = ({
           deleteBtnClick={handleDelete}
           onCompositionStart={() => setIsComposing(true)}
           onCompositionEnd={() => setIsComposing(false)}
-          onKeyDown={() => setIsComposing(true)}
+          onKeyDown={e => handleKeyDown(e)}
+          onSubmit={() => submitText()}
         />
       </SearchHeaderContainer>
     </SearchHeaderWrapper>

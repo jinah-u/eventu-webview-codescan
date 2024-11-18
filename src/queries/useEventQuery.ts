@@ -1,9 +1,9 @@
 import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import { eventQueryKeys } from './queryKeys';
-import { Event } from 'types/event';
+import Event from 'types/event';
 import eventUQueryClient from './eventUQueryClient';
 import { EventService } from 'services/eventService';
-import { ImageFileRequest } from 'types/ImageFile';
+import { ImageFile } from 'types';
 import FileService from 'services/fileService';
 
 const eventService = new EventService();
@@ -29,6 +29,7 @@ const useMemberWriteEventListInfiniteQuery = (memberId: number) => {
   return useInfiniteQuery({
     queryKey: ['useEventListInfiniteQuery', memberId],
     queryFn: async ({ pageParam }) => {
+      new Promise(resolve => setTimeout(resolve, 500));
       return await eventService.requestGetMemberWriteEventList(memberId, pageParam);
     },
     initialPageParam: 1,
@@ -43,6 +44,7 @@ const useMyEventListInfiniteQuery = (activeTab: number) => {
   return useInfiniteQuery({
     queryKey: ['useMyEventInfiniteQuery', activeTab],
     queryFn: async ({ pageParam }) => {
+      new Promise(resolve => setTimeout(resolve, 500));
       if (activeTab === 1) {
         return await eventService.requestGetMyApplyEventList(pageParam);
       } else if (activeTab === 2) {
@@ -54,6 +56,7 @@ const useMyEventListInfiniteQuery = (activeTab: number) => {
     initialPageParam: 1,
     getNextPageParam: lastPage => {
       if (!lastPage) return;
+      if (lastPage.pagination.page > 999) return;
       if (lastPage.pagination.page === lastPage.pagination.totalPage) return;
       return lastPage.pagination.page + 1;
     },
@@ -80,7 +83,7 @@ const useModifyEventQuery = () => {
 };
 const useUploadEventImagesQuery = () => {
   return useMutation({
-    mutationFn: async (paramList: ImageFileRequest[]) => {
+    mutationFn: async (paramList: ImageFile.Request[]) => {
       const result = await Promise.all(paramList.map(param => fileService.uploadImage(param)));
       return result;
     },
@@ -167,6 +170,13 @@ const useGetEventInterestListQuery = () => {
   });
 };
 
+const useGetEventInterestCountListQuery = () => {
+  return useMutation({
+    mutationFn: async (eventIds: number[]) =>
+      await eventService.requestGetEventInterestCountList(eventIds),
+  });
+};
+
 const useEventQuery = {
   useGetEventDetailQuery,
   useGetEventLinkHistoryQuery,
@@ -182,6 +192,7 @@ const useEventQuery = {
   useSetIsApplyQuery,
   useRegisterEventLinkHistoryQuery,
   useSetEventInterestQuery,
+  useGetEventInterestCountListQuery,
   useRegisterEventReportQuery,
 };
 

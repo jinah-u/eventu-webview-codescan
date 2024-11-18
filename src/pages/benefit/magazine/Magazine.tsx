@@ -3,11 +3,12 @@ import MagazineCard from 'components/cards/MagazineCard';
 import { Footer, InfiniteScroll } from 'components';
 import { CustomGap } from '../friendInvit/friendInvite.style';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import BenefitService from '../../../services/benefitService';
-import { MagazineItem } from '../../../types/magazine';
-import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 import MagazineEmptyState from './MagazineEmptyState';
-import { MagazineListSkeleton } from '../../../components/skeletons/MagazineSkeleton';
+import { MagazineListSkeleton } from 'components/skeletons/MagazineSkeleton';
+import BenefitService from 'services/benefitService';
+import { Magazine as MagazineType } from 'types';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import { eventStore } from 'stores';
 
 const MagazineScroll = styled(InfiniteScroll)({
   marginBottom: '32px',
@@ -16,18 +17,16 @@ const CardContainer = styled('div')({
   padding: '0 20px',
   marginBottom: '32px',
 });
-const DivideLine = styled(Divider)({
-  borderBottomWidth: 'medium',
-});
-
 const Magazine = () => {
   const navigate = useCustomNavigate();
+  const { keywordCategories } = eventStore();
 
   const benefitService = new BenefitService();
 
   const magazineList = useInfiniteQuery({
     queryKey: ['magazineList'],
-    queryFn: ({ pageParam }) => {
+    queryFn: async ({ pageParam }) => {
+      await new Promise(resolve => setTimeout(resolve, 500));
       return benefitService.getMagazineList({ page: pageParam, perPage: 10 });
     },
     initialPageParam: 1,
@@ -73,10 +72,7 @@ const Magazine = () => {
         <MagazineScroll useInfiniteQueryResult={magazineList}>
           {magazineList.data?.pages.map((group: any, pageIdx: number) => (
             <div key={pageIdx}>
-              {group.list.map((magazine: MagazineItem, index: number) => {
-                const totalCnt = group.pagination.total;
-                const isLast =
-                  pageIdx === Math.floor(totalCnt / 10) && index === (totalCnt % 10) - 1;
+              {group.list.map((magazine: MagazineType.Item) => {
                 return (
                   <div key={magazine.magazineId}>
                     <CardContainer>
@@ -88,19 +84,37 @@ const Magazine = () => {
                           {
                             id: magazine.keywordId1,
                             title: magazine.keywordNm1,
-                            image: magazine.keywordImgUrl1,
+                            image:
+                              magazine.keywordImgUrl1 ||
+                              keywordCategories.find(
+                                category =>
+                                  category.keywordCategoryId === magazine.keywordCategoryId1,
+                              )?.categoryImageUrl ||
+                              '',
                             onClick: () => goBrandPrizeDetail(magazine.keywordId1),
                           },
                           {
                             id: magazine.keywordId2,
                             title: magazine.keywordNm2,
-                            image: magazine.keywordImgUrl2,
+                            image:
+                              magazine.keywordImgUrl2 ||
+                              keywordCategories.find(
+                                category =>
+                                  category.keywordCategoryId === magazine.keywordCategoryId2,
+                              )?.categoryImageUrl ||
+                              '',
                             onClick: () => goBrandPrizeDetail(magazine.keywordId2),
                           },
                           {
                             id: magazine.keywordId3,
                             title: magazine.keywordNm3,
-                            image: magazine.keywordImgUrl3,
+                            image:
+                              magazine.keywordImgUrl3 ||
+                              keywordCategories.find(
+                                category =>
+                                  category.keywordCategoryId === magazine.keywordCategoryId3,
+                              )?.categoryImageUrl ||
+                              '',
                             onClick: () => goBrandPrizeDetail(magazine.keywordId3),
                           },
                         ]}

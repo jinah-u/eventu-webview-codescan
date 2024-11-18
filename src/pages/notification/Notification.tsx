@@ -5,6 +5,7 @@ import NotificationList from './components/NotificationList';
 import { useMyNotifications } from '../../queries/useNotificationQuery';
 import { notificationStore } from '../../stores/notification.store';
 import NotificationSkeleton from '../../components/skeletons/NotificationSkeleton';
+import { PostMessageService } from 'services';
 
 const Notification = () => {
   const {
@@ -14,12 +15,14 @@ const Notification = () => {
     setNotificationClassification: setActiveTab,
   } = notificationStore(state => state);
 
-  const { data, isSuccess, isLoading } = useMyNotifications();
+  const { data, isLoading, isSuccess } = useMyNotifications();
   const handleTabClick = (tab: 'interest' | 'news') => {
     setActiveTab(tab);
   };
 
   useEffect(() => {
+    const post = new PostMessageService();
+    post.postMessage({ type: 'notification', payload: {} });
     if (data && data.result) {
       if (notifications.length === 0) {
         setNotifications(data.result);

@@ -4,13 +4,15 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { messageStore } from 'stores';
 import { PostMessageService } from 'services';
 import useRouteInterceptor from './useRouteInterceptor';
+import { Message, Route } from 'types';
 
 const useReceiveMessage = () => {
   const service = new PostMessageService();
   const { route } = usePostMessage(service);
   const [isReceived, setIsReceived] = useState<boolean>(false);
-  const [data, setData] = useState<string>('');
+  const [data] = useState<string>('');
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   const { interceptAsync } = useRouteInterceptor();
 
@@ -45,8 +47,6 @@ const useReceiveMessage = () => {
           const { eventType, path } = routeData;
           route(routeData);
           eventType === 'pop' ? navigate(-1) : navigate(path, { replace: eventType === 'replace' });
-          //eventType === 'pop' ? navigate(path, { replace: true, relative: 'route' }) : navigate(path, { replace: eventType === 'replace' });
-          // navigate(path, { replace: true, relative: 'route' })
         }
       });
     }
@@ -130,13 +130,31 @@ const useReceiveMessage = () => {
     if (type === 'close-page') {
       window.eventTarget.dispatchEvent(new CustomEvent('close-page'));
     }
+
+    if (type === 'open-point-card') {
+      const { drawingId, quantity } = payload as unknown as {
+        drawingId: number;
+        quantity: number;
+      };
+      window.eventTarget.dispatchEvent(
+        new CustomEvent<{ drawingId: number; quantity: number }>('open-point-card', {
+          detail: {
+            drawingId: drawingId,
+            quantity: quantity,
+          },
+        }),
+      );
+    }
   };
   const messageEventHandler = (event: any) => {
     setIsReceived(true);
     const data = event.data;
-    console.warn('type :: ', data);
     if (data) {
-      dataHandler(JSON.parse(data));
+      try {
+        dataHandler(JSON.parse(data));
+      } catch (_) {
+        // 파싱 불가능한 이벤트인 경우 (webkitHotReload 등)
+      }
     }
   };
 
@@ -144,6 +162,13 @@ const useReceiveMessage = () => {
     service.receive(messageEventHandler);
     return () => service.detach(messageEventHandler);
   });
+
+  useEffect(() => {
+    const rootDiv = document.getElementById('root');
+    if (window?.Platform?.os === 'ios' && !!rootDiv) {
+      // rootDiv.removeEventListener('scroll', pullRequestEvent);
+    }
+  }, [pathname]);
 
   return { isReceived, data };
 };

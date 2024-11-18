@@ -1,7 +1,6 @@
 import { styled } from '@mui/material';
 import defaultImg from 'assets/images/list/default_brand_prize_img.png';
-import { CSSProperties } from 'react';
-import { eventStore } from '../../../stores';
+import { CSSProperties, forwardRef } from 'react';
 
 export interface BrandPrizeItemProps {
   id?: number;
@@ -13,7 +12,6 @@ export interface BrandPrizeItemProps {
   isRank?: boolean;
   isSelect?: boolean;
   onClick?: () => void;
-  categoryId?: number;
 }
 const BrandPrizeItemContainer = styled('div')((props: { width?: string }) => ({
   width: props.width ? props.width : '100%',
@@ -53,32 +51,32 @@ const ItemIndex = styled('span')(({ theme }) => ({
   ...theme.typography.body3B,
   color: theme.palette.brand50.main,
 }));
-const BrandPrizeItem = ({
-  rank,
-  title = '키워드명',
-  image = defaultImg,
-  textAlign = 'center',
-  isRank = false,
-  isSelect = false,
-  width,
-  onClick,
-  categoryId,
-}: BrandPrizeItemProps) => {
-  const { keywordCategories } = eventStore();
+const BrandPrizeItem = forwardRef<HTMLDivElement, BrandPrizeItemProps>(
+  (
+    {
+      rank,
+      title = '키워드명',
+      image = defaultImg,
+      textAlign = 'center',
+      isRank = false,
+      isSelect = false,
+      width,
+      onClick,
+    },
+    ref,
+  ) => {
+    return (
+      <BrandPrizeItemContainer onClick={onClick} width={width} ref={ref}>
+        <BrandPrizeImgContainer isSelect={isSelect}>
+          <BrandPrizeItemImg src={image || defaultImg} alt={title} />
+        </BrandPrizeImgContainer>
+        <BrandPrizeItemKeyword textAlign={textAlign}>
+          {isRank && <ItemIndex>{rank + '  '}</ItemIndex>}
+          {title}
+        </BrandPrizeItemKeyword>
+      </BrandPrizeItemContainer>
+    );
+  },
+);
 
-  const categoryImg = keywordCategories?.filter(el => el.keywordCategoryId === categoryId)[0]
-    ?.categoryImageUrl;
-
-  return (
-    <BrandPrizeItemContainer onClick={onClick} width={width}>
-      <BrandPrizeImgContainer isSelect={isSelect}>
-        <BrandPrizeItemImg src={image || categoryImg || defaultImg} alt={title} />
-      </BrandPrizeImgContainer>
-      <BrandPrizeItemKeyword textAlign={textAlign}>
-        {isRank && <ItemIndex>{rank + '  '}</ItemIndex>}
-        {title}
-      </BrandPrizeItemKeyword>
-    </BrandPrizeItemContainer>
-  );
-};
 export default BrandPrizeItem;

@@ -1,20 +1,17 @@
-import React from 'react';
 import { Divider, styled } from '@mui/material';
 import SearchBrandPrizeItem from '../component/SearchBrandPrizeItem';
-import { SearchEventResponse, SearchKeywordResponse } from 'Search';
-import { EventCard } from '../../../components';
+import { Search } from 'types';
+import { EventCard } from 'components';
 import dayjs from 'dayjs';
 import { useSearchParams } from 'react-router-dom';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import SearchBrandSkeleton from '../../../components/skeletons/SearchBrandSkeleton';
-import EventCardListSkeleton from '../../../components/skeletons/EventCardListSkeleton';
+import SearchBrandSkeleton from 'components/skeletons/SearchBrandSkeleton';
+import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
+import searchStore from '../../../stores/search.store';
+import { eventStore } from 'stores';
 
 interface SearchTotalResultProps {
   handleClickTab: (activeTab: number) => void;
-  totalBrandPrizeResults: SearchKeywordResponse[];
-  totalEventResults: SearchEventResponse[];
-  totalBrandPrizeCnt: number;
-  totalEventCnt: number;
   isPending: boolean;
 }
 
@@ -57,18 +54,15 @@ const DivideLine = styled(Divider)({
   borderBottomWidth: 'medium',
 });
 
-const SearchTotalResult = ({
-  handleClickTab,
-  totalBrandPrizeResults,
-  totalEventResults,
-  totalBrandPrizeCnt,
-  totalEventCnt,
-  isPending,
-}: SearchTotalResultProps) => {
+const SearchTotalResult = ({ handleClickTab, isPending }: SearchTotalResultProps) => {
   const navigate = useCustomNavigate();
 
-  const [searchParams, setSearchParms] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
+
+  const { totalBrandPrizeResults, totalEventResults, totalBrandPrizeCnt, totalEventCnt } =
+    searchStore();
+  const { keywordCategories } = eventStore();
 
   const handleClickViewMoreBtn = (value: number) => {
     handleClickTab(value);
@@ -84,7 +78,7 @@ const SearchTotalResult = ({
 
   return (
     <>
-      <SearchResultListContainer style={{ marginTop: '102px', paddingTop: '16px' }}>
+      <SearchResultListContainer style={{ paddingTop: '16px' }}>
         <ResultTitle>브랜드/경품</ResultTitle>
         {isPending ? (
           <SearchBrandSkeleton />
@@ -93,13 +87,19 @@ const SearchTotalResult = ({
             {totalBrandPrizeCnt > 0 && (
               <ResultItemsWrapper dataValue={1}>
                 {totalBrandPrizeResults?.map(result => {
-                  const brandPrizeData = result as SearchKeywordResponse;
+                  const brandPrizeData = result as Search.SearchKeywordResponse;
                   return (
                     <SearchBrandPrizeItem
                       key={brandPrizeData.keyword_id}
                       categoryNm={brandPrizeData.category_nm}
                       keywordNm={brandPrizeData.keyword_nm}
-                      thumbnailImgUrl={brandPrizeData.thumbnail_img_url}
+                      thumbnailImgUrl={
+                        brandPrizeData.thumbnail_img_url ||
+                        keywordCategories.find(
+                          ({ keywordCategoryId }) =>
+                            keywordCategoryId === brandPrizeData.category_id,
+                        )?.categoryImageUrl
+                      }
                       onClick={() => goBrandPrizeDetailPage(brandPrizeData.keyword_id)}
                     />
                   );
@@ -126,7 +126,7 @@ const SearchTotalResult = ({
             {totalEventCnt > 0 && (
               <ResultItemsWrapper dataValue={2}>
                 {totalEventResults?.map(result => {
-                  const eventData = result as SearchEventResponse;
+                  const eventData = result as Search.SearchEventResponse;
                   return (
                     <EventCard
                       key={eventData.event_id}
@@ -134,7 +134,7 @@ const SearchTotalResult = ({
                       eventNm={eventData.event_nm}
                       participants={eventData.total_apply_member_cnt || 0}
                       eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
-                      prizeList={eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []}
+                      prizeList={eventData.keyword_nms?.slice(1, -1).split('],[') || []}
                       eventApplyType={eventData.apply_type_id || 0}
                       eventApplyPlatform={eventData.apply_platform_id}
                       onClick={() => goEventDetailPage(eventData.event_id)}

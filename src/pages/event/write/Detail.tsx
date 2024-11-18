@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   EventUBtn,
   EventUCheckbox,
@@ -11,21 +11,23 @@ import {
 import EventWriteCard from 'components/cards/EventWriteCard';
 import { Controller, SubmitHandler, useForm, useWatch } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Event } from 'types/event';
+import { Event } from 'types';
 import * as S from './Detail.style';
 import {
   applyUrlApiSchema,
+  banWordApiSchema,
   detailFormSchema,
   detailFormStep1Schema,
   detailFormStep2Schema,
   detailFormStep3Schema,
+  keywordBanWordApiSchema,
 } from './schema';
 import { eventStore, snackbarStore } from 'stores';
 import ChipRadio from '../../../components/radioGroup/ChipRadio';
 import EventUHtmlSelect from 'components/forms/EventUHtmlSelect';
 import EventUHtmlDatePicker from 'components/forms/EventUHtmlDatePicker';
 import EventUHtmlPhotoPicker from 'components/forms/EventUHtmlPhotoPicker';
-import { ObjectSchema } from 'yup';
+import { ObjectSchema, ValidationError } from 'yup';
 import useEventQuery from 'queries/useEventQuery';
 import EventUPhotoPicker from 'components/forms/EventUPhotoPicker';
 import { PostMessageService } from 'services';
@@ -33,26 +35,26 @@ import { dateTimeUtils, fileUtils, parserUtils } from 'utils';
 import useDetailFormModal from './hook/useEventWriteModal';
 import useImgCrop from 'hooks/useImgCrop.hook';
 import KeywordControl from 'components/keywordControl/KeywordControl';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { detailFormDefaultValues as defaultValues, UPLOAD } from 'constants/eventWrite';
 import { Box } from '@mui/material';
 import { useTempSave } from 'hooks/useTempSave.hook';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import { useCustomLocation } from 'hooks/useCustomLocation';
 import dayjs from 'dayjs';
 import { TERMS_CD } from 'constants/cs';
 import { AnnouncementTypeButton } from './component/form-control/AnnouncementTypeButton';
+import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
 
 type Form = Event.Write.DetailFormValues;
 
 const EventWriteDetailPage = () => {
-  const location = useCustomLocation();
+  const [searchParams] = useSearchParams();
   const pathParams = useParams();
   const navigate = useCustomNavigate();
 
   const eventId = Number(pathParams.eventId) || 0;
   const isNew = eventId === 0;
-  const initValues: Form = location.state?.detailFormValues;
+  const initValues = parserUtils.decode<Form>(searchParams.get('initValues')) || {};
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const msgService = new PostMessageService();
@@ -71,7 +73,9 @@ const EventWriteDetailPage = () => {
   const { openToSnackbar } = snackbarStore();
   const { announcementTypes, applyTypes, applyPlatforms } = eventStore();
 
+  const [shouldBlock, setShouldBlock] = useState<boolean>(false);
   const [currentStep, setCurrentStep] = useState<number>(1);
+
   const getSchemaByStep = (step: number) => {
     if (step === 1) return detailFormStep1Schema as ObjectSchema<Form>;
     if (step === 2) return detailFormStep2Schema as ObjectSchema<Form>;
@@ -82,24 +86,62 @@ const EventWriteDetailPage = () => {
   const modifyEvent = useEventQuery.useModifyEventQuery();
   const uploadImages = useEventQuery.useUploadEventImagesQuery();
 
-  const { control, formState, handleSubmit, setError, setValue } = useForm<Form>({
+  const { control, handleSubmit, setError, setValue, clearErrors } = useForm<Form>({
     resolver: yupResolver(getSchemaByStep(currentStep)),
-    mode: 'onChange',
-    reValidateMode: 'onChange',
-    defaultValues: { ...defaultValues, ...initValues },
+    mode: 'onSubmit',
+    reValidateMode: 'onSubmit',
+    defaultValues: { ...defaultValues, ...initValues, isGuidelineChecked: false },
+    shouldFocusError: false,
   });
-  const watchValues = useWatch<Form>({ control });
+  const curFormValues = useWatch<Form>({ control });
+
+  useObjectChangeObserver(curFormValues, ({ changedFieldName }) => {
+    // 필드 변경 시 해당 필드의 에러 제거
+    clearErrors(changedFieldName as keyof Form);
+    // 필드 변경 시 뒤로가기 방지
+    setShouldBlock(true);
+  });
 
   const onFormValid: SubmitHandler<Form> = async submitValues => {
-    // eventApplyUrl 중복 검사
-    if (initValues.eventApplyUrl !== submitValues.eventApplyUrl) {
-      const isValidApplyUrl = await doApiValidateApplyUrl(submitValues.eventApplyUrl);
-      if (!isValidApplyUrl) return;
+    // 서버 유효성 검증
+    let fieldName: keyof Form | null;
+    try {
+      if ([1, 3].includes(currentStep)) {
+        if (initValues.eventApplyUrl !== submitValues.eventApplyUrl) {
+          fieldName = 'eventApplyUrl';
+          await applyUrlApiSchema.validate(submitValues[fieldName]);
+        }
+        fieldName = 'eventHost';
+        await banWordApiSchema.validate(submitValues[fieldName]);
+      }
+      if ([2, 3].includes(currentStep)) {
+        fieldName = 'eventNm';
+        await banWordApiSchema.validate(submitValues[fieldName]);
+        fieldName = 'eventHint';
+        await banWordApiSchema.validate(submitValues[fieldName]);
+        fieldName = 'eventContent';
+        await banWordApiSchema.validate(submitValues[fieldName]);
+      }
+      if (currentStep === 3) {
+        fieldName = 'keyword';
+        await keywordBanWordApiSchema.validate(
+          submitValues[fieldName].keywordList.map(keyword => keyword.keywordNm).join('\n'),
+        );
+      }
+    } catch (error) {
+      if (error instanceof ValidationError) {
+        setError(fieldName, { type: error.type, message: error.message });
+        return onFormInvalid({ [fieldName]: fieldName });
+      } else {
+        throw error;
+      }
     }
+
     // 최종 제출이 아니면 다음 스탭으로 이동
     if (currentStep < 3) {
       return setCurrentStep(currentStep + 1);
     }
+
     // 등록
     if (isNew) {
       const isConfirm = await openConfirmRegister();
@@ -107,6 +149,7 @@ const EventWriteDetailPage = () => {
         registerEvent
           .mutateAsync({ formValues: submitValues })
           .then(async result => {
+            setShouldBlock(false);
             await tempSave.clear();
             await openAlertRegisterComplete();
             navigate(`/event/${result.eventId}`, { replace: true });
@@ -133,37 +176,23 @@ const EventWriteDetailPage = () => {
   };
 
   const onFormInvalid = (invalidFields: unknown) => {
-    openToSnackbar('필수 항목을 확인해주세요');
-    const firstField = Object.keys(invalidFields as object)[0];
+    const firstFieldName = Object.keys(invalidFields as object)[0] as keyof Form;
+    if (Object.keys(detailFormStep1Schema.fields).includes(firstFieldName)) setCurrentStep(1);
+    else if (Object.keys(detailFormStep2Schema.fields).includes(firstFieldName)) setCurrentStep(2);
+    else if (Object.keys(detailFormStep3Schema.fields).includes(firstFieldName)) setCurrentStep(3);
 
-    if (Object.keys(detailFormStep1Schema.fields).includes(firstField)) setCurrentStep(1);
-    else if (Object.keys(detailFormStep2Schema.fields).includes(firstField)) setCurrentStep(2);
-    else if (Object.keys(detailFormStep3Schema.fields).includes(firstField)) setCurrentStep(3);
+    const firstField = document.getElementsByName(firstFieldName)[0];
+    firstField && firstField.scrollIntoView({ block: 'center' });
   };
 
   const handleClickCardHeader = (clickedIndex: number) => {
     setCurrentStep(clickedIndex === currentStep ? 0 : clickedIndex);
   };
 
-  const doApiValidateApplyUrl = async (applyUrl: string) => {
-    const isValid = await applyUrlApiSchema
-      .validate(applyUrl)
-      .then(() => {
-        return true;
-      })
-      .catch(ex => {
-        setCurrentStep(1);
-        setError('eventApplyUrl', { message: ex.message });
-        return false;
-      });
-
-    return isValid;
-  };
-
   // 임시 저장
   useEffect(() => {
     const onReceiveTempSave = async () => {
-      const result = await tempSave.set(watchValues as Form);
+      const result = await tempSave.set(curFormValues as Form);
       !!result && setShouldBlock(false);
       !!result
         ? openToSnackbar('임시 저장이 완료되었어요')
@@ -172,15 +201,9 @@ const EventWriteDetailPage = () => {
 
     window.addEventListener('temp-save', onReceiveTempSave);
     return () => window.removeEventListener('temp-save', onReceiveTempSave);
-  }, [watchValues, tempSave, openToSnackbar]);
+  }, [curFormValues, tempSave, openToSnackbar]);
 
   // 뒤로가기 방어
-  const [shouldBlock, setShouldBlock] = useState<boolean>(false);
-
-  useEffect(() => {
-    setShouldBlock(formState.isDirty);
-  }, [formState.isDirty]);
-
   useEffect(() => {
     if (!shouldBlock) return;
 
@@ -197,14 +220,6 @@ const EventWriteDetailPage = () => {
     return () => window.removeEventListener('wanna-go-back', onReceiveWannaGoBack);
   }, [isNew, shouldBlock, navigate, openConfirmOnBackPress, msgService]);
 
-  // 썸네일 이미지 삭제 시
-  useEffect(() => {
-    if (!watchValues.eventImageFile) {
-      setValue('eventImageFileId', defaultValues.eventImageFileId);
-      setValue('eventThumbnailImageFileId', defaultValues.eventThumbnailImageFileId);
-    }
-  }, [watchValues.eventImageFile, setValue]);
-
   return (
     <S.PageContainer>
       <form onSubmit={handleSubmit(onFormValid, onFormInvalid)}>
@@ -217,22 +232,13 @@ const EventWriteDetailPage = () => {
             <Controller
               name="eventApplyUrl"
               control={control}
-              render={({ field: { onBlur, ...field }, fieldState: { error } }) => (
+              render={({ field, fieldState: { error } }) => (
                 <EventUField
                   title="이벤트 중복 확인"
                   light
                   descLeft={error?.message}
                   error={!!error}>
-                  <EventUTextarea
-                    {...field}
-                    disabled={isNew}
-                    onBlur={() => {
-                      onBlur();
-                      initValues.eventApplyUrl !== field.value &&
-                        doApiValidateApplyUrl(field.value);
-                    }}
-                    error={!!error}
-                  />
+                  <EventUTextarea {...field} disabled error={!!error} />
                 </EventUField>
               )}
             />
@@ -251,7 +257,7 @@ const EventWriteDetailPage = () => {
                           key={e.value}
                           label={e.label}
                           value={e.value}
-                          checked={String(e.value) === String(value)}
+                          selected={String(e.value) === String(value)}
                           error={!!error}
                           ref={i === 0 ? ref : undefined}
                         />
@@ -284,6 +290,16 @@ const EventWriteDetailPage = () => {
                     <EventUPhotoPicker
                       {...field}
                       isLoading={uploadImages.isPending}
+                      onChange={v => {
+                        if (!v) {
+                          setValue('eventImageFileId', defaultValues.eventImageFileId);
+                          setValue(
+                            'eventThumbnailImageFileId',
+                            defaultValues.eventThumbnailImageFileId,
+                          );
+                        }
+                        field.onChange(v);
+                      }}
                       onClick={async () => {
                         const base64 = await openCropBase64({ width: 720, height: 800 });
                         if (!base64) return;
@@ -429,11 +445,17 @@ const EventWriteDetailPage = () => {
             isExpanded={currentStep === 3}
             onClickHeader={handleClickCardHeader}>
             <Controller
-              name="keywordList"
+              name="keyword"
               control={control}
               render={({ field, fieldState: { error } }) => (
                 <EventUField title="이벤트 경품" light descLeft={error?.message} error={!!error}>
-                  <KeywordControl {...field} error={!!error} />
+                  <KeywordControl
+                    {...field}
+                    value={field.value}
+                    errorInput={error?.type === 'keyword-list-is-empty'}
+                    errorKeywordList={error?.type === 'includes-banword'}
+                    errorCandidateList={error?.type === 'category-is-not-selected'}
+                  />
                 </EventUField>
               )}
             />
@@ -441,16 +463,7 @@ const EventWriteDetailPage = () => {
               name="eventDtRange"
               control={control}
               render={({ field: { value, onChange, ref }, fieldState: { error } }) => (
-                <EventUField
-                  title="이벤트 기간"
-                  light
-                  descLeft={
-                    error &&
-                    (error.message ||
-                      (error as any).eventStartDt?.message ||
-                      (error as any).eventEndDt?.message)
-                  }
-                  error={!!error}>
+                <EventUField title="이벤트 기간" light descLeft={error?.message} error={!!error}>
                   <Box display="flex" gap="12px">
                     {msgService.isWebView && (
                       <>
@@ -459,9 +472,12 @@ const EventWriteDetailPage = () => {
                           selected={!!value.eventStartDt}
                           value={value.eventStartDt}
                           onClick={async () => {
+                            const selectedDate = value.eventStartDt || '';
+                            const enabledToDate = curFormValues.eventDtRange.eventEndDt || '';
+
                             const result = await openDatePicker({
-                              selectedDate: value.eventStartDt,
-                              enabledToDate: watchValues.eventDtRange?.eventEndDt,
+                              selectedDate,
+                              enabledToDate,
                             });
                             !!result
                               ? onChange({ ...value, eventStartDt: result })
@@ -475,16 +491,17 @@ const EventWriteDetailPage = () => {
                           selected={!!value.eventEndDt}
                           value={value.eventEndDt}
                           onClick={async () => {
+                            const selectedDate = value.eventEndDt || '';
+                            const enabledFromDate = dayjs
+                              .max(
+                                (dayjs(curFormValues.eventDtRange.eventStartDt, 'YYYY.MM.DD'),
+                                dateTimeUtils.today()),
+                              )
+                              .format('YYYY.MM.DD');
+
                             const result = await openDatePicker({
-                              selectedDate: value.eventEndDt,
-                              enabledFromDate: watchValues.eventDtRange?.eventStartDt
-                                ? dayjs
-                                    .max(
-                                      dayjs(watchValues.eventDtRange.eventStartDt),
-                                      dateTimeUtils.today(),
-                                    )!
-                                    .format()
-                                : dateTimeUtils.toDayYYYYMMDD(),
+                              selectedDate,
+                              enabledFromDate,
                             });
                             !!result ? onChange({ ...value, eventEndDt: result }) : onChange(value);
                           }}
@@ -550,7 +567,7 @@ const EventWriteDetailPage = () => {
                 </EventUField>
               )}
             />
-            {!!watchValues.eventAnnouncementTypeId && (
+            {!!curFormValues.eventAnnouncementTypeId && (
               <Controller
                 name="eventAnnouncementDt"
                 control={control}

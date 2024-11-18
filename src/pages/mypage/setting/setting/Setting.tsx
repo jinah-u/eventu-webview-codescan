@@ -1,4 +1,4 @@
-import { useModal } from 'hooks';
+import { useAppStorage, useModal } from 'hooks';
 import { MenuItem, MenuList } from './component/SettingMenu';
 import { styled } from '@mui/material';
 import { PostMessageService } from 'services';
@@ -15,17 +15,18 @@ const SettingPage = () => {
   const navigate = useCustomNavigate();
   const { openConfirm } = useModal(postMessageService);
   const memberService = new MemberService();
+  const { clearItem } = useAppStorage();
 
   const handleMovePage = (path: string) => {
     navigate(path);
   };
 
-  const handleMovePushPage = (path: string) => {
+  const handleMovePushPage = () => {
     postMessageService.postMessage({ type: 'open-push-setting', payload: {} });
   };
 
   const handleLogout = async () => {
-    let confirm = false;
+    let confirm;
     if (postMessageService.isWebView) {
       confirm =
         (await openConfirm({
@@ -49,6 +50,7 @@ const SettingPage = () => {
     }
 
     if (confirm) {
+      await clearItem();
       const payload = {};
       memberService.logout().finally(() => {
         localStorage.removeItem('accessToken');

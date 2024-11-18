@@ -1,6 +1,17 @@
 import Api from './api';
-import { MagazineCategory, MagazineItem, MagazineListRequest } from '../types/magazine';
-import { Page } from '../types/pagination';
+import { Magazine, Pagination } from 'types';
+
+interface PointHistory {
+  pointHistoryId: number;
+  pointTypeId: number;
+  pointTypeCode: number;
+  memberId: number;
+  occurrenceType: string;
+  point: number;
+  getScheduleDtm: string;
+  extinctScheduleDtm: string;
+  occurrenceDtm: string;
+}
 
 export interface InformationOfAttendance {
   attendanceCount: number;
@@ -8,6 +19,7 @@ export interface InformationOfAttendance {
   attendance3Days: boolean;
   attendance5Days: boolean;
   attendance7Days: boolean;
+  history?: PointHistory[];
 }
 
 export interface RecordHistoryRequest {
@@ -23,6 +35,7 @@ export interface InformationOfMission {
   event: Mission;
   feed: Mission;
   todayOfMission: Mission;
+  history?: PointHistory[];
 }
 interface FeedCheckResponse {
   feedCheck: boolean;
@@ -42,9 +55,9 @@ class BenefitService extends Api {
   requestMissionReward = async (request: RecordHistoryRequest) =>
     this.post<InformationOfMission, RecordHistoryRequest>('/mission/reward', request);
   checkViewFeedToday = async () => this.get<FeedCheckResponse>(`/feed/check`);
-  getMagazineList = async (params: MagazineListRequest) => {
+  getMagazineList = async (params: Magazine.ListRequest) => {
     const { page, perPage } = params;
-    const response = await this.get<Page<MagazineItem>>(
+    const response = await this.get<Pagination.Page<Magazine.Item>>(
       `/magazine?page=${page}&perPage=${perPage}`,
     );
     if (response.code === '000000') {
@@ -55,7 +68,7 @@ class BenefitService extends Api {
   };
 
   getMagazineById = async (magazineId: number) => {
-    const response = await this.get<MagazineItem>(`/magazine/${magazineId}`);
+    const response = await this.get<Magazine.Item>(`/magazine/${magazineId}`);
     if (response.code === '000000') {
       return response.result;
     } else {
@@ -63,8 +76,8 @@ class BenefitService extends Api {
     }
   };
 
-  getHomeMagazineList = async () => {
-    const response = await this.get<MagazineItem[]>(`/magazine/home`);
+  getHomeMagazineList = async (magazineCategoryId: number) => {
+    const response = await this.get<Magazine.Item[]>(`/magazine/home/${magazineCategoryId}`);
     if (response.code === '000000') {
       return response.result;
     } else {
@@ -73,7 +86,7 @@ class BenefitService extends Api {
   };
 
   getHomeMagazineCategories = async () => {
-    const response = await this.get<MagazineCategory[]>(`/magazine/home/category`);
+    const response = await this.get<Magazine.Category[]>(`/magazine/home/category`);
     if (response.code === '000000') {
       return response.result;
     } else {
@@ -83,7 +96,7 @@ class BenefitService extends Api {
 
   viewFeedTab = async () => {
     const response = await this.get<unknown>('/feed/view');
-    if (response.code === '000000') {
+    if (response.code === '000000' || response.code === '500110') {
       return true;
     } else {
       throw new Error(response.messages.join(', '));

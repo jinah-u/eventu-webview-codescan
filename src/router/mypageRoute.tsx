@@ -17,7 +17,22 @@ import AccountPhone from '../pages/mypage/setting/account/phone/Phone';
 import AccountWithdraw from '../pages/mypage/setting/account/withdraw/Withdraw';
 import MemberClass from '../pages/mypage/memberClass/MemberClass';
 import { CustomRouteObject } from './rootRouter';
-import { TERMS_CD, TERMS_CD_DATA } from 'constants/cs';
+import { TERMS_CD_DATA } from 'constants/cs';
+
+const getTermsDetailRoutes: () => CustomRouteObject[] = () =>
+  Object.entries(TERMS_CD_DATA).map(([_, terms]) => ({
+    path: `terms/${terms.termsCd}`,
+    element: <TermsDetail />,
+    routeEvent: {
+      path: `/terms/${terms.termsCd}`,
+      title: terms.termsTitle,
+      eventType: 'push',
+      direction: 'left',
+      leftBtn: { type: 'back' },
+      isHeader: true,
+      isBottomTab: false,
+    },
+  }));
 
 const mypageRoute: CustomRouteObject = {
   path: 'mypage',
@@ -208,58 +223,7 @@ const mypageRoute: CustomRouteObject = {
             isBottomTab: false,
           },
         },
-        {
-          path: `terms/${TERMS_CD.TERM_OF_USE}`,
-          element: <TermsDetail />,
-          routeEvent: {
-            path: `/terms/${TERMS_CD.TERM_OF_USE}`,
-            title: TERMS_CD_DATA[TERMS_CD.TERM_OF_USE].termsTitle,
-            eventType: 'push',
-            direction: 'left',
-            leftBtn: { type: 'back' },
-            isHeader: true,
-            isBottomTab: false,
-          },
-        },
-        {
-          path: `terms/${TERMS_CD.TERM_OF_PRIVACY}`,
-          element: <TermsDetail />,
-          routeEvent: {
-            path: `/terms/${TERMS_CD.TERM_OF_PRIVACY}`,
-            title: TERMS_CD_DATA[TERMS_CD.TERM_OF_PRIVACY].termsTitle,
-            eventType: 'push',
-            direction: 'left',
-            leftBtn: { type: 'back' },
-            isHeader: true,
-            isBottomTab: false,
-          },
-        },
-        {
-          path: `terms/${TERMS_CD.TERM_OF_MARKETING}`,
-          element: <TermsDetail />,
-          routeEvent: {
-            path: `/terms/${TERMS_CD.TERM_OF_MARKETING}`,
-            title: TERMS_CD_DATA[TERMS_CD.TERM_OF_MARKETING].termsTitle,
-            eventType: 'push',
-            direction: 'left',
-            leftBtn: { type: 'back' },
-            isHeader: true,
-            isBottomTab: false,
-          },
-        },
-        {
-          path: `terms/${TERMS_CD.TERM_OF_EVENT_WRITE}`,
-          element: <TermsDetail />,
-          routeEvent: {
-            path: `/terms/${TERMS_CD.TERM_OF_EVENT_WRITE}`,
-            title: TERMS_CD_DATA[TERMS_CD.TERM_OF_EVENT_WRITE].termsTitle,
-            eventType: 'push',
-            direction: 'left',
-            leftBtn: { type: 'back' },
-            isHeader: true,
-            isBottomTab: false,
-          },
-        },
+        ...getTermsDetailRoutes(),
         {
           path: 'withdraw',
           element: <AccountWithdraw />,

@@ -17,16 +17,11 @@ const eventTarget = new EventTarget();
 window.eventTarget = eventTarget;
 
 function App() {
-  const postMessageService = new PostMessageService();
-
   useEffect(() => {
+    const postMessageService = new PostMessageService();
     window.originalOpen = window.open;
     if (postMessageService.isWebView) {
-      window.open = (
-        url?: string | URL | undefined,
-        target?: string | undefined,
-        features?: string | undefined,
-      ): Window | null => {
+      window.open = (url?: string | URL | undefined): Window | null => {
         postMessageService.postMessage({ type: 'open-window', payload: { url } });
         return null;
       };
@@ -37,24 +32,6 @@ function App() {
     };
   }, []);
 
-  useEffect(() => {
-    /*const rootDiv = document.getElementById('root');
-    if (window?.Platform?.os === 'ios' && !!rootDiv) {
-      rootDiv.addEventListener('scroll', () => {
-        if (rootDiv.scrollTop < 0) {
-          !rootDiv.classList.contains('scroll-lock') && rootDiv.classList.add('scroll-lock');
-          postMessageService.postMessage({ type: 'disable-scroll', payload: {} });
-          window.eventTarget.addEventListener(
-            'enable-scroll',
-            () => {
-              rootDiv.classList.contains('scroll-lock') && rootDiv.classList.remove('scroll-lock');
-            },
-            { once: true },
-          );
-        }
-      });
-    }*/
-  }, []);
   return (
     <ThemeProvider theme={eventUTheme}>
       <RouterProvider router={router} />

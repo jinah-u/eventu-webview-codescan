@@ -1,20 +1,15 @@
-import React from 'react';
 import { styled } from '@mui/material';
 import { EventCard, InfiniteScroll } from '../../../components';
 import { useSearchParams } from 'react-router-dom';
-import { SearchOptions } from 'Search';
+import { Search } from 'types';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { SearchService } from '../../../services/searchService';
 import dayjs from 'dayjs';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import EventCardListSkeleton from '../../../components/skeletons/EventCardListSkeleton';
-
-interface SearchEventResultProps {
-  timestamp: number;
-}
+import searchStore from '../../../stores/search.store';
 
 const SearchResultListContainer = styled('div')({
-  marginTop: '102px',
   padding: '16px 20px 40px',
 });
 const ResultTitle = styled('div')(({ theme }) => ({
@@ -29,16 +24,18 @@ const ResultItemsWrapper = styled('div')({
   marginBottom: '16px',
 });
 
-const SearchEventResult = ({ timestamp }: SearchEventResultProps) => {
+const SearchEventResult = () => {
   const navigate = useCustomNavigate();
 
-  const [searchParams, setSearchParms] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
+
+  const { timestamp } = searchStore();
 
   const searchService = new SearchService();
 
   const searchEventResults = async (pageParam: number) => {
-    const searchOptions: SearchOptions = {
+    const searchOptions: Search.SearchOptions = {
       index: 'event',
       queryType: 'word',
       resultColumn: [
@@ -67,7 +64,10 @@ const SearchEventResult = ({ timestamp }: SearchEventResultProps) => {
 
   const eventResults = useInfiniteQuery({
     queryKey: ['searchEventResults', searchWordParam, timestamp],
-    queryFn: ({ pageParam, queryKey }) => searchEventResults(pageParam),
+    queryFn: async ({ pageParam, queryKey }) => {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      return searchEventResults(pageParam);
+    },
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;
@@ -105,7 +105,7 @@ const SearchEventResult = ({ timestamp }: SearchEventResultProps) => {
                     eventNm={eventData.event_nm}
                     participants={eventData.total_apply_member_cnt}
                     eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
-                    prizeList={eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []}
+                    prizeList={eventData.keyword_nms?.slice(1, -1).split('],[') || []}
                     eventApplyType={eventData.apply_type_id}
                     eventApplyPlatform={eventData.apply_platform_id}
                     onClick={() => goEventDetailPage(eventData.event_id)}

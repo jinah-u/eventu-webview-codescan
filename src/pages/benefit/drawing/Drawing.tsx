@@ -1,24 +1,21 @@
 import { List, ListItem, styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
-
 import { ReactComponent as PointIcon } from 'assets/icons/drawing_point.svg';
 import giftImg from 'assets/images/pages/gift2.png';
 import dayjs from 'dayjs';
 import { ExplainFooter, PointCard } from 'components';
-import PotinBottomSheet from './component/PotinBottomSheet';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import {
   useApplyDrawing,
   useGetDrawing,
   useGetDrawingWiningUnconfirmed,
-} from '../../../queries/useDrawingQuery';
-import usePointQuery from '../../../queries/usePointQuery';
-import { DrawingResponse } from '../../../types/drawing';
-import CompleteBottomSheet from './component/CompleteBottomSheet';
-import { PostMessageService } from '../../../services';
-import { useModal } from '../../../hooks';
-import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
-import { snackbarStore } from '../../../stores';
+} from 'queries/useDrawingQuery';
+import usePointQuery from 'queries/usePointQuery';
+import { Drawing as DrawingType } from 'types';
+import { PostMessageService } from 'services';
+import { useModal } from 'hooks';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import { snackbarStore } from 'stores';
 
 const Container = styled('div')`
   padding: 20px;
@@ -82,32 +79,21 @@ const Drawing = () => {
   const apply = useApplyDrawing();
   const { useGetCurrentHavePoint } = usePointQuery();
   const { data: myPoint, refetch: refetchHavePoint } = useGetCurrentHavePoint();
-  const [isOpenBottom, setIsOpenBottom] = useState(false);
-  const [isOpenComplete, setIsOpenComplete] = useState(false);
-  const [drawingItem, setDrawingItem] = useState<DrawingResponse>();
 
-  const openPointBottomSheet = (item: DrawingResponse) => {
-    setDrawingItem(item);
-    setIsOpenBottom(true);
-  };
-
-  const closePointBottomSheet = () => {
-    setIsOpenBottom(false);
-  };
-
-  const openComplete = (quantity: number) => {
-    if (!drawingItem) return;
-
+  const applyDrawing = (drawingId: number, quantity: number) => {
     apply
       .mutateAsync({
-        drawingId: drawingItem.drawingId,
+        drawingId: drawingId,
         applyQuantity: quantity,
       })
       .then(response => {
-        if (response.code !== '000000') {
-          openToSnackbar(response.messages.join('\n'));
+        if (response.code === '000000') {
+          postMessageService.postMessage({
+            type: 'open-point-card-complete',
+            payload: {},
+          });
         } else {
-          setIsOpenComplete(true);
+          openToSnackbar(response.messages.join('\n'));
         }
       })
       .finally(() => {
@@ -116,8 +102,33 @@ const Drawing = () => {
       });
   };
 
-  const closeComplete = () => {
-    setIsOpenComplete(false);
+  const applyListener = (e: Event) => {
+    const event = e as CustomEvent<{ drawingId: number; quantity: number }>;
+    const drawingId = event.detail.drawingId;
+    const quantity = event.detail.quantity;
+
+    applyDrawing(drawingId, quantity);
+  };
+
+  const openPointBottomSheet = (item: DrawingType.Response) => {
+    if (item.applyLimitQuantity <= item.totalApplyQuantity) {
+      openToSnackbar('이미 최대 응모 수를 초과했어요');
+      return;
+    }
+
+    if (item.applyPoint > myPoint.result.point) {
+      openToSnackbar('보유 포인트가 부족해요');
+      return;
+    }
+    window.eventTarget.removeEventListener('open-point-card', applyListener);
+    postMessageService.postMessage({
+      type: 'open-point-card',
+      payload: {
+        drawingId: item.drawingId,
+      },
+    });
+
+    window.eventTarget.addEventListener('open-point-card', applyListener, { once: true });
   };
 
   useEffect(() => {
@@ -159,7 +170,7 @@ const Drawing = () => {
             <div>원하는 경품을 응모해보세요!</div>
           </span>
           <span>
-            <img src={giftImg} style={{ height: '54px' }} />
+            <img src={giftImg} alt="경품 이미지" style={{ height: '54px' }} />
           </span>
         </SubTitle>
         <List>
@@ -168,7 +179,7 @@ const Drawing = () => {
               <PointCard
                 title={item.drawingNm}
                 nesesaryPoint={item.applyPoint}
-                numberOfApplied={item.applyLimitQuantity - item.totalApplyQuantity}
+                numberOfApplied={item.totalApplyQuantity}
                 numberOfWinners={item.quantity}
                 endDt={dayjs(item.endDtm * 1000)}
                 image={item.imgUrl}
@@ -209,7 +220,7 @@ const Drawing = () => {
             <>당첨자 선정은 추첨 방식으로 공정히 진행됩니다.</>,
             <>
               추첨 및 당첨자 안내는 마감일 기준 7일 이내에 당첨이력 조회 페이지를 통해 확인
-              가능하며,  미당첨일 시 당첨이력 조회 페이지에 노출되지 않습니다.
+              가능하며, 미당첨일 시 당첨이력 조회 페이지에 노출되지 않습니다.
             </>,
             <>
               당첨 상품이 5만 원을 초과하는 경우, 제세공과금(22%)은 당첨자 본인이 부담합니다.
@@ -230,17 +241,6 @@ const Drawing = () => {
           ]}
         />
       </Container>
-      <PotinBottomSheet
-        title={drawingItem?.drawingNm || ''}
-        myTotalPoint={myPoint?.result.point || 0}
-        maxApplyCnt={drawingItem?.applyLimitQuantity || 0}
-        totalApplyCnt={drawingItem?.totalApplyQuantity || 0}
-        applyPoint={drawingItem?.applyPoint || 0}
-        open={isOpenBottom}
-        onApply={openComplete}
-        onClose={closePointBottomSheet}
-      />
-      <CompleteBottomSheet open={isOpenComplete} onClose={closeComplete} />
     </>
   );
 };

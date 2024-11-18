@@ -1,4 +1,4 @@
-import { Event } from 'types/event';
+import { Event } from 'types';
 
 export const applyUrlFormDefaultValues: Event.Write.ApplyUrlFormValues = {
   eventApplyUrl: 'https://',
@@ -15,7 +15,7 @@ export const detailFormDefaultValues: Event.Write.DetailFormValues = {
   eventNm: '',
   eventHint: '',
   eventContent: '',
-  keywordList: [],
+  keyword: { keywordList: [], candidateList: [], candidate: undefined, inputValue: '' },
   eventDtRange: {
     eventStartDt: '',
     eventEndDt: '',

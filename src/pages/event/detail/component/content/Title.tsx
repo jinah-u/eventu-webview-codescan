@@ -1,10 +1,10 @@
 import { Container, styled } from '@mui/material';
-import EventDetailHeartLottie from 'assets/lotties/EventDetailHeartLottie';
+import HeartLottie from 'assets/lotties/HeartLottie';
 import { EventUTypography } from 'components';
 import useEventQuery from 'queries/useEventQuery';
 import { snackbarStore } from 'stores';
-import { Event } from 'types/event';
-import { dateTimeUtils } from 'utils';
+import Event from 'types/event';
+import { dateTimeUtils, parserUtils } from 'utils';
 import verifiedBadgeSrc from 'assets/images/pages/event/verified_badge.png';
 import { UseQueryResult } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -27,7 +27,7 @@ const S = {
       display: flex;
       gap: 4px;
     `,
-    Interests: styled(Container)`
+    Interest: styled(Container)`
       display: flex;
       gap: 4px;
       align-items: center;
@@ -38,11 +38,23 @@ const S = {
       display: inline-block;
       height: 20px;
       width: 20px;
+      margin-top: 2px;
     `,
     VerifiedBadgeIcon: styled('img')`
       height: 20px;
       width: 20px;
     `,
+    EventNm: styled('div')(({ theme }) => ({
+      ...theme.typography.heading3B,
+      color: theme.palette.black90.main,
+      // for ellipsis
+      display: '-webkit-box',
+      wordBreak: 'break-word',
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      WebkitLineClamp: 2,
+      WebkitBoxOrient: 'vertical',
+    })),
   },
   Dividers: {
     Vertical: styled('div')`
@@ -50,6 +62,9 @@ const S = {
       border-right: 2px solid ${({ theme }) => theme.palette.black8.main};
       margin: 4px 4px;
     `,
+  },
+  Texts: {
+    InterestCount: styled('span')(({ theme }) => ({ ...theme.typography.body2, lineHeight: 0 })),
   },
 };
 
@@ -85,21 +100,23 @@ const Title = ({ eventDetail }: TitleProps) => {
               {eventDetail.data.eventHost}
             </EventUTypography>
             <EventUTypography typographyKey="body2" colorKey="black90">
-              <S.Containers.Interests>
+              <S.Containers.Interest>
                 <S.Wrappers.HeartIcon onClick={onClickInterest}>
                   {shouldShowLottie ? (
-                    <EventDetailHeartLottie isPressed={interest.data.interestYn === 'Y'} />
+                    <HeartLottie filled={interest.data.interestYn === 'Y'} />
                   ) : (
                     <HeartIcon filled={interest.data.interestYn === 'Y'} />
                   )}
                 </S.Wrappers.HeartIcon>
-                {eventDetail.data.eventInterests}
-              </S.Containers.Interests>
+                <S.Texts.InterestCount>
+                  {parserUtils.toKiloString(eventDetail.data.eventInterests)}
+                </S.Texts.InterestCount>
+              </S.Containers.Interest>
             </EventUTypography>
           </S.Containers.TitleLine1>
           <S.Containers.TitleLine2>
             <EventUTypography typographyKey="heading3B" colorKey="black90">
-              {eventDetail.data.eventNm}
+              <S.Wrappers.EventNm>{eventDetail.data.eventNm}</S.Wrappers.EventNm>
             </EventUTypography>
           </S.Containers.TitleLine2>
           <S.Containers.TitleLine3>

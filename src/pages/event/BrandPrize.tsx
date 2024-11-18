@@ -1,18 +1,17 @@
-// TODO: 브랜드 경품 페이지 작업자 :강위찬 이나영
-import React, { useEffect, useState } from 'react';
-import { SearchService } from '../../services/searchService';
-import { SearchOptions, TabInfoItem } from 'Search';
+import { useEffect, useRef, useState } from 'react';
+import { SearchService } from 'services/searchService';
+import { Search } from 'types';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import ListTabs from '../../components/lists/ListTabs';
-import { InfiniteScroll } from '../../components';
+import ListTabs from 'components/lists/ListTabs';
+import { InfiniteScroll } from 'components';
 import { styled } from '@mui/material';
-import BrandPrizeItem from '../../components/lists/brandPrizeList/BrandPrizeItem';
+import BrandPrizeItem from 'components/lists/brandPrizeList/BrandPrizeItem';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import BaseBanner from '../../components/banners/BaseBanner';
+import BaseBanner from 'components/banners/BaseBanner';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { eventStore } from '../../stores';
+import { eventStore } from 'stores';
 import { useCheckSession } from 'queries/useMemberQuery';
-import BrandPrizeSkeleton from '../../components/skeletons/BrandPrizeSkeleton';
+import BrandPrizeSkeleton from 'components/skeletons/BrandPrizeSkeleton';
 
 const BrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -38,17 +37,19 @@ const BrandPrize = () => {
 
   const categoryId = Number(searchParams.get('categoryId')) || 0;
 
-  const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
-  const [timestamp, setTimestamp] = useState<number>(Date.now());
+  const [tabInfo, setTabInfo] = useState<Search.TabInfoItem[]>([{ text: '전체', value: 0 }]);
+  const [timestamp] = useState<number>(Date.now());
 
   const { keywordCategories } = eventStore();
 
   const searchService = new SearchService();
 
+  const listRef = useRef<HTMLDivElement>(null);
+
   // 스크롤 초기화
   useEffect(() => {
-    setTimeout(() => window.scrollTo(0, 0), 0);
-  }, [categoryId]);
+    if (listRef.current) listRef.current.scrollIntoView();
+  }, [categoryId, listRef]);
 
   // 탭바 제어
   useEffect(() => {
@@ -60,10 +61,10 @@ const BrandPrize = () => {
   }, [keywordCategories]);
 
   const searchBrandPrizes = async (pageParam: number) => {
-    const searchOptions: SearchOptions = {
+    const searchOptions: Search.SearchOptions = {
       index: 'keyword',
       queryType: 'brandPrize',
-      resultColumn: ['keyword_id', 'keyword_nm', 'thumbnail_img_url'],
+      resultColumn: ['keyword_id', 'keyword_nm', 'thumbnail_img_url', 'category_id'],
       timestamp: timestamp,
       categoryId: categoryId,
     };
@@ -76,7 +77,10 @@ const BrandPrize = () => {
 
   const brandPrizes = useInfiniteQuery({
     queryKey: ['brandPrizes', categoryId, timestamp],
-    queryFn: ({ pageParam, queryKey }) => searchBrandPrizes(pageParam),
+    queryFn: async ({ pageParam }) => {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      return searchBrandPrizes(pageParam);
+    },
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;
@@ -89,6 +93,7 @@ const BrandPrize = () => {
     },
     staleTime: 1000 * 60 * 10,
   });
+
   const { isLoading } = brandPrizes;
   const handleClickTab = (categoryId: number) => {
     webNavigate(`/event/brand-prize?categoryId=${categoryId}`);
@@ -99,16 +104,15 @@ const BrandPrize = () => {
   };
 
   return (
-    <BrandPrizeContainer>
+    <BrandPrizeContainer ref={listRef}>
       <BaseBanner
         bannerInfo={[
           {
             bannerId: 0,
             bannerNm: '',
             bannerTypeCd: '',
-            linkUrl: '/',
             orderNum: 0,
-            bannerImgUrl: 'https://dev-bimg.eventu.co.kr/images/banner/temp/temp2.png',
+            bannerImgUrl: 'https://dev-bimg.eventu.co.kr/images/banner/temp/temp2.png', // TODO
           },
         ]}
         ratio={{ x: 360, y: 124 }}
@@ -126,9 +130,13 @@ const BrandPrize = () => {
                   <BrandPrizeItem
                     key={brandPrizeData.keyword_id}
                     title={brandPrizeData.keyword_nm}
-                    image={brandPrizeData.thumbnail_img_url}
+                    image={
+                      brandPrizeData.thumbnail_img_url ||
+                      keywordCategories.find(
+                        ({ keywordCategoryId }) => keywordCategoryId === brandPrizeData.category_id,
+                      )?.categoryImageUrl
+                    }
                     onClick={() => handleClickBrandPrizeItem(brandPrizeData.keyword_id)}
-                    categoryId={categoryId}
                   />
                 );
               })}

@@ -1,18 +1,17 @@
-import { InformationOfPointState, PointHistory, PointType } from 'services/pointService';
+import { PointHistory, PointType } from 'services/pointService';
 import * as S from '../PointHistory.style';
-import { EventUList } from 'components';
-import DateTimeUtils from '../../../../utils/dateTimeUtils';
-import { Divider } from '@mui/material';
+import { InfiniteScroll } from 'components';
+import DateTimeUtils from 'utils/dateTimeUtils';
 import PointHistoryEmptyState from './PointHistoryEmptyState';
-
-interface PointHistoryListProps extends Pick<InformationOfPointState, 'pointHistoryList'> {
-  pointTypes: PointType[];
-}
+import { Divider } from '@mui/material';
+import PointHistoryListSkeleton from 'components/skeletons/PointHistoryListSkeleton';
+import usePointQuery from 'queries/usePointQuery';
 
 interface PointHistoryListItemProps {
   pointHistory: PointHistory;
   pointTypes: PointType[];
 }
+
 const PointHistoryListItem = ({
   pointHistory: { point, occurrenceType, occurrenceDtm, pointTypeCode },
   pointTypes,
@@ -35,19 +34,37 @@ const PointHistoryListItem = ({
   );
 };
 
-const PointHistoryList = ({ pointHistoryList, pointTypes }: PointHistoryListProps) => {
-  if (!pointHistoryList || pointHistoryList.length === 0) {
-    return <PointHistoryEmptyState />;
-  }
+const PointHistoryList = () => {
+  const { useGetPointTypes, useGetPointHistories } = usePointQuery();
+  const { data: pointTypes } = useGetPointTypes();
+  const pointHistoryList = useGetPointHistories();
+  const { data, isLoading } = pointHistoryList;
+
   return (
     <S.PointHistoryListContainer>
       <S.ListTitle>포인트 내역</S.ListTitle>
       <Divider style={{ margin: 0 }} />
-      <EventUList listType={'pointList'}>
-        {pointHistoryList.map((pointHistory, index) => (
-          <PointHistoryListItem key={index} pointHistory={pointHistory} pointTypes={pointTypes} />
-        ))}
-      </EventUList>
+      {isLoading ? (
+        <PointHistoryListSkeleton />
+      ) : (
+        <InfiniteScroll useInfiniteQueryResult={pointHistoryList}>
+          {data && data.pages[0].list.length > 0 ? (
+            data.pages.map((page, pageIdx) => (
+              <div key={`point-history-${pageIdx}`}>
+                {page.list.map((history, historyIdx) => (
+                  <PointHistoryListItem
+                    key={`${pageIdx}-${historyIdx}`}
+                    pointHistory={history}
+                    pointTypes={pointTypes.result}
+                  />
+                ))}
+              </div>
+            ))
+          ) : (
+            <PointHistoryEmptyState />
+          )}
+        </InfiniteScroll>
+      )}
     </S.PointHistoryListContainer>
   );
 };

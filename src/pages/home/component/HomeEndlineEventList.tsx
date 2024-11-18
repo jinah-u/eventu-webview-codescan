@@ -2,13 +2,14 @@ import EventCard from 'components/cards/EventCard';
 import { HomeList, HomeListHeader } from '../../../components/lists/homeList/HomeList';
 import { styled } from '@mui/material';
 import { useEffect, useState } from 'react';
-import { SearchEventResponse } from 'Search';
+import { Search } from 'types';
 import useSearchQuery from 'queries/useSearchQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import dayjs from 'dayjs';
 import { ReactComponent as HourglassIcon } from 'assets/icons/ico_hourglass.svg';
 import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
 import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
+import { parserUtils } from 'utils';
 
 const EventContents = styled('div')({
   display: 'grid',
@@ -24,7 +25,7 @@ const HomeEndlineEventList = () => {
 
   const { mutateAsync: search, isPending } = useSearchQuery.useGetSearchResultQuery();
   const [total, setTotal] = useState<number>(0);
-  const [eventList, setEventList] = useState<SearchEventResponse[]>();
+  const [eventList, setEventList] = useState<Search.SearchEventResponse[]>();
 
   useEffect(() => {
     search({
@@ -68,7 +69,7 @@ const HomeEndlineEventList = () => {
           <HomeListHeader
             title={
               <>
-                마감임박 이벤트 <Highlight>{Math.min(total, 9999)}</Highlight>건
+                마감임박 이벤트 <Highlight>{parserUtils.toLimitedString(total, 9999)}</Highlight>건
               </>
             }
             titleIcon={<HourglassIcon />}
@@ -102,13 +103,8 @@ const HomeEndlineEventList = () => {
                   image={thumbnail_img_url}
                   eventEndDt={event_end_dt ? dayjs.unix(event_end_dt) : dayjs()}
                   eventNm={event_nm || ''}
-                  // todo: get applicant count from search service
                   participants={total_apply_member_cnt || 0}
-                  prizeList={
-                    keyword_nms
-                      ? keyword_nms.split(',').map(nm => nm.substring(1, nm.length - 1))
-                      : []
-                  }
+                  prizeList={keyword_nms?.slice(1, -1).split('],[') || []}
                 />
               ),
             )}

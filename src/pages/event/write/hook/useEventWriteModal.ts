@@ -1,7 +1,7 @@
 import { eventUColor } from 'constants/colors';
 import { useModal } from 'hooks';
 import { PostMessageService } from 'services';
-import { Event } from 'types/event';
+import Event from 'types/event';
 import { dateTimeUtils } from 'utils';
 
 const useDetailFormModal = (service: PostMessageService) => {
@@ -107,7 +107,7 @@ const useDetailFormModal = (service: PostMessageService) => {
         ],
         btns: [
           { title: '취소', btnType: 'primaryOutline' },
-          { title: '확인', btnType: 'primaryFilled' },
+          { title: '등록하기', btnType: 'primaryFilled' },
         ],
       });
 

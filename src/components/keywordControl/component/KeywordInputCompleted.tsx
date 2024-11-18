@@ -1,7 +1,8 @@
 import { ReactComponent as CancelIcon } from 'assets/icons/ico_cancel.svg';
 import { styled } from '@mui/material';
+import { Keyword } from 'types';
 
-const Container = styled('div')`
+const Container = styled('div')<{ error?: boolean }>`
   display: flex;
   flex-direction: row-reverse;
   gap: 8px;
@@ -13,7 +14,8 @@ const Container = styled('div')`
   text-align: center;
   color: ${({ theme }) => theme.palette.black100.main};
   background-color: ${({ theme }) => theme.palette.white.main};
-  border: 1px solid ${({ theme }) => theme.palette.black20.main};
+  border: 1px solid
+    ${({ theme, error }) => (!error ? theme.palette.black20.main : theme.palette.red.main)};
 `;
 const CancelContainer = styled('div')`
   display: flex;
@@ -38,15 +40,16 @@ const SubTitleWrapper = styled('div')(({ theme }) => ({
 
 interface KeywordInputCompletedProps {
   keyword: Keyword.Keyword;
+  error?: boolean;
   onClickDelete: (keyword: Keyword.Keyword) => any;
 }
-const KeywordInputCompleted = ({ keyword, onClickDelete }: KeywordInputCompletedProps) => {
+const KeywordInputCompleted = ({ keyword, error, onClickDelete }: KeywordInputCompletedProps) => {
   const onClickCancel = () => {
     onClickDelete(keyword);
   };
 
   return (
-    <Container>
+    <Container error={error}>
       <CancelContainer>
         <CancelIcon width={20} height={20} onClick={onClickCancel} />
       </CancelContainer>

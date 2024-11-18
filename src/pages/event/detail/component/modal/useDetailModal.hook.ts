@@ -7,14 +7,14 @@ const useDetailModal = (service: PostMessageService) => {
   const openAlertNotFound = async () => {
     if (service.isWebView) {
       const result = await openAlert({
-        title: [{ content: '이벤트를 찾을 수 없었어요' }],
+        title: [{ content: '이벤트가 존재하지 않습니다' }],
         description: [],
         btns: [{ title: '확인', btnType: 'primaryFilled' }],
       });
 
       return result === 'pressConfirm';
     } else {
-      window.alert('이벤트를 찾을 수 없었어요');
+      window.alert('이벤트가 존재하지 않습니다');
       return true;
     }
   };

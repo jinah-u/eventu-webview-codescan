@@ -9,22 +9,29 @@ import useSearchQuery from 'queries/useSearchQuery';
 import { getSearchOption, getTopKeywordList, isKeywordEquals } from './helper';
 import { debounce } from '@mui/material';
 import { parserUtils } from 'utils';
-import { SearchKeywordResponse } from 'Search';
+import { Search, Keyword } from 'types';
+import { KeywordControlValue } from 'pages/event/write/schema';
 
 const KEYWORD_LIST_MAX_SIZE = 5;
 const SEARCH_DEBOUNCE_INTERVAL = 500;
 
 interface KeywordControlProps {
-  value: Keyword.Keyword[];
-  onChange?: (v: Keyword.Keyword[]) => any;
+  value: KeywordControlValue;
+  errorKeywordList?: boolean;
+  errorCandidateList?: boolean;
+  errorInput?: boolean;
+  onChange?: (value: KeywordControlValue) => any;
   onBlur?: () => any;
-  error?: boolean;
+  onClick?: () => any;
 }
 
 const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
-  ({ value, onChange, onBlur, error }, forwardedRef) => {
+  (
+    { value, errorKeywordList, errorCandidateList, errorInput, onChange, onClick, onBlur },
+    forwardedRef,
+  ) => {
     // 키워드 목록
-    const [keywordList, setKeywordList] = useState<Keyword.Keyword[]>(value);
+    const [keywordList, setKeywordList] = useState<Keyword.Keyword[]>(value.keywordList);
     // 선택된 후보 키워드
     const [candidate, setCandidate] = useState<Keyword.Keyword>();
     // 후보 키워드 목록
@@ -51,7 +58,7 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
           const result = await _search(searchOption);
           const resultList: Keyword.Keyword[] = result.result.hits.hits
             .map((el: any) => el._source)
-            .map((el: SearchKeywordResponse) => ({
+            .map((el: Search.SearchKeywordResponse) => ({
               keywordCategoryId: el.category_id,
               keywordCategoryNm: el.category_nm,
               keywordNm: el.keyword_nm,
@@ -154,9 +161,15 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
     }, [keywordList]);
 
     useEffect(() => {
-      onChange && onChange(keywordList);
-      onBlur && onBlur();
-    }, [keywordList, onBlur, onChange]);
+      if (onChange) {
+        if (
+          JSON.stringify(value) !==
+          JSON.stringify({ keywordList, candidateList, candidate, inputValue })
+        ) {
+          onChange({ keywordList, candidateList, candidate, inputValue });
+        }
+      }
+    }, [keywordList, candidateList, candidate, inputValue, onBlur, onChange, value]);
 
     /**
      * input의 show 상태가 변경되었을 때
@@ -184,7 +197,7 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
       // 2글자 미만은 검색 불가능
       if (!newValue || newValue.length < 2) {
         candidate && setCandidate(undefined);
-        candidateList.length > 0 && setCandidateList([]);
+        setCandidateList([]);
         return;
       }
 
@@ -206,12 +219,13 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
     };
 
     return (
-      <S.Container ref={forwardedRef} tabIndex={0}>
+      <S.Container ref={forwardedRef} tabIndex={0} onClick={onClick}>
         <S.KeywordListContainer ref={scrollRef}>
           {keywordList.map(k => (
             <KeywordInputCompleted
               key={`${k.keywordNm}${k.keywordCategoryId}`}
               keyword={k}
+              error={errorKeywordList}
               onClickDelete={handleClickDelete}
             />
           ))}
@@ -222,7 +236,7 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
               ref={inputRef}
               onChange={handleChangeInput}
               onBlur={handleBlurInput}
-              error={error}
+              error={errorInput}
               maxLength={30}
             />
           )}
@@ -230,8 +244,12 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
             <KeywordAddButton onClick={handleClickAddButton} />
           )}
         </S.KeywordListContainer>
-        {candidateList.length > 0 && (
-          <KeywordCandidateList list={candidateList} onChange={handleClickCandidate} />
+        {inputValue.length >= 2 && candidateList.length > 0 && (
+          <KeywordCandidateList
+            list={candidateList}
+            error={errorCandidateList}
+            onChange={handleClickCandidate}
+          />
         )}
       </S.Container>
     );

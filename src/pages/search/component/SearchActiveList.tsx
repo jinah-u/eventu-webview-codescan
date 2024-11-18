@@ -1,22 +1,20 @@
 import { styled } from '@mui/material';
 import { ReactComponent as SearchIcon } from 'assets/icons/ico_search.svg';
-import { IsShowProps, Keyword, SearchKeywordResponse } from 'Search';
+import { Search } from 'types';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import React from 'react';
 import TrackingService from '../../../services/trackingService';
+import searchStore from '../../../stores/search.store';
 
-interface SearchActiveListProps extends IsShowProps {
-  inputText: string;
-  matchKeywords: SearchKeywordResponse[];
-  setIsResearching: React.Dispatch<React.SetStateAction<boolean>>;
-  addRecentKeyword: (searchWord: string) => void;
+interface SearchActiveListProps extends Search.IsShowProps {
+  matchKeywords: Search.SearchKeywordResponse[];
 }
-interface KeywordLineWrapperProps extends Keyword {
+interface KeywordLineWrapperProps extends Search.Keyword {
   inputText: string;
   onClick: () => void;
 }
 
-const SearchActiveListWrapper = styled('div')<IsShowProps>(({ isShow }) => ({
+const SearchActiveListWrapper = styled('div')<Search.IsShowProps>(({ isShow }) => ({
   display: isShow ? 'block' : 'none',
   marginTop: '52px',
   padding: '20px 20px 0',
@@ -25,6 +23,7 @@ const KeywordLineWrapper = styled('button')({
   display: 'flex',
   alignItems: 'center',
   marginBottom: '16px',
+  width: '100%',
   backgroundColor: 'transparent',
   border: 'none',
 });
@@ -46,17 +45,19 @@ const HighLight = styled('span')(({ theme }) => ({
 }));
 
 const KeywordLine = ({ keyword, inputText, onClick }: KeywordLineWrapperProps) => {
-  const prefix = keyword.split(inputText)[0];
-  const suffix = keyword.replace(prefix + inputText, '');
+  const lowerKeyword = keyword.toLowerCase();
+  const lowerInput = inputText.toLowerCase();
+  const startIdx = lowerKeyword.indexOf(lowerInput);
+  const endIdx = startIdx + inputText.length - 1;
 
   return (
     <KeywordLineWrapper onClick={onClick}>
       <IconItem />
-      {keyword.includes(inputText) ? (
+      {startIdx >= 0 ? (
         <KeywordText>
-          {prefix}
-          <HighLight>{inputText}</HighLight>
-          {suffix}
+          {keyword.slice(0, startIdx)}
+          <HighLight>{keyword.slice(startIdx, endIdx + 1)}</HighLight>
+          {keyword.slice(endIdx + 1)}
         </KeywordText>
       ) : (
         <KeywordText>{keyword}</KeywordText>
@@ -65,18 +66,14 @@ const KeywordLine = ({ keyword, inputText, onClick }: KeywordLineWrapperProps) =
   );
 };
 
-const SearchActiveList = ({
-  inputText,
-  matchKeywords,
-  setIsResearching,
-  addRecentKeyword,
-  isShow,
-}: SearchActiveListProps) => {
+const SearchActiveList = ({ matchKeywords, isShow }: SearchActiveListProps) => {
   const navigate = useNavigate();
 
-  const [searchParams, setSearchParms] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
   const activeTab = Number(searchParams.get('activeTab')) || 0;
+
+  const { inputText, setIsResearching, addRecentKeyword } = searchStore();
 
   const trackingService = new TrackingService();
 

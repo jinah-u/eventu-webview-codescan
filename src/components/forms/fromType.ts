@@ -14,7 +14,7 @@ export interface EventUSelectProps extends EventUSelectStyleProps, ButtonProps {
   placeholder?: string;
 }
 
-export interface EventUInputProps extends EventUComponentStyleProps {}
+export interface EventUInputProps extends EventUComponentStyleProps, ComponentProps<'input'> {}
 
 export interface EventUTextareaProps extends EventUComponentStyleProps, TextareaAutosizeProps {}
 

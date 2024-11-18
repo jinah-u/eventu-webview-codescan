@@ -3,17 +3,22 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 import { CSSProperties, useState } from 'react';
 import { Swiper as SwiperType } from 'swiper/types';
 import { Autoplay } from 'swiper/modules';
-import { Banner } from 'types/banner';
+import { Banner } from 'types';
 import { PostMessageService } from 'services';
 import { usePostMessage } from 'hooks';
 
 export interface BaseBannerProps {
   ratio?: { x: number; y: number };
-  bannerInfo?: Banner[];
+  bannerInfo?: Banner.Common[];
   style?: CSSProperties;
+  isAllowEmpty?: boolean;
 }
 
-const BaseBanner = ({ ratio, bannerInfo, style }: BaseBannerProps) => {
+const EmptyBanner = (props: { ratio?: { x: number; y: number } }) => (
+  <S.Image ratio={props.ratio} isLoading />
+);
+
+const BaseBanner = ({ ratio, bannerInfo, style, isAllowEmpty }: BaseBannerProps) => {
   const service = new PostMessageService();
   const { externalBrowser } = usePostMessage(service);
 
@@ -23,6 +28,10 @@ const BaseBanner = ({ ratio, bannerInfo, style }: BaseBannerProps) => {
   const onSlideChange = (swiper: SwiperType) => setPage(swiper.realIndex);
 
   const handleClick = (link: string) => {
+    if (link.length === 0) {
+      return;
+    }
+
     const isExternalLink = link.startsWith('http');
 
     if (isExternalLink) {
@@ -38,24 +47,31 @@ const BaseBanner = ({ ratio, bannerInfo, style }: BaseBannerProps) => {
 
   return (
     <S.Container style={style}>
-      {!!bannerInfo && (
-        <Swiper onSlideChange={onSlideChange} loop autoplay={{ delay: 3000 }} modules={[Autoplay]}>
-          {bannerInfo.map(info => (
-            <SwiperSlide key={info.bannerId}>
-              <S.Image
-                ratio={ratio}
-                src={info.bannerImgUrl}
-                onClick={() => handleClick(info.linkUrl)}
-              />
-            </SwiperSlide>
-          ))}
-          {!!total && total > 1 && (
-            <S.Pagination>
-              {page + 1}/{total}
-            </S.Pagination>
-          )}
-        </Swiper>
-      )}
+      {!!bannerInfo &&
+        (isAllowEmpty && bannerInfo.length === 0 ? (
+          <EmptyBanner ratio={ratio} />
+        ) : (
+          <Swiper
+            onSlideChange={onSlideChange}
+            loop
+            autoplay={{ delay: 3000 }}
+            modules={[Autoplay]}>
+            {bannerInfo.map(info => (
+              <SwiperSlide key={info.bannerId}>
+                <S.Image
+                  ratio={ratio}
+                  src={info.bannerImgUrl}
+                  onClick={() => info.linkUrl && handleClick(info.linkUrl)}
+                />
+              </SwiperSlide>
+            ))}
+            {!!total && total > 1 && (
+              <S.Pagination>
+                {page + 1}/{total}
+              </S.Pagination>
+            )}
+          </Swiper>
+        ))}
       {!bannerInfo && <S.Image ratio={ratio} isLoading />}
     </S.Container>
   );

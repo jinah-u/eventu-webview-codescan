@@ -1,7 +1,7 @@
 import { styled } from '@mui/material';
 import React, { useState } from 'react';
 import DefaultHiddenCard from './DefaultHiddenCard';
-import { HiddenCardItem } from '../../../types/feed';
+import { Feed } from 'types';
 import LottieHiddenCard from './LottieHiddenCard';
 import usePostMessageHook from '../../../hooks/usePostMessage.hook';
 import { PostMessageService } from '../../../services';
@@ -9,9 +9,9 @@ import { useGetFeedBanner } from '../../../queries/useBannerrQuery';
 import { snackbarStore } from '../../../stores';
 
 interface HiddenCardProps {
-  hiddenCard: HiddenCardItem;
-  hiddenCardDatas: { [p: string]: HiddenCardItem };
-  setHiddenCardDatas: React.Dispatch<React.SetStateAction<{ [p: string]: HiddenCardItem }>>;
+  hiddenCard: Feed.HiddenCardItem;
+  hiddenCardDatas: { [p: string]: Feed.HiddenCardItem };
+  setHiddenCardDatas: React.Dispatch<React.SetStateAction<{ [p: string]: Feed.HiddenCardItem }>>;
   activeIndex: number;
   scrollDirection: 'up' | 'down' | null;
   swiperRef: React.MutableRefObject<any>;
@@ -39,20 +39,19 @@ const HiddenCard = ({
   activeIndex,
   scrollDirection,
   swiperRef,
-  index,
 }: HiddenCardProps) => {
   const [point, setPoint] = useState(0);
   const service = new PostMessageService();
   const { externalBrowser } = usePostMessageHook(service);
   const feedBanner = useGetFeedBanner();
   const { openToSnackbar } = snackbarStore();
-  const { id, color, isGavePoint, isShow } = hiddenCard;
+  const { id, color, isGavePoint, point: receivePoint } = hiddenCard;
 
-  const changeHiddenCardData = (isGetPoint: boolean) => {
+  const changeHiddenCardData = (isGetPoint: boolean, point?: number) => {
     const newHiddenCardData = { ...hiddenCardDatas };
     let unShowingNum = 0;
 
-    const newItem = (item: HiddenCardItem) => {
+    const newItem = (item: Feed.HiddenCardItem) => {
       if (item.isGavePoint && item.id < id) unShowingNum++;
 
       return {
@@ -65,6 +64,7 @@ const HiddenCard = ({
             ? false
             : item.isShow,
         isGavePoint: isGetPoint && item.id === id,
+        point: !!point && item.id === id ? point : 0,
       };
     };
 
@@ -91,7 +91,7 @@ const HiddenCard = ({
           if (feedBanner.result.pointApplyOverYn === 'Y') {
             setPoint(feedBanner.result.point);
             toastMsg = `히든 카드 발견! ${feedBanner.result.point}P 적립되었어요`;
-            changeHiddenCardData(true);
+            changeHiddenCardData(true, feedBanner.result.point);
           } else {
             toastMsg = `오늘 적립할 수 있는 포인트를 모두 받았어요`;
             changeHiddenCardData(false);
@@ -119,7 +119,7 @@ const HiddenCard = ({
     <HiddenCardWrapper>
       <HiddenCardContainer onClick={handleMoveToUrl}>
         {isGavePoint ? (
-          <LottieHiddenCard color={color} point={point} />
+          <LottieHiddenCard color={color} point={point || receivePoint} />
         ) : (
           <DefaultHiddenCard color={color} />
         )}

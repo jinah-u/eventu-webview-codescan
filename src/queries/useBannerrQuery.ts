@@ -1,8 +1,8 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import MemberService from 'services/memberService';
-import { ModifyProfile, Report } from 'types/member';
-import FileService from 'services/fileService';
-import { ImageFileRequest } from '../types/ImageFile';
+// import MemberService from 'services/memberService';
+// import { ModifyProfile, Report } from 'types/member';
+// import FileService from 'services/fileService';
+// import { ImageFileRequest } from '../types/ImageFile';
 import BannerService from '../services/bannerService';
 
 const bannerService = new BannerService();

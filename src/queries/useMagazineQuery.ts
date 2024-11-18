@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { MagazineListRequest } from '../types/magazine';
+import { Magazine } from 'types';
 import benefitQueryKeys from './queryKeys/benefitQueryKeys';
 
-const useGetMagazineList = (params: MagazineListRequest) => {
+const useGetMagazineList = (params: Magazine.ListRequest) => {
   return useQuery({ ...benefitQueryKeys.getMagazineList(params) });
 };
 
@@ -10,8 +10,8 @@ const useGetMagazineById = (magazineId: number) => {
   return useQuery({ ...benefitQueryKeys.getMagazineById(magazineId) });
 };
 
-const useGetHomeMagazineList = () => {
-  return useQuery({ ...benefitQueryKeys.getHomeMagazineList() });
+const useGetHomeMagazineList = (magazineCategoryId: number) => {
+  return useQuery({ ...benefitQueryKeys.getHomeMagazineList(magazineCategoryId) });
 };
 
 const useGetHomeMagazineCategories = () => {

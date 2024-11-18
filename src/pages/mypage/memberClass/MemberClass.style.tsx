@@ -79,9 +79,9 @@ type MemberClassHighlight = {
 export const ClassGridItemBox = styled('button')<MemberClassHighlight & { url: string }>(
   ({ theme, active, current, url }) => ({
     aspectRatio: 1,
-    border: 'none',
+    outline: 'none',
     background: `center / contain url(${url})`,
-    outline: `1.5px solid ${
+    border: `1.5px solid ${
       active
         ? theme.palette.brand50.main
         : current
@@ -94,6 +94,7 @@ export const ClassGridItemBox = styled('button')<MemberClassHighlight & { url: s
     alignItems: 'center',
     justifyContent: 'end',
     padding: 0,
+    isolation: 'isolate',
   }),
 );
 export const UpperImgBox = styled('div')({
@@ -120,7 +121,7 @@ export const ClassGridItemLv = styled('div')<MemberClassHighlight>(
       : current
         ? theme.palette.brand40.main
         : theme.palette.black8.main,
-    borderRadius: '0 0 20px 20px',
+    borderRadius: '0 0 16px 16px',
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',

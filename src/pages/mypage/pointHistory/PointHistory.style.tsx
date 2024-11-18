@@ -1,6 +1,8 @@
 import { styled } from '@mui/material';
 
-export const Container = styled('div')(() => ({}));
+export const Container = styled('div')(() => ({
+  height: '101vh',
+}));
 export const PointParts = styled('div')(() => ({
   display: 'grid',
   gap: 20,

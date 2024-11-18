@@ -1,35 +1,56 @@
-import { QnaStatus, QnaStatusCd, QnaWrite, Terms, TermsCd } from 'types/cs';
+import { CS } from 'types';
 
 export const TERMS_CD = {
-  TERM_OF_USE: '302001',
-  TERM_OF_PRIVACY: '302002',
-  TERM_OF_EVENT_WRITE: '302010',
-  TERM_OF_MARKETING: '302004',
+  TERM_OF_USE: '302001', // 통합
+  TERM_OF_PRIVACY_COLLECT_AND_USE: '302002', // 통합
+  TERM_OF_PRIVACY_FOR_3RD_PARTY_TRANSFER: '302003', // 통합
+  TERM_OF_MARKETING: '302004', // 통합
+  TERM_OF_PRIVACY_POLICY: '302006', // APP
+  TERM_OF_EVENT_WRITE: '302010', // APP
+  TERM_OF_PRIVACY_QNA_FOR_3RD_PART_TRANSFER: '302011', // APP
 } as const;
 
-export const TERMS_CD_DATA: { [key in TermsCd]: Terms } = {
+export const TERMS_CD_DATA: Record<CS.TermsCd, CS.Terms> = {
   '302001': {
     termsCd: '302001',
-    termsTitle: '서비스 이용약관',
+    termsTitle: '서비스 통합 이용약관',
     requiredYn: 'Y',
     displayYn: 'Y',
   },
   '302002': {
     termsCd: '302002',
-    termsTitle: '개인정보처리방침',
+    termsTitle: '개인정보 수집 및 이용 동의',
+    requiredYn: 'Y',
+    displayYn: 'Y',
+  },
+  '302003': {
+    termsCd: '302003',
+    termsTitle: '개인정보의 제 3자 제공 동의',
+    requiredYn: 'Y',
+    displayYn: 'Y',
+  },
+  '302004': {
+    termsCd: '302004',
+    termsTitle: '마케팅 정보 수신 동의',
     requiredYn: 'Y',
     displayYn: 'Y',
   },
   '302010': {
     termsCd: '302010',
-    termsTitle: '이벤트 작성 등록 약관',
+    termsTitle: '이벤트 글쓰기 등록 약관',
+    requiredYn: 'Y',
+    displayYn: 'Y',
+  },
+  '302011': {
+    termsCd: '302011',
+    termsTitle: '개인정보 수집 및 이용 동의', // 1:1 문의
     requiredYn: 'N',
     displayYn: 'Y',
   },
-  '302004': {
-    termsCd: '302004',
-    termsTitle: '마케팅정보수신동의',
-    requiredYn: 'Y',
+  '302006': {
+    termsCd: '302006',
+    termsTitle: '개인정보처리방침',
+    requiredYn: 'N',
     displayYn: 'Y',
   },
 };
@@ -40,7 +61,7 @@ export const QNA_STATUS_CD = {
   REJECTED: '301003',
 } as const;
 
-export const QNA_STATUS_CD_DATA: { [key in QnaStatusCd]: QnaStatus } = {
+export const QNA_STATUS_CD_DATA: Record<CS.QnaStatusCd, CS.QnaStatus> = {
   '301001': {
     qnaStatusCd: '301001',
     label: '답변대기',
@@ -55,7 +76,7 @@ export const QNA_STATUS_CD_DATA: { [key in QnaStatusCd]: QnaStatus } = {
   },
 } as const;
 
-export const qnaWriteDefaultValues: QnaWrite = {
+export const qnaWriteDefaultValues: CS.QnaWrite = {
   questionTitle: '',
   questionContent: '',
   categoryId: 0,

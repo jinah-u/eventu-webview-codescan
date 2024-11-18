@@ -4,9 +4,12 @@ import { useState } from 'react';
 import { styled } from '@mui/material';
 import { List, ExpandableItem } from 'components/lists/settingList/SettingList';
 import { dateTimeUtils } from 'utils';
+import InnerHtmlContainer from 'components/containers/InnerHtmlContainer';
 
 const S = {
-  Container: styled('div')``,
+  Container: styled('div')`
+    padding-bottom: 1px;
+  `,
   Title: styled('div')`
     display: flex;
     flex-direction: column;
@@ -52,7 +55,9 @@ const NoticePage = () => {
                     </S.Title>
                   }
                   content={
-                    <S.Content dangerouslySetInnerHTML={{ __html: noticeContent }}></S.Content>
+                    <S.Content>
+                      <InnerHtmlContainer html={noticeContent} />
+                    </S.Content>
                   }
                   isExpanded={noticeId === activeItemId}
                   onClick={() => setActiveItemId(activeItemId === noticeId ? 0 : noticeId)}

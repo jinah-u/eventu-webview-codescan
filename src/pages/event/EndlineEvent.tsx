@@ -1,22 +1,21 @@
-// TODO: 마감임박 이벤트 페이지 작업자 : 이나영
-import ListTabs from '../../components/lists/ListTabs';
-import EventUTypography from '../../components/typography/EventUTypography';
+import ListTabs from 'components/lists/ListTabs';
+import EventUTypography from 'components/typography/EventUTypography';
 import { styled } from '@mui/material';
-import React, { useEffect, useState } from 'react';
-import { SearchService } from '../../services/searchService';
-import { SearchOptions, TabInfoItem } from 'Search';
+import { useEffect, useRef, useState } from 'react';
+import { SearchService } from 'services/searchService';
+import { Search } from 'types';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { EventCard, InfiniteScroll } from '../../components';
 import dayjs from 'dayjs';
-import NoEventContainer from '../../components/lists/NoEventContainer';
+import NoEventContainer from 'components/lists/NoEventContainer';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import BaseBanner from '../../components/banners/BaseBanner';
-import { useCheckSession, useCheckSessionWithoutIntercept } from '../../queries/useMemberQuery';
-import { useGetBanner } from '../../queries/useBannerrQuery';
+import BaseBanner from 'components/banners/BaseBanner';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { eventStore } from '../../stores';
-import EventCardListSkeleton from '../../components/skeletons/EventCardListSkeleton';
-import TopBannerSkeleton from '../../components/skeletons/TopBannerSkeleton';
+import { eventStore } from 'stores';
+import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
+import TopBannerSkeleton from 'components/skeletons/TopBannerSkeleton';
+import { useCheckSession } from 'queries/useMemberQuery';
+import endlineTopBanner from 'assets/images/banners/endline_top_banner.png';
 
 const EndlineEventContainer = styled('div')(({ theme }) => ({
   minHeight: '100vh',
@@ -38,26 +37,28 @@ const EventItemsWrapper = styled('div')({
 });
 
 const EndlineEvent = () => {
-  const checkSession = useCheckSession(true);
-  const isLogin = !checkSession.isLoading && !checkSession.isError;
-  const { data: bannerData } = useGetBanner('201007', isLogin, !checkSession.isLoading);
+  // 로그인 여부 확인
+  useCheckSession(true);
+
   const navigate = useCustomNavigate();
   const [searchParams] = useSearchParams();
   const webNavigate = useNavigate();
 
   const applyTypeId = Number(searchParams.get('applyTypeId')) || 0;
 
-  const [tabInfo, setTabInfo] = useState<TabInfoItem[]>([{ text: '전체', value: 0 }]);
-  const [timestamp, setTimestamp] = useState<number>(Date.now());
+  const [tabInfo, setTabInfo] = useState<Search.TabInfoItem[]>([{ text: '전체', value: 0 }]);
+  const [timestamp] = useState<number>(Date.now());
 
   const { applyTypes } = eventStore();
 
   const searchService = new SearchService();
 
+  const listRef = useRef<HTMLDivElement>(null);
+
   // 스크롤 초기화
   useEffect(() => {
-    setTimeout(() => window.scrollTo(0, 0), 0);
-  }, [applyTypeId]);
+    if (listRef.current) listRef.current.scrollIntoView();
+  }, [applyTypeId, listRef]);
 
   // 탭바 제어
   useEffect(() => {
@@ -71,7 +72,7 @@ const EndlineEvent = () => {
   }, [applyTypes]);
 
   const searchEndlineEvents = async (pageParam: number) => {
-    const searchOptions: SearchOptions = {
+    const searchOptions: Search.SearchOptions = {
       index: 'event',
       queryType: 'endlineEvent',
       resultColumn: [
@@ -90,20 +91,24 @@ const EndlineEvent = () => {
       timestamp: timestamp,
       applyTypeId: applyTypeId,
     };
+    const start = pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10;
     return searchService.getInfinitySearchResults({
       ...searchOptions,
-      start: pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10,
-      size: pageParam === 1 ? 20 : 10,
+      start: start,
+      size: pageParam === 1 ? 20 : start === 9990 ? 9 : 10,
     });
   };
 
   const endlineEvents = useInfiniteQuery({
     queryKey: ['endlineEvents', applyTypeId, timestamp],
-    queryFn: ({ pageParam, queryKey }) => searchEndlineEvents(pageParam),
+    queryFn: async ({ pageParam, queryKey }) => {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      return searchEndlineEvents(pageParam);
+    },
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;
-      const totalPageLength = totalCnt <= 20 ? 1 : Math.ceil(totalCnt / 10);
+      const totalPageLength = totalCnt <= 20 ? 1 : Math.ceil(Math.min(totalCnt, 9999) / 10) - 1;
       if (totalPageLength > pages.length) {
         return pages.length + 1;
       } else {
@@ -122,7 +127,7 @@ const EndlineEvent = () => {
   };
 
   return (
-    <EndlineEventContainer>
+    <EndlineEventContainer ref={listRef}>
       {isLoading ? (
         <TopBannerSkeleton />
       ) : (
@@ -132,9 +137,8 @@ const EndlineEvent = () => {
               bannerId: 0,
               bannerNm: '',
               bannerTypeCd: '',
-              linkUrl: '/',
               orderNum: 0,
-              bannerImgUrl: 'https://dev-bimg.eventu.co.kr/images/banner/temp/temp.gif',
+              bannerImgUrl: endlineTopBanner,
             },
           ]}
           ratio={{ x: 360, y: 124 }}
@@ -143,8 +147,8 @@ const EndlineEvent = () => {
       <TitleWrapper>
         <EventUTypography typographyKey="body1B" colorKey="black90">
           <EventUTypography typographyKey="body1B" colorKey="brand50">
-            {endlineEvents.data?.pages[0].total.value || 0}건
-          </EventUTypography>{' '}
+            {Math.min(endlineEvents.data?.pages[0].total.value, 9999) || 0}건
+          </EventUTypography>
           이벤트
         </EventUTypography>
       </TitleWrapper>
@@ -166,7 +170,7 @@ const EndlineEvent = () => {
                         eventNm={eventData.event_nm}
                         participants={eventData.total_apply_member_cnt}
                         eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
-                        prizeList={eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []}
+                        prizeList={eventData.keyword_nms?.slice(1, -1).split('],[') || []}
                         eventApplyType={eventData.apply_type_id}
                         eventApplyPlatform={eventData.apply_platform_id}
                         onClick={() => goEventDetailPage(eventData.event_id)}

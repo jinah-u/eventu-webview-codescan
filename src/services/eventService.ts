@@ -1,8 +1,7 @@
-import { Event } from 'types/event';
-import Api from './api';
 import dayjs from 'dayjs';
+import { Event, Pagination } from 'types';
 import { dateTimeUtils } from 'utils';
-import { Page } from 'types/pagination';
+import Api from './api';
 
 class EventService extends Api {
   constructor() {
@@ -63,11 +62,20 @@ class EventService extends Api {
 
   // 이벤트 등록
   requestRegisterEvent = async (values: Event.Write.DetailFormValues) => {
-    const eventHint = values.eventHint ? values.eventHint : undefined;
+    const {
+      eventNm,
+      eventContent,
+      eventApplyUrl,
+      eventApplyTypeId,
+      eventApplyPlatformId,
+      keyword,
+      eventHost,
+    } = values;
     const eventImageFileId = values.eventImageFileId ? values.eventImageFileId : undefined;
     const eventThumbnailImageFileId = values.eventThumbnailImageFileId
       ? values.eventThumbnailImageFileId
       : undefined;
+    const eventHint = values.eventHint ? values.eventHint : undefined;
     const eventStartDt = dayjs(values.eventDtRange.eventStartDt, 'YYYY.MM.DD').unix();
     const eventEndDt = dayjs(values.eventDtRange.eventEndDt, 'YYYY.MM.DD').unix();
     const eventAnnouncementTypeId = values.eventAnnouncementTypeId
@@ -76,9 +84,10 @@ class EventService extends Api {
     const eventAnnouncementDt = values.eventAnnouncementDt
       ? dayjs(values.eventAnnouncementDt, 'YYYY.MM.DD').unix()
       : undefined;
+    const keywordList = keyword.keywordList;
 
     const data: Event.Request.Register = {
-      ...values,
+      // ...values,
       eventHint,
       eventImageFileId,
       eventThumbnailImageFileId,
@@ -86,6 +95,13 @@ class EventService extends Api {
       eventEndDt,
       eventAnnouncementTypeId,
       eventAnnouncementDt,
+      eventApplyUrl,
+      eventNm,
+      eventContent,
+      eventHost,
+      eventApplyTypeId,
+      eventApplyPlatformId,
+      keywordList,
     };
 
     const { result, code, messages } = await this.post<
@@ -111,11 +127,20 @@ class EventService extends Api {
 
   // 이벤트 수정
   requestModifyEvent = async (eventId: number, values: Event.Write.DetailFormValues) => {
-    const eventHint = values.eventHint ? values.eventHint : undefined;
+    const {
+      eventNm,
+      eventContent,
+      eventApplyUrl,
+      eventApplyTypeId,
+      eventApplyPlatformId,
+      keyword,
+      eventHost,
+    } = values;
     const eventImageFileId = values.eventImageFileId ? values.eventImageFileId : undefined;
     const eventThumbnailImageFileId = values.eventThumbnailImageFileId
       ? values.eventThumbnailImageFileId
       : undefined;
+    const eventHint = values.eventHint ? values.eventHint : undefined;
     const eventStartDt = dayjs(values.eventDtRange.eventStartDt, 'YYYY.MM.DD').unix();
     const eventEndDt = dayjs(values.eventDtRange.eventEndDt, 'YYYY.MM.DD').unix();
     const eventAnnouncementTypeId = values.eventAnnouncementTypeId
@@ -124,9 +149,9 @@ class EventService extends Api {
     const eventAnnouncementDt = values.eventAnnouncementDt
       ? dayjs(values.eventAnnouncementDt, 'YYYY.MM.DD').unix()
       : undefined;
+    const keywordList = keyword.keywordList;
 
     const data: Event.Request.Modify = {
-      ...values,
       eventHint,
       eventImageFileId,
       eventThumbnailImageFileId,
@@ -134,6 +159,13 @@ class EventService extends Api {
       eventEndDt,
       eventAnnouncementTypeId,
       eventAnnouncementDt,
+      eventApplyUrl,
+      eventNm,
+      eventContent,
+      eventHost,
+      eventApplyTypeId,
+      eventApplyPlatformId,
+      keywordList,
     };
 
     const { result, code, messages } = await this.put<null, Event.Request.Modify>(
@@ -158,7 +190,7 @@ class EventService extends Api {
 
   // 이벤트 링크 이동(응모하기) 이력 조회
   requestGetEventLinkHistory = async (eventId: number) => {
-    const { result, code, messages } = await this.get<Page<Event.Response.LinkHistory>>(
+    const { result, code, messages } = await this.get<Pagination.Page<Event.Response.LinkHistory>>(
       `/${eventId}/link-history`,
     );
     if (code !== '000000') {
@@ -215,9 +247,22 @@ class EventService extends Api {
     return result;
   };
 
+  // 이벤트 관심 조회 (다 건)
   requestGetEventInterestList = async (eventIds: number[]) => {
     const { result, code, messages } = await this.get<Event.Response.Interest[]>(
       `interest?eventIds=${eventIds}`,
+    );
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
+    return result;
+  };
+
+  // 이벤트 관심 수 조회 (다 건)
+  requestGetEventInterestCountList = async (eventIds: number[]) => {
+    const { result, code, messages } = await this.get<Event.Response.InterestCount[]>(
+      `interest/count?eventIds=${eventIds}`,
     );
     if (code !== '000000') {
       throw new Error(messages.join(', '));
@@ -258,6 +303,14 @@ class EventService extends Api {
       data,
     );
     if (code !== '000000') {
+      /**
+       * 200112: 검수된 이벤트는 신고 불가
+       * https://www.notion.so/datau/04-00-a47e11d9c24243c69954d46d713ce589?pvs=4#138fdd70e86c80479799d6aa4e5b49aa
+       */
+      if (code === '200112') {
+        return result;
+      }
+
       throw new Error(messages.join(', '));
     }
 
@@ -266,7 +319,7 @@ class EventService extends Api {
 
   // 사용자 작성 목록 조회
   requestGetMemberWriteEventList = async (memberId: number, page: number) => {
-    const { result, code, messages } = await this.get<Page<Event.Response.List>>(
+    const { result, code, messages } = await this.get<Pagination.Page<Event.Response.List>>(
       `member/${memberId}?page=${page}&perPage=10`,
     );
     if (code !== '000000') {
@@ -278,8 +331,8 @@ class EventService extends Api {
 
   // 마이 이벤트 - 관심 목록 조회
   requestGetMyInterestEventList = async (page: number) => {
-    const { result, code, messages } = await this.get<Page<Event.Response.List>>(
-      `member/my/interest?page=${page}&perPage=10`,
+    const { result, code, messages } = await this.get<Pagination.Page<Event.Response.List>>(
+      `member/my/interest?page=${page}&perPage=${page === 1000 ? 9 : 10}`,
     );
     if (code !== '000000') {
       throw new Error(messages.join(', '));
@@ -290,8 +343,8 @@ class EventService extends Api {
 
   // 마이 이벤트 - 응모 목록 조회
   requestGetMyApplyEventList = async (page: number) => {
-    const { result, code, messages } = await this.get<Page<Event.Response.List>>(
-      `member/my/apply?page=${page}&perPage=10`,
+    const { result, code, messages } = await this.get<Pagination.Page<Event.Response.List>>(
+      `member/my/apply?page=${page}&perPage=${page === 1000 ? 9 : 10}`,
     );
     if (code !== '000000') {
       throw new Error(messages.join(', '));
@@ -302,8 +355,8 @@ class EventService extends Api {
 
   // 마이 이벤트 - 작성 목록 조회
   requestGetMyWriteEventList = async (page: number) => {
-    const { result, code, messages } = await this.get<Page<Event.Response.List>>(
-      `member/my?page=${page}&perPage=10`,
+    const { result, code, messages } = await this.get<Pagination.Page<Event.Response.List>>(
+      `member/my?page=${page}&perPage=${page === 1000 ? 9 : 10}`,
     );
     if (code !== '000000') {
       throw new Error(messages.join(', '));
@@ -330,7 +383,12 @@ class EventService extends Api {
       eventHint: detail.eventHint || '',
       eventContent: detail.eventContent || '',
       // step3
-      keywordList: detail.keywordList || [],
+      keyword: {
+        keywordList: [...detail.keywordList],
+        candidateList: [],
+        candidate: undefined,
+        inputValue: '',
+      },
       eventDtRange: {
         eventStartDt: detail.eventStartDt
           ? dateTimeUtils.YYYYMMDD(dayjs.unix(detail.eventStartDt))

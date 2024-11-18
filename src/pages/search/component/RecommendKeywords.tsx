@@ -2,13 +2,14 @@ import { styled } from '@mui/material';
 import { EventUChip } from '../../../components';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import useSearchQuery from '../../../queries/useSearchQuery';
-import { RecommendKeyword } from 'Search';
+import { Search } from 'types';
 import TrackingService from '../../../services/trackingService';
+import dayjs from 'dayjs';
+import dateTimeUtils from '../../../utils/dateTimeUtils';
+import searchStore from '../../../stores/search.store';
 
 interface RecommendKeywordsProps {
   noSearchResult?: boolean;
-  setIsResearching: React.Dispatch<React.SetStateAction<boolean>>;
-  addRecentKeyword: (searchWord: string) => void;
 }
 interface RecommendKeywordProps {
   keyword: string;
@@ -37,18 +38,21 @@ const RecommendKeywordChip = ({ keyword, onClick }: RecommendKeywordProps) => (
   </div>
 );
 
-const RecommendKeywords = ({
-  noSearchResult,
-  setIsResearching,
-  addRecentKeyword,
-}: RecommendKeywordsProps) => {
+const RecommendKeywords = ({ noSearchResult }: RecommendKeywordsProps) => {
   const navigate = useNavigate();
 
-  const [searchParams, setSearchParms] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
   const activeTab = Number(searchParams.get('activeTab')) || 0;
 
-  const recommendKeywords = useSearchQuery.useGetRecommendKeywords();
+  const todayNineAm = dayjs().set('hour', 9).set('minute', 0).set('second', 0);
+  const isBefore = dayjs().isBefore(todayNineAm);
+
+  const { setIsResearching, addRecentKeyword } = searchStore();
+
+  const recommendKeywords = useSearchQuery.useGetRecommendKeywords(
+    dateTimeUtils.dashedYYYYMMDD(todayNineAm.add(isBefore ? -1 : 0, 'day')),
+  );
   const trackingService = new TrackingService();
 
   const handleMoveToResult = (searchWord: string) => {
@@ -61,28 +65,31 @@ const RecommendKeywords = ({
   };
 
   return (
-    <>
-      <RecommendKeywordsHeader>
-        {!!noSearchResult ? (
-          <>
-            혹시 이런 <Highlight>경품</Highlight>은 어떠신가요?
-          </>
-        ) : (
-          <>
-            많은 사람들이 찾고 있는 <Highlight>추천경품</Highlight>이에요!
-          </>
-        )}
-      </RecommendKeywordsHeader>
-      <KeywordChipsWrapper>
-        {recommendKeywords.data?.map((keyword: RecommendKeyword) => (
-          <RecommendKeywordChip
-            key={keyword.recommendKeywordId}
-            keyword={keyword.keywordNm}
-            onClick={() => handleMoveToResult(keyword.keywordNm)}
-          />
-        ))}
-      </KeywordChipsWrapper>
-    </>
+    !!recommendKeywords?.data &&
+    recommendKeywords?.data?.length > 0 && (
+      <>
+        <RecommendKeywordsHeader>
+          {!!noSearchResult ? (
+            <>
+              혹시 이런 <Highlight>경품</Highlight>은 어떠신가요?
+            </>
+          ) : (
+            <>
+              많은 사람들이 찾고 있는 <Highlight>추천경품</Highlight>이에요!
+            </>
+          )}
+        </RecommendKeywordsHeader>
+        <KeywordChipsWrapper>
+          {recommendKeywords.data?.map((keyword: Search.RecommendKeyword) => (
+            <RecommendKeywordChip
+              key={keyword.recommendKeywordId}
+              keyword={keyword.keywordNm}
+              onClick={() => handleMoveToResult(keyword.keywordNm)}
+            />
+          ))}
+        </KeywordChipsWrapper>
+      </>
+    )
   );
 };
 

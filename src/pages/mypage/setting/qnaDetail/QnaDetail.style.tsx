@@ -7,6 +7,27 @@ export const ContentContainer = styled('div')`
   padding: 20px;
   margin-bottom: 64px;
 `;
-export const FooterContainer = styled(FixedBottomContainer)(({ theme }) => ({
+
+export const AnswerContent = styled('div')(({ theme }) => ({
+  ...theme.typography.body1,
+  color: theme.palette.black90.main,
   backgroundColor: theme.palette.black2.main,
+  border: `1px solid ${theme.palette.black20.main}`,
+  borderRadius: 12,
+  padding: 16,
+  p: {
+    padding: 0,
+    margin: 0,
+  },
+}));
+
+export const FooterContainer = styled(FixedBottomContainer)(({ theme }) => ({
+  backgroundColor: theme.palette.white.main,
+}));
+
+export const AnswerStatus = styled('div')(({ theme }) => ({
+  ...theme.typography.body1B,
+  color: theme.palette.black30.main,
+  padding: '16px 0px',
+  textAlign: 'center',
 }));

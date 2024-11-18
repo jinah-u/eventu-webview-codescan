@@ -1,11 +1,4 @@
-import {
-  MenuButton,
-  MenuDivider,
-  MenuItem,
-  MenuList,
-  MenuText,
-  MenuWrapper,
-} from '../setting/component/SettingMenu';
+import { MenuButton, MenuItem, MenuList, MenuWrapper } from '../setting/component/SettingMenu';
 import { styled } from '@mui/material';
 import { eventUColor } from '../../../../constants/colors';
 import { ReactComponent as KakaoIcon } from 'assets/icons/ico_sns_kakao.svg';
@@ -42,6 +35,10 @@ const EmailText = styled('div')`
   font-style: normal;
   font-weight: 400;
   line-height: 24px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: calc(100% - 100px);
 `;
 
 const SNSIcon = styled('div')`

@@ -8,11 +8,12 @@ import { RadioGroup, styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
 import { EventUBtn, EventUInput, EventURadio } from 'components';
 import { useForm } from 'react-hook-form';
-import { Report } from 'types/member';
+import { Member } from 'types';
 import { useEffect } from 'react';
 import { PostMessageService } from 'services';
 import { useModal } from 'hooks';
 import { FixedBottomContainer } from 'components/containers/FixedContainer';
+// import {snackbarStore} from "../../../../stores";
 
 const Container = styled('div')`
   background: ${eventUColor.black2};
@@ -68,16 +69,17 @@ const AuthorReport = () => {
   const { openConfirm, openAlert } = useModal(messageService);
   const memberId = Number(params.memberId);
   const { data } = useGetMemberProfile(memberId);
-  const { data: selections, isSuccess } = useGetReportSelections();
+  const { data: selections } = useGetReportSelections();
   const report = useReportMember();
+  // const { openToSnackbar } = snackbarStore();
   const {
     register,
     handleSubmit,
-    formState: { errors, isValid },
+    formState: { isValid },
     setValue,
     watch,
     trigger,
-  } = useForm<Report>({
+  } = useForm<Member.Report>({
     mode: 'onChange',
     defaultValues: {
       reportMemberId: memberId,
@@ -87,13 +89,21 @@ const AuthorReport = () => {
 
   const selectedId = watch('selectionId');
 
-  const onSubmit = async (data: Report) => {
+  const onSubmit = async (data: Member.Report) => {
     let confirm = false;
     if (messageService.isWebView) {
       confirm =
         (await openConfirm({
           title: [],
-          description: [{ content: '해당 사용자를 신고하시겠어요?' }],
+          description: [
+            {
+              content: '해당 사용자를 신고하시겠어요?',
+              fontSize: '18px',
+              color: eventUColor.black90,
+              fontFamily: 'Noto Sans KR',
+              fontWeight: '700',
+            },
+          ],
           btns: [
             { title: '취소', btnType: 'primaryOutline' },
             { title: '확인', btnType: 'primaryFilled' },
@@ -122,7 +132,15 @@ const AuthorReport = () => {
         if (messageService.isWebView) {
           openAlert({
             title: [],
-            description: [{ content: '신고 접수가 완료되었어요.' }],
+            description: [
+              {
+                content: '신고 접수가 완료되었어요.',
+                fontSize: '18px',
+                color: eventUColor.black90,
+                fontFamily: 'Noto Sans KR',
+                fontWeight: '700',
+              },
+            ],
             btns: [{ title: '확인', btnType: 'primaryFilled' }],
           }).then(res => {
             if (res === 'pressConfirm') {
@@ -182,6 +200,7 @@ const AuthorReport = () => {
                   key={`input-text-${item.selectionId}`}
                   placeholder="신고 사유를 입력하세요"
                   maxLength={30}
+                  style={{ width: '100%' }}
                 />
               )}
             </>

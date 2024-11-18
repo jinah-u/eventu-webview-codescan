@@ -1,28 +1,102 @@
 import { Chip, ChipProps, styled } from '@mui/material';
-import { PropsWithChildren } from 'react';
-type ChipType = 'filled' | 'outlined';
-interface ChipStyleProps extends ChipProps {
-  error?: boolean;
-}
-export interface EventUChipProps extends Omit<ChipProps, 'variant'> {
-  chiptype: ChipType;
-  error?: boolean;
-}
-const ChipStyle = styled(({ error, ...props }: ChipStyleProps) => <Chip {...props}></Chip>)(
-  ({ theme, error, variant }) => ({
-    ...theme.typography.body3,
-    color: variant === 'filled' ? theme.palette.black70.main : theme.palette.black40.main,
-    background: variant === 'filled' ? theme.palette.black2.main : 'white',
-    ':focus': {
-      color: variant === 'filled' ? theme.palette.black70.main : theme.palette.black100.main,
-      background: variant === 'filled' ? theme.palette.black2.main : theme.palette.common.white,
-      borderColor: theme.palette.brand50.main,
+import { eventUColor } from 'constants/colors';
+import { CSSProperties } from 'react';
+
+type ChipType = 'filled' | 'filled2' | 'outlined';
+type ChipStyle = {
+  default: CSSProperties;
+  pressed?: CSSProperties;
+  selected?: CSSProperties;
+  disabled?: CSSProperties;
+  error?: CSSProperties;
+};
+
+const chipStyles: Record<ChipType, ChipStyle> = {
+  filled: {
+    default: {
+      color: eventUColor.black70,
+      backgroundColor: eventUColor.black2,
+      border: `1px solid ${eventUColor.black2}`,
     },
-    border: `1px solid ${error ? theme.palette.red.main : variant === 'filled' ? theme.palette.black2.main : theme.palette.black20.main}`,
-  }),
-);
-const EventUChip = ({ chiptype, ...props }: PropsWithChildren<EventUChipProps>) => (
-  <ChipStyle variant={chiptype} {...props} />
-);
+    pressed: {
+      color: eventUColor.brand50,
+      backgroundColor: eventUColor.white,
+      border: `1px solid ${eventUColor.brand50}`,
+    },
+    selected: {
+      color: eventUColor.brand50,
+      backgroundColor: eventUColor.white,
+      border: `1px solid ${eventUColor.brand50}`,
+    },
+    disabled: {
+      color: eventUColor.black20,
+      backgroundColor: eventUColor.black4,
+      border: `1px solid ${eventUColor.black4}`,
+    },
+    error: {
+      color: eventUColor.red50,
+      backgroundColor: eventUColor.white,
+      border: `1px solid ${eventUColor.red50}`,
+    },
+  },
+  filled2: {
+    default: {
+      color: eventUColor.brand50,
+      backgroundColor: eventUColor.white,
+      boxShadow: `0px 0px 4px 0px rgba(0, 0, 0, 0.15)`,
+    },
+    pressed: {
+      color: eventUColor.brand50,
+      backgroundColor: eventUColor.brand5,
+    },
+  },
+  outlined: {
+    default: {
+      color: eventUColor.black40,
+      backgroundColor: eventUColor.white,
+      border: `1px solid ${eventUColor.black20}`,
+    },
+    pressed: {
+      color: eventUColor.black100,
+      backgroundColor: eventUColor.white,
+      border: `1px solid ${eventUColor.brand50}`,
+    },
+    selected: {
+      color: eventUColor.black100,
+      backgroundColor: eventUColor.white,
+      border: `1px solid ${eventUColor.brand50}`,
+    },
+    disabled: {
+      color: eventUColor.black70,
+      backgroundColor: eventUColor.white,
+      border: `1px solid ${eventUColor.black2}`,
+    },
+    error: {
+      color: eventUColor.black20,
+      backgroundColor: eventUColor.white,
+      border: `1px solid ${eventUColor.black20}`,
+    },
+  },
+};
+
+interface EventUChipProps extends Omit<ChipProps, 'variant'> {
+  chiptype: ChipType;
+  selected?: boolean;
+  disabled?: boolean;
+  error?: boolean;
+  disablePointerEvent?: boolean;
+}
+
+const EventUChip = styled(Chip, {
+  shouldForwardProp: prop => !['error', 'disablePointerEvent'].includes(prop as string),
+})<EventUChipProps>(({ theme, chiptype, selected, disabled, error, disablePointerEvent }) => ({
+  ...theme.typography.body3,
+  ...chipStyles[chiptype].default,
+  ...(() => selected && chipStyles[chiptype]?.selected)(),
+  ...(() => disabled && chipStyles[chiptype]?.disabled)(),
+  ...(() => error && chipStyles[chiptype]?.error)(),
+  // ':hover': chipStyles[chiptype]?.pressed, // fixme
+  pointerEvents: disablePointerEvent ? 'none' : 'auto',
+}));
 
 export default EventUChip;

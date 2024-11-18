@@ -1,20 +1,17 @@
-import React from 'react';
 import { styled } from '@mui/material';
-import { InfiniteScroll } from '../../../components';
+import { InfiniteScroll } from 'components';
 import SearchBrandPrizeItem from '../component/SearchBrandPrizeItem';
 import { useSearchParams } from 'react-router-dom';
-import { SearchOptions } from 'Search';
+import { Search } from 'types';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { SearchService } from '../../../services/searchService';
-import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
-import SearchBrandSkeleton from '../../../components/skeletons/SearchBrandSkeleton';
-
-interface SearchKeywordResultProps {
-  timestamp: number;
-}
+import { SearchService } from 'services/searchService';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import SearchBrandSkeleton from 'components/skeletons/SearchBrandSkeleton';
+import searchStore from '../../../stores/search.store';
+import { eventStore } from 'stores';
 
 const SearchResultListContainer = styled('div')({
-  marginTop: '102px',
+  // marginTop: '102px',
   padding: '16px 20px 40px',
 });
 const ResultTitle = styled('div')(({ theme }) => ({
@@ -29,16 +26,19 @@ const ResultItemsWrapper = styled('div')({
   marginBottom: '36px',
 });
 
-const SearchKeywordResult = ({ timestamp }: SearchKeywordResultProps) => {
+const SearchKeywordResult = () => {
   const navigate = useCustomNavigate();
 
-  const [searchParams, setSearchParms] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord');
+
+  const { timestamp } = searchStore();
+  const { keywordCategories } = eventStore();
 
   const searchService = new SearchService();
 
   const searchBrandPrizeResults = async (pageParam: number) => {
-    const searchOptions: SearchOptions = {
+    const searchOptions: Search.SearchOptions = {
       index: 'keyword',
       queryType: 'word',
       resultColumn: ['category_id', 'category_nm', 'keyword_id', 'keyword_nm', 'thumbnail_img_url'],
@@ -54,7 +54,10 @@ const SearchKeywordResult = ({ timestamp }: SearchKeywordResultProps) => {
 
   const brandPrizeResults = useInfiniteQuery({
     queryKey: ['searchBrandPrizeResults', searchWordParam, timestamp],
-    queryFn: ({ pageParam, queryKey }) => searchBrandPrizeResults(pageParam),
+    queryFn: async ({ pageParam, queryKey }) => {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      return searchBrandPrizeResults(pageParam);
+    },
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;
@@ -90,7 +93,12 @@ const SearchKeywordResult = ({ timestamp }: SearchKeywordResultProps) => {
                     key={brandPrizeData.keyword_id}
                     categoryNm={brandPrizeData.category_nm}
                     keywordNm={brandPrizeData.keyword_nm}
-                    thumbnailImgUrl={brandPrizeData.thumbnail_img_url}
+                    thumbnailImgUrl={
+                      brandPrizeData.thumbnail_img_url ||
+                      keywordCategories.find(
+                        ({ keywordCategoryId }) => keywordCategoryId === brandPrizeData.category_id,
+                      )?.categoryImageUrl
+                    }
                     onClick={() => goBrandPrizeDetailPage(brandPrizeData.keyword_id)}
                   />
                 );

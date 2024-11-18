@@ -1,7 +1,6 @@
 import mmsNoticeImage from 'assets/images/pages/mms_notice.png';
 import { Box, Container, styled, List, ListItem } from '@mui/material';
 import { eventUColor } from 'constants/colors';
-import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import {
   useConfirmDrawingWining,
   useGetDrawingWiningList,
@@ -13,14 +12,6 @@ import WinningEmptyState from './WinningEmptyState';
 
 const WinningHistoryContainer = styled(Container)`
   position: absolute;
-`;
-
-const MmsNoticeImg = styled('img')`
-  width: 100%;
-  height: 88px;
-  position: absolute;
-  z-index: -1;
-  right: 9px;
 `;
 
 const Header = styled(Box)`
@@ -45,21 +36,6 @@ const HeaderText = styled('div')`
   font-style: normal;
   font-weight: 700;
   line-height: 24px;
-`;
-
-const Footer = styled(Box)`
-  color: ${eventUColor.black50};
-  font-family: 'Noto Sans KR';
-  text-align: center;
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 24px;
-  background-color: ${eventUColor.white};
-  position: fixed;
-  bottom: 0;
-  padding: 20px;
-  width: 100%;
 `;
 
 const ProductImage = styled('img')`
@@ -98,7 +74,6 @@ const ProductWrapper = styled(Box)`
 
 const ProductList = styled(List)`
   padding-top: 88px;
-  padding-bottom: 80px;
 `;
 
 const ProductListItem = styled(ListItem)`
@@ -107,12 +82,11 @@ const ProductListItem = styled(ListItem)`
 `;
 
 const WinningList = () => {
-  const navigate = useCustomNavigate();
   const { data, isLoading } = useGetDrawingWiningList();
   const confirmWining = useConfirmDrawingWining();
 
   const handleClickItem = (winingId: number) => {
-    navigate(`/benefit/drawing/winning/${winingId}`);
+    window.open(`/benefit/drawing/winning/${winingId}`);
   };
 
   useEffect(() => {
@@ -153,7 +127,6 @@ const WinningList = () => {
         </HeaderText>
       </Header>
       {renderContent()}
-      <Footer>최대 50개까지만 조회 가능해요</Footer>
     </WinningHistoryContainer>
   );
 };

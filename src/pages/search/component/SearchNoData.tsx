@@ -3,25 +3,22 @@ import { Divider, styled } from '@mui/material';
 import RecommendKeywords from './RecommendKeywords';
 import noResultImg from 'assets/images/list/no_result_search.png';
 import React from 'react';
-import { IsShowProps } from 'Search';
+import { Search } from 'types';
+import searchStore from '../../../stores/search.store';
 
-interface SearchNoDataProps extends IsShowProps {
+interface SearchNoDataProps extends Search.IsShowProps {
   noMatchKeyword?: boolean;
   noSearchResult?: boolean;
-  recentKeywords: string[];
-  setRecentKeywords: React.Dispatch<React.SetStateAction<string[]>>;
-  setIsResearching: React.Dispatch<React.SetStateAction<boolean>>;
-  addRecentKeyword: (searchWord: string) => void;
 }
 interface NoResultItemProps {
   noSearchResult: boolean | undefined;
 }
 
-const SearchNoDataContainer = styled('div')<IsShowProps>(({ isShow }) => ({
+const SearchNoDataContainer = styled('div')<Search.IsShowProps>(({ isShow }) => ({
   display: isShow ? 'block' : 'none',
   marginTop: '52px',
   padding: '20px 20px 0',
-  height: 'calc(100vh - 52px)',
+  // height: 'calc(100vh - 52px)',
   backgroundColor: 'white',
 }));
 const NoResultImgWrapper = styled('div')<{ isWithText: boolean }>(({ isWithText }) => ({
@@ -48,35 +45,20 @@ const NoResultItem = ({ noSearchResult }: NoResultItemProps) => (
   </>
 );
 
-const SearchNoData = ({
-  noMatchKeyword,
-  noSearchResult,
-  recentKeywords,
-  setRecentKeywords,
-  setIsResearching,
-  addRecentKeyword,
-  isShow,
-}: SearchNoDataProps) => {
+const SearchNoData = ({ noMatchKeyword, noSearchResult, isShow }: SearchNoDataProps) => {
+  const { recentKeywords } = searchStore();
+
   return (
     <SearchNoDataContainer isShow={isShow}>
       {noMatchKeyword || noSearchResult || recentKeywords?.length === 0 ? (
         <NoResultItem noSearchResult={noSearchResult} />
       ) : (
         <>
-          <RecentKeywords
-            recentKeywords={recentKeywords}
-            setRecentKeywords={setRecentKeywords}
-            setIsResearching={setIsResearching}
-            addRecentKeyword={addRecentKeyword}
-          />
+          <RecentKeywords />
           <Divider style={{ marginTop: 0 }} />
         </>
       )}
-      <RecommendKeywords
-        noSearchResult={noSearchResult}
-        setIsResearching={setIsResearching}
-        addRecentKeyword={addRecentKeyword}
-      />
+      <RecommendKeywords noSearchResult={noSearchResult} />
     </SearchNoDataContainer>
   );
 };

@@ -1,3 +1,4 @@
+import Platform from './platform';
 declare global {
   interface Window {
     /**
@@ -10,10 +11,6 @@ declare global {
     ReactNativeWebView: { postMessage: (message: string) => void };
     injectObjectJson: () => string;
     eventTarget: EventTarget;
-    /**
-     * 페이지 이동 시 전달된 state 객체
-     */
-    __eventuLocationState__: any;
 
     originalOpen: typeof window.open;
     open: (

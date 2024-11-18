@@ -1,7 +1,6 @@
 import { createQueryKeys } from '@lukemorales/query-key-factory';
 import BenefitService from 'services/benefitService';
-import { MagazineListRequest } from '../../types/magazine';
-import dayjs from 'dayjs';
+import { Magazine } from 'types';
 
 const service = new BenefitService();
 
@@ -18,7 +17,7 @@ const benefitQueryKeys = createQueryKeys('benefit', {
     queryKey: ['benefit', 'checkViewFeedToday'],
     queryFn: async () => await service.checkViewFeedToday(),
   }),
-  getMagazineList: (params: MagazineListRequest) => ({
+  getMagazineList: (params: Magazine.ListRequest) => ({
     queryKey: ['benefit', 'getMagazineList', params],
     queryFn: async () => await service.getMagazineList(params),
   }),
@@ -26,9 +25,9 @@ const benefitQueryKeys = createQueryKeys('benefit', {
     queryKey: ['benefit', 'getMagazineById', magazineId],
     queryFn: async () => await service.getMagazineById(magazineId),
   }),
-  getHomeMagazineList: () => ({
-    queryKey: ['benefit', 'getHomeMagazineList'],
-    queryFn: async () => await service.getHomeMagazineList(),
+  getHomeMagazineList: (magazineCategoryId: number) => ({
+    queryKey: ['benefit', 'getHomeMagazineList', magazineCategoryId],
+    queryFn: async () => await service.getHomeMagazineList(magazineCategoryId),
   }),
   getHomeMagazineCategories: () => ({
     queryKey: ['benefit', 'getHomeMagazineCategories'],

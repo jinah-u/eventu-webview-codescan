@@ -7,10 +7,11 @@ import { ReactComponent as PenIcon } from 'assets/icons/ico_pen.svg';
 import { useRef, useState } from 'react';
 import { EventService } from 'services/eventService';
 import { snackbarStore } from 'stores';
-import { Event } from 'types/event';
+import { Event } from 'types';
 import { useCustomNavigate } from '../../../../../hooks/useCustomNavigate';
 import useEventQuery from 'queries/useEventQuery';
 import { FixedTopContainer } from 'components/containers/FixedContainer';
+import { parserUtils } from 'utils';
 
 const S = {
   BackIcon: styled(ArrowLeftIcon)(() => ({})),
@@ -69,8 +70,10 @@ const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
       return openToSnackbar(ex.message);
     }
 
-    const detailFormValues = eventService.convertToFormValues(detail);
-    navigate(`/event/${detail.eventId}/modify`, { state: { detailFormValues } });
+    const initValues = eventService.convertToFormValues(detail);
+    navigate(
+      `/event/${detail.eventId}/write/apply-url?initValues=${parserUtils.encode(initValues)}`,
+    );
   };
 
   const handleClickReport = () => {
@@ -78,6 +81,10 @@ const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
 
     if (isReportedEvent.data!.reportYn === 'Y') {
       return openToSnackbar('이미 신고 접수된 게시글이에요');
+    }
+
+    if (eventDetail.data!.verifyYn === 'Y') {
+      return openToSnackbar('이벤트 검수가 완료된 게시물은 신고할 수 없어요');
     }
 
     navigate(`/event/${eventDetail.data!.eventId}/report`);
