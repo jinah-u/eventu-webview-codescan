@@ -4,7 +4,7 @@ import { HomeList, HomeListHeader } from 'components/lists/homeList/HomeList';
 import useKeywordQuery from 'queries/useKeywordQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { HomeRoundedButton } from './button/HomeRoundedButton';
-import { ReactComponent as ThumbupIcon } from 'assets/icons/ico_thumbup_heart.svg';
+import { ReactComponent as EyesIcon } from 'assets/icons/ico_eyes.svg';
 import { HomeBrandPrizeSkeleton } from 'components/skeletons/HomeBrandPrizeSkeleton';
 import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
 
@@ -33,7 +33,7 @@ const HomeInterestPrizeList = () => {
       )}
       {!isLoading && data && (
         <HomeList>
-          <HomeListHeader title="내가 관심있는 브랜드/경품" titleIcon={<ThumbupIcon />} />
+          <HomeListHeader title="내가 관심있는 브랜드/경품" titleIcon={<EyesIcon />} />
           <S.Content>
             {data.map(({ keywordNm, thumbnailImageUrl, keywordId }) => (
               <BrandPrizeItem

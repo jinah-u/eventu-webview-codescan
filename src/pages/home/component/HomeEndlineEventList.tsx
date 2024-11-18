@@ -6,7 +6,7 @@ import { SearchEventResponse } from 'Search';
 import useSearchQuery from 'queries/useSearchQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import dayjs from 'dayjs';
-import { ReactComponent as ClockIcon } from 'assets/icons/ico_clock.svg';
+import { ReactComponent as HourglassIcon } from 'assets/icons/ico_hourglass.svg';
 import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
 import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
 
@@ -71,7 +71,7 @@ const HomeEndlineEventList = () => {
                 마감임박 이벤트 <Highlight>{Math.min(total, 9999)}</Highlight>건
               </>
             }
-            titleIcon={<ClockIcon />}
+            titleIcon={<HourglassIcon />}
             link="이벤트 보러가기"
             onClickLink={() => navigate(`/event/endline`)}
           />

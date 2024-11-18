@@ -1,7 +1,7 @@
 import { styled } from '@mui/material';
 import MagazineCard from 'components/cards/MagazineCard';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import { ReactComponent as FountainPenIcon } from 'assets/icons/ico_fountain_pen.svg';
+import { ReactComponent as FountainPenIcon } from 'assets/icons/ico_pencil.svg';
 import ListTabs from 'components/lists/ListTabs';
 import { useEffect, useState } from 'react';
 import { TabInfoItem } from 'Search';
