@@ -153,6 +153,16 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
     }, [candidate, addKeyword, etcCategory]);
 
     /**
+     * 입력 또는 candidateList 값이 변경될 때
+     */
+    useEffect(() => {
+      if (inputValue.length < 2) {
+        setCandidateList([]);
+        setCandidate(undefined);
+      }
+    }, [inputValue, candidateList]);
+
+    /**
      * 키워드 목록이 변경되었을 때
      */
     useEffect(() => {
@@ -196,8 +206,6 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
 
       // 2글자 미만은 검색 불가능
       if (!newValue || newValue.length < 2) {
-        candidate && setCandidate(undefined);
-        setCandidateList([]);
         return;
       }
 
@@ -244,7 +252,7 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
             <KeywordAddButton onClick={handleClickAddButton} />
           )}
         </S.KeywordListContainer>
-        {inputValue.length >= 2 && candidateList.length > 0 && (
+        {candidateList.length > 0 && (
           <KeywordCandidateList
             list={candidateList}
             error={errorCandidateList}

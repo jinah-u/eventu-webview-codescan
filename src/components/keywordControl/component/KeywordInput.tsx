@@ -2,7 +2,7 @@ import { styled } from '@mui/material';
 import EventUInput from 'components/forms/EventUInput';
 import { ComponentProps, forwardRef, useState } from 'react';
 
-const InputStyle = styled(EventUInput, { shouldForwardProp: propName => propName !== 'error' })`
+const InputStyle = styled(EventUInput)`
   text-align: center;
   width: 96px;
   height: 56px;
