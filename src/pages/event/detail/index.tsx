@@ -109,7 +109,7 @@ const EventDetailPage = () => {
         <Container.PageContainer>
           <Container.ContentContainer>
             <EventDetailHeader eventDetail={eventDetail} />
-            <AspectRatioImage src={eventDetail.data?.eventImageUrl} ratio={{ x: 360, y: 400 }} />
+            <AspectRatioImage src={eventDetail.data?.eventImageUrl} ratio={{ x: 360, y: 360 }} />
             <InfoBanner eventDetail={eventDetail} />
             <EventDetailStack divider={<Divider />}>
               <Title eventDetail={eventDetail} />
