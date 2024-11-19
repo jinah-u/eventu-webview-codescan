@@ -126,10 +126,11 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
           } else {
             alert('당첨 정보 입력 완료');
           }
+
           if (!!winingAddress && !!winingAddress.result.postNum) {
             messageService.postMessage({ type: 'close-page', payload: {} });
           } else {
-            webNavigate(`/monthly-event/winning/address/${applicantId}`);
+            webNavigate(`/monthly-event/winning/address/${applicantId}`, { replace: true });
           }
         })
         .catch(async reason => {
