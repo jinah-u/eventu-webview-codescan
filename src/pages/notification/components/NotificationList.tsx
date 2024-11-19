@@ -83,6 +83,7 @@ const ContentsTitle = styled('div')(({ theme }) => ({
   color: theme.palette.black90.main,
   overflow: 'hidden',
   textOverflow: 'ellipsis',
+  display: '-webkit-box',
   webkitLineClamp: 2,
   webkitBoxOrient: 'vertical',
 }));
