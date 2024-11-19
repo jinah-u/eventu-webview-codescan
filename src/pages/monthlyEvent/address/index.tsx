@@ -12,7 +12,7 @@ import {
 import { useModal } from 'hooks';
 import { PostMessageService } from 'services';
 import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { FixedBottomContainer } from 'components/containers/FixedContainer';
 import usePrompt from '../../../hooks/usePrompt';
 
@@ -62,6 +62,7 @@ interface Props {
 const MonthlyEventAddress = ({ isEdit }: Props) => {
   const messageService = new PostMessageService();
   const navigate = useCustomNavigate();
+  const webNavigate = useNavigate();
   const { applicantId = 0 } = useParams() as unknown as Params;
   const { data: winingAddress } = useGetMyEventAddress(applicantId);
   const { data: myAddress } = useGetMyAddress();
@@ -125,7 +126,8 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
           } else {
             alert('당첨 정보 입력 완료');
           }
-          messageService.postMessage({ type: 'close-page', payload: {} });
+          // messageService.postMessage({ type: 'close-page', payload: {} });
+          webNavigate(`/monthly-event/winning/address/${applicantId}`);
         })
         .catch(async reason => {
           const errorMsg = reason?.response.data.messages.at(0);
