@@ -1,4 +1,4 @@
-import { useAppStorage, useModal } from 'hooks';
+import { useModal } from 'hooks';
 import { MenuItem, MenuList } from './component/SettingMenu';
 import { styled } from '@mui/material';
 import { PostMessageService } from 'services';
