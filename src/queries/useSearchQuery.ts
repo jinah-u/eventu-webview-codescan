@@ -34,8 +34,8 @@ const useGetPopularKeywords = (displayDate: string) => {
   return useQuery({ ...searchQueryKeys.getPopularKeywords(displayDate) });
 };
 
-const useGetKeywordById = (keywordId: number) => {
-  return useQuery({ ...searchQueryKeys.getKeywordById(keywordId) });
+const useGetKeywordById = (keywordId: number, enabled = true) => {
+  return useQuery({ ...searchQueryKeys.getKeywordById(keywordId), enabled });
 };
 
 const useSearchQuery = {
