@@ -5,6 +5,7 @@ import { PostMessageService } from 'services';
 import { eventUColor } from '../../../../constants/colors';
 import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
 import MemberService from '../../../../services/memberService';
+import { useTempSave } from '../../../../hooks/useTempSave.hook';
 
 const Container = styled('div')`
   padding: 0;
@@ -15,7 +16,7 @@ const SettingPage = () => {
   const navigate = useCustomNavigate();
   const { openConfirm } = useModal(postMessageService);
   const memberService = new MemberService();
-  const { clearItem } = useAppStorage();
+  const { clear } = useTempSave(postMessageService);
 
   const handleMovePage = (path: string) => {
     navigate(path);
@@ -50,8 +51,8 @@ const SettingPage = () => {
     }
 
     if (confirm) {
-      await clearItem();
       const payload = {};
+      await clear();
       memberService.logout().finally(() => {
         localStorage.removeItem('accessToken');
         localStorage.removeItem('refreshToken');
