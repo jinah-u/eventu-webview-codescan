@@ -163,6 +163,20 @@ const useModal = (service: PostMessageService) => {
       btns: [{ title: '확인', btnType: 'primaryFilled' }],
     });
   };
+  const openExpiredContent = async () => {
+    if (service.isWebView) {
+      const result = await openAlert({
+        title: [{ content: '만료된 콘텐츠는 열람이 불가합니다.' }],
+        description: [],
+        btns: [{ title: '확인', btnType: 'primaryFilled' }],
+      });
+
+      return result === 'pressConfirm';
+    } else {
+      window.alert('만료된 콘텐츠는 열람이 불가합니다.');
+      return true;
+    }
+  };
   return {
     openAlert,
     openConfirm,
@@ -175,6 +189,7 @@ const useModal = (service: PostMessageService) => {
     openDatePicker,
     openTakePoint,
     openApplyComplete,
+    openExpiredContent,
   };
 };
 export default useModal;

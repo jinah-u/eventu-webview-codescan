@@ -298,7 +298,7 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
                   },
                   validate: value => {
                     if (!getValues('addressMain') || !getValues('postNum')) {
-                      return '주소 검색을 통해 입력해주세요';
+                      return '배송지를 확인해주세요';
                     }
                   },
                 })}
@@ -319,7 +319,7 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
                     },
                     validate: value => {
                       if (!value) {
-                        return '제3자 정보제공 동의해주세요.';
+                        return '약관을 확인해주세요';
                       }
                     },
                   })}
