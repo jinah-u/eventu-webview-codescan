@@ -157,7 +157,7 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
      */
     useEffect(() => {
       if (inputValue.length < 2) {
-        setCandidateList([]);
+        candidateList.length > 0 && setCandidateList([]);
         setCandidate(undefined);
       }
     }, [inputValue, candidateList]);
