@@ -47,7 +47,8 @@ namespace Message {
     | 'page-unblock'
     | 'open-point-card'
     | 'open-point-card-complete'
-    | 'log-analytics-event';
+    | 'log-analytics-event'
+    | 'keyboard';
 
   export interface InitEvent {
     webViewHeight: number;

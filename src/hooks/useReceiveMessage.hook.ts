@@ -145,6 +145,22 @@ const useReceiveMessage = () => {
         }),
       );
     }
+
+    if (type === 'keyboard') {
+      const { height } = payload as any;
+
+      if (height > 0) {
+        /** lifter */
+        const div = document.createElement('div');
+        div.setAttribute('id', 'lifter-for-keyboard-avoid');
+        div.setAttribute('style', `padding-bottom: ${height / 2}px`);
+        document.getElementById('root').appendChild(div);
+      } else {
+        document
+          .getElementById('root')
+          .removeChild(document.getElementById('lifter-for-keyboard-avoid'));
+      }
+    }
   };
   const messageEventHandler = (event: any) => {
     setIsReceived(true);
