@@ -155,6 +155,31 @@ const Drawing = () => {
     }, 200);
   }, [isUnconfirmed]);
 
+  useEffect(() => {
+    let timeoutId: ReturnType<typeof setTimeout>;
+    if (data?.result.pagination.total > 0) {
+      const item = data?.result.list.reduce((minItem, currentItem) => {
+        return currentItem.endDtm < minItem.endDtm ? currentItem : minItem;
+      });
+
+      console.warn(item);
+
+      const remainTime = dayjs.unix(item.endDtm).diff(dayjs(), 'second');
+      if (remainTime > 0) {
+        timeoutId = setTimeout(
+          () => {
+            window.location.reload();
+          },
+          (remainTime + 2) * 1000,
+        );
+      }
+    }
+
+    return () => {
+      timeoutId && clearTimeout(timeoutId);
+    };
+  }, [data?.result]);
+
   return (
     <>
       <MyPointWrapper>
