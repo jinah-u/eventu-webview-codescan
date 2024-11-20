@@ -10,6 +10,7 @@ import { HomeBrandPrizeListSkeleton } from 'components/skeletons/HomeBrandPrizeS
 import dayjs from 'dayjs';
 import dateTimeUtils from '../../../utils/dateTimeUtils';
 import { eventStore } from 'stores';
+import { useEffect } from 'react';
 
 const HomeEventPrizeListContainer = styled('div')({
   display: 'grid',
@@ -22,7 +23,7 @@ const ListContents = styled('div')({
   gap: 10,
   overflow: 'scroll',
   '-ms-overflow-style': 'none',
-  paddingTop: 2,
+  paddingLeft: 20,
   scrollbarWidth: 'none',
   '::-webkit-scrollbar': {
     display: 'none',
@@ -40,6 +41,17 @@ const HomePopularEventPrizeList = () => {
     dateTimeUtils.dashedYYYYMMDD(todayNineAm.add(isBefore ? -1 : 0, 'day')),
   );
 
+  useEffect(() => {
+    const reloadAtNineAM = setInterval(() => {
+      const now = new Date();
+      if (now.getHours() === 9 && now.getMinutes() === 0) {
+        window.location.reload();
+      }
+    }, 10000);
+
+    return () => clearInterval(reloadAtNineAM);
+  }, []);
+
   return (
     <>
       {isLoading && (
@@ -49,8 +61,12 @@ const HomePopularEventPrizeList = () => {
         </HomeList>
       )}
       {!isLoading && !!data && data.length > 0 && (
-        <HomeList>
-          <HomeListHeader title="요즘 인기있는 이벤트 경품" titleIcon={<FireIcon />} />
+        <HomeList style={{ padding: '32px 0' }}>
+          <HomeListHeader
+            title="요즘 인기있는 이벤트 경품"
+            titleIcon={<FireIcon />}
+            style={{ padding: '0 20px' }}
+          />
           <HomeEventPrizeListContainer>
             <ListContents>
               {data
