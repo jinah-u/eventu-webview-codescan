@@ -6,6 +6,7 @@ import { PostMessageService } from 'services';
 import { eventStore, snackbarStore } from 'stores';
 import { ErrorBoundary } from 'react-error-boundary';
 import { FallbackError } from '../pages';
+import { useKeyboardAvoid } from 'hooks/useKeyboardAvoid';
 const RootLayoutContainer = styled(Container)(() => ({
   minWidth: 320,
   maxWidth: 430,
@@ -18,6 +19,7 @@ const RootLayout = () => {
   const { onClose, open: snackbar, message: snackbarMsg } = snackbarStore();
 
   useReceiveMessage();
+  useKeyboardAvoid(service);
 
   // event 코드성 데이터 fetch
   const { fetchCodes: fetchEventCodes } = eventStore();

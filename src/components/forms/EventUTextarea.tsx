@@ -4,8 +4,8 @@
  */
 import { styled } from '@mui/material';
 import { EventUComponentStyleProps, EventUTextareaProps } from './fromType';
-import TextareaAutosize from 'react-textarea-autosize';
-import { forwardRef } from 'react';
+import TextareaAutosize, { TextareaHeightChangeMeta } from 'react-textarea-autosize';
+import { forwardRef, useRef } from 'react';
 
 const S = {
   Wrapper: styled('div')<EventUComponentStyleProps>(({ theme, error }) => ({
@@ -38,21 +38,37 @@ const S = {
 };
 
 const EventUTextarea = forwardRef<HTMLTextAreaElement, EventUTextareaProps>(
-  ({ correct, error, onChange, ...props }, ref) => (
-    <S.Wrapper correct={correct} error={error}>
-      <TextareaAutosize
-        {...props}
-        onChange={ev => {
-          // AOS 키보드에서 인풋이 maxLength를 넘어가는 현상 해결
-          if (typeof props.maxLength === 'number' && ev.target.value) {
-            ev.target.value = ev.target.value.slice(0, props.maxLength);
-          }
-          onChange(ev);
-        }}
-        ref={ref}
-      />
-    </S.Wrapper>
-  ),
+  ({ correct, error, onChange, ...props }, ref) => {
+    const prevHeight = useRef<number>(0);
+
+    const handleChange = (ev: React.ChangeEvent<HTMLTextAreaElement>) => {
+      // AOS 키보드에서 인풋이 maxLength를 넘어가는 현상 해결
+      if (typeof props.maxLength === 'number' && ev.target.value) {
+        ev.target.value = ev.target.value.slice(0, props.maxLength);
+      }
+      onChange(ev);
+    };
+
+    const handleHeightChange = (height: number, { rowHeight }: TextareaHeightChangeMeta) => {
+      // textarea 높이 변경 시 root 스크롤 조정
+      document
+        .getElementById('root')
+        .scrollBy({ top: prevHeight.current < height ? rowHeight : -rowHeight });
+
+      prevHeight.current = height;
+    };
+
+    return (
+      <S.Wrapper correct={correct} error={error}>
+        <TextareaAutosize
+          {...props}
+          onChange={handleChange}
+          onHeightChange={handleHeightChange}
+          ref={ref}
+        />
+      </S.Wrapper>
+    );
+  },
 );
 
 export default EventUTextarea;
