@@ -12,13 +12,12 @@ import Profile from './component/content/Profile';
 import { ReactComponent as ShareIcon } from 'assets/icons/secondary_ico_share.svg';
 import { snackbarStore } from 'stores';
 import { useEffect, useState } from 'react';
-import useDetailModal from './component/modal/useDetailModal.hook';
 import { PostMessageService } from 'services';
 import { ReactComponent as CheckIcon } from 'assets/icons/ico-animation-check.svg';
 import useTimer from 'hooks/useTimer.hook';
 import ApplyTooltip from './component/tooltip/ApplyTooltip';
 import useVisibilityChange from 'hooks/useVisibilityChange.hook';
-import { usePostMessage } from 'hooks';
+import { useModal, usePostMessage } from 'hooks';
 import EventDetailHeader from './component/header/Header';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useEventLink } from 'hooks/useEventLink';
@@ -33,7 +32,7 @@ const EventDetailPage = () => {
 
   const { openToSnackbar } = snackbarStore();
   const { shareSheet } = usePostMessage(msgService);
-  const { openAlertNotFound } = useDetailModal(msgService);
+  const { openExpiredContent } = useModal(msgService);
   const { start: startTooltipTimer, isCounting: isTooltipOpen } = useTimer({
     timeMillis: 3000,
   });
@@ -68,12 +67,12 @@ const EventDetailPage = () => {
   }, [isApplied, isAppliedThisTime, isLinkedThisTime, visibleCount, hideCount]);
 
   useEffect(() => {
-    if (!eventDetail.isLoading && !eventDetail.data) {
-      openAlertNotFound().then(() => {
+    if (eventDetail.isError) {
+      openExpiredContent().then(() => {
         navigate(-1);
       });
     }
-  }, [eventDetail.data, eventDetail.isLoading]);
+  }, [eventDetail.isError]);
 
   const handleClickLink = throttle(async () => {
     const hasOpened = await eventLink.open(eventDetail.data!.eventApplyUrl);
@@ -99,6 +98,7 @@ const EventDetailPage = () => {
     const content = '[이벤트U] 세상의 모든 이벤트';
     const url = `${process.env.REACT_APP_DEEPLINK_SERVICE_URL}/event/${eventId}`;
 
+    // logAnalyticsEvent({ eventName: 'event_click_share' });
     shareSheet({ message: [content, url].join('\n') });
   };
 

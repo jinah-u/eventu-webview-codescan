@@ -2,6 +2,7 @@ import ImageCrop from './imageCrop';
 import Modal from './modal';
 import Route from './route';
 import AppStorage from './appStorage';
+import { Analytics } from './analytics';
 namespace Message {
   export type MessageType =
     | 'init'
@@ -45,7 +46,8 @@ namespace Message {
     | 'page-block'
     | 'page-unblock'
     | 'open-point-card'
-    | 'open-point-card-complete';
+    | 'open-point-card-complete'
+    | 'log-analytics-event';
 
   export interface InitEvent {
     webViewHeight: number;
@@ -117,7 +119,8 @@ namespace Message {
     | DeepLinkEvent
     | LoadingEvent
     | ShareSheetEvent
-    | ToastEvent;
+    | ToastEvent
+    | Analytics.Event;
   export type MessageOption = { isAsync: boolean };
   export interface MessageData<PayloadType> {
     type: MessageType;

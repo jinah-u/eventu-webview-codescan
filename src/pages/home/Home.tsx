@@ -8,8 +8,13 @@ import HomeEndlineEventList from './component/HomeEndlineEventList';
 import HomeMonthlyEventList from './component/HomeMonthlyEventList';
 import HomeMagazineList from './component/HomeMagazineList';
 import useExpirePoint from '../../hooks/useExpirePoint';
+// import { PostMessageService } from 'services';
+// import { usePostMessage } from 'hooks';
 
 const Home = () => {
+  // const msgService = new PostMessageService();
+  // const { logAnalyticsEvent } = usePostMessage(msgService);
+
   const checkSession = useCheckSessionWithoutIntercept(true);
   const isLogin = !checkSession.isLoading && !checkSession.isError;
   const { query, querySuccess, openExpirePointsModal } = useExpirePoint(isLogin); // 로그인 상태이면 fetch
@@ -29,6 +34,10 @@ const Home = () => {
       }
     })();
   }, [querySuccess]);
+
+  // useEffect(() => {
+  //   logAnalyticsEvent({ eventName: 'home_view' });
+  // }, []);
 
   return (
     <>

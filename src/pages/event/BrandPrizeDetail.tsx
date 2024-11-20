@@ -16,6 +16,7 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { eventStore, snackbarStore } from 'stores';
 import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
 import { PostMessageService } from 'services';
+import { useModal } from 'hooks';
 
 const NameTagWrapper = styled('div')(({ theme }) => ({
   padding: '20px',
@@ -41,6 +42,7 @@ const EventItemsWrapper = styled('div')({
 
 const BrandPrizeDetail = () => {
   const postMessageService = new PostMessageService();
+  const { openExpiredContent } = useModal(postMessageService);
   const params = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useCustomNavigate();
@@ -55,9 +57,9 @@ const BrandPrizeDetail = () => {
   const { applyTypes, keywordCategories } = eventStore();
   const { openToSnackbar } = snackbarStore();
 
-  const keyword = useSearchQuery.useGetKeywordById(keywordId);
   const isInterestKeyword = useKeywordQuery.useGetIsInterestKeywordById(keywordId);
   const searchService = new SearchService();
+  const keyword = useSearchQuery.useGetKeywordById(keywordId, isInterestKeyword.isSuccess);
   const keywordQuery = useKeywordQuery.useSetInterestQuery();
 
   const listRef = useRef<HTMLDivElement>(null);
@@ -77,6 +79,15 @@ const BrandPrizeDetail = () => {
     });
     !!newTabInfoData && setTabInfo([{ text: '전체', value: 0 }, ...newTabInfoData]);
   }, [applyTypes]);
+
+  // 키워드 데이터 없으면 go-back
+  useEffect(() => {
+    if (keyword.isError) {
+      openExpiredContent().then(() => {
+        navigate(-1);
+      });
+    }
+  }, [keyword.isError]);
 
   const searchKindsOfEvents = async (pageParam: number) => {
     const searchOptions: Search.SearchOptions = {
@@ -174,68 +185,70 @@ const BrandPrizeDetail = () => {
   };
 
   return (
-    <div ref={listRef}>
-      <NameTagWrapper>
-        <BrandPrizeNameTag2
-          imageUrl={
-            keyword.data?.thumbnailImageUrl ||
-            keywordCategories.find(
-              ({ keywordCategoryId }) => keyword.data?.keywordCategoryId === keywordCategoryId,
-            )?.categoryImageUrl ||
-            ''
-          }
-          subTitle={keyword.data?.keywordCategoryNm || ''}
-          title={keyword.data?.keywordNm || ''}
-          subscribed={isInterestKeyword.data?.interestYn === 'Y'}
-          onClickButton={() => handleClickSubscribeButton()}
-        />
-      </NameTagWrapper>
-      <EventListContainer>
-        <ListTabs activeTab={applyTypeId} tabInfo={tabInfo} onClick={handleClickTab} />
-        {isLoading ? (
-          <EventCardListSkeleton />
-        ) : (
-          <InfiniteScroll useInfiniteQueryResult={brandPrizeEvents}>
-            {brandPrizeEvents.data?.pages[0].total.value > 0 ? (
-              <>
-                <TitleWrapper>
-                  <EventUTypography typographyKey="body1B" colorKey="black90">
-                    <EventUTypography typographyKey="body1B" colorKey="brand50">
-                      {Math.min(brandPrizeEvents.data?.pages[0].total.value, 9999) || 0}건
-                    </EventUTypography>{' '}
-                    이벤트
-                  </EventUTypography>
-                </TitleWrapper>
-                <EventListWrapper>
-                  {brandPrizeEvents.data?.pages.map((group: any, index: number) => (
-                    <EventItemsWrapper key={index}>
-                      {group.hits.map((el: any) => {
-                        const eventData = el._source;
-                        return (
-                          <EventCard
-                            key={eventData.event_id}
-                            image={eventData.thumbnail_img_url}
-                            eventNm={eventData.event_nm}
-                            participants={eventData.total_apply_member_cnt}
-                            eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
-                            prizeList={eventData.keyword_nms?.slice(1, -1).split('],[') || []}
-                            eventApplyType={eventData.apply_type_id}
-                            eventApplyPlatform={eventData.apply_platform_id}
-                            onClick={() => goEventDetailPage(eventData.event_id)}
-                          />
-                        );
-                      })}
-                    </EventItemsWrapper>
-                  ))}
-                </EventListWrapper>
-              </>
-            ) : (
-              <NoEventContainer minusHeight={190} />
-            )}
-          </InfiniteScroll>
-        )}
-      </EventListContainer>
-    </div>
+    !!keyword.data && (
+      <div ref={listRef}>
+        <NameTagWrapper>
+          <BrandPrizeNameTag2
+            imageUrl={
+              keyword.data?.thumbnailImageUrl ||
+              keywordCategories.find(
+                ({ keywordCategoryId }) => keyword.data?.keywordCategoryId === keywordCategoryId,
+              )?.categoryImageUrl ||
+              ''
+            }
+            subTitle={keyword.data?.keywordCategoryNm || ''}
+            title={keyword.data?.keywordNm || ''}
+            subscribed={isInterestKeyword.data?.interestYn === 'Y'}
+            onClickButton={() => handleClickSubscribeButton()}
+          />
+        </NameTagWrapper>
+        <EventListContainer>
+          <ListTabs activeTab={applyTypeId} tabInfo={tabInfo} onClick={handleClickTab} />
+          {isLoading ? (
+            <EventCardListSkeleton />
+          ) : (
+            <InfiniteScroll useInfiniteQueryResult={brandPrizeEvents}>
+              {brandPrizeEvents.data?.pages[0].total.value > 0 ? (
+                <>
+                  <TitleWrapper>
+                    <EventUTypography typographyKey="body1B" colorKey="black90">
+                      <EventUTypography typographyKey="body1B" colorKey="brand50">
+                        {Math.min(brandPrizeEvents.data?.pages[0].total.value, 9999) || 0}건
+                      </EventUTypography>{' '}
+                      이벤트
+                    </EventUTypography>
+                  </TitleWrapper>
+                  <EventListWrapper>
+                    {brandPrizeEvents.data?.pages.map((group: any, index: number) => (
+                      <EventItemsWrapper key={index}>
+                        {group.hits.map((el: any) => {
+                          const eventData = el._source;
+                          return (
+                            <EventCard
+                              key={eventData.event_id}
+                              image={eventData.thumbnail_img_url}
+                              eventNm={eventData.event_nm}
+                              participants={eventData.total_apply_member_cnt}
+                              eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
+                              prizeList={eventData.keyword_nms?.slice(1, -1).split('],[') || []}
+                              eventApplyType={eventData.apply_type_id}
+                              eventApplyPlatform={eventData.apply_platform_id}
+                              onClick={() => goEventDetailPage(eventData.event_id)}
+                            />
+                          );
+                        })}
+                      </EventItemsWrapper>
+                    ))}
+                  </EventListWrapper>
+                </>
+              ) : (
+                <NoEventContainer minusHeight={190} />
+              )}
+            </InfiniteScroll>
+          )}
+        </EventListContainer>
+      </div>
+    )
   );
 };
 

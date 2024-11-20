@@ -27,7 +27,7 @@ const TodayOfMissionPrimary = ({
     <C.PrimaryContainer>
       <C.HeadBox>
         <S.HeadTitle>
-          오늘의 미션 완료시 <span className="brand50">50p</span> 적립!
+          오늘의 미션 완료시 <span className="brand50">35p</span> 적립!
         </S.HeadTitle>
       </C.HeadBox>
       <C.PrimaryInteractionContainer>
