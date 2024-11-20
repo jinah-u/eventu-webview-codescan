@@ -1,5 +1,10 @@
 import { Search } from 'types';
 
+const escapeSpecialChar = (input: string) => {
+  const specialChars = /[+\-=&|><!(){}[\]^"~*?:/]/g;
+  return input.replace(specialChars, '\\$&');
+};
+
 // 쿼리폼 생성
 const searchQuery = ({
   size,
@@ -8,6 +13,7 @@ const searchQuery = ({
   timestamp,
   sortQuery,
   mustQuery,
+  shouldQuery,
   randomSeed, //피드용
   filterEventIds, //피드용
   dedupeColumn,
@@ -26,6 +32,7 @@ const searchQuery = ({
         query: {
           bool: {
             must: [{ range: { register_dtm: { lte: timestamp } } }],
+            should: [],
           },
         },
         functions: [],
@@ -54,16 +61,30 @@ const searchQuery = ({
       (Object.keys(mustQuery.termsQuery) as (keyof Search.TermsQueryOptions)[]).forEach(key =>
         boolQuery.must.push({ terms: { [key]: mustQuery.termsQuery?.[key] } }),
       );
-    if (!!mustQuery.multiQuery) {
-      const searchWords = mustQuery.multiQuery.query.split(' ');
-      const newQuery = searchWords.map(el => `*${el}*`).join(' OR ');
-      boolQuery.must.push({
+  }
+
+  if (!!shouldQuery) {
+    if (!!shouldQuery.multiQuery) {
+      const searchWords = shouldQuery.multiQuery.query.split(' ');
+      const newQuery = searchWords.map(el => `*${escapeSpecialChar(el)}*`).join(' OR ');
+      boolQuery.should.push({
         multi_match: {
           query: newQuery,
-          fields: mustQuery.multiQuery.fields,
+          fields: shouldQuery.multiQuery.fields,
         },
       });
     }
+    if (!!shouldQuery.stringQuery) {
+      const searchWords = shouldQuery.stringQuery.query.split(' ');
+      const newQuery = searchWords.map(el => `*${escapeSpecialChar(el)}*`).join(' OR ');
+      boolQuery.should.push({
+        query_string: {
+          query: newQuery,
+          fields: shouldQuery.stringQuery.fields,
+        },
+      });
+    }
+    boolQuery.minimum_should_match = 1;
   }
 
   if (!!randomSeed && randomSeed > 0) {
@@ -104,7 +125,6 @@ export const wordSearchQuery = ({
       resultColumn: resultColumn,
       timestamp: timestamp,
       sortQuery: {
-        _score: 'desc',
         event_end_dt: 'asc',
         'event_nm.keyword_lowercase': 'asc',
         'event_nm.keyword': 'desc',
@@ -112,7 +132,13 @@ export const wordSearchQuery = ({
       mustQuery: {
         rangeQuery: { event_start_dt: { lte: today }, event_end_dt: { gte: today } },
         matchQuery: { delete_yn: 'N', block_yn: 'N', block_delete_yn: 'N' },
+      },
+      shouldQuery: {
         multiQuery: { query: searchWord, fields: ['event_nm.search', 'keyword_nms.search'] },
+        stringQuery: {
+          query: searchWord,
+          fields: ['event_nm.keyword_lowercase', 'keyword_nms.keyword_lowercase'],
+        },
       },
     };
     return searchQuery(newQuery);
@@ -130,7 +156,10 @@ export const wordSearchQuery = ({
       },
       mustQuery: {
         matchQuery: { delete_yn: 'N' },
+      },
+      shouldQuery: {
         multiQuery: { query: searchWord, fields: ['keyword_nm.search'] },
+        stringQuery: { query: searchWord, fields: ['keyword_nm.keyword_lowercase'] },
       },
     };
     if (isDedupe) newQuery.dedupeColumn = 'keyword_nm.keyword';
@@ -224,7 +253,6 @@ export const kindsOfEventQuery = ({
     mustQuery: {
       rangeQuery: { event_start_dt: { lte: today }, event_end_dt: { gte: today } },
       matchQuery: { delete_yn: 'N', block_yn: 'N', block_delete_yn: 'N' },
-      termsQuery: {},
     },
   };
   if (!!applyTypeId && applyTypeId > 0 && newQuery.mustQuery?.matchQuery)

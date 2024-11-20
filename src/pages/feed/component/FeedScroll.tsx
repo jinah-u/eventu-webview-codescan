@@ -10,6 +10,7 @@ import { useCheckSessionWithoutIntercept } from '../../../queries/useMemberQuery
 import { useGetBanner } from '../../../queries/useBannerrQuery';
 import { Virtual } from 'swiper/modules';
 import useEventQuery from '../../../queries/useEventQuery';
+import useTouchDrag from '../../../hooks/useTouchDrag.hook';
 
 const colorPalette: Feed.RandomColor[] = ['blue', 'mint', 'pink'];
 
@@ -56,7 +57,7 @@ const FeedScroll = () => {
   }>({});
 
   // 스크롤 상태값
-  const [isScrolling, setIsScrolling] = useState<boolean>(false);
+  const [isIndexChanging, setIsIndexChanging] = useState<boolean>(false);
   const [activeIndex, setActiveIndex] = useState<number>(2);
   const [scrollDirection, setScrollDirection] = useState<'up' | 'down' | null>(null);
 
@@ -86,6 +87,9 @@ const FeedScroll = () => {
   const checkSession = useCheckSessionWithoutIntercept(true);
   const isLogin = !checkSession.isLoading && !checkSession.isError;
   const bannerData = useGetBanner('201010', isLogin, !checkSession.isLoading);
+  const isDragging = useTouchDrag();
+
+  const isScrolling = isDragging || isIndexChanging;
 
   const slidesPerView = useMemo(() => {
     return window.innerHeight / (((window.innerWidth - 16) * 10) / 9 + 100);
@@ -108,9 +112,6 @@ const FeedScroll = () => {
         console.log('view feed requested.');
       });
     }
-    /*feedBanner.mutateAsync().then(async feedBanner => {
-      if (point === 0) setPoint(feedBanner.result.point);
-    });*/
   }, []);
 
   useEffect(() => {
@@ -134,11 +135,11 @@ const FeedScroll = () => {
       let hiddenCardKeyIdx = 1;
 
       for (let i = 1; i <= totalEventCnt; i++) {
-        if (i % 10 === 0 || i % 10 === 4) {
-          newCardDatas[`${cardKeyIdx}`] = {
-            dataType: 0,
-            dataInfo: newCardDatas[`${cardKeyIdx}`]?.dataInfo || null,
-          };
+        newCardDatas[`${cardKeyIdx}`] = {
+          dataType: 0,
+          dataInfo: newCardDatas[`${cardKeyIdx}`]?.dataInfo || null,
+        };
+        if (i % 9 === 0 || i % 9 === 4) {
           newCardDatas[`${cardKeyIdx + 1}`] = { dataType: 1, dataInfo: hiddenCardKeyIdx };
           newHiddenCardDatas[`${hiddenCardKeyIdx}`] = {
             id: hiddenCardKeyIdx,
@@ -149,10 +150,6 @@ const FeedScroll = () => {
           cardKeyIdx = cardKeyIdx + 2;
           hiddenCardKeyIdx = hiddenCardKeyIdx + 1;
         } else {
-          newCardDatas[`${cardKeyIdx}`] = {
-            dataType: 0,
-            dataInfo: newCardDatas[`${cardKeyIdx}`]?.dataInfo || null,
-          };
           cardKeyIdx = cardKeyIdx + 1;
         }
       }
@@ -179,14 +176,14 @@ const FeedScroll = () => {
         cardDatas[`${showingCards[showingCards.length - 1]}`]?.dataInfo === null ||
         cardDatas[`${showingCards[showingCards.length - 2]}`]?.dataInfo === null
       )
-        updateEvents(Math.ceil(totalEventCnt / 10));
+        updateEvents(Math.ceil(totalEventCnt / 9));
       else if (activeIndex > 4 && cardDatas[`${showingCards[activeIndex - 4]}`]?.dataInfo === null)
-        updateEvents(Math.ceil((activeIndex - 4) / 12));
+        updateEvents(Math.ceil((activeIndex - 4) / 11));
       else if (
         activeIndex + 4 < showingCards.length &&
         cardDatas[`${showingCards[activeIndex + 4]}`]?.dataInfo === null
       ) {
-        updateEvents(Math.ceil((activeIndex + 4) / 12));
+        updateEvents(Math.ceil((activeIndex + 4) / 11));
       }
     }
   }, [activeIndex, showingCards, totalEventCnt, cardDatas, isScrolling]);
@@ -208,8 +205,8 @@ const FeedScroll = () => {
           'keyword_nms',
           'thumbnail_img_url',
         ],
-        size: 10,
-        start: (page - 1) * 10,
+        size: 9,
+        start: (page - 1) * 9,
         randomSeed: randomSeed,
         timestamp: timestamp,
         eventIds: recentViewEventIds,
@@ -222,12 +219,12 @@ const FeedScroll = () => {
           const newCardDatas = { ...cardDatas };
           for (let i = 0; i < newEventDatas.length; i++) {
             if (i < 4) {
-              newCardDatas[`${(page - 1) * 12 + i + 1}`] = {
+              newCardDatas[`${(page - 1) * 11 + i + 1}`] = {
                 dataType: 0,
                 dataInfo: newEventDatas[i],
               };
             } else {
-              newCardDatas[`${(page - 1) * 12 + i + 2}`] = {
+              newCardDatas[`${(page - 1) * 11 + i + 2}`] = {
                 dataType: 0,
                 dataInfo: newEventDatas[i],
               };
@@ -307,8 +304,8 @@ const FeedScroll = () => {
           modules={[Virtual]}
           onSwiper={swiper => (swiperRef.current = swiper)}
           onSlideChange={swiper => handleSlideChange(swiper.activeIndex)}
-          onTransitionStart={() => setIsScrolling(true)}
-          onTransitionEnd={() => setIsScrolling(false)}
+          onTransitionStart={() => setIsIndexChanging(true)}
+          onTransitionEnd={() => setIsIndexChanging(false)}
           style={{ height: '100vh' }}>
           {[
             showingCards[showingCards.length - 2],
