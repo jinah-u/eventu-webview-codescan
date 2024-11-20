@@ -10,6 +10,7 @@ import { HomeBrandPrizeListSkeleton } from 'components/skeletons/HomeBrandPrizeS
 import dayjs from 'dayjs';
 import dateTimeUtils from '../../../utils/dateTimeUtils';
 import { eventStore } from 'stores';
+import { useEffect } from 'react';
 
 const HomeEventPrizeListContainer = styled('div')({
   display: 'grid',
@@ -39,6 +40,17 @@ const HomePopularEventPrizeList = () => {
   const { data, isLoading } = useSearchQuery.useGetPopularKeywords(
     dateTimeUtils.dashedYYYYMMDD(todayNineAm.add(isBefore ? -1 : 0, 'day')),
   );
+
+  useEffect(() => {
+    const reloadAtNineAM = setInterval(() => {
+      const now = new Date();
+      if (now.getHours() === 9 && now.getMinutes() === 0) {
+        window.location.reload();
+      }
+    }, 10000);
+
+    return () => clearInterval(reloadAtNineAM);
+  }, []);
 
   return (
     <>

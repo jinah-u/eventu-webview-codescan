@@ -13,6 +13,7 @@ import dayjs from 'dayjs';
 import noResultWriteSrc from '../../../assets/images/pages/mypage/no_result_write.png';
 import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 import { snackbarStore } from '../../../stores';
+import EventCardListSkeleton from '../../../components/skeletons/EventCardListSkeleton';
 
 const EventContentInfiniteScroll = styled(InfiniteScroll)`
   padding: 6px 20px 30px 20px;
@@ -52,6 +53,7 @@ const AuthorProfile = () => {
   const { data, isError } = useGetMemberProfile(memberId);
   const isReport = useIsReportMember();
   const eventResults = useEventQuery.useMemberWriteEventListInfiniteQuery(memberId);
+  const { isLoading } = eventResults;
 
   const moveMemberReport = () => {
     isReport.mutateAsync(memberId).then(response => {
@@ -108,33 +110,36 @@ const AuthorProfile = () => {
           </S.ProfileRow>
         </S.ProfileContainer>
         <S.SubTitle>작성이벤트</S.SubTitle>
-
-        <EventContentInfiniteScroll useInfiniteQueryResult={eventResults}>
-          {!!eventResults.data?.pages &&
-          eventResults.data.pages.every(page => page.list.length > 0) ? (
-            eventResults.data.pages.map(page =>
-              page.list.map(item => (
-                <EventCard
-                  key={item.eventId}
-                  eventNm={item.eventNm}
-                  participants={item.eventApplicants}
-                  eventEndDt={!!item.eventEndDt ? dayjs.unix(item.eventEndDt) : dayjs()}
-                  eventApplyType={item.eventApplyTypeId}
-                  eventApplyPlatform={item.eventApplyPlatformId}
-                  prizeList={item.keywordList.map(keyword => keyword.keywordNm)}
-                  image={item.eventThumbnailImageUrl}
-                  style={{ marginBottom: 16 }}
-                  onClick={() => goEventDetailPage(item.eventId)}
-                />
-              )),
-            )
-          ) : (
-            <EmptyWrapper>
-              <NoResultWriteIcon />
-              <EmptyLabel>작성 이벤트가 없어요.</EmptyLabel>
-            </EmptyWrapper>
-          )}
-        </EventContentInfiniteScroll>
+        {isLoading ? (
+          <EventCardListSkeleton />
+        ) : (
+          <EventContentInfiniteScroll useInfiniteQueryResult={eventResults}>
+            {!!eventResults.data?.pages &&
+            eventResults.data.pages.every(page => page.list.length > 0) ? (
+              eventResults.data.pages.map(page =>
+                page.list.map(item => (
+                  <EventCard
+                    key={item.eventId}
+                    eventNm={item.eventNm}
+                    participants={item.eventApplicants}
+                    eventEndDt={!!item.eventEndDt ? dayjs.unix(item.eventEndDt) : dayjs()}
+                    eventApplyType={item.eventApplyTypeId}
+                    eventApplyPlatform={item.eventApplyPlatformId}
+                    prizeList={item.keywordList.map(keyword => keyword.keywordNm)}
+                    image={item.eventThumbnailImageUrl}
+                    style={{ marginBottom: 16 }}
+                    onClick={() => goEventDetailPage(item.eventId)}
+                  />
+                )),
+              )
+            ) : (
+              <EmptyWrapper>
+                <NoResultWriteIcon />
+                <EmptyLabel>작성 이벤트가 없어요.</EmptyLabel>
+              </EmptyWrapper>
+            )}
+          </EventContentInfiniteScroll>
+        )}
       </S.Container>
     )
   );

@@ -12,6 +12,7 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { eventStore } from '../../stores';
 import { useCheckSession } from 'queries/useMemberQuery';
+import EventCardListSkeleton from '../../components/skeletons/EventCardListSkeleton';
 
 const EventListContainer = styled('div')(({ theme }) => ({
   minHeight: '100vh',
@@ -114,6 +115,8 @@ const ApplyTypeEvent = () => {
     staleTime: 1000 * 60 * 10,
   });
 
+  const { isLoading } = applyTypeEvents;
+
   const handleClickTab = (applyTypeId: number) => {
     webNavigate(`/event/apply-type?applyTypeId=${applyTypeId}`);
   };
@@ -125,17 +128,19 @@ const ApplyTypeEvent = () => {
   return (
     <EventListContainer ref={listRef}>
       <ListTabs activeTab={applyTypeId} tabInfo={tabInfo} onClick={handleClickTab} />
-      <InfiniteScroll useInfiniteQueryResult={applyTypeEvents}>
-        {applyTypeEvents.data?.pages[0].total.value > 0 ? (
-          <>
-            <TitleWrapper>
-              <EventUTypography typographyKey="body1B" colorKey="black90">
-                <EventUTypography typographyKey="body1B" colorKey="brand50">
-                  {Math.min(applyTypeEvents.data?.pages[0].total.value, 9999) || 0}건
-                </EventUTypography>{' '}
-                이벤트
-              </EventUTypography>
-            </TitleWrapper>
+      <TitleWrapper>
+        <EventUTypography typographyKey="body1B" colorKey="black90">
+          <EventUTypography typographyKey="body1B" colorKey="brand50">
+            {Math.min(applyTypeEvents.data?.pages[0].total.value, 9999) || 0}건
+          </EventUTypography>{' '}
+          이벤트
+        </EventUTypography>
+      </TitleWrapper>
+      {isLoading ? (
+        <EventCardListSkeleton />
+      ) : (
+        <InfiniteScroll useInfiniteQueryResult={applyTypeEvents}>
+          {applyTypeEvents.data?.pages[0].total.value > 0 ? (
             <EventListWrapper>
               {applyTypeEvents.data?.pages.map((group: any, index: number) => (
                 <EventItemsWrapper key={index}>
@@ -158,11 +163,11 @@ const ApplyTypeEvent = () => {
                 </EventItemsWrapper>
               ))}
             </EventListWrapper>
-          </>
-        ) : (
-          <NoEventContainer minusHeight={50} />
-        )}
-      </InfiniteScroll>
+          ) : (
+            <NoEventContainer minusHeight={50} />
+          )}
+        </InfiniteScroll>
+      )}
     </EventListContainer>
   );
 };

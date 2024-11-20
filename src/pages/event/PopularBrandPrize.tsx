@@ -18,6 +18,8 @@ import { useCheckSession } from 'queries/useMemberQuery';
 import { useAppStorage } from '../../hooks';
 import useVisibilityChange from '../../hooks/useVisibilityChange.hook';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { HomeBrandPrizeListSkeleton } from '../../components/skeletons/HomeBrandPrizeSkeleton';
+import EventCardListSkeleton from '../../components/skeletons/EventCardListSkeleton';
 
 const PopularBrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -76,9 +78,10 @@ const PopularBrandPrize = () => {
 
   const brandPrizeRef = useRef<HTMLDivElement>(null);
 
-  const popularKeywords = useSearchQuery.useGetPopularKeywords(
-    dateTimeUtils.dashedYYYYMMDD(todayNineAm.add(isBefore ? -1 : 0, 'day')),
-  );
+  const { data: popularKeywords, isLoading: isKeywordsLoading } =
+    useSearchQuery.useGetPopularKeywords(
+      dateTimeUtils.dashedYYYYMMDD(todayNineAm.add(isBefore ? -1 : 0, 'day')),
+    );
   const searchService = new SearchService();
   const trackingService = new TrackingService();
 
@@ -92,10 +95,10 @@ const PopularBrandPrize = () => {
   }, [visibleCount]);
 
   useEffect(() => {
-    if (selectedKeywordId > 0 && !!brandPrizeRef.current && !!popularKeywords.data)
+    if (selectedKeywordId > 0 && !!brandPrizeRef.current && !!popularKeywords)
       brandPrizeRef.current.scrollTo({
         top: 0,
-        left: 110 * (popularKeywords.data.map(el => el.keywordId).indexOf(selectedKeywordId) - 1),
+        left: 110 * (popularKeywords.map(el => el.keywordId).indexOf(selectedKeywordId) - 1),
         behavior: 'smooth',
       });
   }, [selectedKeywordId, brandPrizeRef, popularKeywords]);
@@ -146,8 +149,10 @@ const PopularBrandPrize = () => {
       }
     },
     staleTime: 1000 * 60 * 10,
-    enabled: !!popularKeywords.data,
+    enabled: !!popularKeywords,
   });
+
+  const { isLoading: isEventsLoading } = popularBrandPrizeEvents;
 
   const handleClickBrandPrize = (keywordId: number) => {
     if (selectedKeywordId !== keywordId) {
@@ -170,7 +175,8 @@ const PopularBrandPrize = () => {
     <PopularBrandPrizeContainer>
       <>
         <ListContents ref={brandPrizeRef}>
-          {popularKeywords.data
+          {isKeywordsLoading && <HomeBrandPrizeListSkeleton />}
+          {popularKeywords
             ?.filter(popularKeyword => !!popularKeyword.keywordNm)
             .map((popularKeyword, index) => (
               <BrandPrizeItem
@@ -202,17 +208,19 @@ const PopularBrandPrize = () => {
         </BtnContainer>
       </>
       <DivideLine />
-      <InfiniteScroll useInfiniteQueryResult={popularBrandPrizeEvents}>
-        {popularBrandPrizeEvents.data?.pages[0].total.value > 0 ? (
-          <>
-            <TitleWrapper>
-              <EventUTypography typographyKey="body1B" colorKey="black90">
-                <EventUTypography typographyKey="body1B" colorKey="brand50">
-                  {Math.min(popularBrandPrizeEvents.data?.pages[0].total.value, 9999) || 0}건
-                </EventUTypography>{' '}
-                이벤트
-              </EventUTypography>
-            </TitleWrapper>
+      <TitleWrapper>
+        <EventUTypography typographyKey="body1B" colorKey="black90">
+          <EventUTypography typographyKey="body1B" colorKey="brand50">
+            {Math.min(popularBrandPrizeEvents.data?.pages[0].total.value, 9999) || 0}건
+          </EventUTypography>{' '}
+          이벤트
+        </EventUTypography>
+      </TitleWrapper>
+      {isEventsLoading ? (
+        <EventCardListSkeleton />
+      ) : (
+        <InfiniteScroll useInfiniteQueryResult={popularBrandPrizeEvents}>
+          {popularBrandPrizeEvents.data?.pages[0].total.value > 0 ? (
             <EventListWrapper>
               {popularBrandPrizeEvents.data?.pages.map((group: any, index: number) => (
                 <EventItemsWrapper key={index}>
@@ -235,11 +243,11 @@ const PopularBrandPrize = () => {
                 </EventItemsWrapper>
               ))}
             </EventListWrapper>
-          </>
-        ) : (
-          <NoEventContainer minusHeight={228} />
-        )}
-      </InfiniteScroll>
+          ) : (
+            <NoEventContainer minusHeight={228} />
+          )}
+        </InfiniteScroll>
+      )}
     </PopularBrandPrizeContainer>
   );
 };
