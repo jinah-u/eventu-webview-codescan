@@ -107,6 +107,9 @@ namespace Message {
     url?: string;
     position?: 'top' | 'bottom';
   }
+  export interface KeyboardEvent {
+    height: number;
+  }
   export type MessagePayloadType =
     | InitEvent
     | RouteEvent
@@ -121,7 +124,8 @@ namespace Message {
     | LoadingEvent
     | ShareSheetEvent
     | ToastEvent
-    | Analytics.Event;
+    | Analytics.Event
+    | KeyboardEvent;
   export type MessageOption = { isAsync: boolean };
   export interface MessageData<PayloadType> {
     type: MessageType;

@@ -1,7 +1,7 @@
 import { EventUBtn, EventUCheckbox, EventUField, EventUInput } from 'components';
 import { Container, List, ListItem, styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { MonthlyEvent } from 'types';
 import {
@@ -12,7 +12,7 @@ import {
 import { useModal } from 'hooks';
 import { PostMessageService } from 'services';
 import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { FixedBottomContainer } from 'components/containers/FixedContainer';
 import usePrompt from '../../../hooks/usePrompt';
 
@@ -62,6 +62,7 @@ interface Props {
 const MonthlyEventAddress = ({ isEdit }: Props) => {
   const messageService = new PostMessageService();
   const navigate = useCustomNavigate();
+  const webNavigate = useNavigate();
   const { applicantId = 0 } = useParams() as unknown as Params;
   const { data: winingAddress } = useGetMyEventAddress(applicantId);
   const { data: myAddress } = useGetMyAddress();
@@ -80,8 +81,9 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
     reValidateMode: 'onSubmit',
   });
 
-  const { disabledBlock } = usePrompt({
-    when: isEdit,
+  const [_isEdit, setIsEdit] = useState(isEdit);
+  usePrompt({
+    when: _isEdit,
     okButtonText: '나가기',
     cancelButtonText: '계속 입력하기',
     message: '당첨 정보가 저장되지 않았어요! \n화면을 이탈하면 입력 정보는 사라져요',
@@ -114,7 +116,8 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
       registerAddress
         .mutateAsync(data)
         .then(async response => {
-          disabledBlock();
+          setIsEdit(false);
+          // disabledBlock();
 
           if (messageService.isWebView) {
             await openAlert({
@@ -125,10 +128,18 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
           } else {
             alert('당첨 정보 입력 완료');
           }
-          messageService.postMessage({ type: 'close-page', payload: {} });
+
+          if (!!winingAddress && !!winingAddress.result.postNum) {
+            messageService.postMessage({ type: 'close-page', payload: {} });
+          } else {
+            setTimeout(() => {
+              webNavigate(`/monthly-event/winning/address/${applicantId}`, { replace: true });
+            }, 500);
+          }
         })
         .catch(async reason => {
-          const errorMsg = reason?.response.data.messages.at(0);
+          console.warn(reason);
+          const errorMsg = reason?.response?.data.messages.at(0);
           if (messageService.isWebView) {
             await openAlert({
               title: [],

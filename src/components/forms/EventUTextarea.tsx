@@ -49,10 +49,11 @@ const EventUTextarea = forwardRef<HTMLTextAreaElement, EventUTextareaProps>(
           }
           onChange(ev);
         }}
-        ref={ref}
         onHeightChange={(_, { rowHeight }) => {
+          // textarea 높이 변경 시 root 스크롤 조정
           document.getElementById('root').scrollBy({ top: rowHeight });
         }}
+        ref={ref}
       />
     </S.Wrapper>
   ),
