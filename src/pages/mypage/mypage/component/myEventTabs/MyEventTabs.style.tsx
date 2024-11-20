@@ -10,7 +10,6 @@ const TabContentHeight = `calc(100dvh - 250px - 102px)`;
 export const TabsHeader = styled('div')`
   position: sticky;
   top: -1px;
-  background-color: ${({ theme }) => theme.palette.black2.main};
   z-index: 1;
 `;
 
@@ -18,7 +17,7 @@ export const TabsHeaderDesc = styled('div')`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 20px 5px 20px;
+  padding: 20px 20px 5px;
 `;
 
 export const TabsHeaderTitle = styled('span')(({ theme }) => ({
@@ -34,11 +33,11 @@ export const TabsHeaderTotal = styled('span')(({ theme }) => ({
 // contents
 export const TabContentContainer = styled('div')`
   min-height: ${TabContentHeight};
-  background-color: ${({ theme }) => theme.palette.black2.main};
 `;
 
 export const TabContentInfiniteScroll = styled(InfiniteScroll)`
-  padding: 6px 20px 30px 20px;
+  margin: 12px 0 30px;
+  padding: 0 20px;
 `;
 
 export const NoResultContainer = styled('div')`

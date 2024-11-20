@@ -18,7 +18,15 @@ const S = {
       color: theme.palette.black90.main,
       display: 'flex',
       alignItems: 'center',
-      gap: 4,
+      gap: 2,
+    })),
+    TitleIcon: styled('div')(({ theme }) => ({
+      width: '24px',
+      height: '24px',
+      svg: {
+        width: 24,
+        height: 24,
+      },
     })),
     Link: styled('span')(({ theme }) => ({
       ...theme.typography.body3M,
@@ -48,7 +56,7 @@ export const HomeListHeader = ({
     <S.Header.Container>
       <S.Header.Title onClick={onClickTitle}>
         <div>{title}</div>
-        {titleIcon}
+        <S.Header.TitleIcon>{titleIcon}</S.Header.TitleIcon>
       </S.Header.Title>
       {!!link && (
         <S.Header.Link onClick={onClickLink}>

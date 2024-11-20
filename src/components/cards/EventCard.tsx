@@ -29,6 +29,7 @@ export interface EventCardProps extends CardProps {
 }
 
 export const EventCardContent = styled(CardContent)({
+  position: 'relative',
   display: 'grid',
   gap: '12px',
 });
@@ -40,6 +41,7 @@ const ContentBox = styled(Box)({
   gap: '8px',
   overflow: 'hidden',
   whiteSpace: 'nowrap',
+  padding: '12px 20px',
 });
 const DescBox = styled(Box)({
   display: 'grid',
@@ -51,9 +53,16 @@ const Title = styled('div')(({ theme }) => ({
   overflow: 'hidden',
 }));
 const SubTitleBox = styled(Box)({
+  position: 'absolute',
+  top: '8px',
+  left: '8px',
+  background: 'rgba(0, 0, 0, 0.6)',
+  padding: '4px 8px',
+  borderRadius: '10px',
   display: 'flex',
-  justifyContent: 'left',
-  gap: '8px',
+  flexFlow: 'row nowrap',
+  alignItems: 'center',
+  justifyContent: 'center',
 });
 const PlatformIconWrapper = styled('div')`
   background-color: ${({ theme }) => theme.palette.black2.main};
@@ -96,7 +105,7 @@ const EventCard = ({
     <Card {...props}>
       <EventCardContent>
         <EventCardImg
-          ratio={{ x: 280, y: 156 }}
+          ratio={{ x: 320, y: 320 }}
           objectFit="cover"
           objectPosition="top"
           src={cardImg}
@@ -106,11 +115,11 @@ const EventCard = ({
           <DescBox>
             <Title>{eventNm}</Title>
             <SubTitleBox>
-              <EventUTypography typographyKey="body3M" colorKey="brand50">
-                {dateTimeUtils.eventEndDateCalculation(eventEndDt)}
+              <EventUTypography typographyKey="descriptionB" colorKey="white">
+                {dateTimeUtils.eventEndDateCalculation(eventEndDt)}&nbsp;
               </EventUTypography>
-              <EventUTypography typographyKey="body3" colorKey="black40">
-                {parserUtils.toLimitedString(participants, 999, '+')}명 참여중
+              <EventUTypography typographyKey="descriptionB" colorKey="white">
+                ({parserUtils.toLimitedString(participants, 999, '+')}명 참여중)
               </EventUTypography>
             </SubTitleBox>
           </DescBox>

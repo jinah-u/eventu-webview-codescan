@@ -3,28 +3,41 @@ import { EventUChip } from 'components';
 import { eventUColor } from 'constants/colors';
 
 export const Container = styled('div')`
+  height: 100%;
   min-height: 100dvh;
+  background-color: ${({ theme }) => theme.palette.black2.main};
 `;
 
 export const ProfileContainer = styled('div')`
-  padding: 20px;
   display: flex;
-  gap: 14px;
+  gap: 20px;
   flex-direction: column;
+  padding: 20px 20px 0;
 `;
 
-export const ProfileImg = styled('img')({
-  width: '50px',
-  height: '50px',
-  borderRadius: '50%',
-  border: `1px solid ${eventUColor.black10}`,
-  textAlign: 'center',
-});
+export const ProfileImg = styled('img')`
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 1px solid ${eventUColor.black10};
+  text-align: center;
+`;
+
+export const ProfileCard = styled('div')`
+  width: 100%;
+  display: flex;
+  flex-flow: column;
+  gap: 20px;
+  padding: 20px;
+  border-radius: 16px;
+  background-color: ${({ theme }) => theme.palette.white.main};
+  box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.1);
+`;
 
 export const ProfileRow = styled('div')`
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
   justify-content: space-between;
 `;
 
@@ -35,26 +48,38 @@ export const ProfileName = styled('span')`
 `;
 
 export const ProfileBtn = styled(EventUChip)`
-  border-color: ${eventUColor.black70};
-  color: ${eventUColor.black70};
+  background-color: ${eventUColor.black4};
+  color: ${eventUColor.black50};
+  border: 0;
 `;
 
 export const ProfilePointWrapper = styled('div')`
   display: flex;
   align-items: center;
-  justify-content: space-around;
-  gap: 14px;
+  justify-content: space-between;
+  gap: 40px;
 `;
 
 export const ProfilePoint = styled('div')(({ theme }) => ({
+  position: 'relative',
   width: '100%',
+  maxWidth: '120px',
   display: 'flex',
   flexDirection: 'row',
   justifyContent: 'space-between',
   gap: 4,
-  background: theme.palette.black2.main,
-  borderRadius: 16,
-  padding: '12px 16px',
+  '&:nth-child(1)': {
+    '&::after': {
+      content: '""',
+      position: 'absolute',
+      top: '50%',
+      right: '-20px',
+      transform: 'translate(0, -50%)',
+      width: '1px',
+      height: '30px',
+      backgroundColor: '#e6e6e6',
+    },
+  },
 }));
 
 export const ProfilePointLabel = styled('div')`
@@ -78,22 +103,19 @@ export const ProfilePointNumber = styled('span')`
   gap: 4px;
 `;
 
+export const FavoriteBrandsCard = styled('div')(({ theme }) => ({
+  ...theme.typography.body1M,
+  width: '100%',
+  display: 'flex',
+  flexFlow: 'row nowrap',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  padding: '20px',
+  borderRadius: '16px',
+  backgroundColor: theme.palette.white.main,
+  boxShadow: '0 0 4px 0 rgba(0, 0, 0, 0.1)',
+}));
+
 export const KeywordBtn = styled(EventUChip)`
-  background-color: ${eventUColor.black2};
-  color: ${eventUColor.black60};
-  border: none;
-  height: 56px;
-  padding: 16px 16px 16px 5px;
-  border-radius: 16px;
-  font-weight: 400;
-  font-size: 16px;
-  line-height: 24px;
-  flex-direction: row-reverse;
-  justify-content: space-between;
-  :hover {
-    background-color: ${eventUColor.black2};
-  }
-  :focus {
-    background-color: ${eventUColor.black2};
-  }
+  font-weight: 500;
 `;
