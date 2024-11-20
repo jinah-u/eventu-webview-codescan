@@ -37,6 +37,7 @@ const S = {
     padding: '8px 16px',
     display: 'flex',
     gap: 8,
+    minHeight: '40px',
   })),
 };
 

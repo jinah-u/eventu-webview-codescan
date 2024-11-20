@@ -2,7 +2,7 @@ import { Chip, ChipProps, styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
 import { CSSProperties } from 'react';
 
-type ChipType = 'filled' | 'filled2' | 'outlined';
+type ChipType = 'filled' | 'filled2' | 'filled3' | 'outlined';
 type ChipStyle = {
   default: CSSProperties;
   pressed?: CSSProperties;
@@ -46,6 +46,12 @@ const chipStyles: Record<ChipType, ChipStyle> = {
       boxShadow: `0px 0px 4px 0px rgba(0, 0, 0, 0.15)`,
     },
     pressed: {
+      color: eventUColor.brand50,
+      backgroundColor: eventUColor.brand5,
+    },
+  },
+  filled3: {
+    default: {
       color: eventUColor.brand50,
       backgroundColor: eventUColor.brand5,
     },

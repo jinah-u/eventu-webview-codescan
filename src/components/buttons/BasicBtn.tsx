@@ -80,6 +80,7 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     },
     gap: '4px',
   },
+
   secondaryOutlineBrand50: {
     fontSize: '12px',
     fontWeight: 400,

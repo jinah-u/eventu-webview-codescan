@@ -1,17 +1,27 @@
 import { styled } from '@mui/material';
 import { ReactComponent as RightArrowIcon } from 'assets/icons/benefit_mission_right_arrow.svg';
-import btnBg from 'assets/images/pages/benefit/lucky_prize_bg.png';
 import { eventUColor } from '../../../constants/colors';
-
+import giftbox from 'assets/images/pages/benefit/item_giftbox.png';
 export const BenefitContainer = styled('div')({
-  minHeight: '101vh',
+  padding: '20px',
+  height: '100%;',
+  minHeight: '100dvh',
+  backgroundColor: '#fafafa',
 });
-export const Container = styled('div')(() => ({ padding: '0 20px' }));
-export const HavePointBox = styled('div')(() => ({
-  padding: '20px 0',
+export const Container = styled('div')(() => ({
   display: 'flex',
-  justifyContent: 'space-between',
+  flexFlow: 'column',
+  gap: '20px',
+}));
+export const HavePointBox = styled('div')(({ theme }) => ({
+  display: 'flex',
+  flexFlow: 'row nowrap',
   alignItems: 'center',
+  justifyContent: 'space-between',
+  padding: '20px',
+  borderRadius: '16px',
+  backgroundColor: theme.palette.white.main,
+  boxShadow: '0 0 4px 0 rgba(0, 0, 0, 0.1)',
 }));
 export const HavePointLabel = styled('span')(({ theme }) => ({
   ...theme.typography.body1,
@@ -21,70 +31,75 @@ export const HavePointValue = styled('span')(({ theme }) => ({
   ...theme.typography.subHeadingB,
   color: theme.palette.black100.main,
 }));
-export const LuckyPrizeButton = styled('button')(({ theme }) => ({
-  width: '100%',
-  borderRadius: 16,
-  border: 'none',
-  background: `right / contain no-repeat url(${btnBg}), ${theme.palette.brand5.main}`,
-  display: 'flex',
-  justifyContent: 'space-between',
-  alignItems: 'center',
-  padding: '25px 20px 25px 20px',
-  cursor: 'pointer',
-}));
-export const ButtonLabelBox = styled('div')(() => ({
-  width: '100%',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-}));
-export const LabelTextBox = styled('div')(() => ({
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'flex-start',
-  justifyContent: 'center',
-  gap: '6px',
-  '& > span': {
-    margin: '0',
-  },
-}));
-export const TopText = styled('span')(({ theme }) => ({
+
+export const LuckyPrizeContainer = styled('div')`
+  display: flex;
+  flex-flow: column;
+  gap: 16px;
+  padding: 20px 20px 24px 20px;
+  border-radius: 16px;
+  background-color: ${({ theme }) => theme.palette.white.main};
+  box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.1);
+`;
+export const LuckyPrizeInner = styled('div')`
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-between;
+`;
+export const LuckyPrizeDescContainer = styled('div')`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+`;
+export const LuckyPrizeTitle = styled('span')(({ theme }) => ({
   ...theme.typography.body1B,
-  color: theme.palette.brand50.main,
-  fontFamily: 'Noto Sans KR',
-  fontSize: '16px',
-  fontStyle: 'normal',
-  fontWeight: '700',
-  lineHeight: '24px',
+  color: eventUColor.brand50,
 }));
-export const BottomText = styled('span')(({ theme }) => ({
-  ...theme.typography.body2M,
-  color: theme.palette.black90.main,
-  fontFamily: 'Noto Sans KR',
-  fontSize: '14px',
-  fontStyle: 'normal',
-  fontWeight: '500',
-  lineHeight: '24px',
+export const LuckyPrizeSubTitle = styled('span')(({ theme }) => ({
+  ...theme.typography.body1,
+  color: eventUColor.brand90,
 }));
+export const LuckyPrizeIcon = styled('div')`
+  width: 50px;
+  height: 50px;
+  background: url(${giftbox}) no-repeat;
+  background-size: cover;
+`;
 export const ArrowIcon = RightArrowIcon;
 export const ListHeader = styled('div')(({ theme }) => ({
   ...theme.typography.body2M,
   color: theme.palette.black50.main,
   marginBottom: 28,
 }));
+export const MenuList = styled('div')`
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 20px;
+  border-radius: 16px;
+  background-color: ${({ theme }) => theme.palette.white.main};
+  box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.1);
+`;
+export const LabelItemImg = styled('div')`
+  width: 54px;
+  height: 54px;
+  background-color: ${({ theme }) => theme.palette.black2.main};
+  border-radius: 16px;
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: center;
+  > img {
+    width: 36px;
+    height: 36px;
+  }
+`;
 
-export const ItemImg = styled('img')(() => ({}));
-
-export const LabelItemImg = styled('img')(() => ({
-  width: '64px',
-  height: '64px',
-  borderRadius: '12px',
-  padding: '14px',
-  background: eventUColor.black2,
-}));
 export const ListItemBox = styled('button')(() => ({
   display: 'grid',
-  gridTemplateColumns: '64px auto 24px',
+  gridTemplateColumns: '54px auto 16px',
   alignItems: 'center',
   gap: 16,
   background: 'none',
@@ -95,7 +110,7 @@ export const ListItemBox = styled('button')(() => ({
 export const ItemDescBox = styled('div')(() => ({
   display: 'flex',
   flexDirection: 'column',
-  gap: 8,
+  gap: 4,
 }));
 export const TopDesc = styled('span')(({ theme }) => ({
   color: theme.palette.black90.main,
