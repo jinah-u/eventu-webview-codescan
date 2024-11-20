@@ -117,7 +117,9 @@ const EndlineEvent = () => {
     },
     staleTime: 1000 * 60 * 10,
   });
+
   const { isLoading } = endlineEvents;
+
   const handleClickTab = (applyTypeId: number) => {
     webNavigate(`/event/endline?applyTypeId=${applyTypeId}`);
   };

@@ -62,7 +62,7 @@ namespace Search {
     sortQuery?: SortQueryOptions;
     mustQuery?: MustQueryOptions;
     multiQuery?: MultiQueryOptions;
-    // shouldQuery?: ShouldQueryOptions;
+    shouldQuery?: ShouldQueryOptions;
     randomSeed?: number;
     filterEventIds?: number[];
     dedupeColumn?: string;
@@ -95,7 +95,12 @@ namespace Search {
     rangeQuery?: RangeQueryOptions;
     matchQuery?: MatchQueryOptions;
     termsQuery?: TermsQueryOptions;
+    // multiQuery?: MultiQueryOptions;
+  }
+
+  export interface ShouldQueryOptions {
     multiQuery?: MultiQueryOptions;
+    stringQuery?: StringQueryOptions;
   }
 
   export interface RangeQueryOptions {
@@ -134,10 +139,14 @@ namespace Search {
     fields: ('keyword_nm.search' | 'keyword_nms.search' | 'event_nm.search')[];
   }
 
-  // export interface ShouldQueryOptions {
-  //   query: string;
-  //   fields: ('keyword_nm' | 'keyword_nms' | 'event_nm')[];
-  // }
+  export interface StringQueryOptions {
+    query: string;
+    fields: (
+      | 'keyword_nm.keyword_lowercase'
+      | 'keyword_nms.keyword_lowercase'
+      | 'event_nm.keyword_lowercase'
+    )[];
+  }
 
   export interface SearchKeywordResponse {
     category_id?: number;
