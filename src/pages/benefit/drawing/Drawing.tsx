@@ -21,6 +21,7 @@ const Container = styled('div')`
   background-color: ${eventUColor.black2};
   display: flex;
   flex-flow: column;
+  padding: 20px;
 `;
 
 const MyPointWrapper = styled('div')`
