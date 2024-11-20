@@ -1,6 +1,6 @@
 import BrandPrizeItem from '../../components/lists/brandPrizeList/BrandPrizeItem';
 import { styled } from '@mui/material';
-import React from 'react';
+import React, { useState } from 'react';
 import useSearchQuery from '../../queries/useSearchQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import dayjs from 'dayjs';
@@ -32,6 +32,8 @@ const PopularBrandPrizeTotal = () => {
   const [searchParams] = useSearchParams();
   const isStack = !!Number(searchParams.get('isStack')) || false;
 
+  const [isCanGoBack, setIsCanGoBack] = useState(true);
+
   const todayNineAm = dayjs().set('hour', 9).set('minute', 0).set('second', 0);
   const isBefore = dayjs().isBefore(todayNineAm);
 
@@ -41,9 +43,11 @@ const PopularBrandPrizeTotal = () => {
 
   const handleClickBrandPrize = (keywordId: number) => {
     if (isStack) {
-      setItem('popularTotal', keywordId.toString()).then(() => {
-        navigate(-1);
-      });
+      isCanGoBack &&
+        setItem('popularTotal', keywordId.toString()).then(() => {
+          navigate(-1);
+        });
+      setIsCanGoBack(false);
     } else {
       navigate(`/event/popular?keywordId=${keywordId}`, { replace: true });
     }
