@@ -1,53 +1,44 @@
 import { styled } from '@mui/material';
 import { Search } from 'types';
-import clockImg from 'assets/images/pages/event/endline_banner_clock.png';
 import { EventUChip } from 'components';
 import useSearchQuery from 'queries/useSearchQuery';
 import { useEffect } from 'react';
-import { ReactComponent as FireIcon } from 'assets/icons/ico_fire.svg';
+import { ReactComponent as FireIcon } from 'assets/icons/ico_fire_hd.svg';
 import { parserUtils } from 'utils';
 
 const S = {
   Container: styled('div')`
+    display: flex;
+    flex-flow: row nowrap;
+    align-items: center;
+    justify-content: space-between;
     position: relative;
-    height: 154px;
+    padding: 20px;
     border-radius: 20px;
-    background-color: ${({ theme }) => theme.palette.brand50.main};
-  `,
-  ClockImageWrapper: styled('div')`
-    height: 100%;
-    text-align: right;
-  `,
-  ClockImage: styled('img')`
-    height: 100%;
+    box-shadow: 0px 0px 4px 0px rgba(0, 0, 0, 0.1);
+    background-color: ${({ theme }) => theme.palette.white.main};
   `,
   DescContainer: styled('div')`
-    position: absolute;
-    top: 20px;
-    left: 20px;
-    display: grid;
+    display: flex;
+    flex-flow: column;
     gap: 6px;
   `,
   DescLine1: styled('div')(({ theme }) => ({
     ...theme.typography.body1M,
-    color: theme.palette.brand20.main,
-    lineHeight: '16px',
+    color: theme.palette.brand50.main,
+    lineHeight: '24px',
   })),
   DescLine2: styled('div')(({ theme }) => ({
     ...theme.typography.display2,
-    color: theme.palette.white.main,
+    color: theme.palette.brand70.main,
     lineHeight: '32px',
     display: 'flex',
-    gap: 4,
+    gap: 2,
   })),
   IconWrapper: styled('div')`
-    display: relative;
+    position: relative;
   `,
-  ButtonContainer: styled('div')`
-    position: absolute;
-    bottom: 20px;
-    left: 20px;
-  `,
+  ButtonContainer: styled('div')``,
   Chip: styled(EventUChip)(({ theme }) => ({
     ':hover': {
       backgroundColor: theme.palette.white.main,
@@ -75,9 +66,6 @@ const EndlineEventBanner = ({ onClickButton }: EndlineEventBannerProps) => {
 
   return (
     <S.Container>
-      <S.ClockImageWrapper>
-        <S.ClockImage src={clockImg} alt="시계 이미지" />
-      </S.ClockImageWrapper>
       <S.DescContainer>
         <S.DescLine1>마감임박 이벤트</S.DescLine1>
         <S.DescLine2>
@@ -88,7 +76,7 @@ const EndlineEventBanner = ({ onClickButton }: EndlineEventBannerProps) => {
         </S.DescLine2>
       </S.DescContainer>
       <S.ButtonContainer>
-        <S.Chip chiptype="filled2" label="지금 참여하기" onClick={onClickButton} />
+        <S.Chip chiptype="filled3" label="지금 참여하기" onClick={onClickButton} />
       </S.ButtonContainer>
     </S.Container>
   );

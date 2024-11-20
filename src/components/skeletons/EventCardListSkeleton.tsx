@@ -1,4 +1,9 @@
-import { ImgSkeleton, SkeletonContainer, SkeletonItemBox, TextSkeleton } from './skeletons.style';
+import {
+  EventCardImgSkeleton,
+  EventCardSkeletonItemBox,
+  SkeletonContainer,
+  TextSkeleton,
+} from './skeletons.style';
 import { EventCardContent } from '../cards/EventCard';
 import { Box, Card } from '@mui/material';
 
@@ -12,15 +17,17 @@ const EventCardListSkeleton = ({ listSize = 10, isSearch = false }: EventCardLis
       {Array.from(new Array(listSize)).map((_, idx) => (
         <Card key={idx}>
           <EventCardContent>
-            <ImgSkeleton variant={'rectangular'} style={{ width: '100%', height: 156 }} />
-            <SkeletonItemBox style={{ display: 'grid', gap: 10 }}>
-              <TextSkeleton variant={'rounded'} />
+            <EventCardImgSkeleton
+              variant={'rectangular'}
+              style={{ width: '100%', height: '320px' }}
+            />
+            <EventCardSkeletonItemBox style={{ display: 'grid', gap: 10 }}>
               <TextSkeleton variant={'rounded'} />
               <Box style={{ display: 'flex', gap: 10 }}>
                 <TextSkeleton variant={'rounded'} width={50} />
                 <TextSkeleton variant={'rounded'} width={50} />
               </Box>
-            </SkeletonItemBox>
+            </EventCardSkeletonItemBox>
           </EventCardContent>
         </Card>
       ))}

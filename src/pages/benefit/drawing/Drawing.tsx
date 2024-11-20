@@ -18,16 +18,23 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { snackbarStore } from 'stores';
 
 const Container = styled('div')`
-  padding: 20px;
   background-color: ${eventUColor.black2};
+  display: flex;
+  flex-flow: column;
+  padding: 20px;
 `;
 
 const MyPointWrapper = styled('div')`
-  background-color: ${eventUColor.white};
-  padding: 20px;
+  width: 100%;
   display: flex;
-  justify-content: space-between;
+  flex-flow: row nowrap;
   align-items: center;
+  justify-content: space-between;
+  padding: 20px;
+  border-radius: 16px;
+  background-color: #fff;
+  box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.1);
+  margin: 20px 0 4px;
 `;
 
 const MyPointLabel = styled('span')`
@@ -35,7 +42,7 @@ const MyPointLabel = styled('span')`
   font-family: 'Noto Sans KR';
   font-size: 14px;
   font-style: normal;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 24px; /* 171.429% */
 `;
 
@@ -155,12 +162,31 @@ const Drawing = () => {
     }, 200);
   }, [isUnconfirmed]);
 
+  useEffect(() => {
+    let timeoutId: ReturnType<typeof setTimeout>;
+    if (data?.result.pagination.total > 0) {
+      const item = data?.result.list.reduce((minItem, currentItem) => {
+        return currentItem.endDtm < minItem.endDtm ? currentItem : minItem;
+      });
+
+      const remainTime = dayjs.unix(item.endDtm).diff(dayjs(), 'second');
+      if (remainTime > 0) {
+        timeoutId = setTimeout(
+          () => {
+            window.location.reload();
+          },
+          (remainTime + 2) * 1000,
+        );
+      }
+    }
+
+    return () => {
+      timeoutId && clearTimeout(timeoutId);
+    };
+  }, [data?.result]);
+
   return (
     <>
-      <MyPointWrapper>
-        <MyPointLabel>보유포인트</MyPointLabel>
-        <MyPointCnt>{(myPoint?.result.point || 0).toLocaleString()}p</MyPointCnt>
-      </MyPointWrapper>
       <Container>
         <SubTitle>
           <span>
@@ -173,6 +199,10 @@ const Drawing = () => {
             <img src={giftImg} alt="경품 이미지" style={{ height: '54px' }} />
           </span>
         </SubTitle>
+        <MyPointWrapper>
+          <MyPointLabel>보유포인트</MyPointLabel>
+          <MyPointCnt>{(myPoint?.result.point || 0).toLocaleString()}p</MyPointCnt>
+        </MyPointWrapper>
         <List>
           {data?.result.list.map(item => (
             <PointItem>

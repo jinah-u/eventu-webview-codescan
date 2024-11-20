@@ -2,10 +2,10 @@ import { useModal } from 'hooks';
 import { MenuItem, MenuList } from './component/SettingMenu';
 import { styled } from '@mui/material';
 import { PostMessageService } from 'services';
-import { eventUColor } from '../../../../constants/colors';
-import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
-import MemberService from '../../../../services/memberService';
-import { useTempSave } from '../../../../hooks/useTempSave.hook';
+import { eventUColor } from 'constants/colors';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import MemberService from 'services/memberService';
+import { useTempSave } from 'hooks/useTempSave.hook';
 
 const Container = styled('div')`
   padding: 0;

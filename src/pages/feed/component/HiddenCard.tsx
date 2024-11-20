@@ -3,10 +3,10 @@ import React, { useState } from 'react';
 import DefaultHiddenCard from './DefaultHiddenCard';
 import { Feed } from 'types';
 import LottieHiddenCard from './LottieHiddenCard';
-import usePostMessageHook from '../../../hooks/usePostMessage.hook';
 import { PostMessageService } from '../../../services';
 import { useGetFeedBanner } from '../../../queries/useBannerrQuery';
 import { snackbarStore } from '../../../stores';
+import usePostMessageHook from '../../../hooks/usePostMessage.hook';
 
 interface HiddenCardProps {
   hiddenCard: Feed.HiddenCardItem;
@@ -97,20 +97,22 @@ const HiddenCard = ({
             changeHiddenCardData(false);
           }
 
-          if (service.isWebView) {
-            await externalBrowser(feedBanner.result.linkUrl);
-          } else {
-            window.open(feedBanner.result.linkUrl);
-          }
-
-          const showToast = () => {
-            if (document.visibilityState === 'visible') {
-              openToSnackbar(toastMsg);
-              document.removeEventListener('visibilitychange', showToast);
+          if (!!feedBanner.result.linkUrl) {
+            if (service.isWebView) {
+              await externalBrowser(feedBanner.result.linkUrl);
+            } else {
+              window.open(feedBanner.result.linkUrl);
             }
-          };
-
-          document.addEventListener('visibilitychange', showToast);
+            const showToast = () => {
+              if (document.visibilityState === 'visible') {
+                openToSnackbar(toastMsg);
+                document.removeEventListener('visibilitychange', showToast);
+              }
+            };
+            document.addEventListener('visibilitychange', showToast);
+          } else {
+            openToSnackbar(toastMsg);
+          }
         });
       }, 50);
   };

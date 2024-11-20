@@ -29,8 +29,7 @@ const ImgIndicator = styled('div')(({ theme }) => ({
 }));
 
 const PointCardWarpper = styled(Card)`
-  padding-bottom: 16px;
-  padding-top: 16px;
+  padding: 20px;
 `;
 
 const PointCardImg = styled('div')<{ backgroundImg: string }>(({ theme, backgroundImg }) => ({

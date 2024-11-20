@@ -72,7 +72,7 @@ export const ProgressMarkerWrapper = styled('div')<{ progress: number }>(
   props => `
   position: relative;
   bottom: -16px;
-  left: -25px;
+  left: ${props.progress === 100 ? '-44px' : '-25px'};
   z-index: 1;
   width: 100%;
   text-align: left;
