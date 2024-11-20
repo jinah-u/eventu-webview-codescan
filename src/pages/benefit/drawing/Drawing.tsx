@@ -162,8 +162,6 @@ const Drawing = () => {
         return currentItem.endDtm < minItem.endDtm ? currentItem : minItem;
       });
 
-      console.warn(item);
-
       const remainTime = dayjs.unix(item.endDtm).diff(dayjs(), 'second');
       if (remainTime > 0) {
         timeoutId = setTimeout(
