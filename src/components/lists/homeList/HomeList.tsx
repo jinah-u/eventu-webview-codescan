@@ -44,6 +44,7 @@ interface HomeListHeaderProps {
   link?: ReactNode;
   onClickTitle?: () => void;
   onClickLink?: () => void;
+  style?: React.CSSProperties;
 }
 export const HomeListHeader = ({
   title,
@@ -51,10 +52,11 @@ export const HomeListHeader = ({
   link,
   onClickTitle,
   onClickLink,
+  style,
 }: HomeListHeaderProps) => {
   return (
     <S.Header.Container>
-      <S.Header.Title onClick={onClickTitle}>
+      <S.Header.Title onClick={onClickTitle} style={style}>
         <div>{title}</div>
         <S.Header.TitleIcon>{titleIcon}</S.Header.TitleIcon>
       </S.Header.Title>
@@ -68,7 +70,9 @@ export const HomeListHeader = ({
   );
 };
 
-interface HomeListProps extends PropsWithChildren {}
-export const HomeList = ({ children }: HomeListProps) => {
-  return <S.List.Container>{children}</S.List.Container>;
+interface HomeListProps extends PropsWithChildren {
+  style?: React.CSSProperties;
+}
+export const HomeList = ({ children, style }: HomeListProps) => {
+  return <S.List.Container style={style}>{children}</S.List.Container>;
 };
