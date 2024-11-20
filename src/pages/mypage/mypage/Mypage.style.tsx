@@ -54,10 +54,10 @@ export const ProfileBtn = styled(EventUChip)`
 `;
 
 export const ProfilePointWrapper = styled('div')`
-  display: flex;
+  display: grid;
+  grid-template-columns: 120px auto 120px;
   align-items: center;
   justify-content: space-between;
-  gap: 40px;
 `;
 
 export const ProfilePoint = styled('div')(({ theme }) => ({
@@ -68,18 +68,11 @@ export const ProfilePoint = styled('div')(({ theme }) => ({
   flexDirection: 'row',
   justifyContent: 'space-between',
   gap: 4,
-  '&:nth-child(1)': {
-    '&::after': {
-      content: '""',
-      position: 'absolute',
-      top: '50%',
-      right: '-20px',
-      transform: 'translate(0, -50%)',
-      width: '1px',
-      height: '30px',
-      backgroundColor: '#e6e6e6',
-    },
-  },
+}));
+export const ProfileDivider = styled('div')(({ theme }) => ({
+  width: '1px',
+  height: '30px',
+  backgroundColor: '#e6e6e6',
 }));
 
 export const ProfilePointLabel = styled('div')`

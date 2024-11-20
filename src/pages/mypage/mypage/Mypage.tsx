@@ -98,6 +98,7 @@ const Mypage = () => {
                 />
               </div>
             </S.ProfilePoint>
+            <S.ProfileDivider />
             <S.ProfilePoint onClick={goMemberClass}>
               <div>
                 <S.ProfilePointLabel>나의 등급</S.ProfilePointLabel>
