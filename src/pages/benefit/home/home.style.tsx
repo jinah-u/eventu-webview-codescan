@@ -3,8 +3,8 @@ import { ReactComponent as RightArrowIcon } from 'assets/icons/benefit_mission_r
 import { eventUColor } from '../../../constants/colors';
 import giftbox from 'assets/images/pages/benefit/item_giftbox.png';
 export const BenefitContainer = styled('div')({
-  padding: '20px',
-  height: '100%;',
+  padding: 20,
+  height: '100%',
   minHeight: '100dvh',
   backgroundColor: '#fafafa',
 });
