@@ -631,7 +631,6 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
           width: '100%',
           minHeight: '280px',
           borderRadius: '20px',
-          padding: '20px',
           boxShadow: '0 0 4px 0 rgba(0,0,0,0.1)',
           display: 'flex',
           flexDirection: 'column',
@@ -644,7 +643,7 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
       styleOverrides: {
         title: {
           ...typographyTheme.typography.subHeadingB,
-          color: colorTheme.palette.black90.main,
+          color: colorTheme.palette.white.main,
         },
         root: { padding: 0 },
       },

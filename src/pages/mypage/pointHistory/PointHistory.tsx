@@ -5,7 +5,8 @@ import { InformationOfPointState } from 'services/pointService';
 import CurrentPoint from './components/CurrentPoint';
 import SchedulePoints from './components/SchedulePoints';
 import PointHistoryList from './components/PointHistoryList';
-import { Divider } from '@mui/material';
+import { PostMessageService } from 'services';
+import { usePostMessage } from 'hooks';
 
 interface InformationOfPointInterface extends InformationOfPointState {}
 
@@ -22,18 +23,28 @@ class InformationOfPoint implements InformationOfPointInterface {
 }
 
 const PointHistoryPage = () => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   const [information, setInformation] = useState<InformationOfPointInterface>(
     new InformationOfPoint(0, 0, 0),
   );
   const { useGetInformationOfPoint } = usePointQuery();
   const { data: historyData } = useGetInformationOfPoint();
+
   useEffect(() => {
-    console.log(historyData?.result);
     if (historyData?.result) {
+      //firebase analytics 포인트 페이지 도달시
+      logAnalyticsEvent({
+        eventName: 'my_view_point',
+        params: { total_points: historyData?.result?.havePoint },
+      });
+
       const { havePoint, getSchedulePoint, extinctSchedulePoint } = historyData.result;
       setInformation(new InformationOfPoint(havePoint, getSchedulePoint, extinctSchedulePoint));
     }
   }, [historyData]);
+
   return (
     <S.Container>
       <S.PointParts>
@@ -43,7 +54,6 @@ const PointHistoryPage = () => {
           extinctSchedulePoint={information.extinctSchedulePoint}
         />
       </S.PointParts>
-      <Divider style={{ margin: 0, borderWidth: 4 }} />
       <PointHistoryList />
     </S.Container>
   );

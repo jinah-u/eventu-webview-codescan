@@ -1,18 +1,25 @@
 import { styled } from '@mui/material';
 
 export const Container = styled('div')(() => ({
-  height: '101vh',
+  height: '100%',
+  minHeight: '100dvh',
+  backgroundColor: '#fafafa',
 }));
 export const PointParts = styled('div')(() => ({
   display: 'grid',
   gap: 20,
   padding: 20,
-  marginBottom: 7,
 }));
-export const CurrentPointContainer = styled('div')(() => ({
+export const CurrentPointContainer = styled('div')(({ theme }) => ({
+  width: '100%',
   display: 'flex',
+  flexFlow: 'row nowrap',
   alignItems: 'center',
   justifyContent: 'space-between',
+  padding: '20px',
+  borderRadius: '16px',
+  backgroundColor: theme.palette.white.main,
+  boxShadow: '0 0 4px 0 rgba(0, 0, 0, 0.1)',
 }));
 export const Label = styled('span')(({ theme }) => ({
   ...theme.typography.body2,
@@ -28,17 +35,28 @@ export const Point = styled('span')(({ theme }) => ({
   color: theme.palette.black90.main,
   lineHeight: '24px',
 }));
-export const SchedulePointContainer = styled('div')(() => ({
+export const SchedulePointContainer = styled('div')(({ theme }) => ({
+  width: '100%',
   display: 'grid',
-  gridTemplateColumns: 'repeat(2, 1fr)',
-  gap: 14,
+  gridTemplateColumns: '120px auto 120px',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  padding: '20px',
+  borderRadius: '16px',
+  backgroundColor: theme.palette.white.main,
+  boxShadow: '0 0 4px 0 rgba(0, 0, 0, 0.1)',
+}));
+export const SchedulePointDivider = styled('div')(({ theme }) => ({
+  width: '1px',
+  height: '30px',
+  backgroundColor: '#e6e6e6',
 }));
 export const SchedulePointBox = styled('div')(({ theme }) => ({
-  padding: '12px 20px',
-  background: theme.palette.black2.main,
-  borderRadius: 16,
+  position: 'relative',
+  width: '100%',
+  maxWidth: '120px',
   display: 'flex',
-  flexDirection: 'column',
+  flexFlow: 'column',
   gap: 4,
 }));
 export const SchedulePointLabel = styled('span')(({ theme }) => ({
@@ -56,7 +74,7 @@ export const PointHistoryListContainer = styled('div')(() => ({}));
 export const ListTitle = styled('div')(({ theme }) => ({
   ...theme.typography.subHeadingB,
   color: theme.palette.black90.main,
-  margin: '16px 20px',
+  margin: '0 20px 12px',
 }));
 export const ListItem = styled('div')(({ theme }) => ({
   padding: '20px 0',

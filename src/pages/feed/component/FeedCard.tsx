@@ -51,7 +51,7 @@ const TextLine = styled('div')(({ theme }) => ({
   textOverflow: 'ellipsis',
 }));
 const InterestBtn = styled('button')(({ theme }) => ({
-  backgroundColor: theme.palette.white.main,
+  background: 'rgba(255, 255, 255, 0.15)',
   display: 'flex',
   gap: 4,
   alignItems: 'center',
@@ -59,6 +59,7 @@ const InterestBtn = styled('button')(({ theme }) => ({
   border: 'none',
   borderRadius: 100,
   height: 28,
+  color: '#fff',
 }));
 const InterestLottieWrapper = styled('div')({
   width: 20,

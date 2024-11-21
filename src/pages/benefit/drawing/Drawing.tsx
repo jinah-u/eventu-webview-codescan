@@ -13,21 +13,28 @@ import {
 import usePointQuery from 'queries/usePointQuery';
 import { Drawing as DrawingType } from 'types';
 import { PostMessageService } from 'services';
-import { useModal } from 'hooks';
+import { useModal, usePostMessage } from 'hooks';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { snackbarStore } from 'stores';
 
 const Container = styled('div')`
-  padding: 20px;
   background-color: ${eventUColor.black2};
+  display: flex;
+  flex-flow: column;
+  padding: 20px;
 `;
 
 const MyPointWrapper = styled('div')`
-  background-color: ${eventUColor.white};
-  padding: 20px;
+  width: 100%;
   display: flex;
-  justify-content: space-between;
+  flex-flow: row nowrap;
   align-items: center;
+  justify-content: space-between;
+  padding: 20px;
+  border-radius: 16px;
+  background-color: #fff;
+  box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.1);
+  margin: 20px 0 4px;
 `;
 
 const MyPointLabel = styled('span')`
@@ -35,7 +42,7 @@ const MyPointLabel = styled('span')`
   font-family: 'Noto Sans KR';
   font-size: 14px;
   font-style: normal;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 24px; /* 171.429% */
 `;
 
@@ -71,6 +78,7 @@ const PointItem = styled(ListItem)`
 
 const Drawing = () => {
   const postMessageService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(postMessageService);
   const { openToSnackbar } = snackbarStore();
   const { openAlert } = useModal(postMessageService);
   const navigate = useCustomNavigate();
@@ -131,10 +139,18 @@ const Drawing = () => {
     window.eventTarget.addEventListener('open-point-card', applyListener, { once: true });
   };
 
+  //firebase analytics 행운경품 페이지 도달시
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'luckydraw_view_list' });
+  }, []);
+
   useEffect(() => {
     setTimeout(() => {
       (async () => {
         if (isUnconfirmed) {
+          //firebase analytics 행운경품 당첨 당첨팝업 발생시
+          logAnalyticsEvent({ eventName: 'luckydraw_view_win_popup' });
+
           if (postMessageService.isWebView) {
             await openAlert({
               title: [{ content: '행운경품 당첨!' }],
@@ -180,10 +196,6 @@ const Drawing = () => {
 
   return (
     <>
-      <MyPointWrapper>
-        <MyPointLabel>보유포인트</MyPointLabel>
-        <MyPointCnt>{(myPoint?.result.point || 0).toLocaleString()}p</MyPointCnt>
-      </MyPointWrapper>
       <Container>
         <SubTitle>
           <span>
@@ -196,6 +208,10 @@ const Drawing = () => {
             <img src={giftImg} alt="경품 이미지" style={{ height: '54px' }} />
           </span>
         </SubTitle>
+        <MyPointWrapper>
+          <MyPointLabel>보유포인트</MyPointLabel>
+          <MyPointCnt>{(myPoint?.result.point || 0).toLocaleString()}p</MyPointCnt>
+        </MyPointWrapper>
         <List>
           {data?.result.list.map(item => (
             <PointItem>

@@ -5,6 +5,7 @@ import { messageStore } from 'stores';
 import { PostMessageService } from 'services';
 import useRouteInterceptor from './useRouteInterceptor';
 import { Message, Route } from 'types';
+import { keyboardStore } from 'stores/keyboard.store';
 
 const useReceiveMessage = () => {
   const service = new PostMessageService();
@@ -15,6 +16,7 @@ const useReceiveMessage = () => {
   const { pathname } = useLocation();
 
   const { interceptAsync } = useRouteInterceptor();
+  const setKeyboardHeight = keyboardStore(state => state.setHeight);
 
   /*const pullRequestEvent = () => {
     const rootDiv = document.getElementById('root');
@@ -144,6 +146,11 @@ const useReceiveMessage = () => {
           },
         }),
       );
+    }
+
+    if (type === 'keyboard') {
+      const { height } = payload as Message.KeyboardEvent;
+      setKeyboardHeight(height);
     }
   };
   const messageEventHandler = (event: any) => {

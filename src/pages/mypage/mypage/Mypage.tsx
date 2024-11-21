@@ -9,12 +9,19 @@ import usePointQuery from '../../../queries/usePointQuery';
 import { PostMessageService } from '../../../services';
 import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 import { eventUColor } from '../../../constants/colors';
+import useEventQuery from 'queries/useEventQuery';
+import { usePostMessage } from 'hooks';
+import React from 'react';
 
 const Mypage = () => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   const navigate = useCustomNavigate();
 
   const { data, isSuccess, refetch } = useCheckSession(true);
   const { useGetInformationOfMemberClass, useGetCurrentHavePoint } = usePointQuery();
+  const queryResult = useEventQuery.useMyEventListInfiniteQuery(1);
   const { data: uc } = useGetInformationOfMemberClass();
   const { data: hp } = useGetCurrentHavePoint();
 
@@ -63,6 +70,21 @@ const Mypage = () => {
     };
   }, []);
 
+  //firebase analytics 마이탭 페이지 도달시
+  useEffect(() => {
+    uc?.result &&
+      queryResult?.data &&
+      hp?.result &&
+      logAnalyticsEvent({
+        eventName: 'my_view',
+        params: {
+          participated_event_count: queryResult?.data?.pages?.[0].pagination?.total,
+          owned_points: hp?.result?.point,
+          grade: `Lv.${uc?.result?.memberClasses?.[0].memberClassCode}`,
+        },
+      });
+  }, [hp?.result?.point, queryResult?.data, uc?.result?.memberClasses]);
+
   const goInterestBrandPrize = () => navigate('/mypage/interest-brand-prize');
 
   const goModifyProfile = () => {
@@ -74,61 +96,54 @@ const Mypage = () => {
   return (
     <S.Container ref={listRef}>
       <S.ProfileContainer>
-        <S.ProfileRow>
-          <S.ProfileImg src={emptyProfile} srcSet={data?.result?.profileImgUrl} />
-          <S.ProfileName>{data?.result?.nickname}</S.ProfileName>
-          <S.ProfileBtn chiptype="outlined" label="프로필 관리" onClick={goModifyProfile} />
-        </S.ProfileRow>
-        <S.ProfilePointWrapper>
-          <S.ProfilePoint onClick={() => navigate('/mypage/point-history')}>
-            <div>
-              <S.ProfilePointLabel>보유포인트</S.ProfilePointLabel>
-              <S.ProfilePointNumber>
-                {hp?.result?.point ? hp.result.point.toLocaleString() : 0}p
-              </S.ProfilePointNumber>
-            </div>
-            <div>
-              <ArrowRightIcon
-                style={{
-                  fontFamily: 'Noto Sans KR',
-                  color: eventUColor.black60,
-                  height: '12px',
-                }}
-              />
-            </div>
-          </S.ProfilePoint>
-          <S.ProfilePoint onClick={goMemberClass}>
-            <div>
-              <S.ProfilePointLabel>나의 등급</S.ProfilePointLabel>
-              <S.ProfilePointNumber>
-                Lv.{userClass.getCurrentClass().memberClassCode}
-              </S.ProfilePointNumber>
-            </div>
-            <div>
-              <ArrowRightIcon
-                style={{
-                  fontFamily: 'Noto Sans KR',
-                  color: eventUColor.black60,
-                  height: '12px',
-                }}
-              />
-            </div>
-          </S.ProfilePoint>
-        </S.ProfilePointWrapper>
-        <S.KeywordBtn
-          chiptype="outlined"
-          label="관심 브랜드/경품 보러가기"
-          icon={
-            <ArrowRightIcon
-              style={{
-                fontFamily: 'Noto Sans KR',
-                color: eventUColor.black60,
-                height: '12px',
-              }}
-            />
-          }
-          onClick={goInterestBrandPrize}
-        />
+        <S.ProfileCard>
+          <S.ProfileRow>
+            <S.ProfileImg src={emptyProfile} srcSet={data?.result?.profileImgUrl} />
+            <S.ProfileName>{data?.result?.nickname}</S.ProfileName>
+            <S.ProfileBtn chiptype="outlined" label="수정" onClick={goModifyProfile} />
+          </S.ProfileRow>
+          <S.ProfilePointWrapper>
+            <S.ProfilePoint onClick={() => navigate('/mypage/point-history')}>
+              <div>
+                <S.ProfilePointLabel>보유포인트</S.ProfilePointLabel>
+                <S.ProfilePointNumber>
+                  {hp?.result?.point ? hp.result.point.toLocaleString() : 0}p
+                </S.ProfilePointNumber>
+              </div>
+              <div>
+                <ArrowRightIcon
+                  style={{
+                    fontFamily: 'Noto Sans KR',
+                    color: eventUColor.black60,
+                    height: '12px',
+                  }}
+                />
+              </div>
+            </S.ProfilePoint>
+            <S.ProfileDivider />
+            <S.ProfilePoint onClick={goMemberClass}>
+              <div>
+                <S.ProfilePointLabel>나의 등급</S.ProfilePointLabel>
+                <S.ProfilePointNumber>
+                  Lv.{userClass.getCurrentClass().memberClassCode}
+                </S.ProfilePointNumber>
+              </div>
+              <div>
+                <ArrowRightIcon
+                  style={{
+                    fontFamily: 'Noto Sans KR',
+                    color: eventUColor.black60,
+                    height: '12px',
+                  }}
+                />
+              </div>
+            </S.ProfilePoint>
+          </S.ProfilePointWrapper>
+        </S.ProfileCard>
+        <S.FavoriteBrandsCard>
+          관심 브랜드/경품
+          <S.KeywordBtn chiptype="filled3" label="보러가기" onClick={goInterestBrandPrize} />
+        </S.FavoriteBrandsCard>
       </S.ProfileContainer>
       <MyEventTabs activeTab={activeTab} setActiveTab={setActiveTab} />
     </S.Container>
