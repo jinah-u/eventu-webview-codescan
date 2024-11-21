@@ -309,7 +309,7 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
             </EventUField>
           </ListItem>
           {isEdit && (
-            <ListItem>
+            <ListItem style={{ paddingBottom: '80px' }}>
               <EventUField descLeft={errors.isTermsCheck?.message} error={!!errors.isTermsCheck}>
                 <EventUCheckbox
                   label={renderCheckboxLabel()}

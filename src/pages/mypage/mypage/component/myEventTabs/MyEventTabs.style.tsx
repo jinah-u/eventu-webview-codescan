@@ -11,6 +11,7 @@ export const TabsHeader = styled('div')`
   position: sticky;
   top: -1px;
   z-index: 1;
+  background-color: #fafafa;
 `;
 
 export const TabsHeaderDesc = styled('div')`
