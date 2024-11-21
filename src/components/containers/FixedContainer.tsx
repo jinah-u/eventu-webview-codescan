@@ -14,6 +14,7 @@ export const FixedTopContainer = styled(FixedContainer)(({ theme }) => ({
   padding: '20px 20px 4px 20px !important',
 }));
 export const FixedBottomContainer = styled(FixedContainer)(({ theme }) => ({
+  border: '1px solid #f0f0f0',
   bottom: 0,
-  padding: '4px 20px 20px 20px !important',
+  padding: '8px 20px !important',
 }));

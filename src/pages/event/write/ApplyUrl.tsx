@@ -19,6 +19,7 @@ import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
 import React from 'react';
 import { PostMessageService } from 'services';
 import { usePostMessage } from 'hooks';
+import { ValidationError } from 'yup';
 
 /**
  * 이벤트 응모 URL 검사 페이지
@@ -62,7 +63,13 @@ const EventWriteApplyUrlPage = () => {
       try {
         await applyUrlApiSchema.validate(eventApplyUrl);
       } catch (error) {
-        return setError('eventApplyUrl', { message: error.message });
+        if (!(error instanceof ValidationError)) {
+          throw error;
+        }
+        if (error.type === 'network-error') {
+          return;
+        }
+        return setError('eventApplyUrl', { message: '알 수 없는 오류가 발생했습니다' });
       }
     }
 
