@@ -9,6 +9,9 @@ import BenefitService from 'services/benefitService';
 import { Magazine as MagazineType } from 'types';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { eventStore } from 'stores';
+import React from 'react';
+import { PostMessageService } from 'services';
+import { usePostMessage } from 'hooks';
 
 const MagazineScroll = styled(InfiniteScroll)({
   marginBottom: '32px',
@@ -18,6 +21,9 @@ const CardContainer = styled('div')({
   marginBottom: '32px',
 });
 const Magazine = () => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   const navigate = useCustomNavigate();
   const { keywordCategories } = eventStore();
 
@@ -41,9 +47,20 @@ const Magazine = () => {
     staleTime: 1000 * 60 * 10,
   });
 
-  const goBrandPrizeDetail = (keywordId: number) => {
+  const goBrandPrizeDetail = (keywordId: number, keywordCategoryId: number, keywordNm: string) => {
+    //firebase analytics 메거진 콘텐츠 하단 경품 클릭 시
+    logAnalyticsEvent({
+      eventName: 'magazine_click_gift',
+      params: keywordCategoryId === 2 ? { brand: keywordNm } : { gift: keywordNm },
+    });
+
     navigate(`/event/brand-prize/${keywordId}`);
   };
+
+  //firebase analytics 매거진 영역 페이지 도달 시
+  React.useEffect(() => {
+    logAnalyticsEvent({ eventName: 'magazine_view_list' });
+  }, []);
 
   if (magazineList.isLoading) {
     return (
@@ -91,7 +108,12 @@ const Magazine = () => {
                                   category.keywordCategoryId === magazine.keywordCategoryId1,
                               )?.categoryImageUrl ||
                               '',
-                            onClick: () => goBrandPrizeDetail(magazine.keywordId1),
+                            onClick: () =>
+                              goBrandPrizeDetail(
+                                magazine.keywordId1,
+                                magazine.keywordCategoryId1,
+                                magazine.keywordNm1,
+                              ),
                           },
                           {
                             id: magazine.keywordId2,
@@ -103,7 +125,12 @@ const Magazine = () => {
                                   category.keywordCategoryId === magazine.keywordCategoryId2,
                               )?.categoryImageUrl ||
                               '',
-                            onClick: () => goBrandPrizeDetail(magazine.keywordId2),
+                            onClick: () =>
+                              goBrandPrizeDetail(
+                                magazine.keywordId2,
+                                magazine.keywordCategoryId2,
+                                magazine.keywordNm2,
+                              ),
                           },
                           {
                             id: magazine.keywordId3,
@@ -115,7 +142,12 @@ const Magazine = () => {
                                   category.keywordCategoryId === magazine.keywordCategoryId3,
                               )?.categoryImageUrl ||
                               '',
-                            onClick: () => goBrandPrizeDetail(magazine.keywordId3),
+                            onClick: () =>
+                              goBrandPrizeDetail(
+                                magazine.keywordId3,
+                                magazine.keywordCategoryId3,
+                                magazine.keywordNm3,
+                              ),
                           },
                         ]}
                       />

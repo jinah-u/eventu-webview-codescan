@@ -7,8 +7,13 @@ import { InterestBrandPrizeItem } from './component/InterestBrandPrizeItem';
 import { useThrottle } from 'hooks/useThrottle';
 import { snackbarStore } from 'stores';
 import { Keyword } from 'types';
+import { PostMessageService } from 'services';
+import { usePostMessage } from 'hooks';
 
 const InterestBrandPrizePage = () => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   const navigate = useCustomNavigate();
   const throttle = useThrottle();
   const { openToSnackbar } = snackbarStore();
@@ -16,6 +21,11 @@ const InterestBrandPrizePage = () => {
   const serverInterestList = useKeywordQuery.useGetInterestKeywordsQuery();
   const [interestList, setInterestList] = useState<Keyword.InterestKeyword[]>();
   const { mutateAsync: setInterest } = useKeywordQuery.useSetInterestQuery();
+
+  //firebase analytics관심 브랜드/경품 페이지 도달 시
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'interestGift_view_list' });
+  }, []);
 
   useEffect(() => {
     if (serverInterestList.data) {
@@ -46,9 +56,13 @@ const InterestBrandPrizePage = () => {
   }, 500);
 
   const goBrandPrizeDetail = (keywordId: number) => {
+    //firebase analytics 관심 브랜드/경품에서 관심경품 클릭 시
+    logAnalyticsEvent({ eventName: 'interestGift_click_select' });
     navigate(`/event/brand-prize/${keywordId}`);
   };
   const goBrandPrize = () => {
+    //firebase analytics 관심 브랜드/경품에서 [관심경품 등록]버튼 클릭시
+    logAnalyticsEvent({ eventName: 'interestGift_click_register_giftbtn' });
     navigate(`/event/brand-prize`);
   };
 

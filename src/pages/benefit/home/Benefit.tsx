@@ -10,6 +10,8 @@ import magazine from 'assets/images/pages/benefit/item_magazine.png';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useEffect } from 'react';
 import { useCheckSession } from '../../../queries/useMemberQuery';
+import { PostMessageService } from 'services';
+import { usePostMessage } from 'hooks';
 
 export interface BenefitHomeMenuItem {
   description: { top: string; bottom: string };
@@ -18,6 +20,14 @@ export interface BenefitHomeMenuItem {
 }
 type BenefitHomeList = BenefitHomeMenuItem[];
 const Benefit = () => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
+  //firebase analytics 혜택탭 페이지 도달시
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'benefit_view_list' });
+  }, []);
+
   const { refetch } = useCheckSession(true);
   const navigate = useCustomNavigate();
   const menuList: BenefitHomeList = [

@@ -9,12 +9,19 @@ import usePointQuery from '../../../queries/usePointQuery';
 import { PostMessageService } from '../../../services';
 import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 import { eventUColor } from '../../../constants/colors';
+import useEventQuery from 'queries/useEventQuery';
+import { usePostMessage } from 'hooks';
+import React from 'react';
 
 const Mypage = () => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   const navigate = useCustomNavigate();
 
   const { data, isSuccess, refetch } = useCheckSession(true);
   const { useGetInformationOfMemberClass, useGetCurrentHavePoint } = usePointQuery();
+  const queryResult = useEventQuery.useMyEventListInfiniteQuery(1);
   const { data: uc } = useGetInformationOfMemberClass();
   const { data: hp } = useGetCurrentHavePoint();
 
@@ -62,6 +69,21 @@ const Mypage = () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, []);
+
+  //firebase analytics 마이탭 페이지 도달시
+  useEffect(() => {
+    uc?.result &&
+      queryResult?.data &&
+      hp?.result &&
+      logAnalyticsEvent({
+        eventName: 'my_view',
+        params: {
+          participated_event_count: queryResult?.data?.pages?.[0].pagination?.total,
+          owned_points: hp?.result?.point,
+          grade: `Lv.${uc?.result?.memberClasses?.[0].memberClassCode}`,
+        },
+      });
+  }, [hp?.result?.point, queryResult?.data, uc?.result?.memberClasses]);
 
   const goInterestBrandPrize = () => navigate('/mypage/interest-brand-prize');
 

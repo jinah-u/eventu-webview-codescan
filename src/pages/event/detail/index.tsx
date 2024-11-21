@@ -25,6 +25,7 @@ import { useThrottle } from 'hooks/useThrottle';
 
 const EventDetailPage = () => {
   const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
 
   const navigate = useCustomNavigate();
   const pathParams = useParams();
@@ -53,6 +54,15 @@ const EventDetailPage = () => {
 
   const eventLink = useEventLink(msgService);
 
+  //firebase analytics 이벤트 상세정보 페이지 조회시
+  useEffect(() => {
+    eventDetail?.data &&
+      logAnalyticsEvent({
+        eventName: 'event_view_detail',
+        params: { event: eventDetail?.data?.eventNm },
+      });
+  }, [eventDetail?.data]);
+
   // open tooltip
   useEffect(() => {
     (() => {
@@ -75,7 +85,11 @@ const EventDetailPage = () => {
   }, [eventDetail.isError]);
 
   const handleClickLink = throttle(async () => {
+    //firebase analytics 이벤트 상세정보에서 [참여하기] 버튼 클릭시
+    logAnalyticsEvent({ eventName: 'event_click_apply' });
+
     const hasOpened = await eventLink.open(eventDetail.data!.eventApplyUrl);
+
     if (hasOpened) {
       await registerLinkHistory();
       setIsLinkedThisTime(true);
@@ -83,6 +97,9 @@ const EventDetailPage = () => {
   }, 500);
 
   const handleClickApply = throttle(async () => {
+    //firebase analytics 이벤트 상세정보에서 [참여완료] 버튼 클릭시
+    logAnalyticsEvent({ eventName: 'event_click_applycomplete' });
+
     const result = await setApplyStatus(!isApplied);
     const earnedPoint = result.earnedPoint;
 
@@ -98,7 +115,9 @@ const EventDetailPage = () => {
     const content = '[이벤트U] 세상의 모든 이벤트';
     const url = `${process.env.REACT_APP_DEEPLINK_SERVICE_URL}/event/${eventId}`;
 
-    // logAnalyticsEvent({ eventName: 'event_click_share' });
+    //firebase analytics 이벤트 상세정보에서 [공유하기] 버튼 클릭시
+    logAnalyticsEvent({ eventName: 'event_click_share' });
+
     shareSheet({ message: [content, url].join('\n') });
   };
 

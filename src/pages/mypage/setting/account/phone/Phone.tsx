@@ -5,7 +5,7 @@ import { useCheckSession, useRequestPassPhone } from 'queries/useMemberQuery';
 import { useEffect } from 'react';
 import { eventUColor } from '../../../../../constants/colors';
 import { PostMessageService } from '../../../../../services';
-import { useModal } from '../../../../../hooks';
+import { useModal, usePostMessage } from '../../../../../hooks';
 
 const InputPhone = styled(EventUInput)`
   &:disabled {
@@ -28,6 +28,8 @@ interface AccountPhoneForm {
 
 const AccountPhone = () => {
   const messageService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(messageService);
+
   const { data, isLoading, refetch } = useCheckSession(true);
   const passPhone = useRequestPassPhone();
   const { openAlert } = useModal(messageService);
@@ -66,6 +68,9 @@ const AccountPhone = () => {
 
   useEffect(() => {
     const listener = async () => {
+      //firebase analytics 설정-계정관리 휴대폰변경완료 팝업 발생시
+      logAnalyticsEvent({ eventName: 'settings_view_numchangecomplete_popup' });
+
       if (messageService.isWebView) {
         await openAlert({
           title: [],

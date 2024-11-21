@@ -7,6 +7,7 @@ import { PostMessageService } from '../../../services';
 import { useGetFeedBanner } from '../../../queries/useBannerrQuery';
 import { snackbarStore } from '../../../stores';
 import usePostMessageHook from '../../../hooks/usePostMessage.hook';
+import usePostMessage from '../../../hooks/usePostMessage.hook';
 
 interface HiddenCardProps {
   hiddenCard: Feed.HiddenCardItem;
@@ -40,6 +41,9 @@ const HiddenCard = ({
   scrollDirection,
   swiperRef,
 }: HiddenCardProps) => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   const [point, setPoint] = useState(0);
   const service = new PostMessageService();
   const { externalBrowser } = usePostMessageHook(service);
@@ -84,11 +88,20 @@ const HiddenCard = ({
   };
 
   const handleMoveToUrl = () => {
+    //firebase analytics 히든카드 클릭시
+    logAnalyticsEvent({ eventName: 'feed_click_hiddencard' });
+
     !isGavePoint &&
       setTimeout(() => {
         feedBanner.mutateAsync().then(async feedBanner => {
           let toastMsg = '';
           if (feedBanner.result.pointApplyOverYn === 'Y') {
+            //firebase analytics 히든카드 클릭 후 포인트 획득 시
+            logAnalyticsEvent({
+              eventName: 'feed_view_hiddencardpoint',
+              params: { points: feedBanner.result.point },
+            });
+
             setPoint(feedBanner.result.point);
             toastMsg = `히든 카드 발견! ${feedBanner.result.point}P 적립되었어요`;
             changeHiddenCardData(true, feedBanner.result.point);
