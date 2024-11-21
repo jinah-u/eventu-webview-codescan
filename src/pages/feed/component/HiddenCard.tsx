@@ -25,7 +25,7 @@ const HiddenCardWrapper = styled('div')({
 const HiddenCardContainer = styled('div')({
   display: 'flex',
   alignItems: 'center',
-  height: 'calc((100vw - 16px) + 100px)',
+  height: 'calc((100vw - 16px) + 96px)',
   borderRadius: '20px',
   overflow: 'hidden',
   transition: 'transform 0.05s',

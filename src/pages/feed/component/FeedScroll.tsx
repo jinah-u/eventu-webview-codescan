@@ -92,7 +92,7 @@ const FeedScroll = () => {
   const isScrolling = isDragging || isIndexChanging;
 
   const slidesPerView = useMemo(() => {
-    return window.innerHeight / (((window.innerWidth - 16) * 10) / 9 + 100);
+    return window.innerHeight / (window.innerWidth - 16 + 96);
   }, [window.innerWidth, window.innerHeight]);
 
   // 필수 초기값 세팅

@@ -34,7 +34,7 @@ const BorderContainer = styled('div')({
   justifyContent: 'center',
   alignItems: 'center',
   width: 'calc(100vw - 22px)',
-  height: 'calc((100vw - 16px) + 94px)',
+  height: 'calc((100vw - 16px) + 90px)',
   borderRadius: '20px',
   overflow: 'hidden',
 });

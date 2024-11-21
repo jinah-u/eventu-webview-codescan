@@ -148,14 +148,14 @@ const FeedCard = ({ event, interestDatas, setInterestDatas }: FeedCardProps) => 
       <FeedCardContainer>
         {!!event?.thumbnail_img_url ? (
           <FeedCardImg
-            ratio={{ x: 360, y: 400 }}
+            ratio={{ x: 360, y: 360 }}
             objectFit="cover"
             objectPosition="top"
             src={event.thumbnail_img_url}
           />
         ) : (
           <FeedCardImg
-            ratio={{ x: 360, y: 400 }}
+            ratio={{ x: 360, y: 360 }}
             objectFit="cover"
             objectPosition="top"
             src={defaultImg}
