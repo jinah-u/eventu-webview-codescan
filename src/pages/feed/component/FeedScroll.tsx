@@ -11,6 +11,7 @@ import { useGetBanner } from '../../../queries/useBannerrQuery';
 import { Virtual } from 'swiper/modules';
 import useEventQuery from '../../../queries/useEventQuery';
 import useTouchDrag from '../../../hooks/useTouchDrag.hook';
+import useVisibilityChange from '../../../hooks/useVisibilityChange.hook';
 
 const colorPalette: Feed.RandomColor[] = ['blue', 'mint', 'pink'];
 
@@ -87,12 +88,13 @@ const FeedScroll = () => {
   const checkSession = useCheckSessionWithoutIntercept(true);
   const isLogin = !checkSession.isLoading && !checkSession.isError;
   const bannerData = useGetBanner('201010', isLogin, !checkSession.isLoading);
-  const isDragging = useTouchDrag();
+  const { isDragging } = useTouchDrag();
+  const { visibleCount } = useVisibilityChange({});
 
   const isScrolling = isDragging || isIndexChanging;
 
   const slidesPerView = useMemo(() => {
-    return window.innerHeight / (((window.innerWidth - 16) * 10) / 9 + 100);
+    return window.innerHeight / (window.innerWidth - 16 + 100);
   }, [window.innerWidth, window.innerHeight]);
 
   // 필수 초기값 세팅
@@ -171,7 +173,7 @@ const FeedScroll = () => {
 
   // 빠진 데이터 업데이트
   useEffect(() => {
-    if (showingCards !== null && totalEventCnt !== null && !isScrolling) {
+    if (showingCards !== null && totalEventCnt !== null) {
       if (
         cardDatas[`${showingCards[showingCards.length - 1]}`]?.dataInfo === null ||
         cardDatas[`${showingCards[showingCards.length - 2]}`]?.dataInfo === null
@@ -186,7 +188,7 @@ const FeedScroll = () => {
         updateEvents(Math.ceil((activeIndex + 4) / 11));
       }
     }
-  }, [activeIndex, showingCards, totalEventCnt, cardDatas, isScrolling]);
+  }, [activeIndex, showingCards, totalEventCnt]);
 
   const updateEvents = (page: number) =>
     searchQuery
@@ -232,28 +234,31 @@ const FeedScroll = () => {
           }
 
           const newEventIds = newEventDatas.map(el => el.event_id);
-          if (newEventIds.some(id => !interestDatas[`${id}`])) {
-            const ynResult = await getInterestsMutate(newEventIds);
-            const countResult = await getInterestsCountMutate(newEventIds);
-
-            if (ynResult && countResult) {
-              const newInterestDatas = { ...interestDatas };
-              for (let i = 0; i < ynResult.length; i++) {
-                newInterestDatas[`${ynResult[i].eventId}`] = {
-                  yn: ynResult[i].interestYn,
-                  count: countResult[i].interestCount,
-                };
-              }
-              setInterestDatas(newInterestDatas);
-            }
-          }
+          if (newEventIds.some(id => !interestDatas[`${id}`])) await updateInterest(newEventIds);
 
           setCardDatas(newCardDatas);
+
           return {
             totalVal: response.result.hits.total.value,
           };
         }
       });
+
+  const updateInterest = async (eventIds: number[]) => {
+    const ynResult = await getInterestsMutate(eventIds);
+    const countResult = await getInterestsCountMutate(eventIds);
+
+    if (ynResult && countResult) {
+      const newInterestDatas = { ...interestDatas };
+      for (let i = 0; i < ynResult.length; i++) {
+        newInterestDatas[`${ynResult[i].eventId}`] = {
+          yn: ynResult[i].interestYn,
+          count: countResult[i].interestCount,
+        };
+      }
+      setInterestDatas(newInterestDatas);
+    }
+  };
 
   // 루프 제어
   useEffect(() => {
@@ -272,6 +277,13 @@ const FeedScroll = () => {
     else if (nextIndex < activeIndex) setScrollDirection('up');
     setActiveIndex(nextIndex);
   };
+
+  // 화면 되돌아왔을때 상태 업데이트
+  useEffect(() => {
+    const key = showingCards[activeIndex - 2];
+    const activeEventId = (cardDatas[`${key}`]?.dataInfo as Search.SearchEventResponse)?.event_id;
+    if (!!activeEventId) updateInterest([activeEventId]);
+  }, [visibleCount]);
 
   if (showingCards === null) return <></>;
   else if (showingCards.length <= 2)

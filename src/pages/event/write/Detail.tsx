@@ -129,12 +129,16 @@ const EventWriteDetailPage = () => {
         );
       }
     } catch (error) {
-      if (error instanceof ValidationError) {
-        setError(fieldName, { type: error.type, message: error.message });
-        return onFormInvalid({ [fieldName]: fieldName });
-      } else {
+      if (!(error instanceof ValidationError)) {
         throw error;
       }
+
+      if (error.type === 'network-error') {
+        return;
+      } else {
+        setError(fieldName, { type: error.type, message: error.message });
+      }
+      return onFormInvalid({ [fieldName]: fieldName });
     }
 
     // 최종 제출이 아니면 다음 스탭으로 이동

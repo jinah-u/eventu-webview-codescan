@@ -19,7 +19,7 @@ const useTouchDrag = () => {
     };
   }, []);
 
-  return isDragging;
+  return { isDragging, setIsDragging };
 };
 
 export default useTouchDrag;

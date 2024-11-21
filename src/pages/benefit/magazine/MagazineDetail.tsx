@@ -96,7 +96,7 @@ const MagazineDetail = () => {
             //firebase analytics 매거진 콘텐츠 상세페이지에서 [다른 이야기 보러가기] 버튼 클릭시
             logAnalyticsEvent({ eventName: 'magazine_click_otherstory' });
 
-            navigate('/benefit/magazine');
+            navigate(-1);
           }}
           fullWidth>
           다른 이야기 보러가기

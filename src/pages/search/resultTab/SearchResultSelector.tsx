@@ -31,8 +31,7 @@ const SearchResultSelector = ({ isShow, isPending }: SearchResultSelectorProps) 
   const searchWordParam = searchParams.get('searchWord');
   const activeTab = Number(searchParams.get('activeTab')) || 0;
 
-  const { totalBrandPrizeResults, totalEventResults, totalBrandPrizeCnt, totalEventCnt } =
-    searchStore();
+  const { totalBrandPrizeCnt, totalEventCnt } = searchStore();
 
   const tabInfo = [
     { text: '전체', value: 0 },
@@ -47,10 +46,12 @@ const SearchResultSelector = ({ isShow, isPending }: SearchResultSelectorProps) 
   }, [activeTab, listRef]);
 
   useEffect(() => {
-    const initialActiveTab =
-      !totalBrandPrizeCnt || !totalEventCnt ? (!totalBrandPrizeCnt ? 2 : 1) : 0;
-    if (!!searchWordParam) handleClickTab(initialActiveTab);
-  }, [totalBrandPrizeResults, totalEventResults]);
+    if (!isPending) {
+      const initialActiveTab =
+        !totalBrandPrizeCnt || !totalEventCnt ? (!totalBrandPrizeCnt ? 2 : 1) : 0;
+      if (!!searchWordParam) handleClickTab(activeTab || initialActiveTab);
+    }
+  }, [isPending]);
 
   const handleClickTab = (activeTab: number) => {
     webNavigate(`/search?searchWord=${searchWordParam}&activeTab=${activeTab}`);
