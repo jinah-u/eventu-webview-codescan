@@ -34,8 +34,6 @@ const PointHistoryPage = () => {
   const { data: historyData } = useGetInformationOfPoint();
 
   useEffect(() => {
-    console.log(historyData?.result);
-    console.log('hihihihhi');
     if (historyData?.result) {
       //firebase analytics 포인트 페이지 도달시
       logAnalyticsEvent({
