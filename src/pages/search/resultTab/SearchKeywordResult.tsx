@@ -22,7 +22,7 @@ const ResultTitle = styled('div')(({ theme }) => ({
 }));
 const ResultItemsWrapper = styled('div')({
   display: 'grid',
-  rowGap: '36px',
+  rowGap: '40px',
   marginBottom: '36px',
 });
 

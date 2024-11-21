@@ -31,7 +31,7 @@ const Search = () => {
       setInputText(searchWordParam);
     }
   }, [isResearching, searchWordParam]);
-  console.log(!totalEventCnt && !totalBrandPrizeCnt);
+
   return (
     <SearchContiner
       isBackColor={

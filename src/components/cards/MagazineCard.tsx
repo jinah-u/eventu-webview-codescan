@@ -52,9 +52,9 @@ const MagazineCardMedia = styled(CardMedia)({});
 const MagazineCard = ({ id, title, mainImg = defaultImg, prizes }: MagazineCardProps) => {
   const navigate = useCustomNavigate();
   return (
-    <MagazineCardStyle>
+    <MagazineCardStyle onClick={() => navigate(`/benefit/magazine/${id}`)}>
       <MagazineCardOverlay>
-        <MagazineCardMedia src={mainImg} onClick={() => navigate(`/benefit/magazine/${id}`)} />
+        <MagazineCardMedia src={mainImg} />
         <MagazineCardHeader title={title} />
       </MagazineCardOverlay>
       <BrandPrizeList listType="magazine" items={prizes ?? []} />
