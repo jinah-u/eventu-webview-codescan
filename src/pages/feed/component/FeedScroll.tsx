@@ -87,7 +87,7 @@ const FeedScroll = () => {
   const checkSession = useCheckSessionWithoutIntercept(true);
   const isLogin = !checkSession.isLoading && !checkSession.isError;
   const bannerData = useGetBanner('201010', isLogin, !checkSession.isLoading);
-  const isDragging = useTouchDrag();
+  const { isDragging } = useTouchDrag();
 
   const isScrolling = isDragging || isIndexChanging;
 

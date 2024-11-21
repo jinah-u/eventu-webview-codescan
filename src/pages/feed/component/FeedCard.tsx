@@ -85,8 +85,8 @@ const FeedCard = ({ event, interestDatas, setInterestDatas }: FeedCardProps) => 
 
   const { openToSnackbar } = snackbarStore();
 
-  // const [cardImg, setCardImg] = useState(event.thumbnail_img_url);
   const [showDefaultIcon, setShowDefaultIcon] = useState<boolean>(true);
+  const [clickTimeout, setClickTimeout] = useState(null);
 
   const keywords = event?.keyword_nms?.slice(1, -1).split('],[');
   const eventId = event?.event_id || 0;
@@ -94,22 +94,22 @@ const FeedCard = ({ event, interestDatas, setInterestDatas }: FeedCardProps) => 
 
   const { mutateAsync: setInterest } = useEventQuery.useSetEventInterestQuery(eventId);
 
-  let clickTimeout: any = null;
-
   const handleCardClick = () => {
     if (clickTimeout) {
       clearTimeout(clickTimeout);
-      clickTimeout = null;
+      setClickTimeout(null);
       handleInterest();
     } else {
-      clickTimeout = setTimeout(() => {
+      const timeout = setTimeout(() => {
         goEventDetailPage();
-        clickTimeout = null;
-      }, 300); // 더블 클릭 간격을 300ms로 설정
+        setClickTimeout(null);
+      }, 300);
+      setClickTimeout(timeout);
     }
   };
+
   const onClickInterestBtn = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.stopPropagation();
+    // e.stopPropagation();
     handleInterest();
   };
 

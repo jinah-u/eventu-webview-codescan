@@ -39,6 +39,7 @@ const KeywordText = styled('div')(({ theme }) => ({
   whiteSpace: 'nowrap',
   overflow: 'hidden',
   textOverflow: 'ellipsis',
+  maxWidth: 'calc(100% - 36px)',
 }));
 const HighLight = styled('span')(({ theme }) => ({
   color: theme.palette.brand50.main,
