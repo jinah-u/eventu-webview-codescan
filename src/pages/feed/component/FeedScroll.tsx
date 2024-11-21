@@ -237,6 +237,7 @@ const FeedScroll = () => {
           if (newEventIds.some(id => !interestDatas[`${id}`])) await updateInterest(newEventIds);
 
           setCardDatas(newCardDatas);
+
           return {
             totalVal: response.result.hits.total.value,
           };
