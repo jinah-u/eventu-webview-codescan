@@ -87,12 +87,12 @@ const FeedScroll = () => {
   const checkSession = useCheckSessionWithoutIntercept(true);
   const isLogin = !checkSession.isLoading && !checkSession.isError;
   const bannerData = useGetBanner('201010', isLogin, !checkSession.isLoading);
-  const isDragging = useTouchDrag();
+  const { isDragging } = useTouchDrag();
 
   const isScrolling = isDragging || isIndexChanging;
 
   const slidesPerView = useMemo(() => {
-    return window.innerHeight / (((window.innerWidth - 16) * 10) / 9 + 100);
+    return window.innerHeight / (window.innerWidth - 16 + 96);
   }, [window.innerWidth, window.innerHeight]);
 
   // 필수 초기값 세팅
@@ -171,7 +171,7 @@ const FeedScroll = () => {
 
   // 빠진 데이터 업데이트
   useEffect(() => {
-    if (showingCards !== null && totalEventCnt !== null && !isScrolling) {
+    if (showingCards !== null && totalEventCnt !== null) {
       if (
         cardDatas[`${showingCards[showingCards.length - 1]}`]?.dataInfo === null ||
         cardDatas[`${showingCards[showingCards.length - 2]}`]?.dataInfo === null
@@ -186,7 +186,7 @@ const FeedScroll = () => {
         updateEvents(Math.ceil((activeIndex + 4) / 11));
       }
     }
-  }, [activeIndex, showingCards, totalEventCnt, cardDatas, isScrolling]);
+  }, [activeIndex, showingCards, totalEventCnt]);
 
   const updateEvents = (page: number) =>
     searchQuery

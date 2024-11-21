@@ -82,13 +82,16 @@ const SearchHeader = () => {
   };
 
   const submitText = () => {
+    const trimText = inputText.trim();
+    if (!trimText) return;
+
     inputRef.current?.blur();
-    !!inputText.trim() && addRecentKeyword(inputText);
     setIsResearching(false);
-    !!inputText.trim() && trackingService.track({ searchWord: inputText });
-    if (searchWordParam === inputText)
-      navigate(`/search?searchWord=${inputText}&activeTab=${activeTab}`);
-    else navigate(`/search?searchWord=${inputText}`);
+    addRecentKeyword(trimText);
+    trackingService.track({ searchWord: inputText });
+    if (searchWordParam === trimText)
+      navigate(`/search?searchWord=${trimText}&activeTab=${activeTab}`);
+    else navigate(`/search?searchWord=${trimText}`);
   };
 
   const resetInputText = () => !!inputText && !!setInputText && setInputText('');
