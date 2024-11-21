@@ -12,6 +12,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { eventStore } from 'stores';
 import { useCheckSession } from 'queries/useMemberQuery';
 import BrandPrizeSkeleton from 'components/skeletons/BrandPrizeSkeleton';
+import { PostMessageService } from 'services';
+import { usePostMessage } from 'hooks';
 
 const BrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -29,6 +31,9 @@ const BrandPrizeItemsWrapper = styled('div')({
 });
 
 const BrandPrize = () => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   useCheckSession(true);
 
   const [searchParams] = useSearchParams();
@@ -45,6 +50,11 @@ const BrandPrize = () => {
   const searchService = new SearchService();
 
   const listRef = useRef<HTMLDivElement>(null);
+
+  //firebase analytics 경품별 이벤트 페이지 조회 시
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'eventBygift_view' });
+  }, []);
 
   // 스크롤 초기화
   useEffect(() => {
@@ -116,6 +126,8 @@ const BrandPrize = () => {
           },
         ]}
         ratio={{ x: 360, y: 124 }}
+        //firebase analytics 브랜드/경품 상단 광고배너 클릭시
+        logAnalyticsEventName="eventBygift_click_top_banner_ads"
       />
       <ListTabs activeTab={categoryId} tabInfo={tabInfo} onClick={handleClickTab} />
       {isLoading ? (

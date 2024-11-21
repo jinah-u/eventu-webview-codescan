@@ -17,6 +17,7 @@ import { eventStore, snackbarStore } from 'stores';
 import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
 import { PostMessageService } from 'services';
 import { useModal } from 'hooks';
+import { usePostMessage } from 'hooks';
 
 const NameTagWrapper = styled('div')(({ theme }) => ({
   padding: '20px',
@@ -41,6 +42,9 @@ const EventItemsWrapper = styled('div')({
 });
 
 const BrandPrizeDetail = () => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   const postMessageService = new PostMessageService();
   const { openExpiredContent } = useModal(postMessageService);
   const params = useParams();
@@ -159,6 +163,12 @@ const BrandPrizeDetail = () => {
             },
           });
         } else {
+          //firebase analytics 관심 브랜드/경품에서 관심경품 상세 페이지에서 [알림받기] 버튼 클릭 시
+          isInterestKeyword.data?.interestYn !== 'Y' &&
+            logAnalyticsEvent({
+              eventName: 'interestGift_click_notify',
+              params: { gift: keyword.data.keywordNm },
+            });
           openToSnackbar(
             isInterestKeyword.data?.interestYn !== 'Y'
               ? `${keyword.data.keywordNm} 알림 설정이 완료되었어요`

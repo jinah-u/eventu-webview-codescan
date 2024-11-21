@@ -10,6 +10,8 @@ import { UseQueryResult } from '@tanstack/react-query';
 import { useState } from 'react';
 import { HeartIcon } from 'assets/icons/HeartIcon';
 import { useThrottle } from 'hooks/useThrottle';
+import { PostMessageService } from 'services';
+import { usePostMessage } from 'hooks';
 
 const S = {
   Containers: {
@@ -72,6 +74,9 @@ interface TitleProps {
   eventDetail: UseQueryResult<Event.Response.Detail, Error>;
 }
 const Title = ({ eventDetail }: TitleProps) => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   const eventId = eventDetail.data?.eventId || 0;
   const { openToSnackbar } = snackbarStore();
   const [shouldShowLottie, setShouldShowLottie] = useState<boolean>(false);
@@ -87,6 +92,9 @@ const Title = ({ eventDetail }: TitleProps) => {
     interestYn === 'Y'
       ? setInterest(false)
       : setInterest(true).then(() => {
+          //firebase analytics 이벤트 상세정보에서 [관심표시] (하트)버튼 클릭시
+          logAnalyticsEvent({ eventName: 'event_click_interest' });
+
           openToSnackbar('관심 이벤트로 등록되었어요');
         });
   }, 500);

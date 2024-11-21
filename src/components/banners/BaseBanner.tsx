@@ -12,13 +12,23 @@ export interface BaseBannerProps {
   bannerInfo?: Banner.Common[];
   style?: CSSProperties;
   isAllowEmpty?: boolean;
+  logAnalyticsEventName?: string;
 }
 
 const EmptyBanner = (props: { ratio?: { x: number; y: number } }) => (
   <S.Image ratio={props.ratio} isLoading />
 );
 
-const BaseBanner = ({ ratio, bannerInfo, style, isAllowEmpty }: BaseBannerProps) => {
+const BaseBanner = ({
+  ratio,
+  bannerInfo,
+  style,
+  isAllowEmpty,
+  logAnalyticsEventName,
+}: BaseBannerProps) => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   const service = new PostMessageService();
   const { externalBrowser } = usePostMessage(service);
 
@@ -61,7 +71,14 @@ const BaseBanner = ({ ratio, bannerInfo, style, isAllowEmpty }: BaseBannerProps)
                 <S.Image
                   ratio={ratio}
                   src={info.bannerImgUrl}
-                  onClick={() => info.linkUrl && handleClick(info.linkUrl)}
+                  onClick={() => {
+                    logAnalyticsEventName &&
+                      logAnalyticsEvent({
+                        eventName: logAnalyticsEventName,
+                        params: { banner: info.bannerNm },
+                      });
+                    info.linkUrl && handleClick(info.linkUrl);
+                  }}
                 />
               </SwiperSlide>
             ))}

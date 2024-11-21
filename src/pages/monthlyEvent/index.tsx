@@ -8,7 +8,7 @@ import {
   useGetMyMonthlyEvent,
 } from 'queries/useMonthlyEventQuery';
 import { useParams } from 'react-router-dom';
-import { useModal } from 'hooks';
+import { useModal, usePostMessage } from 'hooks';
 import { PostMessageService } from 'services';
 import { eventUColor } from 'constants/colors';
 import { MonthlyEvent as MonthlyEventType } from 'types';
@@ -39,6 +39,8 @@ interface Params {
 
 const MonthlyEvent = () => {
   const messageService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(messageService);
+
   const navigate = useCustomNavigate();
   const { eventId = 0, status = 'inprogress' } = useParams() as Params;
   const {
@@ -52,7 +54,15 @@ const MonthlyEvent = () => {
   const apply = useApplyMonthlyEvent();
   const { openAlert, openApplyComplete } = useModal(messageService);
 
+  //firebase analytics 매월진행되는 경품이벤트 페이지 도달 시
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'monthlyEvent_view_list' });
+  }, []);
+
   const openApplyCompleteModal = async () => {
+    //firebase analytics 매월진행되는 경품이벤트- 경품이벤트에서 이벤트 응모완료 팝업 발생 시
+    logAnalyticsEvent({ eventName: 'monthlyEvent_view_applycomplete_popup' });
+
     if (!messageService.isWebView) {
       alert('이벤트 응모 완료!');
     } else {
@@ -92,6 +102,9 @@ const MonthlyEvent = () => {
   const handleConfirmed = (applicantId: number) => {
     confirmEvent.mutateAsync(applicantId).then(async reponse => {
       if (reponse.result.winningYn === 'Y') {
+        //firebase analytics 매월진행되는 경품이벤트- 당첨 성공팝업 발생시
+        logAnalyticsEvent({ eventName: 'monthlyEvent_view_win_popup' });
+
         if (!messageService.isWebView) {
           alert('축하합니다.');
         } else {
@@ -112,6 +125,9 @@ const MonthlyEvent = () => {
         myEvent?.result.eventId &&
           navigate(`/monthly-event/winning/address/${myEvent?.result.applicantId}/edit`);
       } else {
+        //firebase analytics 매월진행되는 경품이벤트- 당첨 실패팝업 발생시
+        logAnalyticsEvent({ eventName: 'monthlyEvent_view_fail_popup' });
+
         if (!messageService.isWebView) {
           alert('아쉽게도 당첨되지 않았어요');
         } else {
@@ -142,6 +158,9 @@ const MonthlyEvent = () => {
       isActive = true;
       label = '응모하기';
       event = () => {
+        //firebase analytics 매월진행되는 경품이벤트- 경품이벤트에서 [응모하기] 버튼 클릭시
+        logAnalyticsEvent({ eventName: 'monthlyEvent_click_apply' });
+
         handleApply(_event.eventId);
       };
     } else {

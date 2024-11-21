@@ -13,7 +13,7 @@ import {
 import usePointQuery from 'queries/usePointQuery';
 import { Drawing as DrawingType } from 'types';
 import { PostMessageService } from 'services';
-import { useModal } from 'hooks';
+import { useModal, usePostMessage } from 'hooks';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { snackbarStore } from 'stores';
 
@@ -78,6 +78,7 @@ const PointItem = styled(ListItem)`
 
 const Drawing = () => {
   const postMessageService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(postMessageService);
   const { openToSnackbar } = snackbarStore();
   const { openAlert } = useModal(postMessageService);
   const navigate = useCustomNavigate();
@@ -138,10 +139,18 @@ const Drawing = () => {
     window.eventTarget.addEventListener('open-point-card', applyListener, { once: true });
   };
 
+  //firebase analytics 행운경품 페이지 도달시
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'luckydraw_view_list' });
+  }, []);
+
   useEffect(() => {
     setTimeout(() => {
       (async () => {
         if (isUnconfirmed) {
+          //firebase analytics 행운경품 당첨 당첨팝업 발생시
+          logAnalyticsEvent({ eventName: 'luckydraw_view_win_popup' });
+
           if (postMessageService.isWebView) {
             await openAlert({
               title: [{ content: '행운경품 당첨!' }],

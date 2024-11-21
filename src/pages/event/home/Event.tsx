@@ -8,9 +8,17 @@ import { useTempSave } from 'hooks/useTempSave.hook';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { parserUtils } from 'utils';
 import WritingEventMenu from './component/WritingEventMenu';
+import { usePostMessage } from 'hooks';
+import React from 'react';
 
 const EventPage = () => {
   const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
+  //firebase analytics 이벤트탭 페이지 도달시
+  React.useEffect(() => {
+    logAnalyticsEvent({ eventName: 'event_view_list' });
+  }, []);
 
   const navigate = useCustomNavigate();
   const tempSave = useTempSave(msgService);

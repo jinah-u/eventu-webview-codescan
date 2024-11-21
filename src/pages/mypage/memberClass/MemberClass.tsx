@@ -4,6 +4,9 @@ import CurrentMemberClass from './components/CurrentMemberClass';
 import BenefitOfMemberClass from './components/BenefitOfMemberClass';
 import usePointQuery from 'queries/usePointQuery';
 import { Divider, Stack } from '@mui/material';
+import { PostMessageService } from 'services';
+import { usePostMessage } from 'hooks';
+import React from 'react';
 
 export interface MemberClassType {
   memberClassId: number;
@@ -67,6 +70,9 @@ export class InformationOfMemberClass implements InformationOfMemberClassInterfa
 }
 
 const MemberClass = () => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   const { useGetInformationOfMemberClass } = usePointQuery();
   const [information, setInformation] = useState<InformationOfMemberClass>(
     new InformationOfMemberClass(0, [
@@ -152,6 +158,17 @@ const MemberClass = () => {
       );
     }
   }, [data, isSuccess]);
+
+  //firebase analytics 회원등급 페이지 도달시
+  useEffect(() => {
+    if (data?.result) {
+      logAnalyticsEvent({
+        eventName: 'my_view_grade',
+        params: { achieved_grade: `LV.${data?.result?.memberClasses?.[0]?.memberClassCode}` },
+      });
+    }
+  }, [data?.result]);
+
   return (
     <S.Container>
       {information && (

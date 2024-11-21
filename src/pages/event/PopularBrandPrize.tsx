@@ -15,11 +15,12 @@ import TrackingService from '../../services/trackingService';
 import dateTimeUtils from '../../utils/dateTimeUtils';
 import { eventStore } from 'stores';
 import { useCheckSession } from 'queries/useMemberQuery';
-import { useAppStorage } from '../../hooks';
+import { useAppStorage, usePostMessage } from '../../hooks';
 import useVisibilityChange from '../../hooks/useVisibilityChange.hook';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { HomeBrandPrizeListSkeleton } from '../../components/skeletons/HomeBrandPrizeSkeleton';
 import EventCardListSkeleton from '../../components/skeletons/EventCardListSkeleton';
+import { PostMessageService } from 'services';
 
 const PopularBrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -59,6 +60,9 @@ const DivideLine = styled(Divider)({
 });
 
 const PopularBrandPrize = () => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   // 로그인 여부 확인
   useCheckSession(true);
 
@@ -95,6 +99,16 @@ const PopularBrandPrize = () => {
   }, [visibleCount]);
 
   useEffect(() => {
+    //firebase analytics 요즘 인기있는 이벤트 경품 클릭 시
+    selectedKeywordId > 0 &&
+      popularKeywords &&
+      logAnalyticsEvent({
+        eventName: 'popularGift_click_select',
+        params: {
+          gift: popularKeywords?.find(item => item.keywordId === selectedKeywordId)?.keywordNm,
+        },
+      });
+
     if (selectedKeywordId > 0 && !!brandPrizeRef.current && !!popularKeywords)
       brandPrizeRef.current.scrollTo({
         top: 0,

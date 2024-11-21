@@ -16,6 +16,8 @@ import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
 import TopBannerSkeleton from 'components/skeletons/TopBannerSkeleton';
 import { useCheckSession } from 'queries/useMemberQuery';
 import endlineTopBanner from 'assets/images/banners/endline_top_banner.png';
+import { PostMessageService } from 'services';
+import { usePostMessage } from 'hooks';
 
 const EndlineEventContainer = styled('div')(({ theme }) => ({
   minHeight: '100vh',
@@ -37,6 +39,9 @@ const EventItemsWrapper = styled('div')({
 });
 
 const EndlineEvent = () => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   // 로그인 여부 확인
   useCheckSession(true);
 
@@ -54,6 +59,11 @@ const EndlineEvent = () => {
   const searchService = new SearchService();
 
   const listRef = useRef<HTMLDivElement>(null);
+
+  //firebase analytics 이제 곧 사라지는 이벤트(마감임박이벤트) 페이지 도달 시
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'expiringEvent_view_list' });
+  }, []);
 
   // 스크롤 초기화
   useEffect(() => {
@@ -124,7 +134,9 @@ const EndlineEvent = () => {
     webNavigate(`/event/endline?applyTypeId=${applyTypeId}`);
   };
 
-  const goEventDetailPage = (eventId: number) => {
+  const goEventDetailPage = (eventId: number, eventNm: string) => {
+    //firebase analytics 이제 곧 사라지는 이벤트(마감임박이벤트) 클릭시
+    logAnalyticsEvent({ eventName: 'expiringEvent_click_select', params: { event: eventNm } });
     navigate(`/event/${eventId}`);
   };
 
@@ -175,7 +187,7 @@ const EndlineEvent = () => {
                         prizeList={eventData.keyword_nms?.slice(1, -1).split('],[') || []}
                         eventApplyType={eventData.apply_type_id}
                         eventApplyPlatform={eventData.apply_platform_id}
-                        onClick={() => goEventDetailPage(eventData.event_id)}
+                        onClick={() => goEventDetailPage(eventData.event_id, eventData.event_nm)}
                       />
                     );
                   })}
