@@ -48,20 +48,23 @@ const ClassGrid = ({ active, setActive, informationOfMemberClass }: ClassGridPro
   const imgsUrl: string[] = [lv1, lv2, lv3, lv4, lv5, lv6, lv7, lv8, lv9];
   return (
     <S.ClassGrid>
-      {informationOfMemberClass.getBenefitMemberClasses().map((memberClass, index) => (
-        <ClassGridItem
-          key={index}
-          index={index}
-          img={imgsUrl[index]}
-          setActive={setActive}
-          current={
-            informationOfMemberClass.getCurrentClass().memberClassCode ===
-            memberClass.memberClassCode
-          }
-          active={active === index}
-          {...memberClass}
-        />
-      ))}
+      {informationOfMemberClass
+        .getBenefitMemberClasses()
+        .slice(0, 9)
+        .map((memberClass, index) => (
+          <ClassGridItem
+            key={index}
+            index={index}
+            img={imgsUrl[index]}
+            setActive={setActive}
+            current={
+              informationOfMemberClass.getCurrentClass().memberClassCode ===
+              memberClass.memberClassCode
+            }
+            active={active === index}
+            {...memberClass}
+          />
+        ))}
     </S.ClassGrid>
   );
 };
