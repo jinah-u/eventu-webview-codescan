@@ -171,7 +171,7 @@ const FeedScroll = () => {
 
   // 빠진 데이터 업데이트
   useEffect(() => {
-    if (showingCards !== null && totalEventCnt !== null && !isScrolling) {
+    if (showingCards !== null && totalEventCnt !== null) {
       if (
         cardDatas[`${showingCards[showingCards.length - 1]}`]?.dataInfo === null ||
         cardDatas[`${showingCards[showingCards.length - 2]}`]?.dataInfo === null
@@ -186,7 +186,7 @@ const FeedScroll = () => {
         updateEvents(Math.ceil((activeIndex + 4) / 11));
       }
     }
-  }, [activeIndex, showingCards, totalEventCnt, cardDatas, isScrolling]);
+  }, [activeIndex, showingCards, totalEventCnt]);
 
   const updateEvents = (page: number) =>
     searchQuery

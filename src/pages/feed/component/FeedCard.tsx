@@ -110,7 +110,7 @@ const FeedCard = ({ event, interestDatas, setInterestDatas }: FeedCardProps) => 
   };
 
   const onClickInterestBtn = (e: React.MouseEvent<HTMLButtonElement>) => {
-    // e.stopPropagation();
+    e.stopPropagation();
     handleInterest();
   };
 
