@@ -5,7 +5,6 @@ import { InformationOfPointState } from 'services/pointService';
 import CurrentPoint from './components/CurrentPoint';
 import SchedulePoints from './components/SchedulePoints';
 import PointHistoryList from './components/PointHistoryList';
-import { Divider } from '@mui/material';
 
 interface InformationOfPointInterface extends InformationOfPointState {}
 
@@ -43,7 +42,6 @@ const PointHistoryPage = () => {
           extinctSchedulePoint={information.extinctSchedulePoint}
         />
       </S.PointParts>
-      <Divider style={{ margin: 0, borderWidth: 4 }} />
       <PointHistoryList />
     </S.Container>
   );

@@ -17,7 +17,6 @@ export const MagazineListSkeleton = ({ listSize = 3 }: MagazineListSkeletonProps
 export const MagazineSkeleton = () => {
   return (
     <SkeletonItemBox>
-      <TextSkeleton variant="rounded" style={{ height: 32, borderRadius: 12, marginBottom: 20 }} />
       <ImgSkeleton
         variant="rectangular"
         style={{

@@ -3,7 +3,6 @@ import * as S from '../PointHistory.style';
 import { InfiniteScroll } from 'components';
 import DateTimeUtils from 'utils/dateTimeUtils';
 import PointHistoryEmptyState from './PointHistoryEmptyState';
-import { Divider } from '@mui/material';
 import PointHistoryListSkeleton from 'components/skeletons/PointHistoryListSkeleton';
 import usePointQuery from 'queries/usePointQuery';
 
@@ -43,7 +42,6 @@ const PointHistoryList = () => {
   return (
     <S.PointHistoryListContainer>
       <S.ListTitle>포인트 내역</S.ListTitle>
-      <Divider style={{ margin: 0 }} />
       {isLoading ? (
         <PointHistoryListSkeleton />
       ) : (

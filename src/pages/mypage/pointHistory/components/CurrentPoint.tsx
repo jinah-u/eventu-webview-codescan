@@ -6,7 +6,7 @@ interface CurrentPointProps {
 const CurrentPoint = ({ havePoint }: CurrentPointProps) => {
   return (
     <S.CurrentPointContainer>
-      <S.Label>현재 포인트</S.Label>
+      <S.Label>보유포인트</S.Label>
       <S.PointBox>
         <S.Point>{havePoint.toLocaleString()}p</S.Point>
       </S.PointBox>

@@ -13,8 +13,8 @@ const S = {
       height: 48px;
     `,
     FireIcon: styled('div')`
-      width: 30px;
-      height: 30px;
+      width: 22px;
+      height: 32px;
     `,
   },
   Containers: {

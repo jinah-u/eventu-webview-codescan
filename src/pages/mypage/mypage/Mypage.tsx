@@ -74,61 +74,54 @@ const Mypage = () => {
   return (
     <S.Container ref={listRef}>
       <S.ProfileContainer>
-        <S.ProfileRow>
-          <S.ProfileImg src={emptyProfile} srcSet={data?.result?.profileImgUrl} />
-          <S.ProfileName>{data?.result?.nickname}</S.ProfileName>
-          <S.ProfileBtn chiptype="outlined" label="프로필 관리" onClick={goModifyProfile} />
-        </S.ProfileRow>
-        <S.ProfilePointWrapper>
-          <S.ProfilePoint onClick={() => navigate('/mypage/point-history')}>
-            <div>
-              <S.ProfilePointLabel>보유포인트</S.ProfilePointLabel>
-              <S.ProfilePointNumber>
-                {hp?.result?.point ? hp.result.point.toLocaleString() : 0}p
-              </S.ProfilePointNumber>
-            </div>
-            <div>
-              <ArrowRightIcon
-                style={{
-                  fontFamily: 'Noto Sans KR',
-                  color: eventUColor.black60,
-                  height: '12px',
-                }}
-              />
-            </div>
-          </S.ProfilePoint>
-          <S.ProfilePoint onClick={goMemberClass}>
-            <div>
-              <S.ProfilePointLabel>나의 등급</S.ProfilePointLabel>
-              <S.ProfilePointNumber>
-                Lv.{userClass.getCurrentClass().memberClassCode}
-              </S.ProfilePointNumber>
-            </div>
-            <div>
-              <ArrowRightIcon
-                style={{
-                  fontFamily: 'Noto Sans KR',
-                  color: eventUColor.black60,
-                  height: '12px',
-                }}
-              />
-            </div>
-          </S.ProfilePoint>
-        </S.ProfilePointWrapper>
-        <S.KeywordBtn
-          chiptype="outlined"
-          label="관심 브랜드/경품 보러가기"
-          icon={
-            <ArrowRightIcon
-              style={{
-                fontFamily: 'Noto Sans KR',
-                color: eventUColor.black60,
-                height: '12px',
-              }}
-            />
-          }
-          onClick={goInterestBrandPrize}
-        />
+        <S.ProfileCard>
+          <S.ProfileRow>
+            <S.ProfileImg src={emptyProfile} srcSet={data?.result?.profileImgUrl} />
+            <S.ProfileName>{data?.result?.nickname}</S.ProfileName>
+            <S.ProfileBtn chiptype="outlined" label="수정" onClick={goModifyProfile} />
+          </S.ProfileRow>
+          <S.ProfilePointWrapper>
+            <S.ProfilePoint onClick={() => navigate('/mypage/point-history')}>
+              <div>
+                <S.ProfilePointLabel>보유포인트</S.ProfilePointLabel>
+                <S.ProfilePointNumber>
+                  {hp?.result?.point ? hp.result.point.toLocaleString() : 0}p
+                </S.ProfilePointNumber>
+              </div>
+              <div>
+                <ArrowRightIcon
+                  style={{
+                    fontFamily: 'Noto Sans KR',
+                    color: eventUColor.black60,
+                    height: '12px',
+                  }}
+                />
+              </div>
+            </S.ProfilePoint>
+            <S.ProfileDivider />
+            <S.ProfilePoint onClick={goMemberClass}>
+              <div>
+                <S.ProfilePointLabel>나의 등급</S.ProfilePointLabel>
+                <S.ProfilePointNumber>
+                  Lv.{userClass.getCurrentClass().memberClassCode}
+                </S.ProfilePointNumber>
+              </div>
+              <div>
+                <ArrowRightIcon
+                  style={{
+                    fontFamily: 'Noto Sans KR',
+                    color: eventUColor.black60,
+                    height: '12px',
+                  }}
+                />
+              </div>
+            </S.ProfilePoint>
+          </S.ProfilePointWrapper>
+        </S.ProfileCard>
+        <S.FavoriteBrandsCard>
+          관심 브랜드/경품
+          <S.KeywordBtn chiptype="filled3" label="보러가기" onClick={goInterestBrandPrize} />
+        </S.FavoriteBrandsCard>
       </S.ProfileContainer>
       <MyEventTabs activeTab={activeTab} setActiveTab={setActiveTab} />
     </S.Container>
