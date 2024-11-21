@@ -25,8 +25,8 @@ const Home = () => {
       if (query && querySuccess) {
         // 결과가 존재하면,
         if (query.result) {
-          // 소멸 예정일이 0 이상일 때,
-          if (query.result > 0) {
+          // 소멸 예정일이 30일일 때,
+          if (query.result === 30) {
             // 소멸예정팝업 노출
             await openExpirePointsModal(query.result);
           }
