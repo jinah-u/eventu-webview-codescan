@@ -456,9 +456,9 @@ const EventWriteDetailPage = () => {
                   <KeywordControl
                     {...field}
                     value={field.value}
-                    errorInput={error?.type === 'keyword-list-is-empty'}
-                    errorKeywordList={error?.type === 'includes-banword'}
-                    errorCandidateList={error?.type === 'category-is-not-selected'}
+                    isInputError={error?.type === 'keyword-list-is-empty'}
+                    isKeywordListError={error?.type === 'includes-banword'}
+                    isCandidateListError={error?.type === 'category-is-not-selected'}
                   />
                 </EventUField>
               )}
