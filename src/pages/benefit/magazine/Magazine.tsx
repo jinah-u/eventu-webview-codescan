@@ -97,6 +97,9 @@ const Magazine = () => {
                         id={magazine.magazineId}
                         title={magazine.magazineNm}
                         mainImg={magazine.thumbnailImgUrl}
+                        onClick={() =>
+                          navigate(`/benefit/magazine/${magazine.magazineId}?isStack=1`)
+                        }
                         prizes={[
                           {
                             id: magazine.keywordId1,
