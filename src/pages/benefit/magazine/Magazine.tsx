@@ -53,7 +53,7 @@ const Magazine = () => {
       eventName: 'magazine_click_gift',
       params: keywordCategoryId === 2 ? { brand: keywordNm } : { gift: keywordNm },
     });
-    console.log('2');
+
     navigate(`/event/brand-prize/${keywordId}`);
   };
 
