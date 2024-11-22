@@ -104,7 +104,7 @@ const FeedCard = ({ event, interestDatas, setInterestDatas }: FeedCardProps) => 
       const timeout = setTimeout(() => {
         goEventDetailPage();
         setClickTimeout(null);
-      }, 300);
+      }, 250);
       setClickTimeout(timeout);
     }
   };
