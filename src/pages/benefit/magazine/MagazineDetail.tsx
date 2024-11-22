@@ -2,7 +2,7 @@ import { Stack, styled } from '@mui/material';
 import { BrandPrizeList, EventUBtn } from 'components';
 import { CustomGap } from '../friendInvit/friendInvite.style';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import useMagazineQuery from 'queries/useMagazineQuery';
 import { useEffect } from 'react';
 import { eventStore, snackbarStore } from 'stores';
@@ -23,8 +23,10 @@ const MagazineDetail = () => {
   const { openToSnackbar } = snackbarStore();
   const { keywordCategories } = eventStore();
 
+  const [searchParams] = useSearchParams();
   const params = useParams();
   const magazineId = Number(params.magazineId);
+  const isStack = !!Number(searchParams.get('isStack')) || false;
 
   const magazine = useMagazineQuery.useGetMagazineById(magazineId);
 
@@ -95,8 +97,8 @@ const MagazineDetail = () => {
           onClick={() => {
             //firebase analytics 매거진 콘텐츠 상세페이지에서 [다른 이야기 보러가기] 버튼 클릭시
             logAnalyticsEvent({ eventName: 'magazine_click_otherstory' });
-
-            navigate(-1);
+            if (isStack) navigate(-1);
+            else navigate(`/benefit/magazine`, { replace: true });
           }}
           fullWidth>
           다른 이야기 보러가기
