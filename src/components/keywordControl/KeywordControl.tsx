@@ -17,17 +17,17 @@ const SEARCH_DEBOUNCE_INTERVAL = 500;
 
 interface KeywordControlProps {
   value: KeywordControlValue;
-  errorKeywordList?: boolean;
-  errorCandidateList?: boolean;
-  errorInput?: boolean;
   onChange?: (value: KeywordControlValue) => any;
   onBlur?: () => any;
   onClick?: () => any;
+  isKeywordListError?: boolean;
+  isCandidateListError?: boolean;
+  isInputError?: boolean;
 }
 
 const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
   (
-    { value, errorKeywordList, errorCandidateList, errorInput, onChange, onClick, onBlur },
+    { value, onChange, onClick, onBlur, isKeywordListError, isCandidateListError, isInputError },
     forwardedRef,
   ) => {
     // 키워드 목록
@@ -233,7 +233,7 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
             <KeywordInputCompleted
               key={`${k.keywordNm}${k.keywordCategoryId}`}
               keyword={k}
-              error={errorKeywordList}
+              error={isKeywordListError}
               onClickDelete={handleClickDelete}
             />
           ))}
@@ -244,7 +244,7 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
               ref={inputRef}
               onChange={handleChangeInput}
               onBlur={handleBlurInput}
-              error={errorInput}
+              error={isInputError}
               maxLength={30}
             />
           )}
@@ -255,7 +255,7 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
         {candidateList.length > 0 && (
           <KeywordCandidateList
             list={candidateList}
-            error={errorCandidateList}
+            error={isCandidateListError}
             onChange={handleClickCandidate}
           />
         )}
