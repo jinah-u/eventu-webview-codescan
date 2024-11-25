@@ -80,7 +80,7 @@ const Mypage = () => {
         params: {
           participated_event_count: queryResult?.data?.pages?.[0].pagination?.total,
           owned_points: hp?.result?.point,
-          grade: `Lv.${uc?.result?.memberClasses?.[0].memberClassCode}`,
+          grade: `LV${uc?.result?.memberClasses?.[0].memberClassCode}`,
         },
       });
   }, [hp?.result?.point, queryResult?.data, uc?.result?.memberClasses]);

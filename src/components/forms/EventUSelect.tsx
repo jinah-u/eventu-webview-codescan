@@ -3,7 +3,7 @@ import { EventUSelectProps, EventUSelectStyleProps } from './fromType';
 import styled from '@emotion/styled';
 import { eventUColor } from '../../constants/colors';
 import { forwardRef } from 'react';
-import { debounce } from '@mui/material';
+
 export const SelectStyle = styled.button<EventUSelectStyleProps>(({ error, selected }) => ({
   display: 'flex',
   alignItems: 'center',
@@ -31,10 +31,9 @@ export const SelectStyle = styled.button<EventUSelectStyleProps>(({ error, selec
 }));
 
 const EventUSelect = forwardRef<HTMLButtonElement, EventUSelectProps>(
-  ({ placeholder, onClick, ...props }, ref) => {
-    const handleClick = debounce(onClick, 500);
+  ({ placeholder, ...props }, ref) => {
     return (
-      <SelectStyle {...props} onClick={handleClick} type="button" ref={ref}>
+      <SelectStyle {...props} type="button" ref={ref}>
         {placeholder || '선택'}
         <Arrow />
       </SelectStyle>

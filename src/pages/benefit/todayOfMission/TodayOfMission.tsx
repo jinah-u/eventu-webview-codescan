@@ -114,6 +114,21 @@ const TodayOfMission = () => {
     const { code, result } = await mutateAsync({ pointTypeCode: pointTypeCode + index });
     if (code === '000000') {
       if (result) {
+        switch (index) {
+          case 0:
+            //firebase analytics 오늘의 미션에서 [출석하기] 버튼 클릭시
+            logAnalyticsEvent({ eventName: 'dailyMission_click_attend' });
+            break;
+          case 1:
+            //firebase analytics 오늘의 미션에서 [이벤트 참여하기] 버튼 클릭시
+            logAnalyticsEvent({ eventName: 'dailyMission_click_event' });
+            break;
+          case 2:
+            //firebase analytics 오늘의 미션에서 [피드 구경하기] 버튼 클릭시
+            logAnalyticsEvent({ eventName: 'dailyMission_click_feed' });
+            break;
+        }
+
         if (result.history) {
           const txt: Message.ToastEvent = {
             text: `미션 완료! ${result.history[0].point}P 적립되었어요`,
