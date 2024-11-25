@@ -3,7 +3,6 @@ import { ReactNode } from 'react';
 import defaultImg from 'assets/images/card/default_magazine_card.png';
 import BrandPrizeList from 'components/lists/brandPrizeList/BrandPrizeList';
 import { BrandPrizeItemProps } from 'components/lists/brandPrizeList/BrandPrizeItem';
-import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { eventUColor } from '../../constants/colors';
 
 export interface MagazineCardProps {
@@ -11,6 +10,7 @@ export interface MagazineCardProps {
   title: ReactNode;
   mainImg?: string;
   prizes?: BrandPrizeItemProps[];
+  onClick?: () => void;
 }
 const MagazineCardStyle = styled(Card)({
   borderRadius: 0,
@@ -49,11 +49,10 @@ const MagazineCardHeader = styled(CardHeader)(({ theme }) => ({
 }));
 const MagazineCardMedia = styled(CardMedia)({});
 
-const MagazineCard = ({ id, title, mainImg = defaultImg, prizes }: MagazineCardProps) => {
-  const navigate = useCustomNavigate();
+const MagazineCard = ({ id, title, mainImg = defaultImg, prizes, onClick }: MagazineCardProps) => {
   return (
-    <MagazineCardStyle onClick={() => navigate(`/benefit/magazine/${id}`)}>
-      <MagazineCardOverlay>
+    <MagazineCardStyle>
+      <MagazineCardOverlay onClick={onClick}>
         <MagazineCardMedia src={mainImg} />
         <MagazineCardHeader title={title} />
       </MagazineCardOverlay>

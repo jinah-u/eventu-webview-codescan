@@ -180,12 +180,12 @@ const FeedScroll = () => {
       )
         updateEvents(Math.ceil(totalEventCnt / 9));
       else if (activeIndex > 4 && cardDatas[`${showingCards[activeIndex - 4]}`]?.dataInfo === null)
-        updateEvents(Math.ceil((activeIndex - 4) / 11));
+        updateEvents(Math.ceil(showingCards[activeIndex - 4] / 11));
       else if (
         activeIndex + 4 < showingCards.length &&
         cardDatas[`${showingCards[activeIndex + 4]}`]?.dataInfo === null
       ) {
-        updateEvents(Math.ceil((activeIndex + 4) / 11));
+        updateEvents(Math.ceil(showingCards[activeIndex + 4] / 11));
       }
     }
   }, [activeIndex, showingCards, totalEventCnt]);

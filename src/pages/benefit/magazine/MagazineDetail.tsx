@@ -2,7 +2,7 @@ import { Stack, styled } from '@mui/material';
 import { BrandPrizeList, EventUBtn } from 'components';
 import { CustomGap } from '../friendInvit/friendInvite.style';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import useMagazineQuery from 'queries/useMagazineQuery';
 import { useEffect } from 'react';
 import { eventStore, snackbarStore } from 'stores';
@@ -23,12 +23,19 @@ const MagazineDetail = () => {
   const { openToSnackbar } = snackbarStore();
   const { keywordCategories } = eventStore();
 
+  const [searchParams] = useSearchParams();
   const params = useParams();
   const magazineId = Number(params.magazineId);
+  const isStack = !!Number(searchParams.get('isStack')) || false;
 
   const magazine = useMagazineQuery.useGetMagazineById(magazineId);
 
-  const goBrandPrizeDetail = (keywordId: number) => {
+  const goBrandPrizeDetail = (keywordId: number, keywordCategoryId: number, keywordNm: string) => {
+    //firebase analytics 메거진 콘텐츠 하단 경품 클릭 시
+    logAnalyticsEvent({
+      eventName: 'magazine_click_gift',
+      params: keywordCategoryId === 2 ? { brand: keywordNm } : { gift: keywordNm },
+    });
     navigate(`/event/brand-prize/${keywordId}`);
   };
 
@@ -62,7 +69,12 @@ const MagazineDetail = () => {
                   category => category.keywordCategoryId === magazine.data.keywordCategoryId1,
                 )?.categoryImageUrl ||
                 '',
-              onClick: () => goBrandPrizeDetail(magazine.data.keywordId1),
+              onClick: () =>
+                goBrandPrizeDetail(
+                  magazine.data.keywordId1,
+                  magazine.data.keywordCategoryId1,
+                  magazine.data.keywordNm1,
+                ),
             },
             {
               id: magazine.data.keywordId2,
@@ -73,7 +85,12 @@ const MagazineDetail = () => {
                   category => category.keywordCategoryId === magazine.data.keywordCategoryId2,
                 )?.categoryImageUrl ||
                 '',
-              onClick: () => goBrandPrizeDetail(magazine.data.keywordId2),
+              onClick: () =>
+                goBrandPrizeDetail(
+                  magazine.data.keywordId2,
+                  magazine.data.keywordCategoryId2,
+                  magazine.data.keywordNm2,
+                ),
             },
             {
               id: magazine.data.keywordId3,
@@ -84,7 +101,12 @@ const MagazineDetail = () => {
                   category => category.keywordCategoryId === magazine.data.keywordCategoryId3,
                 )?.categoryImageUrl ||
                 '',
-              onClick: () => goBrandPrizeDetail(magazine.data.keywordId3),
+              onClick: () =>
+                goBrandPrizeDetail(
+                  magazine.data.keywordId3,
+                  magazine.data.keywordCategoryId3,
+                  magazine.data.keywordNm3,
+                ),
             },
           ]}
         />
@@ -95,8 +117,8 @@ const MagazineDetail = () => {
           onClick={() => {
             //firebase analytics 매거진 콘텐츠 상세페이지에서 [다른 이야기 보러가기] 버튼 클릭시
             logAnalyticsEvent({ eventName: 'magazine_click_otherstory' });
-
-            navigate(-1);
+            if (isStack) navigate(-1);
+            else navigate(`/benefit/magazine`, { replace: true });
           }}
           fullWidth>
           다른 이야기 보러가기

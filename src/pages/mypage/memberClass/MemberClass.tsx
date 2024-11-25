@@ -172,7 +172,7 @@ const MemberClass = () => {
     if (data?.result) {
       logAnalyticsEvent({
         eventName: 'my_view_grade',
-        params: { achieved_grade: `LV.${data?.result?.memberClasses?.[0]?.memberClassCode}` },
+        params: { achieved_grade: `LV${data?.result?.memberClasses?.[0]?.memberClassCode}` },
       });
     }
   }, [data?.result]);

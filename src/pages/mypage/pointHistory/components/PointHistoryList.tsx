@@ -12,7 +12,7 @@ interface PointHistoryListItemProps {
 }
 
 const PointHistoryListItem = ({
-  pointHistory: { point, occurrenceType, occurrenceDtm, pointTypeCode },
+  pointHistory: { point, occurrenceType, getScheduleDtm, pointTypeCode },
   pointTypes,
 }: PointHistoryListItemProps) => {
   return (
@@ -22,7 +22,7 @@ const PointHistoryListItem = ({
           <S.ItemLabel>
             {pointTypes.find(type => type.pointTypeCode === pointTypeCode)?.pointTypeName ?? ''}
           </S.ItemLabel>
-          <S.ItemDate>{DateTimeUtils.YYYYMMDD(occurrenceDtm)}</S.ItemDate>
+          <S.ItemDate>{DateTimeUtils.YYYYMMDD(getScheduleDtm)}</S.ItemDate>
         </S.ItemLabelBox>
         <S.ItemPoint isMinus={occurrenceType === 'use'}>
           {occurrenceType === 'get' && '+'}

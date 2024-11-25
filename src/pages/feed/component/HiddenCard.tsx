@@ -88,10 +88,9 @@ const HiddenCard = ({
   };
 
   const handleMoveToUrl = () => {
-    //firebase analytics 히든카드 클릭시
-    logAnalyticsEvent({ eventName: 'feed_click_hiddencard' });
-
-    !isGavePoint &&
+    if (!isGavePoint) {
+      //firebase analytics 히든카드 클릭시
+      logAnalyticsEvent({ eventName: 'feed_click_hiddencard' });
       setTimeout(() => {
         feedBanner.mutateAsync().then(async feedBanner => {
           let toastMsg = '';
@@ -128,6 +127,7 @@ const HiddenCard = ({
           }
         });
       }, 50);
+    }
   };
 
   return (
