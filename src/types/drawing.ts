@@ -47,6 +47,7 @@ namespace Drawing {
     receiverPhoneNum: string;
     categoryNm: string;
     brandNm: string;
+    confirmDtm: number;
     validStartDt: number;
     validEndDt: number;
     registerDtm: number;
