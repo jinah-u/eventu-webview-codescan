@@ -61,9 +61,9 @@ const ProductNm = styled('span')`
   font-family: 'Noto Sans KR';
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 14px;
+  font-size: 12px;
   font-style: normal;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 24px;
 `;
 
@@ -74,11 +74,13 @@ const ProductWrapper = styled(Box)`
 
 const ProductList = styled(List)`
   padding-top: 88px;
+  display: flex;
+  flex-flow: column;
+  gap: 20px;
 `;
 
 const ProductListItem = styled(ListItem)`
-  gap: 20px;
-  align-items: flex-start;
+  padding: 0 20px;
 `;
 
 const WinningList = () => {

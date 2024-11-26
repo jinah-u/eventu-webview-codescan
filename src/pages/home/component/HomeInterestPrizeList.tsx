@@ -9,6 +9,8 @@ import emptyGiftbox from 'assets/images/empty/empty_giftbox.png';
 import { HomeBrandPrizeSkeleton } from 'components/skeletons/HomeBrandPrizeSkeleton';
 import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
 import { eventStore } from 'stores';
+import { PostMessageService } from 'services';
+import { usePostMessage } from 'hooks';
 
 const S = {
   Content: styled('div')(() => ({
@@ -23,6 +25,7 @@ const S = {
     },
     alignItems: 'center',
     minHeight: 126,
+    paddingLeft: 20,
   })),
 
   EmptyLayer: styled('div')(() => ({
@@ -42,6 +45,9 @@ const S = {
 };
 
 const HomeInterestPrizeList = () => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   const { keywordCategories } = eventStore();
 
   const navigate = useCustomNavigate();
@@ -56,8 +62,12 @@ const HomeInterestPrizeList = () => {
         </HomeList>
       )}
       {!isLoading && data && (
-        <HomeList>
-          <HomeListHeader title="내가 관심있는 브랜드/경품" titleIcon={<EyesIcon />} />
+        <HomeList style={{ padding: '32px 0' }}>
+          <HomeListHeader
+            title="내가 관심있는 브랜드/경품"
+            titleIcon={<EyesIcon />}
+            style={{ padding: '0 20px' }}
+          />
           <S.Content>
             {data.length === 0 && (
               <S.EmptyLayer>
@@ -82,7 +92,13 @@ const HomeInterestPrizeList = () => {
               />
             ))}
             {data.length > 0 && data.length < 5 && (
-              <HomeRoundedButton iconType="add" onClick={() => navigate('/event/brand-prize')}>
+              <HomeRoundedButton
+                iconType="add"
+                onClick={() => {
+                  //firebase analytics 홈-관심 브랜드/경품에서 [관심경품 등록] 버튼 클릭시
+                  logAnalyticsEvent({ eventName: 'interestGift_click_register_homebtn' });
+                  navigate('/event/brand-prize');
+                }}>
                 관심경품 등록
               </HomeRoundedButton>
             )}

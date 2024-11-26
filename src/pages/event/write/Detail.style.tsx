@@ -13,10 +13,10 @@ export const FormContentContainer = styled('div')`
   }
 
   & > * {
-    margin: 0px 20px 12px 20px;
+    margin: 20px;
   }
   & > *:first-of-type {
-    margin: 20px 20px 12px 20px;
+    margin: 20px;
   }
 `;
 
@@ -25,7 +25,7 @@ export const Lifter = styled('div')`
 `;
 
 export const FooterContainer = styled(FixedBottomContainer)`
-  background-color: ${({ theme }) => theme.palette.black2.main};
+  background-color: ${({ theme }) => theme.palette.white.main};
 `;
 
 export const ApplyPlatformInputContainer = styled('div')`
@@ -33,7 +33,6 @@ export const ApplyPlatformInputContainer = styled('div')`
   gap: 8px;
   white-space: nowrap;
   overflow-x: scroll;
-
   &::-webkit-scrollbar {
     display: none;
   }

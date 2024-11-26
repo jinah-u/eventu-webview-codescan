@@ -47,7 +47,7 @@ const FaqPage = () => {
             )}
         </List>
       </InfiniteScroll>
-      <FixedBottomContainer>
+      <FixedBottomContainer style={{ border: 0 }}>
         <S.QnaButton buttontype="primaryOutline" onClick={handleClickQnaButton}>
           1:1 문의
           <S.PenIcon />

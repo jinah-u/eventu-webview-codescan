@@ -25,7 +25,7 @@ const NotificationListContainer = styled('div')(() => ({
 const NotificationListItemBox = styled('div')<{ isRead: boolean }>(({ theme, isRead = false }) => ({
   maxWidth: '100vw',
   background: isRead ? theme.palette.black4.main : theme.palette.common.white,
-  padding: '12px 20px',
+  padding: '20px',
   display: 'flex',
   gap: 20,
 }));
@@ -75,7 +75,7 @@ const DeliveredTime = styled('div')(({ theme }) => ({
   ...theme.typography.number4,
   color: theme.palette.black50.main,
   textAlign: 'right',
-  width: 120,
+  width: 65,
 }));
 const ContentsTitle = styled('div')(({ theme }) => ({
   ...theme.typography.body2B,
@@ -83,8 +83,9 @@ const ContentsTitle = styled('div')(({ theme }) => ({
   color: theme.palette.black90.main,
   overflow: 'hidden',
   textOverflow: 'ellipsis',
-  webkitLineClamp: 2,
-  webkitBoxOrient: 'vertical',
+  display: '-webkit-box',
+  '-webkit-line-clamp': '2',
+  '-webkit-box-orient': 'vertical',
 }));
 const transferNotiTypeToString = (notificationType: Push.NotificationType | undefined) => {
   switch (notificationType) {

@@ -15,7 +15,6 @@ import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 import { snackbarStore } from '../../../stores';
 
 const EventContentInfiniteScroll = styled(InfiniteScroll)`
-  padding: 6px 20px 30px 20px;
   background-color: ${eventUColor.black2};
 `;
 
@@ -107,9 +106,8 @@ const AuthorProfile = () => {
             <S.ProfileName>{data?.result?.nickname}</S.ProfileName>
           </S.ProfileRow>
         </S.ProfileContainer>
-        <S.SubTitle>작성이벤트</S.SubTitle>
-
         <EventContentInfiniteScroll useInfiniteQueryResult={eventResults}>
+          <S.SubTitle>작성이벤트</S.SubTitle>
           {!!eventResults.data?.pages &&
           eventResults.data.pages.every(page => page.list.length > 0) ? (
             eventResults.data.pages.map(page =>

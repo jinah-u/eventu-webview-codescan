@@ -34,18 +34,19 @@ export const EventCardContent = styled(CardContent)({
   gap: '12px',
 });
 const EventCardImg = styled(AspectRatioImage)`
-  border-radius: 12px;
+  border-radius: 12px 12px 0 0;
 `;
 const ContentBox = styled(Box)({
   display: 'grid',
   gap: '8px',
   overflow: 'hidden',
   whiteSpace: 'nowrap',
-  padding: '12px 20px',
+  paddingBottom: '20px',
 });
 const DescBox = styled(Box)({
   display: 'grid',
   gap: 4,
+  padding: '0 20px',
 });
 const Title = styled('div')(({ theme }) => ({
   ...theme.typography.body1M,
@@ -64,6 +65,7 @@ const SubTitleBox = styled(Box)({
   alignItems: 'center',
   justifyContent: 'center',
 });
+
 const PlatformIconWrapper = styled('div')`
   background-color: ${({ theme }) => theme.palette.black2.main};
   border-radius: 100px;
@@ -80,6 +82,7 @@ const EventChipsList = styled(Box)({
   overflowX: 'scroll',
   scrollbarWidth: 'none',
   webkitScrollbar: 'none',
+  padding: '0 20px',
 });
 
 const EventCard = ({

@@ -1,6 +1,7 @@
 import { styled } from '@mui/material';
 import { useThrottle } from 'hooks/useThrottle';
 import { ReactComponent as RightArrowIcon } from 'assets/icons/benefit_mission_right_arrow.svg';
+import { eventUColor } from '../../../../constants/colors';
 
 const S = {
   Container: styled('div')`
@@ -19,9 +20,11 @@ const S = {
   DescContainer: styled('div')`
     display: flex;
     flex-flow: column;
+    gap: 4px;
   `,
   SubTitle: styled('span')(({ theme }) => ({
     ...theme.typography.body2,
+    color: eventUColor.black50,
   })),
   Title: styled('span')(({ theme }) => ({ ...theme.typography.body1M })),
   Icon: styled('div')`

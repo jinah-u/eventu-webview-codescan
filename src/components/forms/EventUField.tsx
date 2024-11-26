@@ -27,13 +27,10 @@ export const DescBox = styled('div')<StyleProps>(({ theme, light }) => ({
   marginBottom: light ? 12 : 8,
 }));
 export const BottomDescBox = styled('div')<StyleProps>(({ light }) => ({
-  display: 'flex',
-  gap: 8,
   width: '100%',
-  justifyContent: 'space-between',
-  padding: `0 16px`,
+  padding: '0 16px',
   marginTop: 8,
-  marginBottom: light ? 12 : 8,
+  display: 'none',
 }));
 
 const EventUField = ({
@@ -65,7 +62,7 @@ const EventUField = ({
       )}
       {descTop && <DescBox light={light}>{descTop}</DescBox>}
       {children}
-      <BottomDescBox light={light}>
+      <BottomDescBox light={light} style={{ display: error ? 'block' : 'none' }}>
         <EventUTypography
           typographyKey="body2"
           colorKey={error ? 'red50' : correct ? 'blue50' : 'black40'}>

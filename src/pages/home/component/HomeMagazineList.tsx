@@ -18,8 +18,7 @@ const S = {
   }),
   Content: styled('div')({
     display: 'grid',
-    gap: 40,
-    margin: '20px 0',
+    gap: 32,
     background: 'none',
   }),
 };

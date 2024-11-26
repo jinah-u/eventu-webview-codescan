@@ -5,11 +5,10 @@ import { PropsWithChildren } from 'react';
 
 const S = {
   Card: styled('div')(({ theme }) => ({
-    padding: '10px 20px',
+    padding: '12px 20px',
     backgroundColor: theme.palette.white.main,
     boxShadow: `0 0 4px 0 rgba(0,0,0,0.1)`,
     borderRadius: 20,
-    marginBottom: 12,
   })),
   CardHeader: styled('div')(({ theme }) => ({
     display: 'flex',
@@ -40,10 +39,10 @@ const S = {
   CardContent: styled('div')(({ theme }) => ({
     borderTop: `1px solid ${theme.palette.black6.main}`,
     marginTop: 12,
-    padding: '20px 0',
-    '& > *': {
-      marginBottom: 4,
-    },
+    padding: '20px 0 8px',
+    display: ' flex',
+    flexFlow: 'column',
+    gap: '12px',
   })),
 };
 

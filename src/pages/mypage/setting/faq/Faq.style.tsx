@@ -37,6 +37,7 @@ export const QnaButton = styled(EventUBtn)(({ theme }) => ({
   borderRadius: 40,
   padding: '12px 16px 12px 20px',
   gap: 4,
+  border: '1.5px solid #7901E1',
   ':hover': {
     backgroundColor: theme.palette.white.main,
   },
