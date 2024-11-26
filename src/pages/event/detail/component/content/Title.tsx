@@ -19,6 +19,7 @@ const S = {
       display: flex;
       flex-direction: column;
       gap: 12px;
+      padding: 0 20px !important;
     `,
     TitleLine1: styled(Container)`
       display: flex;
@@ -134,7 +135,6 @@ const Title = ({ eventDetail }: TitleProps) => {
                 <EventUTypography typographyKey="body2" colorKey="brandBlue">
                   인증
                 </EventUTypography>
-                <S.Dividers.Vertical />
               </>
             )}
             <EventUTypography typographyKey="body2" colorKey="black50">

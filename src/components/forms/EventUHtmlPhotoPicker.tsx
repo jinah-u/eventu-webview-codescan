@@ -8,7 +8,7 @@ import { fileUtils } from 'utils';
 
 const S = {
   PhotoPickerContainer: styled('div')<EventUPhotoPickerProps>`
-    height: 200px;
+    height: 144px;
     border: 1px solid ${props => props.theme.palette.black20.main};
     ${props => props.error && `border: 1px solid ${props.theme.palette.red.main};`}
     border-radius: 16px;

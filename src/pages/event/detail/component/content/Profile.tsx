@@ -13,6 +13,7 @@ const S = {
       display: flex;
       align-items: center;
       gap: 12px;
+      padding: 0 20px !important;
     `,
   },
   Wrappers: {

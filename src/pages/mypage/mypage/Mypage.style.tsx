@@ -6,13 +6,16 @@ export const Container = styled('div')`
   height: 100%;
   min-height: 100dvh;
   background-color: ${({ theme }) => theme.palette.black2.main};
+  display: flex;
+  flex-flow: column;
+  gap: 20px;
 `;
 
 export const ProfileContainer = styled('div')`
   display: flex;
   gap: 20px;
   flex-direction: column;
-  padding: 20px 20px 0;
+  padding: 20px;
 `;
 
 export const ProfileImg = styled('img')`

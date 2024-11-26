@@ -13,6 +13,7 @@ export const FooterContainer = styled(FixedBottomContainer)`
   gap: 4px;
   padding: 8px 10px !important;
   background-color: ${({ theme }) => theme.palette.white.main};
+  border: 0;
   border-top: 1px solid ${({ theme }) => theme.palette.black6.main};
 
   & > *:nth-of-type(n + 1) {

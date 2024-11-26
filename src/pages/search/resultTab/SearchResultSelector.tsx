@@ -17,10 +17,10 @@ const SearchResultSelectorContainer = styled('div')<Search.IsShowProps>(({ isSho
 }));
 
 const ResultsContainer = styled('div')({
-  position: 'fixed',
-  top: '102px',
+  position: 'relative',
+  top: '52px',
   width: '100%',
-  maxHeight: 'calc(100vh - 102px)',
+  maxHeight: 'calc(100vh - 52px)',
   overflow: 'scroll',
 });
 
@@ -64,7 +64,7 @@ const SearchResultSelector = ({ isShow, isPending }: SearchResultSelectorProps) 
         onClick={handleClickTab}
         tabInfo={tabInfo}
         showCnt
-        tabsWrapperStyle={{ position: 'fixed', margin: 'auto', top: '52px' }}
+        tabsWrapperStyle={{ position: 'relative', margin: 'auto', top: '52px' }}
       />
       <ResultsContainer ref={listRef}>
         {activeTab === 0 && (

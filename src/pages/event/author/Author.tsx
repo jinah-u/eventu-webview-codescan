@@ -16,7 +16,6 @@ import { snackbarStore } from '../../../stores';
 import EventCardListSkeleton from '../../../components/skeletons/EventCardListSkeleton';
 
 const EventContentInfiniteScroll = styled(InfiniteScroll)`
-  padding: 6px 20px 30px 20px;
   background-color: ${eventUColor.black2};
 `;
 
@@ -109,37 +108,33 @@ const AuthorProfile = () => {
             <S.ProfileName>{data?.result?.nickname}</S.ProfileName>
           </S.ProfileRow>
         </S.ProfileContainer>
-        <S.SubTitle>작성이벤트</S.SubTitle>
-        {isLoading ? (
-          <EventCardListSkeleton />
-        ) : (
-          <EventContentInfiniteScroll useInfiniteQueryResult={eventResults}>
-            {!!eventResults.data?.pages &&
-            eventResults.data.pages.every(page => page.list.length > 0) ? (
-              eventResults.data.pages.map(page =>
-                page.list.map(item => (
-                  <EventCard
-                    key={item.eventId}
-                    eventNm={item.eventNm}
-                    participants={item.eventApplicants}
-                    eventEndDt={!!item.eventEndDt ? dayjs.unix(item.eventEndDt) : dayjs()}
-                    eventApplyType={item.eventApplyTypeId}
-                    eventApplyPlatform={item.eventApplyPlatformId}
-                    prizeList={item.keywordList.map(keyword => keyword.keywordNm)}
-                    image={item.eventThumbnailImageUrl}
-                    style={{ marginBottom: 16 }}
-                    onClick={() => goEventDetailPage(item.eventId)}
-                  />
-                )),
-              )
-            ) : (
-              <EmptyWrapper>
-                <NoResultWriteIcon />
-                <EmptyLabel>작성 이벤트가 없어요.</EmptyLabel>
-              </EmptyWrapper>
-            )}
-          </EventContentInfiniteScroll>
-        )}
+        <EventContentInfiniteScroll useInfiniteQueryResult={eventResults}>
+          <S.SubTitle>작성이벤트</S.SubTitle>
+          {!!eventResults.data?.pages &&
+          eventResults.data.pages.every(page => page.list.length > 0) ? (
+            eventResults.data.pages.map(page =>
+              page.list.map(item => (
+                <EventCard
+                  key={item.eventId}
+                  eventNm={item.eventNm}
+                  participants={item.eventApplicants}
+                  eventEndDt={!!item.eventEndDt ? dayjs.unix(item.eventEndDt) : dayjs()}
+                  eventApplyType={item.eventApplyTypeId}
+                  eventApplyPlatform={item.eventApplyPlatformId}
+                  prizeList={item.keywordList.map(keyword => keyword.keywordNm)}
+                  image={item.eventThumbnailImageUrl}
+                  style={{ marginBottom: 16 }}
+                  onClick={() => goEventDetailPage(item.eventId)}
+                />
+              )),
+            )
+          ) : (
+            <EmptyWrapper>
+              <NoResultWriteIcon />
+              <EmptyLabel>작성 이벤트가 없어요.</EmptyLabel>
+            </EmptyWrapper>
+          )}
+        </EventContentInfiniteScroll>
       </S.Container>
     )
   );

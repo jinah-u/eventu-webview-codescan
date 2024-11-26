@@ -1,8 +1,5 @@
 import { styled } from '@mui/material';
 import { InfiniteScroll } from 'components';
-import noResultInterestSrc from 'assets/images/pages/mypage/no_result_interest.png';
-import noResultApplySrc from 'assets/images/pages/mypage/no_result_apply.png';
-import noResultWriteSrc from 'assets/images/pages/mypage/no_result_write.png';
 
 const TabContentHeight = `calc(100dvh - 250px - 102px)`;
 
@@ -18,7 +15,7 @@ export const TabsHeaderDesc = styled('div')`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 20px 5px;
+  padding: 0 20px 5px;
 `;
 
 export const TabsHeaderTitle = styled('span')(({ theme }) => ({
@@ -57,14 +54,32 @@ export const NoResultContentContainer = styled('div')`
 `;
 
 // icons
-export const NoResultInterestIcon = styled(() => (
-  <img src={noResultInterestSrc} alt="결과없음 아이콘" />
-))``;
+export const NoResultInterestIcon = styled('div')`
+  width: 70px;
+  height: 70px;
 
-export const NoResultApplyIcon = styled(() => (
-  <img src={noResultApplySrc} alt="결과없음 아이콘" />
-))``;
+  img {
+    width: 100%;
+    height: 100%;
+  }
+`;
 
-export const NoResultWriteIcon = styled(() => (
-  <img src={noResultWriteSrc} alt="결과없음 아이콘" />
-))``;
+export const NoResultApplyIcon = styled('div')`
+  width: 70px;
+  height: 70px;
+
+  img {
+    width: 100%;
+    height: 100%;
+  }
+`;
+
+export const NoResultWriteIcon = styled('div')`
+  width: 70px;
+  height: 70px;
+
+  img {
+    width: 100%;
+    height: 100%;
+  }
+`;

@@ -6,6 +6,10 @@ import useEventQuery from 'queries/useEventQuery';
 import * as S from './MyEventTabs.style';
 import { Event } from 'types';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import noResultInterestSrc from 'assets/images/pages/mypage/no_result_interest.png';
+import noResultApplySrc from 'assets/images/pages/mypage/no_result_apply.png';
+import noResultWriteSrc from 'assets/images/pages/mypage/no_result_write.png';
+import { NoResultApplyIcon, NoResultInterestIcon, NoResultWriteIcon } from './MyEventTabs.style';
 
 interface MyEventTabsProps {
   activeTab: number;
@@ -67,7 +71,9 @@ const MyEventTabs = ({ activeTab, setActiveTab }: MyEventTabsProps) => {
             <S.NoResultContentContainer>
               {activeTab === 0 && (
                 <>
-                  <S.NoResultInterestIcon />
+                  <NoResultInterestIcon>
+                    <img src={noResultInterestSrc} alt="결과없음 아이콘" />
+                  </NoResultInterestIcon>
                   <EventUTypography typographyKey="body2" colorKey="black50">
                     관심 이벤트가 없어요.
                     <br />
@@ -77,7 +83,9 @@ const MyEventTabs = ({ activeTab, setActiveTab }: MyEventTabsProps) => {
               )}
               {activeTab === 1 && (
                 <>
-                  <S.NoResultApplyIcon />
+                  <NoResultApplyIcon>
+                    <img src={noResultApplySrc} alt="결과없음 아이콘" />
+                  </NoResultApplyIcon>
                   <EventUTypography typographyKey="body2" colorKey="black50">
                     참여한 이벤트가 없어요.
                     <br />
@@ -87,7 +95,9 @@ const MyEventTabs = ({ activeTab, setActiveTab }: MyEventTabsProps) => {
               )}
               {activeTab === 2 && (
                 <>
-                  <S.NoResultWriteIcon />
+                  <NoResultWriteIcon>
+                    <img src={noResultWriteSrc} alt="결과없음 아이콘" />
+                  </NoResultWriteIcon>
                   <EventUTypography typographyKey="body2" colorKey="black50">
                     작성 이벤트가 없어요.
                     <br />

@@ -25,6 +25,7 @@ const S = {
     },
     alignItems: 'center',
     minHeight: 126,
+    paddingLeft: 20,
   })),
 
   EmptyLayer: styled('div')(() => ({
@@ -61,8 +62,12 @@ const HomeInterestPrizeList = () => {
         </HomeList>
       )}
       {!isLoading && data && (
-        <HomeList>
-          <HomeListHeader title="내가 관심있는 브랜드/경품" titleIcon={<EyesIcon />} />
+        <HomeList style={{ padding: '32px 0' }}>
+          <HomeListHeader
+            title="내가 관심있는 브랜드/경품"
+            titleIcon={<EyesIcon />}
+            style={{ padding: '0 20px' }}
+          />
           <S.Content>
             {data.length === 0 && (
               <S.EmptyLayer>

@@ -149,7 +149,7 @@ const mypageRoute: CustomRouteObject = {
           path: 'faq',
           element: <Faq />,
           routeEvent: {
-            path: '//faq',
+            path: '/faq',
             eventType: 'push',
             title: '고객센터',
             direction: 'left',

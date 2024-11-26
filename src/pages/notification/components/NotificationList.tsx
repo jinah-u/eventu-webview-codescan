@@ -29,7 +29,7 @@ const NotificationListContainer = styled('div')(() => ({
 const NotificationListItemBox = styled('div')<{ isRead: boolean }>(({ theme, isRead = false }) => ({
   maxWidth: '100vw',
   background: isRead ? theme.palette.black4.main : theme.palette.common.white,
-  padding: '12px 20px',
+  padding: '20px',
   display: 'flex',
   gap: 20,
 }));

@@ -29,13 +29,13 @@ export const UPLOAD = {
   MAIN: {
     savePath: '/event/main',
     width: 720,
-    height: 800,
+    height: 720,
     isDaily: true,
   },
   THUMBNAIL: {
     savePath: '/event/thumbnail',
     width: 360,
-    height: 400,
+    height: 360,
     isDaily: true,
   },
 };
