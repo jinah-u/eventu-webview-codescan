@@ -79,7 +79,7 @@ const DeliveredTime = styled('div')(({ theme }) => ({
   ...theme.typography.number4,
   color: theme.palette.black50.main,
   textAlign: 'right',
-  width: 65,
+  width: 67,
 }));
 const ContentsTitle = styled('div')(({ theme }) => ({
   ...theme.typography.body2B,
