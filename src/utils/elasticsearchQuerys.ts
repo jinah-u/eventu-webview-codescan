@@ -5,6 +5,32 @@ const escapeSpecialChar = (input: string) => {
   return input.replace(specialChars, '\\$&');
 };
 
+const nameSortScript = (key: 'event_nm' | 'keyword_nm', order: 'asc' | 'desc') => {
+  return {
+    _script: {
+      type: 'string',
+      script: {
+        source: `
+          String prev = doc['${key}.keyword'].value;
+          String cur = "";
+          for (int i = 0; i < prev.length(); i++) {
+            char c = prev.charAt(i);
+            if (Character.isLowerCase(c)) {
+              cur += Character.toUpperCase(c);
+            } else if (Character.isUpperCase(c)) {
+              cur += Character.toLowerCase(c)
+            } else {
+              cur += c;
+            }
+          }
+          return cur;
+        `,
+      },
+      order: `${order}`,
+    },
+  };
+};
+
 // 쿼리폼 생성
 const searchQuery = ({
   size,
@@ -43,9 +69,13 @@ const searchQuery = ({
   const boolQuery = newQuery.query.function_score.query.bool;
 
   if (!!sortQuery) {
-    (Object.keys(sortQuery) as (keyof Search.SortQueryOptions)[]).forEach(key =>
-      newQuery.sort.push({ [key]: sortQuery[key] }),
-    );
+    (Object.keys(sortQuery) as (keyof Search.SortQueryOptions)[]).forEach(key => {
+      if (key === 'event_nm' || key === 'keyword_nm') {
+        newQuery.sort.push(nameSortScript(key, 'asc'));
+      } else {
+        newQuery.sort.push({ [key]: sortQuery[key] });
+      }
+    });
   }
 
   if (!!mustQuery) {
@@ -126,8 +156,7 @@ export const wordSearchQuery = ({
       timestamp: timestamp,
       sortQuery: {
         event_end_dt: 'asc',
-        'event_nm.keyword_lowercase': 'asc',
-        'event_nm.keyword': 'desc',
+        event_nm: 'asc',
       },
       mustQuery: {
         rangeQuery: { event_start_dt: { lte: today }, event_end_dt: { gte: today } },
@@ -151,8 +180,7 @@ export const wordSearchQuery = ({
       sortQuery: {
         _score: 'desc',
         event_cnt: 'desc',
-        'keyword_nm.keyword_lowercase': 'asc',
-        'keyword_nm.keyword': 'desc',
+        keyword_nm: 'asc',
       },
       mustQuery: {
         matchQuery: { delete_yn: 'N' },
@@ -185,8 +213,7 @@ export const endlineEventQuery = ({
     timestamp: timestamp,
     sortQuery: {
       event_end_dt: 'asc',
-      'event_nm.keyword_lowercase': 'asc',
-      'event_nm.keyword': 'desc',
+      event_nm: 'asc',
     },
     mustQuery: {
       rangeQuery: {
@@ -217,8 +244,7 @@ export const brandPrizeQuery = ({
     timestamp: timestamp,
     sortQuery: {
       event_cnt: 'desc',
-      'keyword_nm.keyword_lowercase': 'asc',
-      'keyword_nm.keyword': 'desc',
+      keyword_nm: 'asc',
     },
     mustQuery: { matchQuery: { delete_yn: 'N' } },
   };
@@ -247,8 +273,7 @@ export const kindsOfEventQuery = ({
     timestamp: timestamp,
     sortQuery: {
       event_end_dt: 'asc',
-      'event_nm.keyword_lowercase': 'asc',
-      'event_nm.keyword': 'desc',
+      event_nm: 'asc',
     },
     mustQuery: {
       rangeQuery: { event_start_dt: { lte: today }, event_end_dt: { gte: today } },
