@@ -30,7 +30,12 @@ const MagazineDetail = () => {
 
   const magazine = useMagazineQuery.useGetMagazineById(magazineId);
 
-  const goBrandPrizeDetail = (keywordId: number) => {
+  const goBrandPrizeDetail = (keywordId: number, keywordCategoryId: number, keywordNm: string) => {
+    //firebase analytics 메거진 콘텐츠 하단 경품 클릭 시
+    logAnalyticsEvent({
+      eventName: 'magazine_click_gift',
+      params: keywordCategoryId === 2 ? { brand: keywordNm } : { gift: keywordNm },
+    });
     navigate(`/event/brand-prize/${keywordId}`);
   };
 
@@ -64,7 +69,12 @@ const MagazineDetail = () => {
                   category => category.keywordCategoryId === magazine.data.keywordCategoryId1,
                 )?.categoryImageUrl ||
                 '',
-              onClick: () => goBrandPrizeDetail(magazine.data.keywordId1),
+              onClick: () =>
+                goBrandPrizeDetail(
+                  magazine.data.keywordId1,
+                  magazine.data.keywordCategoryId1,
+                  magazine.data.keywordNm1,
+                ),
             },
             {
               id: magazine.data.keywordId2,
@@ -75,7 +85,12 @@ const MagazineDetail = () => {
                   category => category.keywordCategoryId === magazine.data.keywordCategoryId2,
                 )?.categoryImageUrl ||
                 '',
-              onClick: () => goBrandPrizeDetail(magazine.data.keywordId2),
+              onClick: () =>
+                goBrandPrizeDetail(
+                  magazine.data.keywordId2,
+                  magazine.data.keywordCategoryId2,
+                  magazine.data.keywordNm2,
+                ),
             },
             {
               id: magazine.data.keywordId3,
@@ -86,7 +101,12 @@ const MagazineDetail = () => {
                   category => category.keywordCategoryId === magazine.data.keywordCategoryId3,
                 )?.categoryImageUrl ||
                 '',
-              onClick: () => goBrandPrizeDetail(magazine.data.keywordId3),
+              onClick: () =>
+                goBrandPrizeDetail(
+                  magazine.data.keywordId3,
+                  magazine.data.keywordCategoryId3,
+                  magazine.data.keywordNm3,
+                ),
             },
           ]}
         />

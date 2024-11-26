@@ -83,6 +83,19 @@ const ProductListItem = styled(ListItem)`
   align-items: flex-start;
 `;
 
+const NewLabel = styled('span')`
+  :after {
+    content: 'NEW';
+    padding-left: 4px;
+    color: ${eventUColor.blue50};
+    font-family: 'Noto Sans KR';
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 18px;
+  }
+`;
+
 const WinningList = () => {
   const msgService = new PostMessageService();
   const { logAnalyticsEvent } = usePostMessage(msgService);
@@ -116,7 +129,10 @@ const WinningList = () => {
           <ProductListItem key={item.winingId} onClick={() => handleClickItem(item.winingId)}>
             <ProductImage src={item.productImgUrl} />
             <ProductWrapper>
-              <WinningDtm>당첨일자 {dayjs.unix(item.registerDtm).format('YYYY/MM/DD')}</WinningDtm>
+              <WinningDtm>
+                당첨일자 {dayjs.unix(item.registerDtm).format('YYYY/MM/DD')}
+                {!item.confirmDtm && <NewLabel />}
+              </WinningDtm>
               <ProductNm>{item.drawingNm}</ProductNm>
             </ProductWrapper>
           </ProductListItem>

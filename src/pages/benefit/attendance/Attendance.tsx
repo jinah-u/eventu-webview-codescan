@@ -58,7 +58,7 @@ const Attendance = () => {
         //firebase analytics 출석체크 완료 페이지 도달 시
         logAnalyticsEvent({
           eventName: 'attend_view_completepoint',
-          params: { consecutive_attendance_days: informationOfAttendance.attendanceCount },
+          params: { consecutive_attendance_days: result.attendanceCount },
         });
 
         setAttendance(result);

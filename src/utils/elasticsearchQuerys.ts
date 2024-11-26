@@ -311,5 +311,6 @@ export const feedQuery = ({
     randomSeed: randomSeed,
     filterEventIds: eventIds,
   };
+
   return searchQuery(newQuery);
 };

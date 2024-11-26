@@ -21,4 +21,5 @@ namespace Feed {
     count: number;
   };
 }
+
 export default Feed;

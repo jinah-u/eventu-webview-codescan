@@ -79,6 +79,7 @@ interface WithdrawFormProp {
 
 const AccountWithdraw = () => {
   const messageService = new PostMessageService();
+  const appStorage = useAppStorage();
   const { logAnalyticsEvent } = usePostMessage(messageService);
 
   const { openConfirm } = useModal(messageService);
@@ -126,8 +127,9 @@ const AccountWithdraw = () => {
       if (confirm) {
         //firebase analytics 회원탈퇴 여부 팝업에서 [확인] 버튼 클릭시
         logAnalyticsEvent({ eventName: 'deleteAccount_click_yes_popup' });
-
+        await appStorage.removeItem('marketing-popup');
         await clearItem();
+
         withdrawMember.mutateAsync().then(() => {
           localStorage.removeItem('accessToken');
           localStorage.removeItem('refreshToken');
