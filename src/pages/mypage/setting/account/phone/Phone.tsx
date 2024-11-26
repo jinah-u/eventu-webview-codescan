@@ -2,7 +2,7 @@ import { Container, styled } from '@mui/material';
 import { EventUBtn, EventUField, EventUInput } from 'components';
 import { useForm } from 'react-hook-form';
 import { useCheckSession, useRequestPassPhone } from 'queries/useMemberQuery';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { eventUColor } from '../../../../../constants/colors';
 import { PostMessageService } from '../../../../../services';
 import { useModal, usePostMessage } from '../../../../../hooks';
@@ -29,8 +29,8 @@ interface AccountPhoneForm {
 const AccountPhone = () => {
   const messageService = new PostMessageService();
   const { logAnalyticsEvent } = usePostMessage(messageService);
-
-  const { data, isLoading, refetch } = useCheckSession(true);
+  const [isCheck, setIsCheck] = useState(true);
+  const { data, isLoading } = useCheckSession(isCheck);
   const passPhone = useRequestPassPhone();
   const { openAlert } = useModal(messageService);
   const {
@@ -51,6 +51,7 @@ const AccountPhone = () => {
   };
 
   const onSubmit = async (data: AccountPhoneForm) => {
+    setIsCheck(false);
     passPhone.mutateAsync().then(response => {
       messageService.postMessage({
         type: 'pass-phone',
@@ -89,7 +90,7 @@ const AccountPhone = () => {
         alert('휴대폰번호 변경이 완료되었어요');
       }
 
-      await refetch();
+      setIsCheck(true);
     };
 
     window.eventTarget.addEventListener('pass-phone', listener);
