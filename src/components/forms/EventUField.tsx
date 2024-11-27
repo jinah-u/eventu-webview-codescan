@@ -41,7 +41,6 @@ export const BottomCountText = styled('div')<StyleProps>(({ light }) => ({
   position: 'relative',
   top: 0,
   right: 0,
-  height: '24px',
 }));
 
 const EventUField = ({
