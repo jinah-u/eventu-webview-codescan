@@ -19,20 +19,22 @@ const ParticleWrapper = styled('div')`
 `;
 
 const ButtonWrapper = styled('div')`
-  display: flex;
-  width: 320px;
+  width: 100%;
+  position: sticky;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
   height: 80px;
-  padding: 4px 0px 20px 0px;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 4px;
-  flex-shrink: 0;
+  padding: 8px 20px;
+  background: #fff;
+  border-top: 1px solid #f0f0f0;
+  text-align: center;
 `;
 
 const WinningContainer = styled(Container)`
   position: relative;
   height: 100vh;
-  padding: 20px !important;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -152,7 +154,7 @@ const WinningDetail = () => {
         </DetailWrapper>
       </WinningWrapper>
       <ButtonWrapper>
-        <EventUBtn buttontype="primaryFilled" onClick={handleImageDown} style={{ width: '100%' }}>
+        <EventUBtn buttontype="primaryFilled" onClick={handleImageDown} style={{ width: '320px' }}>
           이미지 저장
         </EventUBtn>
       </ButtonWrapper>
