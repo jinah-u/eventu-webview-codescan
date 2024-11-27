@@ -69,7 +69,7 @@ const EventWriteApplyUrlPage = () => {
         if (error.type === 'network-error') {
           return;
         }
-        return setError('eventApplyUrl', { message: '알 수 없는 오류가 발생했습니다' });
+        return setError('eventApplyUrl', error);
       }
     }
 
@@ -80,9 +80,6 @@ const EventWriteApplyUrlPage = () => {
       },
     );
   };
-
-  const removeDuplicatedHttp = (url: string) =>
-    url.replace(/^(https?:\/\/){1,}(https?:\/\/)/, '$2');
 
   const handleClickInfoOpen = () => setIsInfoBannerHidden(false);
   const handleClickInfoClose = () => setIsInfoBannerHidden(true);
@@ -116,8 +113,14 @@ const EventWriteApplyUrlPage = () => {
                     }}
                     value={value}
                     onChange={ev => {
-                      const result = parserUtils.trimSpaces(removeDuplicatedHttp(ev.target.value));
-                      onChange(result);
+                      let value = ev.target.value;
+                      // 공백 제거
+                      value = parserUtils.trimSpaces(value);
+                      // https://http://와 같이 겹치는 경우 뒷 프로토콜 선택
+                      value = value.replace(/^(https?:\/\/){1,}(https?:\/\/)/i, '$2');
+                      // https://가 대소문자 구분하지 않도록 처리
+                      value = value.replace(/^https?:\/\//i, match => match.toLowerCase());
+                      onChange(value);
                     }}
                     error={!!error}
                   />
