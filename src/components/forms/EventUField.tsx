@@ -27,10 +27,21 @@ export const DescBox = styled('div')<StyleProps>(({ theme, light }) => ({
   marginBottom: light ? 12 : 8,
 }));
 export const BottomDescBox = styled('div')<StyleProps>(({ light }) => ({
+  position: 'relative',
   width: '100%',
   padding: '0 16px',
   marginTop: 8,
+  display: 'flex',
+  flexFlow: 'row nowrap',
+}));
+export const BottomErrorText = styled('div')<StyleProps>(({ light }) => ({
   display: 'none',
+}));
+export const BottomCountText = styled('div')<StyleProps>(({ light }) => ({
+  position: 'relative',
+  top: 0,
+  right: 0,
+  height: '24px',
 }));
 
 const EventUField = ({
@@ -62,15 +73,19 @@ const EventUField = ({
       )}
       {descTop && <DescBox light={light}>{descTop}</DescBox>}
       {children}
-      <BottomDescBox light={light} style={{ display: error ? 'block' : 'none' }}>
-        <EventUTypography
-          typographyKey="body2"
-          colorKey={error ? 'red50' : correct ? 'blue50' : 'black40'}>
-          <Collapse in={error || correct || defaultText}>{descLeft}</Collapse>
-        </EventUTypography>
-        <EventUTypography typographyKey="body2" colorKey="black40">
-          {descRight}
-        </EventUTypography>
+      <BottomDescBox style={{ justifyContent: error ? 'space-between' : 'flex-end' }}>
+        <BottomErrorText light={light} style={{ display: error ? 'block' : 'none' }}>
+          <EventUTypography
+            typographyKey="body2"
+            colorKey={error ? 'red50' : correct ? 'blue50' : 'black40'}>
+            <Collapse in={error || correct || defaultText}>{descLeft}</Collapse>
+          </EventUTypography>
+        </BottomErrorText>
+        <BottomCountText>
+          <EventUTypography typographyKey="body2" colorKey="black40">
+            {descRight}
+          </EventUTypography>
+        </BottomCountText>
       </BottomDescBox>
     </EventUFieldBox>
   );
