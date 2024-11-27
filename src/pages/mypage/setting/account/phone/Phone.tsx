@@ -68,16 +68,21 @@ const AccountPhone = () => {
   }, [isLoading, data]);
 
   useEffect(() => {
-    const listener = async () => {
+    const listener = async (e: any) => {
+      const passResponse = e as CustomEvent<{ isSuccess: boolean }>;
       //firebase analytics 설정-계정관리 휴대폰변경완료 팝업 발생시
       logAnalyticsEvent({ eventName: 'settings_view_numchangecomplete_popup' });
 
+      let msg = '휴대폰번호 변경이 완료되었어요';
+      if (!passResponse.detail.isSuccess) {
+        msg = '본인인증이 실패 되었어요.';
+      }
       if (messageService.isWebView) {
         await openAlert({
           title: [],
           description: [
             {
-              content: '휴대폰번호 변경이 완료되었어요',
+              content: msg,
               fontSize: '18px',
               color: eventUColor.black90,
               fontFamily: 'Noto Sans KR',
@@ -87,7 +92,7 @@ const AccountPhone = () => {
           btns: [{ title: '확인', btnType: 'primaryFilled' }],
         });
       } else {
-        alert('휴대폰번호 변경이 완료되었어요');
+        alert(msg);
       }
 
       setIsCheck(true);

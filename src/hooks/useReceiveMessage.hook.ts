@@ -86,12 +86,13 @@ const useReceiveMessage = () => {
     }
 
     if (type === 'pass-phone') {
+      const passPhoneRes = payload as unknown as {
+        isSuccess: boolean;
+      };
+
       window.eventTarget.dispatchEvent(
-        new CustomEvent<{ key: string; value: string }>('pass-phone', {
-          detail: {
-            key: 'pass-phone',
-            value: '',
-          },
+        new CustomEvent<{ isSuccess: boolean }>('pass-phone', {
+          detail: passPhoneRes,
         }),
       );
     }
