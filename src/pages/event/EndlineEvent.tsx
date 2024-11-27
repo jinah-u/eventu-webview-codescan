@@ -9,15 +9,14 @@ import { EventCard, InfiniteScroll } from '../../components';
 import dayjs from 'dayjs';
 import NoEventContainer from 'components/lists/NoEventContainer';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import BaseBanner from 'components/banners/BaseBanner';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { eventStore } from 'stores';
 import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
-import TopBannerSkeleton from 'components/skeletons/TopBannerSkeleton';
 import { useCheckSession } from 'queries/useMemberQuery';
 import endlineTopBanner from 'assets/images/banners/endline_top_banner.png';
 import { PostMessageService } from 'services';
 import { usePostMessage } from 'hooks';
+import AspectRatioImage from 'components/image/AspectRatioImage';
 
 const EndlineEventContainer = styled('div')(({ theme }) => ({
   minHeight: '100vh',
@@ -142,22 +141,7 @@ const EndlineEvent = () => {
 
   return (
     <EndlineEventContainer ref={listRef}>
-      {isLoading ? (
-        <TopBannerSkeleton />
-      ) : (
-        <BaseBanner
-          bannerInfo={[
-            {
-              bannerId: 0,
-              bannerNm: '',
-              bannerTypeCd: '',
-              orderNum: 0,
-              bannerImgUrl: endlineTopBanner,
-            },
-          ]}
-          ratio={{ x: 360, y: 124 }}
-        />
-      )}
+      <AspectRatioImage ratio={{ x: 360, y: 124 }} src={endlineTopBanner} />
       <TitleWrapper>
         <EventUTypography typographyKey="body1B" colorKey="black90">
           <EventUTypography typographyKey="body1B" colorKey="brand50">

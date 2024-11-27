@@ -7,13 +7,13 @@ import { InfiniteScroll } from 'components';
 import { styled } from '@mui/material';
 import BrandPrizeItem from 'components/lists/brandPrizeList/BrandPrizeItem';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import BaseBanner from 'components/banners/BaseBanner';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { eventStore } from 'stores';
 import { useCheckSession } from 'queries/useMemberQuery';
 import BrandPrizeSkeleton from 'components/skeletons/BrandPrizeSkeleton';
 import { PostMessageService } from 'services';
 import { usePostMessage } from 'hooks';
+import BrandPrizeTopBanner from 'components/banners/BrandPrizeTopBanner';
 
 const BrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -115,20 +115,7 @@ const BrandPrize = () => {
 
   return (
     <BrandPrizeContainer ref={listRef}>
-      <BaseBanner
-        bannerInfo={[
-          {
-            bannerId: 0,
-            bannerNm: '',
-            bannerTypeCd: '',
-            orderNum: 0,
-            bannerImgUrl: 'https://dev-bimg.eventu.co.kr/images/banner/temp/temp2.png', // TODO
-          },
-        ]}
-        ratio={{ x: 360, y: 124 }}
-        //firebase analytics 브랜드/경품 상단 광고배너 클릭시
-        logAnalyticsEventName="eventBygift_click_top_banner_ads"
-      />
+      <BrandPrizeTopBanner />
       <ListTabs activeTab={categoryId} tabInfo={tabInfo} onClick={handleClickTab} />
       {isLoading ? (
         <BrandPrizeSkeleton />
