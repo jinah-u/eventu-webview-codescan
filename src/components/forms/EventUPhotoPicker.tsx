@@ -1,10 +1,9 @@
 import { Skeleton, styled } from '@mui/material';
 import { ReactComponent as AddIcon } from 'assets/icons/ico_add.svg';
 import { ReactComponent as CancelIcon } from 'assets/icons/ico_cancel.svg';
-import { forwardRef, useId } from 'react';
+import { forwardRef } from 'react';
 import { EventUPhotoPickerProps } from './fromType';
 import EventUTypography from 'components/typography/EventUTypography';
-import { fileUtils } from 'utils';
 
 const S = {
   PhotoPickerContainer: styled('div')<EventUPhotoPickerProps>`
@@ -12,11 +11,10 @@ const S = {
     border: 1px solid ${props => props.theme.palette.black20.main};
     ${props => props.error && `border: 1px solid ${props.theme.palette.red.main};`}
     border-radius: 16px;
-
+    overflow: hidden;
     &:focus {
       border: 1px solid ${({ theme }) => theme.palette.brand50.main};
     }
-    overflow: hidden;
   `,
   ImageContainer: styled('div')`
     position: relative;
@@ -49,19 +47,16 @@ const S = {
   `,
 };
 
-const EventUHtmlPhotoPicker = forwardRef<HTMLDivElement, EventUPhotoPickerProps>(
-  ({ value, onChange, onBlur, isLoading, error }, ref) => {
+const EventUPhotoPicker = forwardRef<HTMLDivElement, EventUPhotoPickerProps>(
+  ({ value, onClick, onChange, onBlur, isLoading, error }, ref) => {
     const handleClickClear = (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
       event.stopPropagation();
       onChange && onChange('');
-      onBlur && onBlur();
     };
-
-    const uniqueId = useId();
 
     return (
       <>
-        <S.PhotoPickerContainer error={error} tabIndex={0} ref={ref}>
+        <S.PhotoPickerContainer onClick={onClick} error={error} tabIndex={0} ref={ref}>
           {!isLoading && value && (
             <S.ImageContainer>
               <S.Image src={value} />
@@ -71,28 +66,12 @@ const EventUHtmlPhotoPicker = forwardRef<HTMLDivElement, EventUPhotoPickerProps>
             </S.ImageContainer>
           )}
           {!isLoading && !value && (
-            <>
-              <S.DescContainer htmlFor={uniqueId}>
-                <EventUTypography typographyKey="body1" colorKey="black40">
-                  <S.AddIcon />
-                  <div>이미지 등록하기</div>
-                </EventUTypography>
-              </S.DescContainer>
-              <input
-                type="file"
-                id={uniqueId}
-                accept="image/*"
-                style={{ display: 'none' }}
-                onChange={async ({ target: { files } }) => {
-                  const file = files && files[0];
-                  if (!file) return;
-
-                  const dataString = await fileUtils.convertFileToBase64(file);
-                  onChange && onChange(dataString);
-                  onBlur && onBlur();
-                }}
-              />
-            </>
+            <S.DescContainer>
+              <EventUTypography typographyKey="body1" colorKey="black40">
+                <S.AddIcon />
+                <div>이미지 등록하기</div>
+              </EventUTypography>
+            </S.DescContainer>
           )}
           {isLoading && <Skeleton variant="rectangular" animation="wave" height="100%" />}
         </S.PhotoPickerContainer>
@@ -101,4 +80,4 @@ const EventUHtmlPhotoPicker = forwardRef<HTMLDivElement, EventUPhotoPickerProps>
   },
 );
 
-export default EventUHtmlPhotoPicker;
+export default EventUPhotoPicker;
