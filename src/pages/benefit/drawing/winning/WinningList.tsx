@@ -45,7 +45,8 @@ const ProductImage = styled('img')`
   height: 72px;
   overflow: hidden;
   border-radius: 20px;
-  box-shadow: 0px 0px 4px 0px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
 `;
 
 const WinningDtm = styled('span')`
@@ -53,36 +54,45 @@ const WinningDtm = styled('span')`
   font-family: 'Noto Sans KR';
   font-size: 12px;
   font-style: normal;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 18px;
 `;
 
-const ProductNm = styled('span')`
+const ProductNm = styled('div')`
   overflow: hidden;
   color: ${eventUColor.black90};
   font-family: 'Noto Sans KR';
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
+  font-size: 14px;
   font-style: normal;
-  font-weight: 400;
+  font-weight: 700;
   line-height: 24px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  height: 50px;
+  white-space: normal;
 `;
 
 const ProductWrapper = styled(Box)`
   display: flex;
   flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
 `;
 
 const ProductList = styled(List)`
   padding-top: 88px;
   display: flex;
   flex-flow: column;
-  gap: 20px;
 `;
 
 const ProductListItem = styled(ListItem)`
-  padding: 0 20px;
+  padding: 20px;
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 20px;
 `;
 
 const NewLabel = styled('span')`
