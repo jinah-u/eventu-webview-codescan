@@ -3,7 +3,6 @@ import emptyProfile from 'assets/images/empty/empty_profile.png';
 import { useGetMemberProfile, useIsReportMember } from 'queries/useMemberQuery';
 import useEventQuery from 'queries/useEventQuery';
 import { useParams } from 'react-router-dom';
-// import { useModal } from 'hooks';
 import { useEffect } from 'react';
 import { styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
@@ -13,7 +12,6 @@ import dayjs from 'dayjs';
 import noResultWriteSrc from '../../../assets/images/pages/mypage/no_result_write.png';
 import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 import { snackbarStore } from '../../../stores';
-import EventCardListSkeleton from '../../../components/skeletons/EventCardListSkeleton';
 
 const EventContentInfiniteScroll = styled(InfiniteScroll)`
   background-color: ${eventUColor.black2};
@@ -52,7 +50,7 @@ const AuthorProfile = () => {
   const { data, isError } = useGetMemberProfile(memberId);
   const isReport = useIsReportMember();
   const eventResults = useEventQuery.useMemberWriteEventListInfiniteQuery(memberId);
-  const { isLoading } = eventResults;
+  // const { isLoading } = eventResults;
 
   const moveMemberReport = () => {
     isReport.mutateAsync(memberId).then(response => {
