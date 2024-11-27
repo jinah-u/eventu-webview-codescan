@@ -101,7 +101,7 @@ const EventWriteApplyUrlPage = () => {
             </Box>
             <S.Desc>공유하고 싶은 이벤트 URL 주소를 입력해주세요</S.Desc>
           </Box>
-          <Box marginTop="22px">
+          <S.FieldWrapper>
             <Controller
               name="eventApplyUrl"
               control={control}
@@ -124,7 +124,7 @@ const EventWriteApplyUrlPage = () => {
                 </EventUField>
               )}
             />
-          </Box>
+          </S.FieldWrapper>
           <Box marginTop="20px">
             <Collapse in={!isInfoBannerHidden}>
               <ApplyUrlInfoBanner onClickClose={handleClickInfoClose} />

@@ -25,7 +25,7 @@ const S = {
       gap: 8px;
       white-space: nowrap;
       overflow-x: scroll;
-
+      padding-left: 20px !important;
       &::-webkit-scrollbar {
         display: none;
       }

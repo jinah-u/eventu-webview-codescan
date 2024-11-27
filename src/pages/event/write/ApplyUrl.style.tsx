@@ -28,3 +28,8 @@ export const Desc = styled('span')(({ theme }) => ({
   ...theme.typography.body2,
   color: theme.palette.black80.main,
 }));
+
+export const FieldWrapper = styled('div')(({ theme }) => ({
+  marginTop: 22,
+  textAlign: 'start',
+}));
