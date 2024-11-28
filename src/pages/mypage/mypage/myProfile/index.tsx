@@ -148,10 +148,20 @@ const MyProfile = () => {
       defaultImgYn === 'Y',
   });
 
-  const koreanRegex = /^[가-힣]+$/;
-  const englishRegex = /^[A-Za-z]+$/;
-  const numericRegex = /^[0-9]+$/;
-  const alphanumericRegex = /[A-Za-z0-9]/;
+  const regexps = {
+    korean: /^[가-힣]{2,10}$/,
+    english: /^[A-Za-z]{6,12}$/,
+    numeric: /^[0-9]{6,12}$/,
+    alphaNumeric: /^[A-Za-z0-9]{6,12}$/,
+    hasKoreanAndAlphaNumeric: /^^(?=.*[가-힣])(?!^[가-힣]{11,}$)[가-힣A-Za-z0-9]{2,12}$$/,
+  };
+  const validateNickname = (nickname: string) => {
+    const isValid = Object.values(regexps)
+      .map(exp => exp.test(nickname))
+      .some(isValid => isValid);
+
+    if (!isValid) return '사용불가한 닉네임이에요';
+  };
 
   const isModify = !!(availableNickname || profileImageBase64 || defaultImgYn === 'Y');
   const handleDuplicatedNickname = () => {
@@ -335,52 +345,6 @@ const MyProfile = () => {
     url && postMessageService.postMessage({ type: 'open-image', payload: { url: url } });
   };
 
-  const handleValidateNickname = (nickname: string) => {
-    const checkRegx = /^[a-zA-Z0-9가-힣]{2,12}$/;
-
-    const size = nickname.length;
-    let _isValid = true;
-
-    if (koreanRegex.test(nickname)) {
-      if (size < 2 || size > 10) {
-        _isValid = false;
-      }
-    }
-
-    if (englishRegex.test(nickname)) {
-      if (size < 6 || size > 12) {
-        _isValid = false;
-      }
-    }
-
-    if (koreanRegex.test(nickname) && alphanumericRegex.test(nickname)) {
-      if (size < 6 || size > 12) {
-        _isValid = false;
-      }
-    }
-
-    if (numericRegex.test(nickname)) {
-      if (size < 6 || size > 12) {
-        _isValid = false;
-      }
-    }
-
-    if (alphanumericRegex.test(nickname)) {
-      if (size < 6 || size > 12) {
-        _isValid = false;
-      }
-    }
-
-    if (!checkRegx.test(nickname)) {
-      _isValid = false;
-    }
-
-    if (!_isValid) {
-      return '사용불가한 닉네임이에요';
-    }
-    return undefined;
-  };
-
   useEffect(() => {
     checkSession.mutateAsync().then(sessionData => {
       setValue('nickname', sessionData.result.nickname);
@@ -420,10 +384,10 @@ const MyProfile = () => {
               <NicknameInput
                 {...register('nickname', {
                   required: '사용불가한 닉네임이에요',
-                  validate: handleValidateNickname,
+                  validate: validateNickname,
                 })}
                 placeholder="닉네임을 입력해주세요."
-                maxLength={koreanRegex.test(watch('nickname')) ? 10 : 12}
+                maxLength={regexps.korean.test(watch('nickname')) ? 10 : 12}
                 error={!!errors.nickname}
               />
             }
