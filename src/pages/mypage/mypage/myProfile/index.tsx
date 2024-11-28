@@ -153,7 +153,7 @@ const MyProfile = () => {
     english: /^[A-Za-z]{6,12}$/,
     numeric: /^[0-9]{6,12}$/,
     alphaNumeric: /^[A-Za-z0-9]{6,12}$/,
-    hasKoreanAndAlphaNumeric: /^^(?=.*[가-힣])(?!^[가-힣]{11,}$)[가-힣A-Za-z0-9]{2,12}$$/,
+    hasKoreanAndAlphaNumeric: /^(?=.*[가-힣])(?!^[가-힣]{11,}$)[가-힣A-Za-z0-9]{2,12}$/,
   };
   const validateNickname = (nickname: string) => {
     const isValid = Object.values(regexps)
