@@ -1,5 +1,5 @@
 import { styled } from '@mui/material';
-import { useForm } from 'react-hook-form';
+import { FieldErrors, useForm } from 'react-hook-form';
 import emptyProfile from 'assets/images/empty/empty_profile.png';
 import { ReactComponent as PenIconSvg } from 'assets/icons/ico_pen.svg';
 import { eventUColor } from 'constants/colors';
@@ -135,6 +135,7 @@ const MyProfile = () => {
     watch,
   } = useForm<NicknameForm>({
     mode: 'onChange',
+    shouldFocusError: false,
     defaultValues: {
       nickname: '',
       file: undefined,
@@ -281,6 +282,12 @@ const MyProfile = () => {
       });
   };
 
+  const onSubmitInvalid = (errors: FieldErrors<NicknameForm>) => {
+    const firstFieldName = Object.keys(errors as object)[0] as keyof NicknameForm;
+    const message = errors[firstFieldName].message || '';
+    openToSnackbar(message);
+  };
+
   const handleCrop = async () => {
     const base64 = await openCropBase64({ width: 640, height: 640 });
     if (!base64) return;
@@ -398,7 +405,7 @@ const MyProfile = () => {
           <PenIcon />
         </ImageEditButton>
       </ProfileWrapper>
-      <ProfileForm onSubmit={handleSubmit(onSubmit)}>
+      <ProfileForm onSubmit={handleSubmit(onSubmit, onSubmitInvalid)}>
         <input type="hidden" {...register('file')} />
         <EventUField
           title=""
@@ -412,7 +419,7 @@ const MyProfile = () => {
             inputComponent={
               <NicknameInput
                 {...register('nickname', {
-                  required: '닉네임을 입력해주세요.',
+                  required: '사용불가한 닉네임이에요',
                   validate: handleValidateNickname,
                 })}
                 placeholder="닉네임을 입력해주세요."
