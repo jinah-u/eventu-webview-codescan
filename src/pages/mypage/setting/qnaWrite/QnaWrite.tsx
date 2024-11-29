@@ -18,6 +18,7 @@ import useCsQuery from 'queries/useCsQuery';
 import { useModal } from 'hooks';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
+import { useKeyboardAvoid } from 'hooks/useKeyboardAvoid';
 
 const QnaWritePage = () => {
   const msgService = new PostMessageService();
@@ -25,6 +26,7 @@ const QnaWritePage = () => {
 
   const navigate = useCustomNavigate();
   const { openSelect, openConfirm, openAlert } = useModal(msgService);
+  useKeyboardAvoid(msgService);
 
   const registerQna = useCsQuery.useRegisterQnaQuery();
   const { data: qnaCategories } = useCsQuery.useGetQnaCategoriesQuery();
