@@ -18,9 +18,9 @@ const SearchResultSelectorContainer = styled('div')<Search.IsShowProps>(({ isSho
 
 const ResultsContainer = styled('div')({
   position: 'relative',
-  top: '52px',
+  marginTop: '52px',
   width: '100%',
-  maxHeight: 'calc(100vh - 52px)',
+  maxHeight: 'calc(100vh - 102px)',
   overflow: 'scroll',
 });
 
