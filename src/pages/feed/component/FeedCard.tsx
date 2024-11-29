@@ -11,6 +11,7 @@ import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 import { useThrottle } from 'hooks/useThrottle';
 import { parserUtils } from 'utils';
 import HeartLottie from 'assets/lotties/HeartLottie';
+import useTouchDrag from '../../../hooks/useTouchDrag.hook';
 
 interface FeedCardProps {
   event: Search.SearchEventResponse;
@@ -85,6 +86,7 @@ const FeedCard = ({ event, interestDatas, setInterestDatas }: FeedCardProps) => 
   const throttle = useThrottle();
 
   const { openToSnackbar } = snackbarStore();
+  const { isDragging } = useTouchDrag();
 
   const [showDefaultIcon, setShowDefaultIcon] = useState<boolean>(true);
   const [clickTimeout, setClickTimeout] = useState(null);
@@ -96,6 +98,8 @@ const FeedCard = ({ event, interestDatas, setInterestDatas }: FeedCardProps) => 
   const { mutateAsync: setInterest } = useEventQuery.useSetEventInterestQuery(eventId);
 
   const handleCardClick = () => {
+    if (isDragging) return;
+
     if (clickTimeout) {
       clearTimeout(clickTimeout);
       setClickTimeout(null);
