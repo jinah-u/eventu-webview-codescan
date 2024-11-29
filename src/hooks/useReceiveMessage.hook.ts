@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { messageStore } from 'stores';
 import { PostMessageService } from 'services';
-import useRouteInterceptor from './useRouteInterceptor';
 import { Message, Route } from 'types';
 import { keyboardStore } from 'stores/keyboard.store';
 
@@ -15,7 +14,6 @@ const useReceiveMessage = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
-  const { interceptAsync } = useRouteInterceptor();
   const setKeyboardHeight = keyboardStore(state => state.setHeight);
 
   /*const pullRequestEvent = () => {
@@ -44,13 +42,11 @@ const useReceiveMessage = () => {
     }
     if (type === 'route') {
       const routeData = payload as Route.Data;
-      interceptAsync(routeData).then(routeData => {
-        if (!!routeData) {
-          const { eventType, path } = routeData;
-          route(routeData);
-          eventType === 'pop' ? navigate(-1) : navigate(path, { replace: eventType === 'replace' });
-        }
-      });
+      if (!!routeData) {
+        const { eventType, path } = routeData;
+        route(routeData);
+        eventType === 'pop' ? navigate(-1) : navigate(path, { replace: eventType === 'replace' });
+      }
     }
     if (type === 'storage') {
       const { eventType } = payload as unknown as Message.ResponseStorageEvent;
