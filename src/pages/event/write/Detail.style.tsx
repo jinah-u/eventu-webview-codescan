@@ -20,8 +20,8 @@ export const FormContentContainer = styled('div')`
   }
 `;
 
-export const Lifter = styled('div')`
-  height: 84px;
+export const Lifter = styled('div')<{ extraHeight?: number }>`
+  height: ${({ extraHeight }) => 84 + (extraHeight ?? 0)}px;
 `;
 
 export const FooterContainer = styled(FixedBottomContainer)`

@@ -224,6 +224,9 @@ const EventWriteDetailPage = () => {
     return () => window.removeEventListener('wanna-go-back', onReceiveWannaGoBack);
   }, [isNew, shouldBlock, navigate, openConfirmOnBackPress, msgService]);
 
+  // fixme: 안드로이드 OS 키보드가 화면을 가려 textarea 하단을 볼 수 없는 현상이 있어 패딩 처리. 추후 OS 키보드에 대한 공통적인 개선 작업 필요
+  const [isEventContentFocus, setIsEventContentFocus] = useState<boolean>(false);
+
   return (
     <S.PageContainer>
       <form onSubmit={handleSubmit(onFormValid, onFormInvalid)}>
@@ -425,7 +428,7 @@ const EventWriteDetailPage = () => {
             <Controller
               name="eventContent"
               control={control}
-              render={({ field: { value, ...field }, fieldState: { error } }) => (
+              render={({ field: { value, onBlur, ...field }, fieldState: { error } }) => (
                 <EventUField
                   light
                   descLeft={error?.message}
@@ -438,6 +441,15 @@ const EventWriteDetailPage = () => {
                     value={value}
                     error={!!error}
                     maxLength={300}
+                    onFocus={() => {
+                      // fixme...
+                      setIsEventContentFocus(true);
+                    }}
+                    onBlur={() => {
+                      // fixme...
+                      setIsEventContentFocus(false);
+                      onBlur();
+                    }}
                   />
                 </EventUField>
               )}
@@ -628,7 +640,9 @@ const EventWriteDetailPage = () => {
             />
           </EventWriteCard>
         </S.FormContentContainer>
-        <S.Lifter />
+        <S.Lifter
+          extraHeight={msgService.platform.os === 'android' && isEventContentFocus ? 120 : 0}
+        />
         <S.FooterContainer>
           <EventUBtn
             type="submit"
