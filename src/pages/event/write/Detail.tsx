@@ -44,6 +44,7 @@ import dayjs from 'dayjs';
 import { TERMS_CD } from 'constants/cs';
 import { AnnouncementTypeButton } from './component/form-control/AnnouncementTypeButton';
 import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
+import { useKeyboardAvoid } from 'hooks/useKeyboardAvoid';
 
 type Form = Event.Write.DetailFormValues;
 
@@ -72,6 +73,7 @@ const EventWriteDetailPage = () => {
   const tempSave = useTempSave(msgService);
   const { openToSnackbar } = snackbarStore();
   const { announcementTypes, applyTypes, applyPlatforms } = eventStore();
+  useKeyboardAvoid(msgService);
 
   const [shouldBlock, setShouldBlock] = useState<boolean>(false);
   const [currentStep, setCurrentStep] = useState<number>(1);
