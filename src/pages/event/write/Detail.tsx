@@ -44,7 +44,6 @@ import dayjs from 'dayjs';
 import { TERMS_CD } from 'constants/cs';
 import { AnnouncementTypeButton } from './component/form-control/AnnouncementTypeButton';
 import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
-import { useKeyboardAvoid } from 'hooks/useKeyboardAvoid';
 
 type Form = Event.Write.DetailFormValues;
 
@@ -73,7 +72,6 @@ const EventWriteDetailPage = () => {
   const tempSave = useTempSave(msgService);
   const { openToSnackbar } = snackbarStore();
   const { announcementTypes, applyTypes, applyPlatforms } = eventStore();
-  useKeyboardAvoid(msgService);
 
   const [shouldBlock, setShouldBlock] = useState<boolean>(false);
   const [currentStep, setCurrentStep] = useState<number>(1);
@@ -225,6 +223,9 @@ const EventWriteDetailPage = () => {
     window.addEventListener('wanna-go-back', onReceiveWannaGoBack);
     return () => window.removeEventListener('wanna-go-back', onReceiveWannaGoBack);
   }, [isNew, shouldBlock, navigate, openConfirmOnBackPress, msgService]);
+
+  // !!! fixme: os 키보드 공통 처리 후 삭제
+  const [isFocusingEventContent, setIsFocusingEventContent] = useState<boolean>(false);
 
   return (
     <S.PageContainer>
@@ -440,6 +441,13 @@ const EventWriteDetailPage = () => {
                     value={value}
                     error={!!error}
                     maxLength={300}
+                    onFocus={() => {
+                      setIsFocusingEventContent(true);
+                    }}
+                    onBlur={() => {
+                      setIsFocusingEventContent(false);
+                      field.onBlur();
+                    }}
                   />
                 </EventUField>
               )}
@@ -630,7 +638,9 @@ const EventWriteDetailPage = () => {
             />
           </EventWriteCard>
         </S.FormContentContainer>
-        <S.Lifter />
+        <S.Lifter
+          extraHeight={msgService.platform.os === 'android' && isFocusingEventContent ? 200 : 0}
+        />
         <S.FooterContainer>
           <EventUBtn
             type="submit"
