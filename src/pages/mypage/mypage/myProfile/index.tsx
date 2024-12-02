@@ -375,10 +375,10 @@ const MyProfile = () => {
                 {...register('nickname', {
                   required: '사용불가한 닉네임이에요',
                   validate: validateNickname,
+                  onChange: () => {
+                    setIsModify(false);
+                  },
                 })}
-                onChange={() => {
-                  setIsModify(false);
-                }}
                 placeholder="닉네임을 입력해주세요."
                 maxLength={regexps.korean.test(watch('nickname')) ? 10 : 12}
                 error={!!errors.nickname}
