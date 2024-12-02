@@ -17,7 +17,7 @@ const Search = () => {
   useCheckSession(true);
 
   const [searchParams] = useSearchParams();
-  const searchWordParam = searchParams.get('searchWord');
+  const searchWordParam = searchParams.get('searchWord')?.trim();
 
   const { setInputText, isResearching, resetStates, totalEventCnt, totalBrandPrizeCnt } =
     searchStore();

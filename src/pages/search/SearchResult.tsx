@@ -14,7 +14,7 @@ const SearchResultContainer = styled('div')<Search.IsShowProps>(({ isShow }) => 
 
 const SearchResult = () => {
   const [searchParams] = useSearchParams();
-  const searchWordParam = searchParams.get('searchWord');
+  const searchWordParam = searchParams.get('searchWord')?.trim();
 
   const {
     isResearching,

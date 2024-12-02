@@ -13,8 +13,7 @@ const SearchActiveContainer = styled('div')<Search.IsShowProps>(({ isShow }) => 
 
 const SearchActive = () => {
   const [searchParams] = useSearchParams();
-
-  const searchWordParam = searchParams.get('searchWord');
+  const searchWordParam = searchParams.get('searchWord')?.trim();
 
   const { inputText, isResearching } = searchStore();
 
@@ -23,7 +22,8 @@ const SearchActive = () => {
   const searchQuery = useSearchQuery.useGetSearchResultQuery();
 
   useEffect(() => {
-    !!inputText && handleMatchKeywords(inputText);
+    const trimText = inputText.trim();
+    !!trimText && handleMatchKeywords(trimText);
   }, [inputText]);
 
   const handleMatchKeywords = (inputText: string) =>
