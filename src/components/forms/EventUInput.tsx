@@ -12,6 +12,8 @@ const S = {
     outline: 'none',
     borderRadius: 12,
     padding: 16,
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
     '::placeholder': {
       color: theme.palette.black40.main,
     },

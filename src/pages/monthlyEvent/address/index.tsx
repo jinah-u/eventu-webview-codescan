@@ -24,6 +24,7 @@ const CheckboxLabel = styled('span')({
 
 const Highlight = styled('span')({
   color: eventUColor.blue50,
+  textDecoration: 'underline',
 });
 
 const ButtonWrapper = styled(FixedBottomContainer)(({ theme }) => ({
@@ -41,10 +42,9 @@ const OpenPostButton = styled(EventUBtn)({
   whiteSpace: 'nowrap',
   height: '56px',
   fontFamily: 'Noto Sans KR',
-  fontSize: '16px',
+  fontSize: '14px',
   fontStyle: 'normal',
   fontWeight: 400,
-  lineHeight: '24px',
 });
 
 interface WinningAddressForm extends MonthlyEvent.WinningAddress {
@@ -180,8 +180,8 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
 
   const renderCheckboxLabel = () => (
     <CheckboxLabel>
-      이벤트 경품 제공을 위한
-      <Highlight onClick={openTerms}> 제3자 정보제공 동의</Highlight>
+      이벤트 경품 제공을 위한&nbsp;
+      <Highlight onClick={openTerms}>제3자 정보제공 동의</Highlight>
     </CheckboxLabel>
   );
 
