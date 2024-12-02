@@ -180,7 +180,7 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
 
   const renderCheckboxLabel = () => (
     <CheckboxLabel>
-      이벤트 경품 제공을 위한&
+      이벤트 경품 제공을 위한&nbsp;
       <Highlight onClick={openTerms}>제3자 정보제공 동의</Highlight>
     </CheckboxLabel>
   );
