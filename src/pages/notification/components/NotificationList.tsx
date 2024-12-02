@@ -149,7 +149,7 @@ const NotificationListNewsItem = ({
   pageIdx,
 }: NotificationListItemProps) => {
   const navigate = useCustomNavigate();
-  const { title, readDtm, notificationType, deliveredDtm } = notification;
+  const { title, readDtm, notificationType, deliveredDtm, notificationIconUrl } = notification;
   const handleClick = (notification: Push.PushData) => {
     if (notification) {
       if (!notification.readDtm) updateReadDtm(pageIdx, notification);
@@ -169,7 +169,7 @@ const NotificationListNewsItem = ({
   return (
     <NotificationListItemBox isRead={!!readDtm} onClick={() => handleClick(notification)}>
       <ItemImgBox>
-        <ItemImg src={imgProvider(notificationType)} />
+        <ItemImg src={notificationIconUrl ?? imgProvider(notificationType)} />
       </ItemImgBox>
       <ItemContentsBox>
         <ContentsTopBox>
