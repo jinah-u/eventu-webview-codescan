@@ -10,8 +10,8 @@ import { snackbarStore } from '../../../stores';
 import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 import { useThrottle } from 'hooks/useThrottle';
 import { parserUtils } from 'utils';
-import HeartLottie from 'assets/lotties/HeartLottie';
 import useTouchDrag from '../../../hooks/useTouchDrag.hook';
+import HeartLottieWhite from '../../../assets/lotties/HeartLottieWhite';
 
 interface FeedCardProps {
   event: Search.SearchEventResponse;
@@ -75,6 +75,7 @@ const UnInterestIcon = styled(HeartIcon)(({ theme }) => ({
   width: 20,
   height: 20,
   marginTop: '2px',
+  filter: 'brightness(0) invert(1)',
 }));
 const InterestCount = styled('span')(({ theme }) => ({
   ...theme.typography.body3,
@@ -178,8 +179,8 @@ const FeedCard = ({ event, interestDatas, setInterestDatas }: FeedCardProps) => 
               )}
               {!showDefaultIcon && (
                 <InterestLottieWrapper>
-                  {interestData?.yn === 'Y' && <HeartLottie filled />}
-                  {interestData?.yn === 'N' && <HeartLottie />}
+                  {interestData?.yn === 'Y' && <HeartLottieWhite filled />}
+                  {interestData?.yn === 'N' && <HeartLottieWhite />}
                 </InterestLottieWrapper>
               )}
               <InterestCount>{parserUtils.toKiloString(interestData?.count)}</InterestCount>
