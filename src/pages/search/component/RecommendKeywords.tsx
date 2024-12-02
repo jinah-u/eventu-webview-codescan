@@ -42,7 +42,7 @@ const RecommendKeywords = ({ noSearchResult }: RecommendKeywordsProps) => {
   const navigate = useNavigate();
 
   const [searchParams] = useSearchParams();
-  const searchWordParam = searchParams.get('searchWord');
+  const searchWordParam = searchParams.get('searchWord')?.trim();
   const activeTab = Number(searchParams.get('activeTab')) || 0;
 
   const todayNineAm = dayjs().set('hour', 9).set('minute', 0).set('second', 0);

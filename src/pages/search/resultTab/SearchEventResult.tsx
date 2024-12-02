@@ -28,7 +28,7 @@ const SearchEventResult = () => {
   const navigate = useCustomNavigate();
 
   const [searchParams] = useSearchParams();
-  const searchWordParam = searchParams.get('searchWord');
+  const searchWordParam = searchParams.get('searchWord')?.trim();
 
   const { timestamp } = searchStore();
 

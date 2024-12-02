@@ -71,7 +71,7 @@ const SearchActiveList = ({ matchKeywords, isShow }: SearchActiveListProps) => {
   const navigate = useNavigate();
 
   const [searchParams] = useSearchParams();
-  const searchWordParam = searchParams.get('searchWord');
+  const searchWordParam = searchParams.get('searchWord')?.trim();
   const activeTab = Number(searchParams.get('activeTab')) || 0;
 
   const { inputText, setIsResearching, addRecentKeyword } = searchStore();

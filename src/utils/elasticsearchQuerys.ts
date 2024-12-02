@@ -163,9 +163,9 @@ export const wordSearchQuery = ({
         matchQuery: { delete_yn: 'N', block_yn: 'N', block_delete_yn: 'N' },
       },
       shouldQuery: {
-        multiQuery: { query: searchWord, fields: ['event_nm.search', 'keyword_nms.search'] },
+        multiQuery: { query: searchWord.trim(), fields: ['event_nm.search', 'keyword_nms.search'] },
         stringQuery: {
-          query: searchWord,
+          query: searchWord.trim(),
           fields: ['event_nm.keyword_lowercase', 'keyword_nms.keyword_lowercase'],
         },
       },
@@ -186,8 +186,8 @@ export const wordSearchQuery = ({
         matchQuery: { delete_yn: 'N' },
       },
       shouldQuery: {
-        multiQuery: { query: searchWord, fields: ['keyword_nm.search'] },
-        stringQuery: { query: searchWord, fields: ['keyword_nm.keyword_lowercase'] },
+        multiQuery: { query: searchWord.trim(), fields: ['keyword_nm.search'] },
+        stringQuery: { query: searchWord.trim(), fields: ['keyword_nm.keyword_lowercase'] },
       },
     };
     if (isDedupe) newQuery.dedupeColumn = 'keyword_nm.keyword';

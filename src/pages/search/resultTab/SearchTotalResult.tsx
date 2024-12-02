@@ -58,7 +58,7 @@ const SearchTotalResult = ({ handleClickTab, isPending }: SearchTotalResultProps
   const navigate = useCustomNavigate();
 
   const [searchParams] = useSearchParams();
-  const searchWordParam = searchParams.get('searchWord');
+  const searchWordParam = searchParams.get('searchWord')?.trim();
 
   const { totalBrandPrizeResults, totalEventResults, totalBrandPrizeCnt, totalEventCnt } =
     searchStore();
