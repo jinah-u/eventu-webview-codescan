@@ -125,6 +125,10 @@ const MyProfile = () => {
   const [profileImageBase64, setProfileImageBase64] = useState<string | null>(null);
   const [availableNickname, setAvailableNickname] = useState<boolean>(false);
   const [defaultImgYn, setDefaultImgYn] = useState<'N' | 'Y'>('N');
+  const [isModify, setIsModify] = useState(
+    !!(availableNickname || profileImageBase64 || defaultImgYn === 'Y'),
+  );
+
   const {
     getValues,
     register,
@@ -164,7 +168,6 @@ const MyProfile = () => {
     if (!isValid) return '사용불가한 닉네임이에요';
   };
 
-  const isModify = !!(availableNickname || profileImageBase64 || defaultImgYn === 'Y');
   const handleDuplicatedNickname = () => {
     const nickname = getValues('nickname');
     checkNickname
@@ -185,6 +188,7 @@ const MyProfile = () => {
         } else {
           openToSnackbar('사용 가능한 닉네임이에요');
           setAvailableNickname(true);
+          setIsModify(true);
         }
       })
       .catch(reason => {
@@ -258,25 +262,8 @@ const MyProfile = () => {
           }
         } else {
           const errorMsg = response.messages.at(0) || '일시적인 에러가 발생했습니다.';
+          setIsModify(false);
           openToSnackbar(errorMsg);
-          /*if (postMessageService.isWebView) {
-
-            await openAlert({
-              title: [],
-              description: [
-                {
-                  content: errorMsg,
-                  fontSize: '18px',
-                  color: eventUColor.black90,
-                  fontFamily: 'Noto Sans KR',
-                  fontWeight: '700',
-                },
-              ],
-              btns: [{ title: '확인', btnType: 'primaryFilled' }],
-            });
-          } else {
-            alert(errorMsg);
-          }*/
         }
       })
       .catch(async reason => {
@@ -290,6 +277,8 @@ const MyProfile = () => {
         } else {
           alert(errorMsg);
         }
+
+        setIsModify(false);
       });
   };
 
@@ -387,6 +376,9 @@ const MyProfile = () => {
                   required: '사용불가한 닉네임이에요',
                   validate: validateNickname,
                 })}
+                onChange={() => {
+                  setIsModify(false);
+                }}
                 placeholder="닉네임을 입력해주세요."
                 maxLength={regexps.korean.test(watch('nickname')) ? 10 : 12}
                 error={!!errors.nickname}
