@@ -16,6 +16,7 @@ import { PostMessageService } from 'services';
 import { useModal, usePostMessage } from 'hooks';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { snackbarStore } from 'stores';
+import { onlineManager } from '@tanstack/react-query';
 
 const Container = styled('div')`
   background-color: ${eventUColor.black2};
@@ -89,6 +90,7 @@ const Drawing = () => {
   const { data: myPoint, refetch: refetchHavePoint } = useGetCurrentHavePoint();
 
   const applyDrawing = (drawingId: number, quantity: number) => {
+    if (!onlineManager.isOnline()) return;
     apply
       .mutateAsync({
         drawingId: drawingId,
@@ -119,6 +121,7 @@ const Drawing = () => {
   };
 
   const openPointBottomSheet = (item: DrawingType.Response) => {
+    if (!onlineManager.isOnline()) return;
     if (item.applyLimitQuantity <= item.totalApplyQuantity) {
       openToSnackbar('이미 최대 응모 수를 초과했어요');
       return;
