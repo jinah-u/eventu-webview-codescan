@@ -296,6 +296,7 @@ const MyProfile = () => {
     setValue('file', imgFile);
     // setValue('defaultImgYn', 'N');
     setDefaultImgYn('N');
+    setIsModify(true);
   };
 
   const handleDefaultProfile = () => {
@@ -304,6 +305,7 @@ const MyProfile = () => {
     setValue('file', undefined);
     // setValue('defaultImgYn', 'Y');
     setDefaultImgYn('Y');
+    setIsModify(true);
   };
 
   const handleSelectPhoto = () => {
