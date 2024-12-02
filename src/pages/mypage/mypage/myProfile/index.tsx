@@ -91,6 +91,7 @@ const NicknameInput = styled(EventUInput)({
     border: 'none',
     outline: 'none',
   },
+  borderRadius: 0,
 });
 
 const ProfileForm = styled('form')`
