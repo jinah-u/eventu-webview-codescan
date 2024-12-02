@@ -279,7 +279,7 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
                     })}
                     placeholder="우편번호"
                     error={!!errors.postNum}
-                    style={{ width: '100%' }}
+                    style={{ width: '100%', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
                     disabled
                   />
                   <OpenPostButton buttontype="secondaryFilled" onClick={openDaumPost}>
