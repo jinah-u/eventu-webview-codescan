@@ -19,12 +19,14 @@ import { useModal } from 'hooks';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
 import { useState } from 'react';
+import useWindowOpenNavigate from '../../../../hooks/useWindowOpenNavigate.hook';
 
 const QnaWritePage = () => {
   const msgService = new PostMessageService();
   const { isWebView } = msgService;
 
   const navigate = useCustomNavigate();
+  const { openNavigate } = useWindowOpenNavigate();
   const { openSelect, openConfirm, openAlert } = useModal(msgService);
 
   const registerQna = useCsQuery.useRegisterQnaQuery();
@@ -190,7 +192,7 @@ const QnaWritePage = () => {
                     arrow
                     onClickArrow={ev => {
                       ev.preventDefault();
-                      window.open(
+                      openNavigate(
                         `/mypage/setting/terms/${TERMS_CD.TERM_OF_PRIVACY_QNA_FOR_3RD_PART_TRANSFER}`,
                       );
                     }}

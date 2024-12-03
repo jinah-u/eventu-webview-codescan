@@ -5,6 +5,7 @@ import useAppStorage from './useAppStorage.hook';
 import dayjs from 'dayjs';
 import { eventUColor } from 'constants/colors';
 import { AppStorage } from 'types';
+import useWindowOpenNavigate from './useWindowOpenNavigate.hook';
 
 const EVENT_LINK_STORAGE_KEY: AppStorage.StorageKey = 'eventLink';
 const EVENT_LINK_MODAL_OPEN_LIMIT = 2;
@@ -22,13 +23,14 @@ export const useEventLink = (service: PostMessageService) => {
   const appStorage = useAppStorage();
   const { externalBrowser: openEvent } = usePostMessage(service);
   const { openEvent: openEventWithModal } = useModal(service);
+  const { openNavigate } = useWindowOpenNavigate();
 
   const _openEvent = async (eventUrl: string) => {
     if (isWebView) {
       const result = await openEvent(eventUrl);
       return !!result.payload.value;
     } else {
-      window.open(eventUrl);
+      openNavigate(eventUrl);
       return true;
     }
   };

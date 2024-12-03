@@ -2,6 +2,7 @@ import { useNavigate, NavigateOptions } from 'react-router-dom';
 import { PostMessageService } from '../services';
 import { Path } from '@remix-run/router/history';
 import { useState } from 'react';
+import { lockTime } from '../constants/lock';
 
 interface CustomNavigateFunction {
   (to: string | Partial<Path> | number, options?: NavigateOptions): void;
@@ -14,7 +15,7 @@ export const useCustomNavigate = () => {
 
   const activeLock = () => {
     setLock(true);
-    setTimeout(() => setLock(false), 1500);
+    setTimeout(() => setLock(false), lockTime);
   };
 
   const handleWebviewNavigate = (

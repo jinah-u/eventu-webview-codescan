@@ -8,6 +8,7 @@ import { useGetFeedBanner } from '../../../queries/useBannerrQuery';
 import { snackbarStore } from '../../../stores';
 import usePostMessageHook from '../../../hooks/usePostMessage.hook';
 import usePostMessage from '../../../hooks/usePostMessage.hook';
+import useWindowOpenNavigate from '../../../hooks/useWindowOpenNavigate.hook';
 
 interface HiddenCardProps {
   hiddenCard: Feed.HiddenCardItem;
@@ -50,6 +51,7 @@ const HiddenCard = ({
   const feedBanner = useGetFeedBanner();
   const { openToSnackbar } = snackbarStore();
   const { id, color, isGavePoint, point: receivePoint } = hiddenCard;
+  const { openNavigate } = useWindowOpenNavigate();
 
   const changeHiddenCardData = (isGetPoint: boolean, point?: number) => {
     const newHiddenCardData = { ...hiddenCardDatas };
@@ -113,7 +115,7 @@ const HiddenCard = ({
             if (service.isWebView) {
               await externalBrowser(feedBanner.result.linkUrl);
             } else {
-              window.open(feedBanner.result.linkUrl);
+              openNavigate(feedBanner.result.linkUrl);
             }
             const showToast = () => {
               if (document.visibilityState === 'visible') {

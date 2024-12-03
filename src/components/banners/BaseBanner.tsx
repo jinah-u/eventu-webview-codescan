@@ -6,6 +6,7 @@ import { Autoplay } from 'swiper/modules';
 import { Banner } from 'types';
 import { PostMessageService } from 'services';
 import { usePostMessage } from 'hooks';
+import useWindowOpenNavigate from '../../hooks/useWindowOpenNavigate.hook';
 
 export interface BaseBannerProps {
   ratio?: { x: number; y: number };
@@ -36,6 +37,7 @@ const BaseBanner = ({
   const total = bannerInfo?.length;
 
   const onSlideChange = (swiper: SwiperType) => setPage(swiper.realIndex);
+  const { openNavigate } = useWindowOpenNavigate();
 
   const handleClick = (link: string) => {
     if (link.length === 0) {
@@ -48,10 +50,10 @@ const BaseBanner = ({
       if (service.isWebView) {
         externalBrowser(link);
       } else {
-        window.open(link);
+        openNavigate(link);
       }
     } else {
-      window.open(link);
+      openNavigate(link);
     }
   };
 

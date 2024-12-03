@@ -44,6 +44,7 @@ import dayjs from 'dayjs';
 import { TERMS_CD } from 'constants/cs';
 import { AnnouncementTypeButton } from './component/form-control/AnnouncementTypeButton';
 import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
+import useWindowOpenNavigate from '../../../hooks/useWindowOpenNavigate.hook';
 
 type Form = Event.Write.DetailFormValues;
 
@@ -51,6 +52,7 @@ const EventWriteDetailPage = () => {
   const [searchParams] = useSearchParams();
   const pathParams = useParams();
   const navigate = useCustomNavigate();
+  const { openNavigate } = useWindowOpenNavigate();
 
   const eventId = Number(pathParams.eventId) || 0;
   const isNew = eventId === 0;
@@ -624,7 +626,7 @@ const EventWriteDetailPage = () => {
                         <S.GuidelineBlue
                           onClick={async ev => {
                             ev.preventDefault();
-                            window.open(`/mypage/setting/terms/${TERMS_CD.TERM_OF_EVENT_WRITE}`);
+                            openNavigate(`/mypage/setting/terms/${TERMS_CD.TERM_OF_EVENT_WRITE}`);
                           }}>
                           이벤트 작성 가이드 라인
                         </S.GuidelineBlue>

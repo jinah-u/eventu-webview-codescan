@@ -15,6 +15,7 @@ import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 import { useNavigate, useParams } from 'react-router-dom';
 import { FixedBottomContainer } from 'components/containers/FixedContainer';
 import usePrompt from '../../../hooks/usePrompt';
+import useWindowOpenNavigate from '../../../hooks/useWindowOpenNavigate.hook';
 
 const CheckboxLabel = styled('span')({
   display: 'block',
@@ -65,6 +66,7 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
 
   const navigate = useCustomNavigate();
   const webNavigate = useNavigate();
+  const { openNavigate } = useWindowOpenNavigate();
   const { applicantId = 0 } = useParams() as unknown as Params;
   const { data: winingAddress } = useGetMyEventAddress(applicantId);
   const { data: myAddress } = useGetMyAddress();
@@ -174,7 +176,7 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
   };
 
   const openTerms = (e: any) => {
-    window.open(`/mypage/setting/terms/302003`);
+    openNavigate(`/mypage/setting/terms/302003`);
     e.preventDefault();
   };
 

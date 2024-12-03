@@ -12,12 +12,14 @@ import { eventUColor } from '../../../constants/colors';
 import useEventQuery from 'queries/useEventQuery';
 import { usePostMessage } from 'hooks';
 import React from 'react';
+import useWindowOpenNavigate from '../../../hooks/useWindowOpenNavigate.hook';
 
 const Mypage = () => {
   const msgService = new PostMessageService();
   const { logAnalyticsEvent } = usePostMessage(msgService);
 
   const navigate = useCustomNavigate();
+  const { openNavigate } = useWindowOpenNavigate();
 
   const { data, isSuccess, refetch } = useCheckSession(true);
   const { useGetInformationOfMemberClass, useGetCurrentHavePoint } = usePointQuery();
@@ -88,7 +90,7 @@ const Mypage = () => {
   const goInterestBrandPrize = () => navigate('/mypage/interest-brand-prize');
 
   const goModifyProfile = () => {
-    window.open('/mypage/profile');
+    openNavigate('/mypage/profile');
   };
 
   const goMemberClass = () => navigate('/mypage/member-class');

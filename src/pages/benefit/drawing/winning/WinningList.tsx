@@ -11,6 +11,7 @@ import NotificationSkeleton from '../../../../components/skeletons/NotificationS
 import WinningEmptyState from './WinningEmptyState';
 import { PostMessageService } from 'services';
 import { usePostMessage } from 'hooks';
+import useWindowOpenNavigate from '../../../../hooks/useWindowOpenNavigate.hook';
 
 const WinningHistoryContainer = styled(Container)`
   position: absolute;
@@ -114,9 +115,10 @@ const WinningList = () => {
 
   const { data, isLoading } = useGetDrawingWiningList();
   const confirmWining = useConfirmDrawingWining();
+  const { openNavigate } = useWindowOpenNavigate();
 
   const handleClickItem = (winingId: number) => {
-    window.open(`/benefit/drawing/winning/${winingId}`);
+    openNavigate(`/benefit/drawing/winning/${winingId}`);
   };
 
   useEffect(() => {
