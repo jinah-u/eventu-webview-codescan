@@ -47,7 +47,7 @@ const HomePopularEventPrizeList = () => {
       if (now.getHours() === 9 && now.getMinutes() === 0) {
         window.location.reload();
       }
-    }, 10000);
+    }, 60000);
 
     return () => clearInterval(reloadAtNineAM);
   }, []);
