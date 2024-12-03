@@ -208,7 +208,7 @@ const MonthlyEvent = () => {
     );
   };
 
-  useEffect(() => {
+  /*useEffect(() => {
     let timeoutId: ReturnType<typeof setTimeout>;
     if (event?.result) {
       const remainTime = dayjs.unix(event?.result.eventApplyEndDtm).diff(dayjs(), 'second');
@@ -225,7 +225,7 @@ const MonthlyEvent = () => {
     return () => {
       timeoutId && clearTimeout(timeoutId);
     };
-  }, [event?.result]);
+  }, [event?.result]);*/
 
   return (
     !isLoading &&
