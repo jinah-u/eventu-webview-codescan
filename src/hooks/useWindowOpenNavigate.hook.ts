@@ -1,12 +1,7 @@
-import { useState } from 'react';
-import { lockTime } from '../constants/lock';
+import useLock from './useLock.hook';
 
 const useWindowOpenNavigate = () => {
-  const [lock, setLock] = useState<boolean>(false);
-  const activeLock = () => {
-    setLock(true);
-    setTimeout(() => setLock(false), lockTime);
-  };
+  const { lock, activeLock } = useLock();
   const openNavigate = (url?: string | URL | undefined) => {
     if (lock) return;
     activeLock();

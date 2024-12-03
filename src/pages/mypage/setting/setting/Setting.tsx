@@ -7,6 +7,7 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import MemberService from 'services/memberService';
 import { useTempSave } from 'hooks/useTempSave.hook';
 import React from 'react';
+import useLock from '../../../../hooks/useLock.hook';
 
 const Container = styled('div')`
   padding: 0;
@@ -20,6 +21,7 @@ const SettingPage = () => {
   const { openConfirm } = useModal(postMessageService);
   const memberService = new MemberService();
   const { clear } = useTempSave(postMessageService);
+  const { lock, activeLock } = useLock();
 
   //firebase analytics 설정 페이지 도달시
   React.useEffect(() => {
@@ -31,6 +33,8 @@ const SettingPage = () => {
   };
 
   const handleMovePushPage = () => {
+    if (lock) return;
+    activeLock();
     postMessageService.postMessage({ type: 'open-push-setting', payload: {} });
   };
 
