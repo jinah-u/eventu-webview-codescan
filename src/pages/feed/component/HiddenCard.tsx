@@ -9,6 +9,7 @@ import { snackbarStore } from '../../../stores';
 import usePostMessageHook from '../../../hooks/usePostMessage.hook';
 import usePostMessage from '../../../hooks/usePostMessage.hook';
 import useWindowOpenNavigate from '../../../hooks/useWindowOpenNavigate.hook';
+import useLock from '../../../hooks/useLock.hook';
 
 interface HiddenCardProps {
   hiddenCard: Feed.HiddenCardItem;
@@ -52,6 +53,7 @@ const HiddenCard = ({
   const { openToSnackbar } = snackbarStore();
   const { id, color, isGavePoint, point: receivePoint } = hiddenCard;
   const { openNavigate } = useWindowOpenNavigate();
+  const { lock, activeLock } = useLock();
 
   const changeHiddenCardData = (isGetPoint: boolean, point?: number) => {
     const newHiddenCardData = { ...hiddenCardDatas };
@@ -90,6 +92,8 @@ const HiddenCard = ({
   };
 
   const handleMoveToUrl = () => {
+    if (lock) return;
+    activeLock();
     if (!isGavePoint) {
       //firebase analytics 히든카드 클릭시
       logAnalyticsEvent({ eventName: 'feed_click_hiddencard' });
