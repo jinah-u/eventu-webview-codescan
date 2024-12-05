@@ -44,9 +44,7 @@ const HomePopularEventPrizeList = () => {
   useEffect(() => {
     const restTime = todayNineAm.add(isBefore ? 0 : 1, 'day').unix() * 1000 - Date.now();
 
-    const reloadTimer = setTimeout(() => {
-      window.location.reload();
-    }, restTime);
+    const reloadTimer = setTimeout(() => window.location.reload(), restTime);
 
     return () => clearTimeout(reloadTimer);
   }, []);
