@@ -11,13 +11,12 @@ interface SearchState {
   totalBrandPrizeCnt: number;
   totalEventCnt: number;
   timestamp: number;
-  isBrandPrizePending: boolean;
-  isEventPending: boolean;
+  isLoading: boolean;
 }
 
 interface SearchAction {
   resetStates: () => void;
-  readyToSearch: (newText: string, newTime: number) => void;
+  readyToSearch: () => void;
   setInputText: (newText: string) => void;
   setIsResearching: (tf: boolean) => void;
   setRecentKeywords: (newRecentKeywords: string[]) => void;
@@ -29,8 +28,7 @@ interface SearchAction {
   setTotalBrandPrizeCnt: (totalCnt: number) => void;
   setTotalEventCnt: (totalCnt: number) => void;
   setTimestamp: (newTime: number) => void;
-  setIsBrandPrizePending: (tf: boolean) => void;
-  setIsEventPending: (tf: boolean) => void;
+  setIsLoading: (tf: boolean) => void;
 }
 
 const recentKeywordsRecord = localStorage.getItem('recent-keywords');
@@ -48,21 +46,17 @@ const searchStore = create<SearchState & SearchAction>()(
             totalBrandPrizeCnt: 0,
             totalEventCnt: 0,
             timestamp: Date.now(),
-            isBrandPrizePending: false,
-            isEventPending: false,
+            isLoading: false,
           });
         },
 
-        readyToSearch: (newText: string, newTime: number) => {
+        readyToSearch: () => {
           set({
-            inputText: newText,
-            timestamp: newTime,
             totalBrandPrizeResults: [],
             totalEventResults: [],
             totalBrandPrizeCnt: 0,
             totalEventCnt: 0,
-            isBrandPrizePending: true,
-            isEventPending: true,
+            isLoading: true,
           });
         },
 
@@ -127,14 +121,9 @@ const searchStore = create<SearchState & SearchAction>()(
           set({ timestamp: newTime });
         },
 
-        isBrandPrizePending: false,
-        setIsBrandPrizePending: (tf: boolean) => {
-          set({ isBrandPrizePending: tf });
-        },
-
-        isEventPending: false,
-        setIsEventPending: (tf: boolean) => {
-          set({ isEventPending: tf });
+        isLoading: false,
+        setIsLoading: (tf: boolean) => {
+          set({ isLoading: tf });
         },
       }),
       { name: 'searchStorage' },

@@ -42,14 +42,13 @@ const HomePopularEventPrizeList = () => {
   );
 
   useEffect(() => {
-    const reloadAtNineAM = setInterval(() => {
-      const now = new Date();
-      if (now.getHours() === 9 && now.getMinutes() === 0) {
-        window.location.reload();
-      }
-    }, 60000);
+    const restTime = todayNineAm.add(isBefore ? 0 : 1, 'day').unix() * 1000 - Date.now();
 
-    return () => clearInterval(reloadAtNineAM);
+    const reloadTimer = setTimeout(() => {
+      window.location.reload();
+    }, restTime);
+
+    return () => clearTimeout(reloadTimer);
   }, []);
 
   return (
