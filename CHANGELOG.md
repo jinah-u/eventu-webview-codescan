@@ -1,3 +1,10 @@
+## [1.0.1](https://github.com/datauniverse-lab/eventu-webview/compare/v1.0.0...v1.0.1) (2024-12-05)
+
+
+### Bug Fixes
+
+* [마이페이지] 프로필 변경 팝업에서, 기본 프로필 선택 이 후에도 프로필 변경 팝업 발생하는 현상 [#262](https://github.com/datauniverse-lab/eventu-webview/issues/262) ([2bfe020](https://github.com/datauniverse-lab/eventu-webview/commit/2bfe020584d3eaf545904cd8e01d069cc82bbeb7))
+
 # 1.0.0 (2024-12-03)
 
 
