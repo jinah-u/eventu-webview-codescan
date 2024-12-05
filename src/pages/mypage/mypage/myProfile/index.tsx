@@ -309,7 +309,7 @@ const MyProfile = () => {
   };
 
   const handleSelectPhoto = () => {
-    if (profileImageBase64 || sessionData?.profileImgUrl) {
+    if (defaultImgYn === 'Y' || profileImageBase64 || sessionData?.profileImgUrl) {
       // setIsOpenModal(true);
       postMessageService.postMessage({ type: 'profile-image', payload: {} });
       window.eventTarget.addEventListener(
@@ -334,6 +334,9 @@ const MyProfile = () => {
   };
 
   const handleOpenProfileIamge = (url: string) => {
+    if (defaultImgYn === 'Y') {
+      return;
+    }
     url && postMessageService.postMessage({ type: 'open-image', payload: { url: url } });
   };
 
