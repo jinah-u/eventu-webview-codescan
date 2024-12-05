@@ -8,8 +8,13 @@ import HomeEndlineEventList from './component/HomeEndlineEventList';
 import HomeMonthlyEventList from './component/HomeMonthlyEventList';
 import HomeMagazineList from './component/HomeMagazineList';
 import useExpirePoint from '../../hooks/useExpirePoint';
+import { PostMessageService } from 'services';
+import { usePostMessage } from 'hooks';
 
 const Home = () => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   const checkSession = useCheckSessionWithoutIntercept(true);
   const isLogin = !checkSession.isLoading && !checkSession.isError;
   const { query, querySuccess, openExpirePointsModal } = useExpirePoint(isLogin); // 로그인 상태이면 fetch
@@ -20,8 +25,8 @@ const Home = () => {
       if (query && querySuccess) {
         // 결과가 존재하면,
         if (query.result) {
-          // 소멸 예정일이 0 이상일 때,
-          if (query.result > 0) {
+          // 소멸 예정일이 30일일 때,
+          if (query.result === 30) {
             // 소멸예정팝업 노출
             await openExpirePointsModal(query.result);
           }
@@ -29,6 +34,11 @@ const Home = () => {
       }
     })();
   }, [querySuccess]);
+
+  //firebase analytics 홈탭 페이지 도달 시
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'home_view' });
+  }, []);
 
   return (
     <>

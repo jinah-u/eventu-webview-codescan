@@ -13,21 +13,29 @@ import {
 import usePointQuery from 'queries/usePointQuery';
 import { Drawing as DrawingType } from 'types';
 import { PostMessageService } from 'services';
-import { useModal } from 'hooks';
+import { useModal, usePostMessage } from 'hooks';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { snackbarStore } from 'stores';
+import { onlineManager } from '@tanstack/react-query';
 
 const Container = styled('div')`
-  padding: 20px;
   background-color: ${eventUColor.black2};
+  display: flex;
+  flex-flow: column;
+  padding: 20px;
 `;
 
 const MyPointWrapper = styled('div')`
-  background-color: ${eventUColor.white};
-  padding: 20px;
+  width: 100%;
   display: flex;
-  justify-content: space-between;
+  flex-flow: row nowrap;
   align-items: center;
+  justify-content: space-between;
+  padding: 20px;
+  border-radius: 16px;
+  background-color: #fff;
+  box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.1);
+  margin: 20px 0 4px;
 `;
 
 const MyPointLabel = styled('span')`
@@ -35,7 +43,7 @@ const MyPointLabel = styled('span')`
   font-family: 'Noto Sans KR';
   font-size: 14px;
   font-style: normal;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 24px; /* 171.429% */
 `;
 
@@ -71,6 +79,7 @@ const PointItem = styled(ListItem)`
 
 const Drawing = () => {
   const postMessageService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(postMessageService);
   const { openToSnackbar } = snackbarStore();
   const { openAlert } = useModal(postMessageService);
   const navigate = useCustomNavigate();
@@ -81,6 +90,7 @@ const Drawing = () => {
   const { data: myPoint, refetch: refetchHavePoint } = useGetCurrentHavePoint();
 
   const applyDrawing = (drawingId: number, quantity: number) => {
+    if (!onlineManager.isOnline()) return;
     apply
       .mutateAsync({
         drawingId: drawingId,
@@ -111,6 +121,12 @@ const Drawing = () => {
   };
 
   const openPointBottomSheet = (item: DrawingType.Response) => {
+    if (!onlineManager.isOnline()) return;
+    if (item.applyLimitQuantity <= item.totalApplyQuantity) {
+      openToSnackbar('이미 최대 응모 수를 초과했어요');
+      return;
+    }
+
     if (item.applyPoint > myPoint.result.point) {
       openToSnackbar('보유 포인트가 부족해요');
       return;
@@ -126,10 +142,18 @@ const Drawing = () => {
     window.eventTarget.addEventListener('open-point-card', applyListener, { once: true });
   };
 
+  //firebase analytics 행운경품 페이지 도달시
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'luckydraw_view_list' });
+  }, []);
+
   useEffect(() => {
     setTimeout(() => {
       (async () => {
         if (isUnconfirmed) {
+          //firebase analytics 행운경품 당첨 당첨팝업 발생시
+          logAnalyticsEvent({ eventName: 'luckydraw_view_win_popup' });
+
           if (postMessageService.isWebView) {
             await openAlert({
               title: [{ content: '행운경품 당첨!' }],
@@ -150,12 +174,31 @@ const Drawing = () => {
     }, 200);
   }, [isUnconfirmed]);
 
+  useEffect(() => {
+    let timeoutId: ReturnType<typeof setTimeout>;
+    if (data?.result.pagination.total > 0) {
+      const item = data?.result.list.reduce((minItem, currentItem) => {
+        return currentItem.endDtm < minItem.endDtm ? currentItem : minItem;
+      });
+
+      const remainTime = dayjs.unix(item.endDtm).diff(dayjs(), 'second');
+      if (remainTime > 0) {
+        timeoutId = setTimeout(
+          () => {
+            window.location.reload();
+          },
+          (remainTime + 2) * 1000,
+        );
+      }
+    }
+
+    return () => {
+      timeoutId && clearTimeout(timeoutId);
+    };
+  }, [data?.result]);
+
   return (
     <>
-      <MyPointWrapper>
-        <MyPointLabel>보유포인트</MyPointLabel>
-        <MyPointCnt>{(myPoint?.result.point || 0).toLocaleString()}p</MyPointCnt>
-      </MyPointWrapper>
       <Container>
         <SubTitle>
           <span>
@@ -168,6 +211,10 @@ const Drawing = () => {
             <img src={giftImg} alt="경품 이미지" style={{ height: '54px' }} />
           </span>
         </SubTitle>
+        <MyPointWrapper>
+          <MyPointLabel>보유포인트</MyPointLabel>
+          <MyPointCnt>{(myPoint?.result.point || 0).toLocaleString()}p</MyPointCnt>
+        </MyPointWrapper>
         <List>
           {data?.result.list.map(item => (
             <PointItem>

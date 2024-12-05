@@ -16,7 +16,7 @@ const useExpirePoint = (enabled: boolean) => {
     const app = await getItem('todayExpirePoint');
     const temp = app as string;
     console.log('checked days: ', app);
-    return dayjs(temp).isToday();
+    return temp ? dayjs(temp).isToday() : false;
   };
 
   const checking = async () => {

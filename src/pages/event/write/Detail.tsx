@@ -44,6 +44,7 @@ import dayjs from 'dayjs';
 import { TERMS_CD } from 'constants/cs';
 import { AnnouncementTypeButton } from './component/form-control/AnnouncementTypeButton';
 import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
+import useWindowOpenNavigate from '../../../hooks/useWindowOpenNavigate.hook';
 
 type Form = Event.Write.DetailFormValues;
 
@@ -51,6 +52,7 @@ const EventWriteDetailPage = () => {
   const [searchParams] = useSearchParams();
   const pathParams = useParams();
   const navigate = useCustomNavigate();
+  const { openNavigate } = useWindowOpenNavigate();
 
   const eventId = Number(pathParams.eventId) || 0;
   const isNew = eventId === 0;
@@ -129,12 +131,16 @@ const EventWriteDetailPage = () => {
         );
       }
     } catch (error) {
-      if (error instanceof ValidationError) {
-        setError(fieldName, { type: error.type, message: error.message });
-        return onFormInvalid({ [fieldName]: fieldName });
-      } else {
+      if (!(error instanceof ValidationError)) {
         throw error;
       }
+
+      if (error.type === 'network-error') {
+        return;
+      } else {
+        setError(fieldName, { type: error.type, message: error.message });
+      }
+      return onFormInvalid({ [fieldName]: fieldName });
     }
 
     // 최종 제출이 아니면 다음 스탭으로 이동
@@ -219,6 +225,9 @@ const EventWriteDetailPage = () => {
     window.addEventListener('wanna-go-back', onReceiveWannaGoBack);
     return () => window.removeEventListener('wanna-go-back', onReceiveWannaGoBack);
   }, [isNew, shouldBlock, navigate, openConfirmOnBackPress, msgService]);
+
+  // !!! fixme: os 키보드 공통 처리 후 삭제
+  const [isFocusingEventContent, setIsFocusingEventContent] = useState<boolean>(false);
 
   return (
     <S.PageContainer>
@@ -434,6 +443,13 @@ const EventWriteDetailPage = () => {
                     value={value}
                     error={!!error}
                     maxLength={300}
+                    onFocus={() => {
+                      setIsFocusingEventContent(true);
+                    }}
+                    onBlur={() => {
+                      setIsFocusingEventContent(false);
+                      field.onBlur();
+                    }}
                   />
                 </EventUField>
               )}
@@ -452,9 +468,9 @@ const EventWriteDetailPage = () => {
                   <KeywordControl
                     {...field}
                     value={field.value}
-                    errorInput={error?.type === 'keyword-list-is-empty'}
-                    errorKeywordList={error?.type === 'includes-banword'}
-                    errorCandidateList={error?.type === 'category-is-not-selected'}
+                    isInputError={error?.type === 'keyword-list-is-empty'}
+                    isKeywordListError={error?.type === 'includes-banword'}
+                    isCandidateListError={error?.type === 'category-is-not-selected'}
                   />
                 </EventUField>
               )}
@@ -610,7 +626,7 @@ const EventWriteDetailPage = () => {
                         <S.GuidelineBlue
                           onClick={async ev => {
                             ev.preventDefault();
-                            window.open(`/mypage/setting/terms/${TERMS_CD.TERM_OF_EVENT_WRITE}`);
+                            openNavigate(`/mypage/setting/terms/${TERMS_CD.TERM_OF_EVENT_WRITE}`);
                           }}>
                           이벤트 작성 가이드 라인
                         </S.GuidelineBlue>
@@ -624,7 +640,9 @@ const EventWriteDetailPage = () => {
             />
           </EventWriteCard>
         </S.FormContentContainer>
-        <S.Lifter />
+        <S.Lifter
+          extraHeight={msgService.platform.os === 'android' && isFocusingEventContent ? 200 : 0}
+        />
         <S.FooterContainer>
           <EventUBtn
             type="submit"

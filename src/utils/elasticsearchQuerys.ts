@@ -1,5 +1,36 @@
 import { Search } from 'types';
 
+const escapeSpecialChar = (input: string) => {
+  const specialChars = /[+\-=&|><!(){}[\]^"~*?:/]/g;
+  return input.replace(specialChars, '\\$&');
+};
+
+const nameSortScript = (key: 'event_nm' | 'keyword_nm', order: 'asc' | 'desc') => {
+  return {
+    _script: {
+      type: 'string',
+      script: {
+        source: `
+          String prev = doc['${key}.keyword'].value;
+          String cur = "";
+          for (int i = 0; i < prev.length(); i++) {
+            char c = prev.charAt(i);
+            if (Character.isLowerCase(c)) {
+              cur += Character.toUpperCase(c);
+            } else if (Character.isUpperCase(c)) {
+              cur += Character.toLowerCase(c)
+            } else {
+              cur += c;
+            }
+          }
+          return cur;
+        `,
+      },
+      order: `${order}`,
+    },
+  };
+};
+
 // 쿼리폼 생성
 const searchQuery = ({
   size,
@@ -8,6 +39,7 @@ const searchQuery = ({
   timestamp,
   sortQuery,
   mustQuery,
+  shouldQuery,
   randomSeed, //피드용
   filterEventIds, //피드용
   dedupeColumn,
@@ -25,7 +57,8 @@ const searchQuery = ({
       function_score: {
         query: {
           bool: {
-            must: [{ range: { update_dtm: { lte: timestamp } } }],
+            must: [{ range: { register_dtm: { lte: timestamp } } }],
+            should: [],
           },
         },
         functions: [],
@@ -36,9 +69,13 @@ const searchQuery = ({
   const boolQuery = newQuery.query.function_score.query.bool;
 
   if (!!sortQuery) {
-    (Object.keys(sortQuery) as (keyof Search.SortQueryOptions)[]).forEach(key =>
-      newQuery.sort.push({ [key]: sortQuery[key] }),
-    );
+    (Object.keys(sortQuery) as (keyof Search.SortQueryOptions)[]).forEach(key => {
+      if (key === 'event_nm' || key === 'keyword_nm') {
+        newQuery.sort.push(nameSortScript(key, 'asc'));
+      } else {
+        newQuery.sort.push({ [key]: sortQuery[key] });
+      }
+    });
   }
 
   if (!!mustQuery) {
@@ -54,16 +91,30 @@ const searchQuery = ({
       (Object.keys(mustQuery.termsQuery) as (keyof Search.TermsQueryOptions)[]).forEach(key =>
         boolQuery.must.push({ terms: { [key]: mustQuery.termsQuery?.[key] } }),
       );
-    if (!!mustQuery.multiQuery) {
-      const searchWords = mustQuery.multiQuery.query.split(' ');
-      const newQuery = searchWords.map(el => `*${el}*`).join(' OR ');
-      boolQuery.must.push({
+  }
+
+  if (!!shouldQuery) {
+    if (!!shouldQuery.multiQuery) {
+      const searchWords = shouldQuery.multiQuery.query.split(' ');
+      const newQuery = searchWords.map(el => `*${escapeSpecialChar(el)}*`).join(' OR ');
+      boolQuery.should.push({
         multi_match: {
           query: newQuery,
-          fields: mustQuery.multiQuery.fields,
+          fields: shouldQuery.multiQuery.fields,
         },
       });
     }
+    if (!!shouldQuery.stringQuery) {
+      const searchWords = shouldQuery.stringQuery.query.split(' ');
+      const newQuery = searchWords.map(el => `*${escapeSpecialChar(el)}*`).join(' OR ');
+      boolQuery.should.push({
+        query_string: {
+          query: newQuery,
+          fields: shouldQuery.stringQuery.fields,
+        },
+      });
+    }
+    boolQuery.minimum_should_match = 1;
   }
 
   if (!!randomSeed && randomSeed > 0) {
@@ -104,15 +155,19 @@ export const wordSearchQuery = ({
       resultColumn: resultColumn,
       timestamp: timestamp,
       sortQuery: {
-        _score: 'desc',
         event_end_dt: 'asc',
-        'event_nm.keyword_lowercase': 'asc',
-        'event_nm.keyword': 'desc',
+        event_nm: 'asc',
       },
       mustQuery: {
         rangeQuery: { event_start_dt: { lte: today }, event_end_dt: { gte: today } },
         matchQuery: { delete_yn: 'N', block_yn: 'N', block_delete_yn: 'N' },
-        multiQuery: { query: searchWord, fields: ['event_nm.search', 'keyword_nms.search'] },
+      },
+      shouldQuery: {
+        multiQuery: { query: searchWord.trim(), fields: ['event_nm.search', 'keyword_nms.search'] },
+        stringQuery: {
+          query: searchWord.trim(),
+          fields: ['event_nm.keyword_lowercase', 'keyword_nms.keyword_lowercase'],
+        },
       },
     };
     return searchQuery(newQuery);
@@ -125,12 +180,14 @@ export const wordSearchQuery = ({
       sortQuery: {
         _score: 'desc',
         event_cnt: 'desc',
-        'keyword_nm.keyword_lowercase': 'asc',
-        'keyword_nm.keyword': 'desc',
+        keyword_nm: 'asc',
       },
       mustQuery: {
         matchQuery: { delete_yn: 'N' },
-        multiQuery: { query: searchWord, fields: ['keyword_nm.search'] },
+      },
+      shouldQuery: {
+        multiQuery: { query: searchWord.trim(), fields: ['keyword_nm.search'] },
+        stringQuery: { query: searchWord.trim(), fields: ['keyword_nm.keyword_lowercase'] },
       },
     };
     if (isDedupe) newQuery.dedupeColumn = 'keyword_nm.keyword';
@@ -156,8 +213,7 @@ export const endlineEventQuery = ({
     timestamp: timestamp,
     sortQuery: {
       event_end_dt: 'asc',
-      'event_nm.keyword_lowercase': 'asc',
-      'event_nm.keyword': 'desc',
+      event_nm: 'asc',
     },
     mustQuery: {
       rangeQuery: {
@@ -188,8 +244,7 @@ export const brandPrizeQuery = ({
     timestamp: timestamp,
     sortQuery: {
       event_cnt: 'desc',
-      'keyword_nm.keyword_lowercase': 'asc',
-      'keyword_nm.keyword': 'desc',
+      keyword_nm: 'asc',
     },
     mustQuery: { matchQuery: { delete_yn: 'N' } },
   };
@@ -218,13 +273,11 @@ export const kindsOfEventQuery = ({
     timestamp: timestamp,
     sortQuery: {
       event_end_dt: 'asc',
-      'event_nm.keyword_lowercase': 'asc',
-      'event_nm.keyword': 'desc',
+      event_nm: 'asc',
     },
     mustQuery: {
       rangeQuery: { event_start_dt: { lte: today }, event_end_dt: { gte: today } },
       matchQuery: { delete_yn: 'N', block_yn: 'N', block_delete_yn: 'N' },
-      termsQuery: {},
     },
   };
   if (!!applyTypeId && applyTypeId > 0 && newQuery.mustQuery?.matchQuery)
@@ -258,5 +311,6 @@ export const feedQuery = ({
     randomSeed: randomSeed,
     filterEventIds: eventIds,
   };
+
   return searchQuery(newQuery);
 };

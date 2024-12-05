@@ -18,7 +18,15 @@ const S = {
       color: theme.palette.black90.main,
       display: 'flex',
       alignItems: 'center',
-      gap: 4,
+      gap: 2,
+    })),
+    TitleIcon: styled('div')(({ theme }) => ({
+      width: '24px',
+      height: '24px',
+      svg: {
+        width: 24,
+        height: 24,
+      },
     })),
     Link: styled('span')(({ theme }) => ({
       ...theme.typography.body3M,
@@ -36,6 +44,7 @@ interface HomeListHeaderProps {
   link?: ReactNode;
   onClickTitle?: () => void;
   onClickLink?: () => void;
+  style?: React.CSSProperties;
 }
 export const HomeListHeader = ({
   title,
@@ -43,12 +52,13 @@ export const HomeListHeader = ({
   link,
   onClickTitle,
   onClickLink,
+  style,
 }: HomeListHeaderProps) => {
   return (
     <S.Header.Container>
-      <S.Header.Title onClick={onClickTitle}>
+      <S.Header.Title onClick={onClickTitle} style={style}>
         <div>{title}</div>
-        {titleIcon}
+        <S.Header.TitleIcon>{titleIcon}</S.Header.TitleIcon>
       </S.Header.Title>
       {!!link && (
         <S.Header.Link onClick={onClickLink}>
@@ -60,7 +70,9 @@ export const HomeListHeader = ({
   );
 };
 
-interface HomeListProps extends PropsWithChildren {}
-export const HomeList = ({ children }: HomeListProps) => {
-  return <S.List.Container>{children}</S.List.Container>;
+interface HomeListProps extends PropsWithChildren {
+  style?: React.CSSProperties;
+}
+export const HomeList = ({ children, style }: HomeListProps) => {
+  return <S.List.Container style={style}>{children}</S.List.Container>;
 };

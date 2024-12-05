@@ -8,11 +8,11 @@ import { fileUtils } from 'utils';
 
 const S = {
   PhotoPickerContainer: styled('div')<EventUPhotoPickerProps>`
-    height: 200px;
+    height: 144px;
     border: 1px solid ${props => props.theme.palette.black20.main};
     ${props => props.error && `border: 1px solid ${props.theme.palette.red.main};`}
     border-radius: 16px;
-
+    overflow: hidden;
     &:focus {
       border: 1px solid ${({ theme }) => theme.palette.brand50.main};
     }
@@ -26,7 +26,6 @@ const S = {
     width: 100%;
     height: 100%;
     padding-bottom: 2px;
-    border-radius: 16px;
     object-fit: cover;
     object-position: top;
   `,
@@ -87,7 +86,6 @@ const EventUHtmlPhotoPicker = forwardRef<HTMLDivElement, EventUPhotoPickerProps>
                 onChange={async ({ target: { files } }) => {
                   const file = files && files[0];
                   if (!file) return;
-
                   const dataString = await fileUtils.convertFileToBase64(file);
                   onChange && onChange(dataString);
                   onBlur && onBlur();

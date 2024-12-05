@@ -51,6 +51,7 @@ namespace Modal {
     | 'pressSelectOption'
     | 'openExternalBrowser'
     | 'canNotOpenExternalBrowser'
+    | 'pressHardwareBack'
     | string
     | number
     | LuckyPrize.Data;

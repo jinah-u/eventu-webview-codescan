@@ -1,8 +1,5 @@
 import { styled } from '@mui/material';
 import { InfiniteScroll } from 'components';
-import noResultInterestSrc from 'assets/images/pages/mypage/no_result_interest.png';
-import noResultApplySrc from 'assets/images/pages/mypage/no_result_apply.png';
-import noResultWriteSrc from 'assets/images/pages/mypage/no_result_write.png';
 
 const TabContentHeight = `calc(100dvh - 250px - 102px)`;
 
@@ -10,15 +7,15 @@ const TabContentHeight = `calc(100dvh - 250px - 102px)`;
 export const TabsHeader = styled('div')`
   position: sticky;
   top: -1px;
-  background-color: ${({ theme }) => theme.palette.black2.main};
   z-index: 1;
+  background-color: #fafafa;
 `;
 
 export const TabsHeaderDesc = styled('div')`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 20px 5px 20px;
+  padding: 0 20px 5px;
 `;
 
 export const TabsHeaderTitle = styled('span')(({ theme }) => ({
@@ -34,11 +31,11 @@ export const TabsHeaderTotal = styled('span')(({ theme }) => ({
 // contents
 export const TabContentContainer = styled('div')`
   min-height: ${TabContentHeight};
-  background-color: ${({ theme }) => theme.palette.black2.main};
 `;
 
 export const TabContentInfiniteScroll = styled(InfiniteScroll)`
-  padding: 6px 20px 30px 20px;
+  margin: 12px 0 30px;
+  padding: 0 20px;
 `;
 
 export const NoResultContainer = styled('div')`
@@ -57,14 +54,32 @@ export const NoResultContentContainer = styled('div')`
 `;
 
 // icons
-export const NoResultInterestIcon = styled(() => (
-  <img src={noResultInterestSrc} alt="결과없음 아이콘" />
-))``;
+export const NoResultInterestIcon = styled('div')`
+  width: 70px;
+  height: 70px;
 
-export const NoResultApplyIcon = styled(() => (
-  <img src={noResultApplySrc} alt="결과없음 아이콘" />
-))``;
+  img {
+    width: 100%;
+    height: 100%;
+  }
+`;
 
-export const NoResultWriteIcon = styled(() => (
-  <img src={noResultWriteSrc} alt="결과없음 아이콘" />
-))``;
+export const NoResultApplyIcon = styled('div')`
+  width: 70px;
+  height: 70px;
+
+  img {
+    width: 100%;
+    height: 100%;
+  }
+`;
+
+export const NoResultWriteIcon = styled('div')`
+  width: 70px;
+  height: 70px;
+
+  img {
+    width: 100%;
+    height: 100%;
+  }
+`;

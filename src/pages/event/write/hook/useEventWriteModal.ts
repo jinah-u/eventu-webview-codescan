@@ -1,10 +1,12 @@
 import { eventUColor } from 'constants/colors';
-import { useModal } from 'hooks';
+import { useModal, usePostMessage } from 'hooks';
 import { PostMessageService } from 'services';
 import Event from 'types/event';
 import { dateTimeUtils } from 'utils';
 
 const useDetailFormModal = (service: PostMessageService) => {
+  const { logAnalyticsEvent } = usePostMessage(service);
+
   const { openSelect, openDatePicker: _openDatePicker, openConfirm, openAlert } = useModal(service);
 
   /**
@@ -118,6 +120,9 @@ const useDetailFormModal = (service: PostMessageService) => {
   };
 
   const openAlertRegisterComplete = async () => {
+    //firebase analytics 이벤트등록완료팝업 발생시
+    logAnalyticsEvent({ eventName: 'event_view_registercomplete_popup' });
+
     if (service.isWebView) {
       const result = await openAlert({
         title: [{ content: '이벤트 등록이 완료되었어요!' }],

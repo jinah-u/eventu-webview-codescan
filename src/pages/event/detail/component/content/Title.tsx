@@ -10,6 +10,8 @@ import { UseQueryResult } from '@tanstack/react-query';
 import { useState } from 'react';
 import { HeartIcon } from 'assets/icons/HeartIcon';
 import { useThrottle } from 'hooks/useThrottle';
+import { PostMessageService } from 'services';
+import { usePostMessage } from 'hooks';
 
 const S = {
   Containers: {
@@ -17,6 +19,7 @@ const S = {
       display: flex;
       flex-direction: column;
       gap: 12px;
+      padding: 0 20px !important;
     `,
     TitleLine1: styled(Container)`
       display: flex;
@@ -44,6 +47,17 @@ const S = {
       height: 20px;
       width: 20px;
     `,
+    EventNm: styled('div')(({ theme }) => ({
+      ...theme.typography.heading3B,
+      color: theme.palette.black90.main,
+      // for ellipsis
+      display: '-webkit-box',
+      wordBreak: 'break-word',
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      WebkitLineClamp: 2,
+      WebkitBoxOrient: 'vertical',
+    })),
   },
   Dividers: {
     Vertical: styled('div')`
@@ -61,6 +75,9 @@ interface TitleProps {
   eventDetail: UseQueryResult<Event.Response.Detail, Error>;
 }
 const Title = ({ eventDetail }: TitleProps) => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   const eventId = eventDetail.data?.eventId || 0;
   const { openToSnackbar } = snackbarStore();
   const [shouldShowLottie, setShouldShowLottie] = useState<boolean>(false);
@@ -76,6 +93,9 @@ const Title = ({ eventDetail }: TitleProps) => {
     interestYn === 'Y'
       ? setInterest(false)
       : setInterest(true).then(() => {
+          //firebase analytics 이벤트 상세정보에서 [관심표시] (하트)버튼 클릭시
+          logAnalyticsEvent({ eventName: 'event_click_interest' });
+
           openToSnackbar('관심 이벤트로 등록되었어요');
         });
   }, 500);
@@ -105,7 +125,7 @@ const Title = ({ eventDetail }: TitleProps) => {
           </S.Containers.TitleLine1>
           <S.Containers.TitleLine2>
             <EventUTypography typographyKey="heading3B" colorKey="black90">
-              {eventDetail.data.eventNm}
+              <S.Wrappers.EventNm>{eventDetail.data.eventNm}</S.Wrappers.EventNm>
             </EventUTypography>
           </S.Containers.TitleLine2>
           <S.Containers.TitleLine3>
@@ -115,7 +135,6 @@ const Title = ({ eventDetail }: TitleProps) => {
                 <EventUTypography typographyKey="body2" colorKey="brandBlue">
                   인증
                 </EventUTypography>
-                <S.Dividers.Vertical />
               </>
             )}
             <EventUTypography typographyKey="body2" colorKey="black50">

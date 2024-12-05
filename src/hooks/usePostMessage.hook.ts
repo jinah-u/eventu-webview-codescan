@@ -2,6 +2,7 @@ import { PostMessageService } from 'services';
 import { messageStore } from 'stores';
 import { deferred } from 'utils';
 import { Message, Modal, ImageCrop } from 'types';
+import { Analytics } from 'types/analytics';
 
 const usePostMessage = (service: PostMessageService) => {
   /* 메시지 서비스 인스턴스 생성 */
@@ -58,6 +59,9 @@ const usePostMessage = (service: PostMessageService) => {
   const sendToError = (payload: Error) => {
     service.postMessage<Error>({ type: 'error', payload });
   };
+  const logAnalyticsEvent = (event: Analytics.Event) => {
+    service.postMessage({ type: 'log-analytics-event', payload: event });
+  };
   return {
     route,
     modal,
@@ -69,6 +73,7 @@ const usePostMessage = (service: PostMessageService) => {
     shareSheet,
     fileDown,
     sendToError,
+    logAnalyticsEvent,
   };
 };
 export default usePostMessage;

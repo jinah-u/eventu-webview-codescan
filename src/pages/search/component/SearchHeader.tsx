@@ -28,7 +28,6 @@ const SearchHeaderContainer = styled('div')({
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
-  paddingRight: '8px',
   width: '100%',
 });
 const BackBtn = styled(SearchleftArrow)({
@@ -42,7 +41,7 @@ const SearchHeader = () => {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [searchParams] = useSearchParams();
-  const searchWordParam = searchParams.get('searchWord');
+  const searchWordParam = searchParams.get('searchWord')?.trim();
   const activeTab = Number(searchParams.get('activeTab')) || 0;
 
   const { inputText, setInputText, isResearching, setIsResearching, addRecentKeyword } =
@@ -83,12 +82,16 @@ const SearchHeader = () => {
   };
 
   const submitText = () => {
-    addRecentKeyword(inputText);
+    const trimText = inputText.trim();
+    if (!trimText) return;
+
+    inputRef.current?.blur();
     setIsResearching(false);
+    addRecentKeyword(trimText);
     trackingService.track({ searchWord: inputText });
-    if (searchWordParam === inputText)
-      navigate(`/search?searchWord=${inputText}&activeTab=${activeTab}`);
-    else navigate(`/search?searchWord=${inputText}`);
+    if (searchWordParam === trimText)
+      navigate(`/search?searchWord=${trimText}&activeTab=${activeTab}`);
+    else navigate(`/search?searchWord=${trimText}`);
   };
 
   const resetInputText = () => !!inputText && !!setInputText && setInputText('');

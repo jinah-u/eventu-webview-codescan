@@ -38,6 +38,12 @@ const KeywordLineWrapper = styled('div')(({ theme }) => ({
   lineHeight: '24px',
   color: theme.palette.black80.main,
 }));
+const KeywordText = styled('span')({
+  width: '100%',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+});
 const CloseIconBtn = styled('button')({
   backgroundColor: 'transparent',
   border: 'none',
@@ -48,7 +54,7 @@ const CloseIconBtn = styled('button')({
 const KeywordLine = ({ keyword, onClick, deleteBtnClick }: KeywordLineProps) => {
   return (
     <KeywordLineWrapper onClick={onClick}>
-      {keyword}
+      <KeywordText>{keyword}</KeywordText>
       <CloseIconBtn onClick={deleteBtnClick}>
         <CloseIcon />
       </CloseIconBtn>
@@ -60,7 +66,7 @@ const RecentKeywords = () => {
   const navigate = useNavigate();
 
   const [searchParams] = useSearchParams();
-  const searchWordParam = searchParams.get('searchWord');
+  const searchWordParam = searchParams.get('searchWord')?.trim();
   const activeTab = Number(searchParams.get('activeTab')) || 0;
 
   const {

@@ -1,7 +1,7 @@
 import { styled } from '@mui/material';
 import MagazineCard from 'components/cards/MagazineCard';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import { ReactComponent as FountainPenIcon } from 'assets/icons/ico_fountain_pen.svg';
+import { ReactComponent as FountainPenIcon } from 'assets/icons/ico_pencil.svg';
 import ListTabs from 'components/lists/ListTabs';
 import { useEffect, useState } from 'react';
 import { Search, Magazine } from 'types';
@@ -10,6 +10,7 @@ import { HomeList, HomeListHeader } from '../../../components/lists/homeList/Hom
 import { MagazineListSkeleton } from 'components/skeletons/MagazineSkeleton';
 import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
 import { TextSkeleton } from 'components/skeletons/skeletons.style';
+import { eventStore } from 'stores';
 
 const S = {
   TabWrapper: styled('div')({
@@ -17,8 +18,7 @@ const S = {
   }),
   Content: styled('div')({
     display: 'grid',
-    gap: 40,
-    margin: '20px 0',
+    gap: 32,
     background: 'none',
   }),
 };
@@ -32,6 +32,7 @@ const HomeMagazineList = () => {
 
   const magazineList = useMagazineQuery.useGetHomeMagazineList(activeTab || 0);
   const magazineCategories = useMagazineQuery.useGetHomeMagazineCategories();
+  const { keywordCategories } = eventStore();
 
   useEffect(() => {
     const newTabInfoData = magazineCategories.data?.map(el => {
@@ -96,23 +97,39 @@ const HomeMagazineList = () => {
                   id={magazine.magazineId}
                   title={magazine.magazineNm}
                   mainImg={magazine.thumbnailImgUrl}
+                  onClick={() => navigate(`/benefit/magazine/${magazine.magazineId}`)}
                   prizes={[
                     {
                       id: magazine.keywordId1,
                       title: magazine.keywordNm1,
-                      image: magazine.keywordImgUrl1,
+                      image:
+                        magazine.keywordImgUrl1 ||
+                        keywordCategories.find(
+                          category => category.keywordCategoryId === magazine.keywordCategoryId1,
+                        )?.categoryImageUrl ||
+                        '',
                       onClick: () => goBrandPrizeDetail(magazine.keywordId1),
                     },
                     {
                       id: magazine.keywordId2,
                       title: magazine.keywordNm2,
-                      image: magazine.keywordImgUrl2,
+                      image:
+                        magazine.keywordImgUrl2 ||
+                        keywordCategories.find(
+                          category => category.keywordCategoryId === magazine.keywordCategoryId2,
+                        )?.categoryImageUrl ||
+                        '',
                       onClick: () => goBrandPrizeDetail(magazine.keywordId2),
                     },
                     {
                       id: magazine.keywordId3,
                       title: magazine.keywordNm3,
-                      image: magazine.keywordImgUrl3,
+                      image:
+                        magazine.keywordImgUrl3 ||
+                        keywordCategories.find(
+                          category => category.keywordCategoryId === magazine.keywordCategoryId3,
+                        )?.categoryImageUrl ||
+                        '',
                       onClick: () => goBrandPrizeDetail(magazine.keywordId3),
                     },
                   ]}

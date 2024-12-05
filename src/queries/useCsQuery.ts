@@ -25,7 +25,7 @@ const useNoticeInfiniteQuery = () =>
       result: {
         pagination: { page, totalPage },
       },
-    }) => (page === totalPage ? undefined : page + 1),
+    }) => (page >= totalPage ? undefined : page + 1),
   });
 
 const useFaqInfiniteQuery = () =>
@@ -40,7 +40,7 @@ const useFaqInfiniteQuery = () =>
       result: {
         pagination: { page, totalPage },
       },
-    }) => (page === totalPage ? undefined : page + 1),
+    }) => (page >= totalPage ? undefined : page + 1),
   });
 
 const useQnaInfiniteQuery = () =>
@@ -55,7 +55,7 @@ const useQnaInfiniteQuery = () =>
       result: {
         pagination: { page, totalPage },
       },
-    }) => (page === totalPage ? undefined : page + 1),
+    }) => (page >= totalPage ? undefined : page + 1),
   });
 
 const useRegisterQnaQuery = () =>

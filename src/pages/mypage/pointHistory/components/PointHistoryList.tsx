@@ -3,7 +3,6 @@ import * as S from '../PointHistory.style';
 import { InfiniteScroll } from 'components';
 import DateTimeUtils from 'utils/dateTimeUtils';
 import PointHistoryEmptyState from './PointHistoryEmptyState';
-import { Divider } from '@mui/material';
 import PointHistoryListSkeleton from 'components/skeletons/PointHistoryListSkeleton';
 import usePointQuery from 'queries/usePointQuery';
 
@@ -13,7 +12,7 @@ interface PointHistoryListItemProps {
 }
 
 const PointHistoryListItem = ({
-  pointHistory: { point, occurrenceType, occurrenceDtm, pointTypeCode },
+  pointHistory: { point, occurrenceType, getScheduleDtm, pointTypeCode },
   pointTypes,
 }: PointHistoryListItemProps) => {
   return (
@@ -23,7 +22,7 @@ const PointHistoryListItem = ({
           <S.ItemLabel>
             {pointTypes.find(type => type.pointTypeCode === pointTypeCode)?.pointTypeName ?? ''}
           </S.ItemLabel>
-          <S.ItemDate>{DateTimeUtils.YYYYMMDD(occurrenceDtm)}</S.ItemDate>
+          <S.ItemDate>{DateTimeUtils.YYYYMMDD(getScheduleDtm)}</S.ItemDate>
         </S.ItemLabelBox>
         <S.ItemPoint isMinus={occurrenceType === 'use'}>
           {occurrenceType === 'get' && '+'}
@@ -43,12 +42,11 @@ const PointHistoryList = () => {
   return (
     <S.PointHistoryListContainer>
       <S.ListTitle>포인트 내역</S.ListTitle>
-      <Divider style={{ margin: 0 }} />
       {isLoading ? (
         <PointHistoryListSkeleton />
       ) : (
         <InfiniteScroll useInfiniteQueryResult={pointHistoryList}>
-          {data && data.pages.length > 0 ? (
+          {data && data.pages[0].list.length > 0 ? (
             data.pages.map((page, pageIdx) => (
               <div key={`point-history-${pageIdx}`}>
                 {page.list.map((history, historyIdx) => (

@@ -17,17 +17,17 @@ const SEARCH_DEBOUNCE_INTERVAL = 500;
 
 interface KeywordControlProps {
   value: KeywordControlValue;
-  errorKeywordList?: boolean;
-  errorCandidateList?: boolean;
-  errorInput?: boolean;
   onChange?: (value: KeywordControlValue) => any;
   onBlur?: () => any;
   onClick?: () => any;
+  isKeywordListError?: boolean;
+  isCandidateListError?: boolean;
+  isInputError?: boolean;
 }
 
 const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
   (
-    { value, errorKeywordList, errorCandidateList, errorInput, onChange, onClick, onBlur },
+    { value, onChange, onClick, onBlur, isKeywordListError, isCandidateListError, isInputError },
     forwardedRef,
   ) => {
     // 키워드 목록
@@ -37,9 +37,9 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
     // 후보 키워드 목록
     const [candidateList, setCandidateList] = useState<Keyword.Keyword[]>([]);
     const [inputValue, setInputValue] = useState<string>('');
-    const [isInputShow, setIsInputShow] = useState<boolean>(true);
+    const [isInputShow, setIsInputShow] = useState<boolean>(keywordList.length === 0);
 
-    const scrollRef = useRef<HTMLDivElement>(null);
+    const keywordListContainerRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
 
     const { mutateAsync: _search } = useSearchQuery.useGetSearchResultQuery();
@@ -89,6 +89,19 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
     );
 
     /**
+     * 스크롤
+     */
+    const doScroll = () => {
+      const container = keywordListContainerRef.current;
+      container &&
+        container.scrollTo({
+          left: container.scrollWidth,
+          top: 0,
+          behavior: 'smooth',
+        });
+    };
+
+    /**
      * 신규 키워드 추가
      */
     const addKeyword = useCallback(
@@ -107,6 +120,7 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
         setInputValue('');
         setCandidate(undefined);
         setCandidateList([]);
+        setIsInputShow(false);
       },
       [keywordList],
     );
@@ -121,19 +135,6 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
       },
       [keywordList],
     );
-
-    /**
-     * 스크롤
-     */
-    const doScroll = () => {
-      const current = scrollRef.current;
-      current &&
-        current.scrollTo({
-          left: current.scrollWidth,
-          top: 0,
-          behavior: 'smooth',
-        });
-    };
 
     /**
      * 후보 목록 중 후보가 선택되었을 때
@@ -153,10 +154,21 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
     }, [candidate, addKeyword, etcCategory]);
 
     /**
+     * 입력 또는 candidateList 값이 변경될 때
+     */
+    useEffect(() => {
+      if (inputValue.length < 2) {
+        candidateList.length > 0 && setCandidateList([]);
+        setCandidate(undefined);
+      }
+    }, [inputValue, candidateList]);
+
+    /**
      * 키워드 목록이 변경되었을 때
      */
     useEffect(() => {
       keywordList.length === KEYWORD_LIST_MAX_SIZE && setIsInputShow(false);
+      keywordList.length === 0 && setIsInputShow(true);
       doScroll();
     }, [keywordList]);
 
@@ -196,8 +208,6 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
 
       // 2글자 미만은 검색 불가능
       if (!newValue || newValue.length < 2) {
-        candidate && setCandidate(undefined);
-        setCandidateList([]);
         return;
       }
 
@@ -218,14 +228,16 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
       });
     };
 
+    const isAddButtonShow = keywordList.length + (isInputShow ? 1 : 0) < KEYWORD_LIST_MAX_SIZE;
+
     return (
       <S.Container ref={forwardedRef} tabIndex={0} onClick={onClick}>
-        <S.KeywordListContainer ref={scrollRef}>
+        <S.KeywordListContainer ref={keywordListContainerRef}>
           {keywordList.map(k => (
             <KeywordInputCompleted
               key={`${k.keywordNm}${k.keywordCategoryId}`}
               keyword={k}
-              error={errorKeywordList}
+              error={isKeywordListError}
               onClickDelete={handleClickDelete}
             />
           ))}
@@ -236,18 +248,16 @@ const KeywordControl = forwardRef<HTMLDivElement, KeywordControlProps>(
               ref={inputRef}
               onChange={handleChangeInput}
               onBlur={handleBlurInput}
-              error={errorInput}
+              error={isInputError}
               maxLength={30}
             />
           )}
-          {keywordList.length + (isInputShow ? 1 : 0) < 5 && (
-            <KeywordAddButton onClick={handleClickAddButton} />
-          )}
+          {isAddButtonShow && <KeywordAddButton onClick={handleClickAddButton} />}
         </S.KeywordListContainer>
-        {inputValue.length >= 2 && candidateList.length > 0 && (
+        {candidateList.length > 0 && (
           <KeywordCandidateList
             list={candidateList}
-            error={errorCandidateList}
+            error={isCandidateListError}
             onChange={handleClickCandidate}
           />
         )}

@@ -14,7 +14,7 @@ const S = {
       ${({ theme, error }) => (error ? theme.palette.error.main : theme.palette.black20.main)};
     border-radius: 12px;
     outline: none;
-    padding: 0px 16px;
+    padding: 16px;
 
     &:focus {
       border: 1px solid ${({ theme }) => theme.palette.brand50.main};

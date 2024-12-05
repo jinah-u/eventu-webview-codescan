@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { FixedBottomContainer } from 'components/containers/FixedContainer';
 import * as S from './Faq.style';
+import InnerHtmlContainer from 'components/containers/InnerHtmlContainer';
 
 const FaqPage = () => {
   const navigate = useCustomNavigate();
@@ -34,7 +35,11 @@ const FaqPage = () => {
                       <S.TitleText>{faqTitle}</S.TitleText>
                     </S.Title>
                   }
-                  content={<S.Content dangerouslySetInnerHTML={{ __html: faqContent }} />}
+                  content={
+                    <S.Content>
+                      <InnerHtmlContainer html={faqContent} />
+                    </S.Content>
+                  }
                   onClick={() => handleClickItem(faqId)}
                   isExpanded={faqId === activeItemId}
                 />
@@ -42,7 +47,7 @@ const FaqPage = () => {
             )}
         </List>
       </InfiniteScroll>
-      <FixedBottomContainer>
+      <FixedBottomContainer style={{ border: 0 }}>
         <S.QnaButton buttontype="primaryOutline" onClick={handleClickQnaButton}>
           1:1 문의
           <S.PenIcon />

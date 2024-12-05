@@ -11,7 +11,7 @@ import searchStore from '../../../stores/search.store';
 import { eventStore } from 'stores';
 
 const SearchResultListContainer = styled('div')({
-  marginTop: '102px',
+  // marginTop: '102px',
   padding: '16px 20px 40px',
 });
 const ResultTitle = styled('div')(({ theme }) => ({
@@ -22,7 +22,7 @@ const ResultTitle = styled('div')(({ theme }) => ({
 }));
 const ResultItemsWrapper = styled('div')({
   display: 'grid',
-  rowGap: '36px',
+  rowGap: '40px',
   marginBottom: '36px',
 });
 
@@ -30,7 +30,7 @@ const SearchKeywordResult = () => {
   const navigate = useCustomNavigate();
 
   const [searchParams] = useSearchParams();
-  const searchWordParam = searchParams.get('searchWord');
+  const searchWordParam = searchParams.get('searchWord')?.trim();
 
   const { timestamp } = searchStore();
   const { keywordCategories } = eventStore();

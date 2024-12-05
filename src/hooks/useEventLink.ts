@@ -5,6 +5,7 @@ import useAppStorage from './useAppStorage.hook';
 import dayjs from 'dayjs';
 import { eventUColor } from 'constants/colors';
 import { AppStorage } from 'types';
+import useWindowOpenNavigate from './useWindowOpenNavigate.hook';
 
 const EVENT_LINK_STORAGE_KEY: AppStorage.StorageKey = 'eventLink';
 const EVENT_LINK_MODAL_OPEN_LIMIT = 2;
@@ -14,23 +15,30 @@ const EVENT_LINK_MODAL_OPEN_LIMIT = 2;
  * https://www.notion.so/datau/04-00-a47e11d9c24243c69954d46d713ce589?pvs=4#e90b7b7d65bf46ce9df8f3f7af2db318
  */
 export const useEventLink = (service: PostMessageService) => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   const { isWebView } = service;
 
   const appStorage = useAppStorage();
   const { externalBrowser: openEvent } = usePostMessage(service);
   const { openEvent: openEventWithModal } = useModal(service);
+  const { openNavigate } = useWindowOpenNavigate();
 
   const _openEvent = async (eventUrl: string) => {
     if (isWebView) {
       const result = await openEvent(eventUrl);
       return !!result.payload.value;
     } else {
-      window.open(eventUrl);
+      openNavigate(eventUrl);
       return true;
     }
   };
 
   const _openEventWithModal = async (eventUrl: string) => {
+    //firebase analytics 이벤트 상세정보에서 참여하기 버튼 클릭 후 안내팝업 발생 시
+    logAnalyticsEvent({ eventName: 'event_view_notice_popup' });
+
     if (isWebView) {
       const result = await openEventWithModal({
         title: [{ content: '이벤트U는 이벤트 중개 앱이에요', fontSize: 18, fontWeight: 700 }],

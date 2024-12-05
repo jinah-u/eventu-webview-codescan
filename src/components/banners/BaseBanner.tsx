@@ -6,14 +6,30 @@ import { Autoplay } from 'swiper/modules';
 import { Banner } from 'types';
 import { PostMessageService } from 'services';
 import { usePostMessage } from 'hooks';
+import useWindowOpenNavigate from '../../hooks/useWindowOpenNavigate.hook';
 
 export interface BaseBannerProps {
   ratio?: { x: number; y: number };
   bannerInfo?: Banner.Common[];
   style?: CSSProperties;
+  isAllowEmpty?: boolean;
+  logAnalyticsEventName?: string;
 }
 
-const BaseBanner = ({ ratio, bannerInfo, style }: BaseBannerProps) => {
+const EmptyBanner = (props: { ratio?: { x: number; y: number } }) => (
+  <S.Image ratio={props.ratio} isLoading />
+);
+
+const BaseBanner = ({
+  ratio,
+  bannerInfo,
+  style,
+  isAllowEmpty,
+  logAnalyticsEventName,
+}: BaseBannerProps) => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   const service = new PostMessageService();
   const { externalBrowser } = usePostMessage(service);
 
@@ -21,6 +37,7 @@ const BaseBanner = ({ ratio, bannerInfo, style }: BaseBannerProps) => {
   const total = bannerInfo?.length;
 
   const onSlideChange = (swiper: SwiperType) => setPage(swiper.realIndex);
+  const { openNavigate } = useWindowOpenNavigate();
 
   const handleClick = (link: string) => {
     if (link.length === 0) {
@@ -33,33 +50,47 @@ const BaseBanner = ({ ratio, bannerInfo, style }: BaseBannerProps) => {
       if (service.isWebView) {
         externalBrowser(link);
       } else {
-        window.open(link);
+        openNavigate(link);
       }
     } else {
-      window.open(link);
+      openNavigate(link);
     }
   };
 
   return (
     <S.Container style={style}>
-      {!!bannerInfo && (
-        <Swiper onSlideChange={onSlideChange} loop autoplay={{ delay: 3000 }} modules={[Autoplay]}>
-          {bannerInfo.map(info => (
-            <SwiperSlide key={info.bannerId}>
-              <S.Image
-                ratio={ratio}
-                src={info.bannerImgUrl}
-                onClick={() => info.linkUrl && handleClick(info.linkUrl)}
-              />
-            </SwiperSlide>
-          ))}
-          {!!total && total > 1 && (
-            <S.Pagination>
-              {page + 1}/{total}
-            </S.Pagination>
-          )}
-        </Swiper>
-      )}
+      {!!bannerInfo &&
+        (isAllowEmpty && bannerInfo.length === 0 ? (
+          <EmptyBanner ratio={ratio} />
+        ) : (
+          <Swiper
+            onSlideChange={onSlideChange}
+            loop
+            autoplay={{ delay: 3000 }}
+            modules={[Autoplay]}>
+            {bannerInfo.map(info => (
+              <SwiperSlide key={info.bannerId}>
+                <S.Image
+                  ratio={ratio}
+                  src={info.bannerImgUrl}
+                  onClick={() => {
+                    logAnalyticsEventName &&
+                      logAnalyticsEvent({
+                        eventName: logAnalyticsEventName,
+                        params: { banner: info.bannerNm },
+                      });
+                    info.linkUrl && handleClick(info.linkUrl);
+                  }}
+                />
+              </SwiperSlide>
+            ))}
+            {!!total && total > 1 && (
+              <S.Pagination>
+                {page + 1}/{total}
+              </S.Pagination>
+            )}
+          </Swiper>
+        ))}
       {!bannerInfo && <S.Image ratio={ratio} isLoading />}
     </S.Container>
   );

@@ -6,7 +6,7 @@ import { Search } from 'types';
 import useSearchQuery from 'queries/useSearchQuery';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import dayjs from 'dayjs';
-import { ReactComponent as ClockIcon } from 'assets/icons/ico_clock.svg';
+import { ReactComponent as HourglassIcon } from 'assets/icons/ico_hourglass.svg';
 import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
 import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
 import { parserUtils } from 'utils';
@@ -72,7 +72,7 @@ const HomeEndlineEventList = () => {
                 마감임박 이벤트 <Highlight>{parserUtils.toLimitedString(total, 9999)}</Highlight>건
               </>
             }
-            titleIcon={<ClockIcon />}
+            titleIcon={<HourglassIcon />}
             link="이벤트 보러가기"
             onClickLink={() => navigate(`/event/endline`)}
           />
@@ -104,11 +104,7 @@ const HomeEndlineEventList = () => {
                   eventEndDt={event_end_dt ? dayjs.unix(event_end_dt) : dayjs()}
                   eventNm={event_nm || ''}
                   participants={total_apply_member_cnt || 0}
-                  prizeList={
-                    keyword_nms
-                      ? keyword_nms.split(',').map(nm => nm.substring(1, nm.length - 1))
-                      : []
-                  }
+                  prizeList={keyword_nms?.slice(1, -1).split('],[') || []}
                 />
               ),
             )}

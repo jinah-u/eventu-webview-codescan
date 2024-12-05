@@ -10,7 +10,8 @@ import { snackbarStore } from '../../../stores';
 import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 import { useThrottle } from 'hooks/useThrottle';
 import { parserUtils } from 'utils';
-import HeartLottie from 'assets/lotties/HeartLottie';
+import useTouchDrag from '../../../hooks/useTouchDrag.hook';
+import HeartLottieWhite from '../../../assets/lotties/HeartLottieWhite';
 
 interface FeedCardProps {
   event: Search.SearchEventResponse;
@@ -51,7 +52,7 @@ const TextLine = styled('div')(({ theme }) => ({
   textOverflow: 'ellipsis',
 }));
 const InterestBtn = styled('button')(({ theme }) => ({
-  backgroundColor: theme.palette.white.main,
+  background: 'rgba(255, 255, 255, 0.15)',
   display: 'flex',
   gap: 4,
   alignItems: 'center',
@@ -59,6 +60,7 @@ const InterestBtn = styled('button')(({ theme }) => ({
   border: 'none',
   borderRadius: 100,
   height: 28,
+  color: '#fff',
 }));
 const InterestLottieWrapper = styled('div')({
   width: 20,
@@ -73,6 +75,7 @@ const UnInterestIcon = styled(HeartIcon)(({ theme }) => ({
   width: 20,
   height: 20,
   marginTop: '2px',
+  filter: 'brightness(0) invert(1)',
 }));
 const InterestCount = styled('span')(({ theme }) => ({
   ...theme.typography.body3,
@@ -84,36 +87,41 @@ const FeedCard = ({ event, interestDatas, setInterestDatas }: FeedCardProps) => 
   const throttle = useThrottle();
 
   const { openToSnackbar } = snackbarStore();
+  const { isDragging } = useTouchDrag();
 
-  // const [cardImg, setCardImg] = useState(event.thumbnail_img_url);
   const [showDefaultIcon, setShowDefaultIcon] = useState<boolean>(true);
+  const [clickTimeout, setClickTimeout] = useState(null);
 
-  const keywords = event?.keyword_nms?.split(',').map(el => el.replace(/\[|\]/g, ''));
+  const keywords = event?.keyword_nms?.slice(1, -1).split('],[');
   const eventId = event?.event_id || 0;
   const interestData = interestDatas[`${eventId}`];
 
   const { mutateAsync: setInterest } = useEventQuery.useSetEventInterestQuery(eventId);
 
-  let clickTimeout: any = null;
-
   const handleCardClick = () => {
+    if (isDragging) return;
+
     if (clickTimeout) {
       clearTimeout(clickTimeout);
-      clickTimeout = null;
+      setClickTimeout(null);
       handleInterest();
     } else {
-      clickTimeout = setTimeout(() => {
+      const timeout = setTimeout(() => {
         goEventDetailPage();
-        clickTimeout = null;
-      }, 300); // 더블 클릭 간격을 300ms로 설정
+        setClickTimeout(null);
+      }, 250);
+      setClickTimeout(timeout);
     }
   };
+
   const onClickInterestBtn = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     handleInterest();
   };
 
   const handleInterest = throttle(async () => {
+    if (!interestData) return;
+
     if (interestData.yn === 'Y') {
       await setInterest(false).then(() => {
         setInterestDatas({
@@ -146,14 +154,14 @@ const FeedCard = ({ event, interestDatas, setInterestDatas }: FeedCardProps) => 
       <FeedCardContainer>
         {!!event?.thumbnail_img_url ? (
           <FeedCardImg
-            ratio={{ x: 360, y: 400 }}
+            ratio={{ x: 360, y: 360 }}
             objectFit="cover"
             objectPosition="top"
             src={event.thumbnail_img_url}
           />
         ) : (
           <FeedCardImg
-            ratio={{ x: 360, y: 400 }}
+            ratio={{ x: 360, y: 360 }}
             objectFit="cover"
             objectPosition="top"
             src={defaultImg}
@@ -171,8 +179,8 @@ const FeedCard = ({ event, interestDatas, setInterestDatas }: FeedCardProps) => 
               )}
               {!showDefaultIcon && (
                 <InterestLottieWrapper>
-                  {interestData?.yn === 'Y' && <HeartLottie filled />}
-                  {interestData?.yn === 'N' && <HeartLottie />}
+                  {interestData?.yn === 'Y' && <HeartLottieWhite filled />}
+                  {interestData?.yn === 'N' && <HeartLottieWhite />}
                 </InterestLottieWrapper>
               )}
               <InterestCount>{parserUtils.toKiloString(interestData?.count)}</InterestCount>

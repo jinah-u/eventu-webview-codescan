@@ -12,13 +12,12 @@ import Profile from './component/content/Profile';
 import { ReactComponent as ShareIcon } from 'assets/icons/secondary_ico_share.svg';
 import { snackbarStore } from 'stores';
 import { useEffect, useState } from 'react';
-import useDetailModal from './component/modal/useDetailModal.hook';
 import { PostMessageService } from 'services';
 import { ReactComponent as CheckIcon } from 'assets/icons/ico-animation-check.svg';
 import useTimer from 'hooks/useTimer.hook';
 import ApplyTooltip from './component/tooltip/ApplyTooltip';
 import useVisibilityChange from 'hooks/useVisibilityChange.hook';
-import { usePostMessage } from 'hooks';
+import { useModal, usePostMessage } from 'hooks';
 import EventDetailHeader from './component/header/Header';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useEventLink } from 'hooks/useEventLink';
@@ -26,6 +25,7 @@ import { useThrottle } from 'hooks/useThrottle';
 
 const EventDetailPage = () => {
   const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
 
   const navigate = useCustomNavigate();
   const pathParams = useParams();
@@ -33,7 +33,7 @@ const EventDetailPage = () => {
 
   const { openToSnackbar } = snackbarStore();
   const { shareSheet } = usePostMessage(msgService);
-  const { openAlertNotFound } = useDetailModal(msgService);
+  const { openExpiredContent } = useModal(msgService);
   const { start: startTooltipTimer, isCounting: isTooltipOpen } = useTimer({
     timeMillis: 3000,
   });
@@ -54,6 +54,15 @@ const EventDetailPage = () => {
 
   const eventLink = useEventLink(msgService);
 
+  //firebase analytics 이벤트 상세정보 페이지 조회시
+  useEffect(() => {
+    eventDetail?.data &&
+      logAnalyticsEvent({
+        eventName: 'event_view_detail',
+        params: { event: eventDetail?.data?.eventNm },
+      });
+  }, [eventDetail?.data]);
+
   // open tooltip
   useEffect(() => {
     (() => {
@@ -68,15 +77,19 @@ const EventDetailPage = () => {
   }, [isApplied, isAppliedThisTime, isLinkedThisTime, visibleCount, hideCount]);
 
   useEffect(() => {
-    if (!eventDetail.isLoading && !eventDetail.data) {
-      openAlertNotFound().then(() => {
+    if (eventDetail.isError) {
+      openExpiredContent().then(() => {
         navigate(-1);
       });
     }
-  }, [eventDetail.data, eventDetail.isLoading]);
+  }, [eventDetail.isError]);
 
   const handleClickLink = throttle(async () => {
+    //firebase analytics 이벤트 상세정보에서 [참여하기] 버튼 클릭시
+    logAnalyticsEvent({ eventName: 'event_click_apply' });
+
     const hasOpened = await eventLink.open(eventDetail.data!.eventApplyUrl);
+
     if (hasOpened) {
       await registerLinkHistory();
       setIsLinkedThisTime(true);
@@ -84,6 +97,9 @@ const EventDetailPage = () => {
   }, 500);
 
   const handleClickApply = throttle(async () => {
+    //firebase analytics 이벤트 상세정보에서 [참여완료] 버튼 클릭시
+    logAnalyticsEvent({ eventName: 'event_click_applycomplete' });
+
     const result = await setApplyStatus(!isApplied);
     const earnedPoint = result.earnedPoint;
 
@@ -99,6 +115,9 @@ const EventDetailPage = () => {
     const content = '[이벤트U] 세상의 모든 이벤트';
     const url = `${process.env.REACT_APP_DEEPLINK_SERVICE_URL}/event/${eventId}`;
 
+    //firebase analytics 이벤트 상세정보에서 [공유하기] 버튼 클릭시
+    logAnalyticsEvent({ eventName: 'event_click_share' });
+
     shareSheet({ message: [content, url].join('\n') });
   };
 
@@ -108,7 +127,7 @@ const EventDetailPage = () => {
         <Container.PageContainer>
           <Container.ContentContainer>
             <EventDetailHeader eventDetail={eventDetail} />
-            <AspectRatioImage src={eventDetail.data?.eventImageUrl} ratio={{ x: 360, y: 400 }} />
+            <AspectRatioImage src={eventDetail.data?.eventImageUrl} ratio={{ x: 360, y: 360 }} />
             <InfoBanner eventDetail={eventDetail} />
             <EventDetailStack divider={<Divider />}>
               <Title eventDetail={eventDetail} />

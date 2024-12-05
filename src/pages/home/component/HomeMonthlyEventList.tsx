@@ -3,16 +3,18 @@ import MonthlyEventCard from '../../../components/cards/MonthlyEventCard';
 import OneClickComponentBanner from 'components/banners/OneClickComponentBanner';
 import { useGetHomeMonthlyEvent } from 'queries/useMonthlyEventQuery';
 import dayjs from 'dayjs';
-import { ReactComponent as FireworkIcon } from 'assets/icons/ico_firework.svg';
+import { ReactComponent as ConfettiIcon } from 'assets/icons/ico_confetti.svg';
 import { MonthlyEventSkeleton } from 'components/skeletons/MonthlyEventSkeleton';
 import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
 
 const HomeMonthlyEventList = () => {
-  const { data: monthlyEvent, isLoading, refetch: refetchMonthlyEvent } = useGetHomeMonthlyEvent();
+  const { data: monthlyEvent, isLoading /*refetch: refetchMonthlyEvent*/ } =
+    useGetHomeMonthlyEvent();
 
   const handleFinish = () => {
     setTimeout(() => {
-      refetchMonthlyEvent();
+      // refetchMonthlyEvent();
+      window.location.reload();
     }, 2000);
   };
 
@@ -26,7 +28,7 @@ const HomeMonthlyEventList = () => {
       )}
       {!isLoading && monthlyEvent && monthlyEvent.result && (
         <HomeList>
-          <HomeListHeader title="매월 진행되는 경품 이벤트" titleIcon={<FireworkIcon />} />
+          <HomeListHeader title="매월 진행되는 경품 이벤트" titleIcon={<ConfettiIcon />} />
           <MonthlyEventCard
             eventId={monthlyEvent.result.eventId}
             eventNm={monthlyEvent.result.eventNm}

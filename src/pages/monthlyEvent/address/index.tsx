@@ -1,7 +1,7 @@
 import { EventUBtn, EventUCheckbox, EventUField, EventUInput } from 'components';
 import { Container, List, ListItem, styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { MonthlyEvent } from 'types';
 import {
@@ -9,12 +9,13 @@ import {
   useGetMyEventAddress,
   useRegisterWinningAddress,
 } from 'queries/useMonthlyEventQuery';
-import { useModal } from 'hooks';
+import { useModal, usePostMessage } from 'hooks';
 import { PostMessageService } from 'services';
 import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { FixedBottomContainer } from 'components/containers/FixedContainer';
 import usePrompt from '../../../hooks/usePrompt';
+import useWindowOpenNavigate from '../../../hooks/useWindowOpenNavigate.hook';
 
 const CheckboxLabel = styled('span')({
   display: 'block',
@@ -24,6 +25,7 @@ const CheckboxLabel = styled('span')({
 
 const Highlight = styled('span')({
   color: eventUColor.blue50,
+  textDecoration: 'underline',
 });
 
 const ButtonWrapper = styled(FixedBottomContainer)(({ theme }) => ({
@@ -41,10 +43,9 @@ const OpenPostButton = styled(EventUBtn)({
   whiteSpace: 'nowrap',
   height: '56px',
   fontFamily: 'Noto Sans KR',
-  fontSize: '16px',
+  fontSize: '14px',
   fontStyle: 'normal',
   fontWeight: 400,
-  lineHeight: '24px',
 });
 
 interface WinningAddressForm extends MonthlyEvent.WinningAddress {
@@ -61,7 +62,11 @@ interface Props {
 
 const MonthlyEventAddress = ({ isEdit }: Props) => {
   const messageService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(messageService);
+
   const navigate = useCustomNavigate();
+  const webNavigate = useNavigate();
+  const { openNavigate } = useWindowOpenNavigate();
   const { applicantId = 0 } = useParams() as unknown as Params;
   const { data: winingAddress } = useGetMyEventAddress(applicantId);
   const { data: myAddress } = useGetMyAddress();
@@ -73,14 +78,16 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
     register,
     handleSubmit,
     clearErrors,
+    trigger,
     formState: { errors },
   } = useForm<WinningAddressForm>({
     mode: 'onSubmit',
     reValidateMode: 'onSubmit',
   });
 
-  const { disabledBlock } = usePrompt({
-    when: isEdit,
+  const [_isEdit, setIsEdit] = useState(isEdit);
+  usePrompt({
+    when: _isEdit,
     okButtonText: '나가기',
     cancelButtonText: '계속 입력하기',
     message: '당첨 정보가 저장되지 않았어요! \n화면을 이탈하면 입력 정보는 사라져요',
@@ -113,7 +120,11 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
       registerAddress
         .mutateAsync(data)
         .then(async response => {
-          disabledBlock();
+          setIsEdit(false);
+          // disabledBlock();
+
+          //firebase analytics매월진행되는 경품이벤트- 당첨 정보 저장 완료 팝업[P6] 발생 시
+          logAnalyticsEvent({ eventName: 'monthlyEvent_view_infosave_popup' });
 
           if (messageService.isWebView) {
             await openAlert({
@@ -124,10 +135,18 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
           } else {
             alert('당첨 정보 입력 완료');
           }
-          messageService.postMessage({ type: 'close-page', payload: {} });
+
+          if (!!winingAddress && !!winingAddress.result.postNum) {
+            messageService.postMessage({ type: 'close-page', payload: {} });
+          } else {
+            setTimeout(() => {
+              webNavigate(`/monthly-event/winning/address/${applicantId}`, { replace: true });
+            }, 500);
+          }
         })
         .catch(async reason => {
-          const errorMsg = reason?.response.data.messages.at(0);
+          console.warn(reason);
+          const errorMsg = reason?.response?.data.messages.at(0);
           if (messageService.isWebView) {
             await openAlert({
               title: [],
@@ -149,20 +168,22 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
         const address = e as CustomEvent<{ mainAddress: string; postNum: number }>;
         setValue('addressMain', address.detail.mainAddress);
         setValue('postNum', String(address.detail.postNum));
+        trigger('addressMain');
+        trigger('postNum');
       },
       { once: true },
     );
   };
 
   const openTerms = (e: any) => {
-    window.open(`/mypage/setting/terms/302003`);
+    openNavigate(`/mypage/setting/terms/302003`);
     e.preventDefault();
   };
 
   const renderCheckboxLabel = () => (
     <CheckboxLabel>
-      이벤트 경품 제공을 위한
-      <Highlight onClick={openTerms}> 제3자 정보제공 동의</Highlight>
+      이벤트 경품 제공을 위한&nbsp;
+      <Highlight onClick={openTerms}>제3자 정보제공 동의</Highlight>
     </CheckboxLabel>
   );
 
@@ -251,14 +272,16 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
             </EventUField>
           </ListItem>
           <ListItem style={{ paddingBottom: 0 }}>
-            <EventUField title="배송지" descLeft={errors.postNum?.message} error={!!errors.postNum}>
+            <EventUField title="배송지">
               {isEdit && (
                 <PostNumFieldWrapper>
                   <EventUInput
-                    {...register('postNum')}
+                    {...register('postNum', {
+                      required: true,
+                    })}
                     placeholder="우편번호"
-                    error={!!errors.addressSub}
-                    style={{ width: '100%' }}
+                    error={!!errors.postNum}
+                    style={{ width: '100%', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
                     disabled
                   />
                   <OpenPostButton buttontype="secondaryFilled" onClick={openDaumPost}>
@@ -269,16 +292,17 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
             </EventUField>
           </ListItem>
           <ListItem style={{ paddingBottom: 0, paddingTop: 0 }}>
-            <EventUField descLeft={errors.addressMain?.message} error={!!errors.addressMain}>
+            <EventUField>
               <EventUInput
                 {...register('addressMain', {
                   onChange: event => {
-                    errors.addressSub && clearErrors('addressSub');
+                    errors.addressMain && clearErrors('addressMain');
                   },
+                  required: true,
                 })}
                 placeholder="‘주소 검색’ 버튼을 눌러주세요"
                 onClick={openDaumPost}
-                error={!!errors.addressSub}
+                error={!!errors.addressMain}
                 disabled
               />
             </EventUField>
@@ -291,20 +315,19 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
                     errors.addressSub && clearErrors('addressSub');
                   },
                   validate: value => {
-                    if (!getValues('addressMain') || !getValues('postNum') || !value) {
-                      return '주소 검색을 통해 입력해주세요';
+                    if (!getValues('addressMain') || !getValues('postNum')) {
+                      return '배송지를 확인해주세요';
                     }
                   },
                 })}
                 disabled={!isEdit}
-                error={!!errors.addressSub}
                 placeholder="상세 주소를 입력해주세요"
                 maxLength={20}
               />
             </EventUField>
           </ListItem>
           {isEdit && (
-            <ListItem>
+            <ListItem style={{ paddingBottom: '80px' }}>
               <EventUField descLeft={errors.isTermsCheck?.message} error={!!errors.isTermsCheck}>
                 <EventUCheckbox
                   label={renderCheckboxLabel()}
@@ -314,7 +337,7 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
                     },
                     validate: value => {
                       if (!value) {
-                        return '제3자 정보제공 동의해주세요.';
+                        return '약관을 확인해주세요';
                       }
                     },
                   })}

@@ -16,6 +16,8 @@ import { ReactComponent as InviteMarker } from 'assets/icons/ico_invite_marker.s
 
 const FriendInvit = () => {
   const messageService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(messageService);
+
   const { data, isSuccess } = useGetMyInviteCode();
   const registerInviteCode = useRegisterInviteCode();
   const { openAlert } = useModal(messageService);
@@ -37,6 +39,9 @@ const FriendInvit = () => {
       .then(async response => {
         console.warn('response :: ', response);
         if (response.code === '000000') {
+          //firebase analytics 추천인 입력 완료 팝업 발생시
+          logAnalyticsEvent({ eventName: 'invite_view_referrercomplete_popup' });
+
           if (messageService.isWebView) {
             await openAlert({
               title: [{ content: '추천인 입력 완료' }],
@@ -71,6 +76,9 @@ const FriendInvit = () => {
       url,
     ].join('\n');
 
+    //firebase analytics 친구초대에서 [초대코드 공유하기] 버튼 클릭
+    logAnalyticsEvent({ eventName: 'invite_click_sharemycode' });
+
     if (messageService.isWebView) {
       await shareSheet({ message });
     }
@@ -93,8 +101,15 @@ const FriendInvit = () => {
     try {
       // data && data.result?.inviteCd && (await navigator.clipboard.writeText(data.result?.inviteCd));
       if (data && data.result?.inviteCd) {
+        //firebase analytics 친구초대에서 내 추천코드[복사하기] 버튼 클릭
+        logAnalyticsEvent({
+          eventName: 'invite_click_copymycode',
+          params: { copied_invite_code: data.result.inviteCd },
+        });
+
         await copyToClipboard(data.result.inviteCd);
       }
+
       openToSnackbar('추천 코드가 복사되었어요');
     } catch (err) {
       console.error(err);
@@ -118,6 +133,15 @@ const FriendInvit = () => {
         setProgress(10);
     }
   }, [isSuccess]);
+
+  //firebase analytics 친구초대 페이지 도달시
+  useEffect(() => {
+    data?.result &&
+      logAnalyticsEvent({
+        eventName: 'invite_view',
+        params: { accepted_invites_count: data?.result?.inviteCnt },
+      });
+  }, [data?.result]);
 
   return (
     <C.Container>

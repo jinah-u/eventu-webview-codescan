@@ -1,5 +1,5 @@
 import { Divider, styled } from '@mui/material';
-import React, { CSSProperties } from 'react';
+import React, { CSSProperties, useEffect, useRef } from 'react';
 
 interface ListTabsProps extends ListTabsWrapperProps {
   activeTab: number;
@@ -74,7 +74,7 @@ const TabBtnItem = ({
     {!isTotal && <TabDivider orientation="vertical" />}
     <TabBtn isActive={isActive} onClick={onClick}>
       {text}
-      {!isTotal && showCnt && !!count && ` ${count}${count > 999 ? '+' : ''}`}
+      {!isTotal && showCnt && !!count && ` ${Math.min(count, 999)}${count > 999 ? '+' : ''}`}
     </TabBtn>
   </>
 );
@@ -86,8 +86,23 @@ const ListTabs = ({
   tabsWrapperStyle,
   onClick,
 }: ListTabsProps) => {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!!scrollRef.current) {
+      const curPosition = scrollRef.current.scrollLeft;
+      const windowWidth = window.innerWidth;
+      const xPosition =
+        (scrollRef.current.scrollWidth / tabInfo.length) *
+          tabInfo.findIndex(el => el.value === activeTab) -
+        windowWidth / 2;
+      if (!curPosition)
+        scrollRef.current?.scrollTo({ top: 0, left: xPosition, behavior: 'smooth' });
+    }
+  }, [activeTab, scrollRef.current]);
+
   return (
-    <ListTabsWrapper tabsWrapperStyle={tabsWrapperStyle}>
+    <ListTabsWrapper tabsWrapperStyle={tabsWrapperStyle} ref={scrollRef}>
       {tabInfo.map(info => (
         <TabBtnItem
           key={info.value}

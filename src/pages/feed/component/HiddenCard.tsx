@@ -3,10 +3,13 @@ import React, { useState } from 'react';
 import DefaultHiddenCard from './DefaultHiddenCard';
 import { Feed } from 'types';
 import LottieHiddenCard from './LottieHiddenCard';
-import usePostMessageHook from '../../../hooks/usePostMessage.hook';
 import { PostMessageService } from '../../../services';
 import { useGetFeedBanner } from '../../../queries/useBannerrQuery';
 import { snackbarStore } from '../../../stores';
+import usePostMessageHook from '../../../hooks/usePostMessage.hook';
+import usePostMessage from '../../../hooks/usePostMessage.hook';
+import useWindowOpenNavigate from '../../../hooks/useWindowOpenNavigate.hook';
+import useLock from '../../../hooks/useLock.hook';
 
 interface HiddenCardProps {
   hiddenCard: Feed.HiddenCardItem;
@@ -24,7 +27,7 @@ const HiddenCardWrapper = styled('div')({
 const HiddenCardContainer = styled('div')({
   display: 'flex',
   alignItems: 'center',
-  height: 'calc((100vw - 16px) * 10 / 9 + 100px)',
+  height: 'calc((100vw - 16px) + 96px)',
   borderRadius: '20px',
   overflow: 'hidden',
   transition: 'transform 0.05s',
@@ -40,12 +43,17 @@ const HiddenCard = ({
   scrollDirection,
   swiperRef,
 }: HiddenCardProps) => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   const [point, setPoint] = useState(0);
   const service = new PostMessageService();
   const { externalBrowser } = usePostMessageHook(service);
   const feedBanner = useGetFeedBanner();
   const { openToSnackbar } = snackbarStore();
   const { id, color, isGavePoint, point: receivePoint } = hiddenCard;
+  const { openNavigate } = useWindowOpenNavigate();
+  const { lock, activeLock } = useLock();
 
   const changeHiddenCardData = (isGetPoint: boolean, point?: number) => {
     const newHiddenCardData = { ...hiddenCardDatas };
@@ -84,11 +92,21 @@ const HiddenCard = ({
   };
 
   const handleMoveToUrl = () => {
-    !isGavePoint &&
+    if (lock) return;
+    activeLock();
+    if (!isGavePoint) {
+      //firebase analytics 히든카드 클릭시
+      logAnalyticsEvent({ eventName: 'feed_click_hiddencard' });
       setTimeout(() => {
         feedBanner.mutateAsync().then(async feedBanner => {
           let toastMsg = '';
           if (feedBanner.result.pointApplyOverYn === 'Y') {
+            //firebase analytics 히든카드 클릭 후 포인트 획득 시
+            logAnalyticsEvent({
+              eventName: 'feed_view_hiddencardpoint',
+              params: { points: feedBanner.result.point },
+            });
+
             setPoint(feedBanner.result.point);
             toastMsg = `히든 카드 발견! ${feedBanner.result.point}P 적립되었어요`;
             changeHiddenCardData(true, feedBanner.result.point);
@@ -97,22 +115,25 @@ const HiddenCard = ({
             changeHiddenCardData(false);
           }
 
-          if (service.isWebView) {
-            await externalBrowser(feedBanner.result.linkUrl);
-          } else {
-            window.open(feedBanner.result.linkUrl);
-          }
-
-          const showToast = () => {
-            if (document.visibilityState === 'visible') {
-              openToSnackbar(toastMsg);
-              document.removeEventListener('visibilitychange', showToast);
+          if (!!feedBanner.result.linkUrl) {
+            if (service.isWebView) {
+              await externalBrowser(feedBanner.result.linkUrl);
+            } else {
+              openNavigate(feedBanner.result.linkUrl);
             }
-          };
-
-          document.addEventListener('visibilitychange', showToast);
+            const showToast = () => {
+              if (document.visibilityState === 'visible') {
+                openToSnackbar(toastMsg);
+                document.removeEventListener('visibilitychange', showToast);
+              }
+            };
+            document.addEventListener('visibilitychange', showToast);
+          } else {
+            openToSnackbar(toastMsg);
+          }
         });
       }, 50);
+    }
   };
 
   return (

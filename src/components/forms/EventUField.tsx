@@ -27,13 +27,20 @@ export const DescBox = styled('div')<StyleProps>(({ theme, light }) => ({
   marginBottom: light ? 12 : 8,
 }));
 export const BottomDescBox = styled('div')<StyleProps>(({ light }) => ({
-  display: 'flex',
-  gap: 8,
+  position: 'relative',
   width: '100%',
-  justifyContent: 'space-between',
-  padding: `0 16px`,
+  padding: '0 16px',
   marginTop: 8,
-  marginBottom: light ? 12 : 8,
+  display: 'flex',
+  flexFlow: 'row nowrap',
+}));
+export const BottomDescLeftBox = styled('div')<StyleProps>(({ light }) => ({
+  display: 'none',
+}));
+export const BottomDescRightBox = styled('div')<StyleProps>(({ light }) => ({
+  position: 'relative',
+  top: 0,
+  right: 0,
 }));
 
 const EventUField = ({
@@ -48,6 +55,8 @@ const EventUField = ({
   correct = false,
   defaultText = false,
 }: PropsWithChildren<EventUFieldProps>) => {
+  const isShowBottomDesc = error || correct || defaultText;
+
   return (
     <EventUFieldBox>
       {title && (
@@ -65,15 +74,19 @@ const EventUField = ({
       )}
       {descTop && <DescBox light={light}>{descTop}</DescBox>}
       {children}
-      <BottomDescBox light={light}>
-        <EventUTypography
-          typographyKey="body2"
-          colorKey={error ? 'red50' : correct ? 'blue50' : 'black40'}>
-          <Collapse in={error || correct || defaultText}>{descLeft}</Collapse>
-        </EventUTypography>
-        <EventUTypography typographyKey="body2" colorKey="black40">
-          {descRight}
-        </EventUTypography>
+      <BottomDescBox style={{ justifyContent: isShowBottomDesc ? 'space-between' : 'flex-end' }}>
+        <BottomDescLeftBox light={light} style={{ display: isShowBottomDesc ? 'block' : 'none' }}>
+          <EventUTypography
+            typographyKey="body2"
+            colorKey={error ? 'red50' : correct ? 'blue50' : 'black40'}>
+            <Collapse in={isShowBottomDesc}>{descLeft}</Collapse>
+          </EventUTypography>
+        </BottomDescLeftBox>
+        <BottomDescRightBox>
+          <EventUTypography typographyKey="body2" colorKey="black40">
+            {descRight}
+          </EventUTypography>
+        </BottomDescRightBox>
       </BottomDescBox>
     </EventUFieldBox>
   );

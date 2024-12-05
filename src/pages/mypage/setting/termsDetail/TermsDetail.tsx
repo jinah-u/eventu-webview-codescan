@@ -1,4 +1,5 @@
 import { styled } from '@mui/material';
+import InnerHtmlContainer from 'components/containers/InnerHtmlContainer';
 import { useModal } from 'hooks';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import useCsQuery from 'queries/useCsQuery';
@@ -8,7 +9,7 @@ import { PostMessageService } from 'services';
 import { CS } from 'types';
 
 const Container = styled('div')`
-  padding: 20px;
+  padding: 0px 20px 20px 20px;
 `;
 const Content = styled('div')``;
 
@@ -42,7 +43,9 @@ const TermsDetailPage = () => {
   return (
     <Container>
       {!!termsDetail.data?.result && (
-        <Content dangerouslySetInnerHTML={{ __html: termsDetail.data.result.termsContent }} />
+        <Content>
+          <InnerHtmlContainer html={termsDetail.data.result.termsContent} />
+        </Content>
       )}
     </Container>
   );

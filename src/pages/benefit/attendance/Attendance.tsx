@@ -5,7 +5,7 @@ import ThisWeekAttendance from './components/ThisWeekAttendance';
 import { ExplainFooter } from 'components';
 import explainFooterText from 'assets/texts/explainFooterText.json';
 import { useEffect } from 'react';
-import { useModal } from 'hooks';
+import { useModal, usePostMessage } from 'hooks';
 import { PostMessageService } from 'services';
 import useAttendanceQuery from 'queries/useAttendanceQuery';
 import ContinualAttendance from './components/ContinualAttendance';
@@ -23,16 +23,26 @@ const HeadBox = styled(C.HeadBox)`
 `;
 
 const Attendance = () => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   const service = new PostMessageService();
   const { openTakePoint } = useModal(service);
   const { informationOfAttendance, setAttendance } = attendanceStore(state => state);
   const { useGetInformationOfAttendance, useRequestTodayOfAttendance } = useAttendanceQuery();
   const { data, isLoading } = useGetInformationOfAttendance(dayjs().unix());
+
+  //firebase analytics 출석체크 페이지 도달시
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'attend_view' });
+  }, []);
+
   useEffect(() => {
     if (data?.result) {
       setAttendance(data.result);
     }
   }, [data]);
+
   const { mutateAsync, isPending } = useRequestTodayOfAttendance();
   const dateRange = () => {
     const today = dayjs();
@@ -45,6 +55,12 @@ const Attendance = () => {
     const { code, result } = await mutateAsync();
     if (code === '000000') {
       if (result) {
+        //firebase analytics 출석체크 완료 페이지 도달 시
+        logAnalyticsEvent({
+          eventName: 'attend_view_completepoint',
+          params: { consecutive_attendance_days: result.attendanceCount },
+        });
+
         setAttendance(result);
         if (result.history) {
           await openTakePoint('attendance', result.history[0].point);

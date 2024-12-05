@@ -18,12 +18,15 @@ import useCsQuery from 'queries/useCsQuery';
 import { useModal } from 'hooks';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
+import { useState } from 'react';
+import useWindowOpenNavigate from '../../../../hooks/useWindowOpenNavigate.hook';
 
 const QnaWritePage = () => {
   const msgService = new PostMessageService();
   const { isWebView } = msgService;
 
   const navigate = useCustomNavigate();
+  const { openNavigate } = useWindowOpenNavigate();
   const { openSelect, openConfirm, openAlert } = useModal(msgService);
 
   const registerQna = useCsQuery.useRegisterQnaQuery();
@@ -82,6 +85,9 @@ const QnaWritePage = () => {
     const firstField = document.getElementsByName(firstFieldName)[0];
     firstField && firstField.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
+
+  // !!! fixme: os 키보드 공통 처리 후 삭제
+  const [isFocusingQuestionContent, setIsFocusingQuestionContent] = useState<boolean>(false);
 
   return (
     <S.Container>
@@ -162,6 +168,13 @@ const QnaWritePage = () => {
                     error={!!error}
                     minRows={3}
                     maxLength={1000}
+                    onFocus={() => {
+                      setIsFocusingQuestionContent(true);
+                    }}
+                    onBlur={() => {
+                      setIsFocusingQuestionContent(false);
+                      field.onBlur();
+                    }}
                   />
                 </EventUField>
               )}
@@ -179,7 +192,7 @@ const QnaWritePage = () => {
                     arrow
                     onClickArrow={ev => {
                       ev.preventDefault();
-                      window.open(
+                      openNavigate(
                         `/mypage/setting/terms/${TERMS_CD.TERM_OF_PRIVACY_QNA_FOR_3RD_PART_TRANSFER}`,
                       );
                     }}
@@ -188,6 +201,11 @@ const QnaWritePage = () => {
               )}
             />
           </S.ContentContainer>
+          <S.Lifter
+            extraHeight={
+              msgService.platform.os === 'android' && isFocusingQuestionContent ? 200 : 0
+            }
+          />
           <S.FooterContainer>
             <EventUBtn type="submit" buttontype="primaryFilled" fullWidth>
               문의하기

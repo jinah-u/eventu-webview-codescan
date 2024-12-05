@@ -139,7 +139,7 @@ const useModal = (service: PostMessageService) => {
       title: [
         { content: '이벤트 응모 완료!' },
         {
-          content: '이벤트U 카카오채널을 통해\n 당첨결과를 알려드릴게요!',
+          content: '이벤트U 카카오 채널을 통해\n 당첨 결과를 알려드릴게요!',
           fontSize: 14,
           fontWeight: 400,
         },
@@ -163,6 +163,20 @@ const useModal = (service: PostMessageService) => {
       btns: [{ title: '확인', btnType: 'primaryFilled' }],
     });
   };
+  const openExpiredContent = async () => {
+    if (service.isWebView) {
+      const result = await openAlert({
+        title: [{ content: '만료된 콘텐츠는 열람이 불가합니다.' }],
+        description: [],
+        btns: [{ title: '확인', btnType: 'primaryFilled' }],
+      });
+
+      return result === 'pressConfirm';
+    } else {
+      window.alert('만료된 콘텐츠는 열람이 불가합니다.');
+      return true;
+    }
+  };
   return {
     openAlert,
     openConfirm,
@@ -175,6 +189,7 @@ const useModal = (service: PostMessageService) => {
     openDatePicker,
     openTakePoint,
     openApplyComplete,
+    openExpiredContent,
   };
 };
 export default useModal;

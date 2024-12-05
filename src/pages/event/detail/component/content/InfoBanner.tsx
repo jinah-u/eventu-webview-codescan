@@ -13,14 +13,15 @@ const S = {
       height: 48px;
     `,
     FireIcon: styled('div')`
-      width: 30px;
-      height: 30px;
+      width: 22px;
+      height: 32px;
     `,
   },
   Containers: {
     InfoBanner: styled('div')`
       position: absolute;
       width: calc(100% - (20px + 20px));
+      min-height: 56px;
       --webkit-transform: translateX(-50%);
       --moz-transform: translateX(-50%);
       --ms-transform: translateX(-50%);
@@ -32,7 +33,7 @@ const S = {
       gap: 12px;
       align-items: center;
       text-align: center;
-      padding: 8px;
+      padding: 8px 24px;
       border-radius: 20px;
       box-shadow: 0px 0px 8px 0px #0000001a;
       background-color: ${({ theme }) => theme.palette.white.main};

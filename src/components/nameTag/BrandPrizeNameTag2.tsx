@@ -14,7 +14,7 @@ const S = {
     whiteSpace: 'nowrap',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
-    maxWidth: 200,
+    maxWidth: 'calc(100vw - 104px)',
   })),
   Container: styled('div')`
     gap: 16px;
@@ -23,16 +23,10 @@ const S = {
   `,
   SubscriptionButton: styled(EventUBtn)`
     width: 100%;
-    gap: 8px;
-    padding: 0px;
-  `,
-
-  SubscriptionActiveButton: styled(EventUBtn)`
+    height: 40px;
     border-radius: 10px;
-    height: 38px;
-    width: 100%;
     gap: 8px;
-    padding: 0px;
+    padding: 0;
     font-family: 'Noto Sans KR';
     font-size: 14px;
     font-style: normal;
@@ -72,10 +66,10 @@ const BrandPrizeNameTag2 = ({
         <AlertIcon />
       </S.SubscriptionButton>
     ) : (
-      <S.SubscriptionActiveButton buttontype="primaryFilled" onClick={onClickButton}>
+      <S.SubscriptionButton buttontype="primaryFilled" onClick={onClickButton}>
         알림 받기
         <AlertIcon />
-      </S.SubscriptionActiveButton>
+      </S.SubscriptionButton>
     )}
   </S.Container>
 );

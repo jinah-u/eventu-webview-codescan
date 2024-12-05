@@ -8,7 +8,7 @@ import searchStore from '../../stores/search.store';
 import { useCheckSession } from 'queries/useMemberQuery';
 
 const SearchContiner = styled('div')<{ isBackColor: boolean }>(({ isBackColor, theme }) => ({
-  minHeight: 'calc(100vh - 102px)',
+  minHeight: isBackColor ? '100vh' : 'calc(100vh - 52px)',
   backgroundColor: isBackColor ? theme.palette.black2.main : 'white',
 }));
 
@@ -17,9 +17,10 @@ const Search = () => {
   useCheckSession(true);
 
   const [searchParams] = useSearchParams();
-  const searchWordParam = searchParams.get('searchWord');
+  const searchWordParam = searchParams.get('searchWord')?.trim();
 
-  const { setInputText, isResearching, resetStates } = searchStore();
+  const { setInputText, isResearching, resetStates, totalEventCnt, totalBrandPrizeCnt } =
+    searchStore();
 
   useEffect(() => {
     if (!searchWordParam) resetStates();
@@ -32,7 +33,10 @@ const Search = () => {
   }, [isResearching, searchWordParam]);
 
   return (
-    <SearchContiner isBackColor={!!searchWordParam && !isResearching}>
+    <SearchContiner
+      isBackColor={
+        !!searchWordParam && !isResearching && (!!totalEventCnt || !!totalBrandPrizeCnt)
+      }>
       <SearchHeader />
       <SearchActive />
       <SearchResult />

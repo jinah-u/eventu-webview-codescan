@@ -4,6 +4,9 @@ import CurrentMemberClass from './components/CurrentMemberClass';
 import BenefitOfMemberClass from './components/BenefitOfMemberClass';
 import usePointQuery from 'queries/usePointQuery';
 import { Divider, Stack } from '@mui/material';
+import { PostMessageService } from 'services';
+import { usePostMessage } from 'hooks';
+import React from 'react';
 
 export interface MemberClassType {
   memberClassId: number;
@@ -67,6 +70,9 @@ export class InformationOfMemberClass implements InformationOfMemberClassInterfa
 }
 
 const MemberClass = () => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   const { useGetInformationOfMemberClass } = usePointQuery();
   const [information, setInformation] = useState<InformationOfMemberClass>(
     new InformationOfMemberClass(0, [
@@ -81,7 +87,7 @@ const MemberClass = () => {
       {
         memberClassId: 2,
         memberClassCode: 2,
-        minRequirementPoint: 500,
+        minRequirementPoint: 5000,
         writeApplyMultiple: 1.1,
         registerDtm: '2021-01-01',
         memberId: 1,
@@ -89,7 +95,7 @@ const MemberClass = () => {
       {
         memberClassId: 3,
         memberClassCode: 3,
-        minRequirementPoint: 2000,
+        minRequirementPoint: 20000,
         writeApplyMultiple: 1.2,
         registerDtm: '2021-01-01',
         memberId: 1,
@@ -97,7 +103,7 @@ const MemberClass = () => {
       {
         memberClassId: 4,
         memberClassCode: 4,
-        minRequirementPoint: 5000,
+        minRequirementPoint: 50000,
         writeApplyMultiple: 1.3,
         registerDtm: '2021-01-01',
         memberId: 1,
@@ -105,7 +111,7 @@ const MemberClass = () => {
       {
         memberClassId: 5,
         memberClassCode: 5,
-        minRequirementPoint: 10000,
+        minRequirementPoint: 100000,
         writeApplyMultiple: 1.4,
         registerDtm: '2021-01-01',
         memberId: 1,
@@ -113,7 +119,7 @@ const MemberClass = () => {
       {
         memberClassId: 6,
         memberClassCode: 6,
-        minRequirementPoint: 30000,
+        minRequirementPoint: 300000,
         writeApplyMultiple: 1.5,
         registerDtm: '2021-01-01',
         memberId: 1,
@@ -121,7 +127,7 @@ const MemberClass = () => {
       {
         memberClassId: 7,
         memberClassCode: 7,
-        minRequirementPoint: 50000,
+        minRequirementPoint: 500000,
         writeApplyMultiple: 1.6,
         registerDtm: '2021-01-01',
         memberId: 1,
@@ -129,7 +135,7 @@ const MemberClass = () => {
       {
         memberClassId: 8,
         memberClassCode: 8,
-        minRequirementPoint: 100000,
+        minRequirementPoint: 1000000,
         writeApplyMultiple: 1.8,
         registerDtm: '2021-01-01',
         memberId: 1,
@@ -137,7 +143,15 @@ const MemberClass = () => {
       {
         memberClassId: 9,
         memberClassCode: 9,
-        minRequirementPoint: 250000,
+        minRequirementPoint: 2500000,
+        writeApplyMultiple: 2.0,
+        registerDtm: '2021-01-01',
+        memberId: 1,
+      },
+      {
+        memberClassId: 10,
+        memberClassCode: 10,
+        minRequirementPoint: 999999999,
         writeApplyMultiple: 2.0,
         registerDtm: '2021-01-01',
         memberId: 1,
@@ -152,6 +166,17 @@ const MemberClass = () => {
       );
     }
   }, [data, isSuccess]);
+
+  //firebase analytics 회원등급 페이지 도달시
+  useEffect(() => {
+    if (data?.result) {
+      logAnalyticsEvent({
+        eventName: 'my_view_grade',
+        params: { achieved_grade: `LV${data?.result?.memberClasses?.[0]?.memberClassCode}` },
+      });
+    }
+  }, [data?.result]);
+
   return (
     <S.Container>
       {information && (

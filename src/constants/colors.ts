@@ -17,6 +17,7 @@ export type EventUColorKey =
   | 'red50'
   | 'green50'
   | 'blue50'
+  | 'brand90'
   | 'brand70'
   | 'brand50'
   | 'brand40'
@@ -54,6 +55,7 @@ export const eventUColor: EventUColors = {
   red50: '#F2373E',
   green50: '#00A256',
   blue50: '#00A3FF',
+  brand90: '#3D0871',
   brand70: '#550B9E',
   brand50: '#7910E1',
   brand40: '#C99FF3',

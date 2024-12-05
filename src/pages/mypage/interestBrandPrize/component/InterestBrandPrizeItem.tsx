@@ -21,7 +21,7 @@ const S = {
   Image: styled('img')`
     width: 60px;
     height: 60px;
-    box-shadow: 0px 0px 4px 0px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.1);
     border-radius: 12px;
   `,
   SubTitle: styled('div')(({ theme }) => ({

@@ -14,16 +14,18 @@ const S = {
     ContentLine1: styled(Container)`
       white-space: pre-wrap;
       word-break: break-word;
+      padding: 0 20px !important;
     `,
     ContentLine2: styled(Container)`
       word-break: break-word;
+      padding: 0 20px !important;
     `,
     ContentLine3: styled(Container)`
       display: flex;
       gap: 8px;
       white-space: nowrap;
       overflow-x: scroll;
-
+      padding: 0 20px !important;
       &::-webkit-scrollbar {
         display: none;
       }

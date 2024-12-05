@@ -529,6 +529,7 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
     MuiButtonBase: {
       defaultProps: {
         disableRipple: true,
+        disableTouchRipple: true,
       },
     },
     MuiButton: {
@@ -541,6 +542,8 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
           ':hover': { boxShadow: 'none' },
         },
         disableElevation: true,
+        disableFocusRipple: true,
+        disableRipple: true,
       },
     },
     // Divider 컴포넌트 설정
@@ -628,7 +631,6 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
           width: '100%',
           minHeight: '280px',
           borderRadius: '20px',
-          padding: '20px',
           boxShadow: '0 0 4px 0 rgba(0,0,0,0.1)',
           display: 'flex',
           flexDirection: 'column',
@@ -641,7 +643,7 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
       styleOverrides: {
         title: {
           ...typographyTheme.typography.subHeadingB,
-          color: colorTheme.palette.black90.main,
+          color: colorTheme.palette.white.main,
         },
         root: { padding: 0 },
       },
@@ -721,7 +723,9 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
     },
     // chip 컴포넌트 설정
     MuiChip: {
-      defaultProps: {},
+      defaultProps: {
+        clickable: false,
+      },
       styleOverrides: {
         root: {
           fontSize: '12px',

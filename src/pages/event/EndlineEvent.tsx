@@ -1,7 +1,7 @@
 import ListTabs from 'components/lists/ListTabs';
 import EventUTypography from 'components/typography/EventUTypography';
 import { styled } from '@mui/material';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SearchService } from 'services/searchService';
 import { Search } from 'types';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -9,13 +9,14 @@ import { EventCard, InfiniteScroll } from '../../components';
 import dayjs from 'dayjs';
 import NoEventContainer from 'components/lists/NoEventContainer';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import BaseBanner from 'components/banners/BaseBanner';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { eventStore } from 'stores';
 import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
-import TopBannerSkeleton from 'components/skeletons/TopBannerSkeleton';
 import { useCheckSession } from 'queries/useMemberQuery';
 import endlineTopBanner from 'assets/images/banners/endline_top_banner.png';
+import { PostMessageService } from 'services';
+import { usePostMessage } from 'hooks';
+import AspectRatioImage from 'components/image/AspectRatioImage';
 
 const EndlineEventContainer = styled('div')(({ theme }) => ({
   minHeight: '100vh',
@@ -37,6 +38,9 @@ const EventItemsWrapper = styled('div')({
 });
 
 const EndlineEvent = () => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   // 로그인 여부 확인
   useCheckSession(true);
 
@@ -53,10 +57,17 @@ const EndlineEvent = () => {
 
   const searchService = new SearchService();
 
+  const listRef = useRef<HTMLDivElement>(null);
+
+  //firebase analytics 이제 곧 사라지는 이벤트(마감임박이벤트) 페이지 도달 시
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'expiringEvent_view_list' });
+  }, []);
+
   // 스크롤 초기화
   useEffect(() => {
-    setTimeout(() => window.scrollTo(0, 0), 0);
-  }, [applyTypeId]);
+    if (listRef.current) listRef.current.scrollIntoView();
+  }, [applyTypeId, listRef]);
 
   // 탭바 제어
   useEffect(() => {
@@ -89,10 +100,11 @@ const EndlineEvent = () => {
       timestamp: timestamp,
       applyTypeId: applyTypeId,
     };
+    const start = pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10;
     return searchService.getInfinitySearchResults({
       ...searchOptions,
-      start: pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10,
-      size: pageParam === 1 ? 20 : 10,
+      start: start,
+      size: pageParam === 1 ? 20 : start === 9990 ? 9 : 10,
     });
   };
 
@@ -105,7 +117,7 @@ const EndlineEvent = () => {
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;
-      const totalPageLength = totalCnt <= 20 ? 1 : Math.ceil(totalCnt / 10);
+      const totalPageLength = totalCnt <= 20 ? 1 : Math.ceil(Math.min(totalCnt, 9999) / 10) - 1;
       if (totalPageLength > pages.length) {
         return pages.length + 1;
       } else {
@@ -114,37 +126,26 @@ const EndlineEvent = () => {
     },
     staleTime: 1000 * 60 * 10,
   });
+
   const { isLoading } = endlineEvents;
+
   const handleClickTab = (applyTypeId: number) => {
     webNavigate(`/event/endline?applyTypeId=${applyTypeId}`);
   };
 
-  const goEventDetailPage = (eventId: number) => {
+  const goEventDetailPage = (eventId: number, eventNm: string) => {
+    //firebase analytics 이제 곧 사라지는 이벤트(마감임박이벤트) 클릭시
+    logAnalyticsEvent({ eventName: 'expiringEvent_click_select', params: { event: eventNm } });
     navigate(`/event/${eventId}`);
   };
 
   return (
-    <EndlineEventContainer>
-      {isLoading ? (
-        <TopBannerSkeleton />
-      ) : (
-        <BaseBanner
-          bannerInfo={[
-            {
-              bannerId: 0,
-              bannerNm: '',
-              bannerTypeCd: '',
-              orderNum: 0,
-              bannerImgUrl: endlineTopBanner,
-            },
-          ]}
-          ratio={{ x: 360, y: 124 }}
-        />
-      )}
+    <EndlineEventContainer ref={listRef}>
+      <AspectRatioImage ratio={{ x: 360, y: 124 }} src={endlineTopBanner} />
       <TitleWrapper>
         <EventUTypography typographyKey="body1B" colorKey="black90">
           <EventUTypography typographyKey="body1B" colorKey="brand50">
-            {endlineEvents.data?.pages[0].total.value || 0}건
+            {Math.min(endlineEvents.data?.pages[0].total.value, 9999) || 0}건
           </EventUTypography>
           이벤트
         </EventUTypography>
@@ -167,10 +168,10 @@ const EndlineEvent = () => {
                         eventNm={eventData.event_nm}
                         participants={eventData.total_apply_member_cnt}
                         eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
-                        prizeList={eventData.keyword_nms?.replace(/[\[\]]/g, '').split(',') || []}
+                        prizeList={eventData.keyword_nms?.slice(1, -1).split('],[') || []}
                         eventApplyType={eventData.apply_type_id}
                         eventApplyPlatform={eventData.apply_platform_id}
-                        onClick={() => goEventDetailPage(eventData.event_id)}
+                        onClick={() => goEventDetailPage(eventData.event_id, eventData.event_nm)}
                       />
                     );
                   })}

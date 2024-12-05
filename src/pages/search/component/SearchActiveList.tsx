@@ -23,6 +23,7 @@ const KeywordLineWrapper = styled('button')({
   display: 'flex',
   alignItems: 'center',
   marginBottom: '16px',
+  width: '100%',
   backgroundColor: 'transparent',
   border: 'none',
 });
@@ -38,23 +39,26 @@ const KeywordText = styled('div')(({ theme }) => ({
   whiteSpace: 'nowrap',
   overflow: 'hidden',
   textOverflow: 'ellipsis',
+  maxWidth: 'calc(100% - 36px)',
 }));
 const HighLight = styled('span')(({ theme }) => ({
   color: theme.palette.brand50.main,
 }));
 
 const KeywordLine = ({ keyword, inputText, onClick }: KeywordLineWrapperProps) => {
-  const prefix = keyword.split(inputText)[0];
-  const suffix = keyword.replace(prefix + inputText, '');
+  const lowerKeyword = keyword.toLowerCase();
+  const lowerInput = inputText.toLowerCase();
+  const startIdx = lowerKeyword.indexOf(lowerInput);
+  const endIdx = startIdx + inputText.length - 1;
 
   return (
     <KeywordLineWrapper onClick={onClick}>
       <IconItem />
-      {keyword.includes(inputText) ? (
+      {startIdx >= 0 ? (
         <KeywordText>
-          {prefix}
-          <HighLight>{inputText}</HighLight>
-          {suffix}
+          {keyword.slice(0, startIdx)}
+          <HighLight>{keyword.slice(startIdx, endIdx + 1)}</HighLight>
+          {keyword.slice(endIdx + 1)}
         </KeywordText>
       ) : (
         <KeywordText>{keyword}</KeywordText>
@@ -67,7 +71,7 @@ const SearchActiveList = ({ matchKeywords, isShow }: SearchActiveListProps) => {
   const navigate = useNavigate();
 
   const [searchParams] = useSearchParams();
-  const searchWordParam = searchParams.get('searchWord');
+  const searchWordParam = searchParams.get('searchWord')?.trim();
   const activeTab = Number(searchParams.get('activeTab')) || 0;
 
   const { inputText, setIsResearching, addRecentKeyword } = searchStore();

@@ -4,27 +4,32 @@ import DateTimeUtils from '../../../utils/dateTimeUtils';
 import event from 'assets/images/pages/notification/event.png';
 import benefit from 'assets/images/pages/notification/benefit.png';
 import notify from 'assets/images/pages/notification/notice.png';
-import { Dispatch } from 'react';
 import dayjs from 'dayjs';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import EmptyContent from '../components/EmptyContent';
-import { useReadNotificationMutation } from '../../../queries/useNotificationQuery';
-interface NotificationListProps {
-  activeTab: Push.NotificationClassification;
-  notifications: Push.PushData[];
-  setNotifications: Dispatch<Push.PushData[]>;
-}
+import {
+  useNotificationInfiniteQuery,
+  useReadNotificationMutation,
+} from '../../../queries/useNotificationQuery';
+import { notificationStore } from '../../../stores/notification.store';
+import { InfiniteScroll } from '../../../components';
+import { useEffect } from 'react';
+import { PostMessageService } from '../../../services';
+import NotificationSkeleton from '../../../components/skeletons/NotificationSkeleton';
+
 interface NotificationListItemProps {
-  updateReadDtm: (notification: Push.PushData) => void;
+  updateReadDtm: (pageIdx: number, notification: Push.PushData) => void;
   notification: Push.PushData;
-  index: number;
+  pageIdx: number;
+  notificationIdx: number;
 }
 const NotificationListContainer = styled('div')(() => ({
   display: 'grid',
 }));
 const NotificationListItemBox = styled('div')<{ isRead: boolean }>(({ theme, isRead = false }) => ({
+  maxWidth: '100vw',
   background: isRead ? theme.palette.black4.main : theme.palette.common.white,
-  padding: '12px 20px',
+  padding: '20px',
   display: 'flex',
   gap: 20,
 }));
@@ -54,6 +59,10 @@ const LeftBox = styled('div')({
 const Keyword = styled('span')(({ theme }) => ({
   ...theme.typography.body3,
   color: theme.palette.black50.main,
+  maxWidth: 120,
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
 }));
 const NotificationTypeWord = styled('span')<{
   notificationType: Push.NotificationType | undefined;
@@ -70,14 +79,17 @@ const DeliveredTime = styled('div')(({ theme }) => ({
   ...theme.typography.number4,
   color: theme.palette.black50.main,
   textAlign: 'right',
-  width: 120,
+  width: 67,
 }));
-const ContentsTitle = styled('span')(({ theme }) => ({
+const ContentsTitle = styled('div')(({ theme }) => ({
   ...theme.typography.body2B,
+  maxWidth: 'calc(100vw - 130px)',
   color: theme.palette.black90.main,
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
   display: '-webkit-box',
-  webkitLineClamp: 2,
-  webkitBoxOrient: 'vertical',
+  '-webkit-line-clamp': '2',
+  '-webkit-box-orient': 'vertical',
 }));
 const transferNotiTypeToString = (notificationType: Push.NotificationType | undefined) => {
   switch (notificationType) {
@@ -100,13 +112,14 @@ const transferNotiTypeToString = (notificationType: Push.NotificationType | unde
 const NotificationListInterestItem = ({
   notification,
   updateReadDtm,
+  pageIdx,
 }: NotificationListItemProps) => {
   const { title, readDtm, notificationIconUrl, keyword, notificationType, deliveredDtm } =
     notification;
   const navigate = useCustomNavigate();
   const handleClick = (notification: Push.PushData) => {
     if (notification) {
-      if (!notification.readDtm) updateReadDtm(notification);
+      if (!notification.readDtm) updateReadDtm(pageIdx, notification);
       if (notification.pageMoveUrl) navigate(notification.pageMoveUrl ?? '/');
     }
   };
@@ -130,12 +143,16 @@ const NotificationListInterestItem = ({
     </NotificationListItemBox>
   );
 };
-const NotificationListNewsItem = ({ notification, updateReadDtm }: NotificationListItemProps) => {
+const NotificationListNewsItem = ({
+  notification,
+  updateReadDtm,
+  pageIdx,
+}: NotificationListItemProps) => {
   const navigate = useCustomNavigate();
-  const { title, readDtm, notificationType, deliveredDtm } = notification;
+  const { title, readDtm, notificationType, deliveredDtm, notificationIconUrl } = notification;
   const handleClick = (notification: Push.PushData) => {
     if (notification) {
-      if (!notification.readDtm) updateReadDtm(notification);
+      if (!notification.readDtm) updateReadDtm(pageIdx, notification);
       if (notification.pageMoveUrl) navigate(notification.pageMoveUrl ?? '/');
     }
   };
@@ -152,7 +169,7 @@ const NotificationListNewsItem = ({ notification, updateReadDtm }: NotificationL
   return (
     <NotificationListItemBox isRead={!!readDtm} onClick={() => handleClick(notification)}>
       <ItemImgBox>
-        <ItemImg src={imgProvider(notificationType)} />
+        <ItemImg src={notificationIconUrl ?? imgProvider(notificationType)} />
       </ItemImgBox>
       <ItemContentsBox>
         <ContentsTopBox>
@@ -166,26 +183,32 @@ const NotificationListNewsItem = ({ notification, updateReadDtm }: NotificationL
     </NotificationListItemBox>
   );
 };
-const NotificationList = ({
-  activeTab,
-  notifications,
-  setNotifications,
-}: NotificationListProps) => {
+const NotificationList = () => {
+  const {
+    notifications: infiniteData,
+    setNotifications,
+    notificationClassification: activeTab,
+  } = notificationStore(state => state);
+  const result = useNotificationInfiniteQuery(activeTab);
+  const { data, isLoading, isSuccess } = result;
+  useEffect(() => {
+    const post = new PostMessageService();
+    post.postMessage({ type: 'notification', payload: {} });
+    if (isSuccess && data) {
+      setNotifications(data);
+    } else {
+      setNotifications({ pages: [], pageParams: [] });
+    }
+  }, [isSuccess]);
+
   const { mutateAsync } = useReadNotificationMutation();
-  const filteredNotifications = (
-    type: Push.NotificationClassification,
-    notifications: Push.PushData[],
-  ) => {
-    return notifications
-      .filter(n => n.notificationClassification === type)
-      .sort((a, b) => dayjs(b.deliveredDtm).diff(dayjs(a.deliveredDtm)));
-  };
-  const updateReadDtm = async (notification: Push.PushData) => {
-    let update = [...notifications];
-    let idx = update.findIndex(push => push.pushId === notification.pushId);
-    if (idx !== -1) {
-      if (!update[idx].readDtm) {
-        update[idx].readDtm = dayjs().toISOString();
+  const updateReadDtm = async (pageIdx: number, notification: Push.PushData) => {
+    let update = { ...infiniteData };
+    let targetPageList = update.pages[pageIdx].list;
+    let targetIdx = targetPageList.findIndex(push => push.pushId === notification.pushId);
+    if (targetIdx !== -1) {
+      if (!targetPageList[targetIdx].readDtm) {
+        targetPageList[targetIdx].readDtm = dayjs().toISOString();
       }
       setNotifications(update);
       await mutateAsync({ pushIds: [notification.pushId] });
@@ -193,28 +216,38 @@ const NotificationList = ({
   };
   return (
     <>
-      {filteredNotifications(activeTab, notifications).length > 0 ? (
-        <NotificationListContainer>
-          {filteredNotifications(activeTab, notifications).map((notification, index) =>
-            activeTab === 'interest' ? (
-              <NotificationListInterestItem
-                key={`interest-${index}`}
-                notification={notification}
-                index={index}
-                updateReadDtm={updateReadDtm}
-              />
-            ) : (
-              <NotificationListNewsItem
-                key={`news-${index}`}
-                notification={notification}
-                index={index}
-                updateReadDtm={updateReadDtm}
-              />
-            ),
-          )}
-        </NotificationListContainer>
+      {isLoading ? (
+        <NotificationSkeleton />
       ) : (
-        <EmptyContent />
+        <InfiniteScroll useInfiniteQueryResult={result}>
+          {data && data.pages[0].pagination.total > 0 ? (
+            <NotificationListContainer>
+              {data.pages.map((page, pageIdx) =>
+                page.list.map((notification, notificationIdx) =>
+                  activeTab === 'interest' ? (
+                    <NotificationListInterestItem
+                      key={`${activeTab}-${pageIdx}-${notificationIdx}`}
+                      updateReadDtm={updateReadDtm}
+                      notification={notification}
+                      pageIdx={pageIdx}
+                      notificationIdx={notificationIdx}
+                    />
+                  ) : (
+                    <NotificationListNewsItem
+                      key={`${activeTab}-${pageIdx}-${notificationIdx}`}
+                      updateReadDtm={updateReadDtm}
+                      notification={notification}
+                      pageIdx={pageIdx}
+                      notificationIdx={notificationIdx}
+                    />
+                  ),
+                ),
+              )}
+            </NotificationListContainer>
+          ) : (
+            <EmptyContent activeTab={activeTab} />
+          )}
+        </InfiniteScroll>
       )}
     </>
   );

@@ -9,6 +9,9 @@ import dayjs from 'dayjs';
 import { useEffect } from 'react';
 import NotificationSkeleton from '../../../../components/skeletons/NotificationSkeleton';
 import WinningEmptyState from './WinningEmptyState';
+import { PostMessageService } from 'services';
+import { usePostMessage } from 'hooks';
+import useWindowOpenNavigate from '../../../../hooks/useWindowOpenNavigate.hook';
 
 const WinningHistoryContainer = styled(Container)`
   position: absolute;
@@ -43,7 +46,8 @@ const ProductImage = styled('img')`
   height: 72px;
   overflow: hidden;
   border-radius: 20px;
-  box-shadow: 0px 0px 4px 0px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
 `;
 
 const WinningDtm = styled('span')`
@@ -51,45 +55,76 @@ const WinningDtm = styled('span')`
   font-family: 'Noto Sans KR';
   font-size: 12px;
   font-style: normal;
-  font-weight: 700;
+  font-weight: 400;
   line-height: 18px;
 `;
 
-const ProductNm = styled('span')`
+const ProductNm = styled('div')`
   overflow: hidden;
   color: ${eventUColor.black90};
   font-family: 'Noto Sans KR';
-  text-overflow: ellipsis;
-  white-space: nowrap;
   font-size: 14px;
   font-style: normal;
   font-weight: 700;
   line-height: 24px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  height: 50px;
+  white-space: normal;
 `;
 
 const ProductWrapper = styled(Box)`
   display: flex;
   flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
 `;
 
 const ProductList = styled(List)`
   padding-top: 88px;
+  display: flex;
+  flex-flow: column;
 `;
 
 const ProductListItem = styled(ListItem)`
+  padding: 20px;
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: flex-start;
   gap: 20px;
-  align-items: flex-start;
+`;
+
+const NewLabel = styled('span')`
+  :after {
+    content: 'NEW';
+    padding-left: 4px;
+    color: ${eventUColor.blue50};
+    font-family: 'Noto Sans KR';
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 18px;
+  }
 `;
 
 const WinningList = () => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   const { data, isLoading } = useGetDrawingWiningList();
   const confirmWining = useConfirmDrawingWining();
+  const { openNavigate } = useWindowOpenNavigate();
 
   const handleClickItem = (winingId: number) => {
-    window.open(`/benefit/drawing/winning/${winingId}`);
+    openNavigate(`/benefit/drawing/winning/${winingId}`);
   };
 
   useEffect(() => {
+    //firebase analytics 행운경품 당첨 이력 페이지 도달시
+    logAnalyticsEvent({ eventName: 'luckydraw_view_winhistory' });
+
     confirmWining.mutate();
   }, []);
 
@@ -108,7 +143,10 @@ const WinningList = () => {
           <ProductListItem key={item.winingId} onClick={() => handleClickItem(item.winingId)}>
             <ProductImage src={item.productImgUrl} />
             <ProductWrapper>
-              <WinningDtm>당첨일자 {dayjs.unix(item.registerDtm).format('YYYY/MM/DD')}</WinningDtm>
+              <WinningDtm>
+                당첨일자 {dayjs.unix(item.registerDtm).format('YYYY/MM/DD')}
+                {!item.confirmDtm && <NewLabel />}
+              </WinningDtm>
               <ProductNm>{item.drawingNm}</ProductNm>
             </ProductWrapper>
           </ProductListItem>

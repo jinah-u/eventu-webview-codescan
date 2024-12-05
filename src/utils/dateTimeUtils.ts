@@ -16,6 +16,7 @@ interface DateTimeUtils {
   today(): dayjs.Dayjs;
   YYYYMMDD(date: dayjs.Dayjs | string | number): string;
   dashedYYYYMMDD(date: dayjs.Dayjs | string | number): string;
+  slashYYMMDD(date: dayjs.Dayjs | string | number): string;
   HHMMSS(date: dayjs.Dayjs | string | number): string;
   toZero(date: Dayjs): Dayjs;
   toDayYYYYMMDD(): string;
@@ -58,6 +59,12 @@ const dateTimeUtils: DateTimeUtils = {
     return date.format('YYYY.MM.DD');
   },
   dashedYYYYMMDD(date: Dayjs | string | number) {
+    if (typeof date === 'string') date = dayjs(date);
+    else if (typeof date === 'number') date = dayjs.unix(date);
+
+    return date.format('YYYY-MM-DD');
+  },
+  slashYYMMDD(date: Dayjs | string | number) {
     if (typeof date === 'string') date = dayjs(date);
     else if (typeof date === 'number') date = dayjs.unix(date);
 

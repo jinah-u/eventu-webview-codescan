@@ -18,7 +18,7 @@ const SearchNoDataContainer = styled('div')<Search.IsShowProps>(({ isShow }) => 
   display: isShow ? 'block' : 'none',
   marginTop: '52px',
   padding: '20px 20px 0',
-  height: 'calc(100vh - 52px)',
+  // height: 'calc(100vh - 52px)',
   backgroundColor: 'white',
 }));
 const NoResultImgWrapper = styled('div')<{ isWithText: boolean }>(({ isWithText }) => ({
@@ -27,13 +27,13 @@ const NoResultImgWrapper = styled('div')<{ isWithText: boolean }>(({ isWithText 
   alignItems: 'center',
   height: isWithText ? '152px' : '165px',
 }));
-const NoResultImg = styled('img')({ width: '180px', height: '122px' });
+const NoResultImg = styled('img')({ width: '120px', height: '120px' });
 const NoResultText = styled('div')(({ theme }) => ({
-  ...theme.typography.subHeading,
+  ...theme.typography.number3,
   marginBottom: '32px',
   textAlign: 'center',
-  lineHeight: '32px',
-  color: theme.palette.black80.main,
+  lineHeight: '24px',
+  color: theme.palette.black40.main,
 }));
 
 const NoResultItem = ({ noSearchResult }: NoResultItemProps) => (

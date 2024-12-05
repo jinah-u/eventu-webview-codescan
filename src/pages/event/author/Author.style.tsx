@@ -7,13 +7,16 @@ export const Container = styled('div')`
   flex-direction: column;
   height: 100vh;
   background-color: ${eventUColor.black2};
+  padding: 20px;
+  gap: 32px;
 `;
 
 export const ProfileContainer = styled('div')`
-  padding: 20px;
+  padding: 12px 16px;
   display: flex;
   gap: 14px;
-  flex-direction: column;
+  border-radius: 16px;
+  box-shadow: 0 0 4px 0px rgba(0, 0, 0, 0.1);
   background-color: ${eventUColor.white};
 `;
 
@@ -28,14 +31,19 @@ export const ProfileImg = styled('img')({
 export const ProfileRow = styled('div')`
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
   justify-content: space-between;
+  overflow: hidden;
 `;
 
-export const ProfileName = styled('span')`
+export const ProfileName = styled('p')`
   font-weight: 700;
   font-size: 16px;
   width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 0;
+  padding: 0;
 `;
 
 export const ProfileBtn = styled(EventUChip)`
@@ -93,5 +101,5 @@ export const SubTitle = styled('div')`
   font-style: normal;
   font-weight: 700;
   line-height: 32px; /* 177.778% */
-  padding: 20px;
+  margin-bottom: 12px;
 `;

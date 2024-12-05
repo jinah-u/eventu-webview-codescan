@@ -3,7 +3,7 @@ import { ItemImg } from './todayOfMission.style';
 import TodayOfMissionPrimary from './components/TodayOfMissionPrimary';
 import MissionListItem, { MissionListItemProps } from './components/MissionListItem';
 import { useEffect, useState } from 'react';
-import { useModal } from 'hooks';
+import { useModal, usePostMessage } from 'hooks';
 import { PostMessageService } from 'services';
 import attendance from 'assets/images/pages/benefit/item_attendance.png';
 import eventApply from 'assets/images/pages/benefit/item_event_apply.png';
@@ -17,6 +17,8 @@ import { Message } from '../../../types';
 type MissionList = Omit<MissionListItemProps, 'isPending'>[];
 const TodayOfMission = () => {
   const service = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(service);
+
   const { useGetInformationOfMission, useRequestMissionReward } = useMissionQuery();
   const { informationOfMission, setInformationOfMission } = missionStore(state => state);
   const { openTakePoint } = useModal(service);
@@ -76,6 +78,12 @@ const TodayOfMission = () => {
       }),
     );
   }, [informationOfMission]);
+
+  //firebase analytics 오늘의 미션 페이지 도달시
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'dailyMission_view_list' });
+  }, []);
+
   const navigate = useCustomNavigate();
   const handleComplete = async (index: number) => {
     if (isInfoPending || isPending) {
@@ -86,12 +94,18 @@ const TodayOfMission = () => {
       console.log('이동');
       switch (index) {
         case 0:
+          //firebase analytics 오늘의 미션에서 [출석하기] 버튼 클릭시
+          logAnalyticsEvent({ eventName: 'dailyMission_click_attend' });
           navigate('/benefit/attendance');
           break;
         case 1:
+          //firebase analytics 오늘의 미션에서 [이벤트 참여하기] 버튼 클릭시
+          logAnalyticsEvent({ eventName: 'dailyMission_click_event' });
           navigate('/event');
           break;
         case 2:
+          //firebase analytics 오늘의 미션에서 [피드 구경하기] 버튼 클릭시
+          logAnalyticsEvent({ eventName: 'dailyMission_click_feed' });
           navigate('/feed');
           break;
       }
@@ -100,6 +114,21 @@ const TodayOfMission = () => {
     const { code, result } = await mutateAsync({ pointTypeCode: pointTypeCode + index });
     if (code === '000000') {
       if (result) {
+        switch (index) {
+          case 0:
+            //firebase analytics 오늘의 미션에서 [출석하기] 버튼 클릭시
+            logAnalyticsEvent({ eventName: 'dailyMission_click_attend' });
+            break;
+          case 1:
+            //firebase analytics 오늘의 미션에서 [이벤트 참여하기] 버튼 클릭시
+            logAnalyticsEvent({ eventName: 'dailyMission_click_event' });
+            break;
+          case 2:
+            //firebase analytics 오늘의 미션에서 [피드 구경하기] 버튼 클릭시
+            logAnalyticsEvent({ eventName: 'dailyMission_click_feed' });
+            break;
+        }
+
         if (result.history) {
           const txt: Message.ToastEvent = {
             text: `미션 완료! ${result.history[0].point}P 적립되었어요`,
@@ -128,6 +157,9 @@ const TodayOfMission = () => {
       if (result) {
         setInformationOfMission(result);
         if (result.history) {
+          //firebase analytics 오늘의 미션 완료 팝업 발생시
+          logAnalyticsEvent({ eventName: 'dailyMission_view_complete_popup' });
+
           await openTakePoint('missionAllComplete', result.history[0].point);
         }
       }

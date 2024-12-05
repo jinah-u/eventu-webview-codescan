@@ -13,7 +13,8 @@ namespace AppStorage {
     | 'eventLink'
     | 'tempSave'
     | 'popularTotal'
-    | 'todayExpirePoint';
+    | 'todayExpirePoint'
+    | 'marketing-popup';
   export type StorageEventType = 'set' | 'get' | 'remove' | 'clear' | 'temp-save';
 
   export interface Request {

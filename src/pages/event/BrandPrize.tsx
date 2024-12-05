@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SearchService } from 'services/searchService';
 import { Search } from 'types';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -7,11 +7,13 @@ import { InfiniteScroll } from 'components';
 import { styled } from '@mui/material';
 import BrandPrizeItem from 'components/lists/brandPrizeList/BrandPrizeItem';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import BaseBanner from 'components/banners/BaseBanner';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { eventStore } from 'stores';
 import { useCheckSession } from 'queries/useMemberQuery';
 import BrandPrizeSkeleton from 'components/skeletons/BrandPrizeSkeleton';
+import { PostMessageService } from 'services';
+import { usePostMessage } from 'hooks';
+import BrandPrizeTopBanner from 'components/banners/BrandPrizeTopBanner';
 
 const BrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -29,6 +31,9 @@ const BrandPrizeItemsWrapper = styled('div')({
 });
 
 const BrandPrize = () => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   useCheckSession(true);
 
   const [searchParams] = useSearchParams();
@@ -44,10 +49,17 @@ const BrandPrize = () => {
 
   const searchService = new SearchService();
 
+  const listRef = useRef<HTMLDivElement>(null);
+
+  //firebase analytics 경품별 이벤트 페이지 조회 시
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'eventBygift_view' });
+  }, []);
+
   // 스크롤 초기화
   useEffect(() => {
-    setTimeout(() => window.scrollTo(0, 0), 0);
-  }, [categoryId]);
+    if (listRef.current) listRef.current.scrollIntoView();
+  }, [categoryId, listRef]);
 
   // 탭바 제어
   useEffect(() => {
@@ -102,19 +114,8 @@ const BrandPrize = () => {
   };
 
   return (
-    <BrandPrizeContainer>
-      <BaseBanner
-        bannerInfo={[
-          {
-            bannerId: 0,
-            bannerNm: '',
-            bannerTypeCd: '',
-            orderNum: 0,
-            bannerImgUrl: 'https://dev-bimg.eventu.co.kr/images/banner/temp/temp2.png', // TODO
-          },
-        ]}
-        ratio={{ x: 360, y: 124 }}
-      />
+    <BrandPrizeContainer ref={listRef}>
+      <BrandPrizeTopBanner />
       <ListTabs activeTab={categoryId} tabInfo={tabInfo} onClick={handleClickTab} />
       {isLoading ? (
         <BrandPrizeSkeleton />

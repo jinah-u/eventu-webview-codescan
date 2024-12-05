@@ -1,6 +1,7 @@
 import { BenefitHomeMenuItem } from './Benefit';
 import * as S from './home.style';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
+
 const HomeListItem = ({ icon, description, path }: BenefitHomeMenuItem) => {
   const navigate = useCustomNavigate();
   return (

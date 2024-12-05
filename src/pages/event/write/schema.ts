@@ -57,7 +57,7 @@ export const applyUrlApiSchema = yup.string().test(async (value, ctx) => {
       return ctx.createError({ message: '주소와 동일한 중복 이벤트가 있어요' });
     }
   } catch (ex: any) {
-    return ctx.createError({ message: ex.message });
+    return ctx.createError({ type: 'network-error', message: '네트워크 에러가 발생했습니다' });
   }
 
   return true;
@@ -70,11 +70,15 @@ export const banWordApiSchema = yup.string().test(async (value, ctx) => {
   }
 
   const { validateEvent } = new BanWordService();
-  const result = await validateEvent(value);
-  if (result.length > 0) {
-    return ctx.createError({
-      message: `입력할 수 없는 단어가 포함되었어요 (${result[0].word}) `,
-    });
+  try {
+    const result = await validateEvent(value);
+    if (result.length > 0) {
+      return ctx.createError({
+        message: `입력할 수 없는 단어가 포함되었어요 (${result[0].word}) `,
+      });
+    }
+  } catch (ex: any) {
+    return ctx.createError({ type: 'network-error', message: '네트워크 에러가 발생했습니다' });
   }
 
   return true;
@@ -148,7 +152,7 @@ export const detailFormStep2Schema = yup.object({
 // 상세폼 스탭3
 export const detailFormStep3Schema = yup.object({
   keyword: keywordControlSchema
-    .test('category-is-not-selected', '카테고리를 입력해주세요', ({ candidate, candidateList }) => {
+    .test('category-is-not-selected', '경품 카테고리를 선택해주세요', ({ candidateList }) => {
       if (candidateList?.length === 0) return true;
     })
     .test(

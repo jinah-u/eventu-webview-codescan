@@ -1,5 +1,5 @@
 import { styled } from '@mui/material';
-import { useForm } from 'react-hook-form';
+import { FieldErrors, useForm } from 'react-hook-form';
 import emptyProfile from 'assets/images/empty/empty_profile.png';
 import { ReactComponent as PenIconSvg } from 'assets/icons/ico_pen.svg';
 import { eventUColor } from 'constants/colors';
@@ -91,6 +91,7 @@ const NicknameInput = styled(EventUInput)({
     border: 'none',
     outline: 'none',
   },
+  borderRadius: 0,
 });
 
 const ProfileForm = styled('form')`
@@ -124,6 +125,10 @@ const MyProfile = () => {
   const [profileImageBase64, setProfileImageBase64] = useState<string | null>(null);
   const [availableNickname, setAvailableNickname] = useState<boolean>(false);
   const [defaultImgYn, setDefaultImgYn] = useState<'N' | 'Y'>('N');
+  const [isModify, setIsModify] = useState(
+    !!(availableNickname || profileImageBase64 || defaultImgYn === 'Y'),
+  );
+
   const {
     getValues,
     register,
@@ -135,6 +140,7 @@ const MyProfile = () => {
     watch,
   } = useForm<NicknameForm>({
     mode: 'onChange',
+    shouldFocusError: false,
     defaultValues: {
       nickname: '',
       file: undefined,
@@ -147,12 +153,21 @@ const MyProfile = () => {
       defaultImgYn === 'Y',
   });
 
-  const koreanRegex = /^[가-힣]+$/;
-  const englishRegex = /^[A-Za-z]+$/;
-  const numericRegex = /^[0-9]+$/;
-  const alphanumericRegex = /[A-Za-z0-9]/;
+  const regexps = {
+    korean: /^[가-힣]{2,10}$/,
+    english: /^[A-Za-z]{6,12}$/,
+    numeric: /^[0-9]{6,12}$/,
+    alphaNumeric: /^[A-Za-z0-9]{6,12}$/,
+    hasKoreanAndAlphaNumeric: /^(?=.*[가-힣])(?!^[가-힣]{11,}$)[가-힣A-Za-z0-9]{2,12}$/,
+  };
+  const validateNickname = (nickname: string) => {
+    const isValid = Object.values(regexps)
+      .map(exp => exp.test(nickname))
+      .some(isValid => isValid);
 
-  const isModify = !!(availableNickname || profileImageBase64 || defaultImgYn === 'Y');
+    if (!isValid) return '사용불가한 닉네임이에요';
+  };
+
   const handleDuplicatedNickname = () => {
     const nickname = getValues('nickname');
     checkNickname
@@ -173,6 +188,7 @@ const MyProfile = () => {
         } else {
           openToSnackbar('사용 가능한 닉네임이에요');
           setAvailableNickname(true);
+          setIsModify(true);
         }
       })
       .catch(reason => {
@@ -246,25 +262,8 @@ const MyProfile = () => {
           }
         } else {
           const errorMsg = response.messages.at(0) || '일시적인 에러가 발생했습니다.';
+          setIsModify(false);
           openToSnackbar(errorMsg);
-          /*if (postMessageService.isWebView) {
-
-            await openAlert({
-              title: [],
-              description: [
-                {
-                  content: errorMsg,
-                  fontSize: '18px',
-                  color: eventUColor.black90,
-                  fontFamily: 'Noto Sans KR',
-                  fontWeight: '700',
-                },
-              ],
-              btns: [{ title: '확인', btnType: 'primaryFilled' }],
-            });
-          } else {
-            alert(errorMsg);
-          }*/
         }
       })
       .catch(async reason => {
@@ -278,7 +277,15 @@ const MyProfile = () => {
         } else {
           alert(errorMsg);
         }
+
+        setIsModify(false);
       });
+  };
+
+  const onSubmitInvalid = (errors: FieldErrors<NicknameForm>) => {
+    const firstFieldName = Object.keys(errors as object)[0] as keyof NicknameForm;
+    const message = errors[firstFieldName].message || '';
+    openToSnackbar(message);
   };
 
   const handleCrop = async () => {
@@ -289,6 +296,7 @@ const MyProfile = () => {
     setValue('file', imgFile);
     // setValue('defaultImgYn', 'N');
     setDefaultImgYn('N');
+    setIsModify(true);
   };
 
   const handleDefaultProfile = () => {
@@ -297,10 +305,11 @@ const MyProfile = () => {
     setValue('file', undefined);
     // setValue('defaultImgYn', 'Y');
     setDefaultImgYn('Y');
+    setIsModify(true);
   };
 
   const handleSelectPhoto = () => {
-    if (profileImageBase64 || sessionData?.profileImgUrl) {
+    if (defaultImgYn === 'N') {
       // setIsOpenModal(true);
       postMessageService.postMessage({ type: 'profile-image', payload: {} });
       window.eventTarget.addEventListener(
@@ -325,53 +334,10 @@ const MyProfile = () => {
   };
 
   const handleOpenProfileIamge = (url: string) => {
+    if (defaultImgYn === 'Y') {
+      return;
+    }
     url && postMessageService.postMessage({ type: 'open-image', payload: { url: url } });
-  };
-
-  const handleValidateNickname = (nickname: string) => {
-    const checkRegx = /^[a-zA-Z0-9가-힣]{2,12}$/;
-
-    const size = nickname.length;
-    let _isValid = true;
-
-    if (koreanRegex.test(nickname)) {
-      if (size < 2 || size > 10) {
-        _isValid = false;
-      }
-    }
-
-    if (englishRegex.test(nickname)) {
-      if (size < 6 || size > 12) {
-        _isValid = false;
-      }
-    }
-
-    if (koreanRegex.test(nickname) && alphanumericRegex.test(nickname)) {
-      if (size < 6 || size > 12) {
-        _isValid = false;
-      }
-    }
-
-    if (numericRegex.test(nickname)) {
-      if (size < 6 || size > 12) {
-        _isValid = false;
-      }
-    }
-
-    if (alphanumericRegex.test(nickname)) {
-      if (size < 6 || size > 12) {
-        _isValid = false;
-      }
-    }
-
-    if (!checkRegx.test(nickname)) {
-      _isValid = false;
-    }
-
-    if (!_isValid) {
-      return '사용불가한 닉네임이에요';
-    }
-    return undefined;
   };
 
   useEffect(() => {
@@ -398,7 +364,7 @@ const MyProfile = () => {
           <PenIcon />
         </ImageEditButton>
       </ProfileWrapper>
-      <ProfileForm onSubmit={handleSubmit(onSubmit)}>
+      <ProfileForm onSubmit={handleSubmit(onSubmit, onSubmitInvalid)}>
         <input type="hidden" {...register('file')} />
         <EventUField
           title=""
@@ -412,11 +378,14 @@ const MyProfile = () => {
             inputComponent={
               <NicknameInput
                 {...register('nickname', {
-                  required: '닉네임을 입력해주세요.',
-                  validate: handleValidateNickname,
+                  required: '사용불가한 닉네임이에요',
+                  validate: validateNickname,
+                  onChange: () => {
+                    setIsModify(false);
+                  },
                 })}
                 placeholder="닉네임을 입력해주세요."
-                maxLength={koreanRegex.test(watch('nickname')) ? 10 : 12}
+                maxLength={regexps.korean.test(watch('nickname')) ? 10 : 12}
                 error={!!errors.nickname}
               />
             }
