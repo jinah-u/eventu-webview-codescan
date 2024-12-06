@@ -18,12 +18,12 @@ const HomeEventPrizeListContainer = styled('div')({
 });
 const ListContents = styled('div')({
   position: 'relative',
-  top: '-2px',
   display: 'flex',
+  top: '-2px',
   gap: 10,
   overflow: 'scroll',
   '-ms-overflow-style': 'none',
-  paddingLeft: 20,
+  padding: '2px 20px 0 20px',
   scrollbarWidth: 'none',
   '::-webkit-scrollbar': {
     display: 'none',
