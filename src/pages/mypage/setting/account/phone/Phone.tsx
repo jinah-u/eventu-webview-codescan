@@ -50,10 +50,11 @@ const AccountPhone = () => {
     const regex = /^(\d{0,3})(\S{0,4})(\d{0,4})$/;
     return str.replace(regex, (_, $1, $2, $3) => [$1, $2, $3].join('-'));
   };
-  const { locking } = useLock();
+  const { lock, activeLock } = useLock();
 
   const onSubmit = async (data: AccountPhoneForm) => {
-    locking();
+    if (lock) return;
+    activeLock();
     setIsCheck(false);
     passPhone.mutateAsync().then(response => {
       messageService.postMessage({

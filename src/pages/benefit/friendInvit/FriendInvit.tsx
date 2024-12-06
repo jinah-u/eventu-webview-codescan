@@ -25,7 +25,7 @@ const FriendInvit = () => {
   const { shareSheet } = usePostMessage(messageService);
   const { openToSnackbar } = snackbarStore();
   const [progress, setProgress] = useState(10);
-  const { locking } = useLock();
+  const { lock, activeLock } = useLock();
 
   const {
     register,
@@ -36,7 +36,8 @@ const FriendInvit = () => {
   });
 
   const onRegisterInviteCode = (data: Member.InviteCodeRequest) => {
-    locking();
+    if (lock) return;
+    activeLock(3000);
     registerInviteCode
       .mutateAsync(data.inviteCd)
       .then(async response => {
@@ -67,7 +68,8 @@ const FriendInvit = () => {
   };
 
   const openShareSheet = async () => {
-    locking();
+    if (lock) return;
+    activeLock();
     const url = `${process.env.REACT_APP_DEEPLINK_SERVICE_URL}/benefit/invite`;
     const message = [
       `[당첨] 1,000원 포인트 지급완료!`,

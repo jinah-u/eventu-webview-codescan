@@ -4,20 +4,14 @@ const useLock = () => {
   const lockTime = 1500;
   const [lock, setLock] = useState<boolean>(false);
 
-  const activeLock = () => {
+  const activeLock = (time?: number) => {
     setLock(true);
-    setTimeout(() => setLock(false), lockTime);
-  };
-
-  const locking = () => {
-    if (lock) return;
-    activeLock();
+    setTimeout(() => setLock(false), time ?? lockTime);
   };
 
   return {
     lock,
     activeLock,
-    locking,
   };
 };
 

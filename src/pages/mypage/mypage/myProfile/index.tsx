@@ -168,10 +168,11 @@ const MyProfile = () => {
 
     if (!isValid) return '사용불가한 닉네임이에요';
   };
-  const { locking } = useLock();
+  const { lock, activeLock } = useLock();
 
   const handleDuplicatedNickname = () => {
-    locking();
+    if (lock) return;
+    activeLock();
     const nickname = getValues('nickname');
     checkNickname
       .mutateAsync(nickname)
@@ -200,7 +201,8 @@ const MyProfile = () => {
   };
 
   const onSubmit = async (data: NicknameForm) => {
-    locking();
+    if (lock) return;
+    activeLock();
     const requestParam: Member.ModifyProfile = {
       nickname: data.nickname === sessionData?.nickname ? '' : data.nickname,
       profileFileId: undefined,
@@ -313,7 +315,8 @@ const MyProfile = () => {
   };
 
   const handleSelectPhoto = () => {
-    locking();
+    if (lock) return;
+    activeLock();
     if (defaultImgYn === 'N') {
       // setIsOpenModal(true);
       postMessageService.postMessage({ type: 'profile-image', payload: {} });
@@ -339,7 +342,8 @@ const MyProfile = () => {
   };
 
   const handleOpenProfileIamge = (url: string) => {
-    locking();
+    if (lock) return;
+    activeLock();
     if (defaultImgYn === 'Y') {
       return;
     }
