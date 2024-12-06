@@ -9,9 +9,15 @@ const useLock = () => {
     setTimeout(() => setLock(false), lockTime);
   };
 
+  const locking = () => {
+    if (lock) return;
+    activeLock();
+  };
+
   return {
     lock,
     activeLock,
+    locking,
   };
 };
 

@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { eventUColor } from '../../../../../constants/colors';
 import { PostMessageService } from '../../../../../services';
 import { useModal, usePostMessage } from '../../../../../hooks';
+import useLock from '../../../../../hooks/useLock.hook';
 
 const InputPhone = styled(EventUInput)`
   &:disabled {
@@ -49,8 +50,10 @@ const AccountPhone = () => {
     const regex = /^(\d{0,3})(\S{0,4})(\d{0,4})$/;
     return str.replace(regex, (_, $1, $2, $3) => [$1, $2, $3].join('-'));
   };
+  const { locking } = useLock();
 
   const onSubmit = async (data: AccountPhoneForm) => {
+    locking();
     setIsCheck(false);
     passPhone.mutateAsync().then(response => {
       messageService.postMessage({

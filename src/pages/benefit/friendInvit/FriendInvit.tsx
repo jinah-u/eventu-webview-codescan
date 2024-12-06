@@ -13,6 +13,7 @@ import { snackbarStore } from 'stores';
 import { useEffect, useState } from 'react';
 import { LinearProgress } from '@mui/material';
 import { ReactComponent as InviteMarker } from 'assets/icons/ico_invite_marker.svg';
+import useLock from '../../../hooks/useLock.hook';
 
 const FriendInvit = () => {
   const messageService = new PostMessageService();
@@ -24,6 +25,7 @@ const FriendInvit = () => {
   const { shareSheet } = usePostMessage(messageService);
   const { openToSnackbar } = snackbarStore();
   const [progress, setProgress] = useState(10);
+  const { locking } = useLock();
 
   const {
     register,
@@ -34,6 +36,7 @@ const FriendInvit = () => {
   });
 
   const onRegisterInviteCode = (data: Member.InviteCodeRequest) => {
+    locking();
     registerInviteCode
       .mutateAsync(data.inviteCd)
       .then(async response => {
@@ -64,6 +67,7 @@ const FriendInvit = () => {
   };
 
   const openShareSheet = async () => {
+    locking();
     const url = `${process.env.REACT_APP_DEEPLINK_SERVICE_URL}/benefit/invite`;
     const message = [
       `[당첨] 1,000원 포인트 지급완료!`,
