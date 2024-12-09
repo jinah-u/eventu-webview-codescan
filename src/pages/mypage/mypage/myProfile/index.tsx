@@ -311,7 +311,7 @@ const MyProfile = () => {
     setValue('file', undefined);
     // setValue('defaultImgYn', 'Y');
     setDefaultImgYn('Y');
-    setIsModify(true);
+    setIsModify(!!sessionData?.profileImgUrl);
   };
 
   const handleSelectPhoto = () => {
@@ -332,6 +332,7 @@ const MyProfile = () => {
             const imgFile = fileUtils.convertBase64ToFile(base64, 'myProfile');
             setValue('file', imgFile);
             setDefaultImgYn('N');
+            setIsModify(true);
           }
         },
         { once: true },
