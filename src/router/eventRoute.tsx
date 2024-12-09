@@ -1,13 +1,20 @@
-import { Event, EventDetail, EventReport, EventWriteApplyUrl, EventWriteDetail } from 'pages';
-import EndlineEvent from '../pages/event/EndlineEvent';
-import BrandPrize from '../pages/event/BrandPrize';
-import BrandPrizeDetail from '../pages/event/BrandPrizeDetail';
-import ApplyTypeEvent from '../pages/event/ApplyTypeEvent';
-import PopularBrandPrize from '../pages/event/PopularBrandPrize';
-import PopularBrandPrizeTotal from '../pages/event/PopularBrandPrizeTotal';
-import AuthorProfile from '../pages/event/author/Author';
+import {
+  Event,
+  EventDetail,
+  EventReport,
+  EventWriteApplyUrl,
+  EventWriteDetail,
+  EndlineEvent,
+  ApplyTypeEvent,
+  AuthorReport,
+  AuthorProfile,
+  PopularBrandPrizeTotal,
+  BrandPrizeDetail,
+  PopularBrandPrize,
+  BrandPrize,
+} from 'pages';
+
 import { CustomRouteObject } from './rootRouter';
-import AuthorReport from '../pages/event/author/report/Report';
 
 const eventRoute: CustomRouteObject = {
   path: 'event',

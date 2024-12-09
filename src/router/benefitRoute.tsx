@@ -5,10 +5,10 @@ import {
   FriendInvit,
   Magazine,
   MagazineDetail,
-} from 'pages/benefit';
-import Drawing from 'pages/benefit/drawing/Drawing';
-import WinningList from '../pages/benefit/drawing/winning/WinningList';
-import WinningDetail from '../pages/benefit/drawing/winning/WinningDetail';
+  Drawing,
+  WinningList,
+  WinningDetail,
+} from 'pages';
 import { CustomRouteObject } from './rootRouter';
 
 const benefitRoute: CustomRouteObject = {

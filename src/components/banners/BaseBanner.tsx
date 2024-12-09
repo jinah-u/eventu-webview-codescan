@@ -81,6 +81,7 @@ const BaseBanner = ({
                       });
                     info.linkUrl && handleClick(info.linkUrl);
                   }}
+                  alt={info.bannerNm}
                 />
               </SwiperSlide>
             ))}
@@ -91,7 +92,7 @@ const BaseBanner = ({
             )}
           </Swiper>
         ))}
-      {!bannerInfo && <S.Image ratio={ratio} isLoading />}
+      {!bannerInfo && <S.Image ratio={ratio} isLoading alt={'로딩중인 이미지'} />}
     </S.Container>
   );
 };
