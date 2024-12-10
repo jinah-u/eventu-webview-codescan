@@ -51,12 +51,15 @@ const BrandPrize = () => {
   const navigate = useCustomNavigate();
   const webNavigate = useNavigate();
 
+  const { keywordCategories } = eventStore();
+
   const categoryId = Number(searchParams.get('categoryId')) || 0;
+  const categoryNm = !!categoryId
+    ? keywordCategories.find(el => el.keywordCategoryId === categoryId)?.keywordCategoryNm
+    : '전체';
 
   const [tabInfo, setTabInfo] = useState<Search.TabInfoItem[]>([{ text: '전체', value: 0 }]);
   const [timestamp] = useState<number>(Date.now());
-
-  const { keywordCategories } = eventStore();
 
   const searchService = new SearchService();
 
@@ -128,14 +131,16 @@ const BrandPrize = () => {
     <BrandPrizeContainer ref={listRef}>
       <BrandPrizeTopBanner />
       <ListTabs activeTab={categoryId} tabInfo={tabInfo} onClick={handleClickTab} />
-      <TitleWrapper>
-        <EventUTypography typographyKey="subHeadingB" colorKey="black90">
-          {session?.result?.nickname} 님을 위한
-          <br />
-          전체 이벤트{' '}
-          <TitleCount>{Math.min(brandPrizes.data?.pages[0].total.value, 9999) || 0}건</TitleCount>
-        </EventUTypography>
-      </TitleWrapper>
+      {session?.result?.nickname && (
+        <TitleWrapper>
+          <EventUTypography typographyKey="subHeadingB" colorKey="black90">
+            {session?.result?.nickname} 님을 위한
+            <br />
+            {categoryNm} 이벤트{' '}
+            <TitleCount>{Math.min(brandPrizes.data?.pages[0].total.value, 9999) || 0}건</TitleCount>
+          </EventUTypography>
+        </TitleWrapper>
+      )}
       {isLoading ? (
         <div style={{ marginTop: '20px' }}>
           <BrandPrizeSkeleton />
