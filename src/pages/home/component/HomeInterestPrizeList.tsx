@@ -14,18 +14,19 @@ import { usePostMessage } from 'hooks';
 
 const S = {
   Content: styled('div')(() => ({
+    position: 'relative',
     display: 'flex',
+    top: '-2px',
     gap: 10,
     overflow: 'scroll',
     '-ms-overflow-style': 'none',
-    paddingTop: 2,
     scrollbarWidth: 'none',
     '::-webkit-scrollbar': {
       display: 'none',
     },
     alignItems: 'center',
     minHeight: 126,
-    paddingLeft: 20,
+    padding: '2px 20px 0 20px',
   })),
 
   EmptyLayer: styled('div')(() => ({

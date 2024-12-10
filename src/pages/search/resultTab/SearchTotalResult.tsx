@@ -12,7 +12,6 @@ import { eventStore } from 'stores';
 
 interface SearchTotalResultProps {
   handleClickTab: (activeTab: number) => void;
-  isPending: boolean;
 }
 
 const SearchResultListContainer = styled('div')({
@@ -54,14 +53,19 @@ const DivideLine = styled(Divider)({
   borderBottomWidth: 'medium',
 });
 
-const SearchTotalResult = ({ handleClickTab, isPending }: SearchTotalResultProps) => {
+const SearchTotalResult = ({ handleClickTab }: SearchTotalResultProps) => {
   const navigate = useCustomNavigate();
 
   const [searchParams] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord')?.trim();
 
-  const { totalBrandPrizeResults, totalEventResults, totalBrandPrizeCnt, totalEventCnt } =
-    searchStore();
+  const {
+    totalBrandPrizeResults,
+    totalEventResults,
+    totalBrandPrizeCnt,
+    totalEventCnt,
+    isLoading,
+  } = searchStore();
   const { keywordCategories } = eventStore();
 
   const handleClickViewMoreBtn = (value: number) => {
@@ -80,7 +84,7 @@ const SearchTotalResult = ({ handleClickTab, isPending }: SearchTotalResultProps
     <>
       <SearchResultListContainer style={{ paddingTop: '16px' }}>
         <ResultTitle>브랜드/경품</ResultTitle>
-        {isPending ? (
+        {isLoading ? (
           <SearchBrandSkeleton />
         ) : (
           <>
@@ -119,7 +123,7 @@ const SearchTotalResult = ({ handleClickTab, isPending }: SearchTotalResultProps
       {totalBrandPrizeCnt > 0 && totalEventCnt > 0 && <DivideLine />}
       <SearchResultListContainer>
         <ResultTitle>이벤트</ResultTitle>
-        {isPending ? (
+        {isLoading ? (
           <EventCardListSkeleton listSize={2} isSearch />
         ) : (
           <>

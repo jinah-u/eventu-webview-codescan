@@ -23,7 +23,8 @@ const SearchActive = () => {
 
   useEffect(() => {
     const trimText = inputText.trim();
-    !!trimText && handleMatchKeywords(trimText);
+    if (!!trimText) handleMatchKeywords(trimText);
+    else setMatchKeywords([]);
   }, [inputText]);
 
   const handleMatchKeywords = (inputText: string) =>

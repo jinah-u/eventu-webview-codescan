@@ -14,6 +14,7 @@ import { useEffect, useState } from 'react';
 import { LinearProgress } from '@mui/material';
 import { ReactComponent as InviteMarker } from 'assets/icons/ico_invite_marker.svg';
 import { useParams } from 'react-router-dom';
+import useLock from '../../../hooks/useLock.hook';
 
 const FriendInvit = () => {
   const messageService = new PostMessageService();
@@ -26,6 +27,7 @@ const FriendInvit = () => {
   const [progress, setProgress] = useState(10);
   const params = useParams();
   const recommenderInviteCd = params.inviteCd || '';
+  const { lock, activeLock } = useLock();
 
   const {
     register,
@@ -39,6 +41,8 @@ const FriendInvit = () => {
   });
 
   const onRegisterInviteCode = (data: Member.InviteCodeRequest) => {
+    if (lock) return;
+    activeLock(3000);
     registerInviteCode
       .mutateAsync(data.inviteCd)
       .then(async response => {
@@ -69,6 +73,8 @@ const FriendInvit = () => {
   };
 
   const openShareSheet = async () => {
+    if (lock) return;
+    activeLock();
     const url = `${process.env.REACT_APP_DEEPLINK_SERVICE_URL}/benefit/invite/${data.result?.inviteCd}`;
     const message = [
       `[당첨] 1,000원 포인트 지급완료!`,
