@@ -47,6 +47,9 @@ const TitleWrapper = styled('div')({
   padding: '0px 20px 20px',
   height: '64px',
 });
+const TitleCount = styled('span')(({ theme }) => ({
+  color: theme.palette.brand50.main,
+}));
 const EventListWrapper = styled('div')({
   padding: '0 20px 65px',
 });
@@ -223,10 +226,10 @@ const PopularBrandPrize = () => {
       </>
       <DivideLine />
       <TitleWrapper>
-        <EventUTypography typographyKey="body1B" colorKey="black90">
-          <EventUTypography typographyKey="body1B" colorKey="brand50">
+        <EventUTypography typographyKey="subHeadingB" colorKey="black90">
+          <TitleCount>
             {Math.min(popularBrandPrizeEvents.data?.pages[0].total.value, 9999) || 0}건
-          </EventUTypography>{' '}
+          </TitleCount>{' '}
           이벤트
         </EventUTypography>
       </TitleWrapper>
