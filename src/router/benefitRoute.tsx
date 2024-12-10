@@ -68,6 +68,19 @@ const benefitRoute: CustomRouteObject = {
       },
     },
     {
+      path: 'invite/:inviteCd',
+      element: <FriendInvit />,
+      routeEvent: {
+        path: '/benefit/invite/:inviteCd',
+        title: '친구 초대',
+        eventType: 'push',
+        direction: 'left',
+        leftBtn: { type: 'back' },
+        isHeader: true,
+        isBottomTab: false,
+      },
+    },
+    {
       path: 'magazine',
       element: <Magazine />,
       routeEvent: {
