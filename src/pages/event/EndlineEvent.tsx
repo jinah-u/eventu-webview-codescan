@@ -28,6 +28,9 @@ const TitleWrapper = styled('div')({
   padding: '16px 20px 7px',
   height: '55px',
 });
+const TitleCount = styled('span')(({ theme }) => ({
+  color: theme.palette.brand50.main,
+}));
 const EventListWrapper = styled('div')({
   padding: '7px 20px 24px',
 });
@@ -143,10 +146,8 @@ const EndlineEvent = () => {
     <EndlineEventContainer ref={listRef}>
       <AspectRatioImage ratio={{ x: 360, y: 124 }} src={endlineTopBanner} />
       <TitleWrapper>
-        <EventUTypography typographyKey="body1B" colorKey="black90">
-          <EventUTypography typographyKey="body1B" colorKey="brand50">
-            {Math.min(endlineEvents.data?.pages[0].total.value, 9999) || 0}건
-          </EventUTypography>
+        <EventUTypography typographyKey="subHeadingB" colorKey="black90">
+          <TitleCount>{Math.min(endlineEvents.data?.pages[0].total.value, 9999) || 0}건</TitleCount>{' '}
           이벤트
         </EventUTypography>
       </TitleWrapper>
