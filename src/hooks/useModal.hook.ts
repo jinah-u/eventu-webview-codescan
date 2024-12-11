@@ -138,11 +138,11 @@ const useModal = (service: PostMessageService) => {
       modalType: 'apply-complete',
       title: [
         { content: '이벤트 응모 완료!' },
-        {
+        /*{
           content: '이벤트U 카카오 채널을 통해\n 당첨 결과를 알려드릴게요!',
           fontSize: 14,
           fontWeight: 400,
-        },
+        },*/
       ],
       description: [
         {
