@@ -26,6 +26,7 @@ const SearchResult = () => {
     setTotalEventCnt,
     timestamp,
     setTimestamp,
+    isLoading,
     setIsLoading,
     readyToSearch,
   } = searchStore();
@@ -106,7 +107,7 @@ const SearchResult = () => {
   return (
     <SearchResultContainer isShow={!!searchWordParam && !isResearching}>
       {/* 검색결과없음 */}
-      <SearchNoData noSearchResult isShow={!!searchWordParam && !isSearchResult} />
+      <SearchNoData noSearchResult isShow={!!searchWordParam && !isSearchResult && !isLoading} />
       {/* 결과목록화면 */}
       <SearchResultSelector isShow={!!searchWordParam && isSearchResult} />
     </SearchResultContainer>
