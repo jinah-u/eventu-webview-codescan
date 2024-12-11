@@ -22,12 +22,13 @@ const BrandPrizeContainer = styled('div')(({ theme }) => ({
 const TitleWrapper = styled('div')({
   display: 'flex',
   alignItems: 'center',
+  marginTop: '8px',
   padding: '0 20px 0',
   height: '55px',
+  lineHeight: '32px',
 });
-const TitleCount = styled('span')(({ theme }) => ({
-  color: theme.palette.brand50.main,
-  fontSize: '24px',
+const BlackText = styled('span')(({ theme }) => ({
+  color: theme.palette.black100.main,
 }));
 const BrandPrizeListWrapper = styled(InfiniteScroll)({
   padding: '20px 20px 30px',
@@ -60,6 +61,7 @@ const BrandPrize = () => {
 
   const [tabInfo, setTabInfo] = useState<Search.TabInfoItem[]>([{ text: '전체', value: 0 }]);
   const [timestamp] = useState<number>(Date.now());
+  const [nickname, setNickname] = useState('');
 
   const searchService = new SearchService();
 
@@ -69,6 +71,12 @@ const BrandPrize = () => {
   useEffect(() => {
     logAnalyticsEvent({ eventName: 'eventBygift_view' });
   }, []);
+
+  // 닉네임 기록
+  useEffect(() => {
+    const newNickname = session?.result?.nickname;
+    if (!!newNickname && newNickname !== nickname) setNickname(newNickname);
+  }, [session?.result?.nickname]);
 
   // 스크롤 초기화
   useEffect(() => {
@@ -131,13 +139,14 @@ const BrandPrize = () => {
     <BrandPrizeContainer ref={listRef}>
       <BrandPrizeTopBanner />
       <ListTabs activeTab={categoryId} tabInfo={tabInfo} onClick={handleClickTab} />
-      {session?.result?.nickname && (
+      {!!nickname && (
         <TitleWrapper>
-          <EventUTypography typographyKey="subHeadingB" colorKey="black90">
-            {session?.result?.nickname} 님을 위한
+          <EventUTypography typographyKey="body3B" colorKey="black90">
+            <BlackText>{nickname}</BlackText> 님을 위한 <BlackText>{categoryNm}</BlackText> 이벤트
             <br />
-            {categoryNm} 이벤트{' '}
-            <TitleCount>{Math.min(brandPrizes.data?.pages[0].total.value, 9999) || 0}건</TitleCount>
+            <EventUTypography typographyKey="subHeadingB" colorKey="brand50">
+              {Math.min(brandPrizes.data?.pages[0].total.value, 9999) || 0}건
+            </EventUTypography>
           </EventUTypography>
         </TitleWrapper>
       )}
