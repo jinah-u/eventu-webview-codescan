@@ -125,7 +125,7 @@ const MyProfile = () => {
   const { openCropBase64 } = useImgCrop(postMessageService);
   const [profileImageBase64, setProfileImageBase64] = useState<string | null>(null);
   const [availableNickname, setAvailableNickname] = useState<boolean>(false);
-  const [defaultImgYn, setDefaultImgYn] = useState<'N' | 'Y'>('Y');
+  const [defaultImgYn, setDefaultImgYn] = useState<'N' | 'Y'>('N');
   const [isModify, setIsModify] = useState(
     !!(availableNickname || profileImageBase64 || defaultImgYn === 'Y'),
   );
