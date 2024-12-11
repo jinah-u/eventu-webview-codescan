@@ -1,3 +1,28 @@
+# [1.1.0](https://github.com/datauniverse-lab/eventu-webview/compare/v1.0.1...v1.1.0) (2024-12-11)
+
+
+### Bug Fixes
+
+* **event:** 문구 카테고리 변경 ([89224ec](https://github.com/datauniverse-lab/eventu-webview/commit/89224ec0704d45500ef4ac59011426b3f894c83a))
+* gzip 텍스트 압축 설정 추가 deploy ([ca69d9d](https://github.com/datauniverse-lab/eventu-webview/commit/ca69d9d108b1462af34f554e45e504a9495099e8))
+* gzip 텍스트 압축 설정 추가 deploy ([a80488a](https://github.com/datauniverse-lab/eventu-webview/commit/a80488a28fb638ce9d442313d8d786049a21e7b3))
+* http2 on; 구문으로 변경, deploy ([2f59e88](https://github.com/datauniverse-lab/eventu-webview/commit/2f59e8820667b2be96fea4e9da52e9843c74c6c7))
+* **mypage:** 프로필 저장버튼 조건 변경 ([749b917](https://github.com/datauniverse-lab/eventu-webview/commit/749b91777864fcaea163db85a99e6e2fae2c76e3))
+* **mypage:** 프로필 저장버튼 조건 변경 ([#220](https://github.com/datauniverse-lab/eventu-webview/issues/220)) ([d6f9d44](https://github.com/datauniverse-lab/eventu-webview/commit/d6f9d4465a84d76e5e46f0f48f2776bf66245f64))
+* router에 lazy 적용 deploy ([1cde906](https://github.com/datauniverse-lab/eventu-webview/commit/1cde906035bacd8c9efedb4ad69cb9aff2826438))
+* **search:** 9시 새로고침, 검색 결과 ([38948a7](https://github.com/datauniverse-lab/eventu-webview/commit/38948a74578861b74dc8ce58b75aa689d11fd472))
+* **search:** 9시 새로고침, 검색 결과 ([#219](https://github.com/datauniverse-lab/eventu-webview/issues/219)) ([ede37d2](https://github.com/datauniverse-lab/eventu-webview/commit/ede37d2ea5d6542f98c3395fa8f1876814748261))
+* **style:** 가로 리스트 맨끝 여백 ([b05acb6](https://github.com/datauniverse-lab/eventu-webview/commit/b05acb6211b53bd5d42b45ddbe5b99f15fa2c2ba))
+* 경품 이벤트 유의사항 문구 수정 ([6b76406](https://github.com/datauniverse-lab/eventu-webview/commit/6b7640656f09ca99e0447a788edd3d11b2a79c63))
+* 친구초대 코드 유지 [deploy] ([6b498d0](https://github.com/datauniverse-lab/eventu-webview/commit/6b498d036a7c64eba9d44bf3c85b1369c57ac540))
+
+
+### Features
+
+* **search:** hotfix 브랜드/경품 이벤트수 추가 ([2e97d6b](https://github.com/datauniverse-lab/eventu-webview/commit/2e97d6b5240caf70c6608bd37df95127f5c6ff89))
+* **search:** hotfix 브랜드/경품 이벤트수 추가 ([#221](https://github.com/datauniverse-lab/eventu-webview/issues/221)) ([c9918bb](https://github.com/datauniverse-lab/eventu-webview/commit/c9918bbbae28439ac7cbdd053fab902fee5ca9d7))
+* 개발기 ngix http2 테스트 [deploy] ([5e734d2](https://github.com/datauniverse-lab/eventu-webview/commit/5e734d278b98f5e76475cf6e9881dd67d61d3d5c))
+
 ## [1.0.1](https://github.com/datauniverse-lab/eventu-webview/compare/v1.0.0...v1.0.1) (2024-12-05)
 
 
