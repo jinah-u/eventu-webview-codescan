@@ -5,10 +5,10 @@ import {
   FriendInvit,
   Magazine,
   MagazineDetail,
-} from 'pages/benefit';
-import Drawing from 'pages/benefit/drawing/Drawing';
-import WinningList from '../pages/benefit/drawing/winning/WinningList';
-import WinningDetail from '../pages/benefit/drawing/winning/WinningDetail';
+  Drawing,
+  WinningList,
+  WinningDetail,
+} from 'pages';
 import { CustomRouteObject } from './rootRouter';
 
 const benefitRoute: CustomRouteObject = {
@@ -59,6 +59,19 @@ const benefitRoute: CustomRouteObject = {
       element: <FriendInvit />,
       routeEvent: {
         path: '/benefit/invite',
+        title: '친구 초대',
+        eventType: 'push',
+        direction: 'left',
+        leftBtn: { type: 'back' },
+        isHeader: true,
+        isBottomTab: false,
+      },
+    },
+    {
+      path: 'invite/:inviteCd',
+      element: <FriendInvit />,
+      routeEvent: {
+        path: '/benefit/invite/:inviteCd',
         title: '친구 초대',
         eventType: 'push',
         direction: 'left',

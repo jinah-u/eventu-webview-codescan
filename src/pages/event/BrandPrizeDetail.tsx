@@ -32,6 +32,9 @@ const TitleWrapper = styled('div')({
   padding: '12px 20px 20px',
   height: '64px',
 });
+const TitleCount = styled('span')(({ theme }) => ({
+  color: theme.palette.brand50.main,
+}));
 const EventListWrapper = styled('div')({
   padding: '0 20px 24px',
 });
@@ -214,43 +217,41 @@ const BrandPrizeDetail = () => {
         </NameTagWrapper>
         <EventListContainer>
           <ListTabs activeTab={applyTypeId} tabInfo={tabInfo} onClick={handleClickTab} />
+          <TitleWrapper>
+            <EventUTypography typographyKey="subHeadingB" colorKey="black90">
+              <TitleCount>
+                {Math.min(brandPrizeEvents.data?.pages[0].total.value, 9999) || 0}건
+              </TitleCount>{' '}
+              이벤트
+            </EventUTypography>
+          </TitleWrapper>
           {isLoading ? (
             <EventCardListSkeleton />
           ) : (
             <InfiniteScroll useInfiniteQueryResult={brandPrizeEvents}>
               {brandPrizeEvents.data?.pages[0].total.value > 0 ? (
-                <>
-                  <TitleWrapper>
-                    <EventUTypography typographyKey="body1B" colorKey="black90">
-                      <EventUTypography typographyKey="body1B" colorKey="brand50">
-                        {Math.min(brandPrizeEvents.data?.pages[0].total.value, 9999) || 0}건
-                      </EventUTypography>{' '}
-                      이벤트
-                    </EventUTypography>
-                  </TitleWrapper>
-                  <EventListWrapper>
-                    {brandPrizeEvents.data?.pages.map((group: any, index: number) => (
-                      <EventItemsWrapper key={index}>
-                        {group.hits.map((el: any) => {
-                          const eventData = el._source;
-                          return (
-                            <EventCard
-                              key={eventData.event_id}
-                              image={eventData.thumbnail_img_url}
-                              eventNm={eventData.event_nm}
-                              participants={eventData.total_apply_member_cnt}
-                              eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
-                              prizeList={eventData.keyword_nms?.slice(1, -1).split('],[') || []}
-                              eventApplyType={eventData.apply_type_id}
-                              eventApplyPlatform={eventData.apply_platform_id}
-                              onClick={() => goEventDetailPage(eventData.event_id)}
-                            />
-                          );
-                        })}
-                      </EventItemsWrapper>
-                    ))}
-                  </EventListWrapper>
-                </>
+                <EventListWrapper>
+                  {brandPrizeEvents.data?.pages.map((group: any, index: number) => (
+                    <EventItemsWrapper key={index}>
+                      {group.hits.map((el: any) => {
+                        const eventData = el._source;
+                        return (
+                          <EventCard
+                            key={eventData.event_id}
+                            image={eventData.thumbnail_img_url}
+                            eventNm={eventData.event_nm}
+                            participants={eventData.total_apply_member_cnt}
+                            eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
+                            prizeList={eventData.keyword_nms?.slice(1, -1).split('],[') || []}
+                            eventApplyType={eventData.apply_type_id}
+                            eventApplyPlatform={eventData.apply_platform_id}
+                            onClick={() => goEventDetailPage(eventData.event_id)}
+                          />
+                        );
+                      })}
+                    </EventItemsWrapper>
+                  ))}
+                </EventListWrapper>
               ) : (
                 <NoEventContainer minusHeight={190} />
               )}

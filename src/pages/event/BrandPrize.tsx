@@ -14,9 +14,20 @@ import BrandPrizeSkeleton from 'components/skeletons/BrandPrizeSkeleton';
 import { PostMessageService } from 'services';
 import { usePostMessage } from 'hooks';
 import BrandPrizeTopBanner from 'components/banners/BrandPrizeTopBanner';
+import EventUTypography from '../../components/typography/EventUTypography';
 
 const BrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
+}));
+const TitleWrapper = styled('div')({
+  display: 'flex',
+  alignItems: 'center',
+  padding: '0 20px 0',
+  height: '55px',
+});
+const TitleCount = styled('span')(({ theme }) => ({
+  color: theme.palette.brand50.main,
+  fontSize: '24px',
 }));
 const BrandPrizeListWrapper = styled(InfiniteScroll)({
   padding: '20px 20px 30px',
@@ -34,18 +45,21 @@ const BrandPrize = () => {
   const msgService = new PostMessageService();
   const { logAnalyticsEvent } = usePostMessage(msgService);
 
-  useCheckSession(true);
+  const { data: session } = useCheckSession(true);
 
   const [searchParams] = useSearchParams();
   const navigate = useCustomNavigate();
   const webNavigate = useNavigate();
 
+  const { keywordCategories } = eventStore();
+
   const categoryId = Number(searchParams.get('categoryId')) || 0;
+  const categoryNm = !!categoryId
+    ? keywordCategories.find(el => el.keywordCategoryId === categoryId)?.keywordCategoryNm
+    : '전체';
 
   const [tabInfo, setTabInfo] = useState<Search.TabInfoItem[]>([{ text: '전체', value: 0 }]);
   const [timestamp] = useState<number>(Date.now());
-
-  const { keywordCategories } = eventStore();
 
   const searchService = new SearchService();
 
@@ -117,8 +131,20 @@ const BrandPrize = () => {
     <BrandPrizeContainer ref={listRef}>
       <BrandPrizeTopBanner />
       <ListTabs activeTab={categoryId} tabInfo={tabInfo} onClick={handleClickTab} />
+      {session?.result?.nickname && (
+        <TitleWrapper>
+          <EventUTypography typographyKey="subHeadingB" colorKey="black90">
+            {session?.result?.nickname} 님을 위한
+            <br />
+            {categoryNm} 이벤트{' '}
+            <TitleCount>{Math.min(brandPrizes.data?.pages[0].total.value, 9999) || 0}건</TitleCount>
+          </EventUTypography>
+        </TitleWrapper>
+      )}
       {isLoading ? (
-        <BrandPrizeSkeleton />
+        <div style={{ marginTop: '20px' }}>
+          <BrandPrizeSkeleton />
+        </div>
       ) : (
         <BrandPrizeListWrapper useInfiniteQueryResult={brandPrizes}>
           {brandPrizes.data?.pages.map((group: any, index: number) => (

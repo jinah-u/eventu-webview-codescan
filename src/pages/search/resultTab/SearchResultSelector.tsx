@@ -8,9 +8,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import ListTabs from '../../../components/lists/ListTabs';
 import searchStore from '../../../stores/search.store';
 
-interface SearchResultSelectorProps extends Search.IsShowProps {
-  isPending: boolean;
-}
+interface SearchResultSelectorProps extends Search.IsShowProps {}
 
 const SearchResultSelectorContainer = styled('div')<Search.IsShowProps>(({ isShow }) => ({
   display: isShow ? 'block' : 'none',
@@ -24,14 +22,14 @@ const ResultsContainer = styled('div')({
   overflow: 'scroll',
 });
 
-const SearchResultSelector = ({ isShow, isPending }: SearchResultSelectorProps) => {
+const SearchResultSelector = ({ isShow }: SearchResultSelectorProps) => {
   const [searchParams] = useSearchParams();
   const webNavigate = useNavigate();
 
   const searchWordParam = searchParams.get('searchWord')?.trim();
   const activeTab = Number(searchParams.get('activeTab')) || 0;
 
-  const { totalBrandPrizeCnt, totalEventCnt } = searchStore();
+  const { totalBrandPrizeCnt, totalEventCnt, isLoading } = searchStore();
 
   const tabInfo = [
     { text: '전체', value: 0 },
@@ -46,12 +44,12 @@ const SearchResultSelector = ({ isShow, isPending }: SearchResultSelectorProps) 
   }, [activeTab, listRef]);
 
   useEffect(() => {
-    if (!isPending) {
+    if (!isLoading) {
       const initialActiveTab =
         !totalBrandPrizeCnt || !totalEventCnt ? (!totalBrandPrizeCnt ? 2 : 1) : 0;
       if (!!searchWordParam) handleClickTab(activeTab || initialActiveTab);
     }
-  }, [isPending]);
+  }, [isLoading]);
 
   const handleClickTab = (activeTab: number) => {
     webNavigate(`/search?searchWord=${searchWordParam}&activeTab=${activeTab}`);
@@ -67,9 +65,7 @@ const SearchResultSelector = ({ isShow, isPending }: SearchResultSelectorProps) 
         tabsWrapperStyle={{ position: 'relative', margin: 'auto', top: '52px' }}
       />
       <ResultsContainer ref={listRef}>
-        {activeTab === 0 && (
-          <SearchTotalResult handleClickTab={handleClickTab} isPending={isPending} />
-        )}
+        {activeTab === 0 && <SearchTotalResult handleClickTab={handleClickTab} />}
         {activeTab === 1 && <SearchKeywordResult />}
         {activeTab === 2 && <SearchEventResult />}
       </ResultsContainer>

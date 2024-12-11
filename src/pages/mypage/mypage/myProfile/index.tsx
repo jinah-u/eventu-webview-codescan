@@ -20,6 +20,7 @@ import { useModal } from 'hooks';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import usePrompt from 'hooks/usePrompt';
 import { snackbarStore } from '../../../../stores';
+import useLock from '../../../../hooks/useLock.hook';
 
 const Container = styled('div')`
   display: flex;
@@ -167,8 +168,11 @@ const MyProfile = () => {
 
     if (!isValid) return '사용불가한 닉네임이에요';
   };
+  const { lock, activeLock } = useLock();
 
   const handleDuplicatedNickname = () => {
+    if (lock) return;
+    activeLock();
     const nickname = getValues('nickname');
     checkNickname
       .mutateAsync(nickname)
@@ -197,6 +201,8 @@ const MyProfile = () => {
   };
 
   const onSubmit = async (data: NicknameForm) => {
+    if (lock) return;
+    activeLock();
     const requestParam: Member.ModifyProfile = {
       nickname: data.nickname === sessionData?.nickname ? '' : data.nickname,
       profileFileId: undefined,
@@ -305,10 +311,12 @@ const MyProfile = () => {
     setValue('file', undefined);
     // setValue('defaultImgYn', 'Y');
     setDefaultImgYn('Y');
-    setIsModify(true);
+    setIsModify(!!sessionData?.profileImgUrl);
   };
 
   const handleSelectPhoto = () => {
+    if (lock) return;
+    activeLock();
     if (defaultImgYn === 'N') {
       // setIsOpenModal(true);
       postMessageService.postMessage({ type: 'profile-image', payload: {} });
@@ -324,6 +332,7 @@ const MyProfile = () => {
             const imgFile = fileUtils.convertBase64ToFile(base64, 'myProfile');
             setValue('file', imgFile);
             setDefaultImgYn('N');
+            setIsModify(true);
           }
         },
         { once: true },
@@ -334,6 +343,8 @@ const MyProfile = () => {
   };
 
   const handleOpenProfileIamge = (url: string) => {
+    if (lock) return;
+    activeLock();
     if (defaultImgYn === 'Y') {
       return;
     }

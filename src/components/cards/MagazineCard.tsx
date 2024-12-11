@@ -37,7 +37,7 @@ const MagazineCardOverlay = styled('div')`
     background: linear-gradient(180deg, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.8) 100%);
   }
 `;
-const MagazineCardHeader = styled(CardHeader)(({ theme }) => ({
+const MagazineCardHeader = styled(CardHeader)(() => ({
   position: 'absolute',
   bottom: '16px',
   left: '16px',
@@ -49,11 +49,11 @@ const MagazineCardHeader = styled(CardHeader)(({ theme }) => ({
 }));
 const MagazineCardMedia = styled(CardMedia)({});
 
-const MagazineCard = ({ id, title, mainImg = defaultImg, prizes, onClick }: MagazineCardProps) => {
+const MagazineCard = ({ title, mainImg = defaultImg, prizes, onClick }: MagazineCardProps) => {
   return (
     <MagazineCardStyle>
       <MagazineCardOverlay onClick={onClick}>
-        <MagazineCardMedia src={mainImg} />
+        <MagazineCardMedia image={mainImg} />
         <MagazineCardHeader title={title} />
       </MagazineCardOverlay>
       <BrandPrizeList listType="magazine" items={prizes ?? []} />

@@ -13,17 +13,21 @@ import { snackbarStore } from 'stores';
 import { useEffect, useState } from 'react';
 import { LinearProgress } from '@mui/material';
 import { ReactComponent as InviteMarker } from 'assets/icons/ico_invite_marker.svg';
+import { useParams } from 'react-router-dom';
+import useLock from '../../../hooks/useLock.hook';
 
 const FriendInvit = () => {
   const messageService = new PostMessageService();
   const { logAnalyticsEvent } = usePostMessage(messageService);
-
   const { data, isSuccess } = useGetMyInviteCode();
   const registerInviteCode = useRegisterInviteCode();
   const { openAlert } = useModal(messageService);
   const { shareSheet } = usePostMessage(messageService);
   const { openToSnackbar } = snackbarStore();
   const [progress, setProgress] = useState(10);
+  const params = useParams();
+  const recommenderInviteCd = params.inviteCd || '';
+  const { lock, activeLock } = useLock();
 
   const {
     register,
@@ -31,9 +35,14 @@ const FriendInvit = () => {
     formState: { isValid },
   } = useForm<Member.InviteCodeRequest>({
     mode: 'onChange',
+    defaultValues: {
+      inviteCd: recommenderInviteCd,
+    },
   });
 
   const onRegisterInviteCode = (data: Member.InviteCodeRequest) => {
+    if (lock) return;
+    activeLock(3000);
     registerInviteCode
       .mutateAsync(data.inviteCd)
       .then(async response => {
@@ -64,7 +73,9 @@ const FriendInvit = () => {
   };
 
   const openShareSheet = async () => {
-    const url = `${process.env.REACT_APP_DEEPLINK_SERVICE_URL}/benefit/invite`;
+    if (lock) return;
+    activeLock();
+    const url = `${process.env.REACT_APP_DEEPLINK_SERVICE_URL}/benefit/invite/${data.result?.inviteCd}`;
     const message = [
       `[당첨] 1,000원 포인트 지급완료!`,
       '',
