@@ -26,10 +26,12 @@ const SearchResult = () => {
     setTotalEventCnt,
     timestamp,
     setTimestamp,
+    setIsLoading,
+    readyToSearch,
   } = searchStore();
 
   const queryClient = useQueryClient();
-  const { mutateAsync, isPending } = useSearchQuery.useGetSearchResultQuery();
+  const { mutateAsync } = useSearchQuery.useGetSearchResultQuery();
 
   const isSearchResult = totalBrandPrizeCnt > 0 || totalEventCnt > 0;
 
@@ -46,9 +48,13 @@ const SearchResult = () => {
 
   useEffect(() => {
     if (!!searchWordParam) {
+      readyToSearch();
       setTimestamp(Date.now());
-      handleBrandPrizeResults(searchWordParam);
-      handleEventResults(searchWordParam);
+      handleBrandPrizeResults(searchWordParam).then(() => {
+        handleEventResults(searchWordParam).then(() => {
+          setIsLoading(false);
+        });
+      });
     }
   }, [searchWordParam]);
 
@@ -102,7 +108,7 @@ const SearchResult = () => {
       {/* 검색결과없음 */}
       <SearchNoData noSearchResult isShow={!!searchWordParam && !isSearchResult} />
       {/* 결과목록화면 */}
-      <SearchResultSelector isShow={!!searchWordParam && isSearchResult} isPending={isPending} />
+      <SearchResultSelector isShow={!!searchWordParam && isSearchResult} />
     </SearchResultContainer>
   );
 };

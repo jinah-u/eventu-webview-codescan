@@ -10,12 +10,12 @@ import {
   QnaWrite,
   Terms,
   TermsDetail,
+  MyProfile,
+  MemberClass,
+  Account,
+  AccountPhone,
+  AccountWithdraw,
 } from 'pages';
-import MyProfile from 'pages/mypage/mypage/myProfile';
-import Account from '../pages/mypage/setting/account/Account';
-import AccountPhone from '../pages/mypage/setting/account/phone/Phone';
-import AccountWithdraw from '../pages/mypage/setting/account/withdraw/Withdraw';
-import MemberClass from '../pages/mypage/memberClass/MemberClass';
 import { CustomRouteObject } from './rootRouter';
 import { TERMS_CD_DATA } from 'constants/cs';
 

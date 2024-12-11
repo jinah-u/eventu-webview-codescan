@@ -24,7 +24,7 @@ const PointHistoryListItem = ({
           </S.ItemLabel>
           <S.ItemDate>{DateTimeUtils.YYYYMMDD(getScheduleDtm)}</S.ItemDate>
         </S.ItemLabelBox>
-        <S.ItemPoint isMinus={occurrenceType === 'use'}>
+        <S.ItemPoint isMinus={occurrenceType !== 'get'}>
           {occurrenceType === 'get' && '+'}
           {point.toLocaleString()}
         </S.ItemPoint>
