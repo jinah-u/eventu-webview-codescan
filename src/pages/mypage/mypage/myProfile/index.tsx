@@ -125,7 +125,7 @@ const MyProfile = () => {
   const { openCropBase64 } = useImgCrop(postMessageService);
   const [profileImageBase64, setProfileImageBase64] = useState<string | null>(null);
   const [availableNickname, setAvailableNickname] = useState<boolean>(false);
-  const [defaultImgYn, setDefaultImgYn] = useState<'N' | 'Y'>('N');
+  const [defaultImgYn, setDefaultImgYn] = useState<'N' | 'Y'>('Y');
   const [isModify, setIsModify] = useState(
     !!(availableNickname || profileImageBase64 || defaultImgYn === 'Y'),
   );
@@ -354,6 +354,11 @@ const MyProfile = () => {
   useEffect(() => {
     checkSession.mutateAsync().then(sessionData => {
       setValue('nickname', sessionData.result.nickname);
+      if (!!sessionData.result.profileImgUrl) {
+        setDefaultImgYn('N');
+      } else {
+        setDefaultImgYn('Y');
+      }
       setSessionData(sessionData.result);
     });
   }, []);
