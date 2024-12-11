@@ -141,7 +141,7 @@ const BrandPrize = () => {
       <ListTabs activeTab={categoryId} tabInfo={tabInfo} onClick={handleClickTab} />
       {!!nickname && (
         <TitleWrapper>
-          <EventUTypography typographyKey="body3B" colorKey="black90">
+          <EventUTypography typographyKey="body3B" colorKey="black50">
             <BlackText>{nickname}</BlackText> 님을 위한 <BlackText>{categoryNm}</BlackText> 이벤트
             <br />
             <EventUTypography typographyKey="subHeadingB" colorKey="brand50">
