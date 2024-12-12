@@ -39,8 +39,9 @@ spec:
               mountPath: /var/log/nginx
               subPath: App/nginx/dev-webview.eventu.co.kr/log/
             - name: nfs
-              mountPath: /usr/share/nginx/html
+              mountPath: /usr/share/nginx/html/
               subPath: App/nginx/dev-webview.eventu.co.kr/html
+              readOnly: false
             - name: nfs
               mountPath: /certs
               subPath: Cert
