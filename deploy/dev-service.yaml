@@ -11,4 +11,5 @@ spec:
       protocol: TCP
       targetPort: 1020
   type: LoadBalancer
+  externalTrafficPolicy: Local
   sessionAffinity: ClientIP
