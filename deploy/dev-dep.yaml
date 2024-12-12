@@ -1,7 +1,7 @@
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
-  name: dev-webview.eventu.co.kr-dep
+  name: dev-webview-eventu-co-kr-dep
   namespace: eventu
 spec:
   selector:
