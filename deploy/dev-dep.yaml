@@ -24,13 +24,6 @@ spec:
           imagePullPolicy: Always
           ports:
             - containerPort: 1020
-          resources:
-            requests:
-              memory: "256Mi"
-              cpu: "250m"
-            limits:
-              memory: "512Mi"
-              cpu: "500m"
           readinessProbe:
             httpGet:
               path: /monitoring
@@ -45,6 +38,9 @@ spec:
             - name: nfs
               mountPath: /var/log/nginx
               subPath: App/nginx/dev-webview.eventu.co.kr/log/
+            - name: nfs
+              mountPath: /usr/share/nginx/html
+              subPath: App/nginx/dev-webview.eventu.co.kr/html/
             - name: nfs
               mountPath: /certs
               subPath: Cert

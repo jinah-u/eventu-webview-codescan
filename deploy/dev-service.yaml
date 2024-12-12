@@ -10,5 +10,3 @@ spec:
     - port: 443
       protocol: TCP
       targetPort: 1020
-  type: ClusterIP
-  sessionAffinity: ClientIP
