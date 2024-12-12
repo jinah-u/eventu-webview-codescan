@@ -34,11 +34,83 @@
       #root.scroll-lock {
         overflow-y: hidden;
       }
+
+      .warning-msg-wrapper {
+        text-align: center;
+        width: 100%;
+        height: 100vh;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .warning-msg-title {
+        display: none;
+        color: #2A292E;
+        font-family: "Noto Sans KR";
+        font-size: 16px;
+        font-style: normal;
+        font-weight: 700;
+        line-height: normal;
+      }
+
+      .warning-msg-content {
+        display: none;
+        color: #2A292E;
+        font-family: "Noto Sans KR";
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: normal;
+      }
+
+      .warning-msg-button {
+        display: none;
+        margin-top: 25px;
+        width: 187px;
+        height: 45.217px;
+        flex-shrink: 0;
+        border-radius: 30px;
+        background: #7910E1;
+        color: #FFF;
+        text-align: center;
+        font-family: "Noto Sans KR";
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 700;
+        line-height: normal;
+        border: 0;
+      }
     </style>
+    <script>
+      window.onload = function() {
+        setTimeout(function(){
+          var warningMsg = document.getElementById('warning-msg');
+          if(warningMsg) {
+            warningMsg.getElementsByClassName('warning-msg-title')[0].style.display = 'block';
+            warningMsg.getElementsByClassName('warning-msg-content')[0].style.display = 'block';
+            warningMsg.getElementsByClassName('warning-msg-button')[0].style.display = 'block';
+          }
+        }, 3000);
+      }
+    </script>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="root"></div>
+    <div id="root">
+      <div class="warning-msg-wrapper" id="warning-msg">
+        <div class="warning-msg-title">
+          네트워크 연결상태를 확인해주세요
+        </div>
+        <div class="warning-msg-content">
+          <br>연결 상태를 확인하거나 아래 버튼을<br>
+          클릭하여 새로고침 해주세요
+        </div>
+        <button class="warning-msg-button" onclick=window.location.reload()>다시 시도하기</button>
+      </div>
+    </div>
     <!--
       This HTML file is a template.
       If you open it directly in the browser, you will see an empty page.
