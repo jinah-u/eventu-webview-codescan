@@ -1,14 +1,18 @@
 apiVersion: apps/v1
-kind: StatefulSet
+kind: Deployment
 metadata:
-  name: dev-webview-eventu-co-kr-dep
+  name: dev-webview.eventu.co.kr-dep
   namespace: eventu
 spec:
   selector:
     matchLabels:
       app: dev-webview.eventu.co.kr
   replicas: 2
-  podManagementPolicy: Parallel
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   template:
     metadata:
       labels:

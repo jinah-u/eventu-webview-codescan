@@ -6,11 +6,8 @@ metadata:
 spec:
   selector:
     app: dev-webview.eventu.co.kr
-  sessionAffinity: ClientIP
-  sessionAffinityConfig:
-    clientIP:
-      timeoutSeconds: 10800
   ports:
     - port: 443
       protocol: TCP
       targetPort: 1020
+  type: LoadBalancer
