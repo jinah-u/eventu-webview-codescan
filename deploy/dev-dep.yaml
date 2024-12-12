@@ -9,11 +9,6 @@ spec:
       app: dev-webview.eventu.co.kr
   replicas: 2
   podManagementPolicy: Parallel
-  strategy:
-    type: RollingUpdate
-    rollingUpdate:
-      maxSurge: 1
-      maxUnavailable: 0
   template:
     metadata:
       labels:
