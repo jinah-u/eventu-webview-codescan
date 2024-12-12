@@ -41,7 +41,7 @@ const Home = () => {
   }, []);
 
   useEffect(() => {
-    console.log('for test');
+    console.log('for test test');
   }, []);
 
   return (
