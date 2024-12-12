@@ -6,6 +6,7 @@ metadata:
 spec:
   selector:
     app: dev-webview.eventu.co.kr
+  sessionAffinity: ClientIP
   ports:
     - port: 443
       protocol: TCP
