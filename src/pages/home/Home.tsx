@@ -40,6 +40,10 @@ const Home = () => {
     logAnalyticsEvent({ eventName: 'home_view' });
   }, []);
 
+  useEffect(() => {
+    console.log('for test');
+  }, []);
+
   return (
     <>
       <S.HomeContainer>
