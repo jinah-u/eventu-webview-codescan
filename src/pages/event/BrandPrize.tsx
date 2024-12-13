@@ -14,23 +14,21 @@ import BrandPrizeSkeleton from 'components/skeletons/BrandPrizeSkeleton';
 import { PostMessageService } from 'services';
 import { usePostMessage } from 'hooks';
 import BrandPrizeTopBanner from 'components/banners/BrandPrizeTopBanner';
-import EventUTypography from '../../components/typography/EventUTypography';
-import useSearchQuery from '../../queries/useSearchQuery';
 
 const BrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
 }));
-const TitleWrapper = styled('div')({
-  display: 'flex',
-  alignItems: 'center',
-  marginTop: '8px',
-  padding: '0 20px 0',
-  height: '55px',
-  lineHeight: '32px',
-});
-const BlackText = styled('span')(({ theme }) => ({
-  color: theme.palette.black100.main,
-}));
+// const TitleWrapper = styled('div')({
+//   display: 'flex',
+//   alignItems: 'center',
+//   marginTop: '8px',
+//   padding: '0 20px 0',
+//   height: '55px',
+//   lineHeight: '32px',
+// });
+// const BlackText = styled('span')(({ theme }) => ({
+//   color: theme.palette.black100.main,
+// }));
 const BrandPrizeListWrapper = styled(InfiniteScroll)({
   padding: '20px 20px 30px',
   minHeight: `calc(100vh - 174px)`,
@@ -56,17 +54,15 @@ const BrandPrize = () => {
   const { keywordCategories } = eventStore();
 
   const categoryId = Number(searchParams.get('categoryId')) || 0;
-  const categoryNm = !!categoryId
-    ? keywordCategories.find(el => el.keywordCategoryId === categoryId)?.keywordCategoryNm
-    : '전체';
+  // const categoryNm = !!categoryId
+  //   ? keywordCategories.find(el => el.keywordCategoryId === categoryId)?.keywordCategoryNm
+  //   : '전체';
 
   const [tabInfo, setTabInfo] = useState<Search.TabInfoItem[]>([{ text: '전체', value: 0 }]);
   const [timestamp] = useState<number>(Date.now());
   const [nickname, setNickname] = useState('');
-  const [totalEventCnt, setTotalEventCnt] = useState(0);
 
   const searchService = new SearchService();
-  const { mutateAsync } = useSearchQuery.useGetSearchResultQuery();
 
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -94,24 +90,6 @@ const BrandPrize = () => {
     });
     !!newTabInfoData && setTabInfo([{ text: '전체', value: 0 }, ...newTabInfoData]);
   }, [keywordCategories]);
-
-  // 총 이벤트 수
-  useEffect(() => {
-    mutateAsync({
-      index: 'keyword',
-      queryType: 'brandPrize',
-      resultColumn: ['keyword_id', 'keyword_nm', 'event_cnt'],
-      timestamp: timestamp,
-      categoryId: categoryId,
-    }).then(response => {
-      if (response && response.code === '000000') {
-        const total = response.result.hits.hits
-          .map((el: any) => el._source.event_cnt)
-          .reduce((acc: number, cur: number) => acc + cur, 0);
-        setTotalEventCnt(total);
-      }
-    });
-  }, [timestamp, categoryId]);
 
   const searchBrandPrizes = async (pageParam: number) => {
     const searchOptions: Search.SearchOptions = {
@@ -148,6 +126,7 @@ const BrandPrize = () => {
   });
 
   const { isLoading } = brandPrizes;
+
   const handleClickTab = (categoryId: number) => {
     webNavigate(`/event/brand-prize?categoryId=${categoryId}`);
   };
@@ -160,17 +139,17 @@ const BrandPrize = () => {
     <BrandPrizeContainer ref={listRef}>
       <BrandPrizeTopBanner />
       <ListTabs activeTab={categoryId} tabInfo={tabInfo} onClick={handleClickTab} />
-      {!!nickname && (
-        <TitleWrapper>
-          <EventUTypography typographyKey="body3B" colorKey="black50">
-            <BlackText>{nickname}</BlackText> 님을 위한 <BlackText>{categoryNm}</BlackText> 이벤트
-            <br />
-            <EventUTypography typographyKey="subHeadingB" colorKey="brand50">
-              {Math.min(totalEventCnt, 9999) || 0}건
-            </EventUTypography>
-          </EventUTypography>
-        </TitleWrapper>
-      )}
+      {/*{!!nickname && (*/}
+      {/*  <TitleWrapper>*/}
+      {/*    <EventUTypography typographyKey="body3B" colorKey="black50">*/}
+      {/*      <BlackText>{nickname}</BlackText> 님을 위한 <BlackText>{categoryNm}</BlackText> 이벤트*/}
+      {/*      <br />*/}
+      {/*      <EventUTypography typographyKey="subHeadingB" colorKey="brand50">*/}
+      {/*        {Math.min(totalEventCnt, 9999) || 0}건*/}
+      {/*      </EventUTypography>*/}
+      {/*    </EventUTypography>*/}
+      {/*  </TitleWrapper>*/}
+      {/*)}*/}
       {isLoading ? (
         <div style={{ marginTop: '20px' }}>
           <BrandPrizeSkeleton />
