@@ -170,6 +170,7 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
         setValue('postNum', String(address.detail.postNum));
         trigger('addressMain');
         trigger('postNum');
+        errors.addressSub && clearErrors('addressSub');
       },
       { once: true },
     );
