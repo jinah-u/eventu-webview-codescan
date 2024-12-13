@@ -126,6 +126,7 @@ const BrandPrize = () => {
   });
 
   const { isLoading } = brandPrizes;
+
   const handleClickTab = (categoryId: number) => {
     webNavigate(`/event/brand-prize?categoryId=${categoryId}`);
   };
