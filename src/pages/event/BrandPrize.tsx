@@ -15,6 +15,7 @@ import { PostMessageService } from 'services';
 import { usePostMessage } from 'hooks';
 import BrandPrizeTopBanner from 'components/banners/BrandPrizeTopBanner';
 import EventUTypography from '../../components/typography/EventUTypography';
+import useSearchQuery from '../../queries/useSearchQuery';
 
 const BrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -62,8 +63,10 @@ const BrandPrize = () => {
   const [tabInfo, setTabInfo] = useState<Search.TabInfoItem[]>([{ text: '전체', value: 0 }]);
   const [timestamp] = useState<number>(Date.now());
   const [nickname, setNickname] = useState('');
+  const [totalEventCnt, setTotalEventCnt] = useState(0);
 
   const searchService = new SearchService();
+  const { mutateAsync } = useSearchQuery.useGetSearchResultQuery();
 
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -91,6 +94,24 @@ const BrandPrize = () => {
     });
     !!newTabInfoData && setTabInfo([{ text: '전체', value: 0 }, ...newTabInfoData]);
   }, [keywordCategories]);
+
+  // 총 이벤트 수
+  useEffect(() => {
+    mutateAsync({
+      index: 'keyword',
+      queryType: 'brandPrize',
+      resultColumn: ['keyword_id', 'keyword_nm', 'event_cnt'],
+      timestamp: timestamp,
+      categoryId: categoryId,
+    }).then(response => {
+      if (response && response.code === '000000') {
+        const total = response.result.hits.hits
+          .map((el: any) => el._source.event_cnt)
+          .reduce((acc: number, cur: number) => acc + cur, 0);
+        setTotalEventCnt(total);
+      }
+    });
+  }, [timestamp, categoryId]);
 
   const searchBrandPrizes = async (pageParam: number) => {
     const searchOptions: Search.SearchOptions = {
@@ -145,7 +166,7 @@ const BrandPrize = () => {
             <BlackText>{nickname}</BlackText> 님을 위한 <BlackText>{categoryNm}</BlackText> 이벤트
             <br />
             <EventUTypography typographyKey="subHeadingB" colorKey="brand50">
-              {Math.min(brandPrizes.data?.pages[0].total.value, 9999) || 0}건
+              {Math.min(totalEventCnt, 9999) || 0}건
             </EventUTypography>
           </EventUTypography>
         </TitleWrapper>
