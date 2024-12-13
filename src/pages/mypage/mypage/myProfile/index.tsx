@@ -148,10 +148,7 @@ const MyProfile = () => {
     },
   });
   const { disabledBlock } = usePrompt({
-    when:
-      sessionData?.nickname !== getValues('nickname') ||
-      !!getValues('file') ||
-      defaultImgYn === 'Y',
+    when: sessionData?.nickname !== getValues('nickname') || !!getValues('file'),
   });
 
   const regexps = {
