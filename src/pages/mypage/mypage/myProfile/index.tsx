@@ -148,7 +148,7 @@ const MyProfile = () => {
     },
   });
   const { disabledBlock } = usePrompt({
-    when: sessionData?.nickname !== getValues('nickname') || !!getValues('file'),
+    when: sessionData?.nickname !== getValues('nickname') || !!getValues('file') || isModify,
   });
 
   const regexps = {
