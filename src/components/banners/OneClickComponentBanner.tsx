@@ -1,6 +1,13 @@
 import BaseBanner from './BaseBanner';
 import { useCheckSessionWithoutIntercept } from '../../queries/useMemberQuery';
 import { useGetBanner } from '../../queries/useBannerrQuery';
+import { CSSProperties } from 'react';
+
+const style: CSSProperties = {
+  borderRadius: 12,
+  overflow: 'hidden',
+  isolation: 'isolate', // for ios
+};
 
 const OneClickComponentBanner = () => {
   const checkSession = useCheckSessionWithoutIntercept(true);
@@ -11,6 +18,7 @@ const OneClickComponentBanner = () => {
   return (
     <BaseBanner
       ratio={{ x: 640, y: 204 }}
+      style={style}
       bannerInfo={data?.result.list}
       logAnalyticsEventName="monthlyEvent_click_bottom_banner_mkt"
     />
