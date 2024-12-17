@@ -78,4 +78,3 @@ yarn cm
 [우아콘 2023 - 프론트엔드 상태관리 실전편 (youtube)](https://www.youtube.com/watch?v=nkXIpGjVxWU&ab_channel=%EC%9A%B0%EC%95%84%ED%95%9C%ED%85%8C%ED%81%AC)
 [우아콘2023 - 프론트엔드 상태관리 실전편 (블로그)](https://velog.io/@hyeon9782/%EC%9A%B0%EC%95%84%EC%BD%98-2023-%ED%94%84%EB%A1%A0%ED%8A%B8%EC%97%94%EB%93%9C-%EC%83%81%ED%83%9C%EA%B4%80%EB%A6%AC-%EC%8B%A4%EC%A0%84-%ED%8E%B8-with-React-Query-Zustand)
 
-
