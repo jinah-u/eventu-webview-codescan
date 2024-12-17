@@ -177,15 +177,17 @@ const BrandPrizeDetail = () => {
               ? `${keyword.data.keywordNm} 알림 설정이 완료되었어요`
               : `${keyword.data.keywordNm} 알림 설정이 취소되었어요`,
           );
-        }
 
-        postMessageService.postMessage({
-          type: 'open-marketing-push',
-          payload: {
-            title: '관심 경품이 등록되면 알려드려요!',
-            subTitle: '놓치면 아쉬운 신규 이벤트와 혜택을 푸시로 받아보세요',
-          },
-        });
+          if (isInterestKeyword.data?.interestYn !== 'Y') {
+            postMessageService.postMessage({
+              type: 'open-marketing-push',
+              payload: {
+                title: '관심 경품이 등록되면 알려드려요!',
+                subTitle: '놓치면 아쉬운 신규 이벤트와 혜택을 푸시로 받아보세요',
+              },
+            });
+          }
+        }
       });
   };
 
