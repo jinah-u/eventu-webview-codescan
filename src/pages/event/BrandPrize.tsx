@@ -13,22 +13,27 @@ import { useCheckSession } from 'queries/useMemberQuery';
 import BrandPrizeSkeleton from 'components/skeletons/BrandPrizeSkeleton';
 import { PostMessageService } from 'services';
 import { usePostMessage } from 'hooks';
+import { EventUTypography } from 'components';
 import BrandPrizeTopBanner from 'components/banners/BrandPrizeTopBanner';
 
 const BrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
 }));
-// const TitleWrapper = styled('div')({
-//   display: 'flex',
-//   alignItems: 'center',
-//   marginTop: '8px',
-//   padding: '0 20px 0',
-//   height: '55px',
-//   lineHeight: '32px',
-// });
-// const BlackText = styled('span')(({ theme }) => ({
-//   color: theme.palette.black100.main,
-// }));
+const TitleWrapper = styled('div')({
+  display: 'flex',
+  alignItems: 'center',
+  marginTop: '12px',
+  padding: '0 20px 0',
+  height: '55px',
+});
+const Black70Text = styled('span')(({ theme }) => ({
+  color: theme.palette.black70.main,
+  fontWeight: 700,
+}));
+const Black80Text = styled('span')(({ theme }) => ({
+  color: theme.palette.black80.main,
+  lineHeight: '32px',
+}));
 const BrandPrizeListWrapper = styled(InfiniteScroll)({
   padding: '20px 20px 30px',
   minHeight: `calc(100vh - 174px)`,
@@ -54,9 +59,9 @@ const BrandPrize = () => {
   const { keywordCategories } = eventStore();
 
   const categoryId = Number(searchParams.get('categoryId')) || 0;
-  // const categoryNm = !!categoryId
-  //   ? keywordCategories.find(el => el.keywordCategoryId === categoryId)?.keywordCategoryNm
-  //   : '전체';
+  const categoryNm = !!categoryId
+    ? keywordCategories.find(el => el.keywordCategoryId === categoryId)?.keywordCategoryNm
+    : '전체';
 
   const [tabInfo, setTabInfo] = useState<Search.TabInfoItem[]>([{ text: '전체', value: 0 }]);
   const [timestamp] = useState<number>(Date.now());
@@ -139,17 +144,17 @@ const BrandPrize = () => {
     <BrandPrizeContainer ref={listRef}>
       <BrandPrizeTopBanner />
       <ListTabs activeTab={categoryId} tabInfo={tabInfo} onClick={handleClickTab} />
-      {/*{!!nickname && (*/}
-      {/*  <TitleWrapper>*/}
-      {/*    <EventUTypography typographyKey="body3B" colorKey="black50">*/}
-      {/*      <BlackText>{nickname}</BlackText> 님을 위한 <BlackText>{categoryNm}</BlackText> 이벤트*/}
-      {/*      <br />*/}
-      {/*      <EventUTypography typographyKey="subHeadingB" colorKey="brand50">*/}
-      {/*        {Math.min(totalEventCnt, 9999) || 0}건*/}
-      {/*      </EventUTypography>*/}
-      {/*    </EventUTypography>*/}
-      {/*  </TitleWrapper>*/}
-      {/*)}*/}
+      {!!nickname && (
+        <TitleWrapper>
+          <EventUTypography typographyKey="body3M" colorKey="black50">
+            <Black70Text>{nickname}</Black70Text> 님이 받을 수 있는 이벤트
+            <EventUTypography typographyKey="subHeadingB" colorKey="brand50">
+              <Black80Text>{categoryNm} 이벤트 경품</Black80Text>{' '}
+              {Math.min(brandPrizes.data?.pages[0].total.value, 9999) || 0}건
+            </EventUTypography>
+          </EventUTypography>
+        </TitleWrapper>
+      )}
       {isLoading ? (
         <div style={{ marginTop: '20px' }}>
           <BrandPrizeSkeleton />
