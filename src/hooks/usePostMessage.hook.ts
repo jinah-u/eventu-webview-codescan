@@ -62,6 +62,10 @@ const usePostMessage = (service: PostMessageService) => {
   const logAnalyticsEvent = (event: Analytics.Event) => {
     service.postMessage({ type: 'log-analytics-event', payload: event });
   };
+  const checkPermission = (request: Message.CheckPermissionRequestEvent) => {
+    service.postMessage({ type: 'check-permission', payload: request });
+    return createDeferredMessage<Message.CheckPermissionResponseEvent>();
+  };
   return {
     route,
     modal,
@@ -74,6 +78,7 @@ const usePostMessage = (service: PostMessageService) => {
     fileDown,
     sendToError,
     logAnalyticsEvent,
+    checkPermission,
   };
 };
 export default usePostMessage;

@@ -48,7 +48,8 @@ namespace Message {
     | 'open-point-card'
     | 'open-point-card-complete'
     | 'log-analytics-event'
-    | 'keyboard';
+    | 'keyboard'
+    | 'check-permission';
 
   export interface InitEvent {
     webViewHeight: number;
@@ -110,6 +111,13 @@ namespace Message {
   export interface KeyboardEvent {
     height: number;
   }
+  export interface CheckPermissionRequestEvent {
+    group: 'storage' | 'notification';
+  }
+  export interface CheckPermissionResponseEvent {
+    status: 'unavailable' | 'blocked' | 'denied' | 'granted' | 'limited';
+  }
+
   export type MessagePayloadType =
     | InitEvent
     | RouteEvent
