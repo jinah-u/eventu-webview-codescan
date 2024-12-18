@@ -1,75 +1,75 @@
-name: Scheduled deploy on Develop
-run-name: webview(develop) at workDay
-on:
-  schedule:
-    # UTC time, KST is UTC+9 'minute, hour, dayOfTheMonth, month, dayOfTheWeek'
-    - cron: "0 0,4,8 * * 1-5"
-env:
-  node_version: 20
-  deploy_target: "development"
-  image_name: ${{ github.event.repository.name }}
-  docker_registry: ghcr.io
-  docker_username: pessimondatau
-  build_script: "yarn build:dev"
-  namespace: eventu
-  CI: false
-jobs:
-  build-and-deploy:
-    if: ${{ contains(github.ref, 'develop') }}
-    name: webview ci/cd
-    runs-on: datau-runner
-    steps:
-      - uses: actions/checkout@v4
-        with: { ref: develop }
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.node_version }}
-          cache: "yarn"
-
-      - run: yarn install --immutable --immutable-cache --check-cache # optional
-
-      - name: build to ${{ env.deploy_target }}
-        run: ${{ env.build_script }}
-
-      - name: set up docker buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: login to the container registry
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.docker_registry }}
-          username: ${{ env.docker_username }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-
-      - name: extract metadata (tags, labels) for docker
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ env.docker_registry }}/datauniverse-lab/eventu/${{ env.image_name }}:v${{ github.run_number }}
-
-      - name: build and push docker image
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          push: true
-          tags: ${{ env.docker_registry }}/datauniverse-lab/eventu/${{ env.image_name }}:v${{ github.run_number }}
-          labels: ${{ steps.meta.outputs.labels }}
-
-      - uses: azure/login@v2
-        with:
-          creds: ${{ secrets.AZURE_N_CREDENTIALS }}
-
-      - uses: azure/setup-kubectl@v3
-
-      # Set the target AKS cluster.
-      - uses: Azure/aks-set-context@v3
-        with:
-          cluster-name: "du-service-dev-cluster"
-          resource-group: "RG-DU-SERVICE-DEV-GROUP"
-
-      - uses: Azure/k8s-deploy@v5
-        with:
-          namespace: ${{ env.namespace  }}
-          manifests: "./deploy/dev-dep.yaml"
-          images: ${{ env.docker_registry }}/datauniverse-lab/eventu/${{ env.image_name }}:v${{ github.run_number }}
+#name: Scheduled deploy on Develop
+#run-name: webview(develop) at workDay
+#on:
+#  schedule:
+# UTC time, KST is UTC+9 'minute, hour, dayOfTheMonth, month, dayOfTheWeek'
+#    - cron: "0 0,4,8 * * 1-5"
+#env:
+#  node_version: 20
+#  deploy_target: "development"
+#  image_name: ${{ github.event.repository.name }}
+#  docker_registry: ghcr.io
+#  docker_username: pessimondatau
+#  build_script: "yarn build:dev"
+#  namespace: eventu
+#  CI: false
+#jobs:
+#  build-and-deploy:
+#    if: ${{ contains(github.ref, 'develop') }}
+#    name: webview ci/cd
+#    runs-on: datau-runner
+#    steps:
+#      - uses: actions/checkout@v4
+#        with: { ref: develop }
+#
+#      - uses: actions/setup-node@v4
+#        with:
+#          node-version: ${{ env.node_version }}
+#          cache: "yarn"
+#
+#      - run: yarn install --immutable --immutable-cache --check-cache # optional
+#
+#      - name: build to ${{ env.deploy_target }}
+#        run: ${{ env.build_script }}
+#
+#      - name: set up docker buildx
+#        uses: docker/setup-buildx-action@v3
+#
+#      - name: login to the container registry
+#        uses: docker/login-action@v3
+#        with:
+#          registry: ${{ env.docker_registry }}
+#          username: ${{ env.docker_username }}
+#          password: ${{ secrets.DOCKER_PASSWORD }}
+#
+#      - name: extract metadata (tags, labels) for docker
+#        id: meta
+#        uses: docker/metadata-action@v5
+#        with:
+#          images: ${{ env.docker_registry }}/datauniverse-lab/eventu/${{ env.image_name }}:v${{ github.run_number }}
+#
+#      - name: build and push docker image
+#        uses: docker/build-push-action@v5
+#        with:
+#          context: .
+#          push: true
+#          tags: ${{ env.docker_registry }}/datauniverse-lab/eventu/${{ env.image_name }}:v${{ github.run_number }}
+#          labels: ${{ steps.meta.outputs.labels }}
+#
+#      - uses: azure/login@v2
+#        with:
+#          creds: ${{ secrets.AZURE_N_CREDENTIALS }}
+#
+#      - uses: azure/setup-kubectl@v3
+#
+#      # Set the target AKS cluster.
+#      - uses: Azure/aks-set-context@v3
+#        with:
+#          cluster-name: "du-service-dev-cluster"
+#          resource-group: "RG-DU-SERVICE-DEV-GROUP"
+#
+#      - uses: Azure/k8s-deploy@v5
+#        with:
+#          namespace: ${{ env.namespace  }}
+#          manifests: "./deploy/dev-dep.yaml"
+#          images: ${{ env.docker_registry }}/datauniverse-lab/eventu/${{ env.image_name }}:v${{ github.run_number }}
