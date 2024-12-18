@@ -147,7 +147,7 @@ const BrandPrize = () => {
       {!!nickname && (
         <TitleWrapper>
           <EventUTypography typographyKey="body3M" colorKey="black50">
-            <Black70Text>{nickname}</Black70Text> 님이 받을 수 있는 이벤트
+            <Black70Text>{nickname}</Black70Text> 님이 받을 수 있는
             <EventUTypography typographyKey="subHeadingB" colorKey="brand50">
               <Black80Text>{categoryNm} 이벤트 경품</Black80Text>{' '}
               {Math.min(brandPrizes.data?.pages[0].total.value, 9999) || 0}건
