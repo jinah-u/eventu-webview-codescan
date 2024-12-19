@@ -1,3 +1,32 @@
+# [1.2.0](https://github.com/datauniverse-lab/eventu-webview/compare/v1.1.0...v1.2.0) (2024-12-19)
+
+
+### Bug Fixes
+
+*  sessionAffinity ([44aeb82](https://github.com/datauniverse-lab/eventu-webview/commit/44aeb82072f531b7855f090a8401814db310b4df))
+* **event:** 경품 이벤트 오류알림 수정 ([3b353ba](https://github.com/datauniverse-lab/eventu-webview/commit/3b353ba7ece1a0983591ddfa2bba84bc1f5e751a))
+* **event:** 경품 이벤트 오류알림 수정 ([#224](https://github.com/datauniverse-lab/eventu-webview/issues/224)) ([d6b5c1a](https://github.com/datauniverse-lab/eventu-webview/commit/d6b5c1a0a682b933fdcdad75eaf926b4813bb2eb))
+* **event:** 브랜드경품목록 상단 수정 ([c7da96c](https://github.com/datauniverse-lab/eventu-webview/commit/c7da96cdc4f9e4dbbcfea66e37cf9d257b5736f6))
+* **event:** 오타수정 ([6c7daa2](https://github.com/datauniverse-lab/eventu-webview/commit/6c7daa244b0692ad2e6fb43d3842b852378a9ca4))
+* **event:** 카테고리별 이벤트수 롤백 ([461a759](https://github.com/datauniverse-lab/eventu-webview/commit/461a759b00af8c6dab610e98ee5b2a4680236f6a))
+* **event:** 카테고리별 이벤트수 롤백 ([#225](https://github.com/datauniverse-lab/eventu-webview/issues/225)) ([ba688da](https://github.com/datauniverse-lab/eventu-webview/commit/ba688daf1ccb7ae6775293d27fbbf4e75e73148b))
+* **search:** 검색 결과 로딩중화면 deploy ([30c42c5](https://github.com/datauniverse-lab/eventu-webview/commit/30c42c5d0c4e8f09297e4cebd110d2608fceb9c6))
+* **search:** 브랜드경품 이벤트수 수정 deploy ([c3667c3](https://github.com/datauniverse-lab/eventu-webview/commit/c3667c3c2b9e337df154d7be49ca65bdbb3d5bf5))
+* **search:** 브랜드경품목록 상단 수정 ([44a7f4a](https://github.com/datauniverse-lab/eventu-webview/commit/44a7f4a84a9add47021ebb5cb0a279a0f986d3c0))
+* **search:** 브랜드경품목록 상단 수정 ([#223](https://github.com/datauniverse-lab/eventu-webview/issues/223)) ([1cce585](https://github.com/datauniverse-lab/eventu-webview/commit/1cce585a005bfc21504a1fede9fd3de9538365b2))
+* 경품이벤트 유의사항 문구 추가 [deploy] ([8845ef5](https://github.com/datauniverse-lab/eventu-webview/commit/8845ef5eb7efa20cfecbd9bf6839e503f0028479))
+* 관심 등록시 마케팅 푸시 노출 [deploy] ([2039676](https://github.com/datauniverse-lab/eventu-webview/commit/2039676e45c77347e75aee7da4c73712d964fe5e))
+* 프로필 이미지 수정 [deploy] ([6cb2e10](https://github.com/datauniverse-lab/eventu-webview/commit/6cb2e10725c980e66362404073ec4720d1764bc7))
+* 홈 중간 배너 스타일 라운드 처리 [deploy] ([d42b959](https://github.com/datauniverse-lab/eventu-webview/commit/d42b959a2021266087da6ee5228c31dceba670f4))
+
+
+### Features
+
+* **bridge:** checkPermission ([ba5155b](https://github.com/datauniverse-lab/eventu-webview/commit/ba5155b31a66f77457937b881e334034b098aff3))
+* **event:** 브랜드/경품 목록 상단 문구(핫픽스6번) ([5164bb4](https://github.com/datauniverse-lab/eventu-webview/commit/5164bb42f478fa973bc50683f7ef7f7441581d5e))
+* **event:** 브랜드/경품 목록 상단 문구(핫픽스6번) ([#226](https://github.com/datauniverse-lab/eventu-webview/issues/226)) ([b1c4bfd](https://github.com/datauniverse-lab/eventu-webview/commit/b1c4bfd0107c0e49054cd1bd9f9f38680a4fa297))
+* **robots.txt:** 웹뷰 전체 사이트에 대한 크롤링 금지 설정 ([a1b2647](https://github.com/datauniverse-lab/eventu-webview/commit/a1b26474d8e30b201a7abe127d171ad54a63f95e))
+
 # [1.1.0](https://github.com/datauniverse-lab/eventu-webview/compare/v1.0.1...v1.1.0) (2024-12-11)
 
 
