@@ -3,6 +3,8 @@ import dayjs from 'dayjs';
 import defaultImage from 'assets/images/card/default_one_click_event.png';
 import { useEffect, useState } from 'react';
 import { useCustomNavigate } from '../../hooks/useCustomNavigate';
+import { PostMessageService } from 'services';
+import { usePostMessage } from 'hooks';
 
 export interface OneClickEventCardProps extends CardProps {
   eventId: number;
@@ -98,6 +100,9 @@ const MonthlyEventCard = ({
   onFinish,
   ...props
 }: OneClickEventCardProps) => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   const navigate = useCustomNavigate();
 
   const handleFinish = () => {
@@ -105,6 +110,12 @@ const MonthlyEventCard = ({
   };
 
   const handleMoveDetail = (eventId: number) => {
+    //firebase analytics 매월진행되는 경품이벤트 경품 배너 클릭 시
+    logAnalyticsEvent({
+      eventName: 'monthlyEvent_click_gift_banner',
+      params: { gift: eventNm },
+    });
+
     navigate(`/monthly-event/inprogress/${eventId}`);
   };
 

@@ -121,6 +121,12 @@ const Drawing = () => {
   };
 
   const openPointBottomSheet = (item: DrawingType.Response) => {
+    //firebase analytics 행운경품 응모버튼 클릭시
+    logAnalyticsEvent({
+      eventName: 'luckydraw_click',
+      params: { item: item.drawingNm, points: item.applyPoint },
+    });
+
     if (!onlineManager.isOnline()) return;
     if (item.applyLimitQuantity <= item.totalApplyQuantity) {
       openToSnackbar('이미 최대 응모 수를 초과했어요');
