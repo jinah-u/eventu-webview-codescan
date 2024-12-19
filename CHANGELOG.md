@@ -1,3 +1,10 @@
+## [1.2.1](https://github.com/datauniverse-lab/eventu-webview/compare/v1.2.0...v1.2.1) (2024-12-19)
+
+
+### Bug Fixes
+
+* **firebase:** 애널리틱스 함수 추가 [deploy] ([1f2949f](https://github.com/datauniverse-lab/eventu-webview/commit/1f2949f3af84a983d188462b54242f88d6090f41))
+
 # [1.2.0](https://github.com/datauniverse-lab/eventu-webview/compare/v1.1.0...v1.2.0) (2024-12-19)
 
 
