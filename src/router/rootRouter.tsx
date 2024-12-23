@@ -9,6 +9,7 @@ import Feed from '../pages/feed/Feed';
 import { PostMessageService } from '../services';
 import NotFound404 from '../pages/error/NotFound404';
 import { Message } from 'types';
+import promotionRoute from './promotionRoute';
 
 export type CustomRouteObject = RouteObject & {
   routeEvent?: Message.RouteEvent & { isPullRequestLoading?: boolean };
@@ -115,6 +116,7 @@ const customRouteList: CustomRouteObject[] = [
           isBottomTab: true,
         },
       },
+      promotionRoute,
       { path: '*', element: <NotFound404 /> },
     ],
   },

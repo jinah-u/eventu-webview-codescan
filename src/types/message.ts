@@ -27,7 +27,10 @@ namespace Message {
     | 'more-menu'
     | 'open-push-setting'
     | 'open-marketing-push'
+    | 'update-marketing-push'
+    | 'check-service-push'
     | 'open-service-push'
+    | 'update-service-push'
     | 'open-window'
     | 'navigate'
     | 'close-page'
@@ -49,7 +52,8 @@ namespace Message {
     | 'open-point-card-complete'
     | 'log-analytics-event'
     | 'keyboard'
-    | 'check-permission';
+    | 'check-permission'
+    | 'open-native-setting';
 
   export interface InitEvent {
     webViewHeight: number;
@@ -116,6 +120,9 @@ namespace Message {
   }
   export interface CheckPermissionResponseEvent {
     status: 'unavailable' | 'blocked' | 'denied' | 'granted' | 'limited';
+  }
+  export interface CheckServicePushResponse {
+    status: 'Y' | 'N';
   }
 
   export type MessagePayloadType =
