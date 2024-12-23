@@ -156,13 +156,13 @@ const IpadPromotion = () => {
 
       //기기 알림 상태 체크 요청
       const permissionResult = await postMessage.checkPermission({ group: 'notification' });
-      if (permissionResult.payload.status === 'blocked') {
+      if (permissionResult.payload.status === 'granted') {
+        applyMutation.mutate();
+      } else {
         service.postMessage({
           type: 'open-native-setting',
           payload: {},
         });
-      } else if (permissionResult.payload.status === 'granted') {
-        applyMutation.mutate();
       }
     }
   };
