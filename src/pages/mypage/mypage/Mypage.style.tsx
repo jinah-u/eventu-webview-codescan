@@ -1,4 +1,4 @@
-import { styled } from '@mui/material';
+import { Chip, styled } from '@mui/material';
 import { EventUChip } from 'components';
 import { eventUColor } from 'constants/colors';
 
@@ -50,7 +50,7 @@ export const ProfileName = styled('span')`
   width: 100%;
 `;
 
-export const ProfileBtn = styled(EventUChip)`
+export const ProfileBtn = styled(Chip)`
   background-color: ${eventUColor.black4};
   color: ${eventUColor.black50};
   border: 0;

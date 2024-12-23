@@ -102,7 +102,7 @@ const Mypage = () => {
           <S.ProfileRow>
             <S.ProfileImg src={emptyProfile} srcSet={data?.result?.profileImgUrl} />
             <S.ProfileName>{data?.result?.nickname}</S.ProfileName>
-            <S.ProfileBtn chiptype="outlined" label="수정" onClick={goModifyProfile} />
+            <S.ProfileBtn label="수정" onClick={goModifyProfile} />
           </S.ProfileRow>
           <S.ProfilePointWrapper>
             <S.ProfilePoint onClick={() => navigate('/mypage/point-history')}>

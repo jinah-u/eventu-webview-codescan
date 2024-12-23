@@ -55,6 +55,10 @@ const chipStyles: Record<ChipType, ChipStyle> = {
       color: eventUColor.brand50,
       backgroundColor: eventUColor.brand5,
     },
+    pressed: {
+      color: eventUColor.brand50,
+      backgroundColor: eventUColor.brand20,
+    },
   },
   outlined: {
     default: {
@@ -101,7 +105,7 @@ const EventUChip = styled(Chip, {
   ...(() => selected && chipStyles[chiptype]?.selected)(),
   ...(() => disabled && chipStyles[chiptype]?.disabled)(),
   ...(() => error && chipStyles[chiptype]?.error)(),
-  // ':hover': chipStyles[chiptype]?.pressed, // fixme
+  ...(chipStyles[chiptype]?.pressed && { ':active': chipStyles[chiptype].pressed }),
   pointerEvents: disablePointerEvent ? 'none' : 'auto',
 }));
 

@@ -40,9 +40,7 @@ const S = {
   `,
   ButtonContainer: styled('div')``,
   Chip: styled(EventUChip)(({ theme }) => ({
-    ':hover': {
-      backgroundColor: theme.palette.white.main,
-    },
+    fontWeight: 500,
   })),
 };
 

@@ -1,6 +1,7 @@
-import { ButtonBase, styled } from '@mui/material';
+import { styled } from '@mui/material';
 import bellImage from 'assets/images/pages/mypage/interestBrandPrize/interest_brand_prize_bell.png';
 import { ArrowIcon } from 'assets/icons/ArrowIcon';
+import { EventUBtn } from '../../../../components';
 
 const S = {
   Container: styled('div')(({ theme }) => ({
@@ -28,7 +29,7 @@ const S = {
     width: 70px;
     height: 68px;
   `,
-  Button: styled(ButtonBase)(({ theme }) => ({
+  Button: styled(EventUBtn)(({ theme }) => ({
     ...theme.typography.body2M,
     color: theme.palette.white.main,
     backgroundColor: theme.palette.brand50.main,
@@ -37,7 +38,7 @@ const S = {
     padding: '8px 16px',
     display: 'flex',
     gap: 8,
-    minHeight: '40px',
+    height: '40px',
   })),
 };
 
@@ -58,7 +59,7 @@ export const InterestBrandPrizeBanner = ({ onClickButton }: Props) => {
         </S.DescContainer>
         <S.Image src={bellImage} />
       </S.ContentContainer>
-      <S.Button onClick={onClickButton}>
+      <S.Button buttontype="primaryFilled" onClick={onClickButton}>
         관심경품 등록 <ArrowIcon tail width={14} height={14} />
       </S.Button>
     </S.Container>
