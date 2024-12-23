@@ -66,6 +66,22 @@ const usePostMessage = (service: PostMessageService) => {
     service.postMessage({ type: 'check-permission', payload: request });
     return createDeferredMessage<Message.CheckPermissionResponseEvent>();
   };
+
+  const checkServicePush = () => {
+    service.postMessage({ type: 'check-service-push', payload: {} });
+    return createDeferredMessage<Message.CheckServicePushResponse>();
+  };
+
+  const updateServicePush = (subscribeYn: 'Y' | 'N') => {
+    service.postMessage({ type: 'update-service-push', payload: { subscribeYn } });
+    return createDeferredMessage();
+  };
+
+  const updateMarketingPush = (subscribeYn: 'Y' | 'N') => {
+    service.postMessage({ type: 'update-marketing-push', payload: { subscribeYn } });
+    return createDeferredMessage();
+  };
+
   return {
     route,
     modal,
@@ -79,6 +95,9 @@ const usePostMessage = (service: PostMessageService) => {
     sendToError,
     logAnalyticsEvent,
     checkPermission,
+    checkServicePush,
+    updateServicePush,
+    updateMarketingPush,
   };
 };
 export default usePostMessage;
