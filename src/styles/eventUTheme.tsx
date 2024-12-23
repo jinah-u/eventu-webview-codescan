@@ -530,6 +530,8 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
       defaultProps: {
         disableRipple: true,
         disableTouchRipple: true,
+        disableFocusRipple: true,
+        disableElevation: true,
       },
     },
     MuiButton: {
@@ -540,10 +542,12 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
           boxShadow: 'none',
           // hover 시 박스 쉐도우 제거
           ':hover': { boxShadow: 'none' },
+          ':focus': { boxShadow: 'none' },
         },
-        disableElevation: true,
-        disableFocusRipple: true,
         disableRipple: true,
+        disableTouchRipple: true,
+        disableFocusRipple: true,
+        disableElevation: true,
       },
     },
     // Divider 컴포넌트 설정
