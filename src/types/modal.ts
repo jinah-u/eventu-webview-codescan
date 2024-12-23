@@ -23,6 +23,8 @@ namespace Modal {
     fontWeight?: CSSProperties['fontWeight'];
     fontFamily?: CSSProperties['fontFamily'];
     color?: CSSProperties['color'];
+    textDecoration?: string;
+    linkUri?: string;
   };
   export type ModalData = {
     modalType: ModalType;
