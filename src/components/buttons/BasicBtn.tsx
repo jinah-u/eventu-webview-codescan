@@ -196,20 +196,13 @@ const EventUBtn = ({
   children,
   buttontype = 'primaryFilled',
   ...props
-}: PropsWithChildren<EventUBtnProps>) => {
-  const handleFocus = () => {
-    console.log('focus');
-    document.getElementById('root').focus();
-  };
-  return (
-    <BasicBtn
-      buttontype={buttontype}
-      variant={eventUBtnStyles[buttontype].variant}
-      color={eventUBtnStyles[buttontype].color}
-      onFocus={handleFocus}
-      {...props}>
-      {children}
-    </BasicBtn>
-  );
-};
+}: PropsWithChildren<EventUBtnProps>) => (
+  <BasicBtn
+    buttontype={buttontype}
+    variant={eventUBtnStyles[buttontype].variant}
+    color={eventUBtnStyles[buttontype].color}
+    {...props}>
+    {children}
+  </BasicBtn>
+);
 export default EventUBtn;
