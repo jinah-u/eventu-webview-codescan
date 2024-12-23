@@ -1,4 +1,4 @@
-import IpadPromotion from 'pages/promotion/202501';
+import IpadPromotion from 'pages/promotion/ipad';
 import { CustomRouteObject } from './rootRouter';
 
 const promotionRoute: CustomRouteObject = {
@@ -12,7 +12,7 @@ const promotionRoute: CustomRouteObject = {
         title: '',
         eventType: 'push',
         direction: 'left',
-        isBottomTab: true,
+        isBottomTab: false,
         isHeader: true,
       },
     },
