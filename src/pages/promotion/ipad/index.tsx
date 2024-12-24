@@ -165,9 +165,11 @@ const IpadPromotion = () => {
       return;
     }
 
+    const session = await checkSession.refetch();
+
     //로그인 완료
     //마케팅 푸시 알림 상태 'N'인 경우
-    if (initialCheckSession.data.data.result.marketingYn === 'N') {
+    if (session.data.result.marketingYn === 'N') {
       let confirm = false;
       if (service.isWebView) {
         confirm =
@@ -191,7 +193,6 @@ const IpadPromotion = () => {
       if (confirm) {
         //마케팅 푸시 알림 상태 업데이트 요청
         postMessage.updateMarketingPush('Y');
-        initialCheckSession.refetch();
       } else return;
     }
 
