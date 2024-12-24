@@ -240,6 +240,7 @@ const IpadPromotion = () => {
     }
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
+
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
