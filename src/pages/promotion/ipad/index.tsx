@@ -194,8 +194,8 @@ const IpadPromotion = () => {
         <EventContainer>
           <EventImage src={mainImage} alt="프로모션 상세 이미지1" />
           {!isApplied ? (
-            <ApplyButton isApplied={false}>
-              <ApplyButtonText onClick={handleClickApplyPromotion}>이벤트 응모하기</ApplyButtonText>
+            <ApplyButton onClick={handleClickApplyPromotion} isApplied={false}>
+              <ApplyButtonText>이벤트 응모하기</ApplyButtonText>
               <ArrowIconContainer>
                 <ArrowIcon width={20} height={20} />
               </ArrowIconContainer>

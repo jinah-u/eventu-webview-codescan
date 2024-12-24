@@ -9,11 +9,10 @@ const promotionRoute: CustomRouteObject = {
       element: <IpadPromotion />,
       routeEvent: {
         path: '/ipad',
-        title: '프로모션',
+        title: '',
         eventType: 'push',
         direction: 'left',
-        leftBtn: { type: 'back' },
-        isBottomTab: true,
+        isBottomTab: false,
         isHeader: true,
       },
     },
