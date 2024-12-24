@@ -153,21 +153,6 @@ const IpadPromotion = () => {
             (await openConfirm({
               title: [],
               description: [
-                /*{
-                  content: '이벤트 응모를 위해',
-                  fontSize: '18px',
-                  fontFamily: 'Noto Sans KR',
-                  fontWeight: '700',
-                },
-                {
-                  content: '마케팅 푸시 알림을 설정해주세요.',
-                  fontSize: '18px',
-                  fontFamily: 'Noto Sans KR',
-                  fontWeight: '700',
-                  color: '#954CE4',
-                  linkUri: '/mypage/setting/terms/302004',
-                  textDecoration: 'underline',
-                },*/
                 {
                   content:
                     "이벤트 응모를 위해 \n <a href='/mypage/setting/terms/302004'>마케팅 푸시 알림</a>을 설정해주세요.",
