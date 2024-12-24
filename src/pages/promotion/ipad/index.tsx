@@ -1,5 +1,4 @@
 import { Container, styled } from '@mui/material';
-import { ExplainFooter } from 'components';
 import {} from 'queries/useMonthlyEventQuery';
 import { useModal, usePostMessage } from 'hooks';
 import mainImage from 'assets/images/promotion/ipad/main.png';
@@ -47,21 +46,22 @@ const LinkIconWrapper = styled(LinkIcon)({
   },
 });
 
-const ApplyButton = styled('button')<{ isApplied: boolean }>(({ isApplied }) => ({
+const ApplyButton = styled('button')<{ isApplied: boolean }>(({ isApplied, theme }) => ({
   position: 'absolute',
   top: '85%',
   left: '7%',
   right: '7%',
-  width: '86%',
+  padding: '16px 50px',
   display: 'flex',
   justifyContent: 'center',
   alignItems: 'center',
-  gap: 6,
   borderRadius: '100px',
-  padding: '16px 50px',
   minHeight: '50px',
   border: 'none',
   color: '#FFF',
+  fontSize: ' 26px',
+  fontWeight: 900,
+  margin: 0,
   ...(isApplied === true
     ? {
         background: '#808080',
@@ -75,21 +75,25 @@ const ApplyButton = styled('button')<{ isApplied: boolean }>(({ isApplied }) => 
       }),
 }));
 
-const ApplyButtonText = styled('p')({
-  position: 'absolute',
-  left: '50%',
-  transform: 'translateX(-50%)',
-  fontSize: 'clamp(1rem, 2.3vw, 1.5rem)',
+const ApplyButtonText = styled('span')({
+  fontSize: ' 26px',
   fontWeight: 900,
-});
-
-const ArrowIconContainer = styled('div')({
-  marginLeft: 'auto',
+  margin: 0,
 });
 
 const TextContainer = styled('div')`
-  padding: 20px 20px 100px 20px;
+  background-color: #000000;
+  padding: 20px;
 `;
+
+const FooterText = styled('span')({
+  color: '#9C9C9C',
+  fontFamily: 'Inter, sans-serif',
+  fontSize: '12px',
+  fontStyle: 'normal',
+  fontWeight: 700,
+  lineHeight: 'normal',
+});
 
 const IpadPromotion = () => {
   const service = new PostMessageService();
@@ -103,8 +107,6 @@ const IpadPromotion = () => {
 
   const initialCheckSession = useCheckSessionWithoutIntercept(true); //페이지 진입 시 세션 체크
   const checkSession = useCheckSession(false);
-
-  const [allChecked, setAllChecked] = useState<boolean>(false); //앱 푸시 체크 여부
 
   const copyToClipboard = async (text: string) => {
     if (navigator.clipboard) {
@@ -201,13 +203,10 @@ const IpadPromotion = () => {
         } else return;
       }
 
-      setAllChecked(true);
-
       //기기 알림 상태 체크 요청
       const permissionResult = await postMessage.checkPermission({ group: 'notification' });
       if (permissionResult.payload.status === 'granted') {
         applyMutation.mutate();
-        setAllChecked(false);
       } else {
         service.postMessage({
           type: 'open-native-setting',
@@ -218,39 +217,19 @@ const IpadPromotion = () => {
   };
 
   useEffect(() => {
-    const handleVisibilityChange = async () => {
-      //알림 유도 설정 화면 닫힌 후 처리
-      if (document.visibilityState === 'visible' && allChecked) {
-        const res = await postMessage.checkPermission({ group: 'notification' });
-        if (res.payload.status === 'granted') {
-          applyMutation.mutate();
-          setAllChecked(false);
-        }
-      }
-    };
-
     if (isApplyStatus.data) {
       setIsApplied(isApplyStatus.data.applyYn === 'Y');
     }
-
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-
-    return () => {
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-    };
   }, [isApplyStatus.data]);
 
   return (
     !isApplyStatus.isLoading && (
-      <Container fixed>
+      <Container>
         <EventContainer>
           <EventImage src={mainImage} alt="프로모션 상세 이미지1" />
           {!isApplied ? (
             <ApplyButton onClick={handleClickApplyPromotion} isApplied={false}>
-              <ApplyButtonText>이벤트 응모하기</ApplyButtonText>
-              <ArrowIconContainer>
-                <ArrowIcon width={20} height={20} />
-              </ArrowIconContainer>
+              이벤트 응모하기 <ArrowIcon width={25} height={25} />
             </ApplyButton>
           ) : (
             <ApplyButton isApplied={true} disabled>
@@ -266,56 +245,27 @@ const IpadPromotion = () => {
           </ShareButtonWrapper>
         </EventContainer>
         <TextContainer>
-          <ExplainFooter
-            title="꼭 알아두세요!"
-            contents={[
-              <>이벤트 기간</>,
-              <>2025. 1. 6 ~ 2025. 2. 5</>,
-              <>본 이벤트는 이벤트U 회원에 한해 제공됩니다.</>,
-              <>
-                본 이벤트 혜택은 이벤트 기간 내 이벤트U 앱 설치 후 이벤트 응모하기까지 완료한 분들
-                중 랜덤으로 선정됩니다.
-              </>,
-              <>본 이벤트는 당사의 사정에 의해 별도 공지 없이 변동 혹은 중단될 수 있습니다.</>,
-              <>당첨자 발표</>,
-              <>2025. 2. 14</>,
-              <>
-                당첨자는 당첨자 발표일까지 앱 푸시(경품 이벤트 당첨 발표)를 유지한 사람에 한해서
-                선정되며 앱 푸시 알림을 통해 발표합니다.
-              </>,
-              <>사용자 환경 등에 따라 알림이 누락되는 경우 당사는 별도 책임을 지지 않습니다.</>,
-              <>
-                앱 푸시를 통한 당첨자 알림은 3회 고지되며 최종 고지 후 3일간 당첨자 회신이 없는 경우
-                당첨이 취소 될 수 있습니다.
-              </>,
-              <>선물안내</>,
-              <>아이패드 10세대</>,
-              <>모델명 : iPad 10.9 Wi‑Fi 64GB</>,
-              <>
-                5만원 초과 상품 당첨 시 제세공과금 22%가 부여되며 원치 않으실 시 당첨은 포기하실 수
-                있습니다. (아이패드 10세대)
-              </>,
-              <>
-                제세공과금 처리를 위하여 위 상품 당첨자에게는 신분증 사본을 요청, 수집하며 거부 시
-                당첨이 취소됩니다.
-              </>,
-              <>경품의 색상 및 디자인은 랜덤으로 발송되며, 선택이 불가합니다.</>,
-              <>사정에 따라 유사 경품으로 대체될 수 있습니다.</>,
-              <>유의사항</>,
-              <>
-                당첨자 정보 및 상품 지급 일정은 상품별로 상이하며, 자세한 내용은 공지된 사항을
-                확인해 주시기 바랍니다.
-              </>,
-              <>
-                당첨자와 경품 수령자는 동일해야하며, 경품은 다른 경품으로 변경 및 환불, 양도가
-                불가합니다.
-              </>,
-              <>
-                당첨자가 개인정보수집 및 서류 제출 거부 혹은 당첨을 거부하거나 부정참여한 경우
-                당첨은 취소되며, 재당첨은 진행되지 않습니다.
-              </>,
-            ]}
-          />
+          <FooterText>
+            꼭 알아두세요! <br /> <br /> <br /> 이벤트 기간 <br /> 2025. 1. 6 ~ 2025. 2. 5 <br /> 본
+            이벤트는 이벤트U 회원에 한해 제공됩니다. <br /> <br /> 본 이벤트 혜택은 이벤트 기간 내
+            이벤트U 앱 설치 후 이벤트 응모하기까지 완료한 분들 중 랜덤으로 선정됩니다. <br /> <br />{' '}
+            본 이벤트는 당사의 사정에 의해 별도 공지 없이 변동 혹은 중단될 수 있습니다. <br />{' '}
+            <br /> 당첨자 발표 <br /> 2025. 2. 14 <br /> <br /> 당첨자는 당첨자 발표일까지 앱
+            푸시(경품 이벤트 당첨 발표)를 유지한 사람에 한해서 선정되며 앱 푸시 알림을 통해
+            발표합니다. <br /> 사용자 환경 등에 따라 알림이 누락되는 경우 당사는 별도 책임을 지지
+            않습니다. <br /> <br /> 앱 푸시를 통한 당첨자 알림은 3회 고지되며 최종 고지 후 3일간
+            당첨자 회신이 없는 경우 당첨이 취소 될 수 있습니다. <br /> <br /> <br /> 선물안내 <br />{' '}
+            아이패드 10세대 <br /> 모델명 : iPad 10.9 Wi‑Fi 64GB <br /> <br /> 5만원 초과 상품 당첨
+            시 제세공과금 22%가 부여되며 원치 않으실 시 당첨은 포기하실 수 있습니다. (아이패드
+            10세대) <br /> <br /> 제세공과금 처리를 위하여 위 상품 당첨자에게는 신분증 사본을 요청,
+            수집하며 거부 시 당첨이 취소됩니다. <br /> <br /> 경품의 색상 및 디자인은 랜덤으로
+            발송되며, 선택이 불가합니다. (사정에 따라 유사 경품으로 대체될 수 있습니다. <br />{' '}
+            <br /> 유의사항 <br /> <br />
+            당첨자 정보 및 상품 지급 일정은 상품별로 상이하며, 자세한 내용은 공지된 사항을 확인해
+            주시기 바랍니다. <br /> <br /> 당첨자와 경품 수령자는 동일해야하며, 경품은 다른 경품으로
+            변경 및 환불, 양도가 불가합니다. <br /> <br /> 당첨자가 개인정보수집 및 서류 제출 거부
+            혹은 당첨을 거부하거나 부정참여한 경우 당첨은 취소되며, 재당첨은 진행되지 않습니다.
+          </FooterText>
         </TextContainer>
       </Container>
     )
