@@ -1,5 +1,4 @@
 import { Container, styled } from '@mui/material';
-import {} from 'queries/useMonthlyEventQuery';
 import { useModal, usePostMessage } from 'hooks';
 import mainImage from 'assets/images/promotion/ipad/main.png';
 import detailImage from 'assets/images/promotion/ipad/detail.png';
@@ -140,79 +139,97 @@ const IpadPromotion = () => {
   };
 
   const handleClickApplyPromotion = async () => {
-    const initialData = initialCheckSession;
-    const session = await checkSession.refetch();
-
-    if (!initialData.data) return;
+    if (!initialCheckSession.data) {
+      let confirm = false;
+      if (service.isWebView) {
+        confirm =
+          (await openConfirm({
+            title: [],
+            description: [
+              {
+                content: '로그인 후 응모해주세요.',
+                fontSize: '18px',
+                fontFamily: 'Noto Sans KR',
+                fontWeight: '700',
+              },
+            ],
+            btns: [{ title: '확인', btnType: 'primaryFilled' }],
+          })) === 'pressConfirm';
+      } else {
+        confirm = window.confirm('로그인 후 응모해주세요');
+      }
+      if (confirm) {
+        checkSession.refetch();
+      }
+      return;
+    }
 
     //로그인 완료
-    if (session.data) {
-      //마케팅 푸시 알림 상태 'N'인 경우
-      if (session.data.result.marketingYn === 'N') {
-        let confirm = false;
-        if (service.isWebView) {
-          confirm =
-            (await openConfirm({
-              title: [],
-              description: [
-                {
-                  content:
-                    "이벤트 응모를 위해 \n <a href='/mypage/setting/terms/302004'>마케팅 푸시 알림</a>을 설정해주세요.",
-                  fontSize: '18px',
-                  fontFamily: 'Noto Sans KR',
-                  fontWeight: '700',
-                },
-              ],
-              btns: [{ title: '설정 후 응모하기', btnType: 'primaryFilled' }],
-            })) === 'pressConfirm';
-        } else {
-          confirm = window.confirm('이벤트 응모를 위해\n마케팅 푸시 알림을 설정해주세요.');
-        }
-
-        if (confirm) {
-          //마케팅 푸시 알림 상태 업데이트 요청
-          postMessage.updateMarketingPush('Y');
-        } else return;
-      }
-
-      //앱 푸시 알림 상태 체크 요청
-      const servicePushResult = await postMessage.checkServicePush();
-      if (servicePushResult.payload.status === 'N') {
-        let confirm = false;
-        if (service.isWebView) {
-          confirm =
-            (await openConfirm({
-              title: [],
-              description: [
-                {
-                  content: '당첨자 안내를 위해\n푸시 설정이 필요해요.',
-                  fontSize: '18px',
-                  fontFamily: 'Noto Sans KR',
-                  fontWeight: '700',
-                },
-              ],
-              btns: [{ title: '앱 푸시 알림켜기', btnType: 'primaryFilled' }],
-            })) === 'pressConfirm';
-        } else {
-          confirm = window.confirm('당첨자 안내를 위해\n푸시 설정이 필요해요.');
-        }
-
-        if (confirm) {
-          //앱 푸시 알림 상태 업데이트 요청
-          postMessage.updateServicePush('Y');
-        } else return;
-      }
-
-      //기기 알림 상태 체크 요청
-      const permissionResult = await postMessage.checkPermission({ group: 'notification' });
-      if (permissionResult.payload.status === 'granted') {
-        applyMutation.mutate();
+    //마케팅 푸시 알림 상태 'N'인 경우
+    if (initialCheckSession.data.data.result.marketingYn === 'N') {
+      let confirm = false;
+      if (service.isWebView) {
+        confirm =
+          (await openConfirm({
+            title: [],
+            description: [
+              {
+                content:
+                  "이벤트 응모를 위해 \n <a href='/mypage/setting/terms/302004'>마케팅 푸시 알림</a>을 설정해주세요.",
+                fontSize: '18px',
+                fontFamily: 'Noto Sans KR',
+                fontWeight: '700',
+              },
+            ],
+            btns: [{ title: '설정 후 응모하기', btnType: 'primaryFilled' }],
+          })) === 'pressConfirm';
       } else {
-        service.postMessage({
-          type: 'open-native-setting',
-          payload: {},
-        });
+        confirm = window.confirm('이벤트 응모를 위해\n마케팅 푸시 알림을 설정해주세요.');
       }
+
+      if (confirm) {
+        //마케팅 푸시 알림 상태 업데이트 요청
+        postMessage.updateMarketingPush('Y');
+      } else return;
+    }
+
+    //앱 푸시 알림 상태 체크 요청
+    const servicePushResult = await postMessage.checkServicePush();
+    if (servicePushResult.payload.status === 'N') {
+      let confirm = false;
+      if (service.isWebView) {
+        confirm =
+          (await openConfirm({
+            title: [],
+            description: [
+              {
+                content: '당첨자 안내를 위해\n푸시 설정이 필요해요.',
+                fontSize: '18px',
+                fontFamily: 'Noto Sans KR',
+                fontWeight: '700',
+              },
+            ],
+            btns: [{ title: '앱 푸시 알림켜기', btnType: 'primaryFilled' }],
+          })) === 'pressConfirm';
+      } else {
+        confirm = window.confirm('당첨자 안내를 위해\n푸시 설정이 필요해요.');
+      }
+
+      if (confirm) {
+        //앱 푸시 알림 상태 업데이트 요청
+        postMessage.updateServicePush('Y');
+      } else return;
+    }
+
+    //기기 알림 상태 체크 요청
+    const permissionResult = await postMessage.checkPermission({ group: 'notification' });
+    if (permissionResult.payload.status === 'granted') {
+      applyMutation.mutate();
+    } else {
+      service.postMessage({
+        type: 'open-native-setting',
+        payload: {},
+      });
     }
   };
 
