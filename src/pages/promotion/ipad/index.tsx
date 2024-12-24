@@ -139,6 +139,7 @@ const IpadPromotion = () => {
   };
 
   const handleClickApplyPromotion = async () => {
+    //로그인 여부 확인
     if (!initialCheckSession.data) {
       let confirm = false;
       if (service.isWebView) {
