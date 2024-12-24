@@ -9,6 +9,9 @@ import usePromotionQuery from 'queries/usePromotionQuery';
 import { useCheckSession, useCheckSessionWithoutIntercept } from 'queries/useMemberQuery';
 import { useEffect, useState } from 'react';
 import { PostMessageService } from 'services';
+import { ReactComponent as SnsIcon } from 'assets/icons/ico_sns_kakao_filled.svg';
+import { ReactComponent as LinkIcon } from 'assets/icons/ico_share_link.svg';
+import { snackbarStore } from 'stores';
 
 const EventContainer = styled('div')({
   position: 'relative',
@@ -20,6 +23,28 @@ const EventImage = styled('img')({
   display: 'block',
   maxWidth: '100%',
   width: '100%',
+});
+
+const ShareButtonWrapper = styled('div')({
+  position: 'absolute',
+  top: '88%',
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+});
+
+const SnsIconWrapper = styled(SnsIcon)({
+  cursor: 'pointer',
+  '&:active': {
+    opacity: 0.7,
+  },
+});
+
+const LinkIconWrapper = styled(LinkIcon)({
+  cursor: 'pointer',
+  '&:active': {
+    opacity: 0.7,
+  },
 });
 
 const ApplyButton = styled('button')<{ isApplied: boolean }>(({ isApplied }) => ({
@@ -70,15 +95,47 @@ const IpadPromotion = () => {
   const service = new PostMessageService();
   const postMessage = usePostMessage(service);
   const { openConfirm } = useModal(service);
+  const { openToSnackbar } = snackbarStore();
 
-  const isApplyStatus = usePromotionQuery.useCheckAppliedQuery('202401');
+  const isApplyStatus = usePromotionQuery.useCheckAppliedQuery('202501');
   const [isApplied, setIsApplied] = useState<boolean>(isApplyStatus.data?.applyYn === 'Y'); //응모 여부
-  const applyMutation = usePromotionQuery.useApplyQuery('202401');
+  const applyMutation = usePromotionQuery.useApplyQuery('202501');
 
   const initialCheckSession = useCheckSessionWithoutIntercept(true); //페이지 진입 시 세션 체크
   const checkSession = useCheckSession(false);
 
   const [allChecked, setAllChecked] = useState<boolean>(false); //앱 푸시 체크 여부
+
+  const copyToClipboard = async (text: string) => {
+    if (navigator.clipboard) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      var textarea = document.createElement('textarea');
+      textarea.textContent = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
+  };
+
+  const handleOpenShareSheet = async () => {
+    const content = '지금 바로 이벤트U에서 아이패드 응모하세요!';
+    const url = `${process.env.REACT_APP_DEEPLINK_SERVICE_URL}/promotion/ipad`;
+    if (service.isWebView) {
+      postMessage.shareSheet({ message: [content, url].join('\n') });
+    }
+  };
+
+  const handleCopyInviteCode = async () => {
+    try {
+      await copyToClipboard(`${process.env.REACT_APP_DEEPLINK_SERVICE_URL}/promotion/ipad`);
+      openToSnackbar('링크가 복사되었어요');
+    } catch (err) {
+      console.error(err);
+      openToSnackbar('링크 복사가 실패되었습니다. 다시 시도해주세요.');
+    }
+  };
 
   const handleClickApplyPromotion = async () => {
     const initialData = initialCheckSession;
@@ -206,7 +263,13 @@ const IpadPromotion = () => {
             </ApplyButton>
           )}
         </EventContainer>
-        <EventImage src={detailImage} alt="프로모션 상세 이미지2" />
+        <EventContainer>
+          <EventImage src={detailImage} alt="프로모션 상세 이미지2" />
+          <ShareButtonWrapper>
+            <SnsIconWrapper onClick={handleOpenShareSheet} />
+            <LinkIconWrapper onClick={handleCopyInviteCode} />
+          </ShareButtonWrapper>
+        </EventContainer>
         <TextContainer>
           <ExplainFooter
             title="꼭 알아두세요!"
