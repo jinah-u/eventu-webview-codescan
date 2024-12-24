@@ -72,8 +72,9 @@ const MonthlyEvent = () => {
     messageService.postMessage({
       type: 'open-marketing-push',
       payload: {
-        title: '다음 달 월간 이벤트 소식을 알려드려요!',
+        title: '다음 달 경품 이벤트 소식을 알려드려요!',
         subTitle: '놓치면 아쉬운 신규 이벤트와 혜택을 푸시로 받아보세요',
+        imgType: 1,
       },
     });
   };
