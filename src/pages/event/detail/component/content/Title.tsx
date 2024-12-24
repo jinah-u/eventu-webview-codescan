@@ -106,7 +106,7 @@ const Title = ({ eventDetail }: TitleProps) => {
         <>
           <S.Containers.TitleLine1>
             <EventUTypography typographyKey="body2" colorKey="black90">
-              {eventDetail.data.eventHost}
+              주최사: {eventDetail.data.eventHost}
             </EventUTypography>
             <EventUTypography typographyKey="body2" colorKey="black90">
               <S.Containers.Interest>
