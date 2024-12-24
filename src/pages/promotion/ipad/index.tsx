@@ -191,6 +191,7 @@ const IpadPromotion = () => {
       if (confirm) {
         //마케팅 푸시 알림 상태 업데이트 요청
         postMessage.updateMarketingPush('Y');
+        initialCheckSession.refetch();
       } else return;
     }
 
