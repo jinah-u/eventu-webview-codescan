@@ -207,6 +207,7 @@ const IpadPromotion = () => {
       const permissionResult = await postMessage.checkPermission({ group: 'notification' });
       if (permissionResult.payload.status === 'granted') {
         applyMutation.mutate();
+        setAllChecked(false);
       } else {
         service.postMessage({
           type: 'open-native-setting',
@@ -223,6 +224,7 @@ const IpadPromotion = () => {
         const res = await postMessage.checkPermission({ group: 'notification' });
         if (res.payload.status === 'granted') {
           applyMutation.mutate();
+          setAllChecked(false);
         }
       }
     };
