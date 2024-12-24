@@ -165,9 +165,10 @@ const IpadPromotion = () => {
       return;
     }
 
+    //로그인 완료
+    //세션 재요청
     const session = await checkSession.refetch();
 
-    //로그인 완료
     //마케팅 푸시 알림 상태 'N'인 경우
     if (session.data.result.marketingYn === 'N') {
       let confirm = false;
