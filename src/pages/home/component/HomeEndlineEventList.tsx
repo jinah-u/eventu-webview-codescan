@@ -10,6 +10,7 @@ import { ReactComponent as HourglassIcon } from 'assets/icons/ico_hourglass.svg'
 import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
 import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
 import { parserUtils } from 'utils';
+import EndEventComponentBanner from 'components/banners/EndEventComponentBanner';
 
 const EventContents = styled('div')({
   display: 'grid',
@@ -108,6 +109,7 @@ const HomeEndlineEventList = () => {
                 />
               ),
             )}
+            <EndEventComponentBanner />
           </EventContents>
         </HomeList>
       )}
