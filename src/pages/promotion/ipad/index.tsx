@@ -32,14 +32,12 @@ const ShareButtonWrapper = styled('div')({
 });
 
 const SnsIconWrapper = styled(SnsIcon)({
-  cursor: 'pointer',
   '&:active': {
     opacity: 0.7,
   },
 });
 
 const LinkIconWrapper = styled(LinkIcon)({
-  cursor: 'pointer',
   '&:active': {
     opacity: 0.7,
   },
@@ -90,14 +88,13 @@ const FooterText = styled('span')({
   fontFamily: 'Inter, sans-serif',
   fontSize: '12px',
   fontStyle: 'normal',
-  fontWeight: 700,
-  lineHeight: 'normal',
+  lineHeight: '14px',
 });
 
 const IpadPromotion = () => {
   const service = new PostMessageService();
   const postMessage = usePostMessage(service);
-  const { openConfirm } = useModal(service);
+  const { openConfirm, openAlert } = useModal(service);
   const { openToSnackbar } = snackbarStore();
 
   const isApplyStatus = usePromotionQuery.useCheckAppliedQuery('202501');
@@ -141,27 +138,25 @@ const IpadPromotion = () => {
   const handleClickApplyPromotion = async () => {
     //로그인 여부 확인
     if (!initialCheckSession.data) {
-      let confirm = false;
       if (service.isWebView) {
-        confirm =
-          (await openConfirm({
-            title: [],
-            description: [
-              {
-                content: '로그인 후 응모해주세요.',
-                fontSize: '18px',
-                fontFamily: 'Noto Sans KR',
-                fontWeight: '700',
-              },
-            ],
-            btns: [{ title: '확인', btnType: 'primaryFilled' }],
-          })) === 'pressConfirm';
+        await openAlert({
+          title: [],
+          description: [
+            {
+              content: '로그인 후 응모해주세요.',
+              fontSize: '18px',
+              fontFamily: 'Noto Sans KR',
+              fontWeight: '700',
+            },
+          ],
+          btns: [{ title: '확인', btnType: 'primaryFilled' }],
+        });
       } else {
-        confirm = window.confirm('로그인 후 응모해주세요');
+        window.alert('로그인 후 응모해주세요');
       }
-      if (confirm) {
-        checkSession.refetch();
-      }
+
+      await checkSession.refetch();
+
       return;
     }
 
@@ -185,7 +180,10 @@ const IpadPromotion = () => {
                 fontWeight: '700',
               },
             ],
-            btns: [{ title: '설정 후 응모하기', btnType: 'primaryFilled' }],
+            btns: [
+              { title: '취소', btnType: 'primaryOutline' },
+              { title: '설정 후 응모하기', btnType: 'primaryFilled' },
+            ],
           })) === 'pressConfirm';
       } else {
         confirm = window.confirm('이벤트 응모를 위해\n마케팅 푸시 알림을 설정해주세요.');
@@ -194,35 +192,33 @@ const IpadPromotion = () => {
       if (confirm) {
         //마케팅 푸시 알림 상태 업데이트 요청
         postMessage.updateMarketingPush('Y');
-      } else return;
+      } else {
+        return;
+      }
     }
 
     //앱 푸시 알림 상태 체크 요청
     const servicePushResult = await postMessage.checkServicePush();
+
     if (servicePushResult.payload.status === 'N') {
-      let confirm = false;
       if (service.isWebView) {
-        confirm =
-          (await openConfirm({
-            title: [],
-            description: [
-              {
-                content: '당첨자 안내를 위해\n푸시 설정이 필요해요.',
-                fontSize: '18px',
-                fontFamily: 'Noto Sans KR',
-                fontWeight: '700',
-              },
-            ],
-            btns: [{ title: '앱 푸시 알림켜기', btnType: 'primaryFilled' }],
-          })) === 'pressConfirm';
+        await openAlert({
+          title: [],
+          description: [
+            {
+              content: '당첨자 안내를 위해\n푸시 설정이 필요해요.',
+              fontSize: '18px',
+              fontFamily: 'Noto Sans KR',
+              fontWeight: '700',
+            },
+          ],
+          btns: [{ title: '앱 푸시 알림켜기', btnType: 'primaryFilled' }],
+        });
       } else {
-        confirm = window.confirm('당첨자 안내를 위해\n푸시 설정이 필요해요.');
+        window.alert('당첨자 안내를 위해\n푸시 설정이 필요해요.');
       }
 
-      if (confirm) {
-        //앱 푸시 알림 상태 업데이트 요청
-        postMessage.updateServicePush('Y');
-      } else return;
+      postMessage.updateServicePush('Y');
     }
 
     //기기 알림 상태 체크 요청
@@ -230,7 +226,20 @@ const IpadPromotion = () => {
     if (permissionResult.payload.status === 'granted') {
       applyMutation.mutate();
     } else {
-      service.postMessage({
+      await openAlert({
+        title: [],
+        description: [
+          {
+            content: '잠깐! 기기 알림이 꺼져있어요\n앱 설정 - 알림 권한을 허용해주세요',
+            fontSize: '18px',
+            fontFamily: 'Noto Sans KR',
+            fontWeight: '700',
+          },
+        ],
+        btns: [{ title: '확인', btnType: 'primaryFilled' }],
+      });
+
+      await service.postMessage({
         type: 'open-native-setting',
         payload: {},
       });
@@ -267,25 +276,74 @@ const IpadPromotion = () => {
         </EventContainer>
         <TextContainer>
           <FooterText>
-            꼭 알아두세요! <br /> <br /> <br /> 이벤트 기간 <br /> 2025. 1. 6 ~ 2025. 2. 5 <br /> 본
-            이벤트는 이벤트U 회원에 한해 제공됩니다. <br /> <br /> 본 이벤트 혜택은 이벤트 기간 내
-            이벤트U 앱 설치 후 이벤트 응모하기까지 완료한 분들 중 랜덤으로 선정됩니다. <br /> <br />{' '}
-            본 이벤트는 당사의 사정에 의해 별도 공지 없이 변동 혹은 중단될 수 있습니다. <br />{' '}
-            <br /> 당첨자 발표 <br /> 2025. 2. 14 <br /> <br /> 당첨자는 당첨자 발표일까지 앱
-            푸시(경품 이벤트 당첨 발표)를 유지한 사람에 한해서 선정되며 앱 푸시 알림을 통해
-            발표합니다. <br /> 사용자 환경 등에 따라 알림이 누락되는 경우 당사는 별도 책임을 지지
-            않습니다. <br /> <br /> 앱 푸시를 통한 당첨자 알림은 3회 고지되며 최종 고지 후 3일간
-            당첨자 회신이 없는 경우 당첨이 취소 될 수 있습니다. <br /> <br /> <br /> 선물안내 <br />{' '}
-            아이패드 10세대 <br /> 모델명 : iPad 10.9 Wi‑Fi 64GB <br /> <br /> 5만원 초과 상품 당첨
-            시 제세공과금 22%가 부여되며 원치 않으실 시 당첨은 포기하실 수 있습니다. (아이패드
-            10세대) <br /> <br /> 제세공과금 처리를 위하여 위 상품 당첨자에게는 신분증 사본을 요청,
-            수집하며 거부 시 당첨이 취소됩니다. <br /> <br /> 경품의 색상 및 디자인은 랜덤으로
-            발송되며, 선택이 불가합니다. (사정에 따라 유사 경품으로 대체될 수 있습니다. <br />{' '}
-            <br /> 유의사항 <br /> <br />
+            <b>꼭 알아두세요!</b>
+            <br />
+            <br />
+            <b>
+              이벤트 기간
+              <br />
+              2025. 1. 6 ~ 2025. 2. 5
+            </b>
+            <br />
+            본 이벤트는 이벤트U 회원에 한해 제공됩니다.
+            <br />
+            본 이벤트 혜택은 이벤트 기간 내 이벤트U 앱 설치 후 이벤트 응모하기까지 완료한 분들 중
+            랜덤으로 선정됩니다.
+            <br />
+            본 이벤트는 당사의 사정에 의해 별도 공지 없이 변동 혹은 중단될 수 있습니다.
+            <br />
+            <br />
+            <br />
+            <b>
+              당첨자 발표
+              <br />
+              2025. 2. 14
+            </b>
+            <br />
+            <br />
+            당첨자는 당첨자 발표일까지 앱 푸시(경품 이벤트 당첨 발표)를 유지한 사람에 한해서
+            선정되며 앱 푸시 알림을 통해 발표합니다.
+            <br />
+            사용자 환경 등에 따라 알림이 누락되는 경우 당사는 별도 책임을 지지 않습니다.
+            <br />
+            <br />
+            앱 푸시를 통한 당첨자 알림은 3회 고지되며 최종 고지 후 3일간 당첨자 회신이 없는 경우
+            당첨이 취소 될 수 있습니다.
+            <br />
+            <br />
+            <br />
+            <b>선물안내</b>
+            <br />
+            · 아이패드 10세대
+            <br />
+            모델명 : iPad 10.9 Wi‑Fi 64GB
+            <br />
+            <br />
+            5만원 초과 상품 당첨 시 제세공과금 22%가 부여되며 원치 않으실 시 당첨은 포기하실 수
+            있습니다. (아이패드 10세대)
+            <br />
+            <br />
+            제세공과금 처리를 위하여 위 상품 당첨자에게는 신분증 사본을 요청, 수집하며 거부 시
+            당첨이 취소됩니다.
+            <br />
+            <br />
+            경품의 색상 및 디자인은 랜덤으로 발송되며, 선택이 불가합니다.(사정에 따라 유사 경품으로
+            대체될 수 있습니다.)
+            <br />
+            <br />
+            <b>유의사항</b>
+            <br />
+            <br />
             당첨자 정보 및 상품 지급 일정은 상품별로 상이하며, 자세한 내용은 공지된 사항을 확인해
-            주시기 바랍니다. <br /> <br /> 당첨자와 경품 수령자는 동일해야하며, 경품은 다른 경품으로
-            변경 및 환불, 양도가 불가합니다. <br /> <br /> 당첨자가 개인정보수집 및 서류 제출 거부
-            혹은 당첨을 거부하거나 부정참여한 경우 당첨은 취소되며, 재당첨은 진행되지 않습니다.
+            주시기 바랍니다.
+            <br />
+            <br />
+            당첨자와 경품 수령자는 동일해야하며, 경품은 다른 경품으로 변경 및 환불, 양도가
+            불가합니다.
+            <br />
+            <br />
+            당첨자가 개인정보수집 및 서류 제출 거부 혹은 당첨을 거부하거나 부정참여한 경우 당첨은
+            취소되며, 재당첨은 진행되지 않습니다.
           </FooterText>
         </TextContainer>
       </Container>

@@ -74,12 +74,10 @@ const usePostMessage = (service: PostMessageService) => {
 
   const updateServicePush = (subscribeYn: 'Y' | 'N') => {
     service.postMessage({ type: 'update-service-push', payload: { subscribeYn } });
-    return createDeferredMessage();
   };
 
   const updateMarketingPush = (subscribeYn: 'Y' | 'N') => {
     service.postMessage({ type: 'update-marketing-push', payload: { subscribeYn } });
-    return createDeferredMessage();
   };
 
   return {

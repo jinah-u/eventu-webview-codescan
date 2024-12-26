@@ -13,31 +13,25 @@ const useCheckAppliedQuery = (code: string) => {
 };
 
 const useApplyQuery = (code: string) => {
-  const { openConfirm } = useModal(postService);
+  const { openAlert } = useModal(postService);
   return useMutation({
     mutationFn: async () => await service.apply(code),
-    onSuccess: () => {
+    onSuccess: async () => {
       if (postService.isWebView) {
-        openConfirm({
+        await openAlert({
           title: [],
           description: [
             {
-              content: '이벤트 응모가 완료되었어요.',
+              content: '이벤트 응모가 완료되었어요.\n당첨자 발표까지 푸시를 꼭 유지해주세요.',
               fontSize: '18px',
               fontFamily: 'Noto Sans KR',
               fontWeight: '700',
-            },
-            {
-              content: '당첨자 발표까지 푸시를 꼭 유지해주세요.',
-              fontSize: '16px',
-              fontFamily: 'Noto Sans KR',
-              fontWeight: '500',
             },
           ],
           btns: [{ title: '확인', btnType: 'primaryFilled' }],
         });
       } else {
-        window.confirm('당첨자 안내를 위해\n푸시 설정이 필요해요.');
+        window.open('당첨자 안내를 위해\n푸시 설정이 필요해요.');
       }
 
       eventUQueryClient.invalidateQueries({
