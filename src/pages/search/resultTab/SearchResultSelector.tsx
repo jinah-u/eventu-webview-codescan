@@ -1,5 +1,5 @@
 import { Search } from 'types';
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import SearchTotalResult from './SearchTotalResult';
 import { styled } from '@mui/material';
 import SearchKeywordResult from './SearchKeywordResult';
@@ -18,8 +18,6 @@ const ResultsContainer = styled('div')({
   position: 'relative',
   marginTop: '52px',
   width: '100%',
-  maxHeight: 'calc(100vh - 102px)',
-  overflow: 'scroll',
 });
 
 const SearchResultSelector = ({ isShow }: SearchResultSelectorProps) => {
@@ -36,12 +34,11 @@ const SearchResultSelector = ({ isShow }: SearchResultSelectorProps) => {
     { text: '브랜드/경품', value: 1, count: totalBrandPrizeCnt },
     { text: '이벤트', value: 2, count: totalEventCnt },
   ];
-  const listRef = useRef<HTMLDivElement>(null);
 
   // 스크롤 초기화
   useEffect(() => {
-    if (!!listRef.current) listRef.current.scrollTo(0, 0);
-  }, [activeTab, listRef]);
+    document.getElementById('root').scrollTo(0, 0);
+  }, [activeTab]);
 
   useEffect(() => {
     if (!isLoading) {
@@ -62,9 +59,9 @@ const SearchResultSelector = ({ isShow }: SearchResultSelectorProps) => {
         onClick={handleClickTab}
         tabInfo={tabInfo}
         showCnt
-        tabsWrapperStyle={{ position: 'relative', margin: 'auto', top: '52px' }}
+        tabsWrapperStyle={{ margin: 'auto', top: '52px' }}
       />
-      <ResultsContainer ref={listRef}>
+      <ResultsContainer>
         {activeTab === 0 && <SearchTotalResult handleClickTab={handleClickTab} />}
         {activeTab === 1 && <SearchKeywordResult />}
         {activeTab === 2 && <SearchEventResult />}
