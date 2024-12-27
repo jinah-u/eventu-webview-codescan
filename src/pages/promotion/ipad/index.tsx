@@ -174,7 +174,7 @@ const IpadPromotion = () => {
     const session = await checkSession.refetch();
 
     //마케팅 푸시 알림 상태 'N'인 경우
-    if (session.data?.result.marketingYn === 'N') {
+    if (session.data.result.marketingYn === 'N') {
       let confirm = false;
       if (service.isWebView) {
         confirm =
