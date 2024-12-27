@@ -37,7 +37,7 @@ const SearchResultSelector = ({ isShow }: SearchResultSelectorProps) => {
 
   // 스크롤 초기화
   useEffect(() => {
-    document.getElementById('root').scrollTo(0, 0);
+    document.getElementById('root').scrollTo(0, 1);
   }, [activeTab]);
 
   useEffect(() => {
