@@ -103,7 +103,6 @@ const IpadPromotion = () => {
   const [isProcessing, setIsProcessing] = useState(false);
 
   const initialCheckSession = useCheckSessionWithoutIntercept(true); //페이지 진입 시 세션 체크
-  //const checkSession = useCheckSession(false);
   const checkSession = useCheckSessionM();
 
   const copyToClipboard = async (text: string) => {
@@ -144,7 +143,7 @@ const IpadPromotion = () => {
 
     setTimeout(() => {
       setIsProcessing(false);
-    }, 3000);
+    }, 500);
 
     //로그인 여부 확인
     if (!initialCheckSession.data) {
@@ -165,10 +164,12 @@ const IpadPromotion = () => {
         window.alert('로그인 후 응모해주세요');
       }
 
+      //로그인 시도
       await checkSession.mutateAsync();
 
       return;
     } else if (initialCheckSession.data.data.result.marketingYn === 'N') {
+      //마케팅 동의 여부가 N인 경우
       let confirm = false;
       if (service.isWebView) {
         confirm =
