@@ -100,6 +100,8 @@ const IpadPromotion = () => {
   const [isApplied, setIsApplied] = useState<boolean>(isApplyStatus.data?.applyYn === 'Y'); //응모 여부
   const applyMutation = usePromotionQuery.useApplyQuery('202501');
 
+  const [isProcessing, setIsProcessing] = useState(false);
+
   const initialCheckSession = useCheckSessionWithoutIntercept(true); //페이지 진입 시 세션 체크
   const checkSession = useCheckSession(false);
 
@@ -135,6 +137,14 @@ const IpadPromotion = () => {
   };
 
   const handleClickApplyPromotion = async () => {
+    //중복 클릭 방지
+    if (isProcessing) return;
+    setIsProcessing(true);
+
+    setTimeout(() => {
+      setIsProcessing(false);
+    }, 3000);
+
     //로그인 여부 확인
     if (!initialCheckSession.data) {
       if (service.isWebView) {
@@ -164,7 +174,7 @@ const IpadPromotion = () => {
     const session = await checkSession.refetch();
 
     //마케팅 푸시 알림 상태 'N'인 경우
-    if (session.data.result.marketingYn === 'N') {
+    if (session.data?.result.marketingYn === 'N') {
       let confirm = false;
       if (service.isWebView) {
         confirm =
@@ -238,7 +248,7 @@ const IpadPromotion = () => {
         btns: [{ title: '확인', btnType: 'primaryFilled' }],
       });
 
-      await service.postMessage({
+      service.postMessage({
         type: 'open-native-setting',
         payload: {},
       });
