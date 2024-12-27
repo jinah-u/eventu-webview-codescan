@@ -83,12 +83,11 @@ const TextContainer = styled('div')`
   padding: 20px;
 `;
 
-const FooterText = styled('span')({
+const FooterText = styled('div')({
   color: '#9C9C9C',
   fontFamily: 'Inter, sans-serif',
   fontSize: '12px',
   fontStyle: 'normal',
-  lineHeight: '14px',
 });
 
 const IpadPromotion = () => {
