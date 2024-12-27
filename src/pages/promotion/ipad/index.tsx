@@ -4,7 +4,7 @@ import mainImage from 'assets/images/promotion/ipad/main.png';
 import detailImage from 'assets/images/promotion/ipad/detail.png';
 import { ArrowIcon } from 'assets/icons/ArrowIcon';
 import usePromotionQuery from 'queries/usePromotionQuery';
-import { useCheckSession, useCheckSessionWithoutIntercept } from 'queries/useMemberQuery';
+import { useCheckSessionM, useCheckSessionWithoutIntercept } from 'queries/useMemberQuery';
 import { useEffect, useState } from 'react';
 import { PostMessageService } from 'services';
 import { ReactComponent as SnsIcon } from 'assets/icons/ico_sns_kakao_filled.svg';
@@ -103,7 +103,8 @@ const IpadPromotion = () => {
   const [isProcessing, setIsProcessing] = useState(false);
 
   const initialCheckSession = useCheckSessionWithoutIntercept(true); //페이지 진입 시 세션 체크
-  const checkSession = useCheckSession(false);
+  //const checkSession = useCheckSession(false);
+  const checkSession = useCheckSessionM();
 
   const copyToClipboard = async (text: string) => {
     if (navigator.clipboard) {
@@ -164,17 +165,10 @@ const IpadPromotion = () => {
         window.alert('로그인 후 응모해주세요');
       }
 
-      await checkSession.refetch();
+      await checkSession.mutateAsync();
 
       return;
-    }
-
-    //로그인 완료
-    //세션 재요청
-    const session = await checkSession.refetch();
-
-    //마케팅 푸시 알림 상태 'N'인 경우
-    if (session.data.result.marketingYn === 'N') {
+    } else if (initialCheckSession.data.data.result.marketingYn === 'N') {
       let confirm = false;
       if (service.isWebView) {
         confirm =
