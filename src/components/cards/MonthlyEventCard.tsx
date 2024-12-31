@@ -71,10 +71,19 @@ const EventCountdown = ({ endDt, onFinish }: CountdownProps) => {
           seconds: 0,
         });
       } else {
+        // const duration = dayjs.duration(diff);
+        // setCountdown({
+        //   days: duration.asDays(),
+        //   hours: duration.asDays().hours(),
+        //   minutes: duration.minutes(),
+        //   seconds: duration.seconds(),
+        // });
+
         const duration = dayjs.duration(diff);
+        const totalHours = Math.floor(duration.asHours());
         setCountdown({
-          days: duration.days(),
-          hours: duration.hours(),
+          days: Math.floor(totalHours / 24),
+          hours: totalHours % 24,
           minutes: duration.minutes(),
           seconds: duration.seconds(),
         });
