@@ -78,7 +78,6 @@ const EventCountdown = ({ endDt, onFinish }: CountdownProps) => {
         //   minutes: duration.minutes(),
         //   seconds: duration.seconds(),
         // });
-
         const duration = dayjs.duration(diff);
         const totalHours = Math.floor(duration.asHours());
         setCountdown({
