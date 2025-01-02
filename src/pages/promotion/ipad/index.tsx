@@ -4,7 +4,7 @@ import mainImage from 'assets/images/promotion/ipad/main.png';
 import detailImage from 'assets/images/promotion/ipad/detail.png';
 import { ArrowIcon } from 'assets/icons/ArrowIcon';
 import usePromotionQuery from 'queries/usePromotionQuery';
-import { useCheckSession, useCheckSessionWithoutIntercept } from 'queries/useMemberQuery';
+import { useCheckSessionM, useCheckSessionWithoutIntercept } from 'queries/useMemberQuery';
 import { useEffect, useState } from 'react';
 import { PostMessageService } from 'services';
 import { ReactComponent as SnsIcon } from 'assets/icons/ico_sns_kakao_filled.svg';
@@ -100,8 +100,10 @@ const IpadPromotion = () => {
   const [isApplied, setIsApplied] = useState<boolean>(isApplyStatus.data?.applyYn === 'Y'); //응모 여부
   const applyMutation = usePromotionQuery.useApplyQuery('202501');
 
+  const [isProcessing, setIsProcessing] = useState(false);
+
   const initialCheckSession = useCheckSessionWithoutIntercept(true); //페이지 진입 시 세션 체크
-  const checkSession = useCheckSession(false);
+  const checkSession = useCheckSessionM();
 
   const copyToClipboard = async (text: string) => {
     if (navigator.clipboard) {
@@ -135,6 +137,14 @@ const IpadPromotion = () => {
   };
 
   const handleClickApplyPromotion = async () => {
+    //중복 클릭 방지
+    if (isProcessing) return;
+    setIsProcessing(true);
+
+    setTimeout(() => {
+      setIsProcessing(false);
+    }, 500);
+
     //로그인 여부 확인
     if (!initialCheckSession.data) {
       if (service.isWebView) {
@@ -154,17 +164,12 @@ const IpadPromotion = () => {
         window.alert('로그인 후 응모해주세요');
       }
 
-      await checkSession.refetch();
+      //로그인 시도
+      await checkSession.mutateAsync();
 
       return;
-    }
-
-    //로그인 완료
-    //세션 재요청
-    const session = await checkSession.refetch();
-
-    //마케팅 푸시 알림 상태 'N'인 경우
-    if (session.data.result.marketingYn === 'N') {
+    } else if (initialCheckSession.data.data.result.marketingYn === 'N') {
+      //마케팅 동의 여부가 N인 경우
       let confirm = false;
       if (service.isWebView) {
         confirm =
@@ -238,7 +243,7 @@ const IpadPromotion = () => {
         btns: [{ title: '확인', btnType: 'primaryFilled' }],
       });
 
-      await service.postMessage({
+      service.postMessage({
         type: 'open-native-setting',
         payload: {},
       });
@@ -286,8 +291,10 @@ const IpadPromotion = () => {
             <br />
             본 이벤트는 이벤트U 회원에 한해 제공됩니다.
             <br />
+            <br />
             본 이벤트 혜택은 이벤트 기간 내 이벤트U 앱 설치 후 이벤트 응모하기까지 완료한 분들 중
             랜덤으로 선정됩니다.
+            <br />
             <br />
             본 이벤트는 당사의 사정에 의해 별도 공지 없이 변동 혹은 중단될 수 있습니다.
             <br />
@@ -326,8 +333,9 @@ const IpadPromotion = () => {
             당첨이 취소됩니다.
             <br />
             <br />
-            경품의 색상 및 디자인은 랜덤으로 발송되며, 선택이 불가합니다.(사정에 따라 유사 경품으로
-            대체될 수 있습니다.)
+            경품의 색상 및 디자인은 랜덤으로 발송되며, 선택이 불가합니다.
+            <br />
+            (사정에 따라 유사 경품으로 대체될 수 있습니다.)
             <br />
             <br />
             <b>유의사항</b>
