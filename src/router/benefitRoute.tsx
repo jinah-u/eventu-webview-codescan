@@ -121,6 +121,20 @@ const benefitRoute: CustomRouteObject = {
       },
     },
     {
+      path: 'drawing/confirmed',
+      element: <Drawing />,
+      routeEvent: {
+        path: '/benefit/drawing/confirmed',
+        title: '행운경품',
+        eventType: 'push',
+        direction: 'left',
+        leftBtn: { type: 'back' },
+        rightBtn: { type: 'winning-history' },
+        isHeader: true,
+        isBottomTab: false,
+      },
+    },
+    {
       path: 'drawing/winning',
       element: <WinningList />,
       routeEvent: {
