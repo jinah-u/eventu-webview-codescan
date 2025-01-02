@@ -1,6 +1,6 @@
 import * as S from './Home.style';
 import { Footer, HomeTopBanner } from 'components';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useCheckSessionWithoutIntercept } from 'queries/useMemberQuery';
 import HomeInterestPrizeList from 'pages/home/component/HomeInterestPrizeList';
 import HomePopularEventPrizeList from './component/HomePopularEventPrizeList';
@@ -18,6 +18,7 @@ const Home = () => {
   const checkSession = useCheckSessionWithoutIntercept(true);
   const isLogin = !checkSession.isLoading && !checkSession.isError;
   const { query, querySuccess, openExpirePointsModal } = useExpirePoint(isLogin); // 로그인 상태이면 fetch
+  const containerDiv = useRef<HTMLDivElement>(null);
 
   // 소멸 예정 포인트 알림
   useEffect(() => {
@@ -38,22 +39,22 @@ const Home = () => {
   //firebase analytics 홈탭 페이지 도달 시
   useEffect(() => {
     logAnalyticsEvent({ eventName: 'home_view' });
+    // 홈으로 돌아왔을 때 상단이동
+    containerDiv.current.scrollIntoView();
   }, []);
 
   return (
-    <>
-      <S.HomeContainer>
-        <HomeTopBanner />
-        <S.HomeContentContainer>
-          <HomePopularEventPrizeList />
-          <HomeEndlineEventList />
-          {isLogin && <HomeInterestPrizeList />}
-          <HomeMonthlyEventList />
-          <HomeMagazineList />
-        </S.HomeContentContainer>
-        <Footer />
-      </S.HomeContainer>
-    </>
+    <S.HomeContainer ref={containerDiv}>
+      <HomeTopBanner />
+      <S.HomeContentContainer>
+        <HomePopularEventPrizeList />
+        <HomeEndlineEventList />
+        {isLogin && <HomeInterestPrizeList />}
+        <HomeMonthlyEventList />
+        <HomeMagazineList />
+      </S.HomeContentContainer>
+      <Footer />
+    </S.HomeContainer>
   );
 };
 export default Home;
