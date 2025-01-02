@@ -76,30 +76,37 @@ const Countdown = ({ endDt, onFinish }: CountdownProps) => {
     seconds: 0,
   });
 
+  const calcTime = (interval: NodeJS.Timeout) => {
+    const now = dayjs();
+    const diff = endDt.diff(now);
+
+    if (diff <= 0) {
+      clearInterval(interval);
+      onFinish();
+      setCountdown({
+        days: 0,
+        hours: 0,
+        minutes: 0,
+        seconds: 0,
+      });
+    } else {
+      const duration = dayjs.duration(diff);
+      const totalHours = Math.floor(duration.asHours());
+      setCountdown({
+        days: Math.floor(totalHours / 24),
+        hours: totalHours % 24,
+        minutes: duration.minutes(),
+        seconds: duration.seconds(),
+      });
+    }
+  };
+
   useEffect(() => {
     const interval = setInterval(() => {
-      const now = dayjs();
-      const diff = endDt.diff(now);
-
-      if (diff <= 0) {
-        clearInterval(interval);
-        onFinish && onFinish();
-        setCountdown({
-          days: 0,
-          hours: 0,
-          minutes: 0,
-          seconds: 0,
-        });
-      } else {
-        const duration = dayjs.duration(diff);
-        setCountdown({
-          days: duration.days(),
-          hours: duration.hours(),
-          minutes: duration.minutes(),
-          seconds: duration.seconds(),
-        });
-      }
+      calcTime(interval);
     }, 1000);
+
+    calcTime(interval);
   }, [endDt, onFinish]);
 
   return (
