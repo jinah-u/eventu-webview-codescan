@@ -19,7 +19,7 @@ const S = {
     top: '-2px',
     gap: 10,
     overflow: 'scroll',
-    '-ms-overflow-style': 'none',
+    msOverflowStyle: 'none',
     scrollbarWidth: 'none',
     '::-webkit-scrollbar': {
       display: 'none',
