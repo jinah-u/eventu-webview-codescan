@@ -530,8 +530,6 @@ const eventUTheme = createTheme(colorTheme, typographyTheme, {
       defaultProps: {
         disableRipple: true,
         disableTouchRipple: true,
-        disableFocusRipple: true,
-        disableElevation: true,
       },
     },
     MuiButton: {
