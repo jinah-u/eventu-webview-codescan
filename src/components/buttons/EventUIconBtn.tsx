@@ -5,16 +5,22 @@ import { PropsWithChildren } from 'react';
 interface BasicIconBtnProps extends IconButtonProps {
   outline?: boolean;
 }
-const BasicIconBtn = styled(IconButton)({
+const BasicIconBtn = styled(IconButton)(({ theme }) => ({
   minWidth: 'none',
   padding: 0,
-});
-const BaseOutlineIconBtn = styled(BasicIconBtn)({
+}));
+const BaseOutlineIconBtn = styled(BasicIconBtn)(({ theme }) => ({
   width: 48,
   height: 48,
   borderRadius: '10px',
   border: `1px solid ${eventUColor.black10}`,
-});
+  ':hover': {
+    backgroundColor: 'transparent',
+  },
+  ':active': {
+    backgroundColor: theme.palette.black2.main,
+  },
+}));
 
 const EventUIconBtn = ({
   children,

@@ -3,7 +3,7 @@ import { PropsWithChildren } from 'react';
 import applyTooltipSrc from 'assets/images/pages/event/apply_tooltip.png';
 
 const S = {
-  TooltipWrapper: styled('div')({}),
+  TooltipWrapper: styled('div')({ width: '100%' }),
   ChildrenWrapper: styled('span')({}),
 };
 

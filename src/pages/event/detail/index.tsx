@@ -136,7 +136,10 @@ const EventDetailPage = () => {
             </EventDetailStack>
           </Container.ContentContainer>
           <Container.FooterContainer>
-            <EventUIconBtn onClick={handleClickShare} style={{ width: 56, height: 56 }}>
+            <EventUIconBtn
+              outline
+              onClick={handleClickShare}
+              style={{ borderColor: 'transparent' }}>
               <ShareIcon />
             </EventUIconBtn>
             <ApplyTooltip open={isTooltipOpen}>
