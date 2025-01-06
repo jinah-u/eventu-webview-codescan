@@ -67,7 +67,6 @@ const EventWriteDetailPage = () => {
     openConfirmRegister,
     openAlertRegisterComplete,
     openConfirmModify,
-    openAlertModifyComplete,
     openConfirmOnBackPress,
     openAlertError,
   } = useDetailFormModal(msgService);
@@ -172,7 +171,6 @@ const EventWriteDetailPage = () => {
           .mutateAsync({ eventId, formValues: submitValues })
           .then(async () => {
             setShouldBlock(false);
-            await openAlertModifyComplete();
             navigate(-1);
           })
           .catch(async ex => {
