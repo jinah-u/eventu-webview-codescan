@@ -149,6 +149,9 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
       color: eventUColor.black30,
       backgroundColor: eventUColor.black10,
     },
+    active: {
+      backgroundColor: eventUColor.brand20,
+    },
   },
   secondaryRoundSqure: {
     width: '100px',
