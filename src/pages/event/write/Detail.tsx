@@ -171,7 +171,7 @@ const EventWriteDetailPage = () => {
           .mutateAsync({ eventId, formValues: submitValues })
           .then(async () => {
             setShouldBlock(false);
-            navigate(-1);
+            setTimeout(() => navigate(-1), 100);
           })
           .catch(async ex => {
             openAlertError(ex.message);
@@ -216,7 +216,7 @@ const EventWriteDetailPage = () => {
       const isConfirm = await openConfirmOnBackPress(isNew);
       if (isConfirm) {
         setShouldBlock(false);
-        navigate(-1);
+        setTimeout(() => navigate(-1), 100);
       }
     };
 
