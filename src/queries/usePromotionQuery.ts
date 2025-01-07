@@ -38,6 +38,30 @@ const useApplyQuery = (code: string) => {
         queryKey: promotionQueryKeys.checkApplied(code).queryKey,
       });
     },
+    onError: async err => {
+      if (err.message === '400003') {
+        if (postService.isWebView) {
+          await openAlert({
+            title: [],
+            description: [
+              {
+                content: '이미 응모한 이력이 있어요.',
+                fontSize: '18px',
+                fontFamily: 'Noto Sans KR',
+                fontWeight: '700',
+              },
+            ],
+            btns: [{ title: '확인', btnType: 'primaryFilled' }],
+          });
+        } else {
+          window.open('이미 응모한 이력이 있어요.');
+        }
+
+        eventUQueryClient.invalidateQueries({
+          queryKey: promotionQueryKeys.checkApplied(code).queryKey,
+        });
+      }
+    },
   });
 };
 

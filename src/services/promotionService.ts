@@ -35,6 +35,12 @@ class PromotionService extends Api {
   //이벤트 응모
   apply = async (code: string) => {
     const res = await this.post(`/v1/promotions/${code}`);
+
+    //이미 응모한 경우 에러 처리
+    if (res.code === '400003') {
+      throw new Error(res.code);
+    }
+
     return res.result;
   };
 }
