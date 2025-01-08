@@ -63,7 +63,7 @@ const EventUTextarea = forwardRef<HTMLTextAreaElement, EventUTextareaProps>(
      */
     const handleHeightChange = (height: number, { rowHeight }: TextareaHeightChangeMeta) => {
       if (isInitialized.current) {
-        const scrollOffset = prevHeight.current < height ? rowHeight * 3 : -rowHeight * 3;
+        const scrollOffset = prevHeight.current < height ? rowHeight : -rowHeight;
         rootEl.current.scrollBy({ top: scrollOffset });
       } else {
         isInitialized.current = true;
