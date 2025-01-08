@@ -195,11 +195,11 @@ const NotificationList = () => {
     const post = new PostMessageService();
     post.postMessage({ type: 'notification', payload: {} });
     if (isSuccess && data) {
-      setNotifications(data);
+      setNotifications({ ...data });
     } else {
       setNotifications({ pages: [], pageParams: [] });
     }
-  }, [isSuccess]);
+  }, [isSuccess, data]);
 
   const { mutateAsync } = useReadNotificationMutation();
   const updateReadDtm = async (pageIdx: number, notification: Push.PushData) => {
