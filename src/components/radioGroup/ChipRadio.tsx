@@ -22,7 +22,13 @@ const ChipRadio = forwardRef<HTMLInputElement, ChipRadioProps>(
     return (
       <S.Label style={style}>
         <S.Input type="radio" {...props} ref={ref} />
-        <S.Chip chiptype="filled" label={label} selected={selected} error={error} />
+        <S.Chip
+          chiptype="filled"
+          label={label}
+          selected={selected}
+          error={error}
+          disablePressEffect
+        />
       </S.Label>
     );
   },
