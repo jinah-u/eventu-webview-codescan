@@ -88,9 +88,9 @@ const ContentsTitle = styled('div')(({ theme }) => ({
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   display: '-webkit-box',
+  wordBreak: 'break-all',
   '-webkit-line-clamp': '2',
   '-webkit-box-orient': 'vertical',
-  wordBreak: 'break-all',
 }));
 const transferNotiTypeToString = (notificationType: Push.NotificationType | undefined) => {
   switch (notificationType) {
