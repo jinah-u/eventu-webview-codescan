@@ -90,6 +90,7 @@ const ContentsTitle = styled('div')(({ theme }) => ({
   display: '-webkit-box',
   '-webkit-line-clamp': '2',
   '-webkit-box-orient': 'vertical',
+  wordBreak: 'break-all',
 }));
 const transferNotiTypeToString = (notificationType: Push.NotificationType | undefined) => {
   switch (notificationType) {
