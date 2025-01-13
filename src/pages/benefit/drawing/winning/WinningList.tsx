@@ -155,17 +155,20 @@ const WinningList = () => {
     return (
       <ProductList>
         {data.result.list.map(item => (
-          <ProductListItem key={item.winingId} onClick={() => handleClickItem(item.winingId)}>
-            <ProductImage src={item.productImgUrl} />
-            <ProductWrapper>
-              <WinningDtm>
-                당첨일자 {dayjs.unix(item.registerDtm).format('YYYY/MM/DD')}
-                {!item.confirmDtm && <NewLabel />}
-              </WinningDtm>
-              <ProductNm>{item.drawingNm}</ProductNm>
-            </ProductWrapper>
-          </ProductListItem>
+          <>
+            <ProductListItem key={item.winingId} onClick={() => handleClickItem(item.winingId)}>
+              <ProductImage src={item.productImgUrl} />
+              <ProductWrapper>
+                <WinningDtm>
+                  당첨일자 {dayjs.unix(item.registerDtm).format('YYYY/MM/DD')}
+                  {!item.confirmDtm && <NewLabel />}
+                </WinningDtm>
+                <ProductNm>{item.drawingNm}</ProductNm>
+              </ProductWrapper>
+            </ProductListItem>
+          </>
         ))}
+        <Footer>최대 50개까지만 조회 가능해요</Footer>
       </ProductList>
     );
   };
@@ -180,7 +183,6 @@ const WinningList = () => {
         </HeaderText>
       </Header>
       {renderContent()}
-      <Footer>최대 50개까지만 조회 가능해요</Footer>
     </WinningHistoryContainer>
   );
 };
