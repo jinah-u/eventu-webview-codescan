@@ -137,7 +137,7 @@ const IpadPromotion = () => {
   };
 
   const handleClickApplyPromotion = async () => {
-    //중복 클릭 방지
+    // 중복 클릭 방지
     if (isProcessing) return;
     setIsProcessing(true);
 
