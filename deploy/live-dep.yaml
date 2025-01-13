@@ -29,15 +29,18 @@ spec:
               path: /monitoring
               port: 1020
               scheme: HTTPS
-            initialDelaySeconds: 5
+            initialDelaySeconds: 10
             periodSeconds: 10
             timeoutSeconds: 5
           volumeMounts:
+            - name: nfs
+              mountPath: /usr/share/nginx/html
+              subPath: App/nginx/webview.eventu.co.kr/content/html
             - name: timezone
               mountPath: /etc/localtime
             - name: nfs
               mountPath: /var/log/nginx
-              subPath: App/nginx/dev-webview.eventu.co.kr/log/
+              subPath: App/nginx/webview.eventu.co.kr/log
             - name: nfs
               mountPath: /certs
               subPath: Cert

@@ -35,9 +35,12 @@ export const useEventLink = (service: PostMessageService) => {
     }
   };
 
-  const _openEventWithModal = async (eventUrl: string) => {
+  const _openEventWithModal = async (eventUrl: string, eventNm: string) => {
     //firebase analytics 이벤트 상세정보에서 참여하기 버튼 클릭 후 안내팝업 발생 시
-    logAnalyticsEvent({ eventName: 'event_view_notice_popup' });
+    logAnalyticsEvent({
+      eventName: 'event_view_notice_popup',
+      params: { event: eventNm },
+    });
 
     if (isWebView) {
       const result = await openEventWithModal({
@@ -74,7 +77,7 @@ export const useEventLink = (service: PostMessageService) => {
     }
   };
 
-  const open = async (eventUrl: string) => {
+  const open = async (eventUrl: string, eventNm: string) => {
     // 이벤트 링크이동 이력 데이터를 스토리지에서 조회
     const storageRaw = isWebView
       ? await appStorage.getItem(EVENT_LINK_STORAGE_KEY)
@@ -92,7 +95,7 @@ export const useEventLink = (service: PostMessageService) => {
 
     const hasOpened = isOpenDirect
       ? await _openEvent(eventUrl)
-      : await _openEventWithModal(eventUrl);
+      : await _openEventWithModal(eventUrl, eventNm);
 
     if (hasOpened) {
       const newData: AppStorage.EventLinkData = isTodayData

@@ -88,6 +88,8 @@ const ContentsTitle = styled('div')(({ theme }) => ({
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   display: '-webkit-box',
+  wordBreak: 'normal',
+  overflowWrap: 'break-word',
   '-webkit-line-clamp': '2',
   '-webkit-box-orient': 'vertical',
 }));

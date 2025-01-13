@@ -86,9 +86,15 @@ const EventDetailPage = () => {
 
   const handleClickLink = throttle(async () => {
     //firebase analytics 이벤트 상세정보에서 [참여하기] 버튼 클릭시
-    logAnalyticsEvent({ eventName: 'event_click_apply' });
+    logAnalyticsEvent({
+      eventName: 'event_click_apply',
+      params: { event: eventDetail?.data?.eventNm },
+    });
 
-    const hasOpened = await eventLink.open(eventDetail.data!.eventApplyUrl);
+    const hasOpened = await eventLink.open(
+      eventDetail.data!.eventApplyUrl,
+      eventDetail.data!.eventNm,
+    );
 
     if (hasOpened) {
       await registerLinkHistory();
@@ -98,7 +104,10 @@ const EventDetailPage = () => {
 
   const handleClickApply = throttle(async () => {
     //firebase analytics 이벤트 상세정보에서 [참여완료] 버튼 클릭시
-    logAnalyticsEvent({ eventName: 'event_click_applycomplete' });
+    logAnalyticsEvent({
+      eventName: 'event_click_applycomplete',
+      params: { event: eventDetail?.data?.eventNm },
+    });
 
     const result = await setApplyStatus(!isApplied);
     const earnedPoint = result.earnedPoint;
@@ -116,7 +125,10 @@ const EventDetailPage = () => {
     const url = `${process.env.REACT_APP_DEEPLINK_SERVICE_URL}/event/${eventId}`;
 
     //firebase analytics 이벤트 상세정보에서 [공유하기] 버튼 클릭시
-    logAnalyticsEvent({ eventName: 'event_click_share' });
+    logAnalyticsEvent({
+      eventName: 'event_click_share',
+      params: { event: eventDetail?.data?.eventNm },
+    });
 
     shareSheet({ message: [content, url].join('\n') });
   };

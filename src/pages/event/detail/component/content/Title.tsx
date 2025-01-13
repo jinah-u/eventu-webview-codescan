@@ -94,7 +94,10 @@ const Title = ({ eventDetail }: TitleProps) => {
       ? setInterest(false)
       : setInterest(true).then(() => {
           //firebase analytics 이벤트 상세정보에서 [관심표시] (하트)버튼 클릭시
-          logAnalyticsEvent({ eventName: 'event_click_interest' });
+          logAnalyticsEvent({
+            eventName: 'event_click_interest',
+            params: { event: eventDetail?.data?.eventNm },
+          });
 
           openToSnackbar('관심 이벤트로 등록되었어요');
         });
