@@ -8,14 +8,14 @@ import eventUQueryClient from './eventUQueryClient';
 const service = new PromotionService();
 const postService = new PostMessageService();
 
-const useCheckAppliedQuery = (code: string) => {
-  return useQuery({ ...promotionQueryKeys.checkApplied(code) });
+const useCheckAppliedQuery = (promotionId: number) => {
+  return useQuery({ ...promotionQueryKeys.checkApplied(promotionId) });
 };
 
-const useApplyQuery = (code: string) => {
+const useApplyQuery = (promotionId: number) => {
   const { openAlert } = useModal(postService);
   return useMutation({
-    mutationFn: async () => await service.apply(code),
+    mutationFn: async () => await service.apply(promotionId),
     onSuccess: async () => {
       if (postService.isWebView) {
         await openAlert({
@@ -35,7 +35,7 @@ const useApplyQuery = (code: string) => {
       }
 
       eventUQueryClient.invalidateQueries({
-        queryKey: promotionQueryKeys.checkApplied(code).queryKey,
+        queryKey: promotionQueryKeys.checkApplied(promotionId).queryKey,
       });
     },
     onError: async err => {
@@ -58,7 +58,7 @@ const useApplyQuery = (code: string) => {
         }
 
         eventUQueryClient.invalidateQueries({
-          queryKey: promotionQueryKeys.checkApplied(code).queryKey,
+          queryKey: promotionQueryKeys.checkApplied(promotionId).queryKey,
         });
       }
     },
