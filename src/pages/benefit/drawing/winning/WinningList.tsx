@@ -109,6 +109,21 @@ const NewLabel = styled('span')`
   }
 `;
 
+const Footer = styled(Box)`
+  color: ${eventUColor.black50};
+  font-family: 'Noto Sans KR';
+  text-align: center;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 24px;
+  background-color: ${eventUColor.white};
+  position: fixed;
+  bottom: 0;
+  padding: 20px;
+  width: 100%;
+`;
+
 const WinningList = () => {
   const msgService = new PostMessageService();
   const { logAnalyticsEvent } = usePostMessage(msgService);
@@ -165,6 +180,7 @@ const WinningList = () => {
         </HeaderText>
       </Header>
       {renderContent()}
+      <Footer>최대 50개까지만 조회 가능해요</Footer>
     </WinningHistoryContainer>
   );
 };

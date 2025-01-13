@@ -139,7 +139,6 @@ const WinningDetail = () => {
         <CouponImgWrapper src={data?.result.barcodeImgUrl} />
         <DetailWrapper>
           <InfoTextWrapper>
-            교환처: 해피콘[금액권] <br />
             상품명: {data?.result.productNm} <br />
             유효기간:{' '}
             {data?.result.validStartDt &&
