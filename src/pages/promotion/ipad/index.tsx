@@ -96,9 +96,9 @@ const IpadPromotion = () => {
   const { openConfirm, openAlert } = useModal(service);
   const { openToSnackbar } = snackbarStore();
 
-  const isApplyStatus = usePromotionQuery.useCheckAppliedQuery('202501');
+  const isApplyStatus = usePromotionQuery.useCheckAppliedQuery(1);
   const [isApplied, setIsApplied] = useState<boolean>(isApplyStatus.data?.applyYn === 'Y'); //응모 여부
-  const applyMutation = usePromotionQuery.useApplyQuery('202501');
+  const applyMutation = usePromotionQuery.useApplyQuery(1);
 
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -120,7 +120,7 @@ const IpadPromotion = () => {
 
   const handleOpenShareSheet = async () => {
     const content = '지금 바로 이벤트U에서 아이패드 응모하세요!';
-    const url = `${process.env.REACT_APP_DEEPLINK_SERVICE_URL}/promotion/ipad`;
+    const url = `${process.env.REACT_APP_DEEPLINK_SERVICE_URL}/promotion/1`;
     if (service.isWebView) {
       postMessage.shareSheet({ message: [content, url].join('\n') });
     }
@@ -128,7 +128,7 @@ const IpadPromotion = () => {
 
   const handleCopyInviteCode = async () => {
     try {
-      await copyToClipboard(`${process.env.REACT_APP_DEEPLINK_SERVICE_URL}/promotion/ipad`);
+      await copyToClipboard(`${process.env.REACT_APP_DEEPLINK_SERVICE_URL}/promotion/1`);
       openToSnackbar('링크가 복사되었어요');
     } catch (err) {
       console.error(err);
@@ -137,7 +137,7 @@ const IpadPromotion = () => {
   };
 
   const handleClickApplyPromotion = async () => {
-    //중복 클릭 방지
+    // 중복 클릭 방지
     if (isProcessing) return;
     setIsProcessing(true);
 

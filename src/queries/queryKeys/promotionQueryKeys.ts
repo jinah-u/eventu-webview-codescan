@@ -3,9 +3,9 @@ import PromotionService from 'services/promotionService';
 
 const api = new PromotionService();
 const promotionQueryKeys = createQueryKeys('promotion', {
-  checkApplied: (code: string) => ({
-    queryKey: ['promotion', 'getPromotionByMember', code],
-    queryFn: async () => await api.checkApplied(code),
+  checkApplied: (promotionId: number) => ({
+    queryKey: ['promotion', 'getPromotionByMember', promotionId],
+    queryFn: async () => await api.checkApplied(promotionId),
   }),
 });
 
