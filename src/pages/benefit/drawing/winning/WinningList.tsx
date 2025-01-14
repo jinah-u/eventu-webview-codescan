@@ -153,9 +153,9 @@ const WinningList = () => {
     }
 
     return (
-      <ProductList>
-        {data.result.list.map(item => (
-          <>
+      <>
+        <ProductList>
+          {data.result.list.map(item => (
             <ProductListItem key={item.winingId} onClick={() => handleClickItem(item.winingId)}>
               <ProductImage src={item.productImgUrl} />
               <ProductWrapper>
@@ -166,10 +166,10 @@ const WinningList = () => {
                 <ProductNm>{item.drawingNm}</ProductNm>
               </ProductWrapper>
             </ProductListItem>
-          </>
-        ))}
+          ))}
+        </ProductList>
         <Footer>최대 50개까지만 조회 가능해요</Footer>
-      </ProductList>
+      </>
     );
   };
 
