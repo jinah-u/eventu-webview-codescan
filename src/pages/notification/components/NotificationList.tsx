@@ -13,7 +13,7 @@ import {
 } from '../../../queries/useNotificationQuery';
 import { notificationStore } from '../../../stores/notification.store';
 import { InfiniteScroll } from '../../../components';
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { PostMessageService } from '../../../services';
 import NotificationSkeleton from '../../../components/skeletons/NotificationSkeleton';
 
@@ -193,7 +193,6 @@ const NotificationList = () => {
   } = notificationStore(state => state);
   const result = useNotificationInfiniteQuery(activeTab);
   const { data, isLoading, isSuccess } = result;
-  const divRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const post = new PostMessageService();
     post.postMessage({ type: 'notification', payload: {} });
@@ -203,10 +202,6 @@ const NotificationList = () => {
       setNotifications({ pages: [], pageParams: [] });
     }
   }, [isSuccess, data]);
-
-  useEffect(() => {
-    if (divRef.current) divRef.current.scrollIntoView();
-  }, [activeTab]);
 
   const { mutateAsync } = useReadNotificationMutation();
   const updateReadDtm = async (pageIdx: number, notification: Push.PushData) => {
@@ -224,7 +219,6 @@ const NotificationList = () => {
 
   return (
     <>
-      <div style={{ height: 1, background: 'none' }} ref={divRef}></div>
       {isLoading ? (
         <NotificationSkeleton />
       ) : (
