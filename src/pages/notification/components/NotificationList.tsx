@@ -199,11 +199,14 @@ const NotificationList = () => {
     post.postMessage({ type: 'notification', payload: {} });
     if (isSuccess && data) {
       setNotifications({ ...data });
-      if (divRef.current) divRef.current.scrollIntoView();
     } else {
       setNotifications({ pages: [], pageParams: [] });
     }
   }, [isSuccess, data]);
+
+  useEffect(() => {
+    if (divRef.current) divRef.current.scrollIntoView();
+  }, [activeTab]);
 
   const { mutateAsync } = useReadNotificationMutation();
   const updateReadDtm = async (pageIdx: number, notification: Push.PushData) => {
@@ -221,11 +224,11 @@ const NotificationList = () => {
 
   return (
     <>
+      <div style={{ height: 1, background: 'none' }} ref={divRef}></div>
       {isLoading ? (
         <NotificationSkeleton />
       ) : (
         <InfiniteScroll useInfiniteQueryResult={result}>
-          <div style={{ height: 1, background: 'none' }} ref={divRef}></div>
           {data && data.pages[0].pagination.total > 0 ? (
             <NotificationListContainer>
               {data.pages.map((page, pageIdx) =>
