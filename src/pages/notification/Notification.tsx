@@ -2,6 +2,7 @@ import * as S from './components/notification.styled';
 import { Divider } from '@mui/material';
 import NotificationList from './components/NotificationList';
 import { notificationStore } from '../../stores/notification.store';
+import { useEffect, useRef } from 'react';
 
 const Notification = () => {
   const { notificationClassification: activeTab, setNotificationClassification: setActiveTab } =
@@ -11,8 +12,12 @@ const Notification = () => {
     setActiveTab(tab);
   };
 
+  const containerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    containerRef && containerRef.current.scrollIntoView();
+  }, []);
   return (
-    <S.NotificationListContainer>
+    <S.NotificationListContainer ref={containerRef}>
       <S.ListTabBox>
         <S.TabBtn active={activeTab === 'interest'} onClick={() => handleTabClick('interest')}>
           관심
