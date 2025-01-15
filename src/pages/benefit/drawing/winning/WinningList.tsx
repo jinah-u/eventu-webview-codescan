@@ -83,6 +83,7 @@ const ProductWrapper = styled(Box)`
 
 const ProductList = styled(List)`
   padding-top: 88px;
+  padding-bottom: 60px;
   display: flex;
   flex-flow: column;
 `;
