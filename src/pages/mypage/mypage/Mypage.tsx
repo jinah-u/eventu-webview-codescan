@@ -12,7 +12,6 @@ import { eventUColor } from '../../../constants/colors';
 import useEventQuery from 'queries/useEventQuery';
 import { usePostMessage } from 'hooks';
 import useWindowOpenNavigate from '../../../hooks/useWindowOpenNavigate.hook';
-import { Platform } from 'react-native';
 
 const Mypage = () => {
   const msgService = new PostMessageService();
@@ -40,10 +39,10 @@ const Mypage = () => {
   }, [listRef, activeTab]);
 
   useEffect(() => {
-    if (Platform.OS === 'ios') {
+    if (window.Platform.os === 'ios') {
       setTimeout(() => {
         window.scrollTo({ top: 0.1 });
-      }, 300);
+      }, 500);
     }
   }, []);
 
