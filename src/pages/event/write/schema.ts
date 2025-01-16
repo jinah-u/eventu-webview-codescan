@@ -173,10 +173,10 @@ export const detailFormStep3Schema = yup.object({
     )
     .test(
       'choose-event-start-dt',
-      '이벤트 시작일을 선택해주세요',
+      '이벤트 기간을 선택해주세요',
       ({ eventStartDt }) => !!eventStartDt,
     )
-    .test('choose-event-end-dt', '이벤트 종료일을 선택해주세요', ({ eventEndDt }) => !!eventEndDt),
+    .test('choose-event-end-dt', '이벤트 기간을 선택해주세요', ({ eventEndDt }) => !!eventEndDt),
   eventAnnouncementTypeId: yup.number(),
   eventAnnouncementDt: yup
     .string()

@@ -3,8 +3,7 @@ import { EventUChip } from 'components';
 import { eventUColor } from 'constants/colors';
 
 export const Container = styled('div')`
-  height: 100%;
-  min-height: 100dvh;
+  min-height: 101dvh;
   background-color: ${({ theme }) => theme.palette.black2.main};
   display: flex;
   flex-flow: column;

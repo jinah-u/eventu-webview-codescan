@@ -65,7 +65,7 @@ const BaseBanner = ({
         ) : (
           <Swiper
             onSlideChange={onSlideChange}
-            loop
+            loop={bannerInfo && bannerInfo.length > 1}
             autoplay={{ delay: 3000 }}
             modules={[Autoplay]}>
             {bannerInfo.map(info => (

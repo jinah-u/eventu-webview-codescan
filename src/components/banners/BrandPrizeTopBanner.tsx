@@ -12,7 +12,6 @@ const BrandPrizeTopBanner = () => {
       ratio={{ x: 360, y: 124 }}
       bannerInfo={data?.result.list}
       logAnalyticsEventName="eventBygift_click_top_banner_ads"
-      isAllowEmpty
     />
   );
 };

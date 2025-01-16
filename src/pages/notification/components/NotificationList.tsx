@@ -88,6 +88,8 @@ const ContentsTitle = styled('div')(({ theme }) => ({
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   display: '-webkit-box',
+  wordBreak: 'normal',
+  overflowWrap: 'break-word',
   '-webkit-line-clamp': '2',
   '-webkit-box-orient': 'vertical',
 }));
@@ -195,11 +197,11 @@ const NotificationList = () => {
     const post = new PostMessageService();
     post.postMessage({ type: 'notification', payload: {} });
     if (isSuccess && data) {
-      setNotifications(data);
+      setNotifications({ ...data });
     } else {
       setNotifications({ pages: [], pageParams: [] });
     }
-  }, [isSuccess]);
+  }, [isSuccess, data]);
 
   const { mutateAsync } = useReadNotificationMutation();
   const updateReadDtm = async (pageIdx: number, notification: Push.PushData) => {
@@ -214,6 +216,7 @@ const NotificationList = () => {
       await mutateAsync({ pushIds: [notification.pushId] });
     }
   };
+
   return (
     <>
       {isLoading ? (

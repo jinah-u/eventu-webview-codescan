@@ -8,14 +8,14 @@ import eventUQueryClient from './eventUQueryClient';
 const service = new PromotionService();
 const postService = new PostMessageService();
 
-const useCheckAppliedQuery = (code: string) => {
-  return useQuery({ ...promotionQueryKeys.checkApplied(code) });
+const useCheckAppliedQuery = (promotionId: number) => {
+  return useQuery({ ...promotionQueryKeys.checkApplied(promotionId) });
 };
 
-const useApplyQuery = (code: string) => {
+const useApplyQuery = (promotionId: number) => {
   const { openAlert } = useModal(postService);
   return useMutation({
-    mutationFn: async () => await service.apply(code),
+    mutationFn: async () => await service.apply(promotionId),
     onSuccess: async () => {
       if (postService.isWebView) {
         await openAlert({
@@ -35,8 +35,32 @@ const useApplyQuery = (code: string) => {
       }
 
       eventUQueryClient.invalidateQueries({
-        queryKey: promotionQueryKeys.checkApplied(code).queryKey,
+        queryKey: promotionQueryKeys.checkApplied(promotionId).queryKey,
       });
+    },
+    onError: async err => {
+      if (err.message === '400003') {
+        if (postService.isWebView) {
+          await openAlert({
+            title: [],
+            description: [
+              {
+                content: '이미 응모한 이력이 있어요.',
+                fontSize: '18px',
+                fontFamily: 'Noto Sans KR',
+                fontWeight: '700',
+              },
+            ],
+            btns: [{ title: '확인', btnType: 'primaryFilled' }],
+          });
+        } else {
+          window.open('이미 응모한 이력이 있어요.');
+        }
+
+        eventUQueryClient.invalidateQueries({
+          queryKey: promotionQueryKeys.checkApplied(promotionId).queryKey,
+        });
+      }
     },
   });
 };

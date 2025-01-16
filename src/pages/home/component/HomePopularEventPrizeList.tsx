@@ -23,7 +23,7 @@ const ListContents = styled('div')({
   gap: 10,
   padding: '2px 20px 0 20px',
   overflow: 'scroll',
-  '-ms-overflow-style': 'none',
+  msOverflowStyle: 'none',
   scrollbarWidth: 'none',
   '::-webkit-scrollbar': {
     display: 'none',

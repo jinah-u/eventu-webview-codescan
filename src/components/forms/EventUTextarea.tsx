@@ -5,7 +5,7 @@
 import { styled } from '@mui/material';
 import { EventUComponentStyleProps, EventUTextareaProps } from './fromType';
 import TextareaAutosize, { TextareaHeightChangeMeta } from 'react-textarea-autosize';
-import { forwardRef, useRef } from 'react';
+import { forwardRef, useEffect, useRef } from 'react';
 
 const S = {
   Wrapper: styled('div')<EventUComponentStyleProps>(({ theme, error }) => ({
@@ -39,21 +39,35 @@ const S = {
 
 const EventUTextarea = forwardRef<HTMLTextAreaElement, EventUTextareaProps>(
   ({ correct, error, onChange, ...props }, ref) => {
+    const isInitialized = useRef<boolean>(false);
     const prevHeight = useRef<number>(0);
+    const rootEl = useRef<HTMLDivElement>(null);
 
+    useEffect(() => {
+      rootEl.current = document.getElementById('root') as HTMLDivElement;
+    }, []);
+
+    /**
+     * AOS 조합 키 발생 시, input의 maxLength보다 길게 입력되는 것처럼 보이는 현상 해결
+     */
     const handleChange = (ev: React.ChangeEvent<HTMLTextAreaElement>) => {
-      // AOS 키보드에서 인풋이 maxLength를 넘어가는 현상 해결
       if (typeof props.maxLength === 'number' && ev.target.value) {
         ev.target.value = ev.target.value.slice(0, props.maxLength);
       }
+
       onChange(ev);
     };
 
+    /**
+     * 줄바꿈 시 TextArea 높이를 따라가지 않는 현상 해결
+     */
     const handleHeightChange = (height: number, { rowHeight }: TextareaHeightChangeMeta) => {
-      // textarea 높이 변경 시 root 스크롤 조정
-      document
-        .getElementById('root')
-        .scrollBy({ top: prevHeight.current < height ? rowHeight : -rowHeight });
+      if (isInitialized.current) {
+        const scrollOffset = prevHeight.current < height ? rowHeight : -rowHeight;
+        rootEl.current.scrollBy({ top: scrollOffset });
+      } else {
+        isInitialized.current = true;
+      }
 
       prevHeight.current = height;
     };

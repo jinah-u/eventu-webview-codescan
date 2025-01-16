@@ -5,10 +5,10 @@ const promotionRoute: CustomRouteObject = {
   path: 'promotion',
   children: [
     {
-      path: 'ipad',
+      path: '1',
       element: <IpadPromotion />,
       routeEvent: {
-        path: '/ipad',
+        path: '/1',
         title: '',
         eventType: 'push',
         direction: 'left',

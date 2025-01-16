@@ -13,6 +13,7 @@ const S = {
     ${props => props.error && `border: 1px solid ${props.theme.palette.red.main};`}
     border-radius: 16px;
     overflow: hidden;
+    isolation: isolate;
     &:focus {
       border: 1px solid ${({ theme }) => theme.palette.brand50.main};
     }

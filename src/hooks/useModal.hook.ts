@@ -138,16 +138,16 @@ const useModal = (service: PostMessageService) => {
       modalType: 'apply-complete',
       title: [
         { content: '이벤트 응모 완료!' },
-        /*{
-          content: '이벤트U 카카오 채널을 통해\n 당첨 결과를 알려드릴게요!',
+        {
+          content: '다음달 이벤트U 앱 내에서\n 당첨 결과를 확인하세요!',
           fontSize: 14,
           fontWeight: 400,
-        },*/
+        },
       ],
       description: [
         {
           content:
-            '*당첨 결과를 꼭 확인하세요. 결과 확인 및 배송지 등 추가 정보 미입력 시 당첨이 취소될 수 있어요.',
+            '*당첨 결과를 꼭 확인하세요. 결과 확인 및 배송지 등 추가 정보 미입력 시 당첨이 취소될 수 있어요.\n',
           fontSize: 10,
           fontWeight: 400,
           color: eventUColor.black50,

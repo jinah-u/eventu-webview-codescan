@@ -83,6 +83,7 @@ const ProductWrapper = styled(Box)`
 
 const ProductList = styled(List)`
   padding-top: 88px;
+  padding-bottom: 60px;
   display: flex;
   flex-flow: column;
 `;
@@ -107,6 +108,21 @@ const NewLabel = styled('span')`
     font-weight: 400;
     line-height: 18px;
   }
+`;
+
+const Footer = styled(Box)`
+  color: ${eventUColor.black50};
+  font-family: 'Noto Sans KR';
+  text-align: center;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 24px;
+  background-color: ${eventUColor.white};
+  position: fixed;
+  bottom: 0;
+  padding: 20px;
+  width: 100%;
 `;
 
 const WinningList = () => {
@@ -138,20 +154,23 @@ const WinningList = () => {
     }
 
     return (
-      <ProductList>
-        {data.result.list.map(item => (
-          <ProductListItem key={item.winingId} onClick={() => handleClickItem(item.winingId)}>
-            <ProductImage src={item.productImgUrl} />
-            <ProductWrapper>
-              <WinningDtm>
-                당첨일자 {dayjs.unix(item.registerDtm).format('YYYY/MM/DD')}
-                {!item.confirmDtm && <NewLabel />}
-              </WinningDtm>
-              <ProductNm>{item.drawingNm}</ProductNm>
-            </ProductWrapper>
-          </ProductListItem>
-        ))}
-      </ProductList>
+      <>
+        <ProductList>
+          {data.result.list.map(item => (
+            <ProductListItem key={item.winingId} onClick={() => handleClickItem(item.winingId)}>
+              <ProductImage src={item.productImgUrl} />
+              <ProductWrapper>
+                <WinningDtm>
+                  당첨일자 {dayjs.unix(item.registerDtm).format('YYYY/MM/DD')}
+                  {!item.confirmDtm && <NewLabel />}
+                </WinningDtm>
+                <ProductNm>{item.drawingNm}</ProductNm>
+              </ProductWrapper>
+            </ProductListItem>
+          ))}
+        </ProductList>
+        <Footer>최대 50개까지만 조회 가능해요</Footer>
+      </>
     );
   };
 

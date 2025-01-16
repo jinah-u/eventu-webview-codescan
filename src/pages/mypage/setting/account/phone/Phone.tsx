@@ -79,7 +79,7 @@ const AccountPhone = () => {
 
       let msg = '휴대폰번호 변경이 완료되었어요';
       if (!passResponse.detail.isSuccess) {
-        msg = '본인인증이 실패 되었어요.';
+        msg = '본인인증을 실패했어요';
       }
       if (messageService.isWebView) {
         await openAlert({

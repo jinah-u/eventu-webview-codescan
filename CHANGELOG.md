@@ -1,3 +1,60 @@
+# [1.3.0](https://github.com/datauniverse-lab/eventu-webview/compare/v1.2.1...v1.3.0) (2025-01-16)
+
+
+### Bug Fixes
+
+* [ALL] iOS 단말 스크롤 중 화면 이동 시, 흰 화면 노출되는 현상 [#323](https://github.com/datauniverse-lab/eventu-webview/issues/323) [deployContent] ([65bb9af](https://github.com/datauniverse-lab/eventu-webview/commit/65bb9af54d2b6bb5956ad27746df12148b46563e))
+* [ALL] 마케팅 팝업 문구 및 UI 수정 요청 [#285](https://github.com/datauniverse-lab/eventu-webview/issues/285) [deploy] ([938e33d](https://github.com/datauniverse-lab/eventu-webview/commit/938e33dbb85b50658f51f5430237997d7f040256))
+* [ALL] 첫 스크롤 동작하지 않는 현상 [#248](https://github.com/datauniverse-lab/eventu-webview/issues/248) [deploy] ([ac285f4](https://github.com/datauniverse-lab/eventu-webview/commit/ac285f494fc9780ebb96b851983f5c44f31f2a93))
+* [검색] 하단 스크롤 후 상단 스크롤 시, 새로고침되는 현상 [#282](https://github.com/datauniverse-lab/eventu-webview/issues/282) [deploy] ([bb2ecc3](https://github.com/datauniverse-lab/eventu-webview/commit/bb2ecc3427f672510049ec3375a30ad35c8b12d1))
+* [경품이벤트] 이벤트 응모 완료 팝업 문구 상이 [#300](https://github.com/datauniverse-lab/eventu-webview/issues/300) [deploy] ([6ea18b6](https://github.com/datauniverse-lab/eventu-webview/commit/6ea18b6dbbb66f9d3ce53e1c46e90984d1310598))
+* [마이페이지] 본인인증 실패 문구 수정 요청 [#318](https://github.com/datauniverse-lab/eventu-webview/issues/318)[deploy] ([6bccca9](https://github.com/datauniverse-lab/eventu-webview/commit/6bccca963a788b872d90fccd87192db395a1ee9f))
+* [알림] 10개 초과(무한 스크롤) 이 후 내역 확인 시에도 음영 유지되는 현상 [#315](https://github.com/datauniverse-lab/eventu-webview/issues/315) [deploy] ([c0db935](https://github.com/datauniverse-lab/eventu-webview/commit/c0db9359383ce99934171feb7e9749e63091bbcf))
+* [알림] 알림 내역에서 스크롤 후 탭 이동 시, 스크롤 유지되는 현상 [#322](https://github.com/datauniverse-lab/eventu-webview/issues/322), [ALL] iOS 단말 스크롤 중 화면 이동 시, 흰 화면 노출되는 현상 [#323](https://github.com/datauniverse-lab/eventu-webview/issues/323) ([b84cf5d](https://github.com/datauniverse-lab/eventu-webview/commit/b84cf5d82c4e9cb85e2cf14356da578d589a2e6c))
+* [이벤트 글쓰기] 이벤트 글쓰기 2 화면 진입 시, 하단으로 스크롤 되어 노출되는 현상 [#309](https://github.com/datauniverse-lab/eventu-webview/issues/309) [deploy] ([761a552](https://github.com/datauniverse-lab/eventu-webview/commit/761a55299d5e087125d46dcadb833a9e432d7ef4))
+* [이벤트 글쓰기] 이벤트 수정 완료 시, 수정 완료 팝업 노출되는 현상 [#304](https://github.com/datauniverse-lab/eventu-webview/issues/304) [deploy] ([9157c4b](https://github.com/datauniverse-lab/eventu-webview/commit/9157c4b4922e164b070b4f5b10252e308ea60b88))
+* [이벤트 페이지] session check 수정 [deploy] ([1934218](https://github.com/datauniverse-lab/eventu-webview/commit/1934218b96fe53adc786963c0b5eae7569d8b959))
+* [이벤트 페이지] 동일 계정으로 중복 응모 가능한 현상 [#296](https://github.com/datauniverse-lab/eventu-webview/issues/296) [deploy] ([8cf3ab1](https://github.com/datauniverse-lab/eventu-webview/commit/8cf3ab1e8216fb831b9d0b8e8b49695a13e55c96))
+* [이벤트 페이지] 마케팅 푸시 알림 상태 확인 코드 복구 [deploy] ([4427786](https://github.com/datauniverse-lab/eventu-webview/commit/4427786bed8a11cd0f8f3df3a0435a5930e30c39))
+* [이벤트 페이지] 응모 버튼 2회 선택 시, 시스템 설정 이동하는 현상 [#297](https://github.com/datauniverse-lab/eventu-webview/issues/297) [deploy] ([03bfb9d](https://github.com/datauniverse-lab/eventu-webview/commit/03bfb9d1f1954e7de2b193672e417c27f98da39b))
+* [이벤트 페이지] 하단 유의사항 문구 상이 [#290](https://github.com/datauniverse-lab/eventu-webview/issues/290) [deploy] ([9bd8909](https://github.com/datauniverse-lab/eventu-webview/commit/9bd890934df15d3737c0b9a89bffc1f806198bc3))
+* [이벤트 페이지] 하단 유의사항 문구 상이 [#290](https://github.com/datauniverse-lab/eventu-webview/issues/290) [deploy] ([5695a8d](https://github.com/datauniverse-lab/eventu-webview/commit/5695a8d1294f5c497f7b207feae34736363d0914))
+* [이벤트 페이지] 하단 유의사항 문구 상이 [#290](https://github.com/datauniverse-lab/eventu-webview/issues/290) [deploy] ([a83b1ef](https://github.com/datauniverse-lab/eventu-webview/commit/a83b1efdbef32184e39b8a570c0edb4e6d95752d))
+* [혜택] 행운 경품 화면 내에 남은 일자 노출 전 시간 표시되는 오류 [#214](https://github.com/datauniverse-lab/eventu-webview/issues/214) [deploy] ([9e7f69b](https://github.com/datauniverse-lab/eventu-webview/commit/9e7f69b2cabf40aa87ab2a912dfeb221958ef369))
+* [홈] 마이페이지 스크롤 후, 홈 이동 시 스크롤 유지되는 현상 [#203](https://github.com/datauniverse-lab/eventu-webview/issues/203) [deploy] ([b86c885](https://github.com/datauniverse-lab/eventu-webview/commit/b86c88512f41b4581e757750f46f597ebc9b91a4))
+* **#314:** 브랜드/경품 리스트 페이지 isAllowEmpty 제거 [deploy] ([291c8b4](https://github.com/datauniverse-lab/eventu-webview/commit/291c8b4b6259b09f84c4a0bdcd57379daab8906f)), closes [#314](https://github.com/datauniverse-lab/eventu-webview/issues/314)
+* **button:** undefined deploy ([fc5f984](https://github.com/datauniverse-lab/eventu-webview/commit/fc5f984a26fdfcffc9b66b76c7467c2ce4fb8a52))
+* **button:** 버튼 음영처리 1차 deploy ([6c3fab3](https://github.com/datauniverse-lab/eventu-webview/commit/6c3fab332b67f582d5d2480fb2773aad481ae042))
+* **button:** 선택상태 음영 수정 ([6b056da](https://github.com/datauniverse-lab/eventu-webview/commit/6b056da56ec7ab51235d5cdff265c3af6bdef443))
+* **firebase:** 이벤트 상세 이벤트 파라미터 추가 [deploy] ([d21cbd0](https://github.com/datauniverse-lab/eventu-webview/commit/d21cbd0813678371343b2b1e1a997b7446189660))
+* ms-overflow-style 이모션에서 적용되는 문법 스타일로 변경 ([26233bc](https://github.com/datauniverse-lab/eventu-webview/commit/26233bc5d01c3b35d3838978934cc482fae9e885))
+* mui에서 지원하지 않는 설정 제거 ([44ef155](https://github.com/datauniverse-lab/eventu-webview/commit/44ef15558004d581c55f1362166731a6a6d1bfda))
+* **NotificationList:** DeliveredTime width 67 -> 68, 갤럭시s8 android9 대응 ([bc8b4b6](https://github.com/datauniverse-lab/eventu-webview/commit/bc8b4b66cfd63d2d3e2328a833bbd11a18874563))
+* textarea scrollOffset [deploy] ([da9f683](https://github.com/datauniverse-lab/eventu-webview/commit/da9f68391b18cff71057dc45c77cf460639dc94e))
+* 경품이벤트 타이머 조건 변경 [deploy] ([fff9929](https://github.com/datauniverse-lab/eventu-webview/commit/fff992983855abd19f3ee0f156b1653a209e9efb))
+* 런칭이벤트 수정사항 적용 [deploy] ([b7a738a](https://github.com/datauniverse-lab/eventu-webview/commit/b7a738a391331889ea438a915cd80563b5262bf8))
+* 이벤트 작성 뒤로가기 테스트 [deploy] ([f9c268c](https://github.com/datauniverse-lab/eventu-webview/commit/f9c268cfecf4fb2028d640992c33d8c0d8983f8e))
+* 컨펌 모달 링크 텍스트 추가 ([0ba6208](https://github.com/datauniverse-lab/eventu-webview/commit/0ba6208dee7a2b2d68f9dbc64db7e57b2d2ceec8))
+* 프로모션 기기 알림 상태 체크 로직 수정 deploy ([9c6d8fc](https://github.com/datauniverse-lab/eventu-webview/commit/9c6d8fcd31997a3880b46cb4a03f16e19167553e))
+* 프로모션 응모하기 ([cfb012d](https://github.com/datauniverse-lab/eventu-webview/commit/cfb012d22edb4d81cabbfad42e1f9549c4444443))
+* 프로모션 중복 지원 방지 [deploy] ([b5ca5bb](https://github.com/datauniverse-lab/eventu-webview/commit/b5ca5bb8b6da72fed2aa2cd8149481236123cecf))
+* 프로모션 페이지 session refetch 추가 ([7a933fa](https://github.com/datauniverse-lab/eventu-webview/commit/7a933fad5c306564a4c833160e4f1f709a54ecdf))
+* 프로모션 페이지 레이아웃 수정 deploy ([c098640](https://github.com/datauniverse-lab/eventu-webview/commit/c0986405c4f5d585cdabbe6fadb463897849d686))
+* 프로모션 페이지 마케팅 푸시 알림 설정 후 session refetch [deploy] ([ee7f792](https://github.com/datauniverse-lab/eventu-webview/commit/ee7f7928cda2e722edb239dd29fcf90f10a5123e))
+* 행운경품 당첨목록 푸터 [deploy] ([2503245](https://github.com/datauniverse-lab/eventu-webview/commit/2503245bb4b59f03fe54dcd8f1a78307738e41b3))
+* 행운경품 하단 영역 고정 [deployContent] ([108a62a](https://github.com/datauniverse-lab/eventu-webview/commit/108a62adee5175c58787c18645d5d6133049ad22))
+* 행운경품 하단 영역 고정 [deployContent] ([7dc664f](https://github.com/datauniverse-lab/eventu-webview/commit/7dc664f8e5575783e357434819ace330e85173d5))
+
+
+### Features
+
+* ci/cd ([15ab8b8](https://github.com/datauniverse-lab/eventu-webview/commit/15ab8b8acbef430816972d7ffb1c8afca4b13069))
+* 마감임박이벤트 배너 추가 [deploy] ([183a9cc](https://github.com/datauniverse-lab/eventu-webview/commit/183a9cc849d955c7d5cc672ee9067663b7b2e981))
+* 아이패드 프로모션 페이지 개발 [deploy] ([a9e0cf1](https://github.com/datauniverse-lab/eventu-webview/commit/a9e0cf1ce36f3593b4a0bcd487283276ca605bcc))
+* 프로모션 페이지 footer 추가, 기기 알림 리스너 제거 [deploy] ([2f0372b](https://github.com/datauniverse-lab/eventu-webview/commit/2f0372b4091c271c2c78b51e6e8e063ebd81842a))
+* 프로모션 페이지 공유하기 기능 [deploy] ([7aa89a9](https://github.com/datauniverse-lab/eventu-webview/commit/7aa89a9c172ea70e405572b8bcf124bf40bc7a35))
+* 프로모션 페이지 로그인 모달 추가 [delploy] ([96674c7](https://github.com/datauniverse-lab/eventu-webview/commit/96674c7a1f39552c4bed847afc02b600b8ef956c))
+
 ## [1.2.1](https://github.com/datauniverse-lab/eventu-webview/compare/v1.2.0...v1.2.1) (2024-12-19)
 
 
