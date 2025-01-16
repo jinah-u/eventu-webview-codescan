@@ -3,7 +3,7 @@ import emptyProfile from 'assets/images/empty/empty_profile.png';
 import { ReactComponent as ArrowRightIcon } from 'assets/icons/ico_arrow_right.svg';
 import { useCheckSession } from '../../../queries/useMemberQuery';
 import * as S from './Mypage.style';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { InformationOfMemberClass } from '../memberClass/MemberClass';
 import usePointQuery from '../../../queries/usePointQuery';
 import { PostMessageService } from '../../../services';
@@ -11,8 +11,8 @@ import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 import { eventUColor } from '../../../constants/colors';
 import useEventQuery from 'queries/useEventQuery';
 import { usePostMessage } from 'hooks';
-import React from 'react';
 import useWindowOpenNavigate from '../../../hooks/useWindowOpenNavigate.hook';
+import { Platform } from 'react-native';
 
 const Mypage = () => {
   const msgService = new PostMessageService();
@@ -32,12 +32,20 @@ const Mypage = () => {
   );
   const [activeTab, setActiveTab] = useState<number>(0);
 
+  const listRef = useRef<HTMLDivElement>(null);
+
   // 스크롤 초기화
   useEffect(() => {
-    setTimeout(() => {
-      window.scrollTo({ top: 0.1 });
-    }, 500);
-  }, [activeTab]);
+    if (listRef.current) listRef.current.scrollIntoView();
+  }, [listRef, activeTab]);
+
+  useEffect(() => {
+    if (Platform.OS === 'ios') {
+      setTimeout(() => {
+        window.scrollTo({ top: 0.1 });
+      }, 300);
+    }
+  }, []);
 
   useEffect(() => {
     if (uc) {
@@ -96,7 +104,7 @@ const Mypage = () => {
   const goMemberClass = () => navigate('/mypage/member-class');
 
   return (
-    <S.Container>
+    <S.Container ref={listRef}>
       <S.ProfileContainer>
         <S.ProfileCard>
           <S.ProfileRow>
