@@ -41,13 +41,7 @@ const Home = () => {
     logAnalyticsEvent({ eventName: 'home_view' });
 
     // 홈으로 돌아왔을 때 상단이동
-    if (window.Platform.os === 'ios') {
-      setTimeout(() => {
-        window.scrollTo({ top: 0.1 });
-      }, 500);
-    } else {
-      if (containerDiv.current) containerDiv.current.scrollIntoView();
-    }
+    containerDiv.current.scrollIntoView();
   }, []);
 
   return (
