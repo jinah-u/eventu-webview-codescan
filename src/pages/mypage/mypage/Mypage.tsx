@@ -3,7 +3,7 @@ import emptyProfile from 'assets/images/empty/empty_profile.png';
 import { ReactComponent as ArrowRightIcon } from 'assets/icons/ico_arrow_right.svg';
 import { useCheckSession } from '../../../queries/useMemberQuery';
 import * as S from './Mypage.style';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { InformationOfMemberClass } from '../memberClass/MemberClass';
 import usePointQuery from '../../../queries/usePointQuery';
 import { PostMessageService } from '../../../services';
@@ -32,12 +32,12 @@ const Mypage = () => {
   );
   const [activeTab, setActiveTab] = useState<number>(0);
 
-  const listRef = useRef<HTMLDivElement>(null);
-
   // 스크롤 초기화
   useEffect(() => {
-    if (listRef.current) listRef.current.scrollIntoView();
-  }, [listRef, activeTab]);
+    setTimeout(() => {
+      window.scrollTo({ top: 0.1 });
+    }, 500);
+  }, [activeTab]);
 
   useEffect(() => {
     if (uc) {
@@ -96,7 +96,7 @@ const Mypage = () => {
   const goMemberClass = () => navigate('/mypage/member-class');
 
   return (
-    <S.Container ref={listRef}>
+    <S.Container>
       <S.ProfileContainer>
         <S.ProfileCard>
           <S.ProfileRow>
