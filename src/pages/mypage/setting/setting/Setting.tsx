@@ -80,7 +80,7 @@ const SettingPage = () => {
     <Container>
       <MenuList>
         <MenuItem title="계정관리" path="/mypage/setting/account" onClick={handleMovePage} />
-        <div>캐시테스트2</div>
+        <div>캐시테스트3</div>
         <MenuItem title="알림" onClick={handleMovePushPage} />
         <MenuItem title="공지사항" path="/mypage/setting/notice" onClick={handleMovePage} />
         <MenuItem title="약관 및 정책" path="/mypage/setting/terms" onClick={handleMovePage} />
