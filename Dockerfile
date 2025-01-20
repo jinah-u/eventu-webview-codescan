@@ -7,8 +7,8 @@ RUN ln -snf /usr/share/zoneinfo/Asia/Seoul /etc/localtime
 RUN apt-get update
 RUN apt-get -y install logrotate cron
 
-# nginx process의 권한을 root로 변경
-RUN sed -i 's/user nginx/user root/' /etc/nginx/nginx.conf
+# nginx process의 권한을 root로 변경 (user nginx -> user root)
+RUN sed -i 's/user\s*nginx/user root/' /etc/nginx/nginx.conf
 
 # nginx 설정 복사
 RUN rm /etc/nginx/conf.d/default.conf
