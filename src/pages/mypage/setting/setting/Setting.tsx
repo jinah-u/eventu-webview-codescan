@@ -81,7 +81,6 @@ const SettingPage = () => {
       <MenuList>
         <MenuItem title="계정관리" path="/mypage/setting/account" onClick={handleMovePage} />
         <MenuItem title="알림" onClick={handleMovePushPage} />
-        <span>testDeploy</span>
         <MenuItem title="공지사항" path="/mypage/setting/notice" onClick={handleMovePage} />
         <MenuItem title="약관 및 정책" path="/mypage/setting/terms" onClick={handleMovePage} />
         <MenuItem title="고객센터" path="/mypage/setting/faq" onClick={handleMovePage} />
