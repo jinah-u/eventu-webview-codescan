@@ -89,12 +89,12 @@ const BrandPrizeDetail = () => {
 
   // 키워드 데이터 없으면 go-back
   useEffect(() => {
-    if (keyword.isError) {
+    if (keyword.isError || keyword.data?.deleteYn === 'Y') {
       openExpiredContent().then(() => {
         navigate(-1);
       });
     }
-  }, [keyword.isError]);
+  }, [keyword.isError, keyword.data]);
 
   const searchKindsOfEvents = async (pageParam: number) => {
     const searchOptions: Search.SearchOptions = {
@@ -200,7 +200,8 @@ const BrandPrizeDetail = () => {
   };
 
   return (
-    !!keyword.data && (
+    !!keyword.data &&
+    keyword.data?.deleteYn === 'N' && (
       <div ref={listRef}>
         <NameTagWrapper>
           <BrandPrizeNameTag2
