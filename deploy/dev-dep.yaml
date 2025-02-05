@@ -7,7 +7,7 @@ spec:
   selector:
     matchLabels:
       app: dev-webview.eventu.co.kr
-  replicas: 1
+  replicas: 2
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -44,6 +44,11 @@ spec:
             - name: nfs
               mountPath: /certs
               subPath: Cert
+          env: 
+          - name: POD_UID
+            valueFrom:
+              fieldRef:
+                fieldPath: metadata.uid
       imagePullSecrets:
         - name: ghcrsecret
       volumes:
