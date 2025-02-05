@@ -1,11 +1,9 @@
-/var/log/nginx/*${POD_UID}*.log {
+/var/log/nginx/*.${POD_UID}*.log {
 	daily
 	rotate 90
 	dateext
 	dateyesterday
 	missingok
-	compress
-	delaycompress
 	ifempty
 	sharedscripts
 	postrotate
