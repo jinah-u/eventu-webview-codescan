@@ -36,21 +36,12 @@ const Home = () => {
     })();
   }, [querySuccess]);
 
-  useEffect(() => {
-    const element = containerDiv.current;
-    if (!element) return;
-    setTimeout(() => {
-      element.scrollIntoView({ behavior: 'auto' });
-      element.scrollTop = 0;
-    }, 100);
-  }, [containerDiv]);
-
   //firebase analytics 홈탭 페이지 도달 시
   useEffect(() => {
     logAnalyticsEvent({ eventName: 'home_view' });
 
     // 홈으로 돌아왔을 때 상단이동
-    // containerDiv.current.scrollIntoView();
+    containerDiv.current.scrollIntoView();
   }, []);
 
   return (

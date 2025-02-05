@@ -35,13 +35,16 @@ const Mypage = () => {
 
   // 스크롤 초기화
   useEffect(() => {
-    const element = listRef.current;
-    if (!element) return;
-    setTimeout(() => {
-      element.scrollIntoView({ behavior: 'auto' });
-      element.scrollTop = 0;
-    }, 100);
+    if (listRef.current) listRef.current.scrollIntoView();
   }, [listRef, activeTab]);
+
+  useEffect(() => {
+    if (window.Platform.os === 'ios') {
+      setTimeout(() => {
+        window.scrollTo({ top: 0.1 });
+      }, 500);
+    }
+  }, []);
 
   useEffect(() => {
     if (uc) {
