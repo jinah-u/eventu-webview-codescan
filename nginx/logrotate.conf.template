@@ -11,4 +11,5 @@
       kill -USR1 `cat /var/run/nginx.pid`
     fi
 	endscript
+	nocompress
 }
