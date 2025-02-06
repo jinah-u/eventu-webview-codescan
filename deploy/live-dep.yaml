@@ -44,6 +44,11 @@ spec:
             - name: nfs
               mountPath: /certs
               subPath: Cert
+          env: 
+          - name: POD_NAME
+            valueFrom:
+              fieldRef:
+                fieldPath: metadata.name
       imagePullSecrets:
         - name: ghcrsecret
       volumes:
