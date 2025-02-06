@@ -1,4 +1,4 @@
-/var/log/nginx/*.${POD_UID}*.log {
+/var/log/nginx/*.${POD_IDENTIFIER}*.log {
 	daily
 	rotate 365
 	missingok

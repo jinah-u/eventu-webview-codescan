@@ -45,10 +45,10 @@ spec:
               mountPath: /certs
               subPath: Cert
           env: 
-          - name: POD_UID
+          - name: POD_NAME
             valueFrom:
               fieldRef:
-                fieldPath: metadata.uid
+                fieldPath: metadata.name
       imagePullSecrets:
         - name: ghcrsecret
       volumes:

@@ -1,13 +1,16 @@
 #!/bin/sh
 
-if [ -z "$POD_UID" ]; then
-  echo "ERROR: POD_UID 환경 변수가 설정되지 않았습니다."
+if [ -z "$POD_NAME" ]; then
+  echo "ERROR: POD_NAME 환경 변수가 설정되지 않았습니다."
   exit 1
 fi
 
+export POD_IDENTIFIER=$(echo "$POD_NAME" | tail -c 16)
+
+
 # generate conf from template
-envsubst '${POD_UID}' < /home/templates/nginx.conf.template > /home/templates/nginx.conf
-envsubst '${POD_UID}' < /home/templates/logrotate.conf.template > /home/templates/logrotate.conf
+envsubst '${POD_IDENTIFIER}' < /home/templates/nginx.conf.template > /home/templates/nginx.conf
+envsubst '${POD_IDENTIFIER}' < /home/templates/logrotate.conf.template > /home/templates/logrotate.conf
 
 # setup nginx configuration
 rm /etc/nginx/nginx.conf

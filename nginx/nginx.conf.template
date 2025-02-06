@@ -18,8 +18,8 @@ http {
                       '$status $body_bytes_sent "$http_referer" '
                       '"$http_user_agent" "$http_x_forwarded_for"';
 
-    access_log  /var/log/nginx/access.${POD_UID}.log;
-    error_log   /var/log/nginx/error.${POD_UID}.log error;
+    access_log  /var/log/nginx/access.${POD_IDENTIFIER}.log;
+    error_log   /var/log/nginx/error.${POD_IDENTIFIER}.log error;
 
     sendfile        on;
 
