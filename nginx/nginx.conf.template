@@ -9,7 +9,7 @@ events {
     worker_connections  1024;
 }
 
-### START OF 'http' DIRECTIVE
+
 http {
     include       /etc/nginx/mime.types;
     default_type  application/octet-stream;
@@ -25,7 +25,6 @@ http {
 
     keepalive_timeout  65;
 
-    ### START OF 'server' DIRECTIVE
     server {
         listen 1020 ssl;
         server_name  localhost;
@@ -38,22 +37,30 @@ http {
         ssl_ciphers HIGH:MEDIUM:!SSLv2:!PSK:!SRP:!ADH:!AECDH;
         ssl_prefer_server_ciphers   on;
     
+
+        location /static {
+            root   /usr/share/nginx/html;
+            try_files $uri $uri/ =404;
+        }
+
+
         location / {
             root   /usr/share/nginx/html;
             index  index.html index.htm;
             try_files $uri $uri/ /index.html;
+
+            add_header Cache-Control 'no-store, no-cache';
+            expires off;
+            etag off;
         }
     
-        location ~ /static/js/main\..*\.js$ {
-            root   /usr/share/nginx/html;
-            try_files $uri $uri/ =404;
-        }
-    
+
         location /monitoring {
                 return 200 'Success!\n';
                 add_header Content-Type text/plain;
         }
     
+
         error_page   500 502 503 504  /50x.html;
         location = /50x.html {
             root   /usr/share/nginx/html;
