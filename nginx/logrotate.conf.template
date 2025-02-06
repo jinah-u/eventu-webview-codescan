@@ -1,8 +1,6 @@
 /var/log/nginx/*.${POD_UID}*.log {
 	daily
-	rotate 90
-	dateext
-	dateyesterday
+	rotate 365
 	missingok
 	ifempty
 	sharedscripts
