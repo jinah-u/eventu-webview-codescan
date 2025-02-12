@@ -19,5 +19,6 @@ export const EmptyContentContainer = styled('div')<{ minusHeight: number }>(
 export const NoResultIcon = styled((props: any) => (
   <img src={noResultIconSrc} alt="결과없음 아이콘" {...props} />
 ))`
+  width: 70px;
   opacity: 0.4;
 `;

@@ -1,6 +1,6 @@
 import { createBrowserRouter, RouteObject } from 'react-router-dom';
 import { RootLayout } from 'layouts';
-import { Home, Notification, Search } from 'pages';
+import { Home, Notification, Search, EventHub } from 'pages';
 import eventRoute from './eventRoute';
 import benefitRoute from './benefitRoute';
 import mypageRoute from './mypageRoute';
@@ -10,6 +10,7 @@ import { PostMessageService } from '../services';
 import NotFound404 from '../pages/error/NotFound404';
 import { Message } from 'types';
 import promotionRoute from './promotionRoute';
+import React from 'react';
 
 export type CustomRouteObject = RouteObject & {
   routeEvent?: Message.RouteEvent & { isPullRequestLoading?: boolean };
@@ -117,6 +118,18 @@ const customRouteList: CustomRouteObject[] = [
         },
       },
       promotionRoute,
+      {
+        path: 'eventHub',
+        element: <EventHub />,
+        routeEvent: {
+          path: '/eventHub',
+          title: '이벤트U 모아보기',
+          eventType: 'push',
+          direction: 'left',
+          isHeader: true,
+          isBottomTab: false,
+        },
+      },
       { path: '*', element: <NotFound404 /> },
     ],
   },
