@@ -78,9 +78,12 @@ const EventDetailPage = () => {
 
   useEffect(() => {
     if (eventDetail.isError) {
-      openExpiredContent().then(() => {
-        navigate(-1);
-      });
+      const cause = eventDetail.error.cause as any;
+      if (cause && cause.code === '200101') {
+        openExpiredContent().then(() => {
+          navigate(-1);
+        });
+      }
     }
   }, [eventDetail.isError]);
 
