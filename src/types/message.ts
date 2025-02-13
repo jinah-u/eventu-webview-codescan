@@ -53,7 +53,8 @@ namespace Message {
     | 'log-analytics-event'
     | 'keyboard'
     | 'check-permission'
-    | 'open-native-setting';
+    | 'open-native-setting'
+    | 'open-offerwall';
 
   export interface InitEvent {
     webViewHeight: number;
