@@ -1,11 +1,7 @@
-/var/log/nginx/*.log {
+/var/log/nginx/*.${POD_IDENTIFIER}*.log {
 	daily
-	rotate 90
-	dateext
-	dateyesterday
+	rotate 365
 	missingok
-	compress
-	delaycompress
 	ifempty
 	sharedscripts
 	postrotate
@@ -13,4 +9,5 @@
       kill -USR1 `cat /var/run/nginx.pid`
     fi
 	endscript
+	nocompress
 }

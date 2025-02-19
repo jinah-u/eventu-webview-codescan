@@ -42,7 +42,7 @@ export const applyUrlSchema = yup
 
     return true;
   })
-  .max(300, '이벤트 주소는 300자 이하이여야 해요.');
+  .max(2083, '올바른 이벤트 주소를 입력해주세요');
 
 // 응모 URL 중복 검사
 export const applyUrlApiSchema = yup.string().test(async (value, ctx) => {

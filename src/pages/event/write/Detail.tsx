@@ -245,7 +245,7 @@ const EventWriteDetailPage = () => {
                   light
                   descLeft={error?.message}
                   error={!!error}>
-                  <EventUTextarea {...field} disabled error={!!error} />
+                  <EventUTextarea {...field} disabled error={!!error} maxLength={2083} />
                 </EventUField>
               )}
             />

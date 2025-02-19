@@ -106,6 +106,7 @@ const EventWriteApplyUrlPage = () => {
                 <EventUField descLeft={error?.message} error={!!error}>
                   <EventUInput
                     {...field}
+                    maxLength={2083}
                     style={{
                       color: value?.match(/^http(s)?:\/\/$/)
                         ? eventUColor.black40
