@@ -20,7 +20,7 @@ const RootLayout = () => {
   const appOs = window.Platform?.os || '';
   const appStoreUrl = 'https://apps.apple.com/kr/app/id6602889410';
 
-  const [isUpdateRequired, setIsUpdateRequired] = useState(false);
+  const [isUpdateRequired, setIsUpdateRequired] = useState(true);
   const { openAlert } = useModal(service);
   const { externalBrowser, sendToError } = usePostMessage(service);
   const { onClose, open: snackbar, message: snackbarMsg } = snackbarStore();
@@ -76,13 +76,11 @@ const RootLayout = () => {
    * 추후 이전버전의 사용자가 충분히 없어짐을 확인하고 제거
    */
   useEffect(() => {
-    if (appOs !== 'ios') return;
-
     (async () => {
       /**
        * 1.7.3에 ios 강제 업데이트 고치고 버전 변경
        */
-      if (validate(appVersion) && compare(appVersion, '1.7.2', '<')) {
+      if (appOs === 'ios' && validate(appVersion) && compare(appVersion, '1.7.2', '<')) {
         setIsUpdateRequired(true);
 
         while (true) {
@@ -95,6 +93,8 @@ const RootLayout = () => {
           window.location.reload();
         }
       }
+
+      setIsUpdateRequired(false);
     })();
   }, []);
 
