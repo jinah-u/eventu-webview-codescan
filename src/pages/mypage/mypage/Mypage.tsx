@@ -20,7 +20,7 @@ const Mypage = () => {
   const navigate = useCustomNavigate();
   const { openNavigate } = useWindowOpenNavigate();
 
-  const { data, isSuccess, refetch } = useCheckSession(true);
+  const { data, isSuccess, refetch } = useCheckSession(false);
   const { useGetInformationOfMemberClass, useGetCurrentHavePoint } = usePointQuery();
   const queryResult = useEventQuery.useMyEventListInfiniteQuery(1);
   const { data: uc } = useGetInformationOfMemberClass();
@@ -51,9 +51,17 @@ const Mypage = () => {
     }
   }, [uc]);
 
+  const postMessageService = new PostMessageService();
+
   useEffect(() => {
     if (isSuccess) {
-      const postMessageService = new PostMessageService();
+      postMessageService.postMessage({
+        type: 'toast',
+        payload: {
+          text: 'Successfully query',
+        },
+      });
+
       postMessageService.postMessage({
         type: 'open-marketing-push',
         payload: {
@@ -67,6 +75,13 @@ const Mypage = () => {
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
+        postMessageService.postMessage({
+          type: 'toast',
+          payload: {
+            text: 'Successfully visible',
+          },
+        });
+
         refetch();
       }
     };
