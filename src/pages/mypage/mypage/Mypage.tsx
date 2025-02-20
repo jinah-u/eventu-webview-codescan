@@ -20,7 +20,7 @@ const Mypage = () => {
   const navigate = useCustomNavigate();
   const { openNavigate } = useWindowOpenNavigate();
 
-  const { data, isSuccess, refetch } = useCheckSession(true);
+  const { data, isSuccess } = useCheckSession(true);
   const { useGetInformationOfMemberClass, useGetCurrentHavePoint } = usePointQuery();
   const queryResult = useEventQuery.useMyEventListInfiniteQuery(1);
   const { data: uc } = useGetInformationOfMemberClass();
