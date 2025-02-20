@@ -20,7 +20,7 @@ const Mypage = () => {
   const navigate = useCustomNavigate();
   const { openNavigate } = useWindowOpenNavigate();
 
-  const { data, isSuccess } = useCheckSession(true);
+  const { data, isSuccess, refetch } = useCheckSession(true);
   const { useGetInformationOfMemberClass, useGetCurrentHavePoint } = usePointQuery();
   const queryResult = useEventQuery.useMyEventListInfiniteQuery(1);
   const { data: uc } = useGetInformationOfMemberClass();
@@ -32,8 +32,6 @@ const Mypage = () => {
   const [activeTab, setActiveTab] = useState<number>(0);
 
   const listRef = useRef<HTMLDivElement>(null);
-
-  const [visible, setVisible] = useState<boolean>(true);
 
   // 스크롤 초기화
   useEffect(() => {
@@ -54,9 +52,7 @@ const Mypage = () => {
   }, [uc]);
 
   useEffect(() => {
-    const element = listRef.current;
-    if (isSuccess && visible && element) {
-      setVisible(false);
+    if (isSuccess) {
       const postMessageService = new PostMessageService();
       postMessageService.postMessage({
         type: 'open-marketing-push',
@@ -66,12 +62,12 @@ const Mypage = () => {
         },
       });
     }
-  }, [isSuccess, visible, listRef]);
+  }, [isSuccess]);
 
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
-        setVisible(true);
+        refetch();
       }
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);

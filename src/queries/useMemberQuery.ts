@@ -27,7 +27,7 @@ export const useCheckSession = (enabled: boolean) => {
     queryFn: async () => await memberService.checkSession(),
     staleTime: 0,
     enabled,
-    refetchOnWindowFocus: false,
+    // refetchOnWindowFocus: false,
   });
 };
 
