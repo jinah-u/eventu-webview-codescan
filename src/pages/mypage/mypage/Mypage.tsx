@@ -33,6 +33,8 @@ const Mypage = () => {
 
   const listRef = useRef<HTMLDivElement>(null);
 
+  const [visible, setVisible] = useState<boolean>(true);
+
   // 스크롤 초기화
   useEffect(() => {
     const element = listRef.current;
@@ -52,7 +54,9 @@ const Mypage = () => {
   }, [uc]);
 
   useEffect(() => {
-    if (isSuccess) {
+    const element = listRef.current;
+    if (isSuccess && visible && element) {
+      setVisible(false);
       const postMessageService = new PostMessageService();
       postMessageService.postMessage({
         type: 'open-marketing-push',
@@ -62,19 +66,19 @@ const Mypage = () => {
         },
       });
     }
-  }, [isSuccess]);
+  }, [isSuccess, visible, listRef]);
 
-  // useEffect(() => {
-  //   const handleVisibilityChange = () => {
-  //     if (document.visibilityState === 'visible') {
-  //       refetch();
-  //     }
-  //   };
-  //   document.addEventListener('visibilitychange', handleVisibilityChange);
-  //   return () => {
-  //     document.removeEventListener('visibilitychange', handleVisibilityChange);
-  //   };
-  // }, []);
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        setVisible(true);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
 
   //firebase analytics 마이탭 페이지 도달시
   useEffect(() => {
