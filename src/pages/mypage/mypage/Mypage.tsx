@@ -71,7 +71,7 @@ const Mypage = () => {
         postMessageService.postMessage({
           type: 'toast',
           payload: {
-            text: `??? ${document.hidden}`,
+            text: `??? ${document} , ${document.body}`,
           },
         });
 
