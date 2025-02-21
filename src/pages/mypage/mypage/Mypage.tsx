@@ -71,7 +71,7 @@ const Mypage = () => {
         postMessageService.postMessage({
           type: 'toast',
           payload: {
-            text: 'Successfully visible',
+            text: `??? ${document.hidden}`,
           },
         });
 
