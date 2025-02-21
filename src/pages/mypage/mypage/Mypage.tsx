@@ -56,13 +56,6 @@ const Mypage = () => {
   useEffect(() => {
     if (isSuccess) {
       postMessageService.postMessage({
-        type: 'toast',
-        payload: {
-          text: 'Successfully query',
-        },
-      });
-
-      postMessageService.postMessage({
         type: 'open-marketing-push',
         payload: {
           title: '매일 혜택을 놓칠 수 있어요!',
