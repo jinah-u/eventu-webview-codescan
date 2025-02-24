@@ -68,13 +68,6 @@ const Mypage = () => {
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
-        postMessageService.postMessage({
-          type: 'toast',
-          payload: {
-            text: `??? ${document} , ${document.body}`,
-          },
-        });
-
         refetch();
       }
     };
