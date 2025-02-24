@@ -17,6 +17,10 @@ const TermsAnchorBox = styled('div')({
   display: 'flex',
   gap: 8,
 });
+const TermText = styled('a')(({ theme }) => ({
+  ...theme.typography.body2,
+  color: theme.palette.black50.main,
+}));
 const TermAnchor = styled('a')(({ theme }) => ({
   ...theme.typography.body2B,
   color: theme.palette.black50.main,
@@ -44,7 +48,7 @@ const Footer = () => {
     <FooterContainer>
       <FooterContentBox>
         <TermsAnchorBox>
-          <TermAnchor onClick={goTermsOfUse}>서비스이용약관</TermAnchor>
+          <TermText onClick={goTermsOfUse}>서비스이용약관</TermText>
           <TermsDivider orientation="vertical" />
           <TermAnchor onClick={goTermsOfPrivacy}>개인정보처리방침</TermAnchor>
         </TermsAnchorBox>
