@@ -77,6 +77,9 @@ const RootLayout = () => {
    */
   useEffect(() => {
     (async () => {
+      /**
+       * 1.7.3에 ios 강제 업데이트 고치고 버전 변경
+       */
       if (appOs === 'ios' && validate(appVersion) && compare(appVersion, '1.7.4', '<')) {
         setIsUpdateRequired(true);
 
