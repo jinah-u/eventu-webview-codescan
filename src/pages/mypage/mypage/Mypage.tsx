@@ -12,6 +12,7 @@ import { eventUColor } from '../../../constants/colors';
 import useEventQuery from 'queries/useEventQuery';
 import { usePostMessage } from 'hooks';
 import useWindowOpenNavigate from '../../../hooks/useWindowOpenNavigate.hook';
+import imgCoin from 'assets/images/pages/mypage/coin.png';
 
 const Mypage = () => {
   const msgService = new PostMessageService();
@@ -100,57 +101,68 @@ const Mypage = () => {
 
   const goMemberClass = () => navigate('/mypage/member-class');
 
+  const goEventHubPage = () => navigate('/eventHub');
+
   return (
     <S.Container ref={listRef}>
       <S.ProfileContainer>
         <S.ProfileCard>
-          <S.ProfileRow>
-            <S.ProfileImg src={emptyProfile} srcSet={data?.result?.profileImgUrl} />
-            <S.ProfileName>{data?.result?.nickname}</S.ProfileName>
-            <S.ProfileBtn label="수정" onClick={goModifyProfile} />
-          </S.ProfileRow>
-          <S.ProfilePointWrapper>
-            <S.ProfilePoint onClick={() => navigate('/mypage/point-history')}>
-              <div>
-                <S.ProfilePointLabel>보유포인트</S.ProfilePointLabel>
-                <S.ProfilePointNumber>
-                  {hp?.result?.point ? hp.result.point.toLocaleString() : 0}p
-                </S.ProfilePointNumber>
-              </div>
-              <div>
-                <ArrowRightIcon
-                  style={{
-                    fontFamily: 'Noto Sans KR',
-                    color: eventUColor.black60,
-                    height: '12px',
-                  }}
-                />
-              </div>
-            </S.ProfilePoint>
-            <S.ProfileDivider />
-            <S.ProfilePoint onClick={goMemberClass}>
-              <div>
-                <S.ProfilePointLabel>나의 등급</S.ProfilePointLabel>
-                <S.ProfilePointNumber>
-                  Lv.{userClass.getCurrentClass().memberClassCode}
-                </S.ProfilePointNumber>
-              </div>
-              <div>
-                <ArrowRightIcon
-                  style={{
-                    fontFamily: 'Noto Sans KR',
-                    color: eventUColor.black60,
-                    height: '12px',
-                  }}
-                />
-              </div>
-            </S.ProfilePoint>
-          </S.ProfilePointWrapper>
+          <S.ProfileSection>
+            <S.ProfileRow>
+              <S.ProfileImg src={emptyProfile} srcSet={data?.result?.profileImgUrl} />
+              <S.ProfileName>{data?.result?.nickname}</S.ProfileName>
+              <S.ProfileBtn label="수정" onClick={goModifyProfile} />
+            </S.ProfileRow>
+            <S.ProfilePointWrapper>
+              <S.ProfilePoint onClick={() => navigate('/mypage/point-history')}>
+                <div>
+                  <S.ProfilePointLabel>보유포인트</S.ProfilePointLabel>
+                  <S.ProfilePointNumber>
+                    {hp?.result?.point ? hp.result.point.toLocaleString() : 0}p
+                  </S.ProfilePointNumber>
+                </div>
+                <div>
+                  <ArrowRightIcon
+                    style={{
+                      fontFamily: 'Noto Sans KR',
+                      color: eventUColor.black60,
+                      height: '12px',
+                    }}
+                  />
+                </div>
+              </S.ProfilePoint>
+              <S.ProfileDivider />
+              <S.ProfilePoint onClick={goMemberClass}>
+                <div>
+                  <S.ProfilePointLabel>나의 등급</S.ProfilePointLabel>
+                  <S.ProfilePointNumber>
+                    Lv.{userClass.getCurrentClass().memberClassCode}
+                  </S.ProfilePointNumber>
+                </div>
+                <div>
+                  <ArrowRightIcon
+                    style={{
+                      fontFamily: 'Noto Sans KR',
+                      color: eventUColor.black60,
+                      height: '12px',
+                    }}
+                  />
+                </div>
+              </S.ProfilePoint>
+            </S.ProfilePointWrapper>
+          </S.ProfileSection>
+          <S.FavoriteBrandsSection>
+            관심 브랜드/경품
+            <S.KeywordBtn chiptype="filled3" label="보러가기" onClick={goInterestBrandPrize} />
+          </S.FavoriteBrandsSection>
         </S.ProfileCard>
-        <S.FavoriteBrandsCard>
-          관심 브랜드/경품
-          <S.KeywordBtn chiptype="filled3" label="보러가기" onClick={goInterestBrandPrize} />
-        </S.FavoriteBrandsCard>
+        <S.EventHubCard onClick={goEventHubPage}>
+          <div>
+            <S.EventHubTitle>이벤트U 모아보기</S.EventHubTitle>
+            <S.EventHubDescription>추가 경품과 리워드를 받으세요!</S.EventHubDescription>
+          </div>
+          <img src={imgCoin} alt="" />
+        </S.EventHubCard>
       </S.ProfileContainer>
       <MyEventTabs activeTab={activeTab} setActiveTab={setActiveTab} />
     </S.Container>

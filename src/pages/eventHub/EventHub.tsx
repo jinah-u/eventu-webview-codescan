@@ -1,9 +1,10 @@
 import * as S from './EventHub.style';
-import { useCheckSessionWithoutIntercept } from '../../queries/useMemberQuery';
+// import { useCheckSessionWithoutIntercept } from '../../queries/useMemberQuery';
 import { useGetBanner } from '../../queries/useBannerrQuery';
 import BaseBanner from '../../components/banners/BaseBanner';
 import { EventUTypography } from '../../components';
 import { Banner } from '../../types';
+import { useCheckSession } from '../../queries/useMemberQuery';
 
 export const BANNER_STYLES = {
   container: {
@@ -18,10 +19,10 @@ export const BANNER_STYLES = {
 } as const;
 
 const EventHubPage = () => {
-  const { isLoading, isError } = useCheckSessionWithoutIntercept(true);
+  const { isError, isLoading } = useCheckSession(true);
   const isLogin = !isLoading && !isError;
 
-  const { data: bannerData, isSuccess } = useGetBanner('201013', isLogin, !isLoading);
+  const { data: bannerData, isSuccess } = useGetBanner('201013', isLogin, true);
   const hasBanners = isSuccess && bannerData.result.list.length > 0;
 
   const renderBanners = (banners: Banner.Common[]) => (

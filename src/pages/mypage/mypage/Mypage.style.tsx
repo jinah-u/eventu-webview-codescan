@@ -14,7 +14,7 @@ export const ProfileContainer = styled('div')`
   display: flex;
   gap: 20px;
   flex-direction: column;
-  padding: 20px;
+  padding: 20px 20px 0;
 `;
 
 export const ProfileImg = styled('img')`
@@ -27,13 +27,10 @@ export const ProfileImg = styled('img')`
 
 export const ProfileCard = styled('div')`
   width: 100%;
-  display: flex;
-  flex-flow: column;
-  gap: 20px;
-  padding: 20px;
   border-radius: 16px;
   background-color: ${({ theme }) => theme.palette.white.main};
   box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.1);
+  overflow: hidden;
 `;
 
 export const ProfileRow = styled('div')`
@@ -98,19 +95,46 @@ export const ProfilePointNumber = styled('span')`
   gap: 4px;
 `;
 
-export const FavoriteBrandsCard = styled('div')(({ theme }) => ({
+export const FavoriteBrandsSection = styled('div')(({ theme }) => ({
   ...theme.typography.body1M,
   width: '100%',
   display: 'flex',
   flexFlow: 'row nowrap',
   alignItems: 'center',
   justifyContent: 'space-between',
-  padding: '20px',
-  borderRadius: '16px',
+  borderTop: '1px solid #E6E6E6',
+  padding: '16px 20px 20px',
   backgroundColor: theme.palette.white.main,
-  boxShadow: '0 0 4px 0 rgba(0, 0, 0, 0.1)',
 }));
 
 export const KeywordBtn = styled(EventUChip)`
   font-weight: 500;
 `;
+
+export const ProfileSection = styled('div')`
+  padding: 20px 20px 16px;
+  gap: 16px;
+  display: flex;
+  flex-flow: column;
+`;
+
+export const EventHubCard = styled('div')(({ theme }) => ({
+  ...theme.typography.body2B,
+  width: '100%',
+  display: 'flex',
+  flexFlow: 'row nowrap',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  padding: '12px 16px',
+  borderRadius: '16px',
+  backgroundColor: '#C8E8FF',
+}));
+
+export const EventHubTitle = styled('div')(({ theme }) => ({
+  ...theme.typography.body2B,
+}));
+
+export const EventHubDescription = styled('div')(({ theme }) => ({
+  ...theme.typography.body3,
+  color: `${eventUColor.black60}`,
+}));
