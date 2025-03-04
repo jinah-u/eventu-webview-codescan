@@ -7,7 +7,7 @@ export const Container = styled('div')`
   background-color: ${({ theme }) => theme.palette.black2.main};
   display: flex;
   flex-flow: column;
-  gap: 20px;
+  //gap: 20px;
 `;
 
 export const ProfileContainer = styled('div')`

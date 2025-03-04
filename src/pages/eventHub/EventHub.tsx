@@ -1,5 +1,4 @@
 import * as S from './EventHub.style';
-// import { useCheckSessionWithoutIntercept } from '../../queries/useMemberQuery';
 import { useGetBanner } from '../../queries/useBannerrQuery';
 import BaseBanner from '../../components/banners/BaseBanner';
 import { EventUTypography } from '../../components';
@@ -22,8 +21,7 @@ const EventHubPage = () => {
   const { isError, isLoading } = useCheckSession(true);
   const isLogin = !isLoading && !isError;
 
-  const { data: bannerData, isSuccess } = useGetBanner('201013', isLogin, true);
-  const hasBanners = isSuccess && bannerData.result.list.length > 0;
+  const { data: bannerData, isLoading: dataLoading } = useGetBanner('201013', isLogin, true);
 
   const renderBanners = (banners: Banner.Common[]) => (
     <>
@@ -55,7 +53,16 @@ const EventHubPage = () => {
 
   return (
     <S.PageContainer>
-      {hasBanners ? renderBanners(bannerData.result.list) : renderEmptyState()}
+      {dataLoading ? (
+        <></>
+      ) : bannerData &&
+        bannerData.result &&
+        bannerData.result.list &&
+        bannerData.result.list.length > 0 ? (
+        renderBanners(bannerData.result.list)
+      ) : (
+        renderEmptyState()
+      )}
     </S.PageContainer>
   );
 };
