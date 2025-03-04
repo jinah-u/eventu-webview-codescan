@@ -12,6 +12,7 @@ import WinningEmptyState from './WinningEmptyState';
 import { PostMessageService } from 'services';
 import { usePostMessage } from 'hooks';
 import useWindowOpenNavigate from '../../../../hooks/useWindowOpenNavigate.hook';
+import { snackbarStore } from '../../../../stores';
 
 const WinningHistoryContainer = styled(Container)`
   position: absolute;
@@ -133,7 +134,13 @@ const WinningList = () => {
   const confirmWining = useConfirmDrawingWining();
   const { openNavigate } = useWindowOpenNavigate();
 
-  const handleClickItem = (winingId: number) => {
+  const { openToSnackbar } = snackbarStore();
+
+  const handleClickItem = (issueId: number, winingId: number) => {
+    if (issueId === 0) {
+      openToSnackbar('행운경품이 발송 준비 중이에요!');
+      return;
+    }
     openNavigate(`/benefit/drawing/winning/${winingId}`);
   };
 
@@ -157,7 +164,9 @@ const WinningList = () => {
       <>
         <ProductList>
           {data.result.list.map(item => (
-            <ProductListItem key={item.winingId} onClick={() => handleClickItem(item.winingId)}>
+            <ProductListItem
+              key={item.winingId}
+              onClick={() => handleClickItem(item.issueId, item.winingId)}>
               <ProductImage src={item.productImgUrl} />
               <ProductWrapper>
                 <WinningDtm>

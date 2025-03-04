@@ -1,6 +1,6 @@
 namespace Platform {
   export type OS = 'ios' | 'android';
-  export type Version = number | string;
+  export type Version = string;
   export type ReactNativeVersion = { major: number; minor: number; patch: number };
   export interface DefaultProps {
     os: OS;

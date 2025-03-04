@@ -1,11 +1,12 @@
 import { Container, Snackbar, styled } from '@mui/material';
-import { usePostMessage, useReceiveMessage } from 'hooks';
-import { useEffect, useRef } from 'react';
+import { useModal, usePostMessage, useReceiveMessage } from 'hooks';
+import { useEffect, useRef, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { PostMessageService } from 'services';
 import { eventStore, snackbarStore } from 'stores';
 import { ErrorBoundary } from 'react-error-boundary';
 import { FallbackError } from '../pages';
+import { compare, validate } from 'compare-versions';
 
 const RootLayoutContainer = styled(Container)(() => ({
   minWidth: 320,
@@ -15,6 +16,12 @@ const RootLayoutContainer = styled(Container)(() => ({
 }));
 const RootLayout = () => {
   const service = new PostMessageService();
+  const appVersion = window.Platform?.version ? window.Platform?.version.replace(' - DEV', '') : '';
+  const appOs = window.Platform?.os || '';
+  const appStoreUrl = 'https://apps.apple.com/kr/app/id6602889410';
+
+  const [isUpdateRequired, setIsUpdateRequired] = useState(true);
+  const { openAlert } = useModal(service);
   const { externalBrowser, sendToError } = usePostMessage(service);
   const { onClose, open: snackbar, message: snackbarMsg } = snackbarStore();
 
@@ -64,13 +71,40 @@ const RootLayout = () => {
     sendToError(error);
   };
 
+  /**
+   * IOS 앱 필수 업데이트 로직이 안도는 현상에 대한 조치
+   * 추후 이전버전의 사용자가 충분히 없어짐을 확인하고 제거
+   */
+  useEffect(() => {
+    (async () => {
+      /**
+       * 1.7.3에 ios 강제 업데이트 고치고 버전 변경
+       */
+      if (appOs === 'ios' && validate(appVersion) && compare(appVersion, '1.7.4', '<')) {
+        setIsUpdateRequired(true);
+
+        while (true) {
+          await openAlert({
+            title: [{ content: '필수 업데이트가 포함되어\n업데이트 후 앱을 재실행해 주세요.' }],
+            description: [],
+            btns: [{ btnType: 'primaryFilled', title: '확인' }],
+          });
+          await externalBrowser(appStoreUrl);
+          window.location.reload();
+        }
+      }
+
+      setIsUpdateRequired(false);
+    })();
+  }, []);
+
   return (
     <RootLayoutContainer ref={rootRef}>
       <ErrorBoundary
         onError={handleOnError}
         fallbackRender={FallbackError}
         onReset={() => window.location.reload()}>
-        <Outlet />
+        {!isUpdateRequired && <Outlet />}
         {!service.isWebView && <Snackbar open={snackbar} onClose={onClose} message={snackbarMsg} />}
       </ErrorBoundary>
     </RootLayoutContainer>

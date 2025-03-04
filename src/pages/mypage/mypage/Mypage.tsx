@@ -51,9 +51,10 @@ const Mypage = () => {
     }
   }, [uc]);
 
+  const postMessageService = new PostMessageService();
+
   useEffect(() => {
     if (isSuccess) {
-      const postMessageService = new PostMessageService();
       postMessageService.postMessage({
         type: 'open-marketing-push',
         payload: {

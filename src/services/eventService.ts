@@ -54,7 +54,7 @@ class EventService extends Api {
   requestGetEventDetail = async (eventId: number) => {
     const { result, code, messages } = await this.get<Event.Response.Detail>(`/${eventId}`);
     if (code !== '000000') {
-      throw new Error(messages.join(', '));
+      throw new Error(messages.join(', '), { cause: { result, code } });
     }
 
     return result;
