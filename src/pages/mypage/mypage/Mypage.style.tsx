@@ -132,6 +132,7 @@ export const EventHubCard = styled('div')(({ theme }) => ({
 
 export const EventHubTitle = styled('div')(({ theme }) => ({
   ...theme.typography.body2B,
+  color: `#096080`,
 }));
 
 export const EventHubDescription = styled('div')(({ theme }) => ({
