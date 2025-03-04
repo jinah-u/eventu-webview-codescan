@@ -1,11 +1,9 @@
 import { BenefitHomeMenuItem } from './Benefit';
 import * as S from './home.style';
-import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
-const HomeListItem = ({ icon, description, path }: BenefitHomeMenuItem) => {
-  const navigate = useCustomNavigate();
+const HomeListItem = ({ icon, description, onClick }: BenefitHomeMenuItem) => {
   return (
-    <S.ListItemBox onClick={() => navigate(path)} aria-label={description.bottom}>
+    <S.ListItemBox onClick={onClick} aria-label={description.bottom}>
       {icon}
       <S.ItemDescBox>
         <S.TopDesc>{description.top}</S.TopDesc>
