@@ -1,11 +1,11 @@
 import * as S from './EventHub.style';
-import { useGetBanner } from '../../queries/useBannerrQuery';
+import { useGetBannerInfinte } from '../../queries/useBannerrQuery';
 import BaseBanner from '../../components/banners/BaseBanner';
-import { EventUTypography } from '../../components';
-import { Banner } from '../../types';
-import { useCheckSession } from '../../queries/useMemberQuery';
+import { EventUTypography, InfiniteScroll } from '../../components';
+import { useCheckSessionM } from '../../queries/useMemberQuery';
+import { useEffect, useState } from 'react';
 
-export const BANNER_STYLES = {
+const BANNER_STYLES = {
   container: {
     borderRadius: 12,
     overflow: 'hidden',
@@ -18,21 +18,27 @@ export const BANNER_STYLES = {
 } as const;
 
 const EventHubPage = () => {
-  const { isError, isLoading } = useCheckSession(true);
-  const isLogin = !isLoading && !isError;
+  const { mutateAsync: checkSession } = useCheckSessionM();
+  const [isLogin, setIsLogin] = useState(false);
+  const bannerResult = useGetBannerInfinte('201013', isLogin, isLogin);
 
-  const { data: bannerData, isLoading: dataLoading } = useGetBanner('201013', isLogin, true);
+  useEffect(() => {
+    checkSession().then(() => setIsLogin(true));
+  }, [checkSession]);
 
-  const renderBanners = (banners: Banner.Common[]) => (
-    <>
-      <S.TitleWrapper>
-        <EventUTypography typographyKey="subHeadingB" colorKey="black100">
-          이벤트U 에서
-          <br />
-          직접 진행하는 이벤트를 확인하세요!
-        </EventUTypography>
-      </S.TitleWrapper>
-      {banners.map(banner => (
+  const renderTitle = () => (
+    <S.TitleWrapper>
+      <EventUTypography typographyKey="subHeadingB" colorKey="black100">
+        이벤트U 에서
+        <br />
+        직접 진행하는 이벤트를 확인하세요!
+      </EventUTypography>
+    </S.TitleWrapper>
+  );
+
+  const renderBanners = () =>
+    bannerResult.data.pages.map(page =>
+      page.result.list.map(banner => (
         <S.BannerWrapper key={banner.bannerId}>
           <BaseBanner
             ratio={BANNER_STYLES.bannerRatio}
@@ -40,9 +46,8 @@ const EventHubPage = () => {
             bannerInfo={[{ ...banner }]}
           />
         </S.BannerWrapper>
-      ))}
-    </>
-  );
+      )),
+    );
 
   const renderEmptyState = () => (
     <S.EmptyContentContainer minusHeight={163}>
@@ -53,16 +58,19 @@ const EventHubPage = () => {
 
   return (
     <S.PageContainer>
-      {dataLoading ? (
-        <></>
-      ) : bannerData &&
-        bannerData.result &&
-        bannerData.result.list &&
-        bannerData.result.list.length > 0 ? (
-        renderBanners(bannerData.result.list)
-      ) : (
-        renderEmptyState()
-      )}
+      <InfiniteScroll useInfiniteQueryResult={bannerResult}>
+        {bannerResult.isLoading ? (
+          <></>
+        ) : bannerResult.data?.pages.length > 0 &&
+          bannerResult.data?.pages[0].result?.pagination.total > 0 ? (
+          <>
+            {renderTitle()}
+            {renderBanners()}
+          </>
+        ) : (
+          renderEmptyState()
+        )}
+      </InfiniteScroll>
     </S.PageContainer>
   );
 };
