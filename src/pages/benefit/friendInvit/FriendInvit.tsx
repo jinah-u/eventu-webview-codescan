@@ -15,6 +15,7 @@ import { LinearProgress } from '@mui/material';
 import { ReactComponent as InviteMarker } from 'assets/icons/ico_invite_marker.svg';
 import { useParams } from 'react-router-dom';
 import useLock from '../../../hooks/useLock.hook';
+import { copyToClipboard } from 'utils/clipboard';
 
 const FriendInvit = () => {
   const messageService = new PostMessageService();
@@ -92,19 +93,6 @@ const FriendInvit = () => {
 
     if (messageService.isWebView) {
       await shareSheet({ message });
-    }
-  };
-
-  const copyToClipboard = async (text: string) => {
-    if (navigator.clipboard) {
-      await navigator.clipboard.writeText(text);
-    } else {
-      var textarea = document.createElement('textarea');
-      textarea.textContent = text;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
     }
   };
 
