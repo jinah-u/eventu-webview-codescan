@@ -128,7 +128,6 @@ namespace Message {
   }
   export interface GetAdidEvent {
     id: string | null;
-    isAdTrackingLimited: boolean;
   }
 
   export type MessagePayloadType =

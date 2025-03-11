@@ -12,7 +12,8 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useEffect } from 'react';
 import { useCheckSession } from '../../../queries/useMemberQuery';
 import { PostMessageService } from 'services';
-import { usePostMessage } from 'hooks';
+import { useModal, usePostMessage } from 'hooks';
+import { eventUColor } from 'constants/colors';
 
 export interface BenefitHomeMenuItem {
   description: { top: string; bottom: string };
@@ -22,15 +23,39 @@ export interface BenefitHomeMenuItem {
 
 const Benefit = () => {
   const msgService = new PostMessageService();
-  const { logAnalyticsEvent } = usePostMessage(msgService);
-
-  //firebase analytics 혜택탭 페이지 도달시
-  useEffect(() => {
-    logAnalyticsEvent({ eventName: 'benefit_view_list' });
-  }, []);
-
+  const { logAnalyticsEvent, getAdid } = usePostMessage(msgService);
+  const { openConfirm } = useModal(msgService);
   const { refetch } = useCheckSession(true);
   const navigate = useCustomNavigate();
+
+  const handleClickOfferwall = async () => {
+    const result = await getAdid();
+
+    if (!result.payload?.id) {
+      const modalResult = await openConfirm({
+        title: [{ content: '이벤트유 앱 활동 정보 수집' }],
+        description: [
+          { content: '충전소 내 포인트 적립을 위해\n사용자 추적 권한 허용이 필요합니다' },
+          {
+            content:
+              '* 서비스 활동 정보 수집에 동의하지 않으면 일부 포인트 적립이 제한될 수 있습니다',
+            color: eventUColor.red50,
+          },
+        ],
+        btns: [
+          { title: '무시하기', btnType: 'primaryOutline' },
+          { title: '가이드 확인', btnType: 'primaryFilled' },
+        ],
+      });
+      if (modalResult === 'pressConfirm') {
+        return window.open('/guide/adidSetting');
+      }
+      if (modalResult === 'pressCancel') {
+        return msgService.postMessage({ type: 'open-offerwall', payload: null });
+      }
+    }
+  };
+
   const menuList: BenefitHomeMenuItem[] = [
     {
       description: { top: '출석체크', bottom: '매주 연속 출석 도전!' },
@@ -75,9 +100,15 @@ const Benefit = () => {
           <img src={offerwall} alt="충전소" />
         </S.LabelItemImg>
       ),
-      onClick: () => msgService.postMessage({ type: 'open-offerwall', payload: null }),
+      onClick: handleClickOfferwall,
     },
   ];
+
+  //firebase analytics 혜택탭 페이지 도달시
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'benefit_view_list' });
+  }, []);
+
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
@@ -89,6 +120,7 @@ const Benefit = () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, []);
+
   return (
     <S.BenefitContainer>
       <S.Container>

@@ -10,7 +10,7 @@ import { PostMessageService } from '../services';
 import NotFound404 from '../pages/error/NotFound404';
 import { Message } from 'types';
 import promotionRoute from './promotionRoute';
-import React from 'react';
+import guideRoute from './guideRoute';
 
 export type CustomRouteObject = RouteObject & {
   routeEvent?: Message.RouteEvent & { isPullRequestLoading?: boolean };
@@ -130,6 +130,7 @@ const customRouteList: CustomRouteObject[] = [
           isBottomTab: false,
         },
       },
+      guideRoute,
       { path: '*', element: <NotFound404 /> },
     ],
   },
