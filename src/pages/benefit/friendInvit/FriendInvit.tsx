@@ -14,8 +14,8 @@ import { useEffect, useState } from 'react';
 import { LinearProgress } from '@mui/material';
 import { ReactComponent as InviteMarker } from 'assets/icons/ico_invite_marker.svg';
 import { useParams } from 'react-router-dom';
-import useLock from '../../../hooks/useLock.hook';
 import { copyToClipboard } from 'utils/clipboard';
+import { useThrottle } from 'hooks/useThrottle';
 
 const FriendInvit = () => {
   const messageService = new PostMessageService();
@@ -27,8 +27,8 @@ const FriendInvit = () => {
   const { openToSnackbar } = snackbarStore();
   const [progress, setProgress] = useState(10);
   const params = useParams();
+  const throttle = useThrottle();
   const recommenderInviteCd = params.inviteCd || '';
-  const { lock, activeLock } = useLock();
 
   const {
     register,
@@ -42,8 +42,6 @@ const FriendInvit = () => {
   });
 
   const onRegisterInviteCode = (data: Member.InviteCodeRequest) => {
-    if (lock) return;
-    activeLock(3000);
     registerInviteCode
       .mutateAsync(data.inviteCd)
       .then(async response => {
@@ -74,8 +72,6 @@ const FriendInvit = () => {
   };
 
   const openShareSheet = async () => {
-    if (lock) return;
-    activeLock();
     const url = `${process.env.REACT_APP_DEEPLINK_SERVICE_URL}/benefit/invite/${data.result?.inviteCd}`;
     const message = [
       `[당첨] 1,000원 포인트 지급완료!`,
@@ -148,7 +144,7 @@ const FriendInvit = () => {
         <S.MainImg src={mainImg} alt={'추천인 입력시 1000p 모두 지급'} />
       </S.ImgContainer>
       <S.FormContainer>
-        <form onSubmit={handleSubmit(onRegisterInviteCode)}>
+        <form onSubmit={handleSubmit(throttle(onRegisterInviteCode))}>
           {data && (
             <>
               <S.ProgressBarTitle>내 초대를 수락한 사람</S.ProgressBarTitle>
@@ -166,7 +162,7 @@ const FriendInvit = () => {
               <InputField title="내 추천 코드">
                 <S.InputContainer>
                   <EventUInput readOnly value={data.result?.inviteCd} />
-                  <S.Btn type="button" onClick={handleCopyInviteCode}>
+                  <S.Btn type="button" onClick={throttle(handleCopyInviteCode)}>
                     복사하기
                   </S.Btn>
                 </S.InputContainer>
@@ -188,7 +184,7 @@ const FriendInvit = () => {
           </InputField>
         </form>
         <S.CustomGap height={20} />
-        <EventUBtn buttontype="primaryFilled" onClick={openShareSheet}>
+        <EventUBtn buttontype="primaryFilled" onClick={throttle(openShareSheet)}>
           초대 코드 공유하기
         </EventUBtn>
       </S.FormContainer>

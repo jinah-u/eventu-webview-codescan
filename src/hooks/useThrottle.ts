@@ -4,7 +4,7 @@ export const useThrottle = () => {
   const isWaiting = useRef(false);
 
   return useCallback(
-    (callback: (...arg: any) => void, delay: number) =>
+    (callback: (...arg: any) => void, delay: number = 500) =>
       (...arg: any) => {
         if (!isWaiting.current) {
           callback(...arg);
