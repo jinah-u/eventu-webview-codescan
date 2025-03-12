@@ -11,6 +11,8 @@ module.exports = {
       sourcemaps: {
         filesToDeleteAfterUpload: '**/*.js.map',
       },
+      // 개발 모드 감지를 무시하고 항상 업로드
+      ignoreFile: false,
     }),
   ],
 };
