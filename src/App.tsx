@@ -19,7 +19,7 @@ const eventTarget = new EventTarget();
 window.eventTarget = eventTarget;
 
 Sentry.init({
-  dsn: process.env.SENTRY_DSN,
+  dsn: process.env.REACT_APP_SENTRY_DSN,
   enabled: process.env.REACT_APP_REST_ENV === 'DEV',
 });
 
