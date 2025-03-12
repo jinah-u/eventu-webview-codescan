@@ -13,8 +13,15 @@ import { eventUTheme } from 'styles';
 import { useEffect } from 'react';
 import { PostMessageService } from './services';
 
+import * as Sentry from '@sentry/react';
+
 const eventTarget = new EventTarget();
 window.eventTarget = eventTarget;
+
+Sentry.init({
+  dsn: process.env.SENTRY_DSN,
+  enabled: process.env.REACT_APP_REST_ENV === 'DEV',
+});
 
 function App() {
   useEffect(() => {
