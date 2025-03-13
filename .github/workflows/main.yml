@@ -42,6 +42,7 @@ jobs:
         run: |
           ${{ env.build_script }}
         env:
+          REACT_APP_SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           REACT_APP_SENTRY_RELEASE: ${{ env.REACT_APP_SENTRY_RELEASE }}
 
       - name: Extract an SSH key from a GitHub secret

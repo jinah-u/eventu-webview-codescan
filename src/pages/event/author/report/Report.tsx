@@ -3,7 +3,7 @@ import {
   useGetReportSelections,
   useReportMember,
 } from 'queries/useMemberQuery';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { RadioGroup, styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
 import { EventUBtn, EventUInput, EventURadio } from 'components';
@@ -13,6 +13,7 @@ import { useEffect } from 'react';
 import { PostMessageService } from 'services';
 import { useModal } from 'hooks';
 import { FixedBottomContainer } from 'components/containers/FixedContainer';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 // import {snackbarStore} from "../../../../stores";
 
 const Container = styled('div')`
@@ -65,7 +66,7 @@ const Footer = styled(FixedBottomContainer)`
 const AuthorReport = () => {
   const messageService = new PostMessageService();
   const params = useParams();
-  const navigation = useNavigate();
+  const navigate = useCustomNavigate();
   const { openConfirm, openAlert } = useModal(messageService);
   const memberId = Number(params.memberId);
   const { data } = useGetMemberProfile(memberId);
@@ -144,7 +145,7 @@ const AuthorReport = () => {
             btns: [{ title: '확인', btnType: 'primaryFilled' }],
           }).then(res => {
             if (res === 'pressConfirm') {
-              navigation(`/event/author/${memberId}`);
+              navigate(-1);
             }
           });
         } else {
