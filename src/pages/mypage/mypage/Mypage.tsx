@@ -14,6 +14,8 @@ import { usePostMessage } from 'hooks';
 import useWindowOpenNavigate from '../../../hooks/useWindowOpenNavigate.hook';
 import imgCoin from 'assets/images/pages/mypage/coin.png';
 
+import * as Sentry from '@sentry/react';
+
 const Mypage = () => {
   const msgService = new PostMessageService();
   const { logAnalyticsEvent } = usePostMessage(msgService);
@@ -96,7 +98,8 @@ const Mypage = () => {
   const goInterestBrandPrize = () => navigate('/mypage/interest-brand-prize');
 
   const goModifyProfile = () => {
-    throw TypeError('TEST');
+    Sentry.captureException('error test');
+    console.log('test');
     openNavigate('/mypage/profile');
   };
 
