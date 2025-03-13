@@ -16,6 +16,7 @@ env:
   docker_username: pessimondatau
   namespace: eventu
   CI: false
+  REACT_APP_SENTRY_RELEASE: $(git rev-parse --short HEAD)" >> $GITHUB_ENV
 
 jobs:
   # 컨텐츠 (html, js, css, media) 변경사항 배포 시 사용
@@ -38,6 +39,8 @@ jobs:
       - name: build
         run: |
           ${{ env.build_script }}
+        env:
+          REACT_APP_SENTRY_RELEASE: ${{ env.SENTRY_RELEASE }}
 
       - name: Extract an SSH key from a GitHub secret
         run: |
