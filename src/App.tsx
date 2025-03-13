@@ -20,7 +20,6 @@ window.eventTarget = eventTarget;
 
 Sentry.init({
   dsn: process.env.REACT_APP_SENTRY_DSN,
-  enabled: process.env.REACT_APP_REST_ENV === 'DEV',
   integrations: [Sentry.browserTracingIntegration()],
   release: process.env.REACT_APP_SENTRY_RELEASE,
 });
