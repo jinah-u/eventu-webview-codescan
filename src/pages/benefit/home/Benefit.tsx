@@ -53,6 +53,8 @@ const Benefit = () => {
       if (modalResult === 'pressCancel') {
         return msgService.postMessage({ type: 'open-offerwall', payload: null });
       }
+    } else {
+      msgService.postMessage({ type: 'open-offerwall', payload: null });
     }
   };
 
