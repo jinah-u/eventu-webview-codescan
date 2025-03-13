@@ -1,0 +1,18 @@
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { sentryWebpackPlugin } = require('@sentry/webpack-plugin');
+
+module.exports = {
+  webpack: {
+    plugins: [
+      sentryWebpackPlugin({
+        org: process.env.REACT_APP_SENTRY_ORG,
+        project: process.env.REACT_APP_SENTRY_PROJECT,
+        authToken: process.env.REACT_APP_SENTRY_AUTH_TOKEN,
+        debug: true,
+        sourcemaps: {
+          filesToDeleteAfterUpload: '**/*.map',
+        },
+      }),
+    ],
+  },
+};
