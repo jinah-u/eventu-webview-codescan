@@ -18,8 +18,6 @@ import * as Sentry from '@sentry/react';
 const eventTarget = new EventTarget();
 window.eventTarget = eventTarget;
 
-console.log('env : ', process.env.REACT_APP_REST_ENV);
-
 Sentry.init({
   dsn: process.env.REACT_APP_SENTRY_DSN,
   enabled: process.env.REACT_APP_REST_ENV === 'DEV',
