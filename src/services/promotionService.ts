@@ -1,47 +1,69 @@
-import Promotion from 'types/promotion';
-import Api, { EventURestResponse } from './api';
-import axios, { AxiosRequestConfig } from 'axios';
+import {
+  ApplicationResponse,
+  PromotionInfoResponse,
+  TicketResponse,
+} from 'types/marketingPromotion';
+import Api from './api';
+import { Pagination } from 'types';
 
 class PromotionService extends Api {
   constructor() {
-    super(`${process.env.REACT_APP_REST_API_URL}`);
+    super('http://5.0.55.70:8080/v1/marketing-promotions');
   }
 
-  // 응모 여부 확인
-  checkApplied = async (promotionId: number) => {
-    const headers: { [key: string]: string } = {};
-    const accessToken = localStorage.getItem('accessToken');
-    headers['Authorization'] = `Bearer ${accessToken}`;
-    if (process.env.REACT_APP_REST_ENV === 'LOCAL') {
-      const refreshToken = localStorage.getItem('refreshToken');
-      if (refreshToken) {
-        headers['RefreshToken'] = refreshToken;
-      }
+  getPromotionInfo = async (promotionId: number) => {
+    const { result, code, messages } = await this.get<PromotionInfoResponse>(`/${promotionId}`);
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
     }
 
-    const config: AxiosRequestConfig = {
-      withCredentials: true,
-      headers,
-    };
-
-    const res = await axios.get<EventURestResponse<Promotion.Response.Apply>>(
-      `${process.env.REACT_APP_REST_API_URL}/v1/promotions/apply/${promotionId}`,
-      config,
-    );
-
-    return res.data.result;
+    return result;
   };
 
-  //이벤트 응모
-  apply = async (promotionId: number) => {
-    const res = await this.post(`/v1/promotions/${promotionId}`);
-
-    //이미 응모한 경우 에러 처리
-    if (res.code === '400003') {
-      throw new Error(res.code);
+  getTicketList = async (promotionId: number, containUsedTicket: boolean) => {
+    const { result, code, messages } = await this.get<Pagination.Page<TicketResponse>>(
+      `/${promotionId}/tickets${containUsedTicket ? '?containUsedTicket=true' : ''}`,
+    );
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
     }
 
-    return res.result;
+    return result;
+  };
+
+  getApplicationList = async (promotionId: number) => {
+    const { result, code, messages } = await this.get<Pagination.Page<ApplicationResponse>>(
+      `/${promotionId}/applications`,
+    );
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
+    return result;
+  };
+
+  getWinningList = async (promotionId: number) => {
+    const { result, code, messages } = await this.get<Pagination.Page<ApplicationResponse>>(
+      `/${promotionId}/winnings`,
+    );
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
+    return result;
+  };
+
+  applyPromotion = async (promotionId: number) => {
+    const { result, code, messages } = await this.post<null, null>(`/${promotionId}/applications`);
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
+    return result;
+  };
+
+  getBaseUrl = () => {
+    return this.instance.getUri();
   };
 }
 
