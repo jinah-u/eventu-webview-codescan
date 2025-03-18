@@ -26,6 +26,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Set Sentry Release
+        run: echo "REACT_APP_SENTRY_RELEASE=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+      
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.node_version }}
@@ -38,6 +41,9 @@ jobs:
       - name: build
         run: |
           ${{ env.build_script }}
+        env:
+          REACT_APP_SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          REACT_APP_SENTRY_RELEASE: ${{ env.REACT_APP_SENTRY_RELEASE }}
 
       - name: Extract an SSH key from a GitHub secret
         run: |

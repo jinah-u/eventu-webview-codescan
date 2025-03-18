@@ -92,6 +92,8 @@ import AccountWithdraw from 'pages/mypage/setting/account/withdraw/Withdraw';
 // const AccountPhone = lazy(() => import('pages/mypage/setting/account/phone/Phone'));
 // const AccountWithdraw = lazy(() => import('pages/mypage/setting/account/withdraw/Withdraw'));
 
+import EventHub from './eventHub/EventHub';
+
 export {
   Home,
   FallbackError,
@@ -140,4 +142,5 @@ export {
   Account,
   AccountPhone,
   AccountWithdraw,
+  EventHub,
 };

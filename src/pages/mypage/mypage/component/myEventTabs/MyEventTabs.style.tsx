@@ -15,7 +15,7 @@ export const TabsHeaderDesc = styled('div')`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 20px 5px;
+  padding: 20px 20px 5px;
 `;
 
 export const TabsHeaderTitle = styled('span')(({ theme }) => ({

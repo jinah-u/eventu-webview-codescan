@@ -53,7 +53,9 @@ namespace Message {
     | 'log-analytics-event'
     | 'keyboard'
     | 'check-permission'
-    | 'open-native-setting';
+    | 'open-native-setting'
+    | 'open-offerwall'
+    | 'get-adid';
 
   export interface InitEvent {
     webViewHeight: number;
@@ -123,6 +125,9 @@ namespace Message {
   }
   export interface CheckServicePushResponse {
     status: 'Y' | 'N';
+  }
+  export interface GetAdidEvent {
+    id: string | null;
   }
 
   export type MessagePayloadType =

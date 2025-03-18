@@ -6,8 +6,10 @@ import dayjs from 'dayjs';
 import { ReactComponent as ConfettiIcon } from 'assets/icons/ico_confetti.svg';
 import { MonthlyEventSkeleton } from 'components/skeletons/MonthlyEventSkeleton';
 import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
+import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 
 const HomeMonthlyEventList = () => {
+  const navigate = useCustomNavigate();
   const { data: monthlyEvent, isLoading /*refetch: refetchMonthlyEvent*/ } =
     useGetHomeMonthlyEvent();
 
@@ -28,7 +30,12 @@ const HomeMonthlyEventList = () => {
       )}
       {!isLoading && monthlyEvent && monthlyEvent.result && (
         <HomeList>
-          <HomeListHeader title="매월 진행되는 경품 이벤트" titleIcon={<ConfettiIcon />} />
+          <HomeListHeader
+            title="매월 진행되는 경품 이벤트"
+            titleIcon={<ConfettiIcon />}
+            link="더보기"
+            onClickLink={() => navigate(`/eventHub`)}
+          />
           <MonthlyEventCard
             eventId={monthlyEvent.result.eventId}
             eventNm={monthlyEvent.result.eventNm}

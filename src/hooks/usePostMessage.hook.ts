@@ -66,7 +66,6 @@ const usePostMessage = (service: PostMessageService) => {
     service.postMessage({ type: 'check-permission', payload: request });
     return createDeferredMessage<Message.CheckPermissionResponseEvent>();
   };
-
   const checkServicePush = () => {
     service.postMessage({ type: 'check-service-push', payload: {} });
     return createDeferredMessage<Message.CheckServicePushResponse>();
@@ -78,6 +77,10 @@ const usePostMessage = (service: PostMessageService) => {
 
   const updateMarketingPush = (subscribeYn: 'Y' | 'N') => {
     service.postMessage({ type: 'update-marketing-push', payload: { subscribeYn } });
+  };
+  const getAdid = () => {
+    service.postMessage({ type: 'get-adid', payload: {} });
+    return createDeferredMessage<Message.GetAdidEvent>();
   };
 
   return {
@@ -96,6 +99,7 @@ const usePostMessage = (service: PostMessageService) => {
     checkServicePush,
     updateServicePush,
     updateMarketingPush,
+    getAdid,
   };
 };
 export default usePostMessage;

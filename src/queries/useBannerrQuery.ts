@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 // import MemberService from 'services/memberService';
 // import { ModifyProfile, Report } from 'types/member';
 // import FileService from 'services/fileService';
@@ -16,6 +16,26 @@ export const useGetBanner = (bannerTypeCd: string, isLogin: boolean, enabled: bo
         : await bannerService.getBannerNoSession(bannerTypeCd),
     staleTime: 0,
     enabled: enabled,
+  });
+};
+
+export const useGetBannerInfinte = (bannerTypeCd: string, isLogin: boolean, enabled: boolean) => {
+  const PER_PAGE = 10;
+  return useInfiniteQuery({
+    queryKey: ['banner', 'no-session', 'infinite', bannerTypeCd],
+    queryFn: async ({ pageParam }) =>
+      isLogin
+        ? await bannerService.getBannerSession(bannerTypeCd, pageParam, PER_PAGE)
+        : await bannerService.getBannerNoSession(bannerTypeCd, pageParam, PER_PAGE),
+    initialPageParam: 1,
+    getNextPageParam: ({
+      result: {
+        pagination: { page, totalPage },
+      },
+    }) => (page >= totalPage ? undefined : page + 1),
+    staleTime: 0,
+    enabled: enabled,
+    refetchOnWindowFocus: false,
   });
 };
 

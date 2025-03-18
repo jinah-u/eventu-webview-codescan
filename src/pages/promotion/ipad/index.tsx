@@ -10,6 +10,7 @@ import { PostMessageService } from 'services';
 import { ReactComponent as SnsIcon } from 'assets/icons/ico_sns_kakao_filled.svg';
 import { ReactComponent as LinkIcon } from 'assets/icons/ico_share_link.svg';
 import { snackbarStore } from 'stores';
+import { copyToClipboard } from 'utils/clipboard';
 
 const EventContainer = styled('div')({
   position: 'relative',
@@ -104,19 +105,6 @@ const IpadPromotion = () => {
 
   const initialCheckSession = useCheckSessionWithoutIntercept(true); //페이지 진입 시 세션 체크
   const checkSession = useCheckSessionM();
-
-  const copyToClipboard = async (text: string) => {
-    if (navigator.clipboard) {
-      await navigator.clipboard.writeText(text);
-    } else {
-      var textarea = document.createElement('textarea');
-      textarea.textContent = text;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-    }
-  };
 
   const handleOpenShareSheet = async () => {
     const content = '지금 바로 이벤트U에서 아이패드 응모하세요!';

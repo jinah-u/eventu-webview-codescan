@@ -7,12 +7,16 @@ class MemberService extends Api {
     super(`${process.env.REACT_APP_REST_API_URL}`);
   }
 
-  getBannerNoSession = (bannerTypeCd: string) => {
-    return this.get<Pagination.Page<Banner.Common>>(`/v1/banners/no-session/${bannerTypeCd}`);
+  getBannerNoSession = (bannerTypeCd: string, page: number = 1, perPage: number = 20) => {
+    return this.get<Pagination.Page<Banner.Common>>(
+      `/v1/banners/no-session/${bannerTypeCd}?page=${page}&perPage=${perPage}`,
+    );
   };
 
-  getBannerSession = (bannerTypeCd: string) => {
-    return this.get<Pagination.Page<Banner.Common>>(`/v1/banners/${bannerTypeCd}`);
+  getBannerSession = (bannerTypeCd: string, page: number = 1, perPage: number = 20) => {
+    return this.get<Pagination.Page<Banner.Common>>(
+      `/v1/banners/${bannerTypeCd}?page=${page}&perPage=${perPage}`,
+    );
   };
 
   getFeedBanner = () => {
