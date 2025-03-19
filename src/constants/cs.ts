@@ -8,6 +8,7 @@ export const TERMS_CD = {
   TERM_OF_PRIVACY_POLICY: '302006', // APP
   TERM_OF_EVENT_WRITE: '302010', // APP
   TERM_OF_PRIVACY_QNA_FOR_3RD_PART_TRANSFER: '302011', // APP
+  TERM_OF_PRIVACY_COLLECT_AND_USE_FOR_EVENT: '302013', // 경품이벤트 약관
 } as const;
 
 export const TERMS_CD_DATA: Record<CS.TermsCd, CS.Terms> = {
@@ -52,6 +53,12 @@ export const TERMS_CD_DATA: Record<CS.TermsCd, CS.Terms> = {
     termsTitle: '개인정보처리방침',
     requiredYn: 'N',
     displayYn: 'Y',
+  },
+  '302013': {
+    termsCd: '302013',
+    termsTitle: '개인정보 수집/이용 및 제공 동의', //
+    requiredYn: 'N',
+    displayYn: 'N',
   },
 };
 

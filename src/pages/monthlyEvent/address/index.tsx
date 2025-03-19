@@ -177,14 +177,14 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
   };
 
   const openTerms = (e: any) => {
-    openNavigate(`/mypage/setting/terms/302003`);
+    openNavigate(`/mypage/setting/terms/302013`);
     e.preventDefault();
   };
 
   const renderCheckboxLabel = () => (
     <CheckboxLabel>
       이벤트 경품 제공을 위한&nbsp;
-      <Highlight onClick={openTerms}>제3자 정보제공 동의</Highlight>
+      <Highlight onClick={openTerms}>제 3자 정보제공 동의</Highlight>
     </CheckboxLabel>
   );
 
