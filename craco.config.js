@@ -9,9 +9,11 @@ module.exports = {
         project: process.env.REACT_APP_SENTRY_PROJECT,
         authToken: process.env.REACT_APP_SENTRY_AUTH_TOKEN,
         release: process.env.REACT_APP_SENTRY_RELEASE,
-        sourcemaps: {
-          filesToDeleteAfterUpload: process.env.REACT_APP_REST_ENV === 'PROD' ? '**/*.map' : '',
-        },
+        ...(process.env.REACT_APP_REST_ENV === 'PROD' && {
+          sourcemaps: {
+            filesToDeleteAfterUpload: '**/*.map',
+          },
+        }),
       }),
     ],
   },
