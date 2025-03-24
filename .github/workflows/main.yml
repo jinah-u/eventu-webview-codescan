@@ -1,16 +1,21 @@
 name: deploy-eventu-webview
 run-name: CI/CD ${{ github.repository }} by @${{ github.actor }}
 on:
-  push:
-    branches:
-      - master
-      - develop
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'branch to deploy'
+        required: true
+        default: 'develop'
+      deployType:
+        description: 'deploy type (content, nginx)'
+        required: true
+        default: 'content'
 
 env:
   node_version: 20
-  build_script: ${{ contains(github.ref, 'master') && 'yarn build:prod' || 'yarn build:dev' }}
-  deploy_path: ${{ contains(github.ref, 'master') && '/dufs-live/eventu/App/nginx/webview.eventu.co.kr/content/html' || '/dufs-dev/eventu/App/nginx/dev-webview.eventu.co.kr/content/html' }}
-  deploy_target: ${{ contains(github.ref, 'master') && 'production' || 'development' }}
+  build_script: ${{ github.event.inputs.branch == 'master' && 'yarn build:prod' || 'yarn build:dev' }}
+  deploy_path: ${{ github.event.inputs.branch == 'master' && '/dufs-live/eventu/App/nginx/webview.eventu.co.kr/content/html' || '/dufs-dev/eventu/App/nginx/dev-webview.eventu.co.kr/content/html' }}
   image_name: ${{ github.event.repository.name }}
   docker_registry: ghcr.io
   docker_username: pessimondatau
@@ -20,11 +25,13 @@ env:
 jobs:
   # 컨텐츠 (html, js, css, media) 변경사항 배포 시 사용
   deploy-content:
-    if: ${{ contains(github.event.head_commit.message, 'deployContent') }}
+    if: ${{ contains(github.event.inputs.deployType, 'content') }}
     name: deploy content
     runs-on: datau-runner
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.branch }}
 
       - name: Set Sentry Release
         run: echo "REACT_APP_SENTRY_RELEASE=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
@@ -62,7 +69,7 @@ jobs:
 
   # nginx 또는 k8s resource 변경사항 배포 시 사용
   deploy-nginx:
-    if: ${{ contains(github.event.head_commit.message, 'deployNginx') }}
+    if: ${{ contains(github.event.inputs.deployType, 'nginx') }}
     name: deploy nginx
     runs-on: datau-runner
     steps:
@@ -101,11 +108,11 @@ jobs:
       # Set the target AKS cluster.
       - uses: Azure/aks-set-context@v3
         with:
-          cluster-name: ${{ env.deploy_target == 'production' && 'du-service-live-cluster' || 'du-service-dev-cluster' }}
-          resource-group: ${{ env.deploy_target == 'production' && 'RG-DU-SERVICE-LIVE-GROUP' || 'RG-DU-SERVICE-DEV-GROUP' }}
+          cluster-name: ${{ github.event.inputs.branch == 'master' && 'du-service-live-cluster' || 'du-service-dev-cluster' }}
+          resource-group: ${{ github.event.inputs.branch == 'master' && 'RG-DU-SERVICE-LIVE-GROUP' || 'RG-DU-SERVICE-DEV-GROUP' }}
 
       - uses: Azure/k8s-deploy@v5
         with:
           namespace: ${{ env.namespace  }}
-          manifests: ${{ env.deploy_target == 'production' && './deploy/live-dep.yaml' || './deploy/dev-dep.yaml' }}
+          manifests: ${{ github.event.inputs.branch == 'master' && './deploy/live-dep.yaml' || './deploy/dev-dep.yaml' }}
           images: ${{ env.docker_registry }}/datauniverse-lab/eventu/${{ env.image_name }}:v${{ github.run_number }}
