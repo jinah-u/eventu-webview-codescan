@@ -14,7 +14,7 @@ module.exports = {
           name: packageJson.version,
           uploadLegacySourcemaps: {
             paths: ['./build/static/js'],
-            urlPrefix: '~/static/js',
+            urlPrefix: '/static/js',
           },
         },
         sourcemaps: {
