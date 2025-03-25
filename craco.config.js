@@ -10,9 +10,13 @@ module.exports = {
         org: process.env.REACT_APP_SENTRY_ORG,
         project: process.env.REACT_APP_SENTRY_PROJECT,
         authToken: process.env.REACT_APP_SENTRY_AUTH_TOKEN,
-        release: { name: packageJson.version },
-        url: '~/static/js',
-        release: { name: packageJson.versio, uploadLegacySourcemaps: { urlPrefix: '~/static/js' } },
+        release: {
+          name: packageJson.version,
+          uploadLegacySourcemaps: {
+            paths: ['./build/static/js'],
+            urlPrefix: '~/static/js',
+          },
+        },
         sourcemaps: {
           assets: './build/static/js/**',
           // 프로덕션 환경에서만 소스맵 파일 삭제
