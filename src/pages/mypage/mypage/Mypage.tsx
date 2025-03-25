@@ -21,7 +21,7 @@ const Mypage = () => {
   const navigate = useCustomNavigate();
   const { openNavigate } = useWindowOpenNavigate();
 
-  const { data, isSuccess, refetch } = useCheckSession(true);
+  const { data, isSuccess } = useCheckSession(true);
   const { useGetInformationOfMemberClass, useGetCurrentHavePoint } = usePointQuery();
   const queryResult = useEventQuery.useMyEventListInfiniteQuery(1);
   const { data: uc } = useGetInformationOfMemberClass();
@@ -52,31 +52,23 @@ const Mypage = () => {
     }
   }, [uc]);
 
-  const postMessageService = new PostMessageService();
-
-  useEffect(() => {
-    if (isSuccess) {
-      postMessageService.postMessage({
-        type: 'open-marketing-push',
-        payload: {
-          title: '매일 혜택을 놓칠 수 있어요!',
-          subTitle: '놓치면 아쉬운 신규 이벤트와 혜택을 푸시로 받아보세요',
-        },
-      });
-    }
-  }, [isSuccess]);
-
   useEffect(() => {
     const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        refetch();
+      if (document.visibilityState === 'visible' && isSuccess) {
+        msgService.postMessage({
+          type: 'open-marketing-push',
+          payload: {
+            title: '매일 혜택을 놓칠 수 있어요!',
+            subTitle: '놓치면 아쉬운 신규 이벤트와 혜택을 푸시로 받아보세요',
+          },
+        });
       }
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, []);
+  }, [isSuccess]);
 
   //firebase analytics 마이탭 페이지 도달시
   useEffect(() => {
