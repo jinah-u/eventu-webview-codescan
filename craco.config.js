@@ -14,14 +14,14 @@ module.exports = {
           name: packageJson.version,
           uploadLegacySourcemaps: {
             paths: ['./build/static/js'],
-            urlPrefix: '/static/js',
+            urlPrefix: 'https://dev-webview.eventu.co.kr/static/js',
           },
         },
         sourcemaps: {
           assets: './build/static/js/**',
           // 프로덕션 환경에서만 소스맵 파일 삭제
           ...(process.env.REACT_APP_REST_ENV === 'PROD' && {
-            filesToDeleteAfterUpload: '**/*.map',
+            filesToDeleteAfterUpload: './build/static/js/**/*.map',
           }),
         },
       }),
