@@ -18,12 +18,13 @@ import * as Sentry from '@sentry/react';
 const eventTarget = new EventTarget();
 window.eventTarget = eventTarget;
 
+console.log(' ,process.env.SENTRY_RELEASE , ', process.env.SENTRY_RELEASE);
 Sentry.init({
   environment: process.env.REACT_APP_REST_ENV,
   dsn: process.env.REACT_APP_SENTRY_DSN,
   enabled: process.env.REACT_APP_REST_ENV === 'DEV',
   integrations: [Sentry.browserTracingIntegration()],
-  release: 'test', //process.env.REACT_APP_SENTRY_RELEASE,
+  release: process.env.SENTRY_RELEASE,
 });
 
 function App() {
