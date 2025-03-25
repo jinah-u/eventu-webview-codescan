@@ -34,7 +34,7 @@ jobs:
           ref: ${{ github.event.inputs.branch }}
 
       - name: Set Sentry Release
-        run: echo "REACT_APP_SENTRY_RELEASE=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+        run: echo "REACT_APP_SENTRY_RELEASE=$(git rev-parse HEAD)" >> $GITHUB_ENV
       
       - uses: actions/setup-node@v4
         with:
