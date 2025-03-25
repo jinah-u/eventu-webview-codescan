@@ -11,6 +11,7 @@ module.exports = {
         project: process.env.REACT_APP_SENTRY_PROJECT,
         authToken: process.env.REACT_APP_SENTRY_AUTH_TOKEN,
         release: { name: packageJson.version },
+        url: '~/static/js',
         sourcemaps: {
           // 프로덕션 환경에서만 소스맵 파일 삭제
           ...(process.env.REACT_APP_REST_ENV === 'PROD' && {
