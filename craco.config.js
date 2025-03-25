@@ -10,10 +10,10 @@ module.exports = {
         org: process.env.REACT_APP_SENTRY_ORG,
         project: process.env.REACT_APP_SENTRY_PROJECT,
         authToken: process.env.REACT_APP_SENTRY_AUTH_TOKEN,
-        release: packageJson.version,
+        release: { name: packageJson.version },
         sourcemaps: {
-          // ignore: ['node_modules'],
-          // // 프로덕션 환경에서만 소스맵 파일 삭제
+          assets: './build/static/js/**/*.{js,map}',
+          // 프로덕션 환경에서만 소스맵 파일 삭제
           ...(process.env.REACT_APP_REST_ENV === 'PROD' && {
             filesToDeleteAfterUpload: '**/*.map',
           }),
