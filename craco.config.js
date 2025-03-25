@@ -8,7 +8,7 @@ module.exports = {
         org: process.env.REACT_APP_SENTRY_ORG,
         project: process.env.REACT_APP_SENTRY_PROJECT,
         authToken: process.env.REACT_APP_SENTRY_AUTH_TOKEN,
-        release: process.env.REACT_APP_SENTRY_RELEASE,
+        release: 'test', //process.env.REACT_APP_SENTRY_RELEASE,
         sourcemaps: {
           // ignore: ['node_modules'],
           // // 프로덕션 환경에서만 소스맵 파일 삭제
