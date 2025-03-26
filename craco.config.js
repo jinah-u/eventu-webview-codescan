@@ -15,10 +15,7 @@ module.exports = {
         },
         sourcemaps: {
           assets: './build/static/js/**',
-          // 프로덕션 환경에서만 소스맵 파일 삭제
-          ...(process.env.REACT_APP_REST_ENV === 'PROD' && {
-            filesToDeleteAfterUpload: './build/static/js/**/*.map',
-          }),
+          filesToDeleteAfterUpload: './build/static/js/**/*.map',
         },
       }),
     ],
