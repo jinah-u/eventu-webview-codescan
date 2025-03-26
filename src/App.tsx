@@ -14,7 +14,6 @@ import { useEffect } from 'react';
 import { PostMessageService } from './services';
 
 import * as Sentry from '@sentry/react';
-import packageJson from '../package.json';
 
 const eventTarget = new EventTarget();
 window.eventTarget = eventTarget;
@@ -25,7 +24,7 @@ Sentry.init({
   dsn: process.env.REACT_APP_SENTRY_DSN,
   enabled: process.env.REACT_APP_REST_ENV === 'DEV',
   integrations: [Sentry.browserTracingIntegration()],
-  release: packageJson.version,
+  release: process.env.REACT_APP_SENTRY_RELEASE,
 });
 
 function App() {

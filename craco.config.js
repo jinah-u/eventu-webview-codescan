@@ -1,7 +1,5 @@
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { sentryWebpackPlugin } = require('@sentry/webpack-plugin');
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const packageJson = require('./package.json');
 
 module.exports = {
   webpack: {
@@ -11,7 +9,7 @@ module.exports = {
         project: process.env.REACT_APP_SENTRY_PROJECT,
         authToken: process.env.REACT_APP_SENTRY_AUTH_TOKEN,
         release: {
-          name: packageJson.version,
+          name: process.env.REACT_APP_SENTRY_RELEASE,
         },
         sourcemaps: {
           assets: './build/static/js/**',
