@@ -23,7 +23,14 @@ Sentry.init({
   environment: process.env.REACT_APP_REST_ENV,
   dsn: process.env.REACT_APP_SENTRY_DSN,
   enabled: process.env.REACT_APP_REST_ENV === 'DEV',
-  integrations: [Sentry.browserTracingIntegration()],
+  integrations: [
+    Sentry.browserTracingIntegration(),
+    Sentry.browserProfilingIntegration(),
+    Sentry.replayIntegration({
+      blockAllMedia: false,
+    }),
+  ],
+  profilesSampleRate: 1.0,
   release: process.env.REACT_APP_SENTRY_RELEASE,
 });
 
