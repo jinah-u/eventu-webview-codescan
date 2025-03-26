@@ -12,8 +12,6 @@ module.exports = {
         authToken: process.env.REACT_APP_SENTRY_AUTH_TOKEN,
         release: {
           name: packageJson.version,
-          inject: true,
-          uploadLegacySourcemaps: { urlPrefix: '~/' },
         },
         sourcemaps: {
           assets: './build/static/js/**',

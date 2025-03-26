@@ -13,6 +13,7 @@ import useEventQuery from 'queries/useEventQuery';
 import { usePostMessage } from 'hooks';
 import useWindowOpenNavigate from '../../../hooks/useWindowOpenNavigate.hook';
 import imgCoin from 'assets/images/pages/mypage/coin.png';
+import * as Sentry from '@sentry/react';
 
 const Mypage = () => {
   const msgService = new PostMessageService();
@@ -88,6 +89,7 @@ const Mypage = () => {
   const goInterestBrandPrize = () => navigate('/mypage/interest-brand-prize');
 
   const goModifyProfile = () => {
+    throw new TypeError('test error');
     openNavigate('/mypage/profile');
   };
 
