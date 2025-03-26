@@ -30,6 +30,7 @@ Sentry.init({
       blockAllMedia: false,
     }),
   ],
+  replaysOnErrorSampleRate: 1.0,
   profilesSampleRate: 1.0,
   release: process.env.REACT_APP_SENTRY_RELEASE,
 });
