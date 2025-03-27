@@ -88,7 +88,6 @@ const Mypage = () => {
   const goInterestBrandPrize = () => navigate('/mypage/interest-brand-prize');
 
   const goModifyProfile = () => {
-    throw new TypeError('test error2');
     openNavigate('/mypage/profile');
   };
 
