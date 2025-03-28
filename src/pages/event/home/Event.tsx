@@ -27,6 +27,7 @@ const EventPage = () => {
   const goEndline = () => navigate('/event/endline');
   const goBrandPrize = () => navigate('/event/brand-prize');
   const goApplyType = () => navigate('/event/apply-type');
+  const goEventHub = () => navigate('/eventHub');
   const goEventWrite = async () => {
     const tempSaveData = await tempSave.get();
     if (!tempSaveData) {
@@ -63,9 +64,16 @@ const EventPage = () => {
           />
           <EventMenu
             subTitle={'빠른 참여를 원하시나요?'}
-            title={'참여별 이벤트'}
+            title={'유형별 이벤트'}
             icon={<S.HandIcon />}
             onClick={goApplyType}
+          />
+          {/*TODO 아이콘 변경*/}
+          <EventMenu
+            subTitle="앱 전용 이벤트는 여기서!"
+            title="이벤트U 모아보기"
+            icon={<S.HandIcon />}
+            onClick={goEventHub}
           />
         </S.MenuList>
         <EventTabBanner />

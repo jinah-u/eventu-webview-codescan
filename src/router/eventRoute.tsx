@@ -147,7 +147,7 @@ const eventRoute: CustomRouteObject = {
       element: <ApplyTypeEvent />,
       routeEvent: {
         path: '/event/apply-type',
-        title: '참여별 이벤트',
+        title: '유형별 이벤트',
         eventType: 'push',
         direction: 'left',
         leftBtn: { type: 'back' },
