@@ -62,9 +62,9 @@ const useDetailFormModal = (service: PostMessageService) => {
     if (isNew) {
       if (service.isWebView) {
         const result = await openConfirm({
-          title: [{ content: '잠깐! 작성 중인 내용이 있어요' }],
+          title: [{ content: '잠깐! 등록 중인 내용이 있어요' }],
           description: [
-            { content: '임시 저장하지 않고 화면을 벗어나면 지금까지 작성한 내용이 사라져요' },
+            { content: '임시 저장하지 않고 화면을 벗어나면 지금까지 입력한 내용이 사라져요' },
           ],
           btns: [
             { title: '머무르기', btnType: 'primaryOutline' },
