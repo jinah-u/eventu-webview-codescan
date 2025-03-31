@@ -1,38 +1,42 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 type useSseConfig = {
   endpoint: string;
+  enabled?: boolean;
 };
 
-const useServerSentEvent = <Message = unknown>({ endpoint }: useSseConfig) => {
+const useSse = <Message = unknown>({ endpoint, enabled }: useSseConfig) => {
+  const source = useRef<EventSource>(null);
   const [message, setMessage] = useState<Message>(null);
 
   useEffect(() => {
-    const source = new EventSource(endpoint);
+    if (enabled) {
+      source.current = new EventSource(endpoint);
 
-    const handleOnOpen = (event: Event) => {};
-    const handleOnMessage = (event: MessageEvent<any>) => {
-      try {
-        const message = JSON.parse(event.data) as Message;
-        setMessage(message);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-    const handleOnError = (event: Event) => {};
+      const handleOnOpen = (event: Event) => {};
+      const handleOnMessage = (event: MessageEvent<any>) => {
+        try {
+          const message = JSON.parse(event.data) as Message;
+          setMessage(message);
+        } catch (error) {
+          console.error(error);
+        }
+      };
+      const handleOnError = (event: Event) => {};
 
-    source.addEventListener('open', handleOnOpen);
-    source.addEventListener('message', handleOnMessage);
-    source.addEventListener('error', handleOnError);
+      source.current?.addEventListener('open', handleOnOpen);
+      source.current?.addEventListener('message', handleOnMessage);
+      source.current?.addEventListener('error', handleOnError);
+    } else {
+      source.current = null;
+    }
 
     return () => {
-      source.removeEventListener('open', handleOnOpen);
-      source.removeEventListener('message', handleOnMessage);
-      source.removeEventListener('error', handleOnError);
+      source.current?.close();
     };
-  }, [endpoint]);
+  }, [endpoint, enabled]);
 
   return { message };
 };
 
-export default useServerSentEvent;
+export default useSse;

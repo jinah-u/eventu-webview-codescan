@@ -23,6 +23,7 @@ type TypographyKey =
   | 'body3M'
   | 'body3B'
   | 'description'
+  | 'descriptionM'
   | 'descriptionB'
   | 'number1'
   | 'number1B'
@@ -41,14 +42,19 @@ type TypographyKey =
 interface TypographyProps {
   colorKey?: keyof EventUColors;
   typographyKey: TypographyKey;
+  inline?: boolean;
 }
 const EventUTypography = ({
   colorKey = 'black90',
   typographyKey,
+  inline,
   children,
 }: PropsWithChildren<TypographyProps>) => {
   return (
-    <MuiTypography color={eventUColor[colorKey]} variant={typographyKey}>
+    <MuiTypography
+      color={eventUColor[colorKey]}
+      variant={typographyKey}
+      style={{ display: inline ? 'inline' : 'block' }}>
       {children}
     </MuiTypography>
   );

@@ -8,12 +8,16 @@ export type InventoryResponse = {
 export type PromotionInfoResponse = {
   promotionId: number;
   nm: string;
-  applyStartDt: number;
-  applyEndDt: number;
-  maxObtainableTicketCount: number;
+  ticketIssueStartDtm: number;
+  ticketIssueEndDtm: number;
+  applyStartDtm: number;
+  applyEndDtm: number;
+  displayStartDtm: number;
+  displayEndDtm: number;
   maxApplicationCount: number;
   ticketConsumesPerApplication: number;
 };
+
 export type TicketResponse = {
   ticketId: number;
   promotionId: number;

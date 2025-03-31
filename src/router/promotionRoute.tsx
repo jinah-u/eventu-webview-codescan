@@ -1,12 +1,25 @@
 import { CustomRouteObject } from './rootRouter';
-import WriteEventPromotionPage from 'pages/promotion/writeEvent';
+import Promotion1Page from 'pages/promotion/1';
+import Promotion2And3Page from 'pages/promotion/1';
 
 const promotionRoute: CustomRouteObject = {
   path: 'promotion',
   children: [
     {
       path: '1',
-      element: <WriteEventPromotionPage />,
+      element: <Promotion1Page />,
+      routeEvent: {
+        path: '1',
+        title: '',
+        eventType: 'push',
+        direction: 'left',
+        isBottomTab: false,
+        isHeader: false,
+      },
+    },
+    {
+      path: '2and3',
+      element: <Promotion2And3Page />,
       routeEvent: {
         path: '1',
         title: '',

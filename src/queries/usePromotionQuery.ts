@@ -7,28 +7,34 @@ const usePromotionQuery = (promotionId: number) => {
   const api = new PromotionService();
 
   // queries
-  const useGetPromotionInfo = () => {
+  const useGetPromotionInfo = (enabled?: boolean) => {
     return useQuery({
       ...promotionQueryKeys.getPromotionInfo(promotionId),
-      refetchOnWindowFocus: true,
+      enabled,
     });
   };
-  const useGetTicketList = ({ containUsedTicket }: { containUsedTicket: boolean }) => {
+  const useGetTicketList = ({
+    enabled,
+    containUsedTicket,
+  }: {
+    enabled?: boolean;
+    containUsedTicket: boolean;
+  }) => {
     return useQuery({
       ...promotionQueryKeys.getTicketList(promotionId, containUsedTicket),
-      refetchOnWindowFocus: true,
+      enabled,
     });
   };
-  const useGetApplicationList = () => {
+  const useGetApplicationList = (enabled?: boolean) => {
     return useQuery({
       ...promotionQueryKeys.getApplicationList(promotionId),
-      refetchOnWindowFocus: true,
+      enabled,
     });
   };
-  const useGetWinningList = () => {
+  const useGetWinningList = (enabled?: boolean) => {
     return useQuery({
       ...promotionQueryKeys.getWinningList(promotionId),
-      refetchOnWindowFocus: true,
+      enabled,
     });
   };
 

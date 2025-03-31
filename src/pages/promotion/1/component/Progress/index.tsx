@@ -1,0 +1,221 @@
+import { EventUTypography } from 'components';
+import { Promotion1Props } from '../..';
+import * as S from './index.style';
+import imgCupSrc from 'assets/images/pages/promotion/1/ic_cup.png';
+import imgIceSrc from 'assets/images/pages/promotion/1/ic_ice.png';
+import imgWaterDropsSrc from 'assets/images/pages/promotion/1/ic_water_drops.png';
+import imgCoffeeBeanSrc from 'assets/images/pages/promotion/1/ic_coffee_bean.png';
+import imgCoffeeSrc from 'assets/images/pages/promotion/1/ic_coffee.png';
+import StepIcon from '../Icons/StepIcon';
+import usePromotionQuery from 'queries/usePromotionQuery';
+import useSse from 'hooks/useServerSentEvent';
+import { InventoryResponse } from 'types/marketingPromotion';
+import PromotionService from 'services/promotionService';
+import iconDoneSrc from 'assets/images/pages/promotion/1/ic_check_done.png';
+import { useCheckSessionM } from 'queries/useMemberQuery';
+import { PostMessageService } from 'services';
+import useModal from 'pages/promotion/1/hook/useModal';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import GradientBtn from 'components/buttons/GradientBtn';
+
+const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props) => {
+  const promoService = new PromotionService();
+  const msgService = new PostMessageService();
+
+  const { useGetTicketList, useGetWinningList, useApplyPromotion } = usePromotionQuery(promotionId);
+  const totalTicket = useGetTicketList({ enabled: isLogin, containUsedTicket: true });
+  const unusedTicket = useGetTicketList({ enabled: isLogin, containUsedTicket: false });
+  const winning = useGetWinningList(isLogin);
+  const { message: inventory } = useSse<InventoryResponse>({
+    endpoint: `${promoService.getBaseUrl()}/${promotionId}/subscribe`,
+    enabled: isLogin,
+  });
+  const { mutateAsync: applyPromotion, isPending: isApplicationPending } = useApplyPromotion();
+  const { mutateAsync: tryLogin } = useCheckSessionM();
+  const { openAlertApplySucceed, openAlertApplyFailedByQty, openAlertUnknownError } =
+    useModal(msgService);
+  const navigate = useCustomNavigate();
+
+  const renderSteps = () => {
+    return [imgCupSrc, imgIceSrc, imgWaterDropsSrc, imgCoffeeBeanSrc, imgCoffeeSrc].map(
+      (src, index) => (
+        <StepIcon
+          key={index}
+          imgSrc={src}
+          description={`${index + 1}건`}
+          active={(() => {
+            const unusedCnt = unusedTicket.data?.result?.pagination?.total || 0;
+            if (unusedCnt === 0) return false;
+            if (unusedCnt % 5 === 0) return true;
+            return index <= (unusedCnt % 5) - 1;
+          })()}
+        />
+      ),
+    );
+  };
+
+  const renderChipContent = () => {
+    if (!isLogin) {
+      return (
+        <>
+          커피 완성까지{' '}
+          <EventUTypography typographyKey="descriptionB" colorKey="black90" inline>
+            ?건
+          </EventUTypography>{' '}
+          남았어요
+        </>
+      );
+    }
+    if ((inventory?.quantity || 0) <= 0) {
+      return <>커피가 모두 소진되었어요😭</>;
+    }
+    const unusedCnt = unusedTicket.data?.result?.pagination?.total || 0;
+    if (unusedCnt >= 5)
+      return (
+        <>
+          커피{' '}
+          <EventUTypography typographyKey="descriptionB" colorKey="black90" inline>
+            {Math.floor(unusedCnt / 5).toLocaleString()}개
+          </EventUTypography>{' '}
+          제작 완료!
+        </>
+      );
+
+    return (
+      <>
+        커피 완성까지{' '}
+        <EventUTypography typographyKey="descriptionB" colorKey="black90" inline>
+          {5 - unusedCnt}건
+        </EventUTypography>{' '}
+        남았어요
+      </>
+    );
+  };
+
+  const renderButton = () => {
+    if (!isApplicationPeriod) {
+      return <GradientBtn disabled>이벤트 종료</GradientBtn>;
+    }
+    if (!isLogin) {
+      return (
+        <GradientBtn
+          onClick={() => {
+            tryLogin();
+          }}>
+          로그인 후 참여하기
+        </GradientBtn>
+      );
+    }
+    if (inventory?.quantity <= 0) {
+      return (
+        <GradientBtn
+          onClick={() => {
+            navigate('/event');
+          }}>
+          이벤트 등록하고 100P 받기
+        </GradientBtn>
+      );
+    }
+    if (unusedTicket.data?.result?.pagination.total >= 5) {
+      return (
+        <GradientBtn
+          onClick={async () => {
+            const { code } = await applyPromotion();
+            if (code === '000000') {
+              openAlertApplySucceed();
+            } else if (code === '600106') {
+              openAlertApplyFailedByQty();
+            } else {
+              openAlertUnknownError();
+            }
+          }}
+          disabled={isApplicationPending}>
+          <img src={iconDoneSrc} alt="ico-done" />
+          지금 커피 받기
+        </GradientBtn>
+      );
+    }
+
+    return (
+      <GradientBtn
+        onClick={() => {
+          navigate('/event');
+        }}>
+        이벤트 등록하고 커피 재료 받기
+      </GradientBtn>
+    );
+  };
+
+  const renderWinning = () => {
+    if (!isLogin) return '? 개';
+    return `${winning.data?.result?.pagination?.total?.toLocaleString() || 0} 개`;
+  };
+
+  const renderQty = () => {
+    if (!isApplicationPeriod)
+      return (
+        <EventUTypography typographyKey="descriptionM" colorKey="brand50">
+          (이벤트 종료)
+        </EventUTypography>
+      );
+    if (!isLogin) return '(로그인 후 확인 가능)';
+    return `${inventory?.quantity?.toLocaleString() || 0}개까지 제작 가능`;
+  };
+
+  const renderTicketTotal = () => {
+    if (!isLogin) return '? 건';
+    return `${totalTicket.data?.result?.pagination.total?.toLocaleString() || 0} 건`;
+  };
+
+  return (
+    <S.Container>
+      <S.BrownCard>
+        <S.FontGmarket fontSize={20} fontWeight={700} colorKey="white">
+          이벤트 5건을 등록하면
+          <br />
+          <span style={{ color: '#FFFF00' }}>커피</span>를 받을 수 있어요!
+        </S.FontGmarket>
+        <div style={{ display: 'flex', gap: 3, justifyContent: 'center', marginBottom: 14 }}>
+          {renderSteps()}
+        </div>
+        <EventUTypography typographyKey="body3M" colorKey="white">
+          <span style={{ opacity: 0.6 }}>등록한 이벤트가 검수 완료되면 커피 재료를 드려요</span>
+        </EventUTypography>
+        <div>
+          <S.BrownCardChip>{renderChipContent()}</S.BrownCardChip>
+        </div>
+        {renderButton()}
+      </S.BrownCard>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <S.GrayCard isUpper>
+          <S.FontGmarket fontSize={16} fontWeight={700} colorKey="black90">
+            내가 제작한 커피
+          </S.FontGmarket>
+          <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'right' }}>
+            <EventUTypography typographyKey="body1B" colorKey="brand50">
+              {renderWinning()}
+            </EventUTypography>
+            <EventUTypography typographyKey="descriptionM" colorKey="black40">
+              {renderQty()}
+            </EventUTypography>
+          </div>
+        </S.GrayCard>
+        <S.GrayCard>
+          <S.FontGmarket fontSize={12} fontWeight={700} colorKey="black60">
+            등록한 이벤트
+          </S.FontGmarket>
+          <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'right' }}>
+            <EventUTypography typographyKey="body3B" colorKey="black60">
+              {renderTicketTotal()}
+            </EventUTypography>
+            <EventUTypography typographyKey="descriptionM" colorKey="black40">
+              (검수 완료 기준)
+            </EventUTypography>
+          </div>
+        </S.GrayCard>
+      </div>
+    </S.Container>
+  );
+};
+
+export default Progress;
