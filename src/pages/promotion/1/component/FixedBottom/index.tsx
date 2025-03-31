@@ -6,7 +6,6 @@ import { Promotion1Props } from '../..';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { PostMessageService } from 'services';
 import useModal from '../../hook/useModal';
-import { useCheckSessionM } from 'queries/useMemberQuery';
 import { usePostMessage } from 'hooks';
 
 const Container = styled(FixedBottomContainer)(({ theme }) => ({
@@ -22,14 +21,13 @@ const FixedBottom = ({ isLogin, isApplicationPeriod }: Promotion1Props) => {
   const navigate = useCustomNavigate();
   const { openAlertPromotionEnded } = useModal(msgService);
   const { shareSheet: openShareSheet } = usePostMessage(msgService);
-  const { mutateAsync: tryLogin } = useCheckSessionM();
 
   const handleClickRegister = () => {
     if (!isApplicationPeriod) {
       return openAlertPromotionEnded();
     }
     if (!isLogin) {
-      return tryLogin();
+      return navigate('/loginBridge');
     }
 
     navigate('/event');

@@ -11,6 +11,7 @@ import NotFound404 from '../pages/error/NotFound404';
 import { Message } from 'types';
 import promotionRoute from './promotionRoute';
 import guideRoute from './guideRoute';
+import LoginBridgePage from 'pages/LoginBridge';
 
 export type CustomRouteObject = RouteObject & {
   routeEvent?: Message.RouteEvent & { isPullRequestLoading?: boolean };
@@ -127,6 +128,19 @@ const customRouteList: CustomRouteObject[] = [
           eventType: 'push',
           direction: 'left',
           isHeader: true,
+          isBottomTab: false,
+        },
+      },
+      {
+        path: 'loginBridge',
+        element: <LoginBridgePage />,
+        routeEvent: {
+          path: '/loginBridge',
+          title: '',
+          eventType: 'push',
+          direction: 'left',
+          isHeader: true,
+          leftBtn: { type: 'back' },
           isBottomTab: false,
         },
       },

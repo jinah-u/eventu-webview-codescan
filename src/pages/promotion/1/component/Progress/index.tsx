@@ -12,7 +12,6 @@ import useSse from 'hooks/useServerSentEvent';
 import { InventoryResponse } from 'types/marketingPromotion';
 import PromotionService from 'services/promotionService';
 import iconDoneSrc from 'assets/images/pages/promotion/1/ic_check_done.png';
-import { useCheckSessionM } from 'queries/useMemberQuery';
 import { PostMessageService } from 'services';
 import useModal from 'pages/promotion/1/hook/useModal';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
@@ -31,7 +30,6 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
     enabled: isLogin,
   });
   const { mutateAsync: applyPromotion, isPending: isApplicationPending } = useApplyPromotion();
-  const { mutateAsync: tryLogin } = useCheckSessionM();
   const { openAlertApplySucceed, openAlertApplyFailedByQty, openAlertUnknownError } =
     useModal(msgService);
   const navigate = useCustomNavigate();
@@ -100,7 +98,7 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
       return (
         <GradientBtn
           onClick={() => {
-            tryLogin();
+            navigate('/loginBridge');
           }}>
           로그인 후 참여하기
         </GradientBtn>
