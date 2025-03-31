@@ -8,6 +8,7 @@ import BannerTop from './component/BannerTop';
 import usePromotionQuery from 'queries/usePromotionQuery';
 import { useCheckSessionWithoutIntercept } from 'queries/useMemberQuery';
 import dayjs from 'dayjs';
+import { useState } from 'react';
 
 export interface Promotion1Props {
   promotionId: number;
@@ -20,6 +21,9 @@ const Promotion1Page = () => {
   const promotionId = 1;
   const { useGetPromotionInfo } = usePromotionQuery(promotionId);
   const promotionInfo = useGetPromotionInfo();
+
+  const [isBannerLoaded, setIsBannerLoaded] = useState(false);
+  const checkSession = useCheckSessionWithoutIntercept(true);
 
   const isApplicationPeriod = (() => {
     if (promotionInfo.isLoading) {
@@ -36,28 +40,29 @@ const Promotion1Page = () => {
     }
     return true;
   })();
-
-  const checkSession = useCheckSessionWithoutIntercept(true);
   const isLogin = !checkSession.isLoading && !checkSession.isError;
-
-  const props: Promotion1Props = {
+  const downwardProps: Promotion1Props = {
     promotionId,
     isLogin,
     isApplicationPeriod,
   };
 
+  const handleOnBannerLoaded = () => setIsBannerLoaded(true);
+
   return (
     <>
       {!promotionInfo.isLoading && (
         <S.Container>
-          <BannerTop />
-          <S.Content>
-            <Progress {...props} />
-            <Description />
-          </S.Content>
+          <BannerTop onLoad={handleOnBannerLoaded} />
+          {isBannerLoaded && (
+            <S.Content>
+              <Progress {...downwardProps} />
+              <Description />
+            </S.Content>
+          )}
           <Footer />
           <FixedTop />
-          <FixedBottom {...props} />
+          <FixedBottom {...downwardProps} />
         </S.Container>
       )}
     </>
