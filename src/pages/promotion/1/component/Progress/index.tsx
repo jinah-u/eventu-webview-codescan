@@ -13,9 +13,9 @@ import { InventoryResponse } from 'types/marketingPromotion';
 import PromotionService from 'services/promotionService';
 import iconDoneSrc from 'assets/images/pages/promotion/1/ic_check_done.png';
 import { PostMessageService } from 'services';
-import useModal from 'pages/promotion/1/hook/useModal';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import GradientBtn from 'components/buttons/GradientBtn';
+import usePromotionModal from 'pages/promotion/hook/usePromoModal';
 
 const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props) => {
   const promoService = new PromotionService();
@@ -30,8 +30,8 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
     enabled: isLogin,
   });
   const { mutateAsync: applyPromotion, isPending: isApplicationPending } = useApplyPromotion();
-  const { openAlertApplySucceed, openAlertApplyFailedByQty, openAlertUnknownError } =
-    useModal(msgService);
+  const { openPromo1ApplySucceed, openPromo1ApplyFailedByQty, openAlertUnknownError } =
+    usePromotionModal(msgService);
   const navigate = useCustomNavigate();
 
   const renderSteps = () => {
@@ -120,9 +120,9 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
           onClick={async () => {
             const { code } = await applyPromotion();
             if (code === '000000') {
-              openAlertApplySucceed();
+              openPromo1ApplySucceed();
             } else if (code === '600106') {
-              openAlertApplyFailedByQty();
+              openPromo1ApplyFailedByQty();
             } else {
               openAlertUnknownError();
             }

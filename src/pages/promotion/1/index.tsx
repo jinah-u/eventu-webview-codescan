@@ -8,7 +8,10 @@ import BannerTop from './component/BannerTop';
 import usePromotionQuery from 'queries/usePromotionQuery';
 import { useCheckSessionWithoutIntercept } from 'queries/useMemberQuery';
 import dayjs from 'dayjs';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import usePromotionModal from '../hook/usePromoModal';
+import { PostMessageService } from 'services';
+import { useCustomNavigate } from 'hooks/useCustomNavigate';
 
 export interface Promotion1Props {
   promotionId: number;
@@ -21,9 +24,22 @@ const Promotion1Page = () => {
   const promotionId = 1;
   const { useGetPromotionInfo } = usePromotionQuery(promotionId);
   const promotionInfo = useGetPromotionInfo();
-
   const [isBannerLoaded, setIsBannerLoaded] = useState(false);
   const checkSession = useCheckSessionWithoutIntercept(true);
+  const msgService = new PostMessageService();
+  const { openPromotionEnded } = usePromotionModal(msgService);
+  const navigate = useCustomNavigate();
+
+  useEffect(() => {
+    if (!promotionInfo.isLoading && promotionInfo.data?.code !== '000000') {
+      if (promotionInfo.data?.code === '600101') {
+        // 프로모션 404 시
+        openPromotionEnded().finally(() => {
+          navigate(-1);
+        });
+      }
+    }
+  }, [promotionInfo.isLoading, promotionInfo.data]);
 
   const isApplicationPeriod = (() => {
     if (promotionInfo.isLoading) {

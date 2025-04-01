@@ -4,7 +4,7 @@ import { PostMessageService } from 'services';
 const usePromotionModal = (service: PostMessageService) => {
   const { openAlert } = useModal(service);
 
-  const openAlertPromotionEnded = async () => {
+  const openPromotionEnded = async () => {
     if (service.isWebView) {
       const result = await openAlert({
         title: [],
@@ -19,7 +19,7 @@ const usePromotionModal = (service: PostMessageService) => {
     }
   };
 
-  const openAlertApplySucceed = async () => {
+  const openPromo1ApplySucceed = async () => {
     if (service.isWebView) {
       const result = await openAlert({
         title: [{ content: '커피 제작 성공!' }],
@@ -41,7 +41,7 @@ const usePromotionModal = (service: PostMessageService) => {
     }
   };
 
-  const openAlertApplyFailedByQty = async () => {
+  const openPromo1ApplyFailedByQty = async () => {
     if (service.isWebView) {
       const result = await openAlert({
         title: [{ content: '커피 제작 실패' }],
@@ -72,9 +72,9 @@ const usePromotionModal = (service: PostMessageService) => {
   };
 
   return {
-    openAlertPromotionEnded,
-    openAlertApplySucceed,
-    openAlertApplyFailedByQty,
+    openPromotionEnded,
+    openPromo1ApplySucceed,
+    openPromo1ApplyFailedByQty,
     openAlertUnknownError,
   };
 };

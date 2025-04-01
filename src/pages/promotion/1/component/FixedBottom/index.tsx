@@ -5,8 +5,8 @@ import { ReactComponent as ShareIcon } from 'assets/icons/secondary_ico_share.sv
 import { Promotion1Props } from '../..';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { PostMessageService } from 'services';
-import useModal from '../../hook/useModal';
 import { usePostMessage } from 'hooks';
+import usePromotionModal from 'pages/promotion/hook/usePromoModal';
 
 const Container = styled(FixedBottomContainer)(({ theme }) => ({
   backgroundColor: theme.palette.white.main,
@@ -19,12 +19,12 @@ const Container = styled(FixedBottomContainer)(({ theme }) => ({
 const FixedBottom = ({ isLogin, isApplicationPeriod }: Promotion1Props) => {
   const msgService = new PostMessageService();
   const navigate = useCustomNavigate();
-  const { openAlertPromotionEnded } = useModal(msgService);
+  const { openPromotionEnded } = usePromotionModal(msgService);
   const { shareSheet: openShareSheet } = usePostMessage(msgService);
 
   const handleClickRegister = () => {
     if (!isApplicationPeriod) {
-      return openAlertPromotionEnded();
+      return openPromotionEnded();
     }
     if (!isLogin) {
       return navigate('/loginBridge');
@@ -35,7 +35,7 @@ const FixedBottom = ({ isLogin, isApplicationPeriod }: Promotion1Props) => {
 
   const handleClickShare = () => {
     if (!isApplicationPeriod) {
-      return openAlertPromotionEnded();
+      return openPromotionEnded();
     }
 
     openShareSheet({
