@@ -7,8 +7,8 @@ const usePromotionModal = (service: PostMessageService) => {
   const openPromotionEnded = async () => {
     if (service.isWebView) {
       const result = await openAlert({
-        title: [],
-        description: [{ content: '종료된 이벤트입니다' }],
+        title: [{ content: '종료된 이벤트입니다' }],
+        description: [],
         btns: [{ title: '확인', btnType: 'primaryFilled' }],
       });
 
@@ -59,8 +59,8 @@ const usePromotionModal = (service: PostMessageService) => {
   const openAlertUnknownError = async () => {
     if (service.isWebView) {
       const result = await openAlert({
-        title: [{ content: '' }],
-        description: [{ content: '알 수 없는 오류로 응모에 실패했습니다.' }],
+        title: [{ content: '알 수 없는 오류로 응모에 실패했습니다.' }],
+        description: [],
         btns: [{ title: '확인', btnType: 'primaryFilled' }],
       });
 
