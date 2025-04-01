@@ -46,3 +46,8 @@ export const FontGmarket = styled('span')<{
   fontWeight: fontWeight,
   color: eventUColor[colorKey],
 }));
+
+export const DoneIcon = styled('img')({
+  widtH: 16,
+  height: 16,
+});

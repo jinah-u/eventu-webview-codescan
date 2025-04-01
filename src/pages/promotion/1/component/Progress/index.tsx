@@ -6,12 +6,12 @@ import imgIceSrc from 'assets/images/pages/promotion/1/ic_ice.png';
 import imgWaterDropsSrc from 'assets/images/pages/promotion/1/ic_water_drops.png';
 import imgCoffeeBeanSrc from 'assets/images/pages/promotion/1/ic_coffee_bean.png';
 import imgCoffeeSrc from 'assets/images/pages/promotion/1/ic_coffee.png';
+import iconDoneSrc from 'assets/images/pages/promotion/1/ic_check_done.png';
 import StepIcon from '../Icons/StepIcon';
 import usePromotionQuery from 'queries/usePromotionQuery';
 import useSse from 'hooks/useServerSentEvent';
 import { InventoryResponse } from 'types/marketingPromotion';
 import PromotionService from 'services/promotionService';
-import iconDoneSrc from 'assets/images/pages/promotion/1/ic_check_done.png';
 import { PostMessageService } from 'services';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import GradientBtn from 'components/buttons/GradientBtn';
@@ -128,7 +128,7 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
             }
           }}
           disabled={isApplicationPending}>
-          <img src={iconDoneSrc} alt="ico-done" />
+          <S.DoneIcon src={iconDoneSrc} />
           지금 커피 받기
         </GradientBtn>
       );

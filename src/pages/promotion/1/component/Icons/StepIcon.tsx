@@ -8,21 +8,8 @@ interface IconProps {
 }
 
 const S = {
-  Wrapper: styled('div')<{ active: boolean }>(({ theme, active }) => ({
+  Wrapper: styled('div')(() => ({
     position: 'relative',
-    display: 'block',
-    ...(active && {
-      ':after': {
-        content: `""`,
-        width: 16,
-        height: 16,
-        top: 0,
-        right: 0,
-        display: 'block',
-        position: 'absolute',
-        backgroundImage: `url(${iconDoneSrc})`,
-      },
-    }),
   })),
   IconWrapper: styled('div')<{ active: boolean }>(({ theme, active }) => ({
     padding: 6,
@@ -36,10 +23,18 @@ const S = {
       opacity: 1,
     }),
   })),
-  Icon: styled('img')(({ theme }) => ({
+  Icon: styled('img')(() => ({
     display: 'block',
     width: 38,
     height: 38,
+  })),
+  DoneIcon: styled('img')(() => ({
+    display: 'block',
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    width: 16,
+    height: 16,
   })),
   Description: styled('div')(({ theme }) => ({
     position: 'absolute',
@@ -55,10 +50,11 @@ const S = {
 
 const StepIcon = ({ active, description, imgSrc }: IconProps) => {
   return (
-    <S.Wrapper active={active}>
+    <S.Wrapper>
       <S.IconWrapper active={active}>
         <S.Icon src={imgSrc} />
       </S.IconWrapper>
+      {active && <S.DoneIcon src={iconDoneSrc} />}
       {description && <S.Description>{description}</S.Description>}
     </S.Wrapper>
   );
