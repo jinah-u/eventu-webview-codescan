@@ -211,10 +211,10 @@ export const endlineEventQuery = ({
     start: start,
     resultColumn: resultColumn,
     timestamp: timestamp,
-    sortQuery: {
-      event_end_dt: 'asc',
-      event_nm: 'asc',
-    },
+    // sortQuery: {
+    //   event_end_dt: 'asc',
+    //   event_nm: 'asc',
+    // },
     mustQuery: {
       rangeQuery: {
         event_start_dt: { lte: startRange },
@@ -222,6 +222,7 @@ export const endlineEventQuery = ({
       },
       matchQuery: { delete_yn: 'N', block_yn: 'N' },
     },
+    randomSeed: Date.now(),
   };
   if (!!applyTypeId && applyTypeId > 0 && newQuery.mustQuery?.matchQuery)
     newQuery.mustQuery.matchQuery.apply_type_id = applyTypeId;
