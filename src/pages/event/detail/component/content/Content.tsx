@@ -3,6 +3,8 @@ import { UseQueryResult } from '@tanstack/react-query';
 import { EventUChip, EventUTypography } from 'components';
 import { eventStore } from 'stores';
 import { Event } from 'types';
+import { usePostMessage } from 'hooks';
+import { PostMessageService } from 'services';
 
 const S = {
   Containers: {
@@ -10,6 +12,10 @@ const S = {
       display: flex;
       flex-direction: column;
       gap: 32px;
+      user-select: text;
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
     `,
     ContentLine1: styled(Container)`
       white-space: pre-wrap;
@@ -44,6 +50,9 @@ interface ContentProps {
   eventDetail: UseQueryResult<Event.Response.Detail, Error>;
 }
 const Content = ({ eventDetail }: ContentProps) => {
+  const service = new PostMessageService();
+  const { externalBrowser } = usePostMessage(service);
+
   if (!eventDetail.data) {
     return <></>;
   }
@@ -64,11 +73,75 @@ const Content = ({ eventDetail }: ContentProps) => {
     platform => eventDetail.data.eventApplyPlatformId === platform.value,
   );
 
+  // URL 패턴 정규식
+  const URL_REGEX =
+    /(http(s)?:\/\/|www.)([a-z0-9\w]+\.*)+[a-z0-9]{2,4}([/a-z0-9-%#?&=\w])+(\.[a-z0-9]{2,4}(\?[/a-z0-9-%#?&=\w]+)*)*/gi;
+
+  // 외부 브라우저 열기 함수
+  const clickUrl = async (url: string) => {
+    await externalBrowser(url);
+  };
+
+  // 텍스트를 JSX 요소 배열로 변환하여 반환하는 함수
+  const createTextWithClickableUrls = (text: string) => {
+    if (!text) return null;
+
+    // React 요소 배열을 저장할 변수
+    const elements = [];
+
+    // URL이 아직 발견되지 않은 부분의 시작 인덱스
+    let lastIndex = 0;
+
+    // URL 정규식 초기화
+    URL_REGEX.lastIndex = 0;
+
+    let match;
+    while ((match = URL_REGEX.exec(text)) !== null) {
+      // URL 이전 텍스트 추가
+      if (match.index > lastIndex) {
+        elements.push(<>{text.substring(lastIndex, match.index)}</>);
+      }
+
+      // URL을 클릭 가능한 요소로 추가
+      const url = match[0];
+      elements.push(
+        <span
+          key={`url-${match.index}`}
+          role="button"
+          onClick={() => clickUrl(url)}
+          // TODO style check
+          style={{
+            color: '#0066cc',
+            textDecoration: 'underline',
+            cursor: 'pointer',
+            display: 'inline', // inline 디스플레이 확보
+            whiteSpace: 'normal', // URL 내부에서는 줄바꿈 허용 (필요시)
+          }}>
+          {url}
+        </span>,
+      );
+
+      lastIndex = match.index + url.length;
+    }
+
+    // 마지막 URL 이후의 텍스트 추가
+    if (lastIndex < text.length) {
+      elements.push(<>{text.substring(lastIndex)}</>);
+    }
+
+    return elements;
+  };
+
+  // 실제 사용할 컴포넌트
+  const LinkifyText = (text: string) => {
+    return <>{createTextWithClickableUrls(text)}</>;
+  };
+
   return (
     <S.Containers.Content>
       <S.Containers.ContentLine1>
         <EventUTypography typographyKey="body1" colorKey="black90">
-          {eventDetail.data.eventContent}
+          {LinkifyText(eventDetail.data.eventContent)}
         </EventUTypography>
       </S.Containers.ContentLine1>
       {!!eventDetail.data.eventHint && (
