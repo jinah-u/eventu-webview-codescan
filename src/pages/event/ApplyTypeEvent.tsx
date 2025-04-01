@@ -71,9 +71,7 @@ const ApplyTypeEvent = () => {
 
   // 탭바 제어
   useEffect(() => {
-    const sortedApplyTypes = applyTypes
-      .filter(el => el.displayYn === 'Y')
-      .sort((a, b) => b.displayOrder - a.displayOrder);
+    const sortedApplyTypes = applyTypes.filter(el => el.displayYn === 'Y');
     const newTabInfoData = sortedApplyTypes.map(el => {
       return { text: el.label, value: el.value };
     });

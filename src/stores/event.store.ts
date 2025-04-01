@@ -48,9 +48,7 @@ const eventStore = create<EventState & EventAction>()(
             .requestGetEventCodes()
             .then(result => {
               set({
-                applyTypes: result?.eventApplyTypeList.sort(
-                  (a, b) => b.displayOrder - a.displayOrder,
-                ),
+                applyTypes: result?.eventApplyTypeList,
                 applyPlatforms: result?.eventApplyPlatformList.sort(
                   (a, b) => b.displayOrder - a.displayOrder,
                 ),
