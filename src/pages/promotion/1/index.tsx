@@ -32,11 +32,15 @@ const Promotion1Page = () => {
 
   useEffect(() => {
     if (!promotionInfo.isLoading && promotionInfo.data?.code !== '000000') {
+      // 프로모션 404 시
       if (promotionInfo.data?.code === '600101') {
-        // 프로모션 404 시
         openPromotionEnded().finally(() => {
           navigate(-1);
         });
+      }
+      // 프로모션 응모 기간 종료 시
+      else if (promotionInfo.data?.code === '600102') {
+        openPromotionEnded();
       }
     }
   }, [promotionInfo.isLoading, promotionInfo.data]);
