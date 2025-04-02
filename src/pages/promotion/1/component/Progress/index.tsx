@@ -157,7 +157,17 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
         </EventUTypography>
       );
     if (!isLogin) return '(로그인 후 확인 가능)';
-    return `${inventory?.quantity?.toLocaleString() || 0}개까지 제작 가능`;
+
+    const qty = inventory?.quantity || 0;
+    if (qty === 0) {
+      return (
+        <EventUTypography typographyKey="descriptionM" colorKey="brand50">
+          (제작 가능 커피 모두 소진)
+        </EventUTypography>
+      );
+    }
+
+    return `${qty}개까지 제작 가능`;
   };
 
   const renderTicketTotal = () => {
