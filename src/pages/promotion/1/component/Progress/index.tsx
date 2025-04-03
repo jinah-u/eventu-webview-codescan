@@ -23,16 +23,18 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
   const promoService = new PromotionService();
   const msgService = new PostMessageService();
 
-  const { useGetTicketList, useGetWinningList, useApplyPromotion } = usePromotionQuery(promotionId);
+  const { useGetTicketList, useGetApplicationList, useApplyPromotion } =
+    usePromotionQuery(promotionId);
   const totalTicket = useGetTicketList({ enabled: isLogin, containUsedTicket: true });
   const unusedTicket = useGetTicketList({ enabled: isLogin, containUsedTicket: false });
-  const winning = useGetWinningList(isLogin);
+  const applications = useGetApplicationList(isLogin);
   const { message: inventory } = useSse<InventoryResponse>({
     endpoint: `${promoService.getBaseUrl()}/${promotionId}/subscribe`,
     enabled: isLogin,
   });
   const { mutateAsync: applyPromotion, isPending: isApplicationPending } = useApplyPromotion();
-  const { openPromo1ApplySucceed, openPromo1ApplyFailedByQty } = usePromotionModal(msgService);
+  const { openPromo1ApplySucceed, openPromo1ApplyFailedByQty, openPromotionEnded } =
+    usePromotionModal(msgService);
   const navigate = useCustomNavigate();
 
   const renderSteps = () => {
@@ -96,7 +98,14 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
 
   const renderButton = () => {
     if (!isApplicationPeriod) {
-      return <GradientBtn disabled>이벤트 종료</GradientBtn>;
+      return (
+        <GradientBtn
+          onClick={() => {
+            openPromotionEnded();
+          }}>
+          이벤트 종료
+        </GradientBtn>
+      );
     }
     if (!isLogin) {
       return (
@@ -149,9 +158,9 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
     );
   };
 
-  const renderWinning = () => {
+  const renderApplications = () => {
     if (!isLogin) return '? 개';
-    return `${winning.data?.result?.pagination?.total?.toLocaleString() || 0} 개`;
+    return `${applications.data?.result?.pagination?.total?.toLocaleString() || 0} 개`;
   };
 
   const renderQty = () => {
@@ -206,7 +215,7 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
           </S.FontGmarket>
           <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'right' }}>
             <EventUTypography typographyKey="body1B" colorKey="brand50">
-              {renderWinning()}
+              {renderApplications()}
             </EventUTypography>
             <EventUTypography typographyKey="descriptionM" colorKey="black40">
               {renderQty()}
