@@ -2,7 +2,7 @@ import { styled } from '@mui/material';
 import { EventUBtn, EventUIconBtn } from 'components';
 import { FixedBottomContainer } from 'components/containers/FixedContainer';
 import { ReactComponent as ShareIcon } from 'assets/icons/secondary_ico_share.svg';
-import { Promotion1Props } from '../..';
+import { Promotion4Props } from '../..';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { PostMessageService } from 'services';
 import { usePostMessage } from 'hooks';
@@ -16,7 +16,7 @@ const Container = styled(FixedBottomContainer)(({ theme }) => ({
   gap: 4,
 }));
 
-const FixedBottom = ({ isLogin, isApplicationPeriod }: Promotion1Props) => {
+const FixedBottom = ({ isLogin, isApplicationPeriod }: Promotion4Props) => {
   const msgService = new PostMessageService();
   const navigate = useCustomNavigate();
   const { openPromotionEnded } = usePromotionModal(msgService);

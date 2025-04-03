@@ -1,5 +1,5 @@
 import { EventUTypography } from 'components';
-import { Promotion1Props } from '../..';
+import { Promotion4Props } from '../..';
 import * as S from './index.style';
 import imgCupSrc from 'assets/images/pages/promotion/1/ic_cup.png';
 import imgIceSrc from 'assets/images/pages/promotion/1/ic_ice.png';
@@ -7,7 +7,7 @@ import imgWaterDropsSrc from 'assets/images/pages/promotion/1/ic_water_drops.png
 import imgCoffeeBeanSrc from 'assets/images/pages/promotion/1/ic_coffee_bean.png';
 import imgCoffeeSrc from 'assets/images/pages/promotion/1/ic_coffee.png';
 import iconDoneSrc from 'assets/images/pages/promotion/1/ic_check_done.png';
-import StepIcon from '../../../component/Icons/StepIcon';
+
 import usePromotionQuery from 'queries/usePromotionQuery';
 import useSse from 'hooks/useServerSentEvent';
 import { InventoryResponse } from 'types/marketingPromotion';
@@ -18,8 +18,9 @@ import GradientBtn from 'components/buttons/GradientBtn';
 import usePromotionModal from 'pages/promotion/hook/usePromoModal';
 import eventUQueryClient from 'queries/eventUQueryClient';
 import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
+import StepIcon from 'pages/promotion/1/component/Icons/StepIcon';
 
-const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props) => {
+const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion4Props) => {
   const promoService = new PromotionService();
   const msgService = new PostMessageService();
 
