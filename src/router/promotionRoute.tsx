@@ -1,6 +1,6 @@
 import { CustomRouteObject } from './rootRouter';
 import Promotion1Page from 'pages/promotion/1';
-import Promotion2And3Page from 'pages/promotion/1';
+import Promotion2And3Page from 'pages/promotion/2and3';
 
 const promotionRoute: CustomRouteObject = {
   path: 'promotion',

@@ -1,5 +1,5 @@
 import { styled } from '@mui/material';
-import NumberIcon from 'pages/promotion/1/component/Icons/NumberIcon';
+import NumberIcon from 'pages/promotion/component/Icons/NumberIcon';
 import step1ImgSrc from 'assets/images/pages/promotion/1/desc_step_1.png';
 import step2ImgSrc from 'assets/images/pages/promotion/1/desc_step_2.png';
 
