@@ -1,19 +1,11 @@
 import { ButtonBase, styled } from '@mui/material';
-import { ArrowIcon } from 'assets/icons/ArrowIcon';
 import { FixedTopContainer } from 'components/containers/FixedContainer';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import { ReactComponent as CloseIcon } from 'assets/icons/secondary_ico_close.svg';
 
 const Container = styled(FixedTopContainer)({
   padding: '10px 20px !important',
 });
-
-const ArrowWrapper = styled(ButtonBase)(({ theme }) => ({
-  width: 32,
-  height: 32,
-  backgroundColor: '#00000066',
-  color: theme.palette.white.main,
-  borderRadius: 100,
-}));
 
 const FixedTop = () => {
   const navigate = useCustomNavigate();
@@ -24,9 +16,9 @@ const FixedTop = () => {
 
   return (
     <Container>
-      <ArrowWrapper onClick={handleClickBackButton}>
-        <ArrowIcon arrowLeft tail />
-      </ArrowWrapper>
+      <ButtonBase onClick={handleClickBackButton}>
+        <CloseIcon width={32} height={32} />
+      </ButtonBase>
     </Container>
   );
 };
