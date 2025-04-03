@@ -136,6 +136,8 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
             const { code } = await applyPromotion();
             if (code === '000000') {
               openPromo1ApplySucceed();
+            } else if (code === '600102') {
+              openPromotionEnded();
             } else if (code === '600106') {
               openPromo1ApplyFailedByQty();
             } else {
