@@ -54,6 +54,9 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
   };
 
   const renderChipContent = () => {
+    if (!isApplicationPeriod) {
+      return <>커피가 모두 소진되었어요😭</>;
+    }
     if (!isLogin) {
       return (
         <>
