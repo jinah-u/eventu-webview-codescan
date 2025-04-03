@@ -7,7 +7,7 @@ import imgWaterDropsSrc from 'assets/images/pages/promotion/1/ic_water_drops.png
 import imgCoffeeBeanSrc from 'assets/images/pages/promotion/1/ic_coffee_bean.png';
 import imgCoffeeSrc from 'assets/images/pages/promotion/1/ic_coffee.png';
 import iconDoneSrc from 'assets/images/pages/promotion/1/ic_check_done.png';
-import StepIcon from '../Icons/StepIcon';
+import StepIcon from '../../../component/Icons/StepIcon';
 import usePromotionQuery from 'queries/usePromotionQuery';
 import useSse from 'hooks/useServerSentEvent';
 import { InventoryResponse } from 'types/marketingPromotion';
@@ -16,6 +16,8 @@ import { PostMessageService } from 'services';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import GradientBtn from 'components/buttons/GradientBtn';
 import usePromotionModal from 'pages/promotion/hook/usePromoModal';
+import eventUQueryClient from 'queries/eventUQueryClient';
+import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
 
 const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props) => {
   const promoService = new PromotionService();
@@ -30,8 +32,7 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
     enabled: isLogin,
   });
   const { mutateAsync: applyPromotion, isPending: isApplicationPending } = useApplyPromotion();
-  const { openPromo1ApplySucceed, openPromo1ApplyFailedByQty, openAlertUnknownError } =
-    usePromotionModal(msgService);
+  const { openPromo1ApplySucceed, openPromo1ApplyFailedByQty } = usePromotionModal(msgService);
   const navigate = useCustomNavigate();
 
   const renderSteps = () => {
@@ -118,16 +119,17 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
       return (
         <GradientBtn
           onClick={async () => {
+            if (isApplicationPending) return;
+
             const { code } = await applyPromotion();
             if (code === '000000') {
               openPromo1ApplySucceed();
             } else if (code === '600106') {
               openPromo1ApplyFailedByQty();
             } else {
-              openAlertUnknownError();
+              eventUQueryClient.invalidateQueries({ queryKey: promotionQueryKeys._def });
             }
-          }}
-          disabled={isApplicationPending}>
+          }}>
           <S.DoneIcon src={iconDoneSrc} />
           지금 커피 받기
         </GradientBtn>
