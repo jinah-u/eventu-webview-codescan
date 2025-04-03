@@ -1,6 +1,6 @@
 import { CustomRouteObject } from './rootRouter';
 import Promotion1Page from 'pages/promotion/1';
-import Promotion4Page from 'pages/promotion/4';
+import Promotion2And3Page from 'pages/promotion/1';
 
 const promotionRoute: CustomRouteObject = {
   path: 'promotion',
@@ -19,7 +19,7 @@ const promotionRoute: CustomRouteObject = {
     },
     {
       path: '2and3',
-      element: <Promotion1Page />,
+      element: <Promotion2And3Page />,
       routeEvent: {
         path: '1',
         title: '',
@@ -27,18 +27,6 @@ const promotionRoute: CustomRouteObject = {
         direction: 'left',
         isBottomTab: false,
         isHeader: true,
-      },
-    },
-    {
-      path: '4',
-      element: <Promotion4Page />,
-      routeEvent: {
-        path: '4',
-        title: '',
-        eventType: 'push',
-        direction: 'left',
-        isBottomTab: false,
-        isHeader: false,
       },
     },
   ],
