@@ -18,8 +18,9 @@ import GradientBtn from 'components/buttons/GradientBtn';
 import usePromotionModal from 'pages/promotion/hook/usePromoModal';
 import eventUQueryClient from 'queries/eventUQueryClient';
 import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
+import dayjs from 'dayjs';
 
-const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props) => {
+const Progress = ({ promotionId, isLogin, applyStartDtm, applyEndDtm }: Promotion1Props) => {
   const promoService = new PromotionService();
   const msgService = new PostMessageService();
 
@@ -56,7 +57,8 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
   };
 
   const renderChipContent = () => {
-    if (!isApplicationPeriod) {
+    const now = dayjs();
+    if (!applyStartDtm || !applyEndDtm || now.isBefore(applyStartDtm) || now.isAfter(applyEndDtm)) {
       return <>커피가 모두 소진되었어요😭</>;
     }
     if (!isLogin) {
@@ -97,7 +99,8 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
   };
 
   const renderButton = () => {
-    if (!isApplicationPeriod) {
+    const now = dayjs();
+    if (!applyStartDtm || !applyEndDtm || now.isBefore(applyStartDtm) || now.isAfter(applyEndDtm)) {
       return (
         <GradientBtn
           onClick={() => {
@@ -166,7 +169,8 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
   };
 
   const renderQty = () => {
-    if (!isApplicationPeriod)
+    const now = dayjs();
+    if (!applyStartDtm || !applyEndDtm || now.isBefore(applyStartDtm) || now.isAfter(applyEndDtm))
       return (
         <EventUTypography typographyKey="descriptionM" colorKey="brand50">
           (이벤트 종료)

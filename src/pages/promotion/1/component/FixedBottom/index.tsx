@@ -7,6 +7,7 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { PostMessageService } from 'services';
 import { usePostMessage } from 'hooks';
 import usePromotionModal from 'pages/promotion/hook/usePromoModal';
+import dayjs from 'dayjs';
 
 const Container = styled(FixedBottomContainer)(({ theme }) => ({
   backgroundColor: theme.palette.white.main,
@@ -16,14 +17,15 @@ const Container = styled(FixedBottomContainer)(({ theme }) => ({
   gap: 4,
 }));
 
-const FixedBottom = ({ isLogin, isApplicationPeriod }: Promotion1Props) => {
+const FixedBottom = ({ isLogin, applyStartDtm, applyEndDtm }: Promotion1Props) => {
   const msgService = new PostMessageService();
   const navigate = useCustomNavigate();
   const { openPromotionEnded } = usePromotionModal(msgService);
   const { shareSheet: openShareSheet } = usePostMessage(msgService);
 
   const handleClickRegister = () => {
-    if (!isApplicationPeriod) {
+    const now = dayjs();
+    if (!applyStartDtm || !applyEndDtm || now.isBefore(applyStartDtm) || now.isAfter(applyEndDtm)) {
       return openPromotionEnded();
     }
     if (!isLogin) {
