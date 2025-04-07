@@ -9,7 +9,7 @@ const S = {
     color: theme.palette.brand40.main,
     ...theme.typography.body3,
   })),
-  Bold: styled('div')(({ theme }) => ({
+  Bold: styled('span')(({ theme }) => ({
     marginBottom: 4,
     color: theme.palette.brand40.main,
     ...theme.typography.body3B,
@@ -21,6 +21,7 @@ const Footer = () => {
     <S.Container>
       <S.Text>
         <S.Bold>안내사항</S.Bold>
+        <br />
         ·이벤트 등록 후 검수 완료된 글이 5개일 경우 경품 지급 대상이 되며, 이벤트 페이지에서 경품을
         직접 수령할 수 있습니다.
         <br />

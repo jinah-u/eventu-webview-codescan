@@ -6,10 +6,10 @@ export const Container = styled('div')(({ theme }) => ({
 }));
 
 export const Content = styled('div')(({ theme }) => ({
-  [theme.breakpoints.down(320)]: {
+  [theme.breakpoints.down(320 + 1)]: {
     padding: '10px 0px',
   },
-  [theme.breakpoints.up(320)]: {
+  [theme.breakpoints.up(320 + 1)]: {
     padding: '10px 20px',
   },
   display: 'flex',

@@ -21,7 +21,7 @@ const promotionRoute: CustomRouteObject = {
       path: '2and3',
       element: <Promotion2And3Page />,
       routeEvent: {
-        path: '1',
+        path: '2and3',
         title: '',
         eventType: 'push',
         direction: 'left',
