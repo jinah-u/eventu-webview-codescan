@@ -1,5 +1,4 @@
 export type InventoryResponse = {
-  inventoryId: number;
   promotionId: number;
   productId: string;
   quantity: number;
