@@ -70,13 +70,13 @@ const usePostMessage = (service: PostMessageService) => {
     service.postMessage({ type: 'check-service-push', payload: {} });
     return createDeferredMessage<Message.CheckServicePushResponse>();
   };
-
-  const updateServicePush = (subscribeYn: 'Y' | 'N') => {
+  const updateServicePush = (subscribeYn: Message.UpdatePushEvent['subscribeYn']) => {
     service.postMessage({ type: 'update-service-push', payload: { subscribeYn } });
+    return createDeferredMessage<Message.UpdatePushEvent>();
   };
-
-  const updateMarketingPush = (subscribeYn: 'Y' | 'N') => {
+  const updateMarketingPush = (subscribeYn: Message.UpdatePushEvent['subscribeYn']) => {
     service.postMessage({ type: 'update-marketing-push', payload: { subscribeYn } });
+    return createDeferredMessage<Message.UpdatePushEvent>();
   };
   const getAdid = () => {
     service.postMessage({ type: 'get-adid', payload: {} });
