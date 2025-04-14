@@ -183,7 +183,7 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
       );
     }
 
-    return `${qty}개까지 제작 가능`;
+    return `${qty.toLocaleString()}개까지 제작 가능`;
   };
 
   const renderTicketTotal = () => {

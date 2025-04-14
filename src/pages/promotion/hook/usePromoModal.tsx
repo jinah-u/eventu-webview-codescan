@@ -26,7 +26,7 @@ const usePromotionModal = (service: PostMessageService) => {
         description: [
           {
             content:
-              "'설정'> '계정관리' 에 등록된 휴대폰 번호로 쿠폰을 발송해드릴게요\n(문자메시지를 확인해주세요)",
+              "'설정'> '계정관리' 에 등록된 휴대폰 번호로 쿠폰을 문자로 발송해드릴게요\n(발송에 시간이 소요될 수 있어요)",
           },
         ],
         btns: [{ title: '확인', btnType: 'primaryFilled' }],
@@ -35,7 +35,7 @@ const usePromotionModal = (service: PostMessageService) => {
       return result === 'pressConfirm';
     } else {
       window.alert(
-        "'설정'> '계정관리' 에 등록된 휴대폰 번호로 쿠폰을 발송해드릴게요\n(문자메시지를 확인해주세요)",
+        "'설정'> '계정관리' 에 등록된 휴대폰 번호로 쿠폰을 문자로 발송해드릴게요\n(발송에 시간이 소요될 수 있어요)",
       );
       return true;
     }
@@ -44,14 +44,21 @@ const usePromotionModal = (service: PostMessageService) => {
   const openPromo1ApplyFailedByQty = async () => {
     if (service.isWebView) {
       const result = await openAlert({
-        title: [{ content: '커피 제작 실패' }],
-        description: [{ content: '아쉽게도 커피 잔여 수령이\n모두 소진되었어요' }],
+        title: [{ content: '커피 소진 안내' }],
+        description: [
+          {
+            content:
+              '이번 달 커피 재고가 모두 소진되었어요\n다음 달에 커피 받기를 다시 시도해주세요.',
+          },
+        ],
         btns: [{ title: '확인', btnType: 'primaryFilled' }],
       });
 
       return result === 'pressConfirm';
     } else {
-      window.alert('아쉽게도 커피 잔여 수령이\n모두 소진되었어요');
+      window.alert(
+        '이번 달 커피 재고가 모두 소진되었어요\n다음 달에 커피 받기를 다시 시도해주세요.',
+      );
       return true;
     }
   };
