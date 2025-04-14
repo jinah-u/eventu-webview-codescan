@@ -44,7 +44,7 @@ const usePromotionModal = (service: PostMessageService) => {
   const openPromo1ApplyFailedByQty = async () => {
     if (service.isWebView) {
       const result = await openAlert({
-        title: [{ content: '커피 제작 실패' }],
+        title: [{ content: '커피 소진 안내' }],
         description: [
           {
             content:
