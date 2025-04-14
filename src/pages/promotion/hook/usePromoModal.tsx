@@ -2,7 +2,7 @@ import { useModal } from 'hooks';
 import { PostMessageService } from 'services';
 
 const usePromotionModal = (service: PostMessageService) => {
-  const { openAlert } = useModal(service);
+  const { openAlert, openConfirm } = useModal(service);
 
   const openPromotionEnded = async () => {
     if (service.isWebView) {
@@ -63,6 +63,90 @@ const usePromotionModal = (service: PostMessageService) => {
     }
   };
 
+  const openPromo2ApplySucceed = async () => {
+    if (service.isWebView) {
+      const result = await openAlert({
+        title: [{ content: `응모 완료!` }],
+        description: [
+          {
+            content: '당첨자는 개별 연락드리니\n내 정보를 꼭 확인해주세요',
+          },
+        ],
+        btns: [{ title: '닫기', btnType: 'primaryFilled' }],
+      });
+
+      return result === 'pressConfirm';
+    } else {
+      window.alert(`응모 완료!`);
+      return true;
+    }
+  };
+
+  const openPromo2ApplyFailedByTicket = async () => {
+    if (service.isWebView) {
+      const result = await openAlert({
+        title: [{ content: `보유한 응모권이 없어요` }],
+        description: [
+          {
+            content: '친구를 초대할 때마다\n응모권을 받을 수 있어요',
+          },
+        ],
+        btns: [{ title: '친구 초대하기', btnType: 'primaryFilled' }],
+      });
+
+      return result === 'pressConfirm';
+    } else {
+      window.alert(`보유한 응모권이 없어요`);
+      return true;
+    }
+  };
+
+  const openPromo3ApplyInfo = async (canWinningCount: number) => {
+    if (service.isWebView) {
+      const result = await openAlert({
+        title: [{ content: `내가 받을 수 있는 경품 : ${canWinningCount}개` }],
+        description: [
+          {
+            content: "'설정'> '계정관리' 에 등록된 휴대폰 번호로 쿠폰을 발송해드릴게요",
+          },
+        ],
+        btns: [{ title: '확인', btnType: 'primaryFilled' }],
+      });
+
+      return result === 'pressConfirm';
+    } else {
+      window.alert(`내가 받을 수 있는 경품 : ${canWinningCount}개`);
+      return true;
+    }
+  };
+
+  const openPromo3ApplySucceed = async (canWinningCount: number) => {
+    if (service.isWebView) {
+      const modalData = {
+        title: [
+          {
+            content: `경품 발송 완료!`,
+          },
+        ],
+        description: [
+          {
+            content:
+              "'설정'> '계정관리' 에 등록된 휴대폰 번호로 쿠폰을 발송해드릴게요\n(문자메시지를 확인해주세요)",
+          },
+        ],
+        btns: [{ title: '확인', btnType: 'primaryFilled' }],
+      } as any;
+      canWinningCount > 1 &&
+        modalData.title.push({ content: `받을 수 있는 경품 : ${canWinningCount}` });
+
+      const result = await openAlert(modalData);
+      return result === 'pressConfirm';
+    } else {
+      window.alert('경품 발송 완료!');
+      return true;
+    }
+  };
+
   const openAlertUnknownError = async () => {
     if (service.isWebView) {
       const result = await openAlert({
@@ -78,11 +162,50 @@ const usePromotionModal = (service: PostMessageService) => {
     }
   };
 
+  const openConfirmMarketingPush = async () => {
+    if (service.isWebView) {
+      const result = await openConfirm({
+        title: [{ content: '이벤트 소식 알림을 받아보시겠어요?' }],
+        description: [{ content: '(마케팅 푸시 알림)' }],
+        btns: [
+          { title: '취소', btnType: 'primaryOutline' },
+          { title: '확인', btnType: 'primaryFilled' },
+        ],
+      });
+
+      return result === 'pressConfirm';
+    } else {
+      window.alert('이벤트 소식 알림을 받아보시겠어요?');
+      return true;
+    }
+  };
+
+  const openAlertMarketingPush = async () => {
+    if (service.isWebView) {
+      const result = await openAlert({
+        title: [{ content: '이벤트 소식 알림이 설정되었습니다.' }],
+        description: [],
+        btns: [{ title: '확인', btnType: 'primaryFilled' }],
+      });
+
+      return result === 'pressConfirm';
+    } else {
+      window.alert('이벤트 소식 알림이 설정되었습니다.');
+      return true;
+    }
+  };
+
   return {
     openPromotionEnded,
     openPromo1ApplySucceed,
     openPromo1ApplyFailedByQty,
+    openPromo2ApplySucceed,
+    openPromo2ApplyFailedByTicket,
+    openPromo3ApplyInfo,
+    openPromo3ApplySucceed,
     openAlertUnknownError,
+    openConfirmMarketingPush,
+    openAlertMarketingPush,
   };
 };
 export default usePromotionModal;

@@ -11,8 +11,8 @@ export type PromotionInfoResponse = {
   ticketIssueEndDtm: number;
   applyStartDtm: number;
   applyEndDtm: number;
-  displayStartDtm: number;
-  displayEndDtm: number;
+  showWinningStartDtm?: number;
+  showWinningEndDtm?: number;
   maxApplicationCountPerMember: number;
   maxObtainableTicketCountPerMember: number;
   ticketConsumesPerApplication: number;

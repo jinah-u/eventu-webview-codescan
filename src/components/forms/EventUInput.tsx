@@ -36,7 +36,7 @@ const EventUInput = forwardRef<HTMLInputElement, EventUInputProps>(
           if (typeof props.maxLength === 'number' && ev.target.value) {
             ev.target.value = ev.target.value.slice(0, props.maxLength);
           }
-          onChange(ev);
+          onChange && onChange(ev);
         }}
         ref={ref}
       />

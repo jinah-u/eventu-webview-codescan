@@ -26,7 +26,7 @@ const promotionRoute: CustomRouteObject = {
         eventType: 'push',
         direction: 'left',
         isBottomTab: false,
-        isHeader: true,
+        isHeader: false,
       },
     },
   ],

@@ -126,6 +126,9 @@ namespace Message {
   export interface CheckServicePushResponse {
     status: 'Y' | 'N';
   }
+  export interface UpdatePushEvent {
+    subscribeYn: 'Y' | 'N';
+  }
   export interface GetAdidEvent {
     id: string | null;
   }

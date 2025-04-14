@@ -22,12 +22,29 @@ export const TitleUnderline = styled('span')(({ theme }) => ({
 }));
 
 export const Card = styled('div')(({ theme }) => ({
+  position: 'relative',
   padding: 20,
   borderRadius: 20,
   backgroundColor: theme.palette.white.main,
   display: 'flex',
   flexDirection: 'column',
   gap: 9,
+}));
+
+export const CardCover = styled('div')(({ theme }) => ({
+  ...theme.typography.heading3B,
+  position: 'absolute',
+  top: 0,
+  left: 0,
+  right: 0,
+  bottom: 0,
+  padding: 20,
+  backgroundColor: `rgba(0, 0, 0, 0.7)`,
+  color: theme.palette.white.main,
+  borderRadius: 20,
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
 }));
 
 export const GiftCard = styled('div')(({ theme }) => ({
