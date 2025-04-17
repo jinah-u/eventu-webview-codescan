@@ -132,15 +132,17 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
         <GradientBtn
           onClick={async () => {
             if (isApplicationPending) return;
-
-            const { code } = await applyPromotion();
-            if (code === '000000') {
-              openPromo1ApplySucceed();
-            } else if (code === '600102') {
-              openPromotionEnded();
-            } else if (code === '600106') {
-              openPromo1ApplyFailedByQty();
-            } else {
+            try {
+              const { code } = await applyPromotion();
+              if (code === '000000') {
+                openPromo1ApplySucceed();
+              } else if (code === '600102') {
+                openPromotionEnded();
+              } else if (code === '600106') {
+                openPromo1ApplyFailedByQty();
+              }
+            } catch (_) {
+            } finally {
               eventUQueryClient.invalidateQueries({ queryKey: promotionQueryKeys._def });
             }
           }}>

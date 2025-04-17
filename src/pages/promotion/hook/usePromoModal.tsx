@@ -104,7 +104,11 @@ const usePromotionModal = (service: PostMessageService) => {
   const openPromo3ApplyInfo = async (canWinningCount: number) => {
     if (service.isWebView) {
       const result = await openAlert({
-        title: [{ content: `내가 받을 수 있는 경품 : ${canWinningCount}개` }],
+        title: [
+          {
+            content: `${canWinningCount > 1 ? `` : `내가 `}받을 수 있는 경품 : ${canWinningCount}개`,
+          },
+        ],
         description: [
           {
             content: "'설정'> '계정관리' 에 등록된 휴대폰 번호로 쿠폰을 발송해드릴게요",
@@ -122,10 +126,10 @@ const usePromotionModal = (service: PostMessageService) => {
 
   const openPromo3ApplySucceed = async (canWinningCount: number) => {
     if (service.isWebView) {
-      const modalData = {
+      const result = await openAlert({
         title: [
           {
-            content: `경품 발송 완료!`,
+            content: `경품 발송 완료!${canWinningCount > 1 ? `\n받을 수 있는 경품 : ${canWinningCount}개` : ``}`,
           },
         ],
         description: [
@@ -135,11 +139,7 @@ const usePromotionModal = (service: PostMessageService) => {
           },
         ],
         btns: [{ title: '확인', btnType: 'primaryFilled' }],
-      } as any;
-      canWinningCount > 1 &&
-        modalData.title.push({ content: `받을 수 있는 경품 : ${canWinningCount}` });
-
-      const result = await openAlert(modalData);
+      });
       return result === 'pressConfirm';
     } else {
       window.alert('경품 발송 완료!');
@@ -165,8 +165,8 @@ const usePromotionModal = (service: PostMessageService) => {
   const openConfirmMarketingPush = async () => {
     if (service.isWebView) {
       const result = await openConfirm({
-        title: [{ content: '이벤트 소식 알림을 받아보시겠어요?' }],
-        description: [{ content: '(마케팅 푸시 알림)' }],
+        title: [{ content: '이벤트 소식과 혜택을 알림으로 받아보시겠어요?' }],
+        description: [],
         btns: [
           { title: '취소', btnType: 'primaryOutline' },
           { title: '확인', btnType: 'primaryFilled' },
@@ -175,7 +175,7 @@ const usePromotionModal = (service: PostMessageService) => {
 
       return result === 'pressConfirm';
     } else {
-      window.alert('이벤트 소식 알림을 받아보시겠어요?');
+      window.alert('이벤트 소식과 혜택을 알림으로 받아보시겠어요?');
       return true;
     }
   };
@@ -195,6 +195,21 @@ const usePromotionModal = (service: PostMessageService) => {
     }
   };
 
+  const openInviteCodeRegistered = async () => {
+    if (service.isWebView) {
+      const result = await openAlert({
+        title: [{ content: '추천 코드 입력 완료!' }],
+        description: [],
+        btns: [{ title: '확인', btnType: 'primaryFilled' }],
+      });
+
+      return result === 'pressConfirm';
+    } else {
+      window.alert('추천 코드 입력 완료!');
+      return true;
+    }
+  };
+
   return {
     openPromotionEnded,
     openPromo1ApplySucceed,
@@ -206,6 +221,7 @@ const usePromotionModal = (service: PostMessageService) => {
     openAlertUnknownError,
     openConfirmMarketingPush,
     openAlertMarketingPush,
+    openInviteCodeRegistered,
   };
 };
 export default usePromotionModal;

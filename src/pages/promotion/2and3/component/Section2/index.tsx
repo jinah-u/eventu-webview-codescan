@@ -26,24 +26,22 @@ const Section2 = ({ isLogin }: Proos) => {
   const promotionId = 3;
   const promoService = new PromotionService();
   const msgService = new PostMessageService();
-  const { useGetPromotionInfo, useGetTicketList, useApplyPromotion } =
+
+  const { useGetPromotionInfo, useGetTicketList, useGetApplicationList, useApplyPromotion } =
     usePromotionQuery(promotionId);
   const { openPromotionEnded, openPromo3ApplyInfo, openPromo3ApplySucceed } =
     usePromotionModal(msgService);
   const promotionInfo = useGetPromotionInfo();
-  const isApplicationPeriod = (() => {
-    const [now, start, end] = [
-      dayjs(),
-      dayjs.unix(promotionInfo.data?.result?.applyStartDtm || 0),
-      dayjs.unix(promotionInfo.data?.result?.applyEndDtm || 0),
-    ];
-    return now.isAfter(start) && now.isBefore(end);
-  })();
+  const isApplicationPeriod = dayjs().isBetween(
+    dayjs.unix(promotionInfo.data?.result?.applyStartDtm || 0),
+    dayjs.unix(promotionInfo.data?.result?.applyEndDtm || 0),
+  );
   const unusedTicket = useGetTicketList({ enabled: isLogin, containUsedTicket: false });
   const { message: inventory } = useSse<InventoryResponse>({
     enabled: true,
     endpoint: `${promoService.getBaseUrl()}/${promotionId}/subscribe`,
   });
+  const applications = useGetApplicationList(isLogin);
   const { mutateAsync: applyPromotion } = useApplyPromotion();
   const navigate = useCustomNavigate();
 
@@ -54,16 +52,16 @@ const Section2 = ({ isLogin }: Proos) => {
     if (!isApplicationPeriod) {
       return <BlackBtn onClick={() => openPromotionEnded()}>100% 당첨 경품 받기</BlackBtn>;
     }
-    const unusedCnt = unusedTicket.data?.result?.pagination?.total || 0;
-    if (unusedCnt >= 5) {
+    const unusedTicketCnt = unusedTicket.data?.result?.pagination?.total || 0;
+    if (unusedTicketCnt >= 5) {
       return (
         <BlackBtn
           onClick={async () => {
-            await openPromo3ApplyInfo(Math.floor(unusedCnt / 5));
+            await openPromo3ApplyInfo(Math.floor(unusedTicketCnt / 5));
             const { code } = await applyPromotion();
             if (code === '000000') {
               // 성공
-              await openPromo3ApplySucceed(Math.floor(unusedCnt / 5) - 1);
+              await openPromo3ApplySucceed(Math.floor(unusedTicketCnt / 5) - 1);
             } else if (code === '600102') {
               openPromotionEnded();
             } else {
@@ -78,10 +76,20 @@ const Section2 = ({ isLogin }: Proos) => {
   };
 
   const renderCover = () => {
-    if (inventory?.quantity === 0) {
-      return <S.CardCover>참여 마감</S.CardCover>;
-    }
-    return <></>;
+    const shouldShowCover = (() => {
+      if (!isApplicationPeriod) return true;
+      if (inventory?.quantity === 0) return true;
+
+      const [appCnt, maxAppCnt] = [
+        applications.data?.result?.pagination?.total || 0,
+        promotionInfo.data?.result?.maxApplicationCountPerMember || 0,
+      ];
+      if (!applications.isLoading && !promotionInfo.isLoading && appCnt >= maxAppCnt) return true;
+
+      return false;
+    })();
+
+    return shouldShowCover ? <S.CardCover>참여 마감</S.CardCover> : <></>;
   };
 
   return (

@@ -1,3 +1,4 @@
+import * as S from './index.style';
 import { useRef } from 'react';
 import BannerTop from './component/BannerTop';
 import Description from './component/Description';
@@ -13,59 +14,137 @@ import { PostMessageService } from 'services';
 import { usePostMessage } from 'hooks';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { copyToClipboard } from 'utils/clipboard';
+import { snackbarStore } from 'stores';
+import usePromotionQuery from 'queries/usePromotionQuery';
+import dayjs from 'dayjs';
+import usePromotionModal from '../hook/usePromoModal';
+import eventUQueryClient from 'queries/eventUQueryClient';
 
 const Promo2And3Page = () => {
   const msgService = new PostMessageService();
+  const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
   const checkSession = useCheckSessionWithoutIntercept(true);
   const isLogin = !checkSession.isLoading && !checkSession.isError;
-  const myCode = useGetMyInviteCode(isLogin);
-  const { shareSheet: openShareSheet } = usePostMessage(msgService);
-  const navigate = useCustomNavigate();
   const nickname = checkSession.data?.data?.result?.nickname || '';
-  const myInvitationCode = myCode.data?.result?.inviteCd || '';
+  const navigate = useCustomNavigate();
+  const openToSnackbar = snackbarStore(state => state.openToSnackbar);
+  const { shareSheet: openShareSheet } = usePostMessage(msgService);
+  const { openPromotionEnded, openConfirmMarketingPush, openAlertMarketingPush } =
+    usePromotionModal(msgService);
+  const postMessage = usePostMessage(msgService);
 
-  const onClickCopy = () => {
+  /**
+   * promotion1
+   */
+  const promo2Queries = usePromotionQuery(2);
+  const promo2 = promo2Queries.useGetPromotionInfo(isLogin);
+  const isPromo2ApplicationPeriod = dayjs().isBetween(
+    dayjs.unix(promo2.data?.result?.applyStartDtm || 0),
+    dayjs.unix(promo2.data?.result?.applyEndDtm || 0),
+  );
+
+  /**
+   * promotion2
+   */
+  const promo3Queries = usePromotionQuery(3);
+  const promo3 = promo3Queries.useGetPromotionInfo(isLogin);
+  const isPromo3ApplicationPeriod = dayjs().isBetween(
+    dayjs.unix(promo3.data?.result?.applyStartDtm || 0),
+    dayjs.unix(promo3.data?.result?.applyEndDtm || 0),
+  );
+
+  /**
+   * invitation code
+   */
+  const myCode = useGetMyInviteCode(isLogin);
+  const myInviteCode = myCode.data?.result?.inviteCd || '';
+
+  const handleClickCopy = () => {
     if (!isLogin) {
       return navigate('/loginBridge');
     }
-    copyToClipboard(myInvitationCode);
+    if (!isPromo2ApplicationPeriod && !isPromo3ApplicationPeriod) {
+      return openPromotionEnded();
+    }
+
+    copyToClipboard(myInviteCode);
+    openToSnackbar('추천 코드가 복사되었어요');
   };
-  const onClickShare = () => {
-    onClickCopy();
+
+  const handleClickShare = () => {
+    if (!isLogin) {
+      return navigate('/loginBridge');
+    }
+    if (!isPromo2ApplicationPeriod && !isPromo3ApplicationPeriod) {
+      return openPromotionEnded();
+    }
+    copyToClipboard(myInviteCode);
     openShareSheet({
       message: [
         '🎉 {100만원 상품권}, {스타벅스} 당첨!',
         '친구와 이벤트U에서 경품에 도전하세요.',
         '',
         '▼ 지금 참여하기 ▼',
-        '링크따야함',
-        '추천코드: ' + myInvitationCode,
+        'https://abr.ge/k4g9zr',
+        '추천코드: ' + myInviteCode,
         '',
         '이벤트 페이지에서 추천코드를 입력해주세요.',
       ].join('\n'),
     });
   };
 
-  const onClickWriteCode = () => {
-    inputRef.current?.focus();
+  const handleClickWriteCode = () => {
+    inputRef.current?.focus({ preventScroll: true });
+    containerRef.current?.scrollTo({ top: inputRef.current?.offsetTop - 180, behavior: 'smooth' });
+  };
+
+  const handleClickToggle = async (ev: React.ChangeEvent<HTMLInputElement>) => {
+    if (!isLogin) {
+      return navigate('/loginBridge');
+    }
+    const isTurnedOn = ev.target.checked;
+    if (isTurnedOn) {
+      const isConfirm = await openConfirmMarketingPush();
+      if (isConfirm) {
+        const result = await postMessage.updateMarketingPush('Y');
+        if (result.payload.subscribeYn === 'Y') {
+          await openAlertMarketingPush();
+        }
+      }
+    } else {
+      const result = await postMessage.updateMarketingPush('N');
+      if (result.payload.subscribeYn === 'N') {
+        openToSnackbar(
+          `[이벤트U] ${dayjs().format('YYYY-MM-DD')}\n마케팅 정보 수신 동의가 거부되었습니다.`,
+        );
+      }
+    }
+
+    eventUQueryClient.invalidateQueries({ queryKey: ['auth', 'checkSessionWithoutIntercept'] });
   };
 
   return (
-    <div style={{ paddingBottom: 74 }}>
+    <S.Container ref={containerRef}>
       <BannerTop />
-      <Section1 isLogin={isLogin} nickname={nickname} onClickShare={onClickShare} />
+      <Section1 isLogin={isLogin} nickname={nickname} onClickShare={handleClickShare} />
       <Section2 isLogin={isLogin} />
       <Description />
-      <Invitation onClickCopy={onClickCopy} ref={inputRef} myInvitationCode={myInvitationCode} />
-      <PushAgreement
+      <Invitation
+        ref={inputRef}
         isLogin={isLogin}
-        isMarketingPushAgreed={checkSession.data?.data?.result?.marketingYn === 'Y'}
+        myInviteCode={myInviteCode}
+        onClickCopy={handleClickCopy}
+      />
+      <PushAgreement
+        onClickToggle={handleClickToggle}
+        isToggleOn={checkSession.data?.data?.result?.marketingYn === 'Y'}
       />
       <Footer />
       <FixedTop />
-      <FixedBottom onClickShare={onClickShare} onClickWriteCode={onClickWriteCode} />
-    </div>
+      <FixedBottom onClickShare={handleClickShare} onClickWriteCode={handleClickWriteCode} />
+    </S.Container>
   );
 };
 

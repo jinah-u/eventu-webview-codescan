@@ -27,16 +27,16 @@ const Section1 = ({ isLogin, nickname, onClickShare }: Props) => {
     useGetWinningList,
     useApplyPromotion,
   } = usePromotionQuery(promotionId);
-  const { mutateAsync: applyPromotion } = useApplyPromotion();
+  const { mutateAsync: applyPromotion, isPending: isApplicationPending } = useApplyPromotion();
   const promotionInfo = useGetPromotionInfo();
-  const isWinningAnnouncePeriod = (() => {
-    const [now, start, end] = [
-      dayjs(),
-      dayjs.unix(promotionInfo.data?.result?.showWinningStartDtm || 0),
-      dayjs.unix(promotionInfo.data?.result?.showWinningEndDtm || 0),
-    ];
-    return now.isAfter(start) && now.isBefore(end);
-  })();
+  const isApplicationPeriod = dayjs().isBetween(
+    dayjs.unix(promotionInfo.data?.result?.applyStartDtm || 0),
+    dayjs.unix(promotionInfo.data?.result?.applyEndDtm || 0),
+  );
+  const isShowWinningPeriod = dayjs().isBetween(
+    dayjs.unix(promotionInfo.data?.result?.showWinningStartDtm || 0),
+    dayjs.unix(promotionInfo.data?.result?.showWinningEndDtm || 0),
+  );
   const winning = useGetWinningList(isLogin);
   const isWinner = winning.data?.result?.pagination.total > 0;
   const unusedTicket = useGetTicketList({ enabled: isLogin, containUsedTicket: false });
@@ -46,15 +46,22 @@ const Section1 = ({ isLogin, nickname, onClickShare }: Props) => {
     usePromotionModal(msgService);
 
   const handleClickApply = async () => {
+    if (isApplicationPending) {
+      return;
+    }
     if (!isLogin) {
       return navigate('/loginBridge');
     }
+    if (!isApplicationPeriod) {
+      return openPromotionEnded();
+    }
+
     const unusedCount = unusedTicket.data?.result?.pagination?.total || 0;
     if (unusedCount < 1) {
       await openPromo2ApplyFailedByTicket();
       return setTimeout(() => {
         onClickShare();
-      }, 500);
+      }, 300);
     }
 
     const { code } = await applyPromotion();
@@ -63,17 +70,16 @@ const Section1 = ({ isLogin, nickname, onClickShare }: Props) => {
         await openPromo2ApplySucceed();
       } else if (code === '600102') {
         await openPromotionEnded();
-      } else {
-        eventUQueryClient.invalidateQueries({ queryKey: promotionQueryKeys._def });
       }
+      eventUQueryClient.invalidateQueries({ queryKey: promotionQueryKeys._def });
     }
   };
 
   const renderCover = () => {
-    if (!isWinningAnnouncePeriod) {
+    if (promotionInfo.isLoading || isApplicationPeriod) {
       return <></>;
     }
-    if (isWinner) {
+    if (isWinner && isShowWinningPeriod) {
       return (
         <S.GiftCardCover>
           <div>
@@ -87,24 +93,60 @@ const Section1 = ({ isLogin, nickname, onClickShare }: Props) => {
           </EventUTypography>
         </S.GiftCardCover>
       );
-    } else {
-      return (
-        <S.GiftCardCover>
-          당첨되지 않았어요
-          <EventUTypography typographyKey="body3M" colorKey="white">
-            다음 이벤트를 기대해주세요!
-          </EventUTypography>
-        </S.GiftCardCover>
-      );
     }
+
+    return (
+      <S.GiftCardCover>
+        참여 마감
+        <EventUTypography typographyKey="body3M" colorKey="white">
+          다음 이벤트를 기대해주세요!
+        </EventUTypography>
+      </S.GiftCardCover>
+    );
   };
 
   const renderUnusedTickets = () => {
-    return `${isLogin ? unusedTicket.data?.result?.pagination?.total || 0 : '?'} 장`;
+    if (!isLogin) {
+      return (
+        <EventUTypography typographyKey="body1B" colorKey="brand50">
+          ? 장
+        </EventUTypography>
+      );
+    }
+    if (!isApplicationPeriod) {
+      return (
+        <EventUTypography typographyKey="body1B" colorKey="black90">
+          - 장
+        </EventUTypography>
+      );
+    }
+    return (
+      <EventUTypography typographyKey="body1B" colorKey="brand50">
+        {(unusedTicket.data?.result?.pagination?.total || 0).toLocaleString()} 장
+      </EventUTypography>
+    );
   };
 
   const renderApplications = () => {
-    return `${isLogin ? application.data?.result?.pagination?.total || 0 : '?'} 장`;
+    if (!isLogin) {
+      return (
+        <EventUTypography typographyKey="body3M" colorKey="black100">
+          ? 장
+        </EventUTypography>
+      );
+    }
+    if (!isApplicationPeriod) {
+      return (
+        <EventUTypography typographyKey="body3M" colorKey="black100">
+          - 장
+        </EventUTypography>
+      );
+    }
+    return (
+      <EventUTypography typographyKey="body3M" colorKey="black100">
+        {(application.data?.result?.pagination?.total || 0).toLocaleString()} 장
+      </EventUTypography>
+    );
   };
 
   return (
@@ -133,15 +175,11 @@ const Section1 = ({ isLogin, nickname, onClickShare }: Props) => {
           <S.StatTopTitle>
             <S.CouponIcon src={couponSrc} /> 보유한 응모권
           </S.StatTopTitle>
-          <EventUTypography typographyKey="body1B" colorKey="brand50">
-            {renderUnusedTickets()}
-          </EventUTypography>
+          {renderUnusedTickets()}
         </S.StatTop>
         <S.StatBottom>
           <S.StatBottomTitle>나의 응모 현황</S.StatBottomTitle>
-          <EventUTypography typographyKey="body3M" colorKey="black100">
-            {renderApplications()}
-          </EventUTypography>
+          {renderApplications()}
         </S.StatBottom>
       </div>
       <div style={{ padding: '0 20px', textAlign: 'center', opacity: 0.7 }}>
