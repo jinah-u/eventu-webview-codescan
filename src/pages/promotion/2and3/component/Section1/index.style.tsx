@@ -20,6 +20,7 @@ export const Title = styled('span')(({ theme }) => ({
 }));
 
 export const Card = styled('div')(({ theme }) => ({
+  position: 'relative',
   padding: 20,
   borderRadius: 20,
   backgroundColor: theme.palette.white.main,
@@ -30,16 +31,16 @@ export const Card = styled('div')(({ theme }) => ({
 }));
 
 export const GiftCard = styled('div')(({ theme }) => ({
+  position: 'relative',
   height: 150,
   borderRadius: 16,
   backgroundColor: theme.palette.black4.main,
-  position: 'relative',
   display: 'flex',
   justifyContent: 'center',
   alignItems: 'center',
 }));
 
-export const GiftCardCover = styled('div')(({ theme }) => ({
+export const CardCover = styled('div')(({ theme }) => ({
   ...theme.typography.heading3B,
   position: 'absolute',
   top: 0,

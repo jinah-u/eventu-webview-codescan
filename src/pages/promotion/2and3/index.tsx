@@ -2,8 +2,7 @@ import * as S from './index.style';
 import { useRef } from 'react';
 import BannerTop from './component/BannerTop';
 import Description from './component/Description';
-import FixedBottom from './component/FixedBottom';
-import FixedTop from './component/FixedTop';
+import { ReactComponent as CloseIcon } from 'assets/icons/secondary_ico_close.svg';
 import Footer from './component/Footer';
 import Invitation from './component/Invitation';
 import PushAgreement from './component/PushAgreement';
@@ -19,6 +18,8 @@ import usePromotionQuery from 'queries/usePromotionQuery';
 import dayjs from 'dayjs';
 import usePromotionModal from '../hook/usePromoModal';
 import eventUQueryClient from 'queries/eventUQueryClient';
+import { EventUBtn } from 'components';
+import { ButtonBase } from '@mui/material';
 
 const Promo2And3Page = () => {
   const msgService = new PostMessageService();
@@ -44,6 +45,10 @@ const Promo2And3Page = () => {
     dayjs.unix(promo2.data?.result?.applyStartDtm || 0),
     dayjs.unix(promo2.data?.result?.applyEndDtm || 0),
   );
+  const isShowWinningPeriod = dayjs().isBetween(
+    dayjs.unix(promo2.data?.result?.showWinningStartDtm || 0),
+    dayjs.unix(promo2.data?.result?.showWinningEndDtm || 0),
+  );
 
   /**
    * promotion2
@@ -54,6 +59,8 @@ const Promo2And3Page = () => {
     dayjs.unix(promo3.data?.result?.applyStartDtm || 0),
     dayjs.unix(promo3.data?.result?.applyEndDtm || 0),
   );
+
+  const isAllPromoApplicationEnded = !isPromo2ApplicationPeriod && !isPromo3ApplicationPeriod;
 
   /**
    * invitation code
@@ -87,8 +94,8 @@ const Promo2And3Page = () => {
         '친구와 이벤트U에서 경품에 도전하세요.',
         '',
         '▼ 지금 참여하기 ▼',
-        'https://abr.ge/k4g9zr',
-        '추천코드: ' + myInviteCode,
+        `https://abr.ge/k4g9zr?cd=${myInviteCode}`,
+        `추천코드: ${myInviteCode}`,
         '',
         '이벤트 페이지에서 추천코드를 입력해주세요.',
       ].join('\n'),
@@ -125,15 +132,26 @@ const Promo2And3Page = () => {
     eventUQueryClient.invalidateQueries({ queryKey: ['auth', 'checkSessionWithoutIntercept'] });
   };
 
+  const handleClickBack = () => {
+    navigate(-1);
+  };
+
   return (
     <S.Container ref={containerRef}>
       <BannerTop />
-      <Section1 isLogin={isLogin} nickname={nickname} onClickShare={handleClickShare} />
-      <Section2 isLogin={isLogin} />
+      <Section1
+        isLogin={isLogin}
+        isApplicationPeriod={isPromo2ApplicationPeriod}
+        isShowWinningPeriod={isShowWinningPeriod}
+        nickname={nickname}
+        onClickShare={handleClickShare}
+      />
+      <Section2 isLogin={isLogin} isApplicationPeriod={isPromo3ApplicationPeriod} />
       <Description />
       <Invitation
         ref={inputRef}
         isLogin={isLogin}
+        isApplicationPeriod={!isAllPromoApplicationEnded}
         myInviteCode={myInviteCode}
         onClickCopy={handleClickCopy}
       />
@@ -142,8 +160,27 @@ const Promo2And3Page = () => {
         isToggleOn={checkSession.data?.data?.result?.marketingYn === 'Y'}
       />
       <Footer />
-      <FixedTop />
-      <FixedBottom onClickShare={handleClickShare} onClickWriteCode={handleClickWriteCode} />
+      <S.FixedTop>
+        <ButtonBase onClick={handleClickBack}>
+          <CloseIcon width={32} height={32} />
+        </ButtonBase>
+      </S.FixedTop>
+      <S.FixedBottom>
+        <EventUBtn
+          buttontype="primaryFilled2"
+          fullWidth
+          onClick={handleClickWriteCode}
+          disabled={isAllPromoApplicationEnded}>
+          추천 코드 입력하기
+        </EventUBtn>
+        <EventUBtn
+          buttontype="primaryFilled"
+          fullWidth
+          onClick={handleClickShare}
+          disabled={isAllPromoApplicationEnded}>
+          친구 초대하기
+        </EventUBtn>
+      </S.FixedBottom>
     </S.Container>
   );
 };

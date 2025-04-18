@@ -4,7 +4,8 @@ import { EventUInput } from 'components';
 import BlackBtn from 'pages/promotion/component/inputs/BlackBtn';
 import usePromotionModal from 'pages/promotion/hook/usePromoModal';
 import { useRegisterInviteCode } from 'queries/useMemberQuery';
-import { forwardRef, useState } from 'react';
+import { forwardRef, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { PostMessageService } from 'services';
 import { snackbarStore } from 'stores';
 
@@ -25,9 +26,28 @@ const ChatIcon = styled('img')(() => ({
 }));
 
 const Card = styled('div')(({ theme }) => ({
+  position: 'relative',
   backgroundColor: theme.palette.white.main,
   borderRadius: 20,
   padding: 20,
+}));
+
+const CardCover = styled('div')(({ theme }) => ({
+  ...theme.typography.heading3B,
+  position: 'absolute',
+  top: 0,
+  left: 0,
+  right: 0,
+  bottom: 0,
+  padding: 20,
+  backgroundColor: `rgba(0, 0, 0, 0.7)`,
+  color: theme.palette.white.main,
+  borderRadius: 20,
+  display: 'flex',
+  flexDirection: 'column',
+  justifyContent: 'center',
+  alignItems: 'center',
+  gap: 10,
 }));
 
 const FieldTitle = styled('div')(({ theme }) => ({
@@ -57,16 +77,23 @@ const FieldInput = styled(EventUInput)(({ theme }) => ({
 interface Props {
   myInviteCode: string;
   isLogin: boolean;
+  isApplicationPeriod: boolean;
   onClickCopy: () => void;
 }
 
 const Invitation = forwardRef<HTMLInputElement, Props>(
-  ({ onClickCopy, myInviteCode, isLogin }, ref) => {
+  ({ onClickCopy, myInviteCode, isLogin, isApplicationPeriod }, ref) => {
     const msgService = new PostMessageService();
-    const [inviteCode, setInviteCode] = useState('');
+    const [searchParams] = useSearchParams();
+    const [inviteCode, setInviteCode] = useState(searchParams.get('cd') || '');
     const { mutateAsync: registerInviteCode } = useRegisterInviteCode();
     const openSnackbar = snackbarStore(state => state.openToSnackbar);
     const { openInviteCodeRegistered } = usePromotionModal(msgService);
+
+    useEffect(() => {
+      const initInviteCode = searchParams.get('cd');
+      initInviteCode && setInviteCode(initInviteCode);
+    }, [searchParams]);
 
     const handleSubmit = () => {
       registerInviteCode(inviteCode).then(res => {
@@ -77,6 +104,10 @@ const Invitation = forwardRef<HTMLInputElement, Props>(
           openSnackbar(errorMsg);
         }
       });
+    };
+
+    const renderCover = () => {
+      return <CardCover>참여 마감</CardCover>;
     };
 
     return (
@@ -102,13 +133,14 @@ const Invitation = forwardRef<HTMLInputElement, Props>(
               disabled={!isLogin}
               maxLength={10}
               onChange={ev => setInviteCode(ev.target.value)}
-              value={inviteCode}
+              value={isLogin ? inviteCode : ''}
               ref={ref}
             />
             <BlackBtn disabled={inviteCode.length < 10} onClick={handleSubmit}>
               확인
             </BlackBtn>
           </div>
+          {!isApplicationPeriod && renderCover()}
         </Card>
       </Container>
     );

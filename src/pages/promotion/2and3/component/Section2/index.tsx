@@ -12,7 +12,6 @@ import BlackBtn from 'pages/promotion/component/inputs/BlackBtn';
 import useSse from 'hooks/useServerSentEvent';
 import { InventoryResponse } from 'types/marketingPromotion';
 import PromotionService from 'services/promotionService';
-import dayjs from 'dayjs';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { PostMessageService } from 'services';
 import usePromotionModal from 'pages/promotion/hook/usePromoModal';
@@ -21,8 +20,9 @@ import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
 
 interface Proos {
   isLogin: boolean;
+  isApplicationPeriod: boolean;
 }
-const Section2 = ({ isLogin }: Proos) => {
+const Section2 = ({ isLogin, isApplicationPeriod }: Proos) => {
   const promotionId = 3;
   const promoService = new PromotionService();
   const msgService = new PostMessageService();
@@ -32,10 +32,6 @@ const Section2 = ({ isLogin }: Proos) => {
   const { openPromotionEnded, openPromo3ApplyInfo, openPromo3ApplySucceed } =
     usePromotionModal(msgService);
   const promotionInfo = useGetPromotionInfo();
-  const isApplicationPeriod = dayjs().isBetween(
-    dayjs.unix(promotionInfo.data?.result?.applyStartDtm || 0),
-    dayjs.unix(promotionInfo.data?.result?.applyEndDtm || 0),
-  );
   const unusedTicket = useGetTicketList({ enabled: isLogin, containUsedTicket: false });
   const { message: inventory } = useSse<InventoryResponse>({
     enabled: true,
@@ -48,9 +44,6 @@ const Section2 = ({ isLogin }: Proos) => {
   const renderBtn = () => {
     if (!isLogin) {
       return <BlackBtn onClick={() => navigate('/loginBridge')}>100% 당첨 경품 받기</BlackBtn>;
-    }
-    if (!isApplicationPeriod) {
-      return <BlackBtn onClick={() => openPromotionEnded()}>100% 당첨 경품 받기</BlackBtn>;
     }
     const unusedTicketCnt = unusedTicket.data?.result?.pagination?.total || 0;
     if (unusedTicketCnt >= 5) {

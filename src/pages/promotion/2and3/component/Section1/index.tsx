@@ -14,10 +14,18 @@ import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
 
 interface Props {
   isLogin: boolean;
+  isApplicationPeriod: boolean;
+  isShowWinningPeriod: boolean;
   nickname: string;
   onClickShare: () => void;
 }
-const Section1 = ({ isLogin, nickname, onClickShare }: Props) => {
+const Section1 = ({
+  isLogin,
+  isApplicationPeriod,
+  isShowWinningPeriod,
+  nickname,
+  onClickShare,
+}: Props) => {
   const promotionId = 2;
   const msgService = new PostMessageService();
   const {
@@ -29,14 +37,6 @@ const Section1 = ({ isLogin, nickname, onClickShare }: Props) => {
   } = usePromotionQuery(promotionId);
   const { mutateAsync: applyPromotion, isPending: isApplicationPending } = useApplyPromotion();
   const promotionInfo = useGetPromotionInfo();
-  const isApplicationPeriod = dayjs().isBetween(
-    dayjs.unix(promotionInfo.data?.result?.applyStartDtm || 0),
-    dayjs.unix(promotionInfo.data?.result?.applyEndDtm || 0),
-  );
-  const isShowWinningPeriod = dayjs().isBetween(
-    dayjs.unix(promotionInfo.data?.result?.showWinningStartDtm || 0),
-    dayjs.unix(promotionInfo.data?.result?.showWinningEndDtm || 0),
-  );
   const winning = useGetWinningList(isLogin);
   const isWinner = winning.data?.result?.pagination.total > 0;
   const unusedTicket = useGetTicketList({ enabled: isLogin, containUsedTicket: false });
@@ -51,9 +51,6 @@ const Section1 = ({ isLogin, nickname, onClickShare }: Props) => {
     }
     if (!isLogin) {
       return navigate('/loginBridge');
-    }
-    if (!isApplicationPeriod) {
-      return openPromotionEnded();
     }
 
     const unusedCount = unusedTicket.data?.result?.pagination?.total || 0;
@@ -81,7 +78,7 @@ const Section1 = ({ isLogin, nickname, onClickShare }: Props) => {
     }
     if (isWinner && isShowWinningPeriod) {
       return (
-        <S.GiftCardCover>
+        <S.CardCover>
           <div>
             {nickname}님
             <br />
@@ -91,17 +88,17 @@ const Section1 = ({ isLogin, nickname, onClickShare }: Props) => {
             {dayjs.unix(promotionInfo.data?.result?.showWinningStartDtm || 0).format('MM/DD')}{' '}
             발송된 당첨 안내 문자메시지를 꼭 확인해주세요
           </EventUTypography>
-        </S.GiftCardCover>
+        </S.CardCover>
       );
     }
 
     return (
-      <S.GiftCardCover>
+      <S.CardCover>
         참여 마감
         <EventUTypography typographyKey="body3M" colorKey="white">
           다음 이벤트를 기대해주세요!
         </EventUTypography>
-      </S.GiftCardCover>
+      </S.CardCover>
     );
   };
 
@@ -165,10 +162,10 @@ const Section1 = ({ isLogin, nickname, onClickShare }: Props) => {
         <S.GiftCard>
           <S.GiftImage src={giftSrc} />
           <PurpleChip>1명</PurpleChip>
-          {renderCover()}
         </S.GiftCard>
         <S.GiftText>백화점 상품권 100만원</S.GiftText>
         <BlackBtn onClick={handleClickApply}>응모하기</BlackBtn>
+        {renderCover()}
       </S.Card>
       <div>
         <S.StatTop>
