@@ -29,6 +29,18 @@ const promotionRoute: CustomRouteObject = {
         isHeader: false,
       },
     },
+    {
+      path: '2and3/:cd',
+      element: <Promotion2And3Page />,
+      routeEvent: {
+        path: '2and3/:cd',
+        title: '',
+        eventType: 'push',
+        direction: 'left',
+        isBottomTab: false,
+        isHeader: false,
+      },
+    },
   ],
 };
 export default promotionRoute;

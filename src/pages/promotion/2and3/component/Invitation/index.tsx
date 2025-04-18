@@ -5,7 +5,7 @@ import BlackBtn from 'pages/promotion/component/inputs/BlackBtn';
 import usePromotionModal from 'pages/promotion/hook/usePromoModal';
 import { useRegisterInviteCode } from 'queries/useMemberQuery';
 import { forwardRef, useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { PostMessageService } from 'services';
 import { snackbarStore } from 'stores';
 
@@ -84,16 +84,16 @@ interface Props {
 const Invitation = forwardRef<HTMLInputElement, Props>(
   ({ onClickCopy, myInviteCode, isLogin, isApplicationPeriod }, ref) => {
     const msgService = new PostMessageService();
-    const [searchParams] = useSearchParams();
-    const [inviteCode, setInviteCode] = useState(searchParams.get('cd') || '');
+    const [inviteCode, setInviteCode] = useState('');
+    const params = useParams();
     const { mutateAsync: registerInviteCode } = useRegisterInviteCode();
     const openSnackbar = snackbarStore(state => state.openToSnackbar);
     const { openInviteCodeRegistered } = usePromotionModal(msgService);
 
     useEffect(() => {
-      const initInviteCode = searchParams.get('cd');
+      const initInviteCode = params.cd;
       initInviteCode && setInviteCode(initInviteCode);
-    }, [searchParams]);
+    }, [params]);
 
     const handleSubmit = () => {
       registerInviteCode(inviteCode).then(res => {
