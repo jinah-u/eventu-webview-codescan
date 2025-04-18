@@ -24,6 +24,7 @@ import { ButtonBase } from '@mui/material';
 const Promo2And3Page = () => {
   const msgService = new PostMessageService();
   const containerRef = useRef<HTMLDivElement>(null);
+  const inviContainerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const checkSession = useCheckSessionWithoutIntercept(true);
@@ -104,7 +105,10 @@ const Promo2And3Page = () => {
 
   const handleClickWriteCode = () => {
     inputRef.current?.focus({ preventScroll: true });
-    containerRef.current?.scrollTo({ top: inputRef.current?.offsetTop - 180, behavior: 'smooth' });
+    containerRef.current?.scrollTo({
+      top: inviContainerRef.current?.offsetTop,
+      behavior: 'smooth',
+    });
   };
 
   const handleClickToggle = async (ev: React.ChangeEvent<HTMLInputElement>) => {
@@ -149,7 +153,8 @@ const Promo2And3Page = () => {
       <Section2 isLogin={isLogin} isApplicationPeriod={isPromo3ApplicationPeriod} />
       <Description />
       <Invitation
-        ref={inputRef}
+        inputRef={inputRef}
+        containerRef={inviContainerRef}
         isLogin={isLogin}
         isApplicationPeriod={!isAllPromoApplicationEnded}
         myInviteCode={myInviteCode}
