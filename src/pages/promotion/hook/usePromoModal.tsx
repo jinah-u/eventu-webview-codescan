@@ -129,7 +129,7 @@ const usePromotionModal = (service: PostMessageService) => {
       const result = await openAlert({
         title: [
           {
-            content: `경품 발송 완료!${canWinningCount > 1 ? `\n받을 수 있는 경품 : ${canWinningCount}개` : ``}`,
+            content: `경품 발송 완료!${canWinningCount > 1 ? `\n(받을 수 있는 경품 : ${canWinningCount}개)` : ``}`,
           },
         ],
         description: [
