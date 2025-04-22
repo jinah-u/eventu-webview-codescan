@@ -103,17 +103,17 @@ const Section1 = ({
   };
 
   const renderUnusedTickets = () => {
-    if (!isLogin) {
-      return (
-        <EventUTypography typographyKey="body1B" colorKey="brand50">
-          ? 장
-        </EventUTypography>
-      );
-    }
     if (!isApplicationPeriod) {
       return (
         <EventUTypography typographyKey="body1B" colorKey="black90">
           - 장
+        </EventUTypography>
+      );
+    }
+    if (!isLogin) {
+      return (
+        <EventUTypography typographyKey="body1B" colorKey="brand50">
+          ? 장
         </EventUTypography>
       );
     }
@@ -125,17 +125,17 @@ const Section1 = ({
   };
 
   const renderApplications = () => {
-    if (!isLogin) {
-      return (
-        <EventUTypography typographyKey="body3M" colorKey="black100">
-          ? 장
-        </EventUTypography>
-      );
-    }
     if (!isApplicationPeriod) {
       return (
         <EventUTypography typographyKey="body3M" colorKey="black100">
           - 장
+        </EventUTypography>
+      );
+    }
+    if (!isLogin) {
+      return (
+        <EventUTypography typographyKey="body3M" colorKey="black100">
+          ? 장
         </EventUTypography>
       );
     }
