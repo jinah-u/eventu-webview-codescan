@@ -144,7 +144,7 @@ const Invitation = ({
             value={isLogin ? inviteCode : ''}
             ref={inputRef}
           />
-          <BlackBtn disabled={inviteCode.length < 10} onClick={handleSubmit}>
+          <BlackBtn disabled={inviteCode.length < 10 || !isLogin} onClick={handleSubmit}>
             확인
           </BlackBtn>
         </div>
