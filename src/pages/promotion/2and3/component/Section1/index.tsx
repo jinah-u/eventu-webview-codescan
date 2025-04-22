@@ -105,7 +105,7 @@ const Section1 = ({
   const renderUnusedTickets = () => {
     if (!isApplicationPeriod) {
       return (
-        <EventUTypography typographyKey="body1B" colorKey="black90">
+        <EventUTypography typographyKey="body1B" colorKey="brand50">
           - 장
         </EventUTypography>
       );
