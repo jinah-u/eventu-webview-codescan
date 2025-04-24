@@ -47,13 +47,17 @@ const usePromotionQuery = (promotionId: number) => {
       },
     });
   };
+  const useCanApplyPromotion = () => {
+    return useMutation({ mutationFn: () => api.canApplyPromotion(promotionId) });
+  };
 
   return {
     useGetPromotionInfo,
     useGetTicketList,
     useGetApplicationList,
-    useApplyPromotion,
     useGetWinningList,
+    useApplyPromotion,
+    useCanApplyPromotion,
   };
 };
 

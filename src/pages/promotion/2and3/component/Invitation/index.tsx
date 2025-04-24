@@ -3,7 +3,10 @@ import chatSrc from 'assets/images/pages/promotion/2and3/ic_chat.png';
 import { EventUInput } from 'components';
 import BlackBtn from 'pages/promotion/component/inputs/BlackBtn';
 import usePromotionModal from 'pages/promotion/hook/usePromoModal';
+import eventUQueryClient from 'queries/eventUQueryClient';
+import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
 import { useRegisterInviteCode } from 'queries/useMemberQuery';
+import usePromotionQuery from 'queries/usePromotionQuery';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { PostMessageService } from 'services';
@@ -96,14 +99,24 @@ const Invitation = ({
   const params = useParams();
   const { mutateAsync: registerInviteCode } = useRegisterInviteCode();
   const openSnackbar = snackbarStore(state => state.openToSnackbar);
-  const { openInviteCodeRegistered } = usePromotionModal(msgService);
+  const { openInviteCodeRegistered, openPromotionEnded } = usePromotionModal(msgService);
+  const promo2Queries = usePromotionQuery(2);
+  const promo3Queries = usePromotionQuery(3);
+  const { mutateAsync: canApplyPromo2 } = promo2Queries.useCanApplyPromotion();
+  const { mutateAsync: canApplyPromo3 } = promo3Queries.useCanApplyPromotion();
 
   useEffect(() => {
     const initInviteCode = params.cd;
     initInviteCode && setInviteCode(initInviteCode);
   }, [params]);
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
+    // 600102: 프로모션 종료 시
+    if ((await canApplyPromo2()).code === '600102' && (await canApplyPromo3()).code === '600102') {
+      await openPromotionEnded();
+      return eventUQueryClient.invalidateQueries({ queryKey: promotionQueryKeys._def });
+    }
+
     registerInviteCode(inviteCode).then(res => {
       if (res.code === '000000') {
         openInviteCodeRegistered();

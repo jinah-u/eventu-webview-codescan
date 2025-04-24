@@ -33,6 +33,10 @@ class PromotionService extends Api {
     return this.post<null, null>(`/${promotionId}/applications?perPage=1`);
   };
 
+  canApplyPromotion = (promotionId: number) => {
+    return this.get<null>(`/${promotionId}/can-apply`);
+  };
+
   getBaseUrl = () => {
     return this.instance.getUri();
   };
