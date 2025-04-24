@@ -71,32 +71,33 @@ const Promo2And3Page = () => {
     const interval = setInterval(() => {
       const promo2Data = promo2.data?.result;
       const promo3Data = promo3.data?.result;
+      let shouldReload = false;
 
-      const shouldReload = (() => {
-        if (isPromo2ApplicationPeriod && promo2Data?.applyStartDtm && promo2Data?.applyEndDtm) {
-          return !dayjs().isBetween(
-            dayjs.unix(promo2Data.applyStartDtm),
-            dayjs.unix(promo2Data.applyEndDtm),
-          );
-        }
-        if (
-          isPromo2ShowWinningPeriod &&
-          promo2Data?.showWinningStartDtm &&
-          promo2Data?.showWinningEndDtm
-        ) {
-          return !dayjs().isBetween(
-            dayjs.unix(promo2Data.showWinningStartDtm),
-            dayjs.unix(promo2Data.showWinningEndDtm),
-          );
-        }
-        if (isPromo3ApplicationPeriod && promo3Data?.applyStartDtm && promo3Data?.applyEndDtm) {
-          return !dayjs().isBetween(
-            dayjs.unix(promo3Data.applyStartDtm),
-            dayjs.unix(promo3Data.applyEndDtm),
-          );
-        }
-      })();
-
+      if (isPromo2ApplicationPeriod && promo2Data?.applyStartDtm && promo2Data?.applyEndDtm) {
+        const isInPeriod = dayjs().isBetween(
+          dayjs.unix(promo2Data.applyStartDtm),
+          dayjs.unix(promo2Data.applyEndDtm),
+        );
+        shouldReload = !isInPeriod;
+      }
+      if (
+        isPromo2ShowWinningPeriod &&
+        promo2Data?.showWinningStartDtm &&
+        promo2Data?.showWinningEndDtm
+      ) {
+        const isInPeriod = dayjs().isBetween(
+          dayjs.unix(promo2Data.showWinningStartDtm),
+          dayjs.unix(promo2Data.showWinningEndDtm),
+        );
+        shouldReload = !isInPeriod;
+      }
+      if (isPromo3ApplicationPeriod && promo3Data?.applyStartDtm && promo3Data?.applyEndDtm) {
+        const isInPeriod = dayjs().isBetween(
+          dayjs.unix(promo3Data.applyStartDtm),
+          dayjs.unix(promo3Data.applyEndDtm),
+        );
+        shouldReload = !isInPeriod;
+      }
       shouldReload && eventUQueryClient.invalidateQueries({ queryKey: promotionQueryKeys._def });
     }, 1000);
 
