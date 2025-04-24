@@ -10,7 +10,7 @@ import DottedProgressBar from 'components/progressBar/DottedProgressBar';
 import usePromotionQuery from 'queries/usePromotionQuery';
 import BlackBtn from 'pages/promotion/component/inputs/BlackBtn';
 import useSse from 'hooks/useServerSentEvent';
-import { InventoryResponse } from 'types/marketingPromotion';
+import { InventoryResponse, PromotionInfoResponse } from 'types/marketingPromotion';
 import PromotionService from 'services/promotionService';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { PostMessageService } from 'services';
@@ -19,19 +19,19 @@ import eventUQueryClient from 'queries/eventUQueryClient';
 import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
 
 interface Proos {
+  promotionInfo?: PromotionInfoResponse;
   isLogin: boolean;
   isApplicationPeriod: boolean;
 }
-const Section2 = ({ isLogin, isApplicationPeriod }: Proos) => {
+const Section2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Proos) => {
   const promotionId = 3;
   const promoService = new PromotionService();
   const msgService = new PostMessageService();
 
-  const { useGetPromotionInfo, useGetTicketList, useGetApplicationList, useApplyPromotion } =
+  const { useGetTicketList, useGetApplicationList, useApplyPromotion } =
     usePromotionQuery(promotionId);
   const { openPromotionEnded, openPromo3ApplyInfo, openPromo3ApplySucceed } =
     usePromotionModal(msgService);
-  const promotionInfo = useGetPromotionInfo();
   const unusedTicket = useGetTicketList({ enabled: isLogin, containUsedTicket: false });
   const { message: inventory } = useSse<InventoryResponse>({
     enabled: true,
@@ -75,9 +75,9 @@ const Section2 = ({ isLogin, isApplicationPeriod }: Proos) => {
 
       const [appCnt, maxAppCnt] = [
         applications.data?.result?.pagination?.total || 0,
-        promotionInfo.data?.result?.maxApplicationCountPerMember || 0,
+        promotionInfo?.maxApplicationCountPerMember || 0,
       ];
-      if (!applications.isLoading && !promotionInfo.isLoading && appCnt >= maxAppCnt) return true;
+      if (promotionInfo && !applications.isLoading && appCnt >= maxAppCnt) return true;
 
       return false;
     })();

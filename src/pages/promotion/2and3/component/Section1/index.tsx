@@ -11,8 +11,10 @@ import usePromotionModal from 'pages/promotion/hook/usePromoModal';
 import { PostMessageService } from 'services';
 import eventUQueryClient from 'queries/eventUQueryClient';
 import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
+import { PromotionInfoResponse } from 'types/marketingPromotion';
 
 interface Props {
+  promotionInfo?: PromotionInfoResponse;
   isLogin: boolean;
   isApplicationPeriod: boolean;
   isShowWinningPeriod: boolean;
@@ -20,6 +22,7 @@ interface Props {
   onClickShare: () => void;
 }
 const Section1 = ({
+  promotionInfo,
   isLogin,
   isApplicationPeriod,
   isShowWinningPeriod,
@@ -28,15 +31,9 @@ const Section1 = ({
 }: Props) => {
   const promotionId = 2;
   const msgService = new PostMessageService();
-  const {
-    useGetPromotionInfo,
-    useGetTicketList,
-    useGetApplicationList,
-    useGetWinningList,
-    useApplyPromotion,
-  } = usePromotionQuery(promotionId);
+  const { useGetTicketList, useGetApplicationList, useGetWinningList, useApplyPromotion } =
+    usePromotionQuery(promotionId);
   const { mutateAsync: applyPromotion, isPending: isApplicationPending } = useApplyPromotion();
-  const promotionInfo = useGetPromotionInfo();
   const winning = useGetWinningList(isLogin);
   const isWinner = winning.data?.result?.pagination.total > 0;
   const unusedTicket = useGetTicketList({ enabled: isLogin, containUsedTicket: false });
@@ -73,7 +70,7 @@ const Section1 = ({
   };
 
   const renderCover = () => {
-    if (promotionInfo.isLoading || isApplicationPeriod) {
+    if (!promotionInfo || isApplicationPeriod) {
       return <></>;
     }
     if (isWinner && isShowWinningPeriod) {
@@ -85,8 +82,8 @@ const Section1 = ({
             <S.GiftTextHighlight>당첨을 축하합니다!</S.GiftTextHighlight>
           </div>
           <EventUTypography typographyKey="body3M" colorKey="white">
-            {dayjs.unix(promotionInfo.data?.result?.showWinningStartDtm || 0).format('MM/DD')}{' '}
-            발송된 당첨 안내 문자메시지를 꼭 확인해주세요
+            {dayjs.unix(promotionInfo?.showWinningStartDtm || 0).format('MM/DD')} 발송된 당첨 안내
+            문자메시지를 꼭 확인해주세요
           </EventUTypography>
         </S.CardCover>
       );

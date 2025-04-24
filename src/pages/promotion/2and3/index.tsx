@@ -1,5 +1,5 @@
 import * as S from './index.style';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import BannerTop from './component/BannerTop';
 import Description from './component/Description';
 import { ReactComponent as CloseIcon } from 'assets/icons/secondary_ico_close.svg';
@@ -20,6 +20,7 @@ import usePromotionModal from '../hook/usePromoModal';
 import eventUQueryClient from 'queries/eventUQueryClient';
 import { EventUBtn } from 'components';
 import { ButtonBase } from '@mui/material';
+import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
 
 const Promo2And3Page = () => {
   const msgService = new PostMessageService();
@@ -38,7 +39,7 @@ const Promo2And3Page = () => {
   const postMessage = usePostMessage(msgService);
 
   /**
-   * promotion1
+   * event1
    */
   const promo2Queries = usePromotionQuery(2);
   const promo2 = promo2Queries.useGetPromotionInfo(isLogin);
@@ -46,13 +47,13 @@ const Promo2And3Page = () => {
     dayjs.unix(promo2.data?.result?.applyStartDtm || 0),
     dayjs.unix(promo2.data?.result?.applyEndDtm || 0),
   );
-  const isShowWinningPeriod = dayjs().isBetween(
+  const isPromo2ShowWinningPeriod = dayjs().isBetween(
     dayjs.unix(promo2.data?.result?.showWinningStartDtm || 0),
     dayjs.unix(promo2.data?.result?.showWinningEndDtm || 0),
   );
 
   /**
-   * promotion2
+   * event2
    */
   const promo3Queries = usePromotionQuery(3);
   const promo3 = promo3Queries.useGetPromotionInfo(isLogin);
@@ -64,6 +65,53 @@ const Promo2And3Page = () => {
   const isAllPromoApplicationEnded = !isPromo2ApplicationPeriod && !isPromo3ApplicationPeriod;
 
   /**
+   * Reload after the period has ended
+   */
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const promo2Data = promo2.data?.result;
+      const promo3Data = promo3.data?.result;
+
+      const shouldReload = (() => {
+        if (isPromo2ApplicationPeriod && promo2Data?.applyStartDtm && promo2Data?.applyEndDtm) {
+          return !dayjs().isBetween(
+            dayjs.unix(promo2Data.applyStartDtm),
+            dayjs.unix(promo2Data.applyEndDtm),
+          );
+        }
+        if (
+          isPromo2ShowWinningPeriod &&
+          promo2Data?.showWinningStartDtm &&
+          promo2Data?.showWinningEndDtm
+        ) {
+          return !dayjs().isBetween(
+            dayjs.unix(promo2Data.showWinningStartDtm),
+            dayjs.unix(promo2Data.showWinningEndDtm),
+          );
+        }
+        if (isPromo3ApplicationPeriod && promo3Data?.applyStartDtm && promo3Data?.applyEndDtm) {
+          return !dayjs().isBetween(
+            dayjs.unix(promo3Data.applyStartDtm),
+            dayjs.unix(promo3Data.applyEndDtm),
+          );
+        }
+      })();
+
+      shouldReload && eventUQueryClient.invalidateQueries({ queryKey: promotionQueryKeys._def });
+    }, 1000);
+
+    return () => {
+      clearInterval(interval);
+    };
+  }, [
+    isPromo2ApplicationPeriod,
+    isPromo2ShowWinningPeriod,
+    isPromo3ApplicationPeriod,
+    promo2,
+    promo3,
+  ]);
+
+  /**
    * invitation code
    */
   const myCode = useGetMyInviteCode(isLogin);
@@ -73,7 +121,7 @@ const Promo2And3Page = () => {
     if (!isLogin) {
       return navigate('/loginBridge');
     }
-    if (!isPromo2ApplicationPeriod && !isPromo3ApplicationPeriod) {
+    if (isAllPromoApplicationEnded) {
       return openPromotionEnded();
     }
 
@@ -85,7 +133,7 @@ const Promo2And3Page = () => {
     if (!isLogin) {
       return navigate('/loginBridge');
     }
-    if (!isPromo2ApplicationPeriod && !isPromo3ApplicationPeriod) {
+    if (isAllPromoApplicationEnded) {
       return openPromotionEnded();
     }
     copyToClipboard(myInviteCode);
@@ -144,13 +192,18 @@ const Promo2And3Page = () => {
     <S.Container ref={containerRef}>
       <BannerTop />
       <Section1
-        isLogin={isLogin}
+        promotionInfo={promo2.data?.result}
         isApplicationPeriod={isPromo2ApplicationPeriod}
-        isShowWinningPeriod={isShowWinningPeriod}
+        isShowWinningPeriod={isPromo2ShowWinningPeriod}
+        isLogin={isLogin}
         nickname={nickname}
         onClickShare={handleClickShare}
       />
-      <Section2 isLogin={isLogin} isApplicationPeriod={isPromo3ApplicationPeriod} />
+      <Section2
+        promotionInfo={promo3.data?.result}
+        isLogin={isLogin}
+        isApplicationPeriod={isPromo3ApplicationPeriod}
+      />
       <Description />
       <Invitation
         inputRef={inputRef}
