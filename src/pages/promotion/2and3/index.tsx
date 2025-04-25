@@ -42,7 +42,7 @@ const Promo2And3Page = () => {
    * event1
    */
   const promo2Queries = usePromotionQuery(2);
-  const promo2 = promo2Queries.useGetPromotionInfo(isLogin);
+  const promo2 = promo2Queries.useGetPromotionInfo();
   const isPromo2ApplicationPeriod = dayjs().isBetween(
     dayjs.unix(promo2.data?.result?.applyStartDtm || 0),
     dayjs.unix(promo2.data?.result?.applyEndDtm || 0),
@@ -56,7 +56,7 @@ const Promo2And3Page = () => {
    * event2
    */
   const promo3Queries = usePromotionQuery(3);
-  const promo3 = promo3Queries.useGetPromotionInfo(isLogin);
+  const promo3 = promo3Queries.useGetPromotionInfo();
   const isPromo3ApplicationPeriod = dayjs().isBetween(
     dayjs.unix(promo3.data?.result?.applyStartDtm || 0),
     dayjs.unix(promo3.data?.result?.applyEndDtm || 0),
