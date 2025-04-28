@@ -2,7 +2,6 @@ import { styled } from '@mui/material';
 
 const BaseChip = styled('span')(() => ({
   borderRadius: 20,
-  maxHeight: 32,
   verticalAlign: 'middle',
 }));
 
@@ -11,7 +10,7 @@ export const YellowChip = styled(BaseChip)(({ theme }) => ({
   fontFamily: 'Gmarket Sans TTF',
   backgroundColor: '#FFF582',
   color: theme.palette.black90.main,
-  padding: '11px 14px',
+  padding: '10px 14px',
 }));
 
 export const RedChip = styled(BaseChip)(({ theme }) => ({
@@ -19,7 +18,7 @@ export const RedChip = styled(BaseChip)(({ theme }) => ({
   fontFamily: 'Gmarket Sans TTF',
   backgroundColor: theme.palette.red.main,
   color: theme.palette.white.main,
-  padding: '9px 10px',
+  padding: '8px 10px',
 }));
 
 export const PurpleChip = styled(BaseChip)(({ theme }) => ({

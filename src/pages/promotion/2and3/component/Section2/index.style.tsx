@@ -14,6 +14,7 @@ export const Title = styled('span')(({ theme }) => ({
   ...theme.typography.heading3B,
   fontFamily: 'Gmarket Sans TTF',
   color: theme.palette.white.main,
+  lineHeight: 1.8,
 }));
 
 export const TitleUnderline = styled('span')(({ theme }) => ({
