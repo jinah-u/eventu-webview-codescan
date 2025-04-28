@@ -13,6 +13,7 @@ export const FixedTop = styled(FixedTopContainer)(({ theme }) => ({
 
 export const FixedBottom = styled(FixedBottomContainer)(({ theme }) => ({
   backgroundColor: theme.palette.white.main,
+  borderTop: `1px solid ${theme.palette.black6.main}`,
   padding: '8px 10px !important',
   display: 'flex',
   alignItems: 'center',

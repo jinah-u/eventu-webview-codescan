@@ -10,6 +10,7 @@ import usePromotionModal from 'pages/promotion/hook/usePromoModal';
 
 const Container = styled(FixedBottomContainer)(({ theme }) => ({
   backgroundColor: theme.palette.white.main,
+  borderTop: `1px solid ${theme.palette.black6.main}`,
   padding: '8px 10px !important',
   display: 'flex',
   alignItems: 'center',
