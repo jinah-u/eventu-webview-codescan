@@ -16,7 +16,7 @@ const Container = styled('div')(({ theme }) => ({
 }));
 
 const TitleTop = styled('span')(({ theme }) => ({
-  ...theme.typography.heading1,
+  ...theme.typography.heading3B,
   fontFamily: 'Gmarket Sans TTF',
 }));
 
