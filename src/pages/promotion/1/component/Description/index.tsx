@@ -12,6 +12,7 @@ const S = {
   Title: styled('div')(({ theme }) => ({
     color: theme.palette.white.main,
     ...theme.typography.heading3B,
+    fontFamily: 'Gmarket Sans TTF',
     padding: '10px 0px 20px 0px',
     textAlign: 'center',
   })),

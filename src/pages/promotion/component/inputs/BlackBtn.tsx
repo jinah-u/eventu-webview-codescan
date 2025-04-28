@@ -5,7 +5,7 @@ const BlackBtn = styled(ButtonBase)(({ theme }) => ({
   backgroundColor: theme.palette.black100.main,
   borderRadius: 16,
   minWidth: 80,
-  padding: '14px 0px',
+  padding: '16px 0px',
   color: theme.palette.white.main,
   fontFamily: 'Gmarket Sans TTF',
   '&:disabled': {

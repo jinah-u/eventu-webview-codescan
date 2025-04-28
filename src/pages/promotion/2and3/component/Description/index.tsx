@@ -44,6 +44,12 @@ const Underline = styled('span')(() => ({
   fontWeight: 700,
 }));
 
+const Footer = styled('div')(({ theme }) => ({
+  ...theme.typography.body3M,
+  color: theme.palette.black90.main,
+  opacity: 0.7,
+}));
+
 const contentData = [
   {
     title: '친구 초대하기',
@@ -105,11 +111,11 @@ const Description = () => {
         ))}
       </div>
       <div style={{ textAlign: 'center' }}>
-        <EventUTypography typographyKey="body3M">
+        <Footer>
           응모권은 친구가 내 추천 코드를 입력하면 자동 발급되며
           <br />
           ‘응모하기’, ‘경품 받기’ 버튼을 통해 이벤트에 참여할 수 있어요
-        </EventUTypography>
+        </Footer>
       </div>
     </Container>
   );

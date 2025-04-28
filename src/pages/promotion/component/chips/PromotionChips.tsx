@@ -11,7 +11,7 @@ export const YellowChip = styled(BaseChip)(({ theme }) => ({
   fontFamily: 'Gmarket Sans TTF',
   backgroundColor: '#FFF582',
   color: theme.palette.black90.main,
-  padding: '4px 14px',
+  padding: '6px 14px',
 }));
 
 export const RedChip = styled(BaseChip)(({ theme }) => ({
@@ -19,7 +19,7 @@ export const RedChip = styled(BaseChip)(({ theme }) => ({
   fontFamily: 'Gmarket Sans TTF',
   backgroundColor: theme.palette.red.main,
   color: theme.palette.white.main,
-  padding: '2px 10px',
+  padding: '4px 10px',
 }));
 
 export const PurpleChip = styled(BaseChip)(({ theme }) => ({
