@@ -1,4 +1,5 @@
 import { styled } from '@mui/material';
+import { EventUBtn } from 'components';
 import { FixedBottomContainer, FixedTopContainer } from 'components/containers/FixedContainer';
 
 export const Container = styled('div')(({ theme }) => ({
@@ -18,4 +19,10 @@ export const FixedBottom = styled(FixedBottomContainer)(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
   gap: 4,
+}));
+
+export const CustomEventUBtn = styled(EventUBtn)(({ theme }) => ({
+  [theme.breakpoints.down(320 + 1)]: {
+    fontSize: 14,
+  },
 }));

@@ -18,7 +18,6 @@ import usePromotionQuery from 'queries/usePromotionQuery';
 import dayjs from 'dayjs';
 import usePromotionModal from '../hook/usePromoModal';
 import eventUQueryClient from 'queries/eventUQueryClient';
-import { EventUBtn } from 'components';
 import { ButtonBase } from '@mui/material';
 import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
 
@@ -225,20 +224,20 @@ const Promo2And3Page = () => {
         </ButtonBase>
       </S.FixedTop>
       <S.FixedBottom>
-        <EventUBtn
+        <S.CustomEventUBtn
           buttontype="primaryFilled2"
           fullWidth
           onClick={handleClickWriteCode}
           disabled={isAllPromoApplicationEnded}>
           추천 코드 입력하기
-        </EventUBtn>
-        <EventUBtn
+        </S.CustomEventUBtn>
+        <S.CustomEventUBtn
           buttontype="primaryFilled"
           fullWidth
           onClick={handleClickShare}
           disabled={isAllPromoApplicationEnded}>
           친구 초대하기
-        </EventUBtn>
+        </S.CustomEventUBtn>
       </S.FixedBottom>
     </S.Container>
   );
