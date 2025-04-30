@@ -17,14 +17,26 @@ const S = {
       -moz-user-select: text;
       -ms-user-select: text;
     `,
+    HintWrap: styled('div')`
+      margin: 0 20px !important;
+      border-radius: 12px;
+      background: ${({ theme }) => theme.palette.black4.main};
+    `,
+    UrlWrap: styled('span')`
+      text-decoration: underline;
+      cursor: pointer;
+      display: inline; // inline 디스플레이 확보
+      white-space: normal;
+      color: ${({ theme }) => theme.palette.brand50.main};
+    `,
     ContentLine1: styled(Container)`
       white-space: pre-wrap;
       word-break: break-word;
       padding: 0 20px !important;
     `,
     ContentLine2: styled(Container)`
+      padding: 16px 20px !important;
       word-break: break-word;
-      padding: 0 20px !important;
     `,
     ContentLine3: styled(Container)`
       display: flex;
@@ -105,20 +117,12 @@ const Content = ({ eventDetail }: ContentProps) => {
       // URL을 클릭 가능한 요소로 추가
       const url = match[0];
       elements.push(
-        <span
+        <S.Containers.UrlWrap
           key={`url-${match.index}`}
           role="button"
-          onClick={() => clickUrl(url)}
-          // TODO style check
-          style={{
-            color: '#0066cc',
-            textDecoration: 'underline',
-            cursor: 'pointer',
-            display: 'inline', // inline 디스플레이 확보
-            whiteSpace: 'normal', // URL 내부에서는 줄바꿈 허용 (필요시)
-          }}>
+          onClick={() => clickUrl(url)}>
           {url}
-        </span>,
+        </S.Containers.UrlWrap>,
       );
 
       lastIndex = match.index + url.length;
@@ -139,18 +143,20 @@ const Content = ({ eventDetail }: ContentProps) => {
 
   return (
     <S.Containers.Content>
+      {!!eventDetail.data.eventHint && (
+        <S.Containers.HintWrap>
+          <S.Containers.ContentLine2>
+            <EventUTypography typographyKey="body1" colorKey="black60">
+              [TIP] {eventDetail.data.eventHint}
+            </EventUTypography>
+          </S.Containers.ContentLine2>
+        </S.Containers.HintWrap>
+      )}
       <S.Containers.ContentLine1>
         <EventUTypography typographyKey="body1" colorKey="black90">
           {LinkifyText(eventDetail.data.eventContent)}
         </EventUTypography>
       </S.Containers.ContentLine1>
-      {!!eventDetail.data.eventHint && (
-        <S.Containers.ContentLine2>
-          <EventUTypography typographyKey="body1" colorKey="black90">
-            {eventDetail.data.eventHint}
-          </EventUTypography>
-        </S.Containers.ContentLine2>
-      )}
       <S.Containers.ContentLine3>
         {applyPlatform && (
           <S.Platform.Wrapper>
