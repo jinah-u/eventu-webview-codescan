@@ -83,6 +83,10 @@ const usePostMessage = (service: PostMessageService) => {
     return createDeferredMessage<Message.GetAdidEvent>();
   };
 
+  const showAnimation = (url: string) => {
+    service.postMessage({ type: 'show-animation', payload: { url } });
+  };
+
   return {
     route,
     modal,
@@ -100,6 +104,7 @@ const usePostMessage = (service: PostMessageService) => {
     updateServicePush,
     updateMarketingPush,
     getAdid,
+    showAnimation,
   };
 };
 export default usePostMessage;

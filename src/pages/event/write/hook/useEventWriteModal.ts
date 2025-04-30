@@ -184,6 +184,50 @@ const useDetailFormModal = (service: PostMessageService) => {
     }
   };
 
+  const openFirstEventWrite = async () => {
+    if (service.isWebView) {
+      const result = await openConfirm({
+        title: [{ content: '처음 이벤트를 등록하시는군요?' }],
+        imgUrl: `${process.env.REACT_APP_IMG_URL}/event/gif/coin2.gif`, // TODO
+        description: [
+          {
+            content: '감사의 선물로\n2배 더 적립해 드려요',
+            highlightWord: '2배',
+            highlightColor: eventUColor.brand50,
+          },
+        ],
+        btns: [{ title: '확인', btnType: 'primaryFilled' }],
+      });
+
+      return result === 'pressConfirm';
+    } else {
+      window.alert('처음 이벤트를 등록하시는군요?\n감사의 선물로 2배 더 적립해 드려요');
+      return true;
+    }
+  };
+
+  const openWeekendEventWrite = async () => {
+    if (service.isWebView) {
+      const result = await openConfirm({
+        title: [{ content: '주말에도 이벤트유와 함께!' }],
+        imgUrl: `${process.env.REACT_APP_IMG_URL}/event/gif/coin2.gif`, // TODO
+        description: [
+          {
+            content: '50P 추가 적립해 드려요',
+            highlightWord: '50P',
+            highlightColor: eventUColor.brand50,
+          },
+        ],
+        btns: [{ title: '확인', btnType: 'primaryFilled' }],
+      });
+
+      return result === 'pressConfirm';
+    } else {
+      window.alert('처음 이벤트를 등록하시는군요?\n감사의 선물로 2배 더 적립해 드려요');
+      return true;
+    }
+  };
+
   return {
     openSelectEventApplyTypeId,
     openDatePicker,
@@ -193,6 +237,8 @@ const useDetailFormModal = (service: PostMessageService) => {
     openConfirmModify,
     openAlertModifyComplete,
     openAlertError,
+    openFirstEventWrite,
+    openWeekendEventWrite,
   };
 };
 export default useDetailFormModal;

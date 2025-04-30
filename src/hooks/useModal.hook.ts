@@ -27,12 +27,13 @@ const useModal = (service: PostMessageService) => {
     });
     return result.payload.value ?? 'none';
   };
-  const openConfirm = async ({ title, description, btns }: Modal.AlertModalData) => {
+  const openConfirm = async ({ title, description, btns, imgUrl }: Modal.AlertModalData) => {
     const result = await modal({
       modalType: 'confirm',
       title,
       description,
       btns,
+      imgUrl,
     });
     return result.payload.value ?? 'none';
   };

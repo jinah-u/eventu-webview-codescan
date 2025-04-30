@@ -86,7 +86,8 @@ namespace Modal {
     btnType: Button.EventUButtonType;
     title: string;
   }
-  export type AlertModalData = Required<Pick<ModalData, 'title' | 'description' | 'btns'>>;
+  export type AlertModalData = Required<Pick<ModalData, 'title' | 'description' | 'btns'>> &
+    Pick<ModalData, 'imgUrl'>;
   export type SelectModalData = Pick<ModalData, 'selectOptions' | 'selectedOption'>;
   export type EventModalData = Pick<ModalData, 'title' | 'description' | 'url'>;
   export type ExitModalData = Pick<ModalData, 'title' | 'description' | 'btns'>;
