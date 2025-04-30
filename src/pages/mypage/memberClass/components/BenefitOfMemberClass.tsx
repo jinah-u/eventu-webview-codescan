@@ -91,7 +91,7 @@ const BenefitOfMemberClass = ({ informationOfMemberClass }: BenefitOfMemberClass
         <S.ContentsBox>
           <S.BenefitOfMemberClassTitle>적용혜택</S.BenefitOfMemberClassTitle>
           <S.ContentTitle>
-            <span>이벤트 글쓰기 포인트 적립</span>
+            <span>이벤트 등록 포인트 적립</span>
             <span className={'multiple'}>
               x
               {multipleToString(
