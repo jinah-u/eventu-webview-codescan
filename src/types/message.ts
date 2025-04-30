@@ -55,7 +55,9 @@ namespace Message {
     | 'check-permission'
     | 'open-native-setting'
     | 'open-offerwall'
-    | 'get-adid';
+    | 'get-adid'
+    | 'show-animation'
+    | 'squeeze-page';
 
   export interface InitEvent {
     webViewHeight: number;
@@ -154,6 +156,9 @@ namespace Message {
   export interface MessageProps {
     resolveMessage: (messageData: MessageData<any>) => void;
     rejectMessage: () => void;
+  }
+  export interface ShowAnimationEvent {
+    url: string;
   }
 }
 export default Message;
