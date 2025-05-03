@@ -1,19 +1,25 @@
-import EndlineEventBanner from './component/EndlineEventBanner';
 import EventMenu from './component/EventMenu';
 import EventTabBanner from 'components/banners/EventTabBanner';
 import * as S from './Event.style';
-import useEventModal from './hook/useEventModal';
 import { PostMessageService } from 'services';
-import { useTempSave } from 'hooks/useTempSave.hook';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import { parserUtils } from 'utils';
-import WritingEventMenu from './component/WritingEventMenu';
 import { usePostMessage } from 'hooks';
-import React from 'react';
+import React, { useState } from 'react';
+import EventUTypography from 'components/typography/EventUTypography';
+import point from 'assets/images/pages/event/img_100p_label.png';
+import live from 'assets/icons/ico_live.png';
+import Tooltip from 'components/tooltips/Tooltip';
+import { eventUColor } from 'constants/colors';
+import { useCheckSessionWithoutIntercept } from 'queries/useMemberQuery';
+import useEventQuery from 'queries/useEventQuery';
+import { Search } from 'types';
+import { SearchService } from 'services/searchService';
+import { useQuery } from '@tanstack/react-query';
 
 const EventPage = () => {
   const msgService = new PostMessageService();
   const { logAnalyticsEvent } = usePostMessage(msgService);
+  const { data: bonusPoint } = useEventQuery.useCheckBonusPointQuery(false);
 
   //firebase analytics 이벤트탭 페이지 도달시
   React.useEffect(() => {
@@ -21,64 +27,158 @@ const EventPage = () => {
   }, []);
 
   const navigate = useCustomNavigate();
-  const tempSave = useTempSave(msgService);
-  const { openConfirmTempSave } = useEventModal(msgService);
 
   const goEndline = () => navigate('/event/endline');
   const goBrandPrize = () => navigate('/event/brand-prize');
   const goApplyType = () => navigate('/event/apply-type');
   const goEventHub = () => navigate('/eventHub');
   const goEventWrite = async () => {
-    const tempSaveData = await tempSave.get();
-    if (!tempSaveData) {
-      navigate('/event/0/write/apply-url');
-      return;
-    }
+    navigate('/event/write/entry');
+  };
 
-    // 임시 저장 데이터를 사용하시겠습니까?
-    const actionName = await openConfirmTempSave();
-    if (actionName === 'pressConfirm') {
-      navigate(`/event/0/write/apply-url?initValues=${parserUtils.encode(tempSaveData.value)}`);
-    } else if (actionName === 'pressCancel') {
-      await tempSave.clear();
-      navigate('/event/0/write/apply-url');
+  const [timestamp] = useState<number>(Date.now());
+  const searchService = new SearchService();
+
+  const searchKindsOfEvents = async (pageParam: number) => {
+    const searchOptions: Search.SearchOptions = {
+      index: 'event',
+      queryType: 'kindsOfEvent',
+      resultColumn: [
+        'event_id',
+        'event_nm',
+        'apply_type_id',
+        'apply_type_nm',
+        'apply_platform_id',
+        'apply_platform_nm',
+        'event_start_dt',
+        'event_end_dt',
+        'keyword_ids',
+        'keyword_nms',
+        'thumbnail_img_url',
+        'total_apply_member_cnt',
+      ],
+      timestamp: timestamp,
+      applyTypeId: 0,
+    };
+    const start = pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10;
+    return searchService.getInfinitySearchResults({
+      ...searchOptions,
+      start: start,
+      size: pageParam === 1 ? 20 : start === 9990 ? 9 : 10,
+    });
+  };
+
+  const { data: applyTypeEventsCount } = useQuery({
+    queryKey: ['eventCounts', 'applyType'],
+    queryFn: async () => {
+      const res = await searchKindsOfEvents(1);
+      return res.total.value;
+    },
+    staleTime: 1000 * 60 * 5,
+  });
+
+  const checkSession = useCheckSessionWithoutIntercept(true);
+  const isLogin = !checkSession.isLoading && !checkSession.isError;
+
+  const isWeekend = () => {
+    const checkDate = new Date();
+    const day = checkDate.getDay();
+    // 0(일요일)이나 6(토요일)이면 주말
+    return day === 0 || day === 6;
+  };
+
+  const renderTooltip = () => {
+    if (!isLogin) {
+      return (
+        <Tooltip
+          message="처음이라면 2배 적립"
+          tooltipType="event-write-tooltip-not-login"
+          padding="13px 10px"
+          backgroundColor={eventUColor.black100}
+          top="-38px"
+          right="20px"
+        />
+      );
+    }
+    if (bonusPoint?.firstWrite) {
+      return (
+        <Tooltip
+          message="처음이라면 2배 적립"
+          tooltipType="event-write-tooltip-login"
+          padding="13px 10px"
+          backgroundColor={eventUColor.black100}
+          top="-38px"
+          right="20px"
+        />
+      );
+    }
+    if (isWeekend()) {
+      return (
+        <Tooltip
+          message="주말은 50P 추가 적립"
+          tooltipType="event-write-tooltip"
+          padding="13px 10px"
+          backgroundColor={eventUColor.black100}
+          top="-38px"
+          right="20px"
+        />
+      );
     }
   };
 
   return (
-    <S.Container>
-      <S.List>
-        <EndlineEventBanner onClickButton={goEndline} />
-        <WritingEventMenu
-          title={'이벤트 글쓰기'}
-          subTitle={'이벤트 공유하고 포인트도 받고!'}
-          icon={<S.WriteIcon />}
-          onClick={goEventWrite}
-        />
-        <S.MenuList>
-          <EventMenu
-            subTitle={'원하는 경품이 있으신가요?'}
-            title={'경품별 이벤트'}
-            icon={<S.GiftIcon />}
-            onClick={goBrandPrize}
-          />
-          <EventMenu
-            subTitle={'빠른 참여를 원하시나요?'}
-            title={'유형별 이벤트'}
-            icon={<S.HandIcon />}
-            onClick={goApplyType}
-          />
-          {/*TODO 아이콘 변경*/}
-          <EventMenu
-            subTitle="앱 전용 이벤트는 여기서!"
-            title="이벤트U 모아보기"
-            icon={<S.HandIcon />}
-            onClick={goEventHub}
-          />
-        </S.MenuList>
-        <EventTabBanner />
-      </S.List>
-    </S.Container>
+    <>
+      <EventTabBanner />
+      <S.EventHeader>
+        <img src={live} alt="live" style={{ width: 41 }} />
+        <EventUTypography typographyKey="body2M">
+          지금 참여 가능한 이벤트 {Math.min(applyTypeEventsCount, 9999) || 0}건
+        </EventUTypography>
+      </S.EventHeader>
+      <S.Divider />
+
+      <S.Container>
+        <EventUTypography typographyKey="subHeadingB">이벤트 참여</EventUTypography>
+        <S.List>
+          <S.MenuList>
+            <EventMenu
+              title="마감임박 이벤트"
+              subTitle="놓치면 끝! 지금 바로 참여"
+              icon={<S.FireIcon />}
+              onClick={goEndline}
+            />
+            <EventMenu
+              title="경품별 이벤트"
+              subTitle="원하는 경품이 있으신가요?"
+              icon={<S.GiftIcon />}
+              onClick={goBrandPrize}
+            />
+            <EventMenu
+              title="유형별 이벤트"
+              subTitle="빠른 참여를 원하시나요?"
+              icon={<S.HandIcon />}
+              onClick={goApplyType}
+            />
+            <EventMenu
+              title="이벤트U 모아보기"
+              subTitle="앱 전용 이벤트는 여기서!"
+              icon={<S.EventBoxIcon />}
+              onClick={goEventHub}
+            />
+          </S.MenuList>
+        </S.List>
+      </S.Container>
+      <S.EventWriteContainer onClick={goEventWrite}>
+        {renderTooltip()}
+        <S.IconWithText>
+          <S.WriteIcon />
+          <EventUTypography typographyKey="subHeadingB" colorKey="white">
+            이벤트 등록하기
+          </EventUTypography>
+        </S.IconWithText>
+        <img src={point} alt="point" width={115} height={32} />
+      </S.EventWriteContainer>
+    </>
   );
 };
 

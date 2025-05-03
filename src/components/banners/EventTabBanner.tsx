@@ -4,7 +4,7 @@ import { useCheckSessionWithoutIntercept } from '../../queries/useMemberQuery';
 import { useGetBanner } from '../../queries/useBannerrQuery';
 
 const style: CSSProperties = {
-  borderRadius: 20,
+  // borderRadius: 20,
   overflow: 'hidden',
   isolation: 'isolate', // for ios
 };
