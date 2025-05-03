@@ -105,6 +105,7 @@ const EventPage = () => {
         <Tooltip
           message="처음이라면 2배 적립"
           tooltipType="event-write-tooltip-login"
+          expireType="oneTime"
           padding="13px 10px"
           backgroundColor={eventUColor.black100}
           top="-38px"
