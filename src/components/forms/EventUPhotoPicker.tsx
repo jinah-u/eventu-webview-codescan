@@ -1,15 +1,18 @@
 import { Skeleton, styled } from '@mui/material';
-import { ReactComponent as AddIcon } from 'assets/icons/ico_add.svg';
+// import { ReactComponent as AddIcon } from 'assets/icons/ico_add.svg';
 import { ReactComponent as CancelIcon } from 'assets/icons/ico_cancel.svg';
+import { ReactComponent as UploadIcon } from 'assets/icons/ico_img.svg';
 import { forwardRef } from 'react';
 import { EventUPhotoPickerProps } from './fromType';
 import EventUTypography from 'components/typography/EventUTypography';
+// import { eventUTransparent } from 'constants/colors';
 
 const S = {
   PhotoPickerContainer: styled('div')<EventUPhotoPickerProps>`
-    height: 144px;
+    height: 320px;
     border: 1px solid ${props => props.theme.palette.black20.main};
     ${props => props.error && `border: 1px solid ${props.theme.palette.red.main};`}
+    background-color: ${props => props.theme.palette.black2.main};
     border-radius: 16px;
     overflow: hidden;
     isolation: isolate;
@@ -38,13 +41,17 @@ const S = {
   `,
   DescContainer: styled('label')`
     display: flex;
+    flex-direction: column;
     height: 100%;
+    gap: 6px;
     text-align: center;
     align-items: center;
     justify-content: center;
   `,
-  AddIcon: styled(AddIcon)`
-    fill: ${({ theme }) => theme.palette.black40.main};
+  UploadIcon: styled(UploadIcon)`
+    & path {
+      fill: ${({ theme }) => theme.palette.black40.main};
+    }
   `,
 };
 
@@ -68,9 +75,9 @@ const EventUPhotoPicker = forwardRef<HTMLDivElement, EventUPhotoPickerProps>(
           )}
           {!isLoading && !value && (
             <S.DescContainer>
-              <EventUTypography typographyKey="body1" colorKey="black40">
-                <S.AddIcon />
-                <div>이미지 등록하기</div>
+              <S.UploadIcon />
+              <EventUTypography typographyKey="body2" colorKey="black40">
+                <div>이미지 업로드</div>
               </EventUTypography>
             </S.DescContainer>
           )}

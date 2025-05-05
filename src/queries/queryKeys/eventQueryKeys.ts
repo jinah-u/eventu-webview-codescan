@@ -33,6 +33,10 @@ const eventQueryKeys = createQueryKeys('event', {
     queryKey: ['event', 'getIsReport', eventId],
     queryFn: async () => await eventService.requestGetIsReport(eventId),
   }),
+  getBonusPointCheck: () => ({
+    queryKey: ['event', 'getBonusPointCheck'],
+    queryFn: async () => await eventService.checkBonusPoint(),
+  }),
 });
 
 export default eventQueryKeys;

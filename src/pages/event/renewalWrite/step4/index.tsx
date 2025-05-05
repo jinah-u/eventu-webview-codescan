@@ -1,0 +1,270 @@
+import EventUTypography from '../../../../components/typography/EventUTypography';
+import { Controller, SubmitHandler, useForm } from 'react-hook-form';
+import { EventUBtn, EventUField, EventUInput, EventUTextarea } from '../../../../components';
+import { Event } from '../../../../types';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { detailFormDefaultValues as defaultValues } from '../../../../constants/eventWrite';
+import { banWordApiSchema, eventWriteStep4Schema } from '../schema';
+import {
+  ChipTextWrap,
+  FooterContainer,
+  StepProgressBar,
+  TitleContainer,
+} from '../event.write.style';
+import { useParams } from 'react-router-dom';
+import useDetailFormModal from '../hook/useEventWriteModal';
+import { PostMessageService } from '../../../../services';
+import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
+import EventUChip from '../../../../components/chips/EventUChip';
+import { ValidationError } from 'yup';
+import { Box } from '@mui/material';
+import styled from '@emotion/styled';
+import { useEffect, useMemo } from 'react';
+import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
+import { useTempSave } from 'hooks/useTempSave.hook';
+import useEventQuery from 'queries/useEventQuery';
+import { snackbarStore } from 'stores';
+
+const InputContainer = styled(Box)`
+  padding: 0 20px;
+`;
+
+const msgService = new PostMessageService();
+
+const EventWriteStep4 = () => {
+  const navigate = useCustomNavigate();
+  const pathParams = useParams();
+  const tempSave = useTempSave(msgService);
+  const initValues = useMemo(() => (window as any).__eventuLocationState__ || {}, []);
+
+  const { openConfirmRegister, openConfirmModify, openAlertError } = useDetailFormModal(msgService);
+
+  const { openToSnackbar } = snackbarStore();
+
+  const eventId = Number(pathParams.eventId) || 0;
+  const isNew = eventId === 0;
+
+  const { data: bonusPoint } = useEventQuery.useCheckBonusPointQuery();
+  const registerEvent = useEventQuery.useRegisterEventQuery();
+  const modifyEvent = useEventQuery.useModifyEventQuery();
+
+  const { control, handleSubmit, watch, setError, clearErrors } =
+    useForm<Event.WriteRenewal.EventWriteStep4>({
+      resolver: yupResolver(eventWriteStep4Schema),
+      mode: 'onSubmit',
+      reValidateMode: 'onSubmit',
+      defaultValues: initValues ? { ...defaultValues, ...initValues } : { ...defaultValues },
+      shouldFocusError: false,
+    });
+
+  const curFormValues = watch();
+  const eventContentValue = watch('eventContent');
+
+  const isButtonEnabled = eventContentValue?.trim().length >= 10;
+
+  const onFormValid: SubmitHandler<Event.WriteRenewal.EventWriteStep4> = async submitValues => {
+    let fieldName: keyof Event.WriteRenewal.EventWriteStep4 | null;
+
+    // 서버 유효성 검증
+    try {
+      await banWordApiSchema.validate(submitValues['eventContent']);
+    } catch (error) {
+      if (!(error instanceof ValidationError)) {
+        throw error;
+      }
+
+      fieldName = 'eventContent';
+
+      if (error.type === 'network-error') {
+        console.error('Network error during validation:', error);
+        return;
+      } else {
+        setError(fieldName, { type: error.type, message: error.message });
+      }
+      return onFormInvalid({ [fieldName]: fieldName });
+    }
+
+    // TODO 수정
+    const state = (window as any)
+      .__eventuLocationState__ as Event.WriteRenewal.EventWriteFormValues;
+
+    const eventData = {
+      eventApplyPlatformId: state.eventApplyPlatformId,
+      eventHost: state.eventHost,
+      isGuidelineChecked: state.isGuidelineChecked,
+      eventApplyUrl: state.eventApplyUrl,
+      eventNm: state.eventNm,
+      eventApplyTypeId: state.eventApplyTypeId,
+      eventContent: submitValues.eventContent,
+      eventHint: submitValues.eventHint,
+      eventDtRange: {
+        eventStartDt: state.eventDtRange.eventStartDt,
+        eventEndDt: state.eventDtRange.eventEndDt,
+      },
+      eventAnnouncementDt: state.eventAnnouncementDt,
+      keywordList: state.keywordList,
+    };
+
+    // 등록
+    if (isNew) {
+      const isConfirm = await openConfirmRegister();
+      isConfirm &&
+        registerEvent
+          .mutateAsync({ formValues: eventData })
+          .then(async result => {
+            await tempSave.clear();
+            handleNextPage(result.eventId);
+          })
+          .catch(ex => {
+            openAlertError(ex.message);
+          });
+    }
+    // 수정
+    else {
+      const isConfirm = await openConfirmModify();
+      isConfirm &&
+        msgService.postMessage({
+          type: 'squeeze-page',
+          payload: { startUri: `/event/${eventId}`, endUri: `/event/${eventId}/modify/step3` },
+        });
+
+      isConfirm &&
+        modifyEvent
+          .mutateAsync({ eventId, formValues: eventData })
+          .then(async () => {
+            // setTimeout(() => navigate(-1), 100);
+            handleNextPage(eventId);
+          })
+          .catch(async ex => {
+            openAlertError(ex.message);
+          });
+    }
+  };
+
+  const onFormInvalid = (invalidFields: unknown) => {
+    const firstFieldName = Object.keys(
+      invalidFields as object,
+    )[0] as keyof Event.WriteRenewal.EventWriteFormValues;
+    const firstField = document.getElementsByName(firstFieldName)[0];
+    firstField && firstField.scrollIntoView({ block: 'center' });
+  };
+
+  const handleNextPage = (eventId: number) => {
+    if (isNew) {
+      if (bonusPoint?.firstWrite) {
+        navigate(`/event/${eventId}/write/end/first`);
+      } else if (bonusPoint.weekend) {
+        navigate(`/event/${eventId}/write/end/weekend`);
+      } else {
+        navigate(`/event/${eventId}/write/end/default`);
+      }
+    } else {
+      navigate(`/event/${eventId}`, { replace: true });
+    }
+  };
+
+  // TODO 공통
+  useObjectChangeObserver(curFormValues, ({ changedFieldName }) => {
+    // 필드 변경 시 해당 필드의 에러 제거
+    clearErrors(changedFieldName as keyof Event.WriteRenewal.EventWriteStep4);
+  });
+
+  // 임시 저장
+  useEffect(() => {
+    const onReceiveTempSave = async () => {
+      const result = await tempSave.set({
+        ...initValues,
+        ...(curFormValues as Event.WriteRenewal.EventWriteStep4),
+        step: 4,
+      });
+      !!result
+        ? openToSnackbar('임시 저장이 완료되었어요')
+        : openToSnackbar('잠시 후 다시 시도해주세요');
+    };
+
+    window.addEventListener('temp-save', onReceiveTempSave);
+    return () => window.removeEventListener('temp-save', onReceiveTempSave);
+  }, [curFormValues, tempSave, openToSnackbar]);
+
+  const renderButton = () => {
+    return isNew ? (
+      <EventUBtn buttontype="primaryFilled" type="submit" disabled={!isButtonEnabled} fullWidth>
+        완료
+      </EventUBtn>
+    ) : (
+      <>
+        <EventUBtn buttontype="primaryFilled2" fullWidth>
+          이전
+        </EventUBtn>
+        <EventUBtn buttontype="primaryFilled" type="submit" disabled={!isButtonEnabled} fullWidth>
+          완료
+        </EventUBtn>
+      </>
+    );
+  };
+
+  return (
+    <form onSubmit={handleSubmit(onFormValid, onFormInvalid)}>
+      <TitleContainer>
+        <EventUTypography typographyKey="subHeadingB">
+          이벤트에 대한 설명이 있나요?
+        </EventUTypography>
+        <ChipTextWrap>
+          <EventUChip chiptype="filled4" label="참여방법/정답" />
+          <EventUTypography typographyKey="subHeadingB">이 있다면</EventUTypography>
+        </ChipTextWrap>
+        <ChipTextWrap>
+          <EventUTypography typographyKey="subHeadingB">입력해 주세요</EventUTypography>
+          <EventUChip chiptype="outlinedPoint" label="+20P" />
+        </ChipTextWrap>
+      </TitleContainer>
+      <InputContainer>
+        <Controller
+          name="eventHint"
+          control={control}
+          render={({ field, fieldState: { error } }) => (
+            <EventUField light descLeft={error?.message} error={!!error}>
+              <EventUInput
+                {...field}
+                placeholder="정답을 입력해 주세요 (선택 사항)"
+                error={!!error}
+                maxLength={30}
+              />
+            </EventUField>
+          )}
+        />
+        <Controller
+          name="eventContent"
+          control={control}
+          render={({ field: { value, ...field }, fieldState: { error } }) => (
+            <EventUField
+              light
+              descLeft={error?.message}
+              error={!!error}
+              descRight={`${value ? value.length : 0}/${300}`}>
+              <EventUTextarea
+                {...field}
+                placeholder={`이벤트 설명/참여 방법을 간단하게 입력해 주세요. 텍스트 복사/붙여넣기도 가능해요!\n\n잘못된 허위 정보, 게시글 정책의 위반되는 내용의 게시글은 제한될 수 있어요.`}
+                minRows={12}
+                value={value}
+                error={!!error}
+                maxLength={300}
+                onFocus={() => {
+                  // setIsFocusingEventContent(true);
+                }}
+                onBlur={() => {
+                  // setIsFocusingEventContent(false);
+                  field.onBlur();
+                }}
+              />
+            </EventUField>
+          )}
+        />
+      </InputContainer>
+      <StepProgressBar variant="determinate" value={100} />
+      <FooterContainer>{renderButton()}</FooterContainer>
+    </form>
+  );
+};
+
+export default EventWriteStep4;

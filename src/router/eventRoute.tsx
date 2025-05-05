@@ -15,6 +15,16 @@ import {
 } from 'pages';
 
 import { CustomRouteObject } from './rootRouter';
+import EventWriteEntry from '../pages/event/renewalWrite/entry';
+import EventWritePlatform from '../pages/event/renewalWrite/platform';
+import EventWriteHost from '../pages/event/renewalWrite/host';
+import EventWriteTerms from 'pages/event/renewalWrite/terms';
+import CalendarApp from '../pages/event/renewalWrite/calendar';
+import EventWriteStep1 from '../pages/event/renewalWrite/step1';
+import EventWriteStep2 from '../pages/event/renewalWrite/step2';
+import EventWriteStep3 from '../pages/event/renewalWrite/step3';
+import EventWriteStep4 from '../pages/event/renewalWrite/step4';
+import EventWriteEnd from '../pages/event/renewalWrite/end';
 
 const eventRoute: CustomRouteObject = {
   path: 'event',
@@ -38,6 +48,191 @@ const eventRoute: CustomRouteObject = {
       element: <EventDetail />,
       routeEvent: {
         path: '/event/:eventId',
+        eventType: 'push',
+        direction: 'left',
+        leftBtn: { type: 'back' },
+        isHeader: false,
+        isBottomTab: false,
+      },
+    },
+    {
+      path: 'write/entry',
+      element: <EventWriteEntry />,
+      routeEvent: {
+        path: '/event/write/entry',
+        title: '이벤트 등록',
+        eventType: 'push',
+        direction: 'left',
+        leftBtn: { type: 'back' },
+        isHeader: true,
+        isBottomTab: false,
+      },
+    },
+    {
+      path: 'write/platform',
+      element: <EventWritePlatform />,
+      routeEvent: {
+        path: '/event/write/platform',
+        title: '이벤트 등록',
+        eventType: 'push',
+        direction: 'left',
+        leftBtn: { type: 'back' },
+        isHeader: true,
+        isBottomTab: false,
+      },
+    },
+    {
+      path: 'write/host/:platformId',
+      element: <EventWriteHost />,
+      routeEvent: {
+        path: '/event/host/:platformId',
+        title: '이벤트 등록',
+        eventType: 'push',
+        direction: 'left',
+        leftBtn: { type: 'back' },
+        isHeader: true,
+        isBottomTab: false,
+      },
+    },
+    {
+      path: 'write/terms',
+      element: <EventWriteTerms />,
+      routeEvent: {
+        path: '/event/write/terms',
+        title: '이벤트 등록',
+        eventType: 'push',
+        direction: 'left',
+        leftBtn: { type: 'back' },
+        isHeader: true,
+        isBottomTab: false,
+      },
+    },
+    {
+      path: 'write/calendar',
+      element: <CalendarApp />,
+      routeEvent: {
+        path: '/event/write/calendar',
+        title: '날짜 선택',
+        eventType: 'push',
+        direction: 'left',
+        isHeader: true,
+        isBottomTab: false,
+      },
+    },
+    {
+      path: ':eventId/write/step1',
+      element: <EventWriteStep1 />,
+      routeEvent: {
+        path: '/event/:eventId/write/step1',
+        title: '이벤트 등록',
+        eventType: 'push',
+        direction: 'left',
+        leftBtn: { type: 'back' },
+        rightBtn: { type: 'temp-save', title: '임시 저장' },
+        isHeader: true,
+        isBottomTab: false,
+      },
+    },
+    {
+      path: ':eventId/write/step2',
+      element: <EventWriteStep2 />,
+      routeEvent: {
+        path: '/event/:eventId/write/step2',
+        title: '이벤트 등록',
+        eventType: 'push',
+        direction: 'left',
+        leftBtn: { type: 'back' },
+        rightBtn: { type: 'temp-save', title: '임시 저장' },
+        isHeader: true,
+        isBottomTab: false,
+      },
+    },
+    {
+      path: ':eventId/write/step3',
+      element: <EventWriteStep3 />,
+      routeEvent: {
+        path: '/event/:eventId/write/step3',
+        title: '이벤트 등록',
+        eventType: 'push',
+        direction: 'left',
+        leftBtn: { type: 'back' },
+        rightBtn: { type: 'temp-save', title: '임시 저장' },
+        isHeader: true,
+        isBottomTab: false,
+      },
+    },
+    {
+      path: ':eventId/write/step4',
+      element: <EventWriteStep4 />,
+      routeEvent: {
+        path: '/event/:eventId/write/step4',
+        title: '이벤트 등록',
+        eventType: 'push',
+        direction: 'left',
+        leftBtn: { type: 'back' },
+        rightBtn: { type: 'temp-save', title: '임시 저장' },
+        isHeader: true,
+        isBottomTab: false,
+      },
+    },
+    {
+      path: ':eventId/modify/step1',
+      element: <EventWriteStep1 />,
+      routeEvent: {
+        path: '/event/:eventId/modify/step1',
+        title: '이벤트 등록',
+        eventType: 'push',
+        direction: 'left',
+        leftBtn: { type: 'back' },
+        isHeader: true,
+        isBottomTab: false,
+      },
+    },
+    {
+      path: ':eventId/modify/step2',
+      element: <EventWriteStep2 />,
+      routeEvent: {
+        path: '/event/:eventId/modify/step2',
+        title: '이벤트 등록',
+        eventType: 'push',
+        direction: 'left',
+        leftBtn: { type: 'back' },
+        isHeader: true,
+        isBottomTab: false,
+      },
+    },
+    {
+      path: ':eventId/modify/step3',
+      element: <EventWriteStep3 />,
+      routeEvent: {
+        path: '/event/:eventId/modify/step3',
+        title: '이벤트 등록',
+        eventType: 'push',
+        direction: 'left',
+        leftBtn: { type: 'back' },
+        isHeader: true,
+        isBottomTab: false,
+      },
+    },
+    {
+      path: ':eventId/modify/step4',
+      element: <EventWriteStep4 />,
+      routeEvent: {
+        path: '/event/:eventId/modify/step4',
+        title: '이벤트 등록',
+        eventType: 'push',
+        direction: 'left',
+        leftBtn: { type: 'back' },
+        isHeader: true,
+        isBottomTab: false,
+      },
+    },
+    {
+      path: ':eventId/write/end/:type',
+      element: <EventWriteEnd />,
+      routeEvent: {
+        path: '/event/:eventId/write/end/:type',
+        title: '이벤트 등록',
         eventType: 'push',
         direction: 'left',
         leftBtn: { type: 'back' },

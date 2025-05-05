@@ -10,7 +10,7 @@ import { getSearchOption, getTopKeywordList, isKeywordEquals } from './helper';
 import { debounce } from '@mui/material';
 import { parserUtils } from 'utils';
 import { Search, Keyword } from 'types';
-import { KeywordControlValue } from 'pages/event/write/schema';
+import { KeywordControlValue } from 'pages/event/renewalWrite/schema';
 
 const KEYWORD_LIST_MAX_SIZE = 5;
 const SEARCH_DEBOUNCE_INTERVAL = 500;

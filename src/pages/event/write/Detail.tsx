@@ -38,7 +38,7 @@ import KeywordControl from 'components/keywordControl/KeywordControl';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { detailFormDefaultValues as defaultValues, UPLOAD } from 'constants/eventWrite';
 import { Box } from '@mui/material';
-import { useTempSave } from 'hooks/useTempSave.hook';
+// import { useTempSave } from 'hooks/useTempSave.hook';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import dayjs from 'dayjs';
 import { TERMS_CD } from 'constants/cs';
@@ -64,14 +64,14 @@ const EventWriteDetailPage = () => {
   const {
     openSelectEventApplyTypeId,
     openDatePicker,
-    openConfirmRegister,
-    openAlertRegisterComplete,
-    openConfirmModify,
+    // openConfirmRegister,
+    // openAlertRegisterComplete,
+    // openConfirmModify,
     openConfirmOnBackPress,
-    openAlertError,
+    // openAlertError,
   } = useDetailFormModal(msgService);
-  const tempSave = useTempSave(msgService);
-  const { openToSnackbar } = snackbarStore();
+  // const tempSave = useTempSave(msgService);
+  // const { openToSnackbar } = snackbarStore();
   const { announcementTypes, applyTypes, applyPlatforms } = eventStore();
 
   const [shouldBlock, setShouldBlock] = useState<boolean>(false);
@@ -149,33 +149,33 @@ const EventWriteDetailPage = () => {
 
     // 등록
     if (isNew) {
-      const isConfirm = await openConfirmRegister();
-      isConfirm &&
-        registerEvent
-          .mutateAsync({ formValues: submitValues })
-          .then(async result => {
-            setShouldBlock(false);
-            await tempSave.clear();
-            await openAlertRegisterComplete();
-            navigate(`/event/${result.eventId}`, { replace: true });
-          })
-          .catch(ex => {
-            openAlertError(ex.message);
-          });
+      // const isConfirm = await openConfirmRegister();
+      // isConfirm &&
+      //   registerEvent
+      //     .mutateAsync({ formValues: submitValues })
+      //     .then(async result => {
+      //       setShouldBlock(false);
+      //       await tempSave.clear();
+      //       await openAlertRegisterComplete();
+      //       navigate(`/event/${result.eventId}`, { replace: true });
+      //     })
+      //     .catch(ex => {
+      //       openAlertError(ex.message);
+      //     });
     }
     // 수정
     else {
-      const isConfirm = await openConfirmModify();
-      isConfirm &&
-        modifyEvent
-          .mutateAsync({ eventId, formValues: submitValues })
-          .then(async () => {
-            setShouldBlock(false);
-            setTimeout(() => navigate(-1), 100);
-          })
-          .catch(async ex => {
-            openAlertError(ex.message);
-          });
+      // const isConfirm = await openConfirmModify();
+      // isConfirm &&
+      //   modifyEvent
+      //     .mutateAsync({ eventId, formValues: submitValues })
+      //     .then(async () => {
+      //       setShouldBlock(false);
+      //       setTimeout(() => navigate(-1), 100);
+      //     })
+      //     .catch(async ex => {
+      //       openAlertError(ex.message);
+      //     });
     }
   };
 
@@ -196,16 +196,16 @@ const EventWriteDetailPage = () => {
   // 임시 저장
   useEffect(() => {
     const onReceiveTempSave = async () => {
-      const result = await tempSave.set(curFormValues as Form);
-      !!result && setShouldBlock(false);
-      !!result
-        ? openToSnackbar('임시 저장이 완료되었어요')
-        : openToSnackbar('잠시 후 다시 시도해주세요');
+      //   const result = await tempSave.set({ ...curFormValues, step: currentStep });
+      //   !!result && setShouldBlock(false);
+      //   !!result
+      //     ? openToSnackbar('임시 저장이 완료되었어요')
+      //     : openToSnackbar('잠시 후 다시 시도해주세요');
     };
 
     window.addEventListener('temp-save', onReceiveTempSave);
     return () => window.removeEventListener('temp-save', onReceiveTempSave);
-  }, [curFormValues, tempSave, openToSnackbar]);
+  }, []);
 
   // 뒤로가기 방어
   useEffect(() => {

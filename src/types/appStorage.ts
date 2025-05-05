@@ -32,7 +32,7 @@ namespace AppStorage {
   export type Data = { timestamp: number };
 
   export interface TempSaveData extends Data {
-    value: Event.Write.DetailFormValues;
+    value: Event.WriteRenewal.EventWriteFormValues & { step: number };
   }
 
   export interface HomeBannerData extends Data {}

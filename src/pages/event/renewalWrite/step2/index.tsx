@@ -1,0 +1,333 @@
+import EventUTypography from '../../../../components/typography/EventUTypography';
+import {
+  EventUBtn,
+  EventUChip,
+  EventUField,
+  EventUInput,
+  EventUSelect,
+} from '../../../../components';
+import { Controller, useForm } from 'react-hook-form';
+import { PostMessageService } from '../../../../services';
+import { eventStore, snackbarStore } from '../../../../stores';
+import useDetailFormModal from '../hook/useEventWriteModal';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { Event } from '../../../../types';
+import { eventWriteStep2Schema } from '../schema';
+import {
+  ChipTextWrap,
+  FooterContainer,
+  StepProgressBar,
+  TitleContainer,
+  PageContainer,
+  InputContainer,
+} from '../event.write.style';
+import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
+import styled from '@emotion/styled';
+import dayjs from 'dayjs';
+import { Box } from '@mui/material';
+import { useEffect, useMemo } from 'react';
+import { useParams } from 'react-router-dom';
+import { useTempSave } from 'hooks/useTempSave.hook';
+
+const DateRangeContainer = styled(Box)`
+  display: flex;
+  align-items: center;
+  gap: 7px;
+`;
+
+const StyledFieldWrapper = styled(Box)`
+  flex: 1;
+  min-width: 0;
+`;
+
+const StyledTypographyWrapper = styled(Box)`
+  margin-bottom: 4px;
+  display: block;
+`;
+
+const msgService = new PostMessageService();
+const channel = new BroadcastChannel('calendar-result');
+
+const EventWriteStep2 = () => {
+  const navigate = useCustomNavigate();
+  const tempSave = useTempSave(msgService);
+  const pathParams = useParams();
+  const initValues = useMemo(() => (window as any).__eventuLocationState__ || {}, []);
+  const { openSelectEventApplyTypeId } = useDetailFormModal(msgService);
+  const { openToSnackbar } = snackbarStore();
+  const { applyTypes } = eventStore();
+
+  const eventId = Number(pathParams.eventId) || 0;
+  const isNew = eventId === 0;
+
+  const {
+    control,
+    getValues,
+    setValue,
+    formState: { errors },
+    handleSubmit,
+    watch,
+    reset,
+  } = useForm<Event.WriteRenewal.EventWriteStep2>({
+    resolver: yupResolver(eventWriteStep2Schema),
+    mode: 'onSubmit',
+    defaultValues: {
+      eventDtRange: {
+        eventStartDt: dayjs().format('YYYY-MM-DD'),
+        eventEndDt: dayjs().add(4, 'day').format('YYYY-MM-DD'),
+      },
+      ...initValues,
+    },
+  });
+
+  const curFormValues = watch();
+  const eventApplyTypeId = watch('eventApplyTypeId');
+
+  const onSubmit = (data: Event.WriteRenewal.EventWriteStep2) => {
+    if (!isNew) {
+      navigate(`/event/${eventId}/modify/step3`, {
+        state: {
+          ...(window as any).__eventuLocationState__,
+          eventApplyTypeId: data.eventApplyTypeId,
+          eventDtRange: data.eventDtRange,
+          eventAnnouncementDt: data.eventAnnouncementDt,
+        },
+      });
+      return;
+    }
+    const step2Animation = sessionStorage.getItem('step2-animation');
+    if (step2Animation || initValues.step > 2) {
+      reset({ ...initValues, ...curFormValues });
+      navigate('/event/0/write/step3', {
+        state: {
+          ...(window as any).__eventuLocationState__,
+          eventApplyTypeId: data.eventApplyTypeId,
+          eventDtRange: data.eventDtRange,
+          eventAnnouncementDt: data.eventAnnouncementDt,
+        },
+      });
+    } else {
+      sessionStorage.setItem('step2-animation', 'true');
+      reset({ ...initValues, ...curFormValues });
+      msgService.postMessage({
+        type: 'show-animation',
+        payload: {
+          url: '/event/0/write/step3',
+          state: {
+            ...(window as any).__eventuLocationState__,
+            eventApplyTypeId: data.eventApplyTypeId,
+            eventDtRange: data.eventDtRange,
+            eventAnnouncementDt: data.eventAnnouncementDt,
+          },
+        },
+      });
+    }
+  };
+
+  const handleDateRangeClick = () => {
+    const currentRange = getValues('eventDtRange') || { eventStartDt: '', eventEndDt: '' };
+    const url = `/event/write/calendar?mode=range&start=${currentRange.eventStartDt || ''}&end=${currentRange.eventEndDt || ''}`;
+    window.open(url);
+  };
+
+  const handleAnnouncementDateClick = () => {
+    const currentAnnouncementDate =
+      getValues('eventAnnouncementDt') || getValues('eventDtRange.eventEndDt');
+    const url = `/event/write/calendar?mode=single&date=${currentAnnouncementDate}`;
+    window.open(url);
+  };
+
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      const { startDate, endDate, mode, date } = event.data;
+
+      if (mode === 'range' && startDate && endDate) {
+        setValue(
+          'eventDtRange',
+          { eventStartDt: startDate, eventEndDt: endDate },
+          { shouldValidate: true, shouldDirty: true },
+        );
+      } else if (mode === 'single' && date) {
+        setValue('eventAnnouncementDt', date, { shouldValidate: true, shouldDirty: true });
+      }
+    };
+
+    channel.addEventListener('message', handleMessage);
+    return () => {
+      channel.removeEventListener('message', handleMessage);
+    };
+  }, [setValue]);
+
+  // 임시 저장
+  useEffect(() => {
+    const onReceiveTempSave = async () => {
+      console.log('Step 2 임시 저장 데이터:', { ...initValues, ...curFormValues });
+      const currentStep = Math.max(initValues.step || 0, 2);
+      const saveData = {
+        ...initValues,
+        ...(curFormValues as Event.WriteRenewal.EventWriteStep2),
+        step: currentStep,
+      };
+      const result = await tempSave.set(saveData);
+      console.log('임시 저장 결과:', result);
+      if (result) {
+        // setShouldBlock(false);
+        reset(saveData); //
+        openToSnackbar('임시 저장이 완료되었어요');
+      } else {
+        openToSnackbar('잠시 후 다시 시도해주세요');
+      }
+    };
+
+    window.addEventListener('temp-save', onReceiveTempSave);
+    return () => window.removeEventListener('temp-save', onReceiveTempSave);
+  }, [curFormValues, tempSave, openToSnackbar, initValues, reset]);
+
+  const renderButton = () => {
+    return isNew ? (
+      <EventUBtn buttontype="primaryFilled" type="submit" fullWidth disabled={!eventApplyTypeId}>
+        다음
+      </EventUBtn>
+    ) : (
+      <>
+        <EventUBtn
+          buttontype="primaryFilled2"
+          fullWidth
+          onClick={() => {
+            navigate(-1);
+          }}>
+          이전
+        </EventUBtn>
+        <EventUBtn buttontype="primaryFilled" type="submit" fullWidth disabled={!eventApplyTypeId}>
+          다음
+        </EventUBtn>
+      </>
+    );
+  };
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <PageContainer>
+        <TitleContainer>
+          <EventUTypography typographyKey="subHeadingB">이벤트를 진행하는</EventUTypography>
+          <ChipTextWrap>
+            <EventUChip chiptype="filled4" label="응모방법" />
+            <EventUTypography typographyKey="subHeadingB">을 선택해주세요</EventUTypography>
+            <EventUChip chiptype="outlinedPoint" label="+10P" />
+          </ChipTextWrap>
+        </TitleContainer>
+        <InputContainer>
+          <Controller
+            name="eventApplyTypeId"
+            control={control}
+            render={({ field: { value, ...field }, fieldState: { error } }) => (
+              <EventUField light descLeft={error?.message} error={!!error}>
+                <EventUSelect
+                  {...field}
+                  placeholder={applyTypes.find(type => type.value === value)?.label}
+                  selected={!!value}
+                  onClick={async () => {
+                    const result = await openSelectEventApplyTypeId(applyTypes, value);
+                    field.onChange(result);
+                  }}
+                  error={!!error}
+                />
+              </EventUField>
+            )}
+          />
+        </InputContainer>
+        <TitleContainer style={{ marginTop: '10px' }}>
+          <ChipTextWrap>
+            <EventUChip chiptype="filled4" label="일정" />
+            <EventUTypography typographyKey="subHeadingB">을 선택해주세요</EventUTypography>
+            <EventUChip chiptype="outlinedPoint" label="+10P" />
+          </ChipTextWrap>
+        </TitleContainer>
+        <InputContainer>
+          <DateRangeContainer>
+            <Controller
+              name="eventDtRange.eventStartDt"
+              control={control}
+              render={({ field, fieldState }) => (
+                <StyledFieldWrapper>
+                  <EventUField light error={!!fieldState.error || !!errors.eventDtRange?.message}>
+                    <StyledTypographyWrapper>
+                      <EventUTypography typographyKey="body1B">시작일</EventUTypography>
+                    </StyledTypographyWrapper>
+                    <EventUInput
+                      {...field}
+                      readOnly
+                      placeholder="날짜 선택"
+                      value={field.value ? dayjs(field.value).format('M월 D일 (dd)') : ''}
+                      onClick={handleDateRangeClick}
+                      error={!!fieldState.error || !!errors.eventDtRange?.message}
+                    />
+                  </EventUField>
+                </StyledFieldWrapper>
+              )}
+            />
+            <div
+              style={{
+                paddingTop: '20px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                height: '100%',
+              }}>
+              <EventUTypography typographyKey="body1B">-</EventUTypography>
+            </div>
+            <Controller
+              name="eventDtRange.eventEndDt"
+              control={control}
+              render={({ field, fieldState }) => (
+                <StyledFieldWrapper>
+                  <EventUField
+                    light
+                    error={!!fieldState.error || !!errors.eventDtRange?.message}
+                    descLeft={errors.eventDtRange?.message}>
+                    <StyledTypographyWrapper>
+                      <EventUTypography typographyKey="body1B">종료일</EventUTypography>
+                    </StyledTypographyWrapper>
+                    <EventUInput
+                      {...field}
+                      readOnly
+                      placeholder="날짜 선택"
+                      value={field.value ? dayjs(field.value).format('M월 D일 (dd)') : ''}
+                      onClick={handleDateRangeClick}
+                      error={!!fieldState.error || !!errors.eventDtRange?.message}
+                    />
+                  </EventUField>
+                </StyledFieldWrapper>
+              )}
+            />
+          </DateRangeContainer>
+        </InputContainer>
+        <TitleContainer style={{ marginTop: '10px' }}>
+          <EventUTypography typographyKey="body1B">당첨자 발표(선택)</EventUTypography>
+        </TitleContainer>
+        <InputContainer>
+          <Controller
+            name="eventAnnouncementDt"
+            control={control}
+            render={({ field, fieldState }) => (
+              <EventUField light descLeft={fieldState.error?.message} error={!!fieldState.error}>
+                <EventUInput
+                  {...field}
+                  readOnly
+                  placeholder="일정 선택"
+                  value={field.value ? dayjs(field.value).format('YYYY년 M월 D일 (dd)') : ''}
+                  onClick={handleAnnouncementDateClick}
+                  error={!!fieldState.error}
+                />
+              </EventUField>
+            )}
+          />
+        </InputContainer>
+        <StepProgressBar variant="determinate" value={50} />
+        <FooterContainer>{renderButton()}</FooterContainer>
+      </PageContainer>
+    </form>
+  );
+};
+
+export default EventWriteStep2;

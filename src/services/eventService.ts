@@ -61,14 +61,14 @@ class EventService extends Api {
   };
 
   // 이벤트 등록
-  requestRegisterEvent = async (values: Event.Write.DetailFormValues) => {
+  requestRegisterEvent = async (values: Event.WriteRenewal.EventWriteFormValues) => {
     const {
       eventNm,
       eventContent,
       eventApplyUrl,
       eventApplyTypeId,
       eventApplyPlatformId,
-      keyword,
+      keywordList,
       eventHost,
     } = values;
     const eventImageFileId = values.eventImageFileId ? values.eventImageFileId : undefined;
@@ -78,22 +78,17 @@ class EventService extends Api {
     const eventHint = values.eventHint ? values.eventHint : undefined;
     const eventStartDt = dayjs(values.eventDtRange.eventStartDt, 'YYYY.MM.DD').unix();
     const eventEndDt = dayjs(values.eventDtRange.eventEndDt, 'YYYY.MM.DD').unix();
-    const eventAnnouncementTypeId = values.eventAnnouncementTypeId
-      ? values.eventAnnouncementTypeId
-      : undefined;
     const eventAnnouncementDt = values.eventAnnouncementDt
       ? dayjs(values.eventAnnouncementDt, 'YYYY.MM.DD').unix()
       : undefined;
-    const keywordList = keyword.keywordList;
 
     const data: Event.Request.Register = {
-      // ...values,
+      ...values,
       eventHint,
       eventImageFileId,
       eventThumbnailImageFileId,
       eventStartDt,
       eventEndDt,
-      eventAnnouncementTypeId,
       eventAnnouncementDt,
       eventApplyUrl,
       eventNm,
@@ -107,7 +102,7 @@ class EventService extends Api {
     const { result, code, messages } = await this.post<
       Event.Response.Register,
       Event.Request.Register
-    >('', data);
+    >(``, data);
     if (code !== '000000') {
       throw new Error(messages.join(', '));
     }
@@ -126,14 +121,14 @@ class EventService extends Api {
   };
 
   // 이벤트 수정
-  requestModifyEvent = async (eventId: number, values: Event.Write.DetailFormValues) => {
+  requestModifyEvent = async (eventId: number, values: Event.WriteRenewal.EventWriteFormValues) => {
     const {
       eventNm,
       eventContent,
       eventApplyUrl,
       eventApplyTypeId,
       eventApplyPlatformId,
-      keyword,
+      keywordList,
       eventHost,
     } = values;
     const eventImageFileId = values.eventImageFileId ? values.eventImageFileId : undefined;
@@ -143,13 +138,9 @@ class EventService extends Api {
     const eventHint = values.eventHint ? values.eventHint : undefined;
     const eventStartDt = dayjs(values.eventDtRange.eventStartDt, 'YYYY.MM.DD').unix();
     const eventEndDt = dayjs(values.eventDtRange.eventEndDt, 'YYYY.MM.DD').unix();
-    const eventAnnouncementTypeId = values.eventAnnouncementTypeId
-      ? values.eventAnnouncementTypeId
-      : undefined;
     const eventAnnouncementDt = values.eventAnnouncementDt
       ? dayjs(values.eventAnnouncementDt, 'YYYY.MM.DD').unix()
       : undefined;
-    const keywordList = keyword.keywordList;
 
     const data: Event.Request.Modify = {
       eventHint,
@@ -157,7 +148,6 @@ class EventService extends Api {
       eventThumbnailImageFileId,
       eventStartDt,
       eventEndDt,
-      eventAnnouncementTypeId,
       eventAnnouncementDt,
       eventApplyUrl,
       eventNm,
@@ -358,6 +348,38 @@ class EventService extends Api {
     const { result, code, messages } = await this.get<Pagination.Page<Event.Response.List>>(
       `member/my?page=${page}&perPage=${page === 1000 ? 9 : 10}`,
     );
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
+    return result;
+  };
+
+  requestEventListByHost = async (eventHost: string, page: number) => {
+    const { result, code, messages } = await this.get<Pagination.Page<Event.Response.List>>(
+      `host/${eventHost}?page=${page}&perPage=${page === 1000 ? 9 : 10}`,
+    );
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
+    return result;
+  };
+
+  checkUrlDuplication = async ({ url, eventId }: { url: string; eventId?: number }) => {
+    const { result, code, messages } = await this.post<boolean, { url: string; eventId?: number }>(
+      `check-url-duplication`,
+      { url, eventId },
+    );
+    if (code !== '000000') {
+      throw new Error(messages.join(', '));
+    }
+
+    return result;
+  };
+
+  checkBonusPoint = async () => {
+    const { result, code, messages } = await this.get<Event.Response.BonusPoint>(`bonus-point`);
     if (code !== '000000') {
       throw new Error(messages.join(', '));
     }

@@ -1,4 +1,4 @@
-import { keywordSchema } from 'pages/event/write/schema';
+import { keywordSchema } from 'pages/event/renewalWrite/schema';
 import { InferType } from 'yup';
 
 namespace Keyword {
