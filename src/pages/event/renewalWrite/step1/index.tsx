@@ -136,8 +136,8 @@ const EventWriteStep1 = () => {
   // TODO 공통
   useEffect(() => {
     const onReceiveWannaGoBack = async () => {
-      if (!shouldBlock) return;
       if (!isNew) {
+        if (!shouldBlock) return;
         msgService.postMessage({ type: 'dont-go-back', payload: null });
         const isConfirm = await openConfirmOnBackPress(isNew);
         console.log('!isNew - isConfirm:', isConfirm);
@@ -146,8 +146,10 @@ const EventWriteStep1 = () => {
           setTimeout(() => navigate(-1), 100);
         }
       } else {
-        const tempSaveData = await tempSave.get();
-        if (!shouldBlock && tempSaveData?.value.step > 1) {
+        // const tempSaveData = await tempSave.get();
+        // console.log('tempSaveData', tempSaveData.value.step);
+        // msgService.postMessage({ type: 'dont-go-back', payload: null });
+        if (!shouldBlock && initValues.step > 1) {
           return;
         }
         msgService.postMessage({ type: 'dont-go-back', payload: null });
@@ -158,8 +160,6 @@ const EventWriteStep1 = () => {
             type: 'squeeze-page',
             payload: { startUri: '/event/write/entry' },
           });
-
-          // setTimeout(() => navigate('/event'), 100);
         }
       }
     };
@@ -185,6 +185,20 @@ const EventWriteStep1 = () => {
     window.addEventListener('temp-save', onReceiveTempSave);
     return () => window.removeEventListener('temp-save', onReceiveTempSave);
   }, [curFormValues, initValues, tempSave, openToSnackbar]);
+
+  useEffect(() => {
+    const listener: EventListener = async () => {
+      if (document.visibilityState === 'visible') {
+        const tempSaveData = await tempSave.get();
+        if (tempSaveData.value?.step) {
+          initValues.step = tempSaveData.value.step;
+        }
+      }
+    };
+
+    window.addEventListener('visibilitychange', listener);
+    return () => window.removeEventListener('visibilitychange', listener);
+  }, []);
 
   const renderButton = () => {
     return isNew ? (
