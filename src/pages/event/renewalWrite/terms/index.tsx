@@ -71,7 +71,10 @@ const EventWriteTerms = () => {
       </TitleContainer>
       <DescriptionContainer>
         <EventUTypography typographyKey="body2">
-          매 항목을 입력할 때마다 <EventUTypography typographyKey="body2B">포인트</EventUTypography>
+          매 항목을 입력할 때마다{' '}
+          <EventUTypography typographyKey="body2B" inline>
+            포인트
+          </EventUTypography>
           가 쌓여요
           <br />
           정성스럽게 입력한 이벤트는 추가 적립
