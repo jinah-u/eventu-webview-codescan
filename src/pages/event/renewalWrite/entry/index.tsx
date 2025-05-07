@@ -66,33 +66,31 @@ const EventWriteEntry = () => {
   const { openConfirmTempSave } = useEventModal(msgService);
   const tempSave = useTempSave(msgService);
   const { applyPlatforms } = eventStore();
-  const { isSuccess } = useCheckSession(true);
+  useCheckSession(true);
 
   useEffect(() => {
-    if (isSuccess) {
-      (async () => {
-        const tempSaveData = await tempSave.get();
-        if (tempSaveData) {
-          const eventApplyPlatform = applyPlatforms.find(
-            platform => platform.value === Number(tempSaveData.value.eventApplyPlatformId),
+    (async () => {
+      const tempSaveData = await tempSave.get();
+      if (tempSaveData) {
+        const eventApplyPlatform = applyPlatforms.find(
+          platform => platform.value === Number(tempSaveData.value.eventApplyPlatformId),
+        );
+        if (eventApplyPlatform?.label && tempSaveData.value.eventHost) {
+          const actionName = await openConfirmTempSave(
+            eventApplyPlatform.label,
+            tempSaveData.value.eventHost,
           );
-          if (eventApplyPlatform?.label && tempSaveData.value.eventHost) {
-            const actionName = await openConfirmTempSave(
-              eventApplyPlatform.label,
-              tempSaveData.value.eventHost,
-            );
-            if (actionName === 'pressConfirm') {
-              navigate(`/event/0/write/step1`, { state: { ...tempSaveData.value } });
-            } else if (actionName === 'pressCancel') {
-              handleNextPage();
-            }
-          } else {
+          if (actionName === 'pressConfirm') {
+            navigate(`/event/0/write/step1`, { state: { ...tempSaveData.value } });
+          } else if (actionName === 'pressCancel') {
             handleNextPage();
           }
+        } else {
+          handleNextPage();
         }
-      })();
-    }
-  }, [isSuccess]);
+      }
+    })();
+  }, []);
 
   const handleNextPage = () => {
     tempSave.clear();
