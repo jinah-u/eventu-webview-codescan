@@ -14,6 +14,7 @@ import PrizeSlide from '../component/prizeMarquee';
 import EventUChip from '../../../../components/chips/EventUChip';
 import { ChipTextWrap, FooterContainer } from '../event.write.style';
 import { eventStore } from 'stores';
+import { useCheckSession } from '../../../../queries/useMemberQuery';
 
 export const PageContainer = styled(Container)`
   background: ${({ theme }) => theme.palette.white.main};
@@ -65,30 +66,33 @@ const EventWriteEntry = () => {
   const { openConfirmTempSave } = useEventModal(msgService);
   const tempSave = useTempSave(msgService);
   const { applyPlatforms } = eventStore();
+  const { isSuccess } = useCheckSession(true);
 
   useEffect(() => {
-    (async () => {
-      const tempSaveData = await tempSave.get();
-      if (tempSaveData) {
-        const eventApplyPlatform = applyPlatforms.find(
-          platform => platform.value === Number(tempSaveData.value.eventApplyPlatformId),
-        );
-        if (eventApplyPlatform?.label && tempSaveData.value.eventHost) {
-          const actionName = await openConfirmTempSave(
-            eventApplyPlatform.label,
-            tempSaveData.value.eventHost,
+    if (isSuccess) {
+      (async () => {
+        const tempSaveData = await tempSave.get();
+        if (tempSaveData) {
+          const eventApplyPlatform = applyPlatforms.find(
+            platform => platform.value === Number(tempSaveData.value.eventApplyPlatformId),
           );
-          if (actionName === 'pressConfirm') {
-            navigate(`/event/0/write/step1`, { state: { ...tempSaveData.value } });
-          } else if (actionName === 'pressCancel') {
+          if (eventApplyPlatform?.label && tempSaveData.value.eventHost) {
+            const actionName = await openConfirmTempSave(
+              eventApplyPlatform.label,
+              tempSaveData.value.eventHost,
+            );
+            if (actionName === 'pressConfirm') {
+              navigate(`/event/0/write/step1`, { state: { ...tempSaveData.value } });
+            } else if (actionName === 'pressCancel') {
+              handleNextPage();
+            }
+          } else {
             handleNextPage();
           }
-        } else {
-          handleNextPage();
         }
-      }
-    })();
-  }, []);
+      })();
+    }
+  }, [isSuccess]);
 
   const handleNextPage = () => {
     tempSave.clear();
