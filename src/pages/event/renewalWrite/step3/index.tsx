@@ -163,7 +163,7 @@ const EventWriteStep3 = () => {
   const [searchWord, setSearchWord] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);
   const [selectedKeywords, setSelectedKeywords] = useState<Keyword.Keyword[]>(
-    initValues.keyword?.keywordList || [],
+    initValues.keywordList || [],
   );
 
   const eventId = Number(pathParams.eventId) || 0;
