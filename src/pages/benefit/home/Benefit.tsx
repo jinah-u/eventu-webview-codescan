@@ -6,7 +6,7 @@ import attendance from 'assets/images/pages/benefit/item_attendance.png';
 import mission from 'assets/images/pages/benefit/item_mission.png';
 import invite from 'assets/images/pages/benefit/item_invite.png';
 import magazine from 'assets/images/pages/benefit/item_magazine.png';
-import offerwall from 'assets/images/pages/benefit/item_offerwall.png';
+import offerwall from 'assets/images/pages/benefit/item_offerwall_coin.png';
 
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useEffect } from 'react';
@@ -60,6 +60,15 @@ const Benefit = () => {
 
   const menuList: BenefitHomeMenuItem[] = [
     {
+      description: { top: '포인트 충전소', bottom: '포인트가 부족할땐 추가 적립!' },
+      icon: (
+        <S.LabelItemImg>
+          <img src={offerwall} alt="충전소" />
+        </S.LabelItemImg>
+      ),
+      onClick: handleClickOfferwall,
+    },
+    {
       description: { top: '출석체크', bottom: '매주 연속 출석 도전!' },
       icon: (
         <S.LabelItemImg>
@@ -94,15 +103,6 @@ const Benefit = () => {
         </S.LabelItemImg>
       ),
       onClick: () => navigate('/benefit/magazine'),
-    },
-    {
-      description: { top: '충전소', bottom: '포인트가 부족할땐 추가 적립!' },
-      icon: (
-        <S.LabelItemImg>
-          <img src={offerwall} alt="충전소" />
-        </S.LabelItemImg>
-      ),
-      onClick: handleClickOfferwall,
     },
   ];
 
