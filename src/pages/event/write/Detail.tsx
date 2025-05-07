@@ -22,7 +22,7 @@ import {
   detailFormStep3Schema,
   keywordBanWordApiSchema,
 } from './schema';
-import { eventStore, snackbarStore } from 'stores';
+import { eventStore } from 'stores';
 import ChipRadio from '../../../components/radioGroup/ChipRadio';
 import EventUHtmlSelect from 'components/forms/EventUHtmlSelect';
 import EventUHtmlDatePicker from 'components/forms/EventUHtmlDatePicker';
