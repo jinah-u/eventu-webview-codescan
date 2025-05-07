@@ -79,12 +79,12 @@ const EventPage = () => {
     staleTime: 1000 * 60 * 5,
   });
 
-  const isWeekend = () => {
-    const checkDate = new Date();
-    const day = checkDate.getDay();
-    // 0(일요일)이나 6(토요일)이면 주말
-    return day === 0 || day === 6;
-  };
+  // const isWeekend = () => {
+  //   const checkDate = new Date();
+  //   const day = checkDate.getDay();
+  //   // 0(일요일)이나 6(토요일)이면 주말
+  //   return day === 0 || day === 6;
+  // };
 
   const renderTooltip = () => {
     if (!isLogin) {
@@ -111,7 +111,7 @@ const EventPage = () => {
         />
       );
     }
-    if (isWeekend()) {
+    if (bonusPoint?.weekend) {
       return (
         <Tooltip
           message="주말은 50P 추가 적립"
