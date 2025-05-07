@@ -1,20 +1,21 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-    <meta name="theme-color" content="#000000" />
-    <meta name="description" content="이벤트U의 웹뷰" />
-    <link rel="apple-touch-icon" href="%PUBLIC_URL%/apple-touch-icon.png" />
-    <link rel="icon" type="image/png" sizes="32x32" href="%PUBLIC_URL%/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="%PUBLIC_URL%/favicon-16x16.png" />
-    <!--
+
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="description" content="이벤트U의 웹뷰" />
+  <link rel="apple-touch-icon" href="%PUBLIC_URL%/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="%PUBLIC_URL%/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="%PUBLIC_URL%/favicon-16x16.png" />
+  <!--
       manifest.json provides metadata used when your web app is installed on a
       user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
     -->
-    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-    <!--
+  <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+  <!--
       Notice the use of %PUBLIC_URL% in the tags above.
       It will be replaced with the URL of the `public` folder during the build.
       Only files inside the `public` folder can be referenced from the HTML.
@@ -23,95 +24,101 @@
       work correctly both with client-side routing and a non-root public URL.
       Learn how to configure a non-root public URL by running `npm run build`.
     -->
-    <title>EventU WebView</title>
+  <title>EventU WebView</title>
 
-    <style>
-      #root {
-        max-height: 100vh;
-        overflow-y: scroll;
-      }
+  <style>
+    @font-face {
+      font-family: "Gmarket Sans TTF";
+      src: url("/fonts/GmarketSansTTFBold.ttf");
+    }
 
-      #root.scroll-lock {
-        overflow-y: hidden;
-      }
+    #root {
+      max-height: 100vh;
+      overflow-y: scroll;
+    }
 
-      .warning-msg-wrapper {
-        text-align: center;
-        width: 100%;
-        height: 100vh;
-        flex-shrink: 0;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-      }
+    #root.scroll-lock {
+      overflow-y: hidden;
+    }
 
-      .warning-msg-title {
-        display: none;
-        color: #2A292E;
-        font-family: "Noto Sans KR";
-        font-size: 16px;
-        font-style: normal;
-        font-weight: 700;
-        line-height: normal;
-      }
+    .warning-msg-wrapper {
+      text-align: center;
+      width: 100%;
+      height: 100vh;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
 
-      .warning-msg-content {
-        display: none;
-        color: #2A292E;
-        font-family: "Noto Sans KR";
-        font-size: 14px;
-        font-style: normal;
-        font-weight: 400;
-        line-height: normal;
-      }
+    .warning-msg-title {
+      display: none;
+      color: #2A292E;
+      font-family: "Noto Sans KR";
+      font-size: 16px;
+      font-style: normal;
+      font-weight: 700;
+      line-height: normal;
+    }
 
-      .warning-msg-button {
-        display: none;
-        margin-top: 25px;
-        width: 187px;
-        height: 45.217px;
-        flex-shrink: 0;
-        border-radius: 30px;
-        background: #7910E1;
-        color: #FFF;
-        text-align: center;
-        font-family: "Noto Sans KR";
-        font-size: 12px;
-        font-style: normal;
-        font-weight: 700;
-        line-height: normal;
-        border: 0;
-      }
-    </style>
-    <script>
-      window.onload = function() {
-        setTimeout(function(){
-          var warningMsg = document.getElementById('warning-msg');
-          if(warningMsg) {
-            warningMsg.getElementsByClassName('warning-msg-title')[0].style.display = 'block';
-            warningMsg.getElementsByClassName('warning-msg-content')[0].style.display = 'block';
-            warningMsg.getElementsByClassName('warning-msg-button')[0].style.display = 'block';
-          }
-        }, 3000);
-      }
-    </script>
-  </head>
-  <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="root">
-      <div class="warning-msg-wrapper" id="warning-msg">
-        <div class="warning-msg-title">
-          네트워크 연결상태를 확인해주세요
-        </div>
-        <div class="warning-msg-content">
-          <br>연결 상태를 확인하거나 아래 버튼을<br>
-          클릭하여 새로고침 해주세요
-        </div>
-        <button class="warning-msg-button" onclick=window.location.reload()>다시 시도하기</button>
+    .warning-msg-content {
+      display: none;
+      color: #2A292E;
+      font-family: "Noto Sans KR";
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: normal;
+    }
+
+    .warning-msg-button {
+      display: none;
+      margin-top: 25px;
+      width: 187px;
+      height: 45.217px;
+      flex-shrink: 0;
+      border-radius: 30px;
+      background: #7910E1;
+      color: #FFF;
+      text-align: center;
+      font-family: "Noto Sans KR";
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 700;
+      line-height: normal;
+      border: 0;
+    }
+  </style>
+  <script>
+    window.onload = function () {
+      setTimeout(function () {
+        var warningMsg = document.getElementById('warning-msg');
+        if (warningMsg) {
+          warningMsg.getElementsByClassName('warning-msg-title')[0].style.display = 'block';
+          warningMsg.getElementsByClassName('warning-msg-content')[0].style.display = 'block';
+          warningMsg.getElementsByClassName('warning-msg-button')[0].style.display = 'block';
+        }
+      }, 3000);
+    }
+  </script>
+</head>
+
+<body>
+  <noscript>You need to enable JavaScript to run this app.</noscript>
+  <div id="root">
+    <div class="warning-msg-wrapper" id="warning-msg">
+      <div class="warning-msg-title">
+        네트워크 연결상태를 확인해주세요
       </div>
+      <div class="warning-msg-content">
+        <br>연결 상태를 확인하거나 아래 버튼을<br>
+        클릭하여 새로고침 해주세요
+      </div>
+      <button class="warning-msg-button" onclick=window.location.reload()>다시 시도하기</button>
     </div>
-    <!--
+  </div>
+  <!--
       This HTML file is a template.
       If you open it directly in the browser, you will see an empty page.
 
@@ -121,5 +128,6 @@
       To begin the development, run `npm start` or `yarn start`.
       To create a production bundle, use `npm run build` or `yarn build`.
     -->
-  </body>
+</body>
+
 </html>

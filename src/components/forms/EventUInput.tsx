@@ -57,6 +57,7 @@ const EventUInput = forwardRef<HTMLInputElement, ExtendedEventUInputProps>(
         <S.Input
           {...restProps}
           onChange={ev => {
+            // AOS 키보드에서 인풋이 maxLength를 넘어가는 현상 해결
             if (typeof props.maxLength === 'number' && ev.target.value) {
               ev.target.value = ev.target.value.slice(0, props.maxLength);
             }

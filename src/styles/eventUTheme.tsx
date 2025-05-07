@@ -29,6 +29,7 @@ declare module '@mui/material/styles' {
     brand40: Palette['primary'];
     brand50: Palette['primary'];
     brand70: Palette['primary'];
+    brand90: Palette['primary'];
     brandBlue: Palette['primary'];
     brandYellow: Palette['primary'];
     progressBar: Palette['primary'];
@@ -58,6 +59,7 @@ declare module '@mui/material/styles' {
     brand40?: PaletteOptions['primary'];
     brand50?: PaletteOptions['primary'];
     brand70?: PaletteOptions['primary'];
+    brand90?: PaletteOptions['primary'];
     brandBlue?: PaletteOptions['primary'];
     brandYellow?: PaletteOptions['primary'];
     progressBar?: PaletteOptions['primary'];
@@ -83,6 +85,7 @@ declare module '@mui/material/styles' {
     body3B: React.CSSProperties;
     body3M: React.CSSProperties;
     description: React.CSSProperties;
+    descriptionM: React.CSSProperties;
     descriptionB: React.CSSProperties;
     number1: React.CSSProperties;
     number1B: React.CSSProperties;
@@ -122,6 +125,7 @@ declare module '@mui/material/styles' {
     body3B?: React.CSSProperties;
     body3M?: React.CSSProperties;
     description?: React.CSSProperties;
+    descriptionM?: React.CSSProperties;
     descriptionB?: React.CSSProperties;
     number1?: React.CSSProperties;
     number1B?: React.CSSProperties;
@@ -172,6 +176,7 @@ declare module '@mui/material/Typography' {
     body3B: true;
     body3M: true;
     description: true;
+    descriptionM: true;
     descriptionB: true;
     number1: true;
     number1B: true;
@@ -294,6 +299,10 @@ const colorTheme = createTheme({
       main: eventUColor.brand70,
       contrastText: eventUColor.white,
     },
+    brand90: {
+      main: eventUColor.brand90,
+      contrastText: eventUColor.white,
+    },
     brandBlue: {
       main: eventUColor.brandBlue,
       contrastText: eventUColor.black100,
@@ -334,6 +343,7 @@ const typographyTheme = createTheme({
           body3B: 'span',
           body3M: 'span',
           description: 'p',
+          descriptionM: 'p',
           descriptionB: 'p',
           number1: 'span',
           number1B: 'span',
@@ -449,6 +459,11 @@ const typographyTheme = createTheme({
       fontFamily: 'Noto Sans KR, sans-serif',
       fontSize: '10px',
       fontWeight: 400,
+    },
+    descriptionM: {
+      fontFamily: 'Noto Sans KR, sans-serif',
+      fontSize: '10px',
+      fontWeight: 500,
     },
     descriptionB: {
       fontFamily: 'Noto Sans KR, sans-serif',
