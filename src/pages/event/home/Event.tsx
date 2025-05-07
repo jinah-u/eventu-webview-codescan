@@ -19,7 +19,9 @@ import { useQuery } from '@tanstack/react-query';
 const EventPage = () => {
   const msgService = new PostMessageService();
   const { logAnalyticsEvent } = usePostMessage(msgService);
-  const { data: bonusPoint } = useEventQuery.useCheckBonusPointQuery(false);
+  const checkSession = useCheckSessionWithoutIntercept(true);
+  const isLogin = !checkSession.isLoading && !checkSession.isError;
+  const { data: bonusPoint } = useEventQuery.useCheckBonusPointQuery(isLogin);
 
   //firebase analytics 이벤트탭 페이지 도달시
   React.useEffect(() => {
@@ -77,9 +79,6 @@ const EventPage = () => {
     staleTime: 1000 * 60 * 5,
   });
 
-  const checkSession = useCheckSessionWithoutIntercept(true);
-  const isLogin = !checkSession.isLoading && !checkSession.isError;
-
   const isWeekend = () => {
     const checkDate = new Date();
     const day = checkDate.getDay();
@@ -105,7 +104,6 @@ const EventPage = () => {
         <Tooltip
           message="처음이라면 2배 적립"
           tooltipType="event-write-tooltip-login"
-          expireType="oneTime"
           padding="13px 10px"
           backgroundColor={eventUColor.black100}
           top="-38px"
