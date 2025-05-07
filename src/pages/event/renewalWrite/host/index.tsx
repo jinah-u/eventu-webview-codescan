@@ -187,34 +187,31 @@ const EventWriteHost = () => {
   const renderSearchResultText = () => {
     if (!eventList.isLoading && !eventList.isFetching && !hasData) {
       return (
-        <>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
           <EventUTypography typographyKey="body2B" colorKey="black60">
             [{searchText}]
           </EventUTypography>
           <EventUTypography typographyKey="body2" colorKey="black40">
-            {' '}
             이벤트가 없어요
           </EventUTypography>
-        </>
+        </Box>
       );
     } else if (hasData) {
       return (
-        <>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
           <EventUTypography typographyKey="body2B" colorKey="black60">
             [{searchText}]
           </EventUTypography>
           <EventUTypography typographyKey="body2" colorKey="black40">
-            {' '}
             이벤트가
           </EventUTypography>
           <EventUTypography typographyKey="body2B" colorKey="black60">
-            {' '}
-            [{eventList.data?.pages?.[0]?.pagination.total}]
+            {eventList.data?.pages?.[0]?.pagination.total}건
           </EventUTypography>
           <EventUTypography typographyKey="body2" colorKey="black40">
-            건 진행중이에요
+            진행중이에요
           </EventUTypography>
-        </>
+        </Box>
       );
     }
     return null;
