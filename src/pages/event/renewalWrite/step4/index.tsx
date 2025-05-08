@@ -193,7 +193,12 @@ const EventWriteStep4 = () => {
       </EventUBtn>
     ) : (
       <>
-        <EventUBtn buttontype="primaryFilled2" fullWidth>
+        <EventUBtn
+          buttontype="primaryFilled2"
+          fullWidth
+          onClick={() => {
+            navigate(-1);
+          }}>
           이전
         </EventUBtn>
         <EventUBtn buttontype="primaryFilled" type="submit" disabled={!isButtonEnabled} fullWidth>

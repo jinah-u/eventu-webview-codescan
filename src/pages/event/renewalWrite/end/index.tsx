@@ -10,6 +10,7 @@ import { useParams } from 'react-router-dom';
 
 import CoinWithHand from 'assets/images/pages/event/img_coin_hand.png';
 import Background from 'assets/images/pages/event/img_bg_party_gradient.png';
+import { useCheckSession } from '../../../../queries/useMemberQuery';
 
 const PageContainer = styled.div`
   display: flex;
@@ -53,7 +54,9 @@ const EventWriteEnd = () => {
   const type = pathParams.type || '';
   const { openFirstEventWrite, openWeekendEventWrite } = useDetailFormModal(msgService);
 
-  const nickname = '테스트'; // TODO 닉네임 확인
+  const checkSession = useCheckSession(true);
+  // const nickname = '테스트'; // TODO 닉네임 확인
+  const nickname = checkSession.data?.result?.nickname || '';
 
   const handleEventConfirmBtn = async () => {
     if (type === 'first') {

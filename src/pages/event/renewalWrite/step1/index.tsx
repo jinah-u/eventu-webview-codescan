@@ -136,6 +136,9 @@ const EventWriteStep1 = () => {
   // TODO 공통
   useEffect(() => {
     const onReceiveWannaGoBack = async () => {
+      if (!shouldBlock) {
+        return;
+      }
       if (!isNew) {
         if (!shouldBlock) return;
         msgService.postMessage({ type: 'dont-go-back', payload: null });
@@ -146,10 +149,7 @@ const EventWriteStep1 = () => {
           setTimeout(() => navigate(-1), 100);
         }
       } else {
-        // const tempSaveData = await tempSave.get();
-        // console.log('tempSaveData', tempSaveData.value.step);
-        // msgService.postMessage({ type: 'dont-go-back', payload: null });
-        if (!shouldBlock && initValues.step > 1) {
+        if (!shouldBlock && initValues.step && initValues.step > 1) {
           return;
         }
         msgService.postMessage({ type: 'dont-go-back', payload: null });
@@ -190,7 +190,7 @@ const EventWriteStep1 = () => {
     const listener: EventListener = async () => {
       if (document.visibilityState === 'visible') {
         const tempSaveData = await tempSave.get();
-        if (tempSaveData.value?.step) {
+        if (tempSaveData?.value?.step) {
           initValues.step = tempSaveData.value.step;
         }
       }

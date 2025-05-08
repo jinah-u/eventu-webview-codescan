@@ -163,7 +163,7 @@ const EventWriteStep3 = () => {
   const [searchWord, setSearchWord] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);
   const [selectedKeywords, setSelectedKeywords] = useState<Keyword.Keyword[]>(
-    initValues.keywordList || [],
+    initValues.keywordList || initValues.keyword?.keywordList || [],
   );
 
   const eventId = Number(pathParams.eventId) || 0;
@@ -415,7 +415,12 @@ const EventWriteStep3 = () => {
       </EventUBtn>
     ) : (
       <>
-        <EventUBtn buttontype="primaryFilled2" fullWidth>
+        <EventUBtn
+          buttontype="primaryFilled2"
+          fullWidth
+          onClick={() => {
+            navigate(-1);
+          }}>
           이전
         </EventUBtn>
         <EventUBtn
