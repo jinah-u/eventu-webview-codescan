@@ -118,7 +118,6 @@ const EventWriteStep1 = () => {
     }
   };
 
-  // TODO 공통
   useObjectChangeObserver(curFormValues, ({ changedFieldName }) => {
     // 필드 변경 시 해당 필드의 에러 제거
     clearErrors(changedFieldName as keyof Event.WriteRenewal.EventWriteStep1);
@@ -133,7 +132,6 @@ const EventWriteStep1 = () => {
     }
   }, [isDirty]);
 
-  // TODO 공통
   useEffect(() => {
     const onReceiveWannaGoBack = async () => {
       if (!shouldBlock) {
@@ -186,19 +184,19 @@ const EventWriteStep1 = () => {
     return () => window.removeEventListener('temp-save', onReceiveTempSave);
   }, [curFormValues, initValues, tempSave, openToSnackbar]);
 
-  useEffect(() => {
-    const listener: EventListener = async () => {
-      if (document.visibilityState === 'visible') {
-        const tempSaveData = await tempSave.get();
-        if (tempSaveData?.value?.step) {
-          initValues.step = tempSaveData.value.step;
-        }
-      }
-    };
-
-    window.addEventListener('visibilitychange', listener);
-    return () => window.removeEventListener('visibilitychange', listener);
-  }, []);
+  // useEffect(() => {
+  //   const listener: EventListener = async () => {
+  //     if (document.visibilityState === 'visible') {
+  //       const tempSaveData = await tempSave.get();
+  //       if (tempSaveData?.value?.step) {
+  //         initValues.step = tempSaveData.value.step;
+  //       }
+  //     }
+  //   };
+  //
+  //   window.addEventListener('visibilitychange', listener);
+  //   return () => window.removeEventListener('visibilitychange', listener);
+  // }, []);
 
   const renderButton = () => {
     return isNew ? (
