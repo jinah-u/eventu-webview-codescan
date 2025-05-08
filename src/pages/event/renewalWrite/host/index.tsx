@@ -93,6 +93,15 @@ const SearchResultTextContainer = styled(Box)({
   padding: '10px 36px',
 });
 
+const HostChipWrapper = styled(Box)(props => ({
+  backgroundColor: (props.theme as any).palette.black2.main,
+  borderRadius: '100px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  padding: '4px',
+}));
+
 const MAX_CARD_PRIZE_COUNT = 2;
 const HostEventItem = ({
   eventId,
@@ -116,7 +125,6 @@ const HostEventItem = ({
     // 참여 유형
     applyTypes.find(t => t.value === eventApplyTypeId)?.label,
   ].filter(e => !!e);
-  console.log('chipList : ', eventApplyIconUrl);
 
   return (
     <EventBoxWrapper onClick={() => navigate(`/event/${eventId}`)}>
@@ -125,11 +133,9 @@ const HostEventItem = ({
       </Box>
 
       <EventChipsList sx={{ padding: 0, marginTop: '8px' }}>
-        <EventUChip
-          chiptype="outlinedRound"
-          label={<SvgIcon svgUrl={eventApplyIconUrl} backgroundColor={eventUColor.black40} />}
-          disablePressEffect
-        />
+        <HostChipWrapper>
+          <SvgIcon svgUrl={eventApplyIconUrl} backgroundColor={eventUColor.black40} />
+        </HostChipWrapper>
         {chipList.slice(0, MAX_CARD_PRIZE_COUNT).map((prize, idx) => (
           <EventUChip key={idx} label={prize} chiptype="filled" disablePressEffect />
         ))}
