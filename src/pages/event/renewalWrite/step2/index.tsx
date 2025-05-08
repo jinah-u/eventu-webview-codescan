@@ -73,9 +73,16 @@ const EventWriteStep2 = () => {
     mode: 'onSubmit',
     defaultValues: {
       eventDtRange: {
-        eventStartDt: dayjs().format('YYYY-MM-DD'),
-        eventEndDt: dayjs().add(4, 'day').format('YYYY-MM-DD'),
+        eventStartDt: initValues.eventDtRange?.eventStartDt
+          ? dayjs(initValues.eventDtRange.eventStartDt).format('YYYY-MM-DD')
+          : dayjs().format('YYYY-MM-DD'),
+        eventEndDt: initValues.eventDtRange?.eventEndDt
+          ? dayjs(initValues.eventDtRange.eventEndDt).format('YYYY-MM-DD')
+          : dayjs().add(4, 'day').format('YYYY-MM-DD'),
       },
+      eventAnnouncementDt: initValues.eventAnnouncementDt
+        ? dayjs(initValues.eventAnnouncementDt).format('YYYY-MM-DD')
+        : undefined,
       ...initValues,
     },
   });
