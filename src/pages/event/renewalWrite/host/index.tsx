@@ -116,7 +116,7 @@ const HostEventItem = ({
     // 참여 유형
     applyTypes.find(t => t.value === eventApplyTypeId)?.label,
   ].filter(e => !!e);
-  console.log('chipList : ', keywordList);
+  console.log('chipList : ', eventApplyIconUrl);
 
   return (
     <EventBoxWrapper onClick={() => navigate(`/event/${eventId}`)}>
@@ -287,7 +287,7 @@ const EventWriteHost = () => {
                     eventApplyTypeId={event.eventApplyTypeId}
                     eventApplyIconUrl={
                       applyPlatforms.find(
-                        platform => platform.value === Number(event.eventApplyTypeId),
+                        platform => platform.value === Number(event.eventApplyPlatformId),
                       )?.iconUrl || ''
                     }
                     keywordList={event.keywordList || []}
