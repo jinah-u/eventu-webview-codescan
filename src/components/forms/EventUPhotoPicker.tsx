@@ -57,10 +57,10 @@ const S = {
 
 const EventUPhotoPicker = forwardRef<HTMLDivElement, EventUPhotoPickerProps>(
   ({ value, onClick, onChange, onBlur, isLoading, error }, ref) => {
-    const handleClickClear = (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
-      event.stopPropagation();
-      onChange && onChange('');
-    };
+    // const handleClickClear = (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
+    //   event.stopPropagation();
+    //   onChange && onChange('');
+    // };
 
     return (
       <>
@@ -68,9 +68,9 @@ const EventUPhotoPicker = forwardRef<HTMLDivElement, EventUPhotoPickerProps>(
           {!isLoading && value && (
             <S.ImageContainer>
               <S.Image src={value} />
-              <S.CancelButtonContainer onClick={handleClickClear}>
+              {/*<S.CancelButtonContainer onClick={handleClickClear}>
                 <S.CancelIcon />
-              </S.CancelButtonContainer>
+              </S.CancelButtonContainer>*/}
             </S.ImageContainer>
           )}
           {!isLoading && !value && (

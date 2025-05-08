@@ -180,7 +180,7 @@ const eventRoute: CustomRouteObject = {
       element: <EventWriteStep1 />,
       routeEvent: {
         path: '/event/:eventId/modify/step1',
-        title: '이벤트 등록',
+        title: '이벤트 수정',
         eventType: 'push',
         direction: 'left',
         leftBtn: { type: 'back' },
@@ -193,7 +193,7 @@ const eventRoute: CustomRouteObject = {
       element: <EventWriteStep2 />,
       routeEvent: {
         path: '/event/:eventId/modify/step2',
-        title: '이벤트 등록',
+        title: '이벤트 수정',
         eventType: 'push',
         direction: 'left',
         leftBtn: { type: 'back' },
@@ -206,7 +206,7 @@ const eventRoute: CustomRouteObject = {
       element: <EventWriteStep3 />,
       routeEvent: {
         path: '/event/:eventId/modify/step3',
-        title: '이벤트 등록',
+        title: '이벤트 수정',
         eventType: 'push',
         direction: 'left',
         leftBtn: { type: 'back' },
@@ -219,7 +219,7 @@ const eventRoute: CustomRouteObject = {
       element: <EventWriteStep4 />,
       routeEvent: {
         path: '/event/:eventId/modify/step4',
-        title: '이벤트 등록',
+        title: '이벤트 수정',
         eventType: 'push',
         direction: 'left',
         leftBtn: { type: 'back' },
