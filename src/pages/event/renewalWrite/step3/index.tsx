@@ -261,6 +261,7 @@ const EventWriteStep3 = () => {
   };
 
   const handleSuggestionClick = (keyword: string) => {
+    setInputText(keyword);
     setSearchWord(keyword);
     setShowSuggestions(false);
   };
@@ -471,7 +472,7 @@ const EventWriteStep3 = () => {
                 <SearchActiveList
                   matchKeywords={suggestions}
                   isShow={true}
-                  // onKeywordClick={handleSuggestionClick}
+                  onKeywordClick={handleSuggestionClick}
                   inputText={inputText}
                 />
               )}
