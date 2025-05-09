@@ -391,7 +391,7 @@ class EventService extends Api {
    * ...helpers
    */
   convertToFormValues = (detail: Event.Response.Detail) => {
-    const formValues: Event.Write.DetailFormValues = {
+    const formValues: Event.WriteRenewal.EventWriteFormValues = {
       // step1
       eventApplyUrl: detail.eventApplyUrl || '',
       eventApplyPlatformId: detail.eventApplyPlatformId || 0,
@@ -404,23 +404,26 @@ class EventService extends Api {
       eventNm: detail.eventNm || '',
       eventHint: detail.eventHint || '',
       eventContent: detail.eventContent || '',
+      keywordList: [...detail.keywordList],
       // step3
-      keyword: {
-        keywordList: [...detail.keywordList],
-        candidateList: [],
-        candidate: undefined,
-        inputValue: '',
-      },
+      // keyword: {
+      //   keywordList: [...detail.keywordList],
+      //   candidateList: [],
+      //   candidate: undefined,
+      //   inputValue: '',
+      // },
       eventDtRange: {
         eventStartDt: detail.eventStartDt
-          ? dateTimeUtils.YYYYMMDD(dayjs.unix(detail.eventStartDt))
+          ? dateTimeUtils.dashedYYYYMMDD(dayjs.unix(detail.eventStartDt))
           : '',
-        eventEndDt: detail.eventEndDt ? dateTimeUtils.YYYYMMDD(dayjs.unix(detail.eventEndDt)) : '',
+        eventEndDt: detail.eventEndDt
+          ? dateTimeUtils.dashedYYYYMMDD(dayjs.unix(detail.eventEndDt))
+          : '',
       },
       eventAnnouncementDt: detail.eventAnnouncementDt
-        ? dateTimeUtils.YYYYMMDD(dayjs.unix(detail.eventAnnouncementDt))
+        ? dateTimeUtils.dashedYYYYMMDD(dayjs.unix(detail.eventAnnouncementDt))
         : '',
-      eventAnnouncementTypeId: detail.eventAnnouncementTypeId || 0,
+      // eventAnnouncementTypeId: detail.eventAnnouncementTypeId || 0,
       isGuidelineChecked: true,
     };
 
