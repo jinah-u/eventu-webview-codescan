@@ -91,7 +91,11 @@ const Content = ({ eventDetail }: ContentProps) => {
 
   // 외부 브라우저 열기 함수
   const clickUrl = async (url: string) => {
-    await externalBrowser(url);
+    let finalUrl = url;
+    if (!/^https?:\/\//i.test(finalUrl)) {
+      finalUrl = `https://${finalUrl}`;
+    }
+    await externalBrowser(finalUrl);
   };
 
   // 텍스트를 JSX 요소 배열로 변환하여 반환하는 함수
