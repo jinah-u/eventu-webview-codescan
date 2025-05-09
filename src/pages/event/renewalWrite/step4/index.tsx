@@ -101,6 +101,9 @@ const EventWriteStep4 = () => {
         eventStartDt: state.eventDtRange.eventStartDt,
         eventEndDt: state.eventDtRange.eventEndDt,
       },
+      eventImageFile: state.eventImageFile,
+      eventImageFileId: state.eventImageFileId,
+      eventThumbnailImageFileId: state.eventThumbnailImageFileId,
       eventAnnouncementDt: state.eventAnnouncementDt,
       keywordList: state.keywordList,
     };
