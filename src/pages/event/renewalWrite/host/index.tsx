@@ -102,7 +102,6 @@ const HostChipWrapper = styled(Box)(props => ({
   padding: '4px',
 }));
 
-const MAX_CARD_PRIZE_COUNT = 2;
 const HostEventItem = ({
   eventId,
   eventTitle,
@@ -121,7 +120,7 @@ const HostEventItem = ({
 
   const chipList = [
     // 이벤트 경품
-    ...keywordList.map(k => k.keywordNm),
+    ...keywordList.slice(0, 2).map(k => k.keywordNm),
     // 참여 유형
     applyTypes.find(t => t.value === eventApplyTypeId)?.label,
   ].filter(e => !!e);
@@ -136,7 +135,7 @@ const HostEventItem = ({
         <HostChipWrapper>
           <SvgIcon svgUrl={eventApplyIconUrl} backgroundColor={eventUColor.black40} />
         </HostChipWrapper>
-        {chipList.slice(0, MAX_CARD_PRIZE_COUNT).map((prize, idx) => (
+        {chipList.map((prize, idx) => (
           <EventUChip key={idx} label={prize} chiptype="filled" disablePressEffect />
         ))}
       </EventChipsList>
