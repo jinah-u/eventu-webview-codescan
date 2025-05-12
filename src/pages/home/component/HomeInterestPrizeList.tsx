@@ -62,7 +62,7 @@ const HomeInterestPrizeList = () => {
           <HomeBrandPrizeSkeleton />
         </HomeList>
       )}
-      {!isLoading && data && (
+      {!isLoading && data && data.length > 0 && (
         <HomeList style={{ padding: '32px 0' }}>
           <HomeListHeader
             title="내가 관심있는 브랜드/경품"
@@ -70,7 +70,7 @@ const HomeInterestPrizeList = () => {
             style={{ padding: '0 20px' }}
           />
           <S.Content>
-            {data.length === 0 && (
+            {/*{data.length === 0 && (
               <S.EmptyLayer>
                 <S.EmptyGiftbox />
                 <S.EmptyGiftbox />
@@ -78,7 +78,7 @@ const HomeInterestPrizeList = () => {
                   관심경품 등록
                 </HomeRoundedButton>
               </S.EmptyLayer>
-            )}
+            )}*/}
             {data.map(({ keywordNm, thumbnailImageUrl, keywordId, keywordCategoryId }) => (
               <BrandPrizeItem
                 key={keywordId}
