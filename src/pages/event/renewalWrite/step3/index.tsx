@@ -264,6 +264,7 @@ const EventWriteStep3 = () => {
     setInputText(keyword);
     setSearchWord(keyword);
     setShowSuggestions(false);
+    inputRef.current.blur();
   };
 
   useEffect(() => {
@@ -463,6 +464,7 @@ const EventWriteStep3 = () => {
                 }
               }}
               onFocus={() => inputText && setSuggestions(prev => (prev.length > 0 ? prev : []))}
+              ref={inputRef}
             />
           </SearchInputWrapper>
 
