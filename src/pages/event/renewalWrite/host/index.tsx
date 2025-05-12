@@ -127,8 +127,12 @@ const HostEventItem = ({
 
   return (
     <EventBoxWrapper onClick={() => navigate(`/event/${eventId}`)}>
-      <Box sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-        <EventUTypography typographyKey="body1M">{eventTitle}</EventUTypography>
+      <Box>
+        <EventUTypography
+          typographyKey="body1M"
+          style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {eventTitle}
+        </EventUTypography>
       </Box>
 
       <EventChipsList sx={{ padding: 0, marginTop: '8px' }}>
