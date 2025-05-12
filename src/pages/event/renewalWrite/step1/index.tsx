@@ -22,7 +22,7 @@ import { PostMessageService } from '../../../../services';
 import { eventWriteStep1Schema } from '../schema';
 import useEventQuery from '../../../../queries/useEventQuery';
 import useImgCrop from '../../../../hooks/useImgCrop.hook';
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import useDetailFormModal from 'pages/event/renewalWrite/hook/useEventWriteModal';
 import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
@@ -48,6 +48,7 @@ const EventWriteStep1 = () => {
   const isNew = eventId === 0;
 
   const [shouldBlock, setShouldBlock] = useState<boolean>(false);
+  const inputRef = useRef<HTMLInputElement>();
 
   const {
     control,
@@ -198,6 +199,12 @@ const EventWriteStep1 = () => {
   //   return () => window.removeEventListener('visibilitychange', listener);
   // }, []);
 
+  useEffect(() => {
+    setTimeout(() => {
+      inputRef.current?.focus();
+    }, 100);
+  }, []);
+
   const renderButton = () => {
     return isNew ? (
       <EventUBtn buttontype="primaryFilled" type="submit" fullWidth disabled={!isButtonEnabled}>
@@ -234,7 +241,13 @@ const EventWriteStep1 = () => {
             render={({ field, fieldState }) => {
               return (
                 <EventUField light descLeft={fieldState.error?.message} error={!!fieldState.error}>
-                  <EventUInput {...field} placeholder="이벤트 제목을 작성해주세요" maxLength={30} />
+                  <EventUInput
+                    {...field}
+                    placeholder="이벤트 제목을 작성해주세요"
+                    maxLength={30}
+                    ref={inputRef}
+                    autoFocus
+                  />
                 </EventUField>
               );
             }}

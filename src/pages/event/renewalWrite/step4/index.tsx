@@ -19,7 +19,7 @@ import EventUChip from '../../../../components/chips/EventUChip';
 import { ValidationError } from 'yup';
 import { Box } from '@mui/material';
 import styled from '@emotion/styled';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
 import { useTempSave } from 'hooks/useTempSave.hook';
 import useEventQuery from 'queries/useEventQuery';
@@ -40,6 +40,8 @@ const EventWriteStep4 = () => {
   const { openConfirmRegister, openConfirmModify, openAlertError } = useDetailFormModal(msgService);
 
   const { openToSnackbar } = snackbarStore();
+
+  const inputRef = useRef<HTMLInputElement>();
 
   const eventId = Number(pathParams.eventId) || 0;
   const isNew = eventId === 0;
@@ -189,6 +191,12 @@ const EventWriteStep4 = () => {
     return () => window.removeEventListener('temp-save', onReceiveTempSave);
   }, [curFormValues, tempSave, openToSnackbar]);
 
+  useEffect(() => {
+    setTimeout(() => {
+      inputRef.current?.focus();
+    }, 100);
+  }, []);
+
   const renderButton = () => {
     return isNew ? (
       <EventUBtn buttontype="primaryFilled" type="submit" disabled={!isButtonEnabled} fullWidth>
@@ -237,6 +245,7 @@ const EventWriteStep4 = () => {
                 placeholder="정답을 입력해 주세요 (선택 사항)"
                 error={!!error}
                 maxLength={30}
+                ref={inputRef}
               />
             </EventUField>
           )}
