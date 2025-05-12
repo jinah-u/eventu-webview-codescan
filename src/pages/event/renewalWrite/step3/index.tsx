@@ -311,7 +311,7 @@ const EventWriteStep3 = () => {
       setSuggestions([]);
       setShowSuggestions(false);
     }
-  }, [inputText, searchKeywordsMutate]);
+  }, [debouncedInputText, inputText, searchKeywordsMutate]);
 
   useEffect(() => {
     console.log('useEffect debouncedInputText', debouncedInputText);
