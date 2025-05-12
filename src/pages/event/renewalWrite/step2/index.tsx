@@ -147,6 +147,7 @@ const EventWriteStep2 = () => {
           { eventStartDt: startDate, eventEndDt: endDate },
           { shouldValidate: true, shouldDirty: true },
         );
+        setValue('eventAnnouncementDt', '');
       } else if (mode === 'single' && date) {
         setValue('eventAnnouncementDt', date, { shouldValidate: true, shouldDirty: true });
       }
