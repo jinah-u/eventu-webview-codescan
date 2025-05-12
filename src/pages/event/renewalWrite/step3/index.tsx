@@ -165,6 +165,7 @@ const EventWriteStep3 = () => {
   const [selectedKeywords, setSelectedKeywords] = useState<Keyword.Keyword[]>(
     initValues.keywordList || initValues.keyword?.keywordList || [],
   );
+  const inputRef = useRef<HTMLInputElement>();
 
   const eventId = Number(pathParams.eventId) || 0;
   const isNew = eventId === 0;
