@@ -1,7 +1,7 @@
 import EventUTypography from '../../../../components/typography/EventUTypography';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { EventUBtn, EventUField, EventUInput, EventUTextarea } from '../../../../components';
-import { Event } from '../../../../types';
+import { Event, Message } from '../../../../types';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { detailFormDefaultValues as defaultValues } from '../../../../constants/eventWrite';
 import { banWordApiSchema, eventWriteStep4Schema } from '../schema';
@@ -19,7 +19,7 @@ import EventUChip from '../../../../components/chips/EventUChip';
 import { ValidationError } from 'yup';
 import { Box } from '@mui/material';
 import styled from '@emotion/styled';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
 import { useTempSave } from 'hooks/useTempSave.hook';
 import useEventQuery from 'queries/useEventQuery';
@@ -27,6 +27,10 @@ import { snackbarStore } from 'stores';
 
 const InputContainer = styled(Box)`
   padding: 0 20px;
+`;
+
+const Lifter = styled('div')<{ extraHeight?: number }>`
+  height: ${({ extraHeight }) => 84 + (extraHeight ?? 0)}px;
 `;
 
 const msgService = new PostMessageService();
@@ -61,6 +65,8 @@ const EventWriteStep4 = () => {
   const eventContentValue = watch('eventContent');
 
   const isButtonEnabled = eventContentValue?.trim().length >= 10;
+
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState<boolean>(false);
 
   const onFormValid: SubmitHandler<Event.WriteRenewal.EventWriteStep4> = async submitValues => {
     let fieldName: keyof Event.WriteRenewal.EventWriteStep4 | null;
@@ -195,6 +201,18 @@ const EventWriteStep4 = () => {
     return () => window.removeEventListener('temp-save', onReceiveTempSave);
   }, [curFormValues, tempSave, openToSnackbar]);
 
+  useEffect(() => {
+    const onKeyboardVisible = async (e: Event) => {
+      const data = e as CustomEvent<Message.KeyboardEvent>;
+      setIsKeyboardVisible(data.detail.isVisible);
+    };
+
+    window.eventTarget.addEventListener('keyboard', onKeyboardVisible);
+    return () => {
+      window.eventTarget.removeEventListener('keyboard', onKeyboardVisible);
+    };
+  }, []);
+
   const renderButton = () => {
     return isNew ? (
       <EventUBtn buttontype="primaryFilled" type="submit" disabled={!isButtonEnabled} fullWidth>
@@ -275,6 +293,7 @@ const EventWriteStep4 = () => {
           )}
         />
       </InputContainer>
+      <Lifter extraHeight={msgService.platform.os === 'android' && isKeyboardVisible ? 250 : 50} />
       <StepProgressBar variant="determinate" value={100} />
       <FooterContainer>{renderButton()}</FooterContainer>
     </form>
