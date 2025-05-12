@@ -180,6 +180,12 @@ const EventWriteStep4 = () => {
         ...(curFormValues as Event.WriteRenewal.EventWriteStep4),
         step: 4,
       });
+
+      // 현재 포커스된 요소에서 포커스 아웃 처리
+      if (document.activeElement instanceof HTMLElement) {
+        (document.activeElement as HTMLElement).blur();
+      }
+
       !!result
         ? openToSnackbar('임시 저장이 완료되었어요')
         : openToSnackbar('잠시 후 다시 시도해주세요');

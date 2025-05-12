@@ -170,7 +170,10 @@ const EventWriteStep2 = () => {
         step: currentStep,
       };
       const result = await tempSave.set(saveData);
-      console.log('임시 저장 결과:', result);
+      // 현재 포커스된 요소에서 포커스 아웃 처리
+      if (document.activeElement instanceof HTMLElement) {
+        (document.activeElement as HTMLElement).blur();
+      }
       if (result) {
         // setShouldBlock(false);
         reset(saveData); //
