@@ -8,7 +8,6 @@ import EventUTypography from '../../../../components/typography/EventUTypography
 import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
 import { useTempSave } from '../../../../hooks/useTempSave.hook';
 import { PostMessageService } from '../../../../services';
-import { useEffect } from 'react';
 import useEventModal from '../../home/hook/useEventModal';
 import PrizeSlide from '../component/prizeMarquee';
 import EventUChip from '../../../../components/chips/EventUChip';
@@ -68,29 +67,28 @@ const EventWriteEntry = () => {
   const { applyPlatforms } = eventStore();
   useCheckSession(true);
 
-  useEffect(() => {
-    (async () => {
-      const tempSaveData = await tempSave.get();
-      if (tempSaveData) {
-        const eventApplyPlatform = applyPlatforms.find(
-          platform => platform.value === Number(tempSaveData.value.eventApplyPlatformId),
+  const handleEventWriteBtnClick = async () => {
+    const tempSaveData = await tempSave.get();
+    if (tempSaveData) {
+      const eventApplyPlatform = applyPlatforms.find(
+        platform => platform.value === Number(tempSaveData.value.eventApplyPlatformId),
+      );
+      if (eventApplyPlatform?.label && tempSaveData.value.eventHost) {
+        const actionName = await openConfirmTempSave(
+          eventApplyPlatform.label,
+          tempSaveData.value.eventHost,
         );
-        if (eventApplyPlatform?.label && tempSaveData.value.eventHost) {
-          const actionName = await openConfirmTempSave(
-            eventApplyPlatform.label,
-            tempSaveData.value.eventHost,
-          );
-          if (actionName === 'pressConfirm') {
-            navigate(`/event/0/write/step1`, { state: { ...tempSaveData.value } });
-          } else if (actionName === 'pressCancel') {
-            handleNextPage();
-          }
-        } else {
+        console.log('actionName : ', actionName);
+        if (actionName === 'pressConfirm') {
+          navigate(`/event/0/write/step1`, { state: { ...tempSaveData.value } });
+        } else if (actionName === 'pressCancel') {
           handleNextPage();
         }
       }
-    })();
-  }, []);
+    } else {
+      handleNextPage();
+    }
+  };
 
   const handleNextPage = () => {
     tempSave.clear();
@@ -146,7 +144,7 @@ const EventWriteEntry = () => {
         <img src={mobilePreview} alt="" width="250" />
       </ImageContainer>
       <FooterContainer>
-        <EventUBtn buttontype="primaryFilled" fullWidth onClick={handleNextPage}>
+        <EventUBtn buttontype="primaryFilled" fullWidth onClick={handleEventWriteBtnClick}>
           이벤트 게시글 등록하기
         </EventUBtn>
       </FooterContainer>
