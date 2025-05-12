@@ -117,7 +117,8 @@ namespace Message {
     position?: 'top' | 'bottom';
   }
   export interface KeyboardEvent {
-    height: number;
+    height?: number;
+    isVisible: boolean;
   }
   export interface CheckPermissionRequestEvent {
     group: 'storage' | 'notification';
