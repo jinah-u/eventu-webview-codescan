@@ -20,6 +20,7 @@ import {
 import EventUChip from '../../../../components/chips/EventUChip';
 import { eventUColor } from '../../../../constants/colors';
 import InfinityScroll from '../../../../components/lists/InfinityScroll';
+import { PostMessageService } from '../../../../services';
 
 const StyledInfinityScroll = styled(InfinityScroll)({
   height: '100%',
@@ -147,6 +148,8 @@ const HostEventItem = ({
   );
 };
 
+const msgService = new PostMessageService();
+
 const EventWriteHost = () => {
   const navigate = useCustomNavigate();
   const pathParams = useParams();
@@ -161,10 +164,31 @@ const EventWriteHost = () => {
 
   const eventList = useEventQuery.useEventListByHostInfiniteQuery(searchText, queryEnabled);
 
+  // useEffect(() => {
+  //   setTimeout(() => {
+  //     inputRef.current?.focus();
+  //     inputRef.current.click();
+  //   }, 100);
+  // }, []);
+
   useEffect(() => {
-    setTimeout(() => {
-      inputRef.current?.focus();
-    }, 100);
+    if (inputRef.current && msgService.platform.os === 'android') {
+      try {
+        msgService.postMessage({
+          type: 'keyboard-visible',
+          payload: { type: 'show' },
+        });
+      } catch (e: any) {
+        console.error('Error getting event list', e);
+      } finally {
+        inputRef.current.focus();
+        inputRef.current.click();
+      }
+    } else {
+      setTimeout(() => {
+        inputRef.current?.focus();
+      }, 100);
+    }
   }, []);
 
   const selectedPlatform = applyPlatforms.find(

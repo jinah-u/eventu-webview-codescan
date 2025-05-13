@@ -57,7 +57,8 @@ namespace Message {
     | 'open-offerwall'
     | 'get-adid'
     | 'show-animation'
-    | 'squeeze-page';
+    | 'squeeze-page'
+    | 'keyboard-visible';
 
   export interface InitEvent {
     webViewHeight: number;
