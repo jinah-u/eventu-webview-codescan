@@ -20,7 +20,7 @@ import {
 import EventUChip from '../../../../components/chips/EventUChip';
 import { eventUColor } from '../../../../constants/colors';
 import InfinityScroll from '../../../../components/lists/InfinityScroll';
-import { PostMessageService } from '../../../../services';
+// import { PostMessageService } from '../../../../services';
 
 const StyledInfinityScroll = styled(InfinityScroll)({
   height: '100%',
@@ -148,7 +148,7 @@ const HostEventItem = ({
   );
 };
 
-const msgService = new PostMessageService();
+// const msgService = new PostMessageService();
 
 const EventWriteHost = () => {
   const navigate = useCustomNavigate();
