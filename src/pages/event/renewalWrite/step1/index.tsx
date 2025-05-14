@@ -244,12 +244,13 @@ const EventWriteStep1 = () => {
             control={control}
             render={({ field, fieldState }) => {
               return (
-                <EventUField
-                  light
-                  descLeft={fieldState.error?.message}
-                  error={!!fieldState.error}
-                  ref={eventNmInputRef}>
-                  <EventUInput {...field} placeholder="이벤트 제목을 작성해주세요" maxLength={30} />
+                <EventUField light descLeft={fieldState.error?.message} error={!!fieldState.error}>
+                  <EventUInput
+                    {...field}
+                    placeholder="이벤트 제목을 작성해주세요"
+                    maxLength={30}
+                    ref={eventNmInputRef}
+                  />
                 </EventUField>
               );
             }}
