@@ -22,7 +22,7 @@ import { PostMessageService } from '../../../../services';
 import { eventWriteStep1Schema } from '../schema';
 import useEventQuery from '../../../../queries/useEventQuery';
 import useImgCrop from '../../../../hooks/useImgCrop.hook';
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import useDetailFormModal from 'pages/event/renewalWrite/hook/useEventWriteModal';
 import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
@@ -48,6 +48,7 @@ const EventWriteStep1 = () => {
   const isNew = eventId === 0;
 
   const [shouldBlock, setShouldBlock] = useState<boolean>(false);
+  const eventNmInputRef = useRef<HTMLInputElement>();
 
   const {
     control,
@@ -117,6 +118,12 @@ const EventWriteStep1 = () => {
       setError('eventApplyUrl', { type: 'server', message: 'URL 확인 중 오류가 발생했습니다.' });
     }
   };
+
+  useEffect(() => {
+    setTimeout(() => {
+      eventNmInputRef.current.focus();
+    }, 100);
+  }, []);
 
   useObjectChangeObserver(curFormValues, ({ changedFieldName }) => {
     // 필드 변경 시 해당 필드의 에러 제거
@@ -237,7 +244,11 @@ const EventWriteStep1 = () => {
             control={control}
             render={({ field, fieldState }) => {
               return (
-                <EventUField light descLeft={fieldState.error?.message} error={!!fieldState.error}>
+                <EventUField
+                  light
+                  descLeft={fieldState.error?.message}
+                  error={!!fieldState.error}
+                  ref={eventNmInputRef}>
                   <EventUInput {...field} placeholder="이벤트 제목을 작성해주세요" maxLength={30} />
                 </EventUField>
               );

@@ -172,23 +172,23 @@ const EventWriteHost = () => {
   // }, []);
 
   useEffect(() => {
-    if (inputRef.current && msgService.platform.os === 'android') {
-      try {
-        msgService.postMessage({
-          type: 'keyboard-visible',
-          payload: { type: 'show' },
-        });
-      } catch (e: any) {
-        console.error('Error getting event list', e);
-      } finally {
-        inputRef.current.focus();
-        inputRef.current.click();
-      }
-    } else {
-      setTimeout(() => {
-        inputRef.current?.focus();
-      }, 100);
-    }
+    // if (inputRef.current && msgService.platform.os === 'android') {
+    //   try {
+    //     msgService.postMessage({
+    //       type: 'keyboard-visible',
+    //       payload: { type: 'show' },
+    //     });
+    //   } catch (e: any) {
+    //     console.error('Error getting event list', e);
+    //   } finally {
+    //     inputRef.current.focus();
+    //     inputRef.current.click();
+    //   }
+    // } else {
+    setTimeout(() => {
+      inputRef.current?.focus();
+    }, 100);
+    // }
   }, []);
 
   const selectedPlatform = applyPlatforms.find(
@@ -272,6 +272,7 @@ const EventWriteHost = () => {
 
       <HostSearchContainer>
         <HostInput
+          id="host-input"
           value={eventHostInput}
           ref={inputRef}
           onChange={ev => {

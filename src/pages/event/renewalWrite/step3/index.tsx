@@ -402,6 +402,12 @@ const EventWriteStep3 = () => {
     return () => window.removeEventListener('temp-save', onReceiveTempSave);
   }, [selectedKeywords, tempSave, openToSnackbar]);
 
+  useEffect(() => {
+    setTimeout(() => {
+      inputRef.current.focus();
+    }, 100);
+  }, []);
+
   const renderButton = () => {
     return isNew ? (
       <EventUBtn

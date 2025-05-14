@@ -19,7 +19,7 @@ import EventUChip from '../../../../components/chips/EventUChip';
 import { ValidationError } from 'yup';
 import { Box } from '@mui/material';
 import styled from '@emotion/styled';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
 import { useTempSave } from 'hooks/useTempSave.hook';
 import useEventQuery from 'queries/useEventQuery';
@@ -67,6 +67,7 @@ const EventWriteStep4 = () => {
   const isButtonEnabled = eventContentValue?.trim().length >= 10;
 
   const [isKeyboardVisible, setIsKeyboardVisible] = useState<boolean>(false);
+  const hintInputRef = useRef<HTMLInputElement>();
 
   const onFormValid: SubmitHandler<Event.WriteRenewal.EventWriteStep4> = async submitValues => {
     let fieldName: keyof Event.WriteRenewal.EventWriteStep4 | null;
@@ -172,6 +173,12 @@ const EventWriteStep4 = () => {
     }
   };
 
+  useEffect(() => {
+    setTimeout(() => {
+      hintInputRef.current.focus();
+    }, 100);
+  }, []);
+
   // TODO 공통
   useObjectChangeObserver(curFormValues, ({ changedFieldName }) => {
     // 필드 변경 시 해당 필드의 에러 제거
@@ -258,6 +265,7 @@ const EventWriteStep4 = () => {
             <EventUField light descLeft={error?.message} error={!!error}>
               <EventUInput
                 {...field}
+                ref={hintInputRef}
                 placeholder="정답을 입력해 주세요 (선택 사항)"
                 error={!!error}
                 maxLength={30}
