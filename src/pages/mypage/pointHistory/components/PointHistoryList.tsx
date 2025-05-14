@@ -21,7 +21,7 @@ const PointHistoryListItem = ({
         <S.ItemLabelBox>
           <S.ItemLabel>
             {occurrenceType === 'expired'
-              ? '포인트 소멸 (기간 소멸)'
+              ? '포인트 소멸'
               : (pointTypes.find(type => type.pointTypeCode === pointTypeCode)?.pointTypeName ??
                 '')}
           </S.ItemLabel>
