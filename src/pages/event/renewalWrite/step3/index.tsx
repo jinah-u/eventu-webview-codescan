@@ -468,7 +468,10 @@ const EventWriteStep3 = () => {
                   }
                 }
               }}
-              onFocus={() => inputText && setSuggestions(prev => (prev.length > 0 ? prev : []))}
+              onFocus={() => {
+                setShowSuggestions(true);
+                inputText && setSuggestions(prev => (prev.length > 0 ? prev : []));
+              }}
               ref={inputRef}
             />
           </SearchInputWrapper>
