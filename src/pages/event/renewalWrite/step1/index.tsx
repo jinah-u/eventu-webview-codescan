@@ -48,7 +48,8 @@ const EventWriteStep1 = () => {
   const isNew = eventId === 0;
 
   const [shouldBlock, setShouldBlock] = useState<boolean>(false);
-  const eventNmInputRef = useRef<HTMLInputElement>();
+  const eventNmInputRef = useRef<HTMLInputElement>(null);
+  const eventApplyUrlInputRef = useRef<HTMLInputElement>(null);
 
   const {
     control,
@@ -57,6 +58,7 @@ const EventWriteStep1 = () => {
     watch,
     clearErrors,
     setError,
+    trigger,
     formState: { isDirty },
   } = useForm<Event.WriteRenewal.EventWriteStep1>({
     mode: 'onSubmit',
@@ -250,6 +252,13 @@ const EventWriteStep1 = () => {
                     placeholder="이벤트 제목을 작성해주세요"
                     maxLength={30}
                     ref={eventNmInputRef}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        eventApplyUrlInputRef.current?.focus();
+                      }
+                    }}
+                    onBlur={() => trigger('eventNm')}
                   />
                 </EventUField>
               );
@@ -265,6 +274,7 @@ const EventWriteStep1 = () => {
                   maxLength={2083}
                   placeholder="이벤트 URL 주소"
                   value={value || ''}
+                  ref={eventApplyUrlInputRef}
                   onChange={ev => {
                     let val = ev.target.value;
                     val = parserUtils.trimSpaces(val);
@@ -272,6 +282,7 @@ const EventWriteStep1 = () => {
                     val = val.replace(/^https?:\/\//i, match => match.toLowerCase());
                     onChange(val);
                   }}
+                  onBlur={() => trigger('eventApplyUrl')}
                   endIcon={<img src={urlIcon} alt="url_icon" width={20} height={20} />}
                 />
               </EventUField>

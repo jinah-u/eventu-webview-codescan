@@ -52,7 +52,7 @@ const EventWriteStep4 = () => {
   const registerEvent = useEventQuery.useRegisterEventQuery();
   const modifyEvent = useEventQuery.useModifyEventQuery();
 
-  const { control, handleSubmit, watch, setError, clearErrors } =
+  const { control, handleSubmit, watch, setError, clearErrors, trigger } =
     useForm<Event.WriteRenewal.EventWriteStep4>({
       resolver: yupResolver(eventWriteStep4Schema),
       mode: 'onSubmit',
@@ -276,7 +276,7 @@ const EventWriteStep4 = () => {
         <Controller
           name="eventContent"
           control={control}
-          render={({ field: { value, ...field }, fieldState: { error } }) => (
+          render={({ field: { value, onBlur, ...field }, fieldState: { error } }) => (
             <EventUField
               light
               descLeft={error?.message}
@@ -289,12 +289,8 @@ const EventWriteStep4 = () => {
                 value={value}
                 error={!!error}
                 maxLength={300}
-                onFocus={() => {
-                  // setIsFocusingEventContent(true);
-                }}
-                onBlur={() => {
-                  // setIsFocusingEventContent(false);
-                  field.onBlur();
+                onBlur={async () => {
+                  await trigger('eventContent'); // 포커스 아웃 시 유효성 검사 트리거
                 }}
               />
             </EventUField>
