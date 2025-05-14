@@ -29,6 +29,7 @@ import { useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTempSave } from 'hooks/useTempSave.hook';
 import imgCoin from '../../../../assets/images/pages/event/img_coin.png';
+import icoClose from 'assets/icons/ico_close_circle.png';
 
 const DateRangeContainer = styled(Box)`
   display: flex;
@@ -44,6 +45,10 @@ const StyledFieldWrapper = styled(Box)`
 const StyledTypographyWrapper = styled(Box)`
   margin-bottom: 4px;
   display: block;
+`;
+
+const ItemWrapper = styled(Box)`
+  padding: 0 20px;
 `;
 
 const msgService = new PostMessageService();
@@ -233,24 +238,26 @@ const EventWriteStep2 = () => {
             />
           </ChipTextWrap>
         </TitleContainer>
-        <Controller
-          name="eventApplyTypeId"
-          control={control}
-          render={({ field: { value, ...field }, fieldState: { error } }) => (
-            <EventUField light descLeft={error?.message} error={!!error}>
-              <EventUSelect
-                {...field}
-                placeholder={applyTypes.find(type => type.value === value)?.label}
-                selected={!!value}
-                onClick={async () => {
-                  const result = await openSelectEventApplyTypeId(applyTypes, value);
-                  field.onChange(result);
-                }}
-                error={!!error}
-              />
-            </EventUField>
-          )}
-        />
+        <ItemWrapper>
+          <Controller
+            name="eventApplyTypeId"
+            control={control}
+            render={({ field: { value, ...field }, fieldState: { error } }) => (
+              <EventUField light descLeft={error?.message} error={!!error}>
+                <EventUSelect
+                  {...field}
+                  placeholder={applyTypes.find(type => type.value === value)?.label}
+                  selected={!!value}
+                  onClick={async () => {
+                    const result = await openSelectEventApplyTypeId(applyTypes, value);
+                    field.onChange(result);
+                  }}
+                  error={!!error}
+                />
+              </EventUField>
+            )}
+          />
+        </ItemWrapper>
         <TitleContainer style={{ marginTop: '10px' }}>
           <ChipTextWrap>
             <EventUTypography typographyKey="subHeadingB" colorKey="brand50">
@@ -270,82 +277,88 @@ const EventWriteStep2 = () => {
             />
           </ChipTextWrap>
         </TitleContainer>
-        <DateRangeContainer>
-          <Controller
-            name="eventDtRange.eventStartDt"
-            control={control}
-            render={({ field, fieldState }) => (
-              <StyledFieldWrapper>
-                <EventUField light error={!!fieldState.error || !!errors.eventDtRange?.message}>
-                  <StyledTypographyWrapper>
-                    <EventUTypography typographyKey="body1B">시작일</EventUTypography>
-                  </StyledTypographyWrapper>
-                  <EventUInput
-                    {...field}
-                    readOnly
-                    placeholder="날짜 선택"
-                    value={field.value ? dayjs(field.value).format('M월 D일 (dd)') : ''}
-                    onClick={handleDateRangeClick}
+        <ItemWrapper>
+          <DateRangeContainer>
+            <Controller
+              name="eventDtRange.eventStartDt"
+              control={control}
+              render={({ field, fieldState }) => (
+                <StyledFieldWrapper>
+                  <EventUField light error={!!fieldState.error || !!errors.eventDtRange?.message}>
+                    <StyledTypographyWrapper>
+                      <EventUTypography typographyKey="body1B">시작일</EventUTypography>
+                    </StyledTypographyWrapper>
+                    <EventUInput
+                      {...field}
+                      readOnly
+                      placeholder="날짜 선택"
+                      value={field.value ? dayjs(field.value).format('M월 D일 (dd)') : ''}
+                      onClick={handleDateRangeClick}
+                      error={!!fieldState.error || !!errors.eventDtRange?.message}
+                    />
+                  </EventUField>
+                </StyledFieldWrapper>
+              )}
+            />
+            <div
+              style={{
+                paddingTop: '20px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                height: '100%',
+              }}>
+              <EventUTypography typographyKey="body1B">-</EventUTypography>
+            </div>
+            <Controller
+              name="eventDtRange.eventEndDt"
+              control={control}
+              render={({ field, fieldState }) => (
+                <StyledFieldWrapper>
+                  <EventUField
+                    light
                     error={!!fieldState.error || !!errors.eventDtRange?.message}
-                  />
-                </EventUField>
-              </StyledFieldWrapper>
-            )}
-          />
-          <div
-            style={{
-              paddingTop: '20px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              height: '100%',
-            }}>
-            <EventUTypography typographyKey="body1B">-</EventUTypography>
-          </div>
-          <Controller
-            name="eventDtRange.eventEndDt"
-            control={control}
-            render={({ field, fieldState }) => (
-              <StyledFieldWrapper>
-                <EventUField
-                  light
-                  error={!!fieldState.error || !!errors.eventDtRange?.message}
-                  descLeft={errors.eventDtRange?.message}>
-                  <StyledTypographyWrapper>
-                    <EventUTypography typographyKey="body1B">종료일</EventUTypography>
-                  </StyledTypographyWrapper>
-                  <EventUInput
-                    {...field}
-                    readOnly
-                    placeholder="날짜 선택"
-                    value={field.value ? dayjs(field.value).format('M월 D일 (dd)') : ''}
-                    onClick={handleDateRangeClick}
-                    error={!!fieldState.error || !!errors.eventDtRange?.message}
-                  />
-                </EventUField>
-              </StyledFieldWrapper>
-            )}
-          />
-        </DateRangeContainer>
+                    descLeft={errors.eventDtRange?.message}>
+                    <StyledTypographyWrapper>
+                      <EventUTypography typographyKey="body1B">종료일</EventUTypography>
+                    </StyledTypographyWrapper>
+                    <EventUInput
+                      {...field}
+                      readOnly
+                      placeholder="날짜 선택"
+                      value={field.value ? dayjs(field.value).format('M월 D일 (dd)') : ''}
+                      onClick={handleDateRangeClick}
+                      error={!!fieldState.error || !!errors.eventDtRange?.message}
+                    />
+                  </EventUField>
+                </StyledFieldWrapper>
+              )}
+            />
+          </DateRangeContainer>
+        </ItemWrapper>
         <TitleContainer style={{ marginTop: '10px' }}>
           <EventUTypography typographyKey="body1B">당첨자 발표(선택)</EventUTypography>
         </TitleContainer>
-        <Controller
-          name="eventAnnouncementDt"
-          control={control}
-          render={({ field, fieldState }) => (
-            <EventUField light descLeft={fieldState.error?.message} error={!!fieldState.error}>
-              <EventUInput
-                {...field}
-                readOnly
-                placeholder="일정 선택"
-                value={field.value ? dayjs(field.value).format('YYYY년 M월 D일 (dd)') : ''}
-                onClick={handleAnnouncementDateClick}
-                error={!!fieldState.error}
-              />
-            </EventUField>
-          )}
-        />
+        <ItemWrapper>
+          <Controller
+            name="eventAnnouncementDt"
+            control={control}
+            render={({ field, fieldState }) => (
+              <EventUField light descLeft={fieldState.error?.message} error={!!fieldState.error}>
+                <EventUInput
+                  {...field}
+                  readOnly
+                  placeholder="일정 선택"
+                  value={field.value ? dayjs(field.value).format('YYYY년 M월 D일 (dd)') : ''}
+                  onClick={handleAnnouncementDateClick}
+                  error={!!fieldState.error}
+                  endButton={field.value && <img src={icoClose} alt="" width={28} />}
+                  onEndButtonClick={() => setValue('eventAnnouncementDt', '')}
+                />
+              </EventUField>
+            )}
+          />
+        </ItemWrapper>
         <StepProgressBar variant="determinate" value={50} />
         <FooterContainer>{renderButton()}</FooterContainer>
       </PageContainer>

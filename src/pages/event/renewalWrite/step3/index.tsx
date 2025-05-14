@@ -572,7 +572,7 @@ const EventWriteStep3 = () => {
                   </EventUTypography>
                 </div>
               }
-              chiptype="outlinedRound"
+              chiptype="filled3"
               onDelete={() => handleKeywordSelect(keyword)}
             />
           ))}
