@@ -3,21 +3,25 @@ import useWindowOpenNavigate from '../../../../hooks/useWindowOpenNavigate.hook'
 import { TERMS_CD } from '../../../../constants/cs';
 import { useState } from 'react';
 import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
-import { ChipTextWrap, FooterContainer, PageContainer, TitleContainer } from '../event.write.style';
-import EventUChip from '../../../../components/chips/EventUChip';
+import { PageContainer, TitleContainer } from '../event.write.style';
 import box from 'assets/images/pages/event/img_add_event_content4.png';
 import { styled } from '@mui/material';
+import { FixedBottomContainer } from '../../../../components/containers/FixedContainer';
+import imgEventBg from 'assets/images/pages/event/img_event_bg.png';
 
 const DescriptionContainer = styled('div')`
-  gap: 10px;
-  padding: 10px 20px;
+  padding: 0 20px;
 `;
 
 const TermsContainer = styled('div')`
-  padding: 7px 16px;
-  border-radius: 12px;
-  background-color: ${({ theme }) => theme.palette.black4.main};
-  margin: 0 20px;
+  padding: 8px 20px;
+  //background-color: ${({ theme }) => theme.palette.black4.main};
+  //margin: 0 20px;
+  border-top: 1px solid ${({ theme }) => theme.palette.black6.main};
+  width: 100%;
+  //height: 6px;
+  position: fixed;
+  bottom: 72.5px;
 `;
 
 export const Guideline = styled('span')(({ theme }) => ({
@@ -37,9 +41,21 @@ const ImageContainer = styled('div')`
   justify-content: center;
   align-items: center;
   width: 100%;
-  height: 320px;
+  //height: 320px;
   border-radius: 12px;
-  padding: 80px 0;
+  height: calc(100vh - 291px);
+  background: url(${imgEventBg}) no-repeat bottom center;
+  background-size: contain;
+`;
+
+export const FooterContainer = styled(FixedBottomContainer)`
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0;
+  background-color: ${({ theme }) => theme.palette.white.main};
+  border: 0;
+  //border-top: 1px solid ${({ theme }) => theme.palette.black6.main};
 `;
 
 const EventWriteTerms = () => {
@@ -64,15 +80,17 @@ const EventWriteTerms = () => {
     <PageContainer>
       <TitleContainer>
         <EventUTypography typographyKey="subHeadingB">지금부터 이벤트</EventUTypography>
-        <ChipTextWrap>
-          <EventUChip chiptype="filled4" label="정보 입력" />
-          <EventUTypography typographyKey="subHeadingB">이 필요해요</EventUTypography>
-        </ChipTextWrap>
+        <EventUTypography typographyKey="subHeadingB" colorKey="brand50">
+          정보 입력
+          <EventUTypography typographyKey="subHeadingB" inline>
+            이 필요해요
+          </EventUTypography>
+        </EventUTypography>
       </TitleContainer>
       <DescriptionContainer>
         <EventUTypography typographyKey="body2">
           매 항목을 입력할 때마다{' '}
-          <EventUTypography typographyKey="body2B" inline>
+          <EventUTypography typographyKey="body2B" colorKey="brand50" inline>
             포인트
           </EventUTypography>
           가 쌓여요
@@ -83,7 +101,7 @@ const EventWriteTerms = () => {
         </EventUTypography>
       </DescriptionContainer>
       <ImageContainer>
-        <img src={box} alt="" style={{ width: '200px', height: '100%' }} />
+        <img src={box} alt="" style={{ width: '200px' }} />
       </ImageContainer>
       <TermsContainer>
         <EventUCheckbox

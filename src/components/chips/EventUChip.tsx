@@ -123,8 +123,8 @@ const chipStyles: Record<ChipType, ChipStyle> = {
   },
   outlinedPoint: {
     default: {
-      color: eventUColor.brand50,
-      backgroundColor: eventUColor.white,
+      color: eventUColor.white,
+      backgroundColor: eventUColor.brand50,
       border: `1px solid ${eventUColor.brand50}`,
       fontWeight: 700,
       fontFamily: 'Roboto',

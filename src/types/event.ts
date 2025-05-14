@@ -151,6 +151,7 @@ namespace Event {
     value: number;
     iconUrl: string;
     imgUrl: string;
+    colorIconUrl: string;
     displayOrder: number;
     displayYn: 'Y' | 'N';
   }

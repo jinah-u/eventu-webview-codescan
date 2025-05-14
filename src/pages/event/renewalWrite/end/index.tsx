@@ -1,6 +1,6 @@
 import EventUTypography from '../../../../components/typography/EventUTypography';
-import { ChipTextWrap, FooterContainer } from '../event.write.style';
-import { EventUBtn, EventUChip } from '../../../../components';
+import { FooterContainer } from '../event.write.style';
+import { EventUBtn } from '../../../../components';
 import { PostMessageService } from '../../../../services';
 import useDetailFormModal from '../hook/useEventWriteModal';
 import styled from '@emotion/styled';
@@ -8,7 +8,7 @@ import { useEffect } from 'react';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useParams } from 'react-router-dom';
 
-import CoinWithHand from 'assets/images/pages/event/img_coin_hand.png';
+import CoinWithHand from 'assets/images/pages/event/img_give_point.png';
 import Background from 'assets/images/pages/event/img_bg_party_gradient.png';
 import { useCheckSession } from '../../../../queries/useMemberQuery';
 
@@ -101,11 +101,12 @@ const EventWriteEnd = () => {
           <EventUTypography typographyKey="body1M">행복을 나눠준 {nickname}님</EventUTypography>
 
           <EventUTypography typographyKey="body1M">
-            <ChipTextWrap>
-              이벤트 검수 완료 후
-              <EventUChip chiptype="filled5" label="+100P" />를
-            </ChipTextWrap>
-            적립해 드릴 예정이에요
+            이벤트 검수 완료 후{' '}
+            <EventUTypography typographyKey="body1M" colorKey="brand50" inline>
+              +100P
+            </EventUTypography>{' '}
+            를<br />
+            <EventUTypography typographyKey="body1M"> 적립해 드릴 예정이에요</EventUTypography>
           </EventUTypography>
         </TextContainer>
       </div>

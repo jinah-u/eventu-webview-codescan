@@ -4,13 +4,17 @@ import { eventStore } from '../../../../stores';
 import styled from '@emotion/styled';
 import { Container } from '@mui/material';
 import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
-import EventUChip from '../../../../components/chips/EventUChip';
 import { ChipTextWrap, TitleContainer } from '../event.write.style';
+import iconMagnifire from 'assets/icons/ico_magnifier_24.png';
+import imgEventBg from 'assets/images/pages/event/img_event_bg.png';
 
 const PageContainer = styled(Container)`
   display: flex;
   flex-direction: column;
   align-items: center;
+  background: url(${imgEventBg}) no-repeat bottom center;
+  background-size: contain;
+  min-height: 100vh;
 `;
 
 const ItemContainer = styled('div')`
@@ -34,10 +38,12 @@ const EventWritePlatform = () => {
     <PageContainer>
       <TitleContainer>
         <ChipTextWrap>
-          <EventUChip label="어디서" chiptype="filled4" />
-          <EventUTypography typographyKey="subHeadingB">진행되고 있는</EventUTypography>
+          <img src={iconMagnifire} alt="" />
+          <EventUTypography typographyKey="subHeadingB" colorKey="brand50">
+            어디서
+          </EventUTypography>
         </ChipTextWrap>
-        <EventUTypography typographyKey="subHeadingB">이벤트인가요?</EventUTypography>
+        <EventUTypography typographyKey="subHeadingB">진행되고 있는 이벤트인가요?</EventUTypography>
       </TitleContainer>
       <ItemContainer>
         {applyPlatforms.map(item => {

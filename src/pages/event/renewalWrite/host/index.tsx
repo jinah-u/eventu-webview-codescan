@@ -6,10 +6,10 @@ import { parserUtils } from '../../../../utils';
 import { Keyword } from '../../../../types';
 import { eventStore } from '../../../../stores';
 import { useParams } from 'react-router-dom';
-import { Box, CircularProgress, Divider } from '@mui/material';
+import { Box, CircularProgress } from '@mui/material';
 import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
 import useEventQuery from '../../../../queries/useEventQuery';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useLayoutEffect } from 'react';
 import {
   ChipTextWrap,
   FooterContainer,
@@ -21,6 +21,7 @@ import EventUChip from '../../../../components/chips/EventUChip';
 import { eventUColor } from '../../../../constants/colors';
 import InfinityScroll from '../../../../components/lists/InfinityScroll';
 import { PostMessageService } from '../../../../services';
+import img3DHand from 'assets/images/pages/event/img_3d_hand.png';
 
 const StyledInfinityScroll = styled(InfinityScroll)({
   height: '100%',
@@ -34,16 +35,16 @@ const EventChipsList = styled(Box)({
   webkitScrollbar: 'none',
 });
 
-const PageDivider = styled(Divider)({
-  borderWidth: '8px',
-  margin: '44px 0 0 0',
-});
+// const PageDivider = styled(Divider)({
+//   borderWidth: '8px',
+//   margin: '44px 0 0 0',
+// });
 
 const EventBoxWrapper = styled(Box)({
   boxShadow: 'rgba(0, 0, 0, 0.1)',
   border: '1px solid #eee',
-  borderRadius: '8px',
-  padding: '12px',
+  borderRadius: '20px',
+  padding: '20px',
   marginBottom: '10px',
   backgroundColor: eventUColor.white,
 });
@@ -65,10 +66,13 @@ const SvgIcon = styled('div')(
 );
 
 const SearchResultContainer = styled(Box)({
-  backgroundColor: eventUColor.black2,
+  backgroundColor: eventUColor.brand5,
   width: '100%',
   flexGrow: 1,
   overflowY: 'auto',
+  zIndex: 1,
+  position: 'absolute',
+  top: '230px',
 });
 
 const HostSearchContainer = styled(Box)({
@@ -87,12 +91,19 @@ const SearchTitleContainer = styled(Box)({
   display: 'flex',
   flexDirection: 'column',
   gap: '4px',
-  padding: '20px',
+  padding: '33px 20px 20px',
 });
 
-const SearchResultTextContainer = styled(Box)({
-  padding: '10px 36px',
-});
+const SearchResultTextContainer = styled(Box)<{ hasData?: boolean }>(props => ({
+  padding: '10px 36px 30px',
+  ...(props.hasData && {
+    borderBottomRightRadius: '20px',
+    borderBottomLeftRadius: '20px',
+    boxShadow: '0px 3px 8px 0px rgba(0, 0, 0, 0.10)',
+    zIndex: 2,
+    backgroundColor: eventUColor.white,
+  }),
+}));
 
 const HostChipWrapper = styled(Box)(props => ({
   backgroundColor: (props.theme as any).palette.black2.main,
@@ -102,6 +113,12 @@ const HostChipWrapper = styled(Box)(props => ({
   justifyContent: 'center',
   padding: '4px',
 }));
+
+const HandImage = styled('img')({
+  position: 'absolute',
+  right: 0,
+  width: '87px',
+});
 
 const HostEventItem = ({
   eventId,
@@ -171,24 +188,31 @@ const EventWriteHost = () => {
   //   }, 100);
   // }, []);
 
-  useEffect(() => {
-    if (inputRef.current && msgService.platform.os === 'android') {
-      try {
-        msgService.postMessage({
-          type: 'keyboard-visible',
-          payload: { type: 'show' },
-        });
-      } catch (e: any) {
-        console.error('Error getting event list', e);
-      } finally {
-        inputRef.current.focus();
-        inputRef.current.click();
-      }
-    } else {
-      setTimeout(() => {
+  useLayoutEffect(() => {
+    // setTimeout(() => {
+    //   window.location.reload();
+    // }, 2000);
+    msgService.postMessage({
+      type: 'keyboard-visible',
+      payload: { type: 'show' },
+    });
+    setTimeout(() => {
+      if (inputRef.current && msgService.platform.os === 'android') {
+        try {
+          inputRef.current.focus();
+          inputRef.current.click();
+        } catch (e: any) {
+          console.error('Error getting event list', e);
+        } finally {
+          msgService.postMessage({
+            type: 'keyboard-visible',
+            payload: { type: 'show' },
+          });
+        }
+      } else {
         inputRef.current?.focus();
-      }, 100);
-    }
+      }
+    }, 500);
   }, []);
 
   const selectedPlatform = applyPlatforms.find(
@@ -258,16 +282,19 @@ const EventWriteHost = () => {
     <PageContainer style={{ minHeight: '100dvh' }}>
       <TitleContainer>
         <ChipTextWrap>
-          <SvgIcon svgUrl={selectedPlatform.iconUrl} backgroundColor={eventUColor.black90} />
-          <EventUTypography typographyKey="subHeadingB">
-            ‘{selectedPlatform.label}’ 이벤트를 진행하는
+          <img src={selectedPlatform.colorIconUrl} alt="" style={{ width: '24px' }} />
+          <EventUTypography typographyKey="subHeadingB" colorKey="brand50">
+            {selectedPlatform.label}
           </EventUTypography>
         </ChipTextWrap>
-
-        <ChipTextWrap>
-          <EventUChip label="주최사" chiptype="filled4" />
-          <EventUTypography typographyKey="subHeadingB">를 입력해 주세요</EventUTypography>
-        </ChipTextWrap>
+        <EventUTypography typographyKey="subHeadingB">이벤트를 진행하는</EventUTypography>
+        <EventUTypography typographyKey="subHeadingB" colorKey="brand50">
+          주최사
+          <EventUTypography typographyKey="subHeadingB" inline>
+            를 입력해 주세요
+          </EventUTypography>
+        </EventUTypography>
+        <HandImage src={img3DHand} alt="" />
       </TitleContainer>
 
       <HostSearchContainer>
@@ -294,42 +321,41 @@ const EventWriteHost = () => {
           <CircularProgress size={30} />
         </LoadingContainer>
       )}
-      <SearchResultTextContainer>
-        {searchText && renderSearchResultText()}
-      </SearchResultTextContainer>
+      {!eventList.isFetching && searchText && (
+        <SearchResultTextContainer hasData={hasData}>
+          {renderSearchResultText()}
+        </SearchResultTextContainer>
+      )}
       {hasData && (
-        <>
-          <PageDivider />
-          <SearchResultContainer>
-            <SearchTitleContainer>
-              <EventUTypography typographyKey="body1B">
-                아래 이벤트를 확인해 주세요
-              </EventUTypography>
-              <EventUTypography typographyKey="body3" colorKey="brand50">
-                이미 등록된 이벤트는 포인트 적립이 불가해요!
-              </EventUTypography>
-            </SearchTitleContainer>
+        <SearchResultContainer>
+          <SearchTitleContainer>
+            <EventUTypography typographyKey="body1B" colorKey="brand50">
+              아래 이벤트를 확인해 주세요
+            </EventUTypography>
+            <EventUTypography typographyKey="body3" colorKey="brand50">
+              이미 등록된 이벤트는 포인트 적립이 불가해요!
+            </EventUTypography>
+          </SearchTitleContainer>
 
-            <StyledInfinityScroll useInfiniteQueryResult={eventList} padding="0 20px 100px 20px">
-              {eventList.data?.pages.map((page: any) =>
-                page.list.map((event: any) => (
-                  <HostEventItem
-                    key={event.idx}
-                    eventId={event.eventId}
-                    eventTitle={event.eventNm}
-                    eventApplyTypeId={event.eventApplyTypeId}
-                    eventApplyIconUrl={
-                      applyPlatforms.find(
-                        platform => platform.value === Number(event.eventApplyPlatformId),
-                      )?.iconUrl || ''
-                    }
-                    keywordList={event.keywordList || []}
-                  />
-                )),
-              )}
-            </StyledInfinityScroll>
-          </SearchResultContainer>
-        </>
+          <StyledInfinityScroll useInfiniteQueryResult={eventList} padding="0 20px 100px 20px">
+            {eventList.data?.pages.map((page: any) =>
+              page.list.map((event: any) => (
+                <HostEventItem
+                  key={event.idx}
+                  eventId={event.eventId}
+                  eventTitle={event.eventNm}
+                  eventApplyTypeId={event.eventApplyTypeId}
+                  eventApplyIconUrl={
+                    applyPlatforms.find(
+                      platform => platform.value === Number(event.eventApplyPlatformId),
+                    )?.iconUrl || ''
+                  }
+                  keywordList={event.keywordList || []}
+                />
+              )),
+            )}
+          </StyledInfinityScroll>
+        </SearchResultContainer>
       )}
 
       <FooterContainer>

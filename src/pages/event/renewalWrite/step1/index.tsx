@@ -7,6 +7,7 @@ import {
   TitleContainer,
   PageContainer,
   InputContainer,
+  LabelWrap,
 } from '../event.write.style';
 import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
 import { Controller, useForm } from 'react-hook-form';
@@ -29,6 +30,7 @@ import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
 import urlIcon from 'assets/icons/ico-link.png';
 import { snackbarStore } from 'stores';
 import { useTempSave } from 'hooks/useTempSave.hook';
+import imgCoin from 'assets/images/pages/event/img_coin.png';
 
 const msgService = new PostMessageService();
 
@@ -227,7 +229,15 @@ const EventWriteStep1 = () => {
             <EventUTypography typographyKey="subHeadingB">
               이벤트 정보를 입력해 주세요
             </EventUTypography>
-            <EventUChip chiptype="outlinedPoint" label="+30P" />
+            <EventUChip
+              chiptype="outlinedPoint"
+              label={
+                <LabelWrap>
+                  <img src={imgCoin} alt="" width={18} />
+                  +30P
+                </LabelWrap>
+              }
+            />
           </ChipTextWrap>
           <EventUTypography typographyKey="body2">텍스트 입력/붙여넣기도 가능해요</EventUTypography>
         </TitleContainer>
@@ -237,7 +247,11 @@ const EventWriteStep1 = () => {
             control={control}
             render={({ field, fieldState }) => {
               return (
-                <EventUField light descLeft={fieldState.error?.message} error={!!fieldState.error}>
+                <EventUField
+                  title="이벤트명"
+                  light
+                  descLeft={fieldState.error?.message}
+                  error={!!fieldState.error}>
                   <EventUInput {...field} placeholder="이벤트 제목을 작성해주세요" maxLength={30} />
                 </EventUField>
               );
@@ -247,7 +261,11 @@ const EventWriteStep1 = () => {
             name="eventApplyUrl"
             control={control}
             render={({ field: { value, onChange, ...field }, fieldState }) => (
-              <EventUField descLeft={fieldState.error?.message} error={!!fieldState.error}>
+              <EventUField
+                title="이벤트 URL 주소"
+                light
+                descLeft={fieldState.error?.message}
+                error={!!fieldState.error}>
                 <EventUInput
                   {...field}
                   maxLength={2083}
@@ -269,7 +287,11 @@ const EventWriteStep1 = () => {
             name="eventImageFile"
             control={control}
             render={({ field, fieldState }) => (
-              <EventUField light descLeft={fieldState.error?.message} error={!!fieldState.error}>
+              <EventUField
+                title="이미지"
+                light
+                descLeft={fieldState.error?.message}
+                error={!!fieldState.error}>
                 <EventUPhotoPicker
                   {...field}
                   isLoading={uploadImages.isPending}

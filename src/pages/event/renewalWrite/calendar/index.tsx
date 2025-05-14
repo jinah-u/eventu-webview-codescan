@@ -598,7 +598,10 @@ export const SingleDatePicker: React.FC<SingleDatePickerProps> = ({ initialDate 
         ))}
       </CalendarScroll>
       <FooterContainer>
-        <EventUTypography typographyKey="number2B" colorKey="brand50">
+        <EventUTypography
+          typographyKey="number2B"
+          colorKey="brand50"
+          style={{ paddingBottom: '12px', lineHeight: '20px' }}>
           {selectedDate ? selectedDate.format('M월 D일 (ddd)') : '날짜를 선택해주세요'}
         </EventUTypography>
         <EventUBtn buttontype="primaryFilled" fullWidth onClick={handleConfirm}>
@@ -828,4 +831,6 @@ const DateWrapper = styled('div')`
   align-items: center;
   width: 100%;
   justify-content: space-evenly;
+  padding-bottom: 12px;
+  line-height: 20px;
 `;

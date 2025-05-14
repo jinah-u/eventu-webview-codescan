@@ -2,6 +2,7 @@ import EventUTypography from '../../../../components/typography/EventUTypography
 import {
   ChipTextWrap,
   FooterContainer,
+  LabelWrap,
   StepProgressBar,
   TitleContainer,
 } from '../event.write.style';
@@ -21,6 +22,7 @@ import SearchActiveList from '../component/SearchActiveList';
 import { BaseNameTag2 } from 'components/nameTag/BaseNameTag';
 import { useTempSave } from 'hooks/useTempSave.hook';
 import { useParams } from 'react-router-dom';
+import imgCoin from '../../../../assets/images/pages/event/img_coin.png';
 
 const PageContent = styled('div')`
   display: flex;
@@ -445,9 +447,19 @@ const EventWriteStep3 = () => {
       <TitleContainer>
         <EventUTypography typographyKey="subHeadingB">이벤트 당첨 시 받을 수 있는</EventUTypography>
         <ChipTextWrap>
-          <EventUChip chiptype="filled4" label="브랜드/경품" />
-          <EventUTypography typographyKey="subHeadingB">을 골라주세요</EventUTypography>
-          <EventUChip chiptype="outlinedPoint" label="+30P" />
+          <EventUTypography typographyKey="subHeadingB">브랜드/경품</EventUTypography>
+          <EventUTypography typographyKey="subHeadingB" inline>
+            을 골라주세요
+          </EventUTypography>
+          <EventUChip
+            chiptype="outlinedPoint"
+            label={
+              <LabelWrap>
+                <img src={imgCoin} alt="" width={18} />
+                +30P
+              </LabelWrap>
+            }
+          />
         </ChipTextWrap>
       </TitleContainer>
 

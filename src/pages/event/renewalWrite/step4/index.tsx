@@ -8,6 +8,7 @@ import { banWordApiSchema, eventWriteStep4Schema } from '../schema';
 import {
   ChipTextWrap,
   FooterContainer,
+  LabelWrap,
   StepProgressBar,
   TitleContainer,
 } from '../event.write.style';
@@ -24,6 +25,7 @@ import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
 import { useTempSave } from 'hooks/useTempSave.hook';
 import useEventQuery from 'queries/useEventQuery';
 import { snackbarStore } from 'stores';
+import imgCoin from '../../../../assets/images/pages/event/img_coin.png';
 
 const InputContainer = styled(Box)`
   padding: 0 20px;
@@ -241,13 +243,23 @@ const EventWriteStep4 = () => {
         <EventUTypography typographyKey="subHeadingB">
           이벤트에 대한 설명이 있나요?
         </EventUTypography>
-        <ChipTextWrap>
-          <EventUChip chiptype="filled4" label="참여방법/정답" />
-          <EventUTypography typographyKey="subHeadingB">이 있다면</EventUTypography>
-        </ChipTextWrap>
+        <EventUTypography typographyKey="subHeadingB" colorKey="brand50">
+          참여방법/정답
+          <EventUTypography typographyKey="subHeadingB" inline>
+            이 있다면
+          </EventUTypography>
+        </EventUTypography>
         <ChipTextWrap>
           <EventUTypography typographyKey="subHeadingB">입력해 주세요</EventUTypography>
-          <EventUChip chiptype="outlinedPoint" label="+20P" />
+          <EventUChip
+            chiptype="outlinedPoint"
+            label={
+              <LabelWrap>
+                <img src={imgCoin} alt="" width={18} />
+                +20P
+              </LabelWrap>
+            }
+          />
         </ChipTextWrap>
       </TitleContainer>
       <InputContainer>
