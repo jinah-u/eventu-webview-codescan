@@ -125,7 +125,7 @@ const EventWriteStep1 = () => {
 
   useEffect(() => {
     setTimeout(() => {
-      eventNmInputRef.current.focus();
+      if (window.Platform.os === 'ios') eventNmInputRef.current.focus();
     }, 100);
   }, []);
 
@@ -300,6 +300,9 @@ const EventWriteStep1 = () => {
                     val = val.replace(/^(https?:\/\/){1,}(https?:\/\/)/i, '$2');
                     val = val.replace(/^https?:\/\//i, match => match.toLowerCase());
                     onChange(val);
+                  }}
+                  onKeyDown={(e: React.KeyboardEvent<HTMLTextAreaElement | HTMLInputElement>) => {
+                    if (e.key === 'Enter') eventApplyUrlInputRef.current.blur();
                   }}
                   onBlur={() => trigger('eventApplyUrl')}
                   endIcon={<img src={urlIcon} alt="url_icon" width={20} height={20} />}

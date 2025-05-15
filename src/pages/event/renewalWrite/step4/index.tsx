@@ -70,6 +70,7 @@ const EventWriteStep4 = () => {
 
   const [isKeyboardVisible, setIsKeyboardVisible] = useState<boolean>(false);
   const hintInputRef = useRef<HTMLInputElement>();
+  const eventContentRef = useRef<HTMLTextAreaElement>();
 
   const onFormValid: SubmitHandler<Event.WriteRenewal.EventWriteStep4> = async submitValues => {
     let fieldName: keyof Event.WriteRenewal.EventWriteStep4 | null;
@@ -281,6 +282,12 @@ const EventWriteStep4 = () => {
                 placeholder="정답을 입력해 주세요 (선택 사항)"
                 error={!!error}
                 maxLength={30}
+                onKeyDown={e => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    eventContentRef.current?.focus();
+                  }
+                }}
               />
             </EventUField>
           )}
@@ -296,8 +303,9 @@ const EventWriteStep4 = () => {
               descRight={`${value ? value.length : 0}/${300}`}>
               <EventUTextarea
                 {...field}
+                ref={eventContentRef}
                 placeholder={`이벤트 설명/참여 방법을 간단하게 입력해 주세요. 텍스트 복사/붙여넣기도 가능해요!\n\n잘못된 허위 정보, 게시글 정책의 위반되는 내용의 게시글은 제한될 수 있어요.`}
-                minRows={12}
+                minRows={6}
                 value={value}
                 error={!!error}
                 maxLength={300}
