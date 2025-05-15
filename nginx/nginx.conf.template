@@ -37,15 +37,28 @@ http {
         ssl_ciphers HIGH:MEDIUM:!SSLv2:!PSK:!SRP:!ADH:!AECDH;
         ssl_prefer_server_ciphers   on;
 
-        location ~ (.*)/static/(.*)$ {
+
+        # 모든 static 경로에 대한 처리 (cache)
+        location ~ ^(.*)/static(.*)$ {
             root   /usr/share/nginx/html;
             try_files $uri $uri/ =404;
         }
 
 
+        # /{version}/** 과 같이, 버전이 포함된 경로에 대한 처리
+        location ~ ^/([0-9.]+)(.*)$ {
+            root   /usr/share/nginx/html;
+            try_files $uri $uri/ /$1/index.html;
+
+            add_header Cache-Control 'no-store, no-cache';
+            expires off;
+            etag off;
+        }
+
+
+        # default 경로에 대한 처리
         location / {
             root   /usr/share/nginx/html;
-            index  index.html index.htm;
             try_files $uri $uri/ /index.html;
 
             add_header Cache-Control 'no-store, no-cache';
