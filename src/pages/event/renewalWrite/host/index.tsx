@@ -229,6 +229,7 @@ const EventWriteHost = () => {
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Enter') {
+      inputRef.current?.blur();
       handleEventSearchByHost();
     }
   };
