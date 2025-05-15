@@ -23,7 +23,7 @@ export const ProfileContainer = styled('div')`
 export const ProfileImg = styled('img')({
   width: '50px',
   height: '50px',
-  borderRadius: '20px',
+  borderRadius: '100px',
   textAlign: 'center',
   boxShadow: '0px 0px 4px 0px rgba(0, 0, 0, 0.10)',
 });
