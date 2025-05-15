@@ -186,9 +186,9 @@ const useDetailFormModal = (service: PostMessageService) => {
 
   const openFirstEventWrite = async () => {
     if (service.isWebView) {
-      const result = await openConfirm({
+      const result = await openAlert({
         title: [{ content: '처음 이벤트를 등록하시는군요?' }],
-        imgUrl: `${process.env.REACT_APP_IMG_URL}/event/gif/coin2.gif`, // TODO
+        imgUrl: 'coin2',
         description: [
           {
             content: '감사의 선물로\n2배 더 적립해 드려요',
@@ -208,9 +208,9 @@ const useDetailFormModal = (service: PostMessageService) => {
 
   const openWeekendEventWrite = async () => {
     if (service.isWebView) {
-      const result = await openConfirm({
+      const result = await openAlert({
         title: [{ content: '주말에도 이벤트유와 함께!' }],
-        imgUrl: `${process.env.REACT_APP_IMG_URL}/event/gif/coin2.gif`, // TODO
+        imgUrl: 'coin2',
         description: [
           {
             content: '50P 추가 적립해 드려요',

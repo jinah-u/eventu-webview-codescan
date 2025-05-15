@@ -18,12 +18,13 @@ export type RequestTakePointModal = Record<TakePointModalType, TakePointModalDat
 
 const useModal = (service: PostMessageService) => {
   const { modal } = usePostMessage(service);
-  const openAlert = async ({ title, description, btns }: Modal.AlertModalData) => {
+  const openAlert = async ({ title, description, btns, imgUrl }: Modal.AlertModalData) => {
     const result = await modal({
       modalType: 'alert',
       title,
       description,
       btns,
+      imgUrl,
     });
     return result.payload.value ?? 'none';
   };
