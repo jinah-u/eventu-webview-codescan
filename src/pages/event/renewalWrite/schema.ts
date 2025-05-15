@@ -239,10 +239,9 @@ export const eventWriteStep1Schema = yup.object({
   eventThumbnailImageFileId: yup.number(),
 });
 export const eventWriteStep2Schema = yup.object({
-  eventApplyTypeId: yup
-    .number()
-    .required('응모방법을 선택해주세요')
-    .min(1, '응모방법을 선택해주세요'),
+  eventApplyTypeId: yup.number(),
+  // .required('응모방법을 선택해주세요')
+  // .min(1, '응모방법을 선택해주세요'),
   eventDtRange: yup
     .object()
     .shape({
