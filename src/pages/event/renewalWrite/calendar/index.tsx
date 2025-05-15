@@ -80,7 +80,7 @@ const AppContainer = styled('div')`
 const CalendarContainer = styled('div')`
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 100px);
+  height: calc(100vh - 111px);
 `;
 
 const CalendarScroll = styled('div')`
@@ -253,22 +253,20 @@ const DayCell = styled('div')<DayCellProps>(({
   isDisabled,
 }) => {
   const selectedBackgroundColor = theme.palette.brand50.main;
-  // const selectedTextColor = theme.palette.getContrastText(selectedBackgroundColor);
   const defaultBorderRadius = '8px';
 
   let cellStyles: any = {
-    // 기본 스타일
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    width: 32, // 고정 너비
-    height: 32, // 고정 높이
-    placeSelf: 'center', // Grid 셀 내 중앙 정렬
+    width: 32,
+    height: 32,
+    placeSelf: 'center',
     cursor: 'pointer',
     position: 'relative',
-    zIndex: 1, // 배경(::before) 위에 오도록
-    borderRadius: defaultBorderRadius, // 기본적으로 둥글게 (호버나 선택 시 덮어씀)
-    overflow: 'hidden', // 배경이 삐져나오지 않도록
+    zIndex: 1,
+    borderRadius: defaultBorderRadius,
+    overflow: 'hidden',
   };
 
   // 시작점/종료점/선택 배경 및 모서리 처리
@@ -279,27 +277,26 @@ const DayCell = styled('div')<DayCellProps>(({
     cellStyles.backgroundColor = selectedBackgroundColor;
     cellStyles.borderTopLeftRadius = defaultBorderRadius;
     cellStyles.borderBottomLeftRadius = defaultBorderRadius;
-    cellStyles.borderTopRightRadius = defaultBorderRadius; //isRangeEnd ? defaultBorderRadius : 0; // 끝점이 아니면 각지게
-    cellStyles.borderBottomRightRadius = defaultBorderRadius; //isRangeEnd ? defaultBorderRadius : 0;
-    cellStyles['&:hover'] = { backgroundColor: selectedBackgroundColor };
-  } else if (isRangeEnd) {
-    // isRangeStart가 아닌 끝점
-    cellStyles.backgroundColor = selectedBackgroundColor;
-    // cellStyles.color = selectedTextColor;
-    cellStyles.borderTopLeftRadius = defaultBorderRadius; //0; // 시작점이 아니면 각지게
-    cellStyles.borderBottomLeftRadius = defaultBorderRadius; // 0;
     cellStyles.borderTopRightRadius = defaultBorderRadius;
     cellStyles.borderBottomRightRadius = defaultBorderRadius;
-    cellStyles['&:hover'] = { backgroundColor: selectedBackgroundColor };
-  } else if (isInRange || isDisabled) {
-    // 시작점, 끝점 아닌 중간 지점
-    cellStyles.borderRadius = 0; // 중간은 각지게
-    cellStyles.color = theme.palette.black90.main; // 중간 텍스트 색상 (필요시 조정)
-    // 호버 효과 제거 또는 연하게?
-    cellStyles['&:hover'] = { backgroundColor: 'transparent' }; // 호버 효과 없애기
+    // cellStyles['&:hover'] = { backgroundColor: selectedBackgroundColor };
+  } else if (isRangeEnd) {
+    cellStyles.backgroundColor = selectedBackgroundColor;
+    cellStyles.borderTopLeftRadius = defaultBorderRadius;
+    cellStyles.borderBottomLeftRadius = defaultBorderRadius;
+    cellStyles.borderTopRightRadius = defaultBorderRadius;
+    cellStyles.borderBottomRightRadius = defaultBorderRadius;
+    // cellStyles['&:hover'] = { backgroundColor: selectedBackgroundColor };
+  } else if (isInRange) {
+    cellStyles.borderRadius = 0;
+    cellStyles.color = theme.palette.black90.main;
+    // cellStyles['&:hover'] = { backgroundColor: 'transparent' };
+  } else if (isDisabled) {
+    cellStyles.cursor = 'default';
+    cellStyles.color = theme.palette.text.disabled;
+    // cellStyles['&:hover'] = { backgroundColor: 'transparent' };
   } else {
-    // 기본 호버 (범위 밖, 선택 아닐 때)
-    cellStyles['&:hover'] = { backgroundColor: theme.palette.action.hover };
+    // cellStyles['&:hover'] = { backgroundColor: theme.palette.action.hover };
   }
 
   return cellStyles;
@@ -314,6 +311,7 @@ interface DayTextProps {
   isRangeStart?: boolean;
   isRangeEnd?: boolean;
   isInRange?: boolean;
+  isDisabled?: boolean;
 }
 
 // DayText 스타일 로직 수정
@@ -326,13 +324,15 @@ const DayText = styled('span')<DayTextProps>(({
   isRangeStart,
   isRangeEnd,
   isInRange,
+  isDisabled,
 }) => {
-  let textColor = theme.palette.black90.main; // 기본 검정색
+  let textColor = theme.palette.black90.main;
 
-  if (isOtherMonth) {
-    textColor = theme.palette.text.disabled; // 다른 달 날짜
+  if (isDisabled) {
+    textColor = theme.palette.text.disabled;
+  } else if (isOtherMonth) {
+    textColor = theme.palette.text.disabled;
   } else if (isSelected || isRangeStart || isRangeEnd) {
-    // 단일 선택 또는 범위 시작/끝 날짜 -> 흰색
     textColor = theme.palette.white.main;
   } else if (isInRange) {
     // 범위 내 중간 날짜 -> 검정색 (기본값 유지)
@@ -464,7 +464,8 @@ const MonthCalendar: React.FC<MonthCalendarProps> = ({
           isSelected={isSelected}
           isRangeStart={isRangeStart}
           isRangeEnd={isRangeEnd}
-          isInRange={isInRange}>
+          isInRange={isInRange}
+          isDisabled={isDisabled}>
           {day.date()}
         </DayText>
       </DayCell>
