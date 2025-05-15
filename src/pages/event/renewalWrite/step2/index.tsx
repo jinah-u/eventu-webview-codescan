@@ -139,7 +139,7 @@ const EventWriteStep2 = () => {
   const handleAnnouncementDateClick = () => {
     const currentAnnouncementDate =
       getValues('eventAnnouncementDt') || getValues('eventDtRange.eventEndDt');
-    const url = `/event/write/calendar?mode=single&date=${currentAnnouncementDate}`;
+    const url = `/event/write/calendar?mode=single&date=${currentAnnouncementDate}&end=${getValues('eventDtRange.eventEndDt')}`;
     window.open(url);
   };
 

@@ -222,11 +222,11 @@ export const eventWriteStep1Schema = yup.object({
     .string()
     .transform(value => value?.trim())
     .required('제목을 확인해주세요')
-    .min(2, '제목을 확인해주세요'),
+    .min(2, '이벤트명을 확인해 주세요 (2~30자 제한)'),
   eventApplyUrl: yup
     .string()
     .transform(value => (value ? value.trim() : value))
-    .required('올바른 이벤트 주소를 입력해주세요')
+    .required('올바른 URL 주소를 입력해주세요')
     .transform(value => {
       if (value && !value.startsWith('http://') && !value.startsWith('https://')) {
         return `https://${value}`;
@@ -239,10 +239,9 @@ export const eventWriteStep1Schema = yup.object({
   eventThumbnailImageFileId: yup.number(),
 });
 export const eventWriteStep2Schema = yup.object({
-  eventApplyTypeId: yup
-    .number()
-    .required('응모방법을 선택해주세요')
-    .min(1, '응모방법을 선택해주세요'),
+  eventApplyTypeId: yup.number(),
+  // .required('응모방법을 선택해주세요')
+  // .min(1, '응모방법을 선택해주세요'),
   eventDtRange: yup
     .object()
     .shape({

@@ -23,7 +23,7 @@ import { PostMessageService } from '../../../../services';
 import { eventWriteStep1Schema } from '../schema';
 import useEventQuery from '../../../../queries/useEventQuery';
 import useImgCrop from '../../../../hooks/useImgCrop.hook';
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import useDetailFormModal from 'pages/event/renewalWrite/hook/useEventWriteModal';
 import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
@@ -50,6 +50,8 @@ const EventWriteStep1 = () => {
   const isNew = eventId === 0;
 
   const [shouldBlock, setShouldBlock] = useState<boolean>(false);
+  const eventNmInputRef = useRef<HTMLInputElement>(null);
+  const eventApplyUrlInputRef = useRef<HTMLInputElement>(null);
 
   const {
     control,
@@ -58,6 +60,7 @@ const EventWriteStep1 = () => {
     watch,
     clearErrors,
     setError,
+    trigger,
     formState: { isDirty },
   } = useForm<Event.WriteRenewal.EventWriteStep1>({
     mode: 'onSubmit',
@@ -119,6 +122,12 @@ const EventWriteStep1 = () => {
       setError('eventApplyUrl', { type: 'server', message: 'URL 확인 중 오류가 발생했습니다.' });
     }
   };
+
+  useEffect(() => {
+    setTimeout(() => {
+      eventNmInputRef.current.focus();
+    }, 100);
+  }, []);
 
   useObjectChangeObserver(curFormValues, ({ changedFieldName }) => {
     // 필드 변경 시 해당 필드의 에러 제거
@@ -252,7 +261,19 @@ const EventWriteStep1 = () => {
                   light
                   descLeft={fieldState.error?.message}
                   error={!!fieldState.error}>
-                  <EventUInput {...field} placeholder="이벤트 제목을 작성해주세요" maxLength={30} />
+                  <EventUInput
+                    {...field}
+                    placeholder="이벤트 제목을 작성해주세요"
+                    maxLength={30}
+                    ref={eventNmInputRef}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        eventApplyUrlInputRef.current?.focus();
+                      }
+                    }}
+                    onBlur={() => trigger('eventNm')}
+                  />
                 </EventUField>
               );
             }}
@@ -271,6 +292,8 @@ const EventWriteStep1 = () => {
                   maxLength={2083}
                   placeholder="이벤트 URL 주소"
                   value={value || ''}
+                  ref={eventApplyUrlInputRef}
+                  inputMode="email"
                   onChange={ev => {
                     let val = ev.target.value;
                     val = parserUtils.trimSpaces(val);
@@ -278,6 +301,7 @@ const EventWriteStep1 = () => {
                     val = val.replace(/^https?:\/\//i, match => match.toLowerCase());
                     onChange(val);
                   }}
+                  onBlur={() => trigger('eventApplyUrl')}
                   endIcon={<img src={urlIcon} alt="url_icon" width={20} height={20} />}
                 />
               </EventUField>

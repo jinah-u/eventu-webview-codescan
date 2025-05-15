@@ -9,7 +9,7 @@ import { useParams } from 'react-router-dom';
 import { Box, CircularProgress } from '@mui/material';
 import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
 import useEventQuery from '../../../../queries/useEventQuery';
-import { useState, useRef, useLayoutEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import {
   ChipTextWrap,
   FooterContainer,
@@ -20,7 +20,6 @@ import {
 import EventUChip from '../../../../components/chips/EventUChip';
 import { eventUColor } from '../../../../constants/colors';
 import InfinityScroll from '../../../../components/lists/InfinityScroll';
-import { PostMessageService } from '../../../../services';
 import img3DHand from 'assets/images/pages/event/img_3d_hand.png';
 
 const StyledInfinityScroll = styled(InfinityScroll)({
@@ -165,7 +164,7 @@ const HostEventItem = ({
   );
 };
 
-const msgService = new PostMessageService();
+// const msgService = new PostMessageService();
 
 const EventWriteHost = () => {
   const navigate = useCustomNavigate();
@@ -188,31 +187,24 @@ const EventWriteHost = () => {
   //   }, 100);
   // }, []);
 
-  useLayoutEffect(() => {
-    // setTimeout(() => {
-    //   window.location.reload();
-    // }, 2000);
-    msgService.postMessage({
-      type: 'keyboard-visible',
-      payload: { type: 'show' },
-    });
+  useEffect(() => {
+    // if (inputRef.current && msgService.platform.os === 'android') {
+    //   try {
+    //     msgService.postMessage({
+    //       type: 'keyboard-visible',
+    //       payload: { type: 'show' },
+    //     });
+    //   } catch (e: any) {
+    //     console.error('Error getting event list', e);
+    //   } finally {
+    //     inputRef.current.focus();
+    //     inputRef.current.click();
+    //   }
+    // } else {
     setTimeout(() => {
-      if (inputRef.current && msgService.platform.os === 'android') {
-        try {
-          inputRef.current.focus();
-          inputRef.current.click();
-        } catch (e: any) {
-          console.error('Error getting event list', e);
-        } finally {
-          msgService.postMessage({
-            type: 'keyboard-visible',
-            payload: { type: 'show' },
-          });
-        }
-      } else {
-        inputRef.current?.focus();
-      }
-    }, 500);
+      inputRef.current?.focus();
+    }, 100);
+    // }
   }, []);
 
   const selectedPlatform = applyPlatforms.find(

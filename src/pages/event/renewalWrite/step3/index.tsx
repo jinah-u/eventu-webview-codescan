@@ -404,6 +404,12 @@ const EventWriteStep3 = () => {
     return () => window.removeEventListener('temp-save', onReceiveTempSave);
   }, [selectedKeywords, tempSave, openToSnackbar]);
 
+  useEffect(() => {
+    setTimeout(() => {
+      inputRef.current.focus();
+    }, 100);
+  }, []);
+
   const renderButton = () => {
     return isNew ? (
       <EventUBtn
@@ -480,7 +486,10 @@ const EventWriteStep3 = () => {
                   }
                 }
               }}
-              onFocus={() => inputText && setSuggestions(prev => (prev.length > 0 ? prev : []))}
+              onFocus={() => {
+                setShowSuggestions(true);
+                inputText && setSuggestions(prev => (prev.length > 0 ? prev : []));
+              }}
               ref={inputRef}
             />
           </SearchInputWrapper>

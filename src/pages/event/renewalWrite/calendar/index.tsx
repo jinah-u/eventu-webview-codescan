@@ -37,6 +37,7 @@ interface DayCellProps {
   isRangeEnd?: boolean;
   isInRange?: boolean;
   isRangePicker: boolean;
+  isDisabled?: boolean;
 }
 
 interface WeekdayHeaderProps {
@@ -50,10 +51,12 @@ interface MonthCalendarProps {
   endDate?: Dayjs | null;
   isRangePicker: boolean;
   onSelectDate: (date: Dayjs) => void;
+  minDate?: Dayjs | null;
 }
 
 interface SingleDatePickerProps {
   initialDate?: Dayjs | null;
+  initialEndDate?: Dayjs | null;
 }
 
 interface RangeDatePickerProps {
@@ -247,6 +250,7 @@ const DayCell = styled('div')<DayCellProps>(({
   isRangeEnd,
   isInRange,
   isRangePicker,
+  isDisabled,
 }) => {
   const selectedBackgroundColor = theme.palette.brand50.main;
   // const selectedTextColor = theme.palette.getContrastText(selectedBackgroundColor);
@@ -287,7 +291,7 @@ const DayCell = styled('div')<DayCellProps>(({
     cellStyles.borderTopRightRadius = defaultBorderRadius;
     cellStyles.borderBottomRightRadius = defaultBorderRadius;
     cellStyles['&:hover'] = { backgroundColor: selectedBackgroundColor };
-  } else if (isInRange) {
+  } else if (isInRange || isDisabled) {
     // 시작점, 끝점 아닌 중간 지점
     cellStyles.borderRadius = 0; // 중간은 각지게
     cellStyles.color = theme.palette.black90.main; // 중간 텍스트 색상 (필요시 조정)
@@ -379,6 +383,7 @@ const MonthCalendar: React.FC<MonthCalendarProps> = ({
   endDate,
   isRangePicker,
   onSelectDate,
+  minDate,
 }) => {
   // 해당 월의 모든 날짜 생성 (로직 동일)
   const getDaysInMonth = () => {
@@ -436,6 +441,7 @@ const MonthCalendar: React.FC<MonthCalendarProps> = ({
     const dayOfWeek = day.day();
     const isSunday = dayOfWeek === 0;
     const isSaturday = dayOfWeek === 6;
+    const isDisabled = minDate ? day.isBefore(minDate, 'day') : false;
 
     return (
       <DayCell
@@ -445,8 +451,12 @@ const MonthCalendar: React.FC<MonthCalendarProps> = ({
         isRangeEnd={isRangeEnd}
         isInRange={isInRange}
         isRangePicker={isRangePicker}
-        onClick={() => isCurrentMonth && onSelectDate(day)}
-        style={{ cursor: isCurrentMonth ? 'pointer' : 'default' }}>
+        onClick={() => isCurrentMonth && !isDisabled && onSelectDate(day)}
+        isDisabled={isDisabled}
+        style={{
+          cursor: isCurrentMonth && !isDisabled ? 'pointer' : 'default',
+          opacity: isDisabled ? 0.5 : 1,
+        }}>
         <DayText
           isOtherMonth={!isCurrentMonth}
           isSunday={isSunday}
@@ -477,7 +487,10 @@ const MonthCalendar: React.FC<MonthCalendarProps> = ({
 };
 
 // 단일 날짜 선택 캘린더
-export const SingleDatePicker: React.FC<SingleDatePickerProps> = ({ initialDate }) => {
+export const SingleDatePicker: React.FC<SingleDatePickerProps> = ({
+  initialDate,
+  initialEndDate,
+}) => {
   const [selectedDate, setSelectedDate] = useState<Dayjs | null>(
     initialDate?.isValid() ? initialDate : null,
   );
@@ -487,6 +500,8 @@ export const SingleDatePicker: React.FC<SingleDatePickerProps> = ({ initialDate 
   );
   const scrollRef = useRef<HTMLDivElement>(null);
   const initialScrollDone = useRef(false);
+
+  const validInitialEnd = initialEndDate?.isValid() ? initialEndDate : null;
 
   const initializeMonths = useCallback(() => {
     const initialMonths: Dayjs[] = [];
@@ -594,6 +609,7 @@ export const SingleDatePicker: React.FC<SingleDatePickerProps> = ({ initialDate 
             selectedDate={selectedDate}
             isRangePicker={false}
             onSelectDate={handleSelectDate}
+            minDate={validInitialEnd}
           />
         ))}
       </CalendarScroll>
@@ -806,7 +822,7 @@ export const CalendarApp = () => {
       {mode === 'range' ? (
         <RangeDatePicker initialStartDate={initialStartDate} initialEndDate={initialEndDate} />
       ) : (
-        <SingleDatePicker initialDate={initialDate} />
+        <SingleDatePicker initialDate={initialDate} initialEndDate={initialEndDate} />
       )}
     </AppContainer>
   );
