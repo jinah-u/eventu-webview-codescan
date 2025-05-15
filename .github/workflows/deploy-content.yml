@@ -14,6 +14,7 @@ env:
   node_version: 20
   build_script: ${{ github.event.inputs.branch == 'master' && 'yarn build:prod' || 'yarn build:dev' }}
   deploy_base_path: ${{ github.event.inputs.branch == 'master' && '/dufs-live/eventu/App/nginx/webview.eventu.co.kr/content/html' || '/dufs-dev/eventu/App/nginx/dev-webview.eventu.co.kr/content/html' }}
+  PUBLIC_URL: '/${{ github.event.inputs.contentVersion }}' # yarn build 시 PUBLIC_URL env가 참조됨
   CI: false
 
 run-name: Deploy content using [${{github.event.inputs.branch}}] by [${{ github.actor }}]
