@@ -337,7 +337,7 @@ const EventWriteStep2 = () => {
           </DateRangeContainer>
         </ItemWrapper>
         <TitleContainer style={{ marginTop: '10px' }}>
-          <EventUTypography typographyKey="body1B">당첨자 발표(선택)</EventUTypography>
+          <EventUTypography typographyKey="body1B">당첨자 발표일자(선택)</EventUTypography>
         </TitleContainer>
         <ItemWrapper>
           <Controller
