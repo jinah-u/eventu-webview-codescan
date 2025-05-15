@@ -4,13 +4,14 @@ import { EventUBtn, EventUChip } from '../../../../components';
 import { PostMessageService } from '../../../../services';
 import useDetailFormModal from '../hook/useEventWriteModal';
 import styled from '@emotion/styled';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useParams } from 'react-router-dom';
 
 import CoinWithHand from 'assets/images/pages/event/img_coin_hand.png';
 import Background from 'assets/images/pages/event/img_bg_party_gradient.png';
 import { useCheckSession } from '../../../../queries/useMemberQuery';
+import memberStore from '../../../../stores/member.store';
 
 const PageContainer = styled.div`
   display: flex;
@@ -55,8 +56,10 @@ const EventWriteEnd = () => {
   const { openFirstEventWrite, openWeekendEventWrite } = useDetailFormModal(msgService);
 
   const checkSession = useCheckSession(true);
-  // const nickname = '테스트'; // TODO 닉네임 확인
-  const nickname = checkSession.data?.result?.nickname || '';
+
+  const { nickname, setMyProfile } = memberStore();
+
+  const writeNickname = useMemo(() => nickname || '', [nickname]);
 
   const handleEventConfirmBtn = async () => {
     if (type === 'first') {
@@ -83,6 +86,12 @@ const EventWriteEnd = () => {
   };
 
   useEffect(() => {
+    if (checkSession.data?.result && nickname === '') {
+      setMyProfile(checkSession.data.result);
+    }
+  }, [checkSession, nickname]);
+
+  useEffect(() => {
     // 뒤로 가기 방지
     handleSqueezePage();
     // const onReceiveWannaGoBack = async () => {
@@ -98,7 +107,9 @@ const EventWriteEnd = () => {
         <BackgroundContainer src={Background} alt="" />
         <TextContainer>
           <EventUTypography typographyKey="heading2B">이벤트 등록 완료!</EventUTypography>
-          <EventUTypography typographyKey="body1M">행복을 나눠준 {nickname}님</EventUTypography>
+          <EventUTypography typographyKey="body1M">
+            행복을 나눠준 {writeNickname}님
+          </EventUTypography>
 
           <EventUTypography typographyKey="body1M">
             <ChipTextWrap>
