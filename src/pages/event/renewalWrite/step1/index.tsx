@@ -263,7 +263,7 @@ const EventWriteStep1 = () => {
                   error={!!fieldState.error}>
                   <EventUInput
                     {...field}
-                    placeholder="이벤트 제목을 작성해주세요"
+                    placeholder="이벤트명을 입력해 주세요"
                     maxLength={30}
                     ref={eventNmInputRef}
                     onKeyDown={e => {
