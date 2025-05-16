@@ -121,7 +121,7 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
       return (
         <GradientBtn
           onClick={() => {
-            window.open('/event');
+            window.open('/event/write/entry');
           }}>
           이벤트 등록하고 100P 받기
         </GradientBtn>
@@ -155,7 +155,7 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
     return (
       <GradientBtn
         onClick={() => {
-          window.open('/event');
+          window.open('/event/write/entry');
         }}>
         이벤트 등록하고 커피 재료 받기
       </GradientBtn>

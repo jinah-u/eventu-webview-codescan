@@ -31,7 +31,7 @@ const FixedBottom = ({ isLogin, isApplicationPeriod }: Promotion1Props) => {
       return navigate('/loginBridge');
     }
 
-    window.open('/event');
+    window.open('/event/write/entry');
   };
 
   const handleClickShare = () => {
