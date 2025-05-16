@@ -91,7 +91,7 @@ const EventWriteStep1 = () => {
       if (result) {
         setError('eventApplyUrl', {
           type: 'server',
-          message: '주소와 동일한 중복 이벤트가 있어요',
+          message: '이미 해당 주소로 등록된 이벤트가 있어요',
         });
       } else {
         const completeState = {

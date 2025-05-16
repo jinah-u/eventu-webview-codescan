@@ -1,5 +1,4 @@
 import * as yup from 'yup';
-import { EventService } from 'services/eventService';
 import dayjs from 'dayjs';
 import { parserUtils } from 'utils';
 import BanWordService from 'services/banWordService';
@@ -24,8 +23,8 @@ export const keywordControlSchema = yup.object().shape({
 
 export const applyUrlSchema = yup
   .string()
-  .required('올바른 이벤트 주소를 입력해주세요')
-  .matches(/^(http|https):\/\//, '올바른 이벤트 주소를 입력해주세요')
+  .required('올바른 URL 주소를 입력해주세요')
+  .matches(/^(http|https):\/\//, '올바른 URL 주소를 입력해주세요')
   .test((value, ctx) => {
     const groups =
       /^https?:\/\/([-a-zA-Z가-힣0-9@:%._\+~#=]{1,256}\.[a-zA-Z가-힣0-9()]{1,6}([-a-zA-Z0-9가-힣()@:%_+.~#?&//=]*))$/.exec(
@@ -33,35 +32,16 @@ export const applyUrlSchema = yup
       );
     if (!groups)
       return ctx.createError({
-        message: '올바른 이벤트 주소를 입력해주세요',
+        message: '올바른 URL 주소를 입력해주세요',
       });
     if (!groups[1] || groups[1].length < 7)
       return ctx.createError({
-        message: '올바른 이벤트 주소를 입력해주세요',
+        message: '올바른 URL 주소를 입력해주세요',
       });
 
     return true;
   })
-  .max(2083, '올바른 이벤트 주소를 입력해주세요');
-
-// 응모 URL 중복 검사
-export const applyUrlApiSchema = yup.string().test(async (value, ctx) => {
-  if (!value) {
-    return ctx.createError({ message: '올바른 이벤트 주소를 입력해주세요' });
-  }
-
-  const { requestIsEventExist } = new EventService();
-  try {
-    const result = await requestIsEventExist({ eventApplyUrl: value });
-    if (result.existYn === 'Y') {
-      return ctx.createError({ message: '주소와 동일한 중복 이벤트가 있어요' });
-    }
-  } catch (ex: any) {
-    return ctx.createError({ type: 'network-error', message: '네트워크 에러가 발생했습니다' });
-  }
-
-  return true;
-});
+  .max(2083, '올바른 URL 주소를 입력해주세요');
 
 // 금지어 검사
 export const banWordApiSchema = yup.string().test(async (value, ctx) => {
@@ -74,7 +54,7 @@ export const banWordApiSchema = yup.string().test(async (value, ctx) => {
     const result = await validateEvent(value);
     if (result.length > 0) {
       return ctx.createError({
-        message: `입력할 수 없는 단어가 포함되었어요 (${result[0].word}) `,
+        message: `입력한 내용을 확인해주세요`,
       });
     }
   } catch (ex: any) {
@@ -221,7 +201,7 @@ export const eventWriteStep1Schema = yup.object({
   eventNm: yup
     .string()
     .transform(value => value?.trim())
-    .required('제목을 확인해주세요')
+    .required('이벤트명을 확인해 주세요 (2~30자 제한)')
     .min(2, '이벤트명을 확인해 주세요 (2~30자 제한)'),
   eventApplyUrl: yup
     .string()

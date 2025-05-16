@@ -311,6 +311,13 @@ const EventWriteStep4 = () => {
                 maxLength={300}
                 onBlur={async () => {
                   await trigger('eventContent'); // 포커스 아웃 시 유효성 검사 트리거
+                  try {
+                    await banWordApiSchema.validate(value);
+                  } catch (error) {
+                    if (error instanceof ValidationError) {
+                      setError('eventContent', { type: error.type, message: error.message });
+                    }
+                  }
                 }}
               />
             </EventUField>
