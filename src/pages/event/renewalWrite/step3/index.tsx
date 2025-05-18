@@ -21,7 +21,7 @@ import SearchInput from 'pages/event/renewalWrite/component/SearchInput';
 import SearchActiveList from '../component/SearchActiveList';
 import { BaseNameTag2 } from 'components/nameTag/BaseNameTag';
 import { useTempSave } from 'hooks/useTempSave.hook';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import imgCoin from '../../../../assets/images/pages/event/img_coin.png';
 
 const PageContent = styled('div')`
@@ -145,6 +145,7 @@ const MAX_KEYWORD_SELECTION = 5;
 const msgService = new PostMessageService();
 
 const EventWriteStep3 = () => {
+  const webviewNavigator = useNavigate();
   const navigate = useCustomNavigate();
   const pathParams = useParams();
   const initValues = useMemo(() => (window as any).__eventuLocationState__ || {}, []);
@@ -238,10 +239,19 @@ const EventWriteStep3 = () => {
   const handleNextPage = () => {
     const step3Animation = sessionStorage.getItem('step3-animation');
     if (!isNew) {
-      navigate(`/event/${eventId}/modify/step4`, {
-        state: { ...(window as any).__eventuLocationState__, keywordList: selectedKeywords },
-      });
-      return;
+      // navigate(`/event/${eventId}/modify/step4`, {
+      //   state: { ...(window as any).__eventuLocationState__, keywordList: selectedKeywords },
+      // });
+
+      sessionStorage.setItem(
+        'modify-event-detail',
+        JSON.stringify({
+          ...(window as any).__eventuLocationState__,
+          keywordList: selectedKeywords,
+        }),
+      );
+      return webviewNavigator(`/event/${eventId}/modify/step4`);
+      // return;
     }
 
     if (step3Animation || initValues.step > 3) {
@@ -409,6 +419,15 @@ const EventWriteStep3 = () => {
       inputRef.current.focus();
     }, 100);
   }, []);
+
+  useEffect(() => {
+    if (!isNew) {
+      const modifyEventDetail = sessionStorage.getItem('modify-event-detail');
+      if (modifyEventDetail) {
+        setSelectedKeywords(JSON.parse(modifyEventDetail).keywordList);
+      }
+    }
+  }, [isNew]);
 
   const renderButton = () => {
     return isNew ? (

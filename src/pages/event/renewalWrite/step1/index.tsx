@@ -24,7 +24,7 @@ import { eventWriteStep1Schema } from '../schema';
 import useEventQuery from '../../../../queries/useEventQuery';
 import useImgCrop from '../../../../hooks/useImgCrop.hook';
 import { useEffect, useState, useMemo, useRef } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import useDetailFormModal from 'pages/event/renewalWrite/hook/useEventWriteModal';
 import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
 import urlIcon from 'assets/icons/ico-link.png';
@@ -35,6 +35,7 @@ import imgCoin from 'assets/images/pages/event/img_coin.png';
 const msgService = new PostMessageService();
 
 const EventWriteStep1 = () => {
+  const webviewNavigator = useNavigate();
   const navigate = useCustomNavigate();
   const { openCropBase64 } = useImgCrop(msgService);
   const { openConfirmOnBackPress } = useDetailFormModal(msgService);
@@ -44,7 +45,7 @@ const EventWriteStep1 = () => {
   const pathParams = useParams();
 
   const uploadImages = useEventQuery.useUploadEventImagesQuery();
-  const { mutateAsync: checkUrlDuplication } = useEventQuery.useCheckUrlDuplicationQuery();
+  // const { mutateAsync: checkUrlDuplication } = useEventQuery.useCheckUrlDuplicationQuery();
 
   const eventId = Number(pathParams.eventId) || 0;
   const isNew = eventId === 0;
@@ -61,6 +62,7 @@ const EventWriteStep1 = () => {
     clearErrors,
     setError,
     trigger,
+    reset,
     formState: { isDirty },
   } = useForm<Event.WriteRenewal.EventWriteStep1>({
     mode: 'onSubmit',
@@ -87,36 +89,43 @@ const EventWriteStep1 = () => {
         finalUrl = `https://${finalUrl}`;
       }
 
-      const result = await checkUrlDuplication({ url: finalUrl, eventId });
-      if (result) {
-        setError('eventApplyUrl', {
-          type: 'server',
-          message: '이미 해당 주소로 등록된 이벤트가 있어요',
-        });
-      } else {
+      // const result = false;//await checkUrlDuplication({ url: finalUrl, eventId });
+      // if (result) {
+      //   setError('eventApplyUrl', {
+      //     type: 'server',
+      //     message: '이미 해당 주소로 등록된 이벤트가 있어요',
+      //   });
+      // } else {
+      const completeState = {
+        ...initValues,
+        ...data,
+        eventApplyUrl: finalUrl,
+      };
+
+      if (!isNew) {
+        const sessionState = sessionStorage.getItem('modify-event-detail');
         const completeState = {
-          ...initValues,
+          ...(sessionState ? JSON.parse(sessionState) : {}),
           ...data,
           eventApplyUrl: finalUrl,
         };
-
-        if (!isNew) {
-          return navigate(`/event/${eventId}/modify/step2`, { state: completeState });
-        }
-
-        const step1Animation = sessionStorage.getItem('step1-animation');
-        if (step1Animation || initValues.step > 1) {
-          setShouldBlock(false);
-          navigate('/event/0/write/step2', { state: completeState });
-        } else {
-          setShouldBlock(false);
-          sessionStorage.setItem('step1-animation', 'true');
-          msgService.postMessage({
-            type: 'show-animation',
-            payload: { url: '/event/0/write/step2', state: completeState },
-          });
-        }
+        sessionStorage.setItem('modify-event-detail', JSON.stringify(completeState));
+        return webviewNavigator(`/event/${eventId}/modify/step2`);
       }
+
+      const step1Animation = sessionStorage.getItem('step1-animation');
+      if (step1Animation || initValues.step > 1) {
+        setShouldBlock(false);
+        navigate('/event/0/write/step2', { state: completeState });
+      } else {
+        setShouldBlock(false);
+        sessionStorage.setItem('step1-animation', 'true');
+        msgService.postMessage({
+          type: 'show-animation',
+          payload: { url: '/event/0/write/step2', state: completeState },
+        });
+      }
+      // }
     } catch (ex: any) {
       console.error('URL check failed:', ex);
       setError('eventApplyUrl', { type: 'server', message: 'URL 확인 중 오류가 발생했습니다.' });
@@ -199,6 +208,14 @@ const EventWriteStep1 = () => {
     return () => window.removeEventListener('temp-save', onReceiveTempSave);
   }, [curFormValues, initValues, tempSave, openToSnackbar]);
 
+  useEffect(() => {
+    const modifyEventDetail = sessionStorage.getItem('modify-event-detail');
+    if (modifyEventDetail) {
+      reset(JSON.parse(modifyEventDetail));
+    }
+  }, [isNew, reset]);
+
+  console.log('isDirty:', isDirty);
   // useEffect(() => {
   //   const listener: EventListener = async () => {
   //     if (document.visibilityState === 'visible') {

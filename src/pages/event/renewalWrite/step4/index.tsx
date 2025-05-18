@@ -12,7 +12,7 @@ import {
   StepProgressBar,
   TitleContainer,
 } from '../event.write.style';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import useDetailFormModal from '../hook/useEventWriteModal';
 import { PostMessageService } from '../../../../services';
 import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
@@ -38,6 +38,7 @@ const Lifter = styled('div')<{ extraHeight?: number }>`
 const msgService = new PostMessageService();
 
 const EventWriteStep4 = () => {
+  const webviewNavigator = useNavigate();
   const navigate = useCustomNavigate();
   const pathParams = useParams();
   const tempSave = useTempSave(msgService);
@@ -50,11 +51,11 @@ const EventWriteStep4 = () => {
   const eventId = Number(pathParams.eventId) || 0;
   const isNew = eventId === 0;
 
-  const { data: bonusPoint } = useEventQuery.useCheckBonusPointQuery();
+  // const { data: bonusPoint } = useEventQuery.useCheckBonusPointQuery();
   const registerEvent = useEventQuery.useRegisterEventQuery();
   const modifyEvent = useEventQuery.useModifyEventQuery();
 
-  const { control, handleSubmit, watch, setError, clearErrors, trigger } =
+  const { control, handleSubmit, watch, setError, clearErrors, trigger, reset, getValues } =
     useForm<Event.WriteRenewal.EventWriteStep4>({
       resolver: yupResolver(eventWriteStep4Schema),
       mode: 'onSubmit',
@@ -164,13 +165,13 @@ const EventWriteStep4 = () => {
 
   const handleNextPage = (eventId: number) => {
     if (isNew) {
-      if (bonusPoint?.firstWrite) {
-        navigate(`/event/${eventId}/write/end/first`);
-      } else if (bonusPoint.weekend) {
-        navigate(`/event/${eventId}/write/end/weekend`);
-      } else {
-        navigate(`/event/${eventId}/write/end/default`);
-      }
+      // if (bonusPoint?.firstWrite) {
+      //   navigate(`/event/${eventId}/write/end/first`);
+      // } else if (bonusPoint.weekend) {
+      //   navigate(`/event/${eventId}/write/end/weekend`);
+      // } else {
+      navigate(`/event/${eventId}/write/end/default`);
+      // }
     } else {
       navigate(`/event/${eventId}`, { replace: true });
     }
@@ -223,6 +224,13 @@ const EventWriteStep4 = () => {
     };
   }, []);
 
+  useEffect(() => {
+    const sessionState = sessionStorage.getItem('modify-event-detail');
+    if (sessionState) {
+      reset(JSON.parse(sessionState));
+    }
+  }, [isNew, reset]);
+
   const renderButton = () => {
     return isNew ? (
       <EventUBtn buttontype="primaryFilled" type="submit" disabled={!isButtonEnabled} fullWidth>
@@ -234,7 +242,14 @@ const EventWriteStep4 = () => {
           buttontype="primaryFilled2"
           fullWidth
           onClick={() => {
-            navigate(-1);
+            const sessionState = sessionStorage.getItem('modify-event-detail');
+            const completeState = {
+              ...(sessionState ? JSON.parse(sessionState) : {}),
+              eventHint: getValues('eventHint'),
+              eventContent: getValues('eventContent'),
+            };
+            sessionStorage.setItem('modify-event-detail', JSON.stringify(completeState));
+            webviewNavigator(-1);
           }}>
           이전
         </EventUBtn>
