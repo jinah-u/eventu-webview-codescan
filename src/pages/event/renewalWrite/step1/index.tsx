@@ -312,7 +312,22 @@ const EventWriteStep1 = () => {
                   onKeyDown={(e: React.KeyboardEvent<HTMLTextAreaElement | HTMLInputElement>) => {
                     if (e.key === 'Enter') eventApplyUrlInputRef.current.blur();
                   }}
-                  onBlur={() => trigger('eventApplyUrl')}
+                  onBlur={async () => {
+                    await trigger('eventApplyUrl');
+
+                    let finalUrl = value || '';
+                    if (finalUrl && !/^https?:\/\//i.test(finalUrl)) {
+                      finalUrl = `https://${finalUrl}`;
+                    }
+
+                    const result = await checkUrlDuplication({ url: finalUrl, eventId });
+                    if (result) {
+                      setError('eventApplyUrl', {
+                        type: 'server',
+                        message: '이미 해당 주소로 등록된 이벤트가 있어요',
+                      });
+                    }
+                  }}
                   endIcon={<img src={urlIcon} alt="url_icon" width={20} height={20} />}
                 />
               </EventUField>
