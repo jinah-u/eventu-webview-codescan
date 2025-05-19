@@ -56,7 +56,7 @@ const ResultsContainer = styled('div')<ResultsContainerProps>`
   flex-direction: column;
   gap: 10px;
   padding: 10px 20px;
-  height: calc(100vh - ${({ hasSelectedKeywords }) => (hasSelectedKeywords ? '300px' : '246px')});
+  height: calc(100vh - ${({ hasSelectedKeywords }) => (hasSelectedKeywords ? '300px' : '240px')});
 `;
 
 const ResultItemCheckbox = styled(EventUCheckbox)`
