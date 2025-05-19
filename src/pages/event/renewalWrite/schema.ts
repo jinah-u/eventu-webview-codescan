@@ -260,5 +260,5 @@ export const eventWriteStep4Schema = yup.object({
     .transform(value => value?.trim())
     .required('최소 10자 이상 입력해주세요')
     .min(10, '최소 10자 이상 입력해주세요')
-    .max(300, '내용은 300자 이하이여야 해요'),
+    .max(500, '내용은 500자 이하이여야 해요'),
 });

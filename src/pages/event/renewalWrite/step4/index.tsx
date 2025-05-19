@@ -370,7 +370,7 @@ const EventWriteStep4 = () => {
               light
               descLeft={error?.message}
               error={!!error}
-              descRight={`${value ? value.length : 0}/${300}`}>
+              descRight={`${value ? value.length : 0}/${500}`}>
               <EventUTextarea
                 {...field}
                 ref={eventContentRef}
@@ -378,7 +378,7 @@ const EventWriteStep4 = () => {
                 minRows={6}
                 value={value}
                 error={!!error}
-                maxLength={300}
+                maxLength={500}
                 onFocus={() => {
                   setIsKeyboardVisible(true);
                 }}
