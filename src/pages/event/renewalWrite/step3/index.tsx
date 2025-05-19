@@ -21,7 +21,7 @@ import SearchInput from 'pages/event/renewalWrite/component/SearchInput';
 import SearchActiveList from '../component/SearchActiveList';
 import { BaseNameTag2 } from 'components/nameTag/BaseNameTag';
 import { useTempSave } from 'hooks/useTempSave.hook';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import imgCoin from '../../../../assets/images/pages/event/img_coin.png';
 
 const PageContent = styled('div')`
@@ -150,6 +150,7 @@ const EventWriteStep3 = () => {
   const pathParams = useParams();
   const initValues = useMemo(() => (window as any).__eventuLocationState__ || {}, []);
   const tempSave = useTempSave(msgService);
+  const [searchParams] = useSearchParams();
 
   const { mutateAsync: searchKeywordsMutate, isPending: isMainSearchLoading } =
     useSearchQuery.useGetSearchResultQuery();
@@ -239,19 +240,10 @@ const EventWriteStep3 = () => {
   const handleNextPage = () => {
     const step3Animation = sessionStorage.getItem('step3-animation');
     if (!isNew) {
-      // navigate(`/event/${eventId}/modify/step4`, {
-      //   state: { ...(window as any).__eventuLocationState__, keywordList: selectedKeywords },
-      // });
-
-      sessionStorage.setItem(
-        'modify-event-detail',
-        JSON.stringify({
-          ...(window as any).__eventuLocationState__,
-          keywordList: selectedKeywords,
-        }),
+      setStorageData();
+      return webviewNavigator(
+        `/event/${eventId}/modify/step4?initValues=${searchParams.get('initValues')}`,
       );
-      return webviewNavigator(`/event/${eventId}/modify/step4`);
-      // return;
     }
 
     if (step3Animation || initValues.step > 3) {
@@ -369,7 +361,7 @@ const EventWriteStep3 = () => {
   }, [searchKeywordsMutate, showSuggestions, searchWord]);
 
   useEffect(() => {
-    if ((window as any).__eventuLocationState__.keyword?.length > 0) {
+    if (isNew && (window as any).__eventuLocationState__.keyword?.length > 0) {
       setSelectedKeywords((window as any).__eventuLocationState__.keyword);
     }
 
@@ -415,9 +407,11 @@ const EventWriteStep3 = () => {
   }, [selectedKeywords, tempSave, openToSnackbar]);
 
   useEffect(() => {
-    setTimeout(() => {
-      inputRef.current.focus();
-    }, 100);
+    if (isNew) {
+      setTimeout(() => {
+        inputRef.current.focus();
+      }, 100);
+    }
   }, []);
 
   useEffect(() => {
@@ -428,6 +422,30 @@ const EventWriteStep3 = () => {
       }
     }
   }, [isNew]);
+
+  useEffect(() => {
+    const onReceiveWannaGoBack = async () => {
+      if (!isNew) {
+        msgService.postMessage({ type: 'dont-go-back', payload: null });
+        setStorageData();
+        webviewNavigator(-1);
+      }
+    };
+    window.addEventListener('wanna-go-back', onReceiveWannaGoBack);
+    return () => window.removeEventListener('wanna-go-back', onReceiveWannaGoBack);
+  }, [isNew, msgService]);
+
+  const setStorageData = () => {
+    const sessionState = sessionStorage.getItem('modify-event-detail');
+
+    sessionStorage.setItem(
+      'modify-event-detail',
+      JSON.stringify({
+        ...JSON.parse(sessionState),
+        keywordList: selectedKeywords,
+      }),
+    );
+  };
 
   const renderButton = () => {
     return isNew ? (
@@ -452,7 +470,8 @@ const EventWriteStep3 = () => {
           buttontype="primaryFilled2"
           fullWidth
           onClick={() => {
-            navigate(-1);
+            setStorageData();
+            webviewNavigator(-1);
           }}>
           이전
         </EventUBtn>

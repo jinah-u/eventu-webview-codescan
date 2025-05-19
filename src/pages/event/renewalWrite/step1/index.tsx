@@ -24,7 +24,7 @@ import { eventWriteStep1Schema } from '../schema';
 import useEventQuery from '../../../../queries/useEventQuery';
 import useImgCrop from '../../../../hooks/useImgCrop.hook';
 import { useEffect, useState, useMemo, useRef } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import useDetailFormModal from 'pages/event/renewalWrite/hook/useEventWriteModal';
 import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
 import urlIcon from 'assets/icons/ico-link.png';
@@ -36,19 +36,23 @@ const msgService = new PostMessageService();
 
 const EventWriteStep1 = () => {
   const webviewNavigator = useNavigate();
+  const [searchParams] = useSearchParams();
   const navigate = useCustomNavigate();
   const { openCropBase64 } = useImgCrop(msgService);
   const { openConfirmOnBackPress } = useDetailFormModal(msgService);
   const { openToSnackbar } = snackbarStore();
   const tempSave = useTempSave(msgService);
-  const initValues = useMemo(() => (window as any).__eventuLocationState__ || {}, []);
   const pathParams = useParams();
-
-  const uploadImages = useEventQuery.useUploadEventImagesQuery();
-  // const { mutateAsync: checkUrlDuplication } = useEventQuery.useCheckUrlDuplicationQuery();
-
   const eventId = Number(pathParams.eventId) || 0;
   const isNew = eventId === 0;
+  const initValues = useMemo(
+    () =>
+      isNew ? (window as any).__eventuLocationState__ : JSON.parse(searchParams.get('initValues')),
+    [],
+  );
+
+  const uploadImages = useEventQuery.useUploadEventImagesQuery();
+  const { mutateAsync: checkUrlDuplication } = useEventQuery.useCheckUrlDuplicationQuery();
 
   const [shouldBlock, setShouldBlock] = useState<boolean>(false);
   const eventNmInputRef = useRef<HTMLInputElement>(null);
@@ -89,43 +93,45 @@ const EventWriteStep1 = () => {
         finalUrl = `https://${finalUrl}`;
       }
 
-      // const result = false;//await checkUrlDuplication({ url: finalUrl, eventId });
-      // if (result) {
-      //   setError('eventApplyUrl', {
-      //     type: 'server',
-      //     message: '이미 해당 주소로 등록된 이벤트가 있어요',
-      //   });
-      // } else {
-      const completeState = {
-        ...initValues,
-        ...data,
-        eventApplyUrl: finalUrl,
-      };
-
-      if (!isNew) {
-        const sessionState = sessionStorage.getItem('modify-event-detail');
+      const result = await checkUrlDuplication({ url: finalUrl, eventId });
+      if (result) {
+        setError('eventApplyUrl', {
+          type: 'server',
+          message: '이미 해당 주소로 등록된 이벤트가 있어요',
+        });
+      } else {
         const completeState = {
-          ...(sessionState ? JSON.parse(sessionState) : {}),
+          ...initValues,
           ...data,
           eventApplyUrl: finalUrl,
         };
-        sessionStorage.setItem('modify-event-detail', JSON.stringify(completeState));
-        return webviewNavigator(`/event/${eventId}/modify/step2`);
-      }
 
-      const step1Animation = sessionStorage.getItem('step1-animation');
-      if (step1Animation || initValues.step > 1) {
-        setShouldBlock(false);
-        navigate('/event/0/write/step2', { state: completeState });
-      } else {
-        setShouldBlock(false);
-        sessionStorage.setItem('step1-animation', 'true');
-        msgService.postMessage({
-          type: 'show-animation',
-          payload: { url: '/event/0/write/step2', state: completeState },
-        });
+        if (!isNew) {
+          const sessionState = sessionStorage.getItem('modify-event-detail');
+          const completeState = {
+            ...(sessionState ? JSON.parse(sessionState) : {}),
+            ...data,
+            eventApplyUrl: finalUrl,
+          };
+          sessionStorage.setItem('modify-event-detail', JSON.stringify(completeState));
+          return webviewNavigator(
+            `/event/${eventId}/modify/step2?initValues=${searchParams.get('initValues')}`,
+          );
+        }
+
+        const step1Animation = sessionStorage.getItem('step1-animation');
+        if (step1Animation || initValues.step > 1) {
+          setShouldBlock(false);
+          navigate('/event/0/write/step2', { state: completeState });
+        } else {
+          setShouldBlock(false);
+          sessionStorage.setItem('step1-animation', 'true');
+          msgService.postMessage({
+            type: 'show-animation',
+            payload: { url: '/event/0/write/step2', state: completeState },
+          });
+        }
       }
-      // }
     } catch (ex: any) {
       console.error('URL check failed:', ex);
       setError('eventApplyUrl', { type: 'server', message: 'URL 확인 중 오류가 발생했습니다.' });
@@ -134,7 +140,7 @@ const EventWriteStep1 = () => {
 
   useEffect(() => {
     setTimeout(() => {
-      if (window.Platform.os === 'ios') eventNmInputRef.current.focus();
+      if (window.Platform.os === 'ios' && !isNew) eventNmInputRef.current.focus();
     }, 100);
   }, []);
 
@@ -214,21 +220,6 @@ const EventWriteStep1 = () => {
       reset(JSON.parse(modifyEventDetail));
     }
   }, [isNew, reset]);
-
-  console.log('isDirty:', isDirty);
-  // useEffect(() => {
-  //   const listener: EventListener = async () => {
-  //     if (document.visibilityState === 'visible') {
-  //       const tempSaveData = await tempSave.get();
-  //       if (tempSaveData?.value?.step) {
-  //         initValues.step = tempSaveData.value.step;
-  //       }
-  //     }
-  //   };
-  //
-  //   window.addEventListener('visibilitychange', listener);
-  //   return () => window.removeEventListener('visibilitychange', listener);
-  // }, []);
 
   const renderButton = () => {
     return isNew ? (

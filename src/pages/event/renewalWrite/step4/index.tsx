@@ -12,7 +12,7 @@ import {
   StepProgressBar,
   TitleContainer,
 } from '../event.write.style';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import useDetailFormModal from '../hook/useEventWriteModal';
 import { PostMessageService } from '../../../../services';
 import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
@@ -42,6 +42,7 @@ const EventWriteStep4 = () => {
   const navigate = useCustomNavigate();
   const pathParams = useParams();
   const tempSave = useTempSave(msgService);
+  const [searchParams] = useSearchParams();
   const initValues = useMemo(() => (window as any).__eventuLocationState__ || {}, []);
 
   const { openConfirmRegister, openConfirmModify, openAlertError } = useDetailFormModal(msgService);
@@ -51,7 +52,7 @@ const EventWriteStep4 = () => {
   const eventId = Number(pathParams.eventId) || 0;
   const isNew = eventId === 0;
 
-  // const { data: bonusPoint } = useEventQuery.useCheckBonusPointQuery();
+  const { data: bonusPoint } = useEventQuery.useCheckBonusPointQuery();
   const registerEvent = useEventQuery.useRegisterEventQuery();
   const modifyEvent = useEventQuery.useModifyEventQuery();
 
@@ -72,6 +73,35 @@ const EventWriteStep4 = () => {
   const [isKeyboardVisible, setIsKeyboardVisible] = useState<boolean>(false);
   const hintInputRef = useRef<HTMLInputElement>();
   const eventContentRef = useRef<HTMLTextAreaElement>();
+
+  const isObjectsDifferent = (obj1: any, obj2: any): boolean => {
+    // null 체크
+    if (obj1 === null && obj2 === null) return false;
+    if (obj1 === null || obj2 === null) return true;
+
+    // 타입 체크
+    if (typeof obj1 !== typeof obj2) return true;
+
+    // 객체가 아닌 경우 직접 비교
+    if (typeof obj1 !== 'object') return obj1 !== obj2;
+
+    // 배열인 경우
+    if (Array.isArray(obj1)) {
+      if (!Array.isArray(obj2) || obj1.length !== obj2.length) return true;
+      return obj1.some((item, index) => isObjectsDifferent(item, obj2[index]));
+    }
+
+    // 객체인 경우
+    const keys1 = Object.keys(obj1);
+    const keys2 = Object.keys(obj2);
+
+    if (keys1.length !== keys2.length) return true;
+
+    return keys1.some(key => {
+      if (!(key in obj2)) return true;
+      return isObjectsDifferent(obj1[key], obj2[key]);
+    });
+  };
 
   const onFormValid: SubmitHandler<Event.WriteRenewal.EventWriteStep4> = async submitValues => {
     let fieldName: keyof Event.WriteRenewal.EventWriteStep4 | null;
@@ -96,8 +126,11 @@ const EventWriteStep4 = () => {
     }
 
     // TODO 수정
-    const state = (window as any)
-      .__eventuLocationState__ as Event.WriteRenewal.EventWriteFormValues;
+    const state = isNew
+      ? ((window as any).__eventuLocationState__ as Event.WriteRenewal.EventWriteFormValues)
+      : (JSON.parse(
+          sessionStorage.getItem('modify-event-detail'),
+        ) as Event.WriteRenewal.EventWriteFormValues);
 
     const eventData = {
       eventApplyPlatformId: state.eventApplyPlatformId,
@@ -135,23 +168,27 @@ const EventWriteStep4 = () => {
     }
     // 수정
     else {
-      const isConfirm = await openConfirmModify();
-      isConfirm &&
-        msgService.postMessage({
-          type: 'squeeze-page',
-          payload: { startUri: `/event/${eventId}`, endUri: `/event/${eventId}/modify/step3` },
-        });
+      const compareData = searchParams.get('initValues');
+      const compareDataObj = JSON.parse(compareData);
+      msgService.postMessage({
+        type: 'squeeze-page',
+        payload: { startUri: `/event/${eventId}`, endUri: `/event/${eventId}` },
+      });
 
-      isConfirm &&
-        modifyEvent
-          .mutateAsync({ eventId, formValues: eventData })
-          .then(async () => {
-            // setTimeout(() => navigate(-1), 100);
-            handleNextPage(eventId);
-          })
-          .catch(async ex => {
-            openAlertError(ex.message);
-          });
+      if (isObjectsDifferent(compareDataObj, eventData)) {
+        const isConfirm = await openConfirmModify();
+        isConfirm &&
+          modifyEvent
+            .mutateAsync({ eventId, formValues: eventData })
+            .then(async () => {
+              handleNextPage(eventId);
+            })
+            .catch(async ex => {
+              openAlertError(ex.message);
+            });
+      } else {
+        handleNextPage(eventId);
+      }
     }
   };
 
@@ -165,22 +202,24 @@ const EventWriteStep4 = () => {
 
   const handleNextPage = (eventId: number) => {
     if (isNew) {
-      // if (bonusPoint?.firstWrite) {
-      //   navigate(`/event/${eventId}/write/end/first`);
-      // } else if (bonusPoint.weekend) {
-      //   navigate(`/event/${eventId}/write/end/weekend`);
-      // } else {
-      navigate(`/event/${eventId}/write/end/default`);
-      // }
+      if (bonusPoint?.firstWrite) {
+        navigate(`/event/${eventId}/write/end/first`);
+      } else if (bonusPoint.weekend) {
+        navigate(`/event/${eventId}/write/end/weekend`);
+      } else {
+        navigate(`/event/${eventId}/write/end/default`);
+      }
     } else {
       navigate(`/event/${eventId}`, { replace: true });
     }
   };
 
   useEffect(() => {
-    setTimeout(() => {
-      hintInputRef.current.focus();
-    }, 100);
+    if (isNew && window.Platform.os === 'ios') {
+      setTimeout(() => {
+        hintInputRef.current.focus();
+      }, 100);
+    }
   }, []);
 
   // TODO 공통
@@ -231,6 +270,28 @@ const EventWriteStep4 = () => {
     }
   }, [isNew, reset]);
 
+  useEffect(() => {
+    const onReceiveWannaGoBack = async () => {
+      if (!isNew) {
+        msgService.postMessage({ type: 'dont-go-back', payload: null });
+        setStorageData();
+        webviewNavigator(-1);
+      }
+    };
+    window.addEventListener('wanna-go-back', onReceiveWannaGoBack);
+    return () => window.removeEventListener('wanna-go-back', onReceiveWannaGoBack);
+  }, [isNew, msgService]);
+
+  const setStorageData = () => {
+    const sessionState = sessionStorage.getItem('modify-event-detail');
+    const completeState = {
+      ...(sessionState ? JSON.parse(sessionState) : {}),
+      eventHint: getValues('eventHint'),
+      eventContent: getValues('eventContent'),
+    };
+    sessionStorage.setItem('modify-event-detail', JSON.stringify(completeState));
+  };
+
   const renderButton = () => {
     return isNew ? (
       <EventUBtn buttontype="primaryFilled" type="submit" disabled={!isButtonEnabled} fullWidth>
@@ -242,13 +303,7 @@ const EventWriteStep4 = () => {
           buttontype="primaryFilled2"
           fullWidth
           onClick={() => {
-            const sessionState = sessionStorage.getItem('modify-event-detail');
-            const completeState = {
-              ...(sessionState ? JSON.parse(sessionState) : {}),
-              eventHint: getValues('eventHint'),
-              eventContent: getValues('eventContent'),
-            };
-            sessionStorage.setItem('modify-event-detail', JSON.stringify(completeState));
+            setStorageData();
             webviewNavigator(-1);
           }}>
           이전

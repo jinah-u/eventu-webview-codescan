@@ -11,6 +11,7 @@ import { Event } from 'types';
 import { useCustomNavigate } from '../../../../../hooks/useCustomNavigate';
 import useEventQuery from 'queries/useEventQuery';
 import { FixedTopContainer } from 'components/containers/FixedContainer';
+import { parserUtils } from '../../../../../utils';
 
 const S = {
   BackIcon: styled(ArrowLeftIcon)(() => ({})),
@@ -70,7 +71,7 @@ const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
     }
 
     const initValues = eventService.convertToFormValues(detail);
-    navigate(`/event/${detail.eventId}/modify/step1`, { state: initValues });
+    navigate(`/event/${detail.eventId}/modify/step1?initValues=${parserUtils.encode(initValues)}`);
   };
 
   const handleClickReport = () => {

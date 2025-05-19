@@ -26,7 +26,7 @@ import styled from '@emotion/styled';
 import dayjs from 'dayjs';
 import { Box } from '@mui/material';
 import { useEffect, useMemo } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTempSave } from 'hooks/useTempSave.hook';
 import imgCoin from '../../../../assets/images/pages/event/img_coin.png';
 import icoClose from 'assets/icons/ico_close_circle.png';
@@ -56,6 +56,7 @@ const channel = new BroadcastChannel('calendar-result');
 
 const EventWriteStep2 = () => {
   const webviewNavigator = useNavigate();
+  const [searchParams] = useSearchParams();
   const navigate = useCustomNavigate();
   const tempSave = useTempSave(msgService);
   const pathParams = useParams();
@@ -92,25 +93,10 @@ const EventWriteStep2 = () => {
 
   const onSubmit = (data: Event.WriteRenewal.EventWriteStep2) => {
     if (!isNew) {
-      // navigate(`/event/${eventId}/modify/step3`, {
-      //   state: {
-      //     ...(window as any).__eventuLocationState__,
-      //     eventApplyTypeId: data.eventApplyTypeId,
-      //     eventDtRange: data.eventDtRange,
-      //     eventAnnouncementDt: data.eventAnnouncementDt,
-      //   },
-      // });
-      const sessionState = sessionStorage.getItem('modify-event-detail');
-      const completeState = {
-        ...(sessionState ? JSON.parse(sessionState) : {}),
-        ...data,
-        eventApplyTypeId: data.eventApplyTypeId,
-        eventDtRange: data.eventDtRange,
-        eventAnnouncementDt: data.eventAnnouncementDt,
-      };
-      sessionStorage.setItem('modify-event-detail', JSON.stringify(completeState));
-      // return webviewNavigator(`/event/${eventId}/modify/step3`);
-      return webviewNavigator(`/event/${eventId}/modify/step4`);
+      setStorageData();
+      return webviewNavigator(
+        `/event/${eventId}/modify/step3?initValues=${searchParams.get('initValues')}`,
+      );
     }
     const step2Animation = sessionStorage.getItem('step2-animation');
     if (step2Animation || initValues.step > 2) {
@@ -213,6 +199,29 @@ const EventWriteStep2 = () => {
     }
   }, [isNew, reset]);
 
+  useEffect(() => {
+    const onReceiveWannaGoBack = async () => {
+      if (!isNew) {
+        msgService.postMessage({ type: 'dont-go-back', payload: null });
+        setStorageData();
+        webviewNavigator(-1);
+      }
+    };
+    window.addEventListener('wanna-go-back', onReceiveWannaGoBack);
+    return () => window.removeEventListener('wanna-go-back', onReceiveWannaGoBack);
+  }, [isNew, msgService]);
+
+  const setStorageData = () => {
+    const sessionState = sessionStorage.getItem('modify-event-detail');
+    const completeState = {
+      ...(sessionState ? JSON.parse(sessionState) : {}),
+      eventApplyTypeId: getValues('eventApplyTypeId'),
+      eventDtRange: getValues('eventDtRange'),
+      eventAnnouncementDt: getValues('eventAnnouncementDt'),
+    };
+    sessionStorage.setItem('modify-event-detail', JSON.stringify(completeState));
+  };
+
   const renderButton = () => {
     return isNew ? (
       <EventUBtn buttontype="primaryFilled" type="submit" fullWidth disabled={!eventApplyTypeId}>
@@ -224,14 +233,7 @@ const EventWriteStep2 = () => {
           buttontype="primaryFilled2"
           fullWidth
           onClick={() => {
-            const sessionState = sessionStorage.getItem('modify-event-detail');
-            const completeState = {
-              ...(sessionState ? JSON.parse(sessionState) : {}),
-              eventApplyTypeId: getValues('eventApplyTypeId'),
-              eventDtRange: getValues('eventDtRange'),
-              eventAnnouncementDt: getValues('eventAnnouncementDt'),
-            };
-            sessionStorage.setItem('modify-event-detail', JSON.stringify(completeState));
+            setStorageData();
             webviewNavigator(-1);
           }}>
           이전
