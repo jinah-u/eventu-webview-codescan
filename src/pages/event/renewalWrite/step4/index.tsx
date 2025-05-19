@@ -1,7 +1,7 @@
 import EventUTypography from '../../../../components/typography/EventUTypography';
 import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { EventUBtn, EventUField, EventUInput, EventUTextarea } from '../../../../components';
-import { Event, Message } from '../../../../types';
+import { Event } from '../../../../types';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { detailFormDefaultValues as defaultValues } from '../../../../constants/eventWrite';
 import { banWordApiSchema, eventWriteStep4Schema } from '../schema';
@@ -251,17 +251,17 @@ const EventWriteStep4 = () => {
     return () => window.removeEventListener('temp-save', onReceiveTempSave);
   }, [curFormValues, tempSave, openToSnackbar]);
 
-  useEffect(() => {
-    const onKeyboardVisible = async (e: Event) => {
-      const data = e as CustomEvent<Message.KeyboardEvent>;
-      setIsKeyboardVisible(data.detail.isVisible);
-    };
-
-    window.eventTarget.addEventListener('keyboard', onKeyboardVisible);
-    return () => {
-      window.eventTarget.removeEventListener('keyboard', onKeyboardVisible);
-    };
-  }, []);
+  // useEffect(() => {
+  //   const onKeyboardVisible = async (e: Event) => {
+  //     const data = e as CustomEvent<Message.KeyboardEvent>;
+  //     setIsKeyboardVisible(data.detail.isVisible);
+  //   };
+  //
+  //   window.eventTarget.addEventListener('keyboard', onKeyboardVisible);
+  //   return () => {
+  //     window.eventTarget.removeEventListener('keyboard', onKeyboardVisible);
+  //   };
+  // }, []);
 
   useEffect(() => {
     const sessionState = sessionStorage.getItem('modify-event-detail');
@@ -379,8 +379,12 @@ const EventWriteStep4 = () => {
                 value={value}
                 error={!!error}
                 maxLength={300}
+                onFocus={() => {
+                  setIsKeyboardVisible(true);
+                }}
                 onBlur={async () => {
                   await trigger('eventContent'); // 포커스 아웃 시 유효성 검사 트리거
+                  setIsKeyboardVisible(false);
                   try {
                     await banWordApiSchema.validate(value);
                   } catch (error) {
