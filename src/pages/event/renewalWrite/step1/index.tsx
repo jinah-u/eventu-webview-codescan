@@ -140,7 +140,7 @@ const EventWriteStep1 = () => {
 
   useEffect(() => {
     setTimeout(() => {
-      if (window.Platform.os === 'ios' && !isNew) eventNmInputRef.current.focus();
+      if (window.Platform.os === 'ios' && isNew) eventNmInputRef.current.focus();
     }, 100);
   }, []);
 
