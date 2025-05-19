@@ -40,9 +40,10 @@ export const PageContainer = styled(Container)`
   }
 `;
 
-// const ImageContainer = styled('div')`
-//   position: relative;
-// `;
+const ImageContainer = styled('div')`
+  position: relative;
+  margin-bottom: 66px;
+`;
 //
 // const SlideSection = styled('div')`
 //   padding: 40px 0;
@@ -98,7 +99,9 @@ const EventWriteEntry = () => {
 
   return (
     <PageContainer>
-      <img src={entryImg} alt="" width="100%" />
+      <ImageContainer>
+        <img src={entryImg} alt="" width="100%" />
+      </ImageContainer>
       {/*<ImageContainer>
         <img src={blast} alt="" className="background-image" width="100%" />
         <img src={point} alt="" className="foreground-image" width="100%" />

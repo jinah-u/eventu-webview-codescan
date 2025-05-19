@@ -22,7 +22,7 @@ const PageContainer = styled.div`
 
 const TextContainer = styled.div`
   position: relative;
-  padding-top: 146px;
+  padding-top: 100px;
   display: flex;
   flex-direction: column;
   align-items: center;

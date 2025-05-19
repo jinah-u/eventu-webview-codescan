@@ -23,7 +23,7 @@ import InfinityScroll from '../../../../components/lists/InfinityScroll';
 import img3DHand from 'assets/images/pages/event/img_3d_hand.png';
 
 const StyledInfinityScroll = styled(InfinityScroll)({
-  height: '100%',
+  // height: '100%',
 });
 
 const EventChipsList = styled(Box)({
@@ -67,6 +67,7 @@ const SvgIcon = styled('div')(
 const SearchResultContainer = styled(Box)({
   backgroundColor: eventUColor.brand5,
   width: '100%',
+  height: 'calc(100% - 300px)',
   flexGrow: 1,
   overflowY: 'auto',
   zIndex: 1,
@@ -322,10 +323,10 @@ const EventWriteHost = () => {
       {hasData && (
         <SearchResultContainer>
           <SearchTitleContainer>
-            <EventUTypography typographyKey="body1B" colorKey="brand50">
+            <EventUTypography typographyKey="body1B" colorKey="brand70">
               아래 이벤트를 확인해 주세요
             </EventUTypography>
-            <EventUTypography typographyKey="body3" colorKey="brand50">
+            <EventUTypography typographyKey="body3" colorKey="brand50" style={{ opacity: '0.5' }}>
               이미 등록된 이벤트는 포인트 적립이 불가해요!
             </EventUTypography>
           </SearchTitleContainer>
