@@ -36,9 +36,12 @@ const FixedBottom = ({ isLogin, isApplicationPeriod }: Promotion1Props) => {
 
   const handleClickShare = () => {
     openShareSheet({
-      message: ['이벤트 등록하고 커피 받자!', '▼ 커피 받으러 가기 ▼', 'https://abr.ge/or8hlm'].join(
-        '\n',
-      ),
+      message: [
+        '🤎 커피 받아가세요! - 이벤트 등록하면 포인트에 커피까지!? 👀',
+        '',
+        '▼ 지금 받으러 가기 ▼',
+        'https://abr.ge/hr41z1',
+      ].join('\n'),
     });
   };
 

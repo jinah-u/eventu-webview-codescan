@@ -139,14 +139,13 @@ const Promo2And3Page = () => {
     copyToClipboard(myInviteCode);
     openShareSheet({
       message: [
-        '🎉 {100만원 상품권}, {스타벅스} 당첨!',
-        '친구와 이벤트U에서 경품에 도전하세요.',
+        '🎉 100만원 상품권, 스타벅스에 도전하세요!',
         '',
-        '▼ 지금 참여하기 ▼',
-        `https://abr.ge/k4g9zr?cd=${myInviteCode}`,
+        '▼ 친구랑 함께 경품받기  ▼',
+        `https://abr.ge/j69xw7?cd=${myInviteCode}`,
         `추천코드: ${myInviteCode}`,
         '',
-        '이벤트 페이지에서 추천코드를 입력해주세요.',
+        '✅이벤트 페이지에서 추천코드를 입력해주세요.',
       ].join('\n'),
     });
   };
