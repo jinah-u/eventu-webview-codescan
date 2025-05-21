@@ -82,7 +82,7 @@ const Section1 = ({
             <S.GiftTextHighlight>당첨을 축하합니다!</S.GiftTextHighlight>
           </div>
           <EventUTypography typographyKey="body3M" colorKey="white">
-            {dayjs.unix(promotionInfo?.showWinningStartDtm || 0).format('MM/DD')} 발송된 당첨 안내
+            {dayjs.unix(promotionInfo?.showWinningStartDtm || 0).format('M/D')} 발송된 당첨 안내
             문자메시지를 꼭 확인해주세요
           </EventUTypography>
         </S.CardCover>
