@@ -87,6 +87,9 @@ const EventPage = () => {
   // };
 
   const renderTooltip = () => {
+    if (checkSession.isLoading) {
+      return null;
+    }
     if (!isLogin) {
       return (
         <Tooltip
@@ -123,6 +126,7 @@ const EventPage = () => {
         />
       );
     }
+    return null;
   };
 
   return (
