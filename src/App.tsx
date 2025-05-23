@@ -8,6 +8,7 @@ import '@fontsource/noto-sans-kr/500.css';
 import '@fontsource/noto-sans-kr/700.css';
 import 'swiper/css';
 import 'swiper/css/autoplay';
+import './styles/global.css';
 import { eventUTheme } from 'styles';
 
 import { useEffect } from 'react';
