@@ -180,6 +180,7 @@ const EventWriteStep2 = () => {
       if (result) {
         // setShouldBlock(false);
         reset(saveData); //
+        localStorage.setItem('temp-save-flag', 'true');
         openToSnackbar('임시 저장이 완료되었어요');
       } else {
         openToSnackbar('잠시 후 다시 시도해주세요');

@@ -395,6 +395,7 @@ const EventWriteStep3 = () => {
       }
 
       if (!!result) {
+        localStorage.setItem('temp-save-flag', 'true');
         openToSnackbar('임시 저장이 완료되었어요');
         // setIsModified(false);
       } else {

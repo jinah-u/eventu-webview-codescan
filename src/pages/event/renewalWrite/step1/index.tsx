@@ -160,9 +160,6 @@ const EventWriteStep1 = () => {
 
   useEffect(() => {
     const onReceiveWannaGoBack = async () => {
-      if (!shouldBlock) {
-        return;
-      }
       if (!isNew) {
         if (!shouldBlock) return;
         msgService.postMessage({ type: 'dont-go-back', payload: null });
@@ -173,7 +170,9 @@ const EventWriteStep1 = () => {
           setTimeout(() => navigate(-1), 100);
         }
       } else {
-        if (!shouldBlock && initValues.step && initValues.step > 1) {
+        const flag = localStorage.getItem('temp-save-flag');
+        if (!shouldBlock && flag) {
+          localStorage.removeItem('temp-save-flag');
           return;
         }
         msgService.postMessage({ type: 'dont-go-back', payload: null });

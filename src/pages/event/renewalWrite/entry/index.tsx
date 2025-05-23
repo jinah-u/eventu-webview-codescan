@@ -70,6 +70,7 @@ const EventWriteEntry = () => {
   useCheckSession(true);
 
   const handleEventWriteBtnClick = async () => {
+    localStorage.removeItem('temp-save-flag');
     const tempSaveData = await tempSave.get();
     if (tempSaveData) {
       const eventApplyPlatform = applyPlatforms.find(
