@@ -360,16 +360,16 @@ const EventWriteStep3 = () => {
       setSelectedKeywords((window as any).__eventuLocationState__.keyword);
     }
 
-    const handleClickOutside = (event: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setShowSuggestions(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
+    // const handleClickOutside = (event: MouseEvent) => {
+    //   if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+    //     setShowSuggestions(false);
+    //   }
+    // };
+    //
+    // document.addEventListener('mousedown', handleClickOutside);
+    // return () => {
+    //   document.removeEventListener('mousedown', handleClickOutside);
+    // };
   }, [isNew]);
 
   useEffect(() => {
