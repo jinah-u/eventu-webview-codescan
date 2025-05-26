@@ -1,5 +1,4 @@
 import * as yup from 'yup';
-import dayjs from 'dayjs';
 import { parserUtils } from 'utils';
 import BanWordService from 'services/banWordService';
 
@@ -158,14 +157,12 @@ export const detailFormStep3Schema = yup.object({
     )
     .test('choose-event-end-dt', '이벤트 기간을 선택해주세요', ({ eventEndDt }) => !!eventEndDt),
   eventAnnouncementTypeId: yup.number(),
-  eventAnnouncementDt: yup
-    .string()
-    .test(
+  eventAnnouncementDt: yup.string(),
+  /*.test(
       'eventannouncementdt-must-later-then-today',
       '발표일은 오늘 또는 이후여야 해요',
       value => !value || dayjs(value, 'YYYY.MM.DD').isAfter(dayjs().subtract(1, 'day')),
-    ),
-  isGuidelineChecked: yup
+    )*/ isGuidelineChecked: yup
     .bool()
     .required('약관을 확인 후 동의해주세요')
     .oneOf([true], '약관을 확인 후 동의해주세요'),
@@ -239,13 +236,12 @@ export const eventWriteStep2Schema = yup.object({
       ({ eventStartDt }) => !!eventStartDt,
     )
     .test('choose-event-end-dt', '이벤트 기간을 선택해주세요', ({ eventEndDt }) => !!eventEndDt),
-  eventAnnouncementDt: yup
-    .string()
-    .test(
+  eventAnnouncementDt: yup.string(),
+  /*.test(
       'eventannouncementdt-must-later-then-today',
       '발표일은 오늘 또는 이후여야 해요',
       value => !value || dayjs(value, 'YYYY.MM.DD').isAfter(dayjs().subtract(1, 'day')),
-    ),
+    )*/
 });
 export const eventWriteStep3Schema = yup.object({
   keywordList: yup.array().of(keywordSchema),
