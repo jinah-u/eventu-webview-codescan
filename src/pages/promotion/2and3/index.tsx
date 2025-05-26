@@ -126,7 +126,7 @@ const Promo2And3Page = () => {
     }
 
     copyToClipboard(myInviteCode);
-    openToSnackbar('추천 코드가 복사되었어요');
+    openToSnackbar('추천코드가 복사되었어요');
   };
 
   const handleClickShare = () => {
@@ -228,7 +228,7 @@ const Promo2And3Page = () => {
           fullWidth
           onClick={handleClickWriteCode}
           disabled={isAllPromoApplicationEnded}>
-          추천 코드 입력하기
+          추천코드 입력하기
         </S.CustomEventUBtn>
         <S.CustomEventUBtn
           buttontype="primaryFilled"

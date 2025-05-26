@@ -56,7 +56,7 @@ const contentData = [
     content: (
       <>
         친구에게 SNS로
-        <br />내 <Underline>추천 코드를 공유</Underline>해주세요
+        <br />내 <Underline>추천코드를 공유</Underline>해주세요
       </>
     ),
     src: step1src,
@@ -65,9 +65,9 @@ const contentData = [
     title: '추천코드 입력하기',
     content: (
       <>
-        친구가 <Underline>추천 코드를 입력</Underline>하면
+        친구가 <Underline>추천코드를 입력</Underline>하면
         <br />
-        나에게 응모권이 발급돼요
+        나와 친구 모두 응모권을 받아요
       </>
     ),
     src: step2src,
@@ -112,9 +112,9 @@ const Description = () => {
       </div>
       <div style={{ textAlign: 'center' }}>
         <Footer>
-          응모권은 친구가 내 추천 코드를 입력하면 자동 발급되며
+          추천코드 입력 시 나와 친구 모두 응모권이 자동 발급됩니다.
           <br />
-          ‘응모하기’, ‘경품 받기’ 버튼을 통해 이벤트에 참여할 수 있어요
+          ‘응모하기’ 또는 ‘경품 받기’를 통해 이벤트에 참여해보세요
         </Footer>
       </div>
     </Container>

@@ -1,8 +1,10 @@
 import { styled } from '@mui/material';
 import chatSrc from 'assets/images/pages/promotion/2and3/ic_chat.png';
-import { EventUInput } from 'components';
+import { EventUInput, EventUTypography } from 'components';
 import BlackBtn from 'pages/promotion/component/inputs/BlackBtn';
 import usePromotionModal from 'pages/promotion/hook/usePromoModal';
+import eventUQueryClient from 'queries/eventUQueryClient';
+import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
 import { useRegisterInviteCode } from 'queries/useMemberQuery';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
@@ -104,9 +106,10 @@ const Invitation = ({
   }, [params]);
 
   const handleSubmit = async () => {
-    registerInviteCode(inviteCode).then(res => {
+    registerInviteCode(inviteCode).then(async res => {
       if (res.code === '000000') {
-        openInviteCodeRegistered();
+        await openInviteCodeRegistered();
+        eventUQueryClient.invalidateQueries({ queryKey: promotionQueryKeys._def });
       } else {
         const errorMsg = res.messages.at(0);
         openSnackbar(errorMsg);
@@ -137,7 +140,7 @@ const Invitation = ({
         <FieldTitle>추천코드 입력</FieldTitle>
         <div style={{ display: 'flex', gap: 10, marginBottom: 10 }}>
           <FieldInput
-            placeholder={isLogin ? '추천 코드를 입력하세요' : '로그인 후 입력 가능해요'}
+            placeholder={isLogin ? '추천코드를 입력하세요' : '로그인 후 입력 가능해요'}
             disabled={!isLogin}
             maxLength={10}
             onChange={ev => setInviteCode(ev.target.value)}
@@ -147,6 +150,13 @@ const Invitation = ({
           <BlackBtn disabled={inviteCode.length < 10 || !isLogin} onClick={handleSubmit}>
             확인
           </BlackBtn>
+        </div>
+        <div style={{ textAlign: 'center' }}>
+          <EventUTypography typographyKey="body3M" colorKey="black40">
+            영문, 숫자 임의의 조합 10자리를 입력해주세요
+            <br />
+            가입 후 최초 1회만 등록 가능해요
+          </EventUTypography>
         </div>
         {!isApplicationPeriod && renderCover()}
       </Card>

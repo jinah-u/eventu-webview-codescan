@@ -198,14 +198,18 @@ const usePromotionModal = (service: PostMessageService) => {
   const openInviteCodeRegistered = async () => {
     if (service.isWebView) {
       const result = await openAlert({
-        title: [{ content: '추천 코드 입력 완료!' }],
-        description: [],
+        title: [{ content: '추천코드 입력 완료!' }],
+        description: [
+          {
+            content: '응모권이 발급되었어요.\n지금 이벤트에 참여해보세요!',
+          },
+        ],
         btns: [{ title: '확인', btnType: 'primaryFilled' }],
       });
 
       return result === 'pressConfirm';
     } else {
-      window.alert('추천 코드 입력 완료!');
+      window.alert('추천코드 입력 완료!');
       return true;
     }
   };
