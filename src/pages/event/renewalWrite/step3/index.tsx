@@ -10,7 +10,6 @@ import { EventUBtn, EventUCheckbox } from '../../../../components';
 import EventUChip from '../../../../components/chips/EventUChip';
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { styled } from '@mui/material';
-import useSearchQuery from '../../../../queries/useSearchQuery';
 import { Keyword, Search } from '../../../../types';
 import { useDebounce } from 'use-debounce';
 import { snackbarStore } from '../../../../stores';
@@ -23,6 +22,10 @@ import { BaseNameTag2 } from 'components/nameTag/BaseNameTag';
 import { useTempSave } from 'hooks/useTempSave.hook';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import imgCoin from '../../../../assets/images/pages/event/img_coin.png';
+import { useInfiniteQuery, useMutation } from '@tanstack/react-query';
+import { SearchService } from 'services/searchService';
+import { InfiniteScroll } from 'components';
+import React from 'react';
 
 const PageContent = styled('div')`
   display: flex;
@@ -151,25 +154,30 @@ const EventWriteStep3 = () => {
   const initValues = useMemo(() => (window as any).__eventuLocationState__ || {}, []);
   const tempSave = useTempSave(msgService);
   const [searchParams] = useSearchParams();
+  const searchService = new SearchService();
 
-  const { mutateAsync: searchKeywordsMutate, isPending: isMainSearchLoading } =
-    useSearchQuery.useGetSearchResultQuery();
+  const { mutateAsync: searchSuggestionsMutate, isPending: isSuggestionLoading } = useMutation<
+    any,
+    unknown,
+    Search.SearchOptions
+  >({
+    mutationFn: (options: Search.SearchOptions): Promise<any> =>
+      searchService.getSearchResults(options),
+  });
 
   const { openToSnackbar } = snackbarStore();
 
   const [inputText, setInputText] = useState('');
   const [debouncedInputText] = useDebounce(inputText, 300);
 
-  const [searchResults, setSearchResults] = useState<Search.SearchKeywordResponse[]>([]);
   const [suggestions, setSuggestions] = useState<Search.SearchKeywordResponse[]>([]);
-  const [isSuggestionLoading, setIsSuggestionLoading] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [searchWord, setSearchWord] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);
   const [selectedKeywords, setSelectedKeywords] = useState<Keyword.Keyword[]>(
     initValues.keywordList || initValues.keyword?.keywordList || [],
   );
-  const inputRef = useRef<HTMLInputElement>();
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const eventId = Number(pathParams.eventId) || 0;
   const isNew = eventId === 0;
@@ -179,6 +187,41 @@ const EventWriteStep3 = () => {
     setShowSuggestions(true);
   };
 
+  const getSearchResults = async (pageParam: number) => {
+    const searchOptions: Search.SearchOptions = {
+      index: 'keyword',
+      queryType: 'word',
+      resultColumn: ['category_id', 'category_nm', 'keyword_id', 'keyword_nm', 'thumbnail_img_url'],
+      searchWord: searchWord.trim(),
+    };
+    return searchService.getInfinitySearchResults({
+      ...searchOptions,
+      start: pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10, // 첫 페이지는 20개, 그 이후는 10개씩
+      size: pageParam === 1 ? 20 : 10,
+    });
+  };
+
+  const keywordSearchResults = useInfiniteQuery({
+    queryKey: ['keywordSearchResultsStep3', searchWord],
+    queryFn: async ({ pageParam }) => {
+      await new Promise(resolve => setTimeout(resolve, 500));
+
+      return getSearchResults(pageParam);
+    },
+    initialPageParam: 1,
+    getNextPageParam: (lastPage, pages) => {
+      const totalCnt = lastPage.total.value;
+      const totalPageLength = totalCnt <= 20 ? 1 : Math.ceil(totalCnt / 10);
+      if (totalPageLength > pages.length) {
+        return pages.length + 1;
+      } else {
+        return undefined;
+      }
+    },
+    staleTime: 1000 * 60 * 10, // 10 minutes
+    enabled: !!searchWord && !showSuggestions, // searchWord가 있고, 자동완성 목록이 보이지 않을 때만 실행
+  });
+
   const handleKeywordSelect = (keyword: Search.SearchKeywordResponse | Keyword.Keyword) => {
     let keywordId: number;
     let keywordNm: string;
@@ -186,51 +229,43 @@ const EventWriteStep3 = () => {
     let categoryNm: string | undefined;
     let thumbnailImageUrl: string | undefined;
 
-    // Keyword.Keyword 타입인지 먼저 확인
     if ('keywordId' in keyword && 'keywordCategoryNm' in keyword) {
       keywordId = keyword.keywordId;
       keywordNm = keyword.keywordNm;
       categoryId = keyword.keywordCategoryId;
       categoryNm = keyword.keywordCategoryNm;
       thumbnailImageUrl = keyword.thumbnailImageUrl;
-    }
-    // Search.SearchKeywordResponse 타입으로 간주 (더 구체적인 속성 확인 추가 가능)
-    else if ('keyword_id' in keyword && 'category_nm' in keyword) {
+    } else if ('keyword_id' in keyword && 'category_nm' in keyword) {
       keywordId = keyword.keyword_id;
       keywordNm = keyword.keyword_nm;
       categoryId = keyword.category_id;
       categoryNm = keyword.category_nm;
       thumbnailImageUrl = keyword.thumbnail_img_url;
     } else {
-      keywordId = 0; // 임시
-      keywordNm = 'Unknown'; // 임시
-      // ... 나머지 속성도 기본값 할당
-      return; // 함수 종료 또는 다른 처리
+      keywordId = 0;
+      keywordNm = 'Unknown';
+      return;
     }
 
     setSelectedKeywords(prevSelected => {
       const isSelected = prevSelected.some(sk => sk.keywordId === keywordId);
 
       if (isSelected) {
-        // 이미 선택된 경우: 제거
         return prevSelected.filter(sk => sk.keywordId !== keywordId);
       } else {
-        // 새로 선택하는 경우
         if (prevSelected.length < MAX_KEYWORD_SELECTION) {
           const keywordToAdd: Keyword.Keyword = {
             keywordId: keywordId,
             keywordNm: keywordNm,
-            keywordCategoryId: Number(categoryId), // categoryId는 number | undefined 타입이므로 그대로 사용
-            keywordCategoryNm: categoryNm, // categoryNm은 string | undefined 타입이므로 그대로 사용
-            thumbnailImageUrl: thumbnailImageUrl, // thumbnailImageUrl은 string | undefined 타입이므로 그대로 사용
+            keywordCategoryId: Number(categoryId),
+            keywordCategoryNm: categoryNm,
+            thumbnailImageUrl: thumbnailImageUrl,
             deleteYn: 'N',
           };
-          // 추가 전에 categoryNm 값 확인 (디버깅용)
           console.log('Adding keyword:', keywordToAdd);
           return [...prevSelected, keywordToAdd];
         } else {
           openToSnackbar('브랜드/경품은 최대 5건까지 담을 수 있어요.');
-          // alert(`경품은 최대 ${MAX_KEYWORD_SELECTION}개까지 선택할 수 있어요.`);
           return prevSelected;
         }
       }
@@ -269,14 +304,13 @@ const EventWriteStep3 = () => {
     setInputText(keyword);
     setSearchWord(keyword);
     setShowSuggestions(false);
-    inputRef.current.blur();
+    if (inputRef.current) inputRef.current.blur();
   };
 
   useEffect(() => {
     const trimmedInput = inputText.trim();
-    if (trimmedInput.length > 0) {
-      setIsSuggestionLoading(true);
-      searchKeywordsMutate(
+    if (trimmedInput.length > 0 && showSuggestions) {
+      searchSuggestionsMutate(
         {
           index: 'keyword',
           queryType: 'word',
@@ -292,12 +326,12 @@ const EventWriteStep3 = () => {
           isDedupe: true,
         },
         {
-          onSuccess: response => {
-            if (response && response.code === '000000') {
+          onSuccess: (response: any) => {
+            if (response && response.code === '000000' && response.result) {
               setSuggestions(
                 response.result.hits.hits.map(
-                  (el: any) => el._source,
-                ) as Search.SearchKeywordResponse[],
+                  (el: { _source: Search.SearchKeywordResponse }) => el._source,
+                ),
               );
             } else {
               setSuggestions([]);
@@ -306,59 +340,20 @@ const EventWriteStep3 = () => {
           onError: () => {
             setSuggestions([]);
           },
-          onSettled: () => {
-            setIsSuggestionLoading(false);
-          },
         },
       );
-    } else {
+    } else if (trimmedInput.length === 0) {
       setSuggestions([]);
-      setShowSuggestions(false);
     }
-  }, [debouncedInputText, inputText, searchKeywordsMutate]);
+  }, [debouncedInputText, inputText, searchSuggestionsMutate, showSuggestions]);
 
   useEffect(() => {
     console.log('useEffect debouncedInputText', debouncedInputText);
     console.log('useEffect searchWord', searchWord);
-    if (debouncedInputText.trim().length > 0 && searchWord.length !== 0) {
-      setSearchResults([]);
-      searchKeywordsMutate(
-        {
-          index: 'keyword',
-          queryType: 'word',
-          resultColumn: [
-            'category_id',
-            'category_nm',
-            'keyword_id',
-            'keyword_nm',
-            'thumbnail_img_url',
-          ],
-          searchWord: searchWord.trim(),
-          size: 10,
-          isDedupe: true,
-        },
-        {
-          onSuccess: response => {
-            if (response && response.code === '000000') {
-              console.log('response', response);
-              setSearchResults(
-                response.result.hits.hits.map(
-                  (el: any) => el._source,
-                ) as Search.SearchKeywordResponse[],
-              );
-            } else {
-              setSearchResults([]);
-            }
-          },
-          onError: () => {
-            setSearchResults([]);
-          },
-        },
-      );
-    } else if (!showSuggestions) {
-      setSearchResults([]);
+    if (searchWord.trim().length > 0 && !showSuggestions) {
+      // keywordSearchResults.refetch();
     }
-  }, [searchKeywordsMutate, showSuggestions, searchWord]);
+  }, [searchWord, showSuggestions, keywordSearchResults]);
 
   useEffect(() => {
     if (isNew && (window as any).__eventuLocationState__.keyword?.length > 0) {
@@ -375,21 +370,19 @@ const EventWriteStep3 = () => {
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, []);
+  }, [isNew]);
 
-  // 임시 저장
   useEffect(() => {
     const onReceiveTempSave = async () => {
       delete initValues.keyword;
       const data = {
         ...initValues,
-        keyword: selectedKeywords as Keyword.Keyword,
+        keyword: selectedKeywords as Keyword.Keyword[],
         step: initValues.step > 3 ? initValues.step : 3,
       };
       const result = await tempSave.set(data);
       (window as any).__eventuLocationState__.keyword = selectedKeywords;
 
-      // 현재 포커스된 요소에서 포커스 아웃 처리
       if (document.activeElement instanceof HTMLElement) {
         (document.activeElement as HTMLElement).blur();
       }
@@ -397,7 +390,6 @@ const EventWriteStep3 = () => {
       if (!!result) {
         localStorage.setItem('temp-save-flag', 'true');
         openToSnackbar('임시 저장이 완료되었어요');
-        // setIsModified(false);
       } else {
         openToSnackbar('잠시 후 다시 시도해주세요');
       }
@@ -405,15 +397,15 @@ const EventWriteStep3 = () => {
 
     window.addEventListener('temp-save', onReceiveTempSave);
     return () => window.removeEventListener('temp-save', onReceiveTempSave);
-  }, [selectedKeywords, tempSave, openToSnackbar]);
+  }, [selectedKeywords, tempSave, openToSnackbar, initValues]);
 
   useEffect(() => {
     if (isNew) {
       setTimeout(() => {
-        inputRef.current.focus();
+        if (inputRef.current) inputRef.current.focus();
       }, 100);
     }
-  }, []);
+  }, [isNew]);
 
   useEffect(() => {
     if (!isNew) {
@@ -434,18 +426,19 @@ const EventWriteStep3 = () => {
     };
     window.addEventListener('wanna-go-back', onReceiveWannaGoBack);
     return () => window.removeEventListener('wanna-go-back', onReceiveWannaGoBack);
-  }, [isNew, msgService]);
+  }, [isNew, msgService, webviewNavigator]);
 
   const setStorageData = () => {
     const sessionState = sessionStorage.getItem('modify-event-detail');
-
-    sessionStorage.setItem(
-      'modify-event-detail',
-      JSON.stringify({
-        ...JSON.parse(sessionState),
-        keywordList: selectedKeywords,
-      }),
-    );
+    if (sessionState) {
+      sessionStorage.setItem(
+        'modify-event-detail',
+        JSON.stringify({
+          ...JSON.parse(sessionState),
+          keywordList: selectedKeywords,
+        }),
+      );
+    }
   };
 
   const renderButton = () => {
@@ -527,7 +520,35 @@ const EventWriteStep3 = () => {
               }}
               onFocus={() => {
                 setShowSuggestions(true);
-                inputText && setSuggestions(prev => (prev.length > 0 ? prev : []));
+                if (inputText && suggestions.length === 0) {
+                  searchSuggestionsMutate(
+                    {
+                      index: 'keyword',
+                      queryType: 'word',
+                      resultColumn: [
+                        'category_id',
+                        'category_nm',
+                        'keyword_id',
+                        'keyword_nm',
+                        'thumbnail_img_url',
+                      ],
+                      searchWord: inputText.trim(),
+                      size: 5,
+                      isDedupe: true,
+                    },
+                    {
+                      onSuccess: (response: any) => {
+                        if (response && response.code === '000000' && response.result) {
+                          setSuggestions(
+                            response.result.hits.hits.map(
+                              (el: { _source: Search.SearchKeywordResponse }) => el._source,
+                            ),
+                          );
+                        }
+                      },
+                    },
+                  );
+                }
               }}
               ref={inputRef}
             />
@@ -553,63 +574,94 @@ const EventWriteStep3 = () => {
 
           {!showSuggestions && (
             <>
-              {isMainSearchLoading && (
+              {keywordSearchResults.isLoading && !keywordSearchResults.isFetchingNextPage && (
                 <LoadingContainer>
                   <CircularProgress size={30} />
                 </LoadingContainer>
               )}
 
-              {!isMainSearchLoading && searchWord && searchResults.length === 0 && (
-                <NoResultContainer>
-                  <EventUTypography typographyKey="body2" colorKey="black40">
-                    검색 결과가 없어요
-                  </EventUTypography>
-                </NoResultContainer>
-              )}
+              {!keywordSearchResults.isLoading &&
+                !keywordSearchResults.isFetchingNextPage &&
+                searchWord &&
+                (!keywordSearchResults.data ||
+                  keywordSearchResults.data.pages.every(page => page.hits.length === 0)) && (
+                  <NoResultContainer>
+                    <EventUTypography typographyKey="body2" colorKey="black40">
+                      검색 결과가 없어요
+                    </EventUTypography>
+                  </NoResultContainer>
+                )}
             </>
           )}
         </SearchSectionContainer>
       </PageContent>
 
-      {!showSuggestions && searchResults.length > 0 && (
+      {!showSuggestions &&
+      keywordSearchResults.data?.pages &&
+      keywordSearchResults.data.pages.some(page => page.hits.length > 0) ? (
         <ResultsContainer hasSelectedKeywords={selectedKeywords.length > 0}>
-          {searchResults.map(keyword => {
-            const isChecked = selectedKeywords.some(sk => sk.keywordId === keyword.keyword_id);
-            const keywordForSelect: Keyword.Keyword = {
-              keywordCategoryId: keyword.category_id,
-              keywordCategoryNm: keyword.category_nm,
-              keywordId: keyword.keyword_id,
-              keywordNm: keyword.keyword_nm,
-              thumbnailImageUrl: keyword.thumbnail_img_url,
-              deleteYn: 'N',
-            };
-            return (
-              <ResultItem
-                key={`result-${keyword.keyword_id}`}
-                onClick={() => handleKeywordSelect(keywordForSelect as any)}>
-                <FlexGrowWrapper>
-                  <BaseNameTag2 imageUrl={keyword.thumbnail_img_url || undefined}>
-                    <ResultInfo>
-                      <EventUTypography typographyKey="body2" colorKey="black50">
-                        {keyword.category_nm}
-                      </EventUTypography>
-                      <TruncatedText typographyKey="subHeadingB">
-                        {keyword.keyword_nm}
-                      </TruncatedText>
-                    </ResultInfo>
-                  </BaseNameTag2>
-                </FlexGrowWrapper>
-                <ResultItemCheckbox checked={isChecked} label={''} sx={{ marginLeft: 'auto' }} />
-              </ResultItem>
-            );
-          })}
+          <InfiniteScroll useInfiniteQueryResult={keywordSearchResults}>
+            {keywordSearchResults.data?.pages.map(
+              (
+                group: { hits: Array<{ _source: Search.SearchKeywordResponse }> },
+                pageIndex: number,
+              ) => (
+                <React.Fragment key={`page-${pageIndex}`}>
+                  {group.hits.map((el: { _source: Search.SearchKeywordResponse }) => {
+                    const keywordItem = el._source;
+                    const isChecked = selectedKeywords.some(
+                      sk => sk.keywordId === keywordItem.keyword_id,
+                    );
+                    const keywordForSelect: Keyword.Keyword = {
+                      keywordCategoryId: keywordItem.category_id,
+                      keywordCategoryNm: keywordItem.category_nm,
+                      keywordId: keywordItem.keyword_id,
+                      keywordNm: keywordItem.keyword_nm,
+                      thumbnailImageUrl: keywordItem.thumbnail_img_url,
+                      deleteYn: 'N',
+                    };
+                    return (
+                      <ResultItem
+                        key={`result-${keywordItem.keyword_id}`}
+                        onClick={() => handleKeywordSelect(keywordForSelect as any)}>
+                        <FlexGrowWrapper>
+                          <BaseNameTag2 imageUrl={keywordItem.thumbnail_img_url || undefined}>
+                            <ResultInfo>
+                              <EventUTypography typographyKey="body2" colorKey="black50">
+                                {keywordItem.category_nm}
+                              </EventUTypography>
+                              <TruncatedText typographyKey="subHeadingB">
+                                {keywordItem.keyword_nm}
+                              </TruncatedText>
+                            </ResultInfo>
+                          </BaseNameTag2>
+                        </FlexGrowWrapper>
+                        <ResultItemCheckbox
+                          checked={isChecked}
+                          label={''}
+                          sx={{ marginLeft: 'auto' }}
+                        />
+                      </ResultItem>
+                    );
+                  })}
+                </React.Fragment>
+              ),
+            )}
+          </InfiniteScroll>
+          {/*{keywordSearchResults.isFetchingNextPage && (*/}
+          {/*  <LoadingContainer>*/}
+          {/*    <CircularProgress size={30} />*/}
+          {/*  </LoadingContainer>*/}
+          {/*)}*/}
         </ResultsContainer>
-      )}
+      ) : null}
 
       {/* 선택된 키워드 목록 */}
-      {!isMainSearchLoading && selectedKeywords.length > 0 && (
+      {/*!keywordSearchResults.isLoading &&
+        !keywordSearchResults.isFetchingNextPage &&*/}
+      {selectedKeywords.length > 0 && (
         <SelectedKeywordsContainer>
-          {selectedKeywords.map(keyword => (
+          {selectedKeywords.map((keyword: Keyword.Keyword) => (
             <SelectedKeywordChip
               key={`selected-${keyword.keywordId}`}
               label={
