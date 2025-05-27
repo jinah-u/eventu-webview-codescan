@@ -524,13 +524,13 @@ export const SingleDatePicker: React.FC<SingleDatePickerProps> = ({
       const targetMonthIndex = visibleMonths.findIndex(month =>
         month.isSame(baseDate.current, 'month'),
       );
-      if (targetMonthIndex > -1) {
-        const estimatedMonthHeight = 300;
-        const targetScrollTop = targetMonthIndex * estimatedMonthHeight;
+      if (targetMonthIndex > -1 && scrollRef.current.children[targetMonthIndex]) {
+        const targetMonthElement = scrollRef.current.children[targetMonthIndex] as HTMLElement;
+        const targetScrollTop = targetMonthElement.offsetTop;
 
         requestAnimationFrame(() => {
           if (scrollRef.current) {
-            scrollRef.current.scrollTop = targetScrollTop - scrollRef.current.clientHeight / 3;
+            scrollRef.current.scrollTop = targetScrollTop - 50;
           }
         });
       }
@@ -671,12 +671,13 @@ export const RangeDatePicker: React.FC<RangeDatePickerProps> = ({
       const targetMonthIndex = visibleMonths.findIndex(month =>
         month.isSame(baseDate.current, 'month'),
       );
-      if (targetMonthIndex > -1) {
-        const estimatedMonthHeight = 300;
-        const targetScrollTop = targetMonthIndex * estimatedMonthHeight;
+      if (targetMonthIndex > -1 && scrollRef.current.children[targetMonthIndex]) {
+        const targetMonthElement = scrollRef.current.children[targetMonthIndex] as HTMLElement;
+        const targetScrollTop = targetMonthElement.offsetTop;
+
         requestAnimationFrame(() => {
           if (scrollRef.current) {
-            scrollRef.current.scrollTop = targetScrollTop - scrollRef.current.clientHeight / 3;
+            scrollRef.current.scrollTop = targetScrollTop - 50;
           }
         });
       }
