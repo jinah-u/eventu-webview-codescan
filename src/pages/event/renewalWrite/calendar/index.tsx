@@ -10,7 +10,7 @@ import { FixedBottomContainer } from '../../../../components/containers/FixedCon
 import { EventUBtn, EventUTypography } from '../../../../components';
 import { useSearchParams } from 'react-router-dom';
 import { styled, alpha } from '@mui/material/styles';
-import { PostMessageService } from 'services';
+import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
 
 // dayjs 플러그인 등록
 dayjs.extend(weekday);
@@ -492,6 +492,7 @@ export const SingleDatePicker: React.FC<SingleDatePickerProps> = ({
   initialDate,
   initialEndDate,
 }) => {
+  const navigate = useCustomNavigate();
   const [selectedDate, setSelectedDate] = useState<Dayjs | null>(
     initialDate?.isValid() ? initialDate : null,
   );
@@ -592,10 +593,12 @@ export const SingleDatePicker: React.FC<SingleDatePickerProps> = ({
   const handleConfirm = () => {
     if (selectedDate) {
       channel.postMessage({ mode: 'single', date: selectedDate.format('YYYY-MM-DD') });
-      msgService.postMessage({ type: 'close-page', payload: {} });
+      navigate(-1);
+      // msgService.postMessage({ type: '', payload: {} });
     } else {
       console.warn('Opener window not found or date not selected.');
-      msgService.postMessage({ type: 'close-page', payload: {} });
+      // msgService.postMessage({ type: 'close-page', payload: {} });
+      navigate(-1);
     }
   };
 
@@ -629,13 +632,14 @@ export const SingleDatePicker: React.FC<SingleDatePickerProps> = ({
   );
 };
 
-const msgService = new PostMessageService();
+// const msgService = new PostMessageService();
 
 // 날짜 범위 선택 캘린더
 export const RangeDatePicker: React.FC<RangeDatePickerProps> = ({
   initialStartDate,
   initialEndDate,
 }) => {
+  const navigate = useCustomNavigate();
   const validInitialStart = initialStartDate?.isValid() ? initialStartDate : null;
   const validInitialEnd = initialEndDate?.isValid() ? initialEndDate : null;
 
@@ -755,10 +759,12 @@ export const RangeDatePicker: React.FC<RangeDatePickerProps> = ({
         endDate: endDate.format('YYYY-MM-DD'),
       });
 
-      msgService.postMessage({ type: 'close-page', payload: {} });
+      navigate(-1);
+      // msgService.postMessage({ type: 'close-page', payload: {} });
     } else {
       console.warn('Opener window not found or date range not fully selected.');
-      msgService.postMessage({ type: 'close-page', payload: {} });
+      navigate(-1);
+      // msgService.postMessage({ type: 'close-page', payload: {} });
     }
   };
 
