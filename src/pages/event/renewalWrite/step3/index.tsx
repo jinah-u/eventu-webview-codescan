@@ -426,7 +426,7 @@ const EventWriteStep3 = () => {
     };
     window.addEventListener('wanna-go-back', onReceiveWannaGoBack);
     return () => window.removeEventListener('wanna-go-back', onReceiveWannaGoBack);
-  }, [isNew, msgService, webviewNavigator]);
+  }, [isNew, msgService, webviewNavigator, selectedKeywords]);
 
   const setStorageData = () => {
     const sessionState = sessionStorage.getItem('modify-event-detail');
