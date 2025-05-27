@@ -219,7 +219,11 @@ const EventWriteHost = () => {
   );
 
   const handleNextPage = () => {
-    navigate(`/event/write/terms`, {
+    const initValues = {
+      eventApplyPlatformId: pathParams.platformId,
+      eventHost: searchText,
+    };
+    navigate(`/event/write/terms?initValues=${parserUtils.encode(initValues)}`, {
       state: { eventApplyPlatformId: pathParams.platformId, eventHost: searchText },
     });
   };

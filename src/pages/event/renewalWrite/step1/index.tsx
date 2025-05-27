@@ -48,9 +48,8 @@ const EventWriteStep1 = () => {
   const eventId = Number(pathParams.eventId) || 0;
   const isNew = eventId === 0;
   const initValues = useMemo(
-    () =>
-      isNew ? (window as any).__eventuLocationState__ : JSON.parse(searchParams.get('initValues')),
-    [],
+    () => (window as any).__eventuLocationState__ ?? JSON.parse(searchParams.get('initValues')),
+    [isNew, searchParams],
   );
 
   console.log('@@EVENT_WRITE_STEP1 - initValues before check:', JSON.stringify(initValues));
