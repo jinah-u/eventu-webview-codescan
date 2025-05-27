@@ -308,8 +308,8 @@ const EventWriteStep3 = () => {
   };
 
   useEffect(() => {
-    const trimmedInput = inputText.trim();
-    if (trimmedInput.length > 0 && showSuggestions) {
+    const trimmedDebouncedInput = debouncedInputText.trim();
+    if (trimmedDebouncedInput.length > 0 && showSuggestions) {
       searchSuggestionsMutate(
         {
           index: 'keyword',
@@ -321,7 +321,7 @@ const EventWriteStep3 = () => {
             'keyword_nm',
             'thumbnail_img_url',
           ],
-          searchWord: trimmedInput,
+          searchWord: trimmedDebouncedInput,
           size: 5,
           isDedupe: true,
         },
@@ -342,10 +342,10 @@ const EventWriteStep3 = () => {
           },
         },
       );
-    } else if (trimmedInput.length === 0) {
+    } else if (trimmedDebouncedInput.length === 0) {
       setSuggestions([]);
     }
-  }, [debouncedInputText, inputText, searchSuggestionsMutate, showSuggestions]);
+  }, [debouncedInputText, searchSuggestionsMutate, showSuggestions]);
 
   useEffect(() => {
     console.log('useEffect debouncedInputText', debouncedInputText);
