@@ -36,6 +36,7 @@ const Benefit = () => {
     const result = await getAdid();
 
     if (!result.payload?.id) {
+      logAnalyticsEvent({ eventName: 'offerwall_view_adid_popup' });
       const modalResult = await openConfirm({
         title: [{ content: '이벤트유 앱 활동 정보 수집' }],
         description: [
