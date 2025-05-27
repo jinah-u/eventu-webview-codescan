@@ -347,13 +347,13 @@ const EventWriteStep3 = () => {
     }
   }, [debouncedInputText, searchSuggestionsMutate, showSuggestions]);
 
-  useEffect(() => {
-    console.log('useEffect debouncedInputText', debouncedInputText);
-    console.log('useEffect searchWord', searchWord);
-    if (searchWord.trim().length > 0 && !showSuggestions) {
-      // keywordSearchResults.refetch();
-    }
-  }, [searchWord, showSuggestions, keywordSearchResults]);
+  // useEffect(() => {
+  //   console.log('useEffect debouncedInputText', debouncedInputText);
+  //   console.log('useEffect searchWord', searchWord);
+  //   if (searchWord.trim().length > 0 && !showSuggestions) {
+  //     // keywordSearchResults.refetch();
+  //   }
+  // }, [searchWord, showSuggestions, keywordSearchResults]);
 
   useEffect(() => {
     if (isNew && (window as any).__eventuLocationState__.keyword?.length > 0) {
@@ -554,14 +554,17 @@ const EventWriteStep3 = () => {
             />
           </SearchInputWrapper>
 
-          {showSuggestions && inputText && (
+          {showSuggestions && inputText.trim() && (
             <SuggestionAndResultContainer>
-              {isSuggestionLoading && (
+              {/* 1. 로딩 중이고, 기존 추천 단어가 없을 때 (초기 로딩) */}
+              {isSuggestionLoading && suggestions.length === 0 && (
                 <LoadingContainer>
                   <CircularProgress size={20} />
                 </LoadingContainer>
               )}
-              {!isSuggestionLoading && suggestions.length > 0 && (
+
+              {/* 2. 추천 단어가 있을 때 (로딩 중이더라도 이전/업데이트된 결과 표시) */}
+              {suggestions.length > 0 && (
                 <SearchActiveList
                   matchKeywords={suggestions}
                   isShow={true}
@@ -569,6 +572,17 @@ const EventWriteStep3 = () => {
                   inputText={inputText}
                 />
               )}
+
+              {/* 3. 로딩이 끝났고, 입력값이 있는데, 추천 단어가 없을 때 */}
+              {!isSuggestionLoading &&
+                suggestions.length === 0 &&
+                debouncedInputText.trim().length > 0 && (
+                  <NoResultContainer>
+                    <EventUTypography typographyKey="body2" colorKey="black40">
+                      추천 검색어가 없어요
+                    </EventUTypography>
+                  </NoResultContainer>
+                )}
             </SuggestionAndResultContainer>
           )}
 
