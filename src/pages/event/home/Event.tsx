@@ -171,7 +171,11 @@ const EventPage = () => {
           </S.MenuList>
         </S.List>
       </S.Container>
-      <S.EventWriteContainer onClick={goEventWrite}>
+      <S.EventWriteContainer
+        onClick={() => {
+          logAnalyticsEvent({ eventName: 'event_click_write' });
+          goEventWrite();
+        }}>
         {renderTooltip()}
         <S.IconWithText>
           <S.WriteIcon />

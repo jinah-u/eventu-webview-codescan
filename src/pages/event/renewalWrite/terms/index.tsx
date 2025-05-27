@@ -1,13 +1,15 @@
 import { EventUBtn, EventUCheckbox, EventUTypography } from '../../../../components';
 import useWindowOpenNavigate from '../../../../hooks/useWindowOpenNavigate.hook';
 import { TERMS_CD } from '../../../../constants/cs';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
 import { PageContainer, TitleContainer } from '../event.write.style';
 import box from 'assets/images/pages/event/img_add_event_content4.png';
 import { styled } from '@mui/material';
 import { FixedBottomContainer } from '../../../../components/containers/FixedContainer';
 import imgEventBg from 'assets/images/pages/event/img_event_bg.png';
+import { PostMessageService } from 'services';
+import { usePostMessage } from 'hooks';
 
 const DescriptionContainer = styled('div')`
   padding: 0 20px;
@@ -59,10 +61,16 @@ export const FooterContainer = styled(FixedBottomContainer)`
 `;
 
 const EventWriteTerms = () => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
   const navigate = useCustomNavigate();
   const { openNavigate } = useWindowOpenNavigate();
 
   const [isChecked, setIsChecked] = useState<boolean>(false); // useState 사용
+
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'event_view_write_terms' });
+  }, []);
 
   const handleNextPage = () => {
     navigate('/event/0/write/step1', {

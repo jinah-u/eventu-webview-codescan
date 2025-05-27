@@ -12,6 +12,7 @@ import { useEffect, useState } from 'react';
 import usePromotionModal from '../hook/usePromoModal';
 import { PostMessageService } from 'services';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import { usePostMessage } from 'hooks';
 
 export interface Promotion1Props {
   promotionId: number;
@@ -29,6 +30,11 @@ const Promotion1Page = () => {
   const msgService = new PostMessageService();
   const { openPromotionEnded } = usePromotionModal(msgService);
   const navigate = useCustomNavigate();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'promo_view', params: { promo_id: 1 } });
+  }, []);
 
   useEffect(() => {
     if (!promotionInfo.isLoading && promotionInfo.data?.code !== '000000') {

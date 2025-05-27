@@ -1,6 +1,7 @@
 import { styled } from '@mui/material';
 import chatSrc from 'assets/images/pages/promotion/2and3/ic_chat.png';
 import { EventUInput, EventUTypography } from 'components';
+import { usePostMessage } from 'hooks';
 import BlackBtn from 'pages/promotion/component/inputs/BlackBtn';
 import usePromotionModal from 'pages/promotion/hook/usePromoModal';
 import eventUQueryClient from 'queries/eventUQueryClient';
@@ -99,6 +100,7 @@ const Invitation = ({
   const { mutateAsync: registerInviteCode } = useRegisterInviteCode();
   const openSnackbar = snackbarStore(state => state.openToSnackbar);
   const { openInviteCodeRegistered } = usePromotionModal(msgService);
+  const { logAnalyticsEvent } = usePostMessage(msgService);
 
   useEffect(() => {
     const initInviteCode = params.cd;
@@ -108,11 +110,27 @@ const Invitation = ({
   const handleSubmit = async () => {
     registerInviteCode(inviteCode).then(async res => {
       if (res.code === '000000') {
+        logAnalyticsEvent({
+          eventName: 'invite_view_referrercomplete_popup',
+          params: {
+            user_referral_code: myInviteCode,
+            page_url: '/promotion/2and3',
+            promo_id: '2and3',
+          },
+        });
         await openInviteCodeRegistered();
         eventUQueryClient.invalidateQueries({ queryKey: promotionQueryKeys._def });
       } else {
         const errorMsg = res.messages.at(0);
         openSnackbar(errorMsg);
+        logAnalyticsEvent({
+          eventName: 'invite_view_referrer_failure_popup',
+          params: {
+            page_url: '/promotion/2and3',
+            promo_id: '2and3',
+            failure_reason: errorMsg,
+          },
+        });
       }
     });
   };

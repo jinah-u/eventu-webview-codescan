@@ -26,6 +26,7 @@ import { useInfiniteQuery, useMutation } from '@tanstack/react-query';
 import { SearchService } from 'services/searchService';
 import { InfiniteScroll } from 'components';
 import React from 'react';
+import { usePostMessage } from 'hooks';
 
 const PageContent = styled('div')`
   display: flex;
@@ -166,6 +167,7 @@ const EventWriteStep3 = () => {
   });
 
   const { openToSnackbar } = snackbarStore();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
 
   const [inputText, setInputText] = useState('');
   const [debouncedInputText] = useDebounce(inputText, 300);
@@ -308,6 +310,10 @@ const EventWriteStep3 = () => {
   };
 
   useEffect(() => {
+    logAnalyticsEvent({ eventName: 'event_view_write_step3' });
+  }, []);
+
+  useEffect(() => {
     const trimmedDebouncedInput = debouncedInputText.trim();
     if (trimmedDebouncedInput.length > 0 && showSuggestions) {
       searchSuggestionsMutate(
@@ -393,6 +399,13 @@ const EventWriteStep3 = () => {
       } else {
         openToSnackbar('잠시 후 다시 시도해주세요');
       }
+
+      logAnalyticsEvent({
+        eventName: 'event_click_write_draftsave',
+        params: {
+          step: 'step3',
+        },
+      });
     };
 
     window.addEventListener('temp-save', onReceiveTempSave);

@@ -30,6 +30,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTempSave } from 'hooks/useTempSave.hook';
 import imgCoin from '../../../../assets/images/pages/event/img_coin.png';
 import icoClose from 'assets/icons/ico_close_circle.png';
+import { usePostMessage } from 'hooks';
 
 const DateRangeContainer = styled(Box)`
   display: flex;
@@ -64,6 +65,7 @@ const EventWriteStep2 = () => {
   const { openSelectEventApplyTypeId } = useDetailFormModal(msgService);
   const { openToSnackbar } = snackbarStore();
   const { applyTypes } = eventStore();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
 
   const eventId = Number(pathParams.eventId) || 0;
   const isNew = eventId === 0;
@@ -141,6 +143,10 @@ const EventWriteStep2 = () => {
   };
 
   useEffect(() => {
+    logAnalyticsEvent({ eventName: 'event_view_write_step2' });
+  }, []);
+
+  useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       const { startDate, endDate, mode, date } = event.data;
 
@@ -185,6 +191,12 @@ const EventWriteStep2 = () => {
       } else {
         openToSnackbar('잠시 후 다시 시도해주세요');
       }
+      logAnalyticsEvent({
+        eventName: 'event_click_write_draftsave',
+        params: {
+          step: 'step2',
+        },
+      });
     };
 
     window.addEventListener('temp-save', onReceiveTempSave);

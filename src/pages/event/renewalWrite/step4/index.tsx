@@ -26,6 +26,7 @@ import { useTempSave } from 'hooks/useTempSave.hook';
 import useEventQuery from 'queries/useEventQuery';
 import { snackbarStore } from 'stores';
 import imgCoin from '../../../../assets/images/pages/event/img_coin.png';
+import { usePostMessage } from 'hooks';
 
 const InputContainer = styled(Box)`
   padding: 0 20px;
@@ -43,6 +44,7 @@ const EventWriteStep4 = () => {
   const pathParams = useParams();
   const tempSave = useTempSave(msgService);
   const [searchParams] = useSearchParams();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
   const initValues = useMemo(() => (window as any).__eventuLocationState__ || {}, []);
 
   const { openConfirmRegister, openConfirmModify, openAlertError } = useDetailFormModal(msgService);
@@ -215,6 +217,10 @@ const EventWriteStep4 = () => {
   };
 
   useEffect(() => {
+    logAnalyticsEvent({ eventName: 'event_view_write_step4' });
+  }, []);
+
+  useEffect(() => {
     if (isNew && window.Platform.os === 'ios') {
       setTimeout(() => {
         hintInputRef.current.focus();
@@ -246,6 +252,13 @@ const EventWriteStep4 = () => {
         localStorage.setItem('temp-save-flag', 'true');
         openToSnackbar('임시 저장이 완료되었어요');
       } else openToSnackbar('잠시 후 다시 시도해주세요');
+
+      logAnalyticsEvent({
+        eventName: 'event_click_write_draftsave',
+        params: {
+          step: 'step4',
+        },
+      });
     };
 
     window.addEventListener('temp-save', onReceiveTempSave);

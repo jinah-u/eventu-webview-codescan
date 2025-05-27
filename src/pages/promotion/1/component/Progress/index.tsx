@@ -18,6 +18,7 @@ import GradientBtn from 'components/buttons/GradientBtn';
 import usePromotionModal from 'pages/promotion/hook/usePromoModal';
 import eventUQueryClient from 'queries/eventUQueryClient';
 import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
+import { usePostMessage } from 'hooks';
 
 const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props) => {
   const promoService = new PromotionService();
@@ -36,6 +37,24 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
   const { openPromo1ApplySucceed, openPromo1ApplyFailedByQty, openPromotionEnded } =
     usePromotionModal(msgService);
   const navigate = useCustomNavigate();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
+  const CTAButton = ({
+    onClick,
+    ctaText,
+    ...props
+  }: React.ComponentProps<typeof GradientBtn> & { ctaText: string }) => (
+    <GradientBtn
+      {...props}
+      onClick={ev => {
+        logAnalyticsEvent({
+          eventName: 'promo_cta_click',
+          params: { promo_id: 1, params: { button_text: ctaText } },
+        });
+        onClick(ev);
+      }}
+    />
+  );
 
   const renderSteps = () => {
     return [imgCupSrc, imgIceSrc, imgWaterDropsSrc, imgCoffeeBeanSrc, imgCoffeeSrc].map(
@@ -99,43 +118,72 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
   const renderButton = () => {
     if (!isApplicationPeriod) {
       return (
-        <GradientBtn
+        <CTAButton
+          ctaText="이벤트 종료"
           onClick={() => {
             openPromotionEnded();
           }}>
           이벤트 종료
-        </GradientBtn>
+        </CTAButton>
       );
     }
     if (!isLogin) {
       return (
-        <GradientBtn
+        <CTAButton
+          ctaText="로그인 후 참여하기"
           onClick={() => {
             navigate('/loginBridge');
           }}>
           로그인 후 참여하기
-        </GradientBtn>
+        </CTAButton>
       );
     }
     if (inventory?.quantity <= 0) {
       return (
-        <GradientBtn
+        <CTAButton
+          ctaText="이벤트 등록하고 100P 받기"
           onClick={() => {
             window.open('/event/write/entry');
           }}>
           이벤트 등록하고 100P 받기
-        </GradientBtn>
+        </CTAButton>
       );
     }
     if (unusedTicket.data?.result?.pagination.total >= 5) {
       return (
-        <GradientBtn
+        <CTAButton
+          ctaText="지금 커피 받기"
           onClick={async () => {
             if (isApplicationPending) return;
             try {
-              const { code } = await applyPromotion();
+              const { code, messages } = await applyPromotion();
               if (code === '000000') {
-                openPromo1ApplySucceed();
+                logAnalyticsEvent({
+                  eventName: 'promo_view_participate_complete_popup',
+                  params: { promo_id: 1 },
+                });
+                logAnalyticsEvent({
+                  eventName: 'promo_view_reward_success_popup',
+                  params: {
+                    promo_id: 1,
+                    rewrard_name: '메가커피 아이스 아메리카노',
+                    issued_reward_quantity: (applications.data?.result?.pagination?.total || 0) + 1, // 성공했으므로 +1
+                  },
+                });
+              } else {
+                logAnalyticsEvent({
+                  eventName: 'promo_reward_failure',
+                  params: {
+                    promo_id: 1,
+                    rewrard_name: '메가커피 아이스 아메리카노',
+                    issued_reward_quantity: applications.data?.result?.pagination?.total || 0,
+                    failure_reason: messages.join(', '),
+                  },
+                });
+              }
+
+              if (code === '000000') {
+                await openPromo1ApplySucceed();
               } else if (code === '600102') {
                 openPromotionEnded();
               } else if (code === '600106') {
@@ -148,17 +196,18 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
           }}>
           <S.DoneIcon src={iconDoneSrc} />
           지금 커피 받기
-        </GradientBtn>
+        </CTAButton>
       );
     }
 
     return (
-      <GradientBtn
+      <CTAButton
+        ctaText="이벤트 등록하고 커피 재료 받기"
         onClick={() => {
           window.open('/event/write/entry');
         }}>
         이벤트 등록하고 커피 재료 받기
-      </GradientBtn>
+      </CTAButton>
     );
   };
 

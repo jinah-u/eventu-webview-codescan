@@ -21,7 +21,7 @@ const FixedBottom = ({ isLogin, isApplicationPeriod }: Promotion1Props) => {
   const msgService = new PostMessageService();
   const navigate = useCustomNavigate();
   const { openPromotionEnded } = usePromotionModal(msgService);
-  const { shareSheet: openShareSheet } = usePostMessage(msgService);
+  const { shareSheet: openShareSheet, logAnalyticsEvent } = usePostMessage(msgService);
 
   const handleClickRegister = () => {
     if (!isApplicationPeriod) {
@@ -35,6 +35,10 @@ const FixedBottom = ({ isLogin, isApplicationPeriod }: Promotion1Props) => {
   };
 
   const handleClickShare = () => {
+    logAnalyticsEvent({
+      eventName: 'promo_share_button',
+      params: { promo_id: 1, page_url: '/promotion/1' },
+    });
     openShareSheet({
       message: [
         '🤎 커피 받아가세요! - 이벤트 등록하면 포인트에 커피까지!? 👀',

@@ -12,6 +12,7 @@ import { PostMessageService } from 'services';
 import eventUQueryClient from 'queries/eventUQueryClient';
 import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
 import { PromotionInfoResponse } from 'types/marketingPromotion';
+import { usePostMessage } from 'hooks';
 
 interface Props {
   promotionInfo?: PromotionInfoResponse;
@@ -41,8 +42,14 @@ const Section1 = ({
   const navigate = useCustomNavigate();
   const { openPromotionEnded, openPromo2ApplyFailedByTicket, openPromo2ApplySucceed } =
     usePromotionModal(msgService);
+  const { logAnalyticsEvent } = usePostMessage(msgService);
 
   const handleClickApply = async () => {
+    logAnalyticsEvent({
+      eventName: 'promo_cta_click',
+      params: { promo_id: '2and3', button_text: '응모하기' },
+    });
+
     if (isApplicationPending) {
       return;
     }
@@ -62,6 +69,14 @@ const Section1 = ({
     if (code) {
       if (code === '000000') {
         await openPromo2ApplySucceed();
+        logAnalyticsEvent({
+          eventName: 'promo_view_participate_complete_popup',
+          params: {
+            promo_id: '2and3',
+            leftover_ticket_quantity: unusedCount - 1,
+            issued_ticket_quantity: application.data?.result?.pagination?.total || 0,
+          },
+        });
       } else if (code === '600102') {
         await openPromotionEnded();
       }

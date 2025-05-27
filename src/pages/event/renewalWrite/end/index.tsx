@@ -12,6 +12,7 @@ import CoinWithHand from 'assets/images/pages/event/img_give_point.png';
 import Background from 'assets/images/pages/event/img_bg_party_gradient.png';
 import { useCheckSession } from '../../../../queries/useMemberQuery';
 import memberStore from '../../../../stores/member.store';
+import { usePostMessage } from 'hooks';
 
 const PageContainer = styled.div`
   display: flex;
@@ -54,6 +55,7 @@ const EventWriteEnd = () => {
   const eventId = Number(pathParams.eventId) || 0;
   const type = pathParams.type || '';
   const { openFirstEventWrite, openWeekendEventWrite } = useDetailFormModal(msgService);
+  const { logAnalyticsEvent } = usePostMessage(msgService);
 
   const checkSession = useCheckSession(true);
 
@@ -63,11 +65,13 @@ const EventWriteEnd = () => {
 
   const handleEventConfirmBtn = async () => {
     if (type === 'first') {
+      logAnalyticsEvent({ eventName: 'event_view_write_popup_doublepoint' });
       const isConfirm = await openFirstEventWrite();
       if (isConfirm) {
         navigate(`/event/${eventId}`, { replace: true });
       }
     } else if (type === 'weekend') {
+      logAnalyticsEvent({ eventName: 'event_view_write_popup_weekend' });
       const isConfirm = await openWeekendEventWrite();
       if (isConfirm) {
         navigate(`/event/${eventId}`, { replace: true });
@@ -84,6 +88,10 @@ const EventWriteEnd = () => {
       payload: { startUri: '/event/write/entry', endUri: `/event/0/write/step4` },
     });
   };
+
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'event_view_write_complete' });
+  }, []);
 
   useEffect(() => {
     if (checkSession.data?.result && nickname === '') {

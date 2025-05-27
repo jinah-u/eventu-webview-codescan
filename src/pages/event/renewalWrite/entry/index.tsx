@@ -15,6 +15,8 @@ import { FooterContainer } from '../event.write.style';
 import { eventStore } from 'stores';
 import { useCheckSession } from '../../../../queries/useMemberQuery';
 import entryImg from 'assets/images/pages/event/img_event_entry.png';
+import { useEffect } from 'react';
+import { usePostMessage } from 'hooks';
 
 export const PageContainer = styled(Container)`
   background: ${({ theme }) => theme.palette.white.main};
@@ -68,6 +70,11 @@ const EventWriteEntry = () => {
   const tempSave = useTempSave(msgService);
   const { applyPlatforms } = eventStore();
   useCheckSession(true);
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'event_view_write' });
+  }, []);
 
   const handleEventWriteBtnClick = async () => {
     localStorage.removeItem('temp-save-flag');
