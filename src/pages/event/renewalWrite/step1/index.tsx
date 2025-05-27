@@ -179,7 +179,7 @@ const EventWriteStep1 = () => {
         }
       } else {
         const flag = localStorage.getItem('temp-save-flag');
-        if (!shouldBlock && flag) {
+        if (!shouldBlock || flag) {
           localStorage.removeItem('temp-save-flag');
           return;
         }
