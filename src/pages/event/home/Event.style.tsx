@@ -7,7 +7,7 @@ import { ReactComponent as FireSvg } from 'assets/icons/ico_fire_hd.svg';
 
 export const Container = styled('div')`
   padding: 12px 20px 120px;
-  height: 100%;
+  height: calc(100vh - 180px);
   // min-height: 100dvh;
   background-color: #fafafa;
   display: flex;
