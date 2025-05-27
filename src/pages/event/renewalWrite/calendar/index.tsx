@@ -191,15 +191,15 @@ const WeekRow = styled('div')<WeekRowProps>(({ theme, week, startDate, endDate }
     });
     // 시작점이 이전주, 끝점은 이번주일 때 시작점 처리
     if (
-      !week.some(d => d && d.isSame(startDate, 'day')) &&
-      week.some(d => d && d.isBetween(startDate, endDate, 'day', '[)'))
+      !week.some(d => d && d.isSame(startDate, 'day')) && // startDate가 현재 주에 없고
+      week.some(d => d && d.isSame(endDate, 'day')) // endDate가 현재 주에 있을 때
     ) {
       gradientStart = 0;
     }
     // 시작점은 이번주, 끝점은 다음주일 때 끝점 처리
     if (
-      week.some(d => d && d.isBetween(startDate, endDate, 'day', '(]')) &&
-      !week.some(d => d && d.isSame(endDate, 'day'))
+      week.some(d => d && d.isSame(startDate, 'day')) && // startDate가 현재 주에 있고
+      !week.some(d => d && d.isSame(endDate, 'day')) // endDate가 현재 주에 없을 때
     ) {
       gradientEnd = 100;
     }
