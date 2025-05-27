@@ -51,6 +51,8 @@ const EventWriteStep1 = () => {
     [],
   );
 
+  console.log('@@EVENT_WRITE_STEP1 - initValues before check:', JSON.stringify(initValues));
+
   const uploadImages = useEventQuery.useUploadEventImagesQuery();
   const { mutateAsync: checkUrlDuplication } = useEventQuery.useCheckUrlDuplicationQuery();
 
@@ -106,6 +108,7 @@ const EventWriteStep1 = () => {
           eventApplyUrl: finalUrl,
         };
 
+        console.log('@@EVENT_WRITE_STEP1 - initValues in onFormValid:', JSON.stringify(initValues));
         if (!isNew) {
           const sessionState = sessionStorage.getItem('modify-event-detail');
           const completeState = {
@@ -120,7 +123,7 @@ const EventWriteStep1 = () => {
         }
 
         const step1Animation = sessionStorage.getItem('step1-animation');
-        if (step1Animation || initValues.step > 1) {
+        if (step1Animation || (initValues && initValues.step && initValues.step > 1)) {
           setShouldBlock(false);
           navigate('/event/0/write/step2', { state: completeState });
         } else {
@@ -197,7 +200,7 @@ const EventWriteStep1 = () => {
       const result = await tempSave.set({
         ...initValues,
         ...curFormValues,
-        step: initValues.step > 1 ? initValues.step : 1,
+        step: initValues?.step && initValues.step > 1 ? initValues.step : 1,
       });
       // 현재 포커스된 요소에서 포커스 아웃 처리
       if (document.activeElement instanceof HTMLElement) {
