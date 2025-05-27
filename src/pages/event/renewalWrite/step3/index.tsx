@@ -362,8 +362,8 @@ const EventWriteStep3 = () => {
   // }, [searchWord, showSuggestions, keywordSearchResults]);
 
   useEffect(() => {
-    if (isNew && (window as any).__eventuLocationState__.keyword?.length > 0) {
-      setSelectedKeywords((window as any).__eventuLocationState__.keyword);
+    if (isNew && (window as any).__eventuLocationState__.keywordList?.length > 0) {
+      setSelectedKeywords((window as any).__eventuLocationState__.keywordList);
     }
 
     // const handleClickOutside = (event: MouseEvent) => {
