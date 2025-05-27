@@ -587,7 +587,7 @@ const EventWriteStep3 = () => {
               )}
 
               {/* 3. 로딩이 끝났고, 입력값이 있는데, 추천 단어가 없을 때 */}
-              {!isSuggestionLoading &&
+              {/* {!isSuggestionLoading &&
                 suggestions.length === 0 &&
                 debouncedInputText.trim().length > 0 && (
                   <NoResultContainer>
@@ -595,7 +595,7 @@ const EventWriteStep3 = () => {
                       추천 검색어가 없어요
                     </EventUTypography>
                   </NoResultContainer>
-                )}
+                )}*/}
             </SuggestionAndResultContainer>
           )}
 
