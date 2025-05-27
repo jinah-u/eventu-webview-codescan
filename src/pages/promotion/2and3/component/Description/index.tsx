@@ -67,7 +67,7 @@ const contentData = [
       <>
         친구가 <Underline>추천코드를 입력</Underline>하면
         <br />
-        나와 친구 모두 응모권을 받아요
+        나와 친구 모두 <Underline>응모권</Underline>을 받아요
       </>
     ),
     src: step2src,
