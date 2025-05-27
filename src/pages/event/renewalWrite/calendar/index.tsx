@@ -780,13 +780,19 @@ export const RangeDatePicker: React.FC<RangeDatePickerProps> = ({
 
       <FooterContainer>
         <DateWrapper>
-          <EventUTypography typographyKey="number2B" colorKey="brand50">
+          <EventUTypography
+            typographyKey="number2B"
+            colorKey="brand50"
+            style={{ minWidth: '90px' }}>
             {startDate ? startDate.format('M월 D일 (ddd)') : ''}
           </EventUTypography>
           <EventUTypography typographyKey="number2" colorKey="black60">
             ~
           </EventUTypography>
-          <EventUTypography typographyKey="number2B" colorKey="brand50">
+          <EventUTypography
+            typographyKey="number2B"
+            colorKey="brand50"
+            style={{ minWidth: '90px' }}>
             {endDate ? endDate.format('M월 D일 (ddd)') : '종료일'}
           </EventUTypography>
         </DateWrapper>
@@ -850,4 +856,7 @@ const DateWrapper = styled('div')`
   justify-content: space-evenly;
   padding-bottom: 12px;
   line-height: 20px;
+  > span {
+    text-align: center;
+  }
 `;
