@@ -70,7 +70,7 @@ const EventWriteStep4 = () => {
   const curFormValues = watch();
   const eventContentValue = watch('eventContent');
 
-  const isButtonEnabled = eventContentValue?.trim().length >= 10;
+  const isButtonEnabled = eventContentValue?.length >= 10;
 
   const [isKeyboardVisible, setIsKeyboardVisible] = useState<boolean>(false);
   const hintInputRef = useRef<HTMLInputElement>();
