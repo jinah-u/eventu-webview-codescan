@@ -521,7 +521,12 @@ const EventWriteStep3 = () => {
               placeholder="검색"
               value={inputText}
               onChange={e => handleInputChange(e.target.value)}
-              iconClick={() => handleSuggestionClick(inputText)}
+              iconClick={() => {
+                const trimmedInput = inputText.trim();
+                if (trimmedInput) {
+                  handleSuggestionClick(trimmedInput);
+                }
+              }}
               onKeyDown={e => {
                 if (e.key === 'Enter') {
                   e.preventDefault();
