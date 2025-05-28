@@ -115,8 +115,7 @@ const Section2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Proos) => {
           <YellowChip>EVENT 2</YellowChip>
         </div>
         <S.Title>
-          <RedChip>5명</RedChip> 초대하면 <S.TitleUnderline>100%</S.TitleUnderline>
-          당첨
+          <RedChip>5명</RedChip> 초대하면 <S.TitleUnderline>100%</S.TitleUnderline> 당첨
         </S.Title>
       </div>
       <S.Card>

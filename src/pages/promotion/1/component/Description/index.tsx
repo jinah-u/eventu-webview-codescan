@@ -67,7 +67,7 @@ const stepContents = [
       <>
         등록한 5건의 이벤트가 검수
         <br />
-        완료되면 커피 받을 수 있어요
+        완료되면 커피를 받을 수 있어요
       </>
     ),
     imgSrc: step2ImgSrc,

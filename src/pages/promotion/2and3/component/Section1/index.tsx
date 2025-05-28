@@ -59,7 +59,7 @@ const Section1 = ({
 
     const unusedCount = unusedTicket.data?.result?.pagination?.total || 0;
     if (unusedCount < 1) {
-      await openPromo2ApplyFailedByTicket();
+      await openPromo2ApplyFailedByTicket(promotionInfo?.maxApplicationCountPerMember);
       return setTimeout(() => {
         onClickShare();
       }, 300);
