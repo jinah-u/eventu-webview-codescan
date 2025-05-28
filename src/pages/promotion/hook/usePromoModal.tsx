@@ -82,13 +82,13 @@ const usePromotionModal = (service: PostMessageService) => {
     }
   };
 
-  const openPromo2ApplyFailedByTicket = async (maxApplicationCountPerMember: number) => {
+  const openPromo2ApplyFailedByTicket = async (maxObtainableTicketCount: number) => {
     if (service.isWebView) {
       const result = await openAlert({
         title: [{ content: `보유한 응모권이 없어요` }],
         description: [
           {
-            content: `친구를 초대할 때마다\n응모권을 받을 수 있어요\n*1인 최대 ${maxApplicationCountPerMember}개까지의 응모권만 받을 수 있어요`,
+            content: `친구를 초대할 때마다\n응모권을 받을 수 있어요\n*1인 최대 ${maxObtainableTicketCount}개까지의 응모권만 받을 수 있어요`,
           },
         ],
         btns: [{ title: '친구 초대하기', btnType: 'primaryFilled' }],
