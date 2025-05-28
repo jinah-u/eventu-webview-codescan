@@ -128,7 +128,7 @@ const EventWriteStep1 = () => {
           setShouldBlock(false);
           navigate('/event/0/write/step2', { state: completeState });
         } else {
-          setShouldBlock(false);
+          // setShouldBlock(false);
           sessionStorage.setItem('step1-animation', 'true');
           msgService.postMessage({
             type: 'show-animation',
