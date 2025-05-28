@@ -22,6 +22,141 @@ dayjs.extend(isBetween);
 // 한국어 로케일 설정
 dayjs.locale('ko');
 
+// WebView 렌더링 이슈 해결을 위한 유틸리티 함수
+const forceRepaint = () => {
+  if (typeof window !== 'undefined') {
+    // 강제 리페인트를 위한 DOM 조작
+    const body = document.body;
+    const originalTransform = body.style.transform;
+    body.style.transform = 'translateZ(0)';
+    // 다음 프레임에서 원래 상태로 복원
+    requestAnimationFrame(() => {
+      body.style.transform = originalTransform;
+    });
+  }
+};
+
+// Intersection Observer를 사용한 강제 리렌더링 훅
+const useVisibilityForceRender = (ref: React.RefObject<HTMLElement>) => {
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            setIsVisible(true);
+            // 뷰포트에 들어올 때 강제 리페인트
+            setTimeout(() => {
+              const target = entry.target as HTMLElement;
+              if (target && target.style) {
+                const originalOpacity = target.style.opacity;
+                target.style.opacity = '0.99';
+                requestAnimationFrame(() => {
+                  target.style.opacity = originalOpacity || '1';
+                });
+              }
+            }, 10);
+          } else {
+            setIsVisible(false);
+          }
+        });
+      },
+      {
+        threshold: 0.1,
+        rootMargin: '50px',
+      },
+    );
+
+    observer.observe(element);
+
+    return () => {
+      observer.unobserve(element);
+    };
+  }, [ref]);
+
+  return isVisible;
+};
+
+// MutationObserver를 사용한 텍스트 노드 복구
+const useMutationObserver = (ref: React.RefObject<HTMLElement>) => {
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+
+    const observer = new MutationObserver(mutations => {
+      mutations.forEach(mutation => {
+        if (mutation.type === 'childList') {
+          // 텍스트 노드가 제거되었는지 확인
+          mutation.removedNodes.forEach(node => {
+            if (node.nodeType === Node.TEXT_NODE && node.textContent) {
+              // 텍스트 노드가 제거된 경우, 부모 요소를 찾아서 복구
+              const parentElement = mutation.target as HTMLElement;
+              if (parentElement && parentElement.children.length === 0) {
+                // 부모 요소에 자식이 없으면 텍스트 복구
+                const textContent = node.textContent;
+                if (textContent && /^\d+$/.test(textContent.trim())) {
+                  parentElement.textContent = textContent;
+                  // 강제 리렌더링
+                  parentElement.style.opacity = '0.99';
+                  requestAnimationFrame(() => {
+                    parentElement.style.opacity = '1';
+                  });
+                }
+              }
+            }
+          });
+        }
+      });
+
+      // 추가: 빈 텍스트 요소 감지 및 복구
+      const dayTextElements = element.querySelectorAll('[data-date]');
+      dayTextElements.forEach(dayElement => {
+        const htmlElement = dayElement as HTMLElement;
+        if (htmlElement.textContent === '' || htmlElement.textContent === null) {
+          const dateValue = htmlElement.getAttribute('data-date');
+          if (dateValue) {
+            htmlElement.textContent = dateValue;
+            // 강제 리렌더링
+            htmlElement.style.opacity = '0.99';
+            requestAnimationFrame(() => {
+              htmlElement.style.opacity = '1';
+            });
+          }
+        }
+      });
+    });
+
+    observer.observe(element, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+
+    // 주기적으로 빈 텍스트 요소 체크
+    const intervalCheck = setInterval(() => {
+      const dayTextElements = element.querySelectorAll('[data-date]');
+      dayTextElements.forEach(dayElement => {
+        const htmlElement = dayElement as HTMLElement;
+        if (!htmlElement.textContent || htmlElement.textContent.trim() === '') {
+          const dateValue = htmlElement.getAttribute('data-date');
+          if (dateValue) {
+            htmlElement.textContent = dateValue;
+          }
+        }
+      });
+    }, 1000); // 1초마다 체크
+
+    return () => {
+      observer.disconnect();
+      clearInterval(intervalCheck);
+    };
+  }, [ref]);
+};
+
 // --- 인터페이스 정의 ---
 // WeekRowProps 인터페이스 정의를 WeekRow 컴포넌트 정의 앞으로 이동
 interface WeekRowProps {
@@ -74,18 +209,44 @@ const AppContainer = styled('div')`
   // border-radius: 8px;
   overflow: hidden;
   font-family: sans-serif;
+
+  /* WebView 전체 최적화 */
+  * {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* 텍스트 요소 강제 렌더링 */
+  span,
+  div {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+
+  /* 날짜 텍스트 특별 처리 */
+  [data-date] {
+    will-change: contents;
+    contain: layout style;
+  }
 `;
 
 // 캘린더 공통 구조
 const CalendarContainer = styled('div')`
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 111px);
+  height: 100vh;
+  //height: calc(100vh - 111px);
 `;
 
 const CalendarScroll = styled('div')`
   flex-grow: 1;
   overflow-y: auto;
+  /* WebView 스크롤 최적화 */
+  -webkit-overflow-scrolling: touch;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  will-change: scroll-position;
 `;
 
 // WeekdayHeader 관련
@@ -140,7 +301,7 @@ const MonthTitle = styled('div')`
 `;
 
 // WeekRow 수정: Grid 설정 및 가상 요소 추가
-const WeekRow = styled('div')<WeekRowProps>(({ theme, week, startDate, endDate }) => {
+const WeekRowStyled = styled('div')<WeekRowProps>(({ theme, week, startDate, endDate }) => {
   const rangeBackgroundColor = alpha(theme.palette.brand20?.main || '#e7f3ff', 0.8);
   let gradientStart = 100; // 기본값: 배경 없음
   let gradientEnd = 0; // 기본값: 배경 없음
@@ -214,12 +375,16 @@ const WeekRow = styled('div')<WeekRowProps>(({ theme, week, startDate, endDate }
     }
   }
 
-  // 스타일 객체 반환
+  // 스타일 객체 반환 - CSS Grid 대신 Flexbox 사용
   return {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(7, 1fr)',
+    display: 'flex',
+    width: '100%',
     position: 'relative', // ::before 위치 기준
     marginBottom: '20px',
+    // WebView 호환성을 위한 추가 스타일
+    minHeight: '32px',
+    transform: 'translateZ(0)', // 하드웨어 가속 활성화
+    backfaceVisibility: 'hidden', // 렌더링 최적화
 
     // 가상 요소로 배경 그리기
     '&::before': {
@@ -242,8 +407,35 @@ const WeekRow = styled('div')<WeekRowProps>(({ theme, week, startDate, endDate }
   };
 });
 
+// WeekRow 컴포넌트 수정 - 강제 리렌더링을 위한 key 추가
+const WeekRow = React.memo(
+  ({
+    week,
+    startDate,
+    endDate,
+    weekIndex,
+    children,
+  }: WeekRowProps & { weekIndex: number; children: React.ReactNode }) => {
+    // 주별 고유 키 생성 (날짜 기반)
+    const weekKey = week
+      .filter(day => day !== null)
+      .map(day => day?.format('YYYY-MM-DD'))
+      .join('-');
+
+    return (
+      <WeekRowStyled
+        key={`${weekKey}-${weekIndex}`}
+        week={week}
+        startDate={startDate}
+        endDate={endDate}>
+        {children}
+      </WeekRowStyled>
+    );
+  },
+);
+
 // DayCell 스타일 수정
-const DayCell = styled('div')<DayCellProps>(({
+const DayCellStyled = styled('div')<DayCellProps>(({
   theme,
   isSelected,
   isRangeStart,
@@ -267,6 +459,10 @@ const DayCell = styled('div')<DayCellProps>(({
     zIndex: 1,
     borderRadius: defaultBorderRadius,
     overflow: 'hidden',
+    // WebView 렌더링 안정성을 위한 추가 스타일
+    transform: 'translateZ(0)',
+    backfaceVisibility: 'hidden',
+    willChange: 'transform', // 렌더링 최적화
   };
 
   // 시작점/종료점/선택 배경 및 모서리 처리
@@ -302,6 +498,8 @@ const DayCell = styled('div')<DayCellProps>(({
   return cellStyles;
 });
 
+const DayCell = React.memo(DayCellStyled);
+
 // DayTextProps 인터페이스 수정
 interface DayTextProps {
   isOtherMonth?: boolean;
@@ -315,7 +513,7 @@ interface DayTextProps {
 }
 
 // DayText 스타일 로직 수정
-const DayText = styled('span')<DayTextProps>(({
+const DayTextStyled = styled('span')<DayTextProps>(({
   theme,
   isOtherMonth,
   isSunday,
@@ -351,8 +549,37 @@ const DayText = styled('span')<DayTextProps>(({
     position: 'relative',
     zIndex: 1,
     color: textColor, // 계산된 색상 적용
+    // WebView 텍스트 렌더링 안정성을 위한 강력한 스타일
+    fontSize: '16px',
+    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+    fontWeight: '400',
+    lineHeight: '1.2',
+    textRendering: 'optimizeLegibility',
+    WebkitFontSmoothing: 'antialiased',
+    MozOsxFontSmoothing: 'grayscale',
+    // 강제 하드웨어 가속
+    transform: 'translateZ(0)',
+    backfaceVisibility: 'hidden',
+    willChange: 'transform',
+    // 텍스트가 사라지는 것을 방지하는 추가 스타일
+    minWidth: '16px',
+    minHeight: '16px',
+    // 색상을 강제로 설정 (테마 색상이 제대로 적용되지 않을 경우 대비)
+    ...(textColor && {
+      color: `${textColor} !important`,
+    }),
+    // WebView에서 텍스트 선택 방지 (렌더링 최적화)
+    userSelect: 'none',
+    WebkitUserSelect: 'none',
+    MozUserSelect: 'none',
+    msUserSelect: 'none',
+    // 텍스트 오버플로우 방지
+    overflow: 'visible',
+    whiteSpace: 'nowrap',
   };
 });
+
+const DayText = React.memo(DayTextStyled);
 
 // --- 컴포넌트 구현 (Styled Components 사용) ---
 
@@ -376,116 +603,156 @@ const WeekdayHeader: React.FC<WeekdayHeaderProps> = () => {
 const channel = new BroadcastChannel('calendar-result');
 
 // 단일 월 표시 컴포넌트
-const MonthCalendar: React.FC<MonthCalendarProps> = ({
-  currentMonth,
-  selectedDate,
-  startDate,
-  endDate,
-  isRangePicker,
-  onSelectDate,
-  minDate,
-}) => {
-  // 해당 월의 모든 날짜 생성 (로직 동일)
-  const getDaysInMonth = () => {
-    // ... (기존 로직과 동일) ...
-    const daysInMonth: Array<Dayjs | null> = [];
-    const firstDayOfMonth = currentMonth.startOf('month');
-    const lastDayOfMonth = currentMonth.endOf('month');
+const MonthCalendar: React.FC<MonthCalendarProps> = React.memo(
+  ({ currentMonth, selectedDate, startDate, endDate, isRangePicker, onSelectDate, minDate }) => {
+    // WebView 렌더링 이슈 해결을 위한 강제 리렌더링 state
+    const [renderKey, setRenderKey] = useState(0);
+    const monthRef = useRef<HTMLDivElement>(null);
 
-    const startDay = firstDayOfMonth.day();
-    for (let i = 0; i < startDay; i++) {
-      daysInMonth.push(null);
-    }
+    // Intersection Observer를 사용한 가시성 감지
+    const isVisible = useVisibilityForceRender(monthRef);
 
-    for (let i = 1; i <= lastDayOfMonth.date(); i++) {
-      daysInMonth.push(dayjs(currentMonth).date(i));
-    }
-    return daysInMonth;
-  };
+    // MutationObserver를 사용한 텍스트 노드 복구
+    useMutationObserver(monthRef);
 
-  // 주 단위로 날짜 그룹화 (로직 동일)
-  const getWeeksInMonth = () => {
-    // ... (기존 로직과 동일) ...
-    const daysInMonth = getDaysInMonth();
-    const weeks: Array<Array<Dayjs | null>> = [];
-    let week: Array<Dayjs | null> = [];
+    // 월이 변경되거나 선택 상태가 변경될 때 강제 리렌더링
+    useEffect(() => {
+      const timer = setTimeout(() => {
+        setRenderKey(prev => prev + 1);
+        // WebView에서 강제 리페인트 실행
+        forceRepaint();
+      }, 50); // 50ms 지연 후 리렌더링
 
-    daysInMonth.forEach((day, index) => {
-      week.push(day);
+      return () => clearTimeout(timer);
+    }, [currentMonth, startDate, endDate, selectedDate]);
 
-      if ((index + 1) % 7 === 0 || index === daysInMonth.length - 1) {
-        while (week.length < 7) {
-          week.push(null);
-        }
-        weeks.push([...week]);
-        week = [];
+    // 가시성이 변경될 때도 리렌더링
+    useEffect(() => {
+      if (isVisible) {
+        const timer = setTimeout(() => {
+          setRenderKey(prev => prev + 1);
+        }, 100);
+        return () => clearTimeout(timer);
       }
-    });
-    return weeks;
-  };
+    }, [isVisible]);
 
-  // 날짜 셀 렌더링
-  const renderDayCell = (day: Dayjs | null, dayIndex: number) => {
-    if (!day) {
-      // 빈 셀도 DayCell로 렌더링하여 레이아웃 유지, 클릭 이벤트 없음
-      return <DayCell key={`empty-${dayIndex}`} isRangePicker={isRangePicker} />;
-    }
+    // 해당 월의 모든 날짜 생성 (로직 동일)
+    const getDaysInMonth = () => {
+      const daysInMonth: Array<Dayjs | null> = [];
+      const firstDayOfMonth = currentMonth.startOf('month');
+      const lastDayOfMonth = currentMonth.endOf('month');
 
-    const isSelected = !isRangePicker && selectedDate && day.isSame(selectedDate, 'day');
-    const isRangeStart = startDate && day.isSame(startDate, 'day');
-    const isRangeEnd = endDate && day.isSame(endDate, 'day');
-    // isBetween의 inclusivity ('[]')는 시작일과 종료일을 포함합니다.
-    const isInRange = startDate && endDate && day.isBetween(startDate, endDate, 'day', '[]');
+      const startDay = firstDayOfMonth.day();
+      for (let i = 0; i < startDay; i++) {
+        daysInMonth.push(null);
+      }
 
-    const isCurrentMonth = day.month() === currentMonth.month();
-    const dayOfWeek = day.day();
-    const isSunday = dayOfWeek === 0;
-    const isSaturday = dayOfWeek === 6;
-    const isDisabled = minDate ? day.isBefore(minDate, 'day') : false;
+      for (let i = 1; i <= lastDayOfMonth.date(); i++) {
+        daysInMonth.push(dayjs(currentMonth).date(i));
+      }
+      return daysInMonth;
+    };
 
-    return (
-      <DayCell
-        key={day.format('YYYY-MM-DD')}
-        isSelected={isSelected}
-        isRangeStart={isRangeStart}
-        isRangeEnd={isRangeEnd}
-        isInRange={isInRange}
-        isRangePicker={isRangePicker}
-        onClick={() => isCurrentMonth && !isDisabled && onSelectDate(day)}
-        isDisabled={isDisabled}
-        style={{
-          cursor: isCurrentMonth && !isDisabled ? 'pointer' : 'default',
-          opacity: isDisabled ? 0.5 : 1,
-        }}>
-        <DayText
-          isOtherMonth={!isCurrentMonth}
-          isSunday={isSunday}
-          isSaturday={isSaturday}
+    // 주 단위로 날짜 그룹화 (로직 동일)
+    const getWeeksInMonth = () => {
+      const daysInMonth = getDaysInMonth();
+      const weeks: Array<Array<Dayjs | null>> = [];
+      let week: Array<Dayjs | null> = [];
+
+      daysInMonth.forEach((day, index) => {
+        week.push(day);
+
+        if ((index + 1) % 7 === 0 || index === daysInMonth.length - 1) {
+          while (week.length < 7) {
+            week.push(null);
+          }
+          weeks.push([...week]);
+          week = [];
+        }
+      });
+      return weeks;
+    };
+
+    // 날짜 셀 렌더링
+    const renderDayCell = (day: Dayjs | null, dayIndex: number) => {
+      if (!day) {
+        // 빈 셀도 DayCell로 렌더링하여 레이아웃 유지, 클릭 이벤트 없음
+        return <DayCell key={`empty-${dayIndex}`} isRangePicker={isRangePicker} />;
+      }
+
+      const isSelected = !isRangePicker && selectedDate && day.isSame(selectedDate, 'day');
+      const isRangeStart = startDate && day.isSame(startDate, 'day');
+      const isRangeEnd = endDate && day.isSame(endDate, 'day');
+      const isInRange = startDate && endDate && day.isBetween(startDate, endDate, 'day', '[]');
+
+      const isCurrentMonth = day.month() === currentMonth.month();
+      const dayOfWeek = day.day();
+      const isSunday = dayOfWeek === 0;
+      const isSaturday = dayOfWeek === 6;
+      const isDisabled = minDate ? day.isBefore(minDate, 'day') : false;
+
+      return (
+        <DayCell
+          key={day.format('YYYY-MM-DD')}
           isSelected={isSelected}
           isRangeStart={isRangeStart}
           isRangeEnd={isRangeEnd}
           isInRange={isInRange}
-          isDisabled={isDisabled}>
-          {day.date()}
-        </DayText>
-      </DayCell>
+          isRangePicker={isRangePicker}
+          onClick={() => isCurrentMonth && !isDisabled && onSelectDate(day)}
+          isDisabled={isDisabled}
+          style={{
+            cursor: isCurrentMonth && !isDisabled ? 'pointer' : 'default',
+            opacity: isDisabled ? 0.5 : 1,
+          }}>
+          <DayText
+            isOtherMonth={!isCurrentMonth}
+            isSunday={isSunday}
+            isSaturday={isSaturday}
+            isSelected={isSelected}
+            isRangeStart={isRangeStart}
+            isRangeEnd={isRangeEnd}
+            isInRange={isInRange}
+            isDisabled={isDisabled}
+            data-date={day.date()}
+            data-full-date={day.format('YYYY-MM-DD')}
+            style={{
+              // 텍스트가 사라지는 것을 방지하는 추가 인라인 스타일
+              visibility: 'visible',
+              display: 'inline-block',
+            }}>
+            {day.date()}
+          </DayText>
+        </DayCell>
+      );
+    };
+
+    const weeks = getWeeksInMonth();
+
+    return (
+      <MonthContainer ref={monthRef}>
+        <MonthTitle>{currentMonth.format('YYYY년 M월')}</MonthTitle>
+
+        {weeks.map((week, weekIndex) => (
+          <WeekRow
+            key={`${currentMonth.format('YYYY-MM')}-week-${weekIndex}-${renderKey}`}
+            week={week}
+            startDate={startDate}
+            endDate={endDate}
+            weekIndex={weekIndex}>
+            {week.map((day, dayIndex) => (
+              <div
+                key={day ? day.format('YYYY-MM-DD') : `empty-${dayIndex}`}
+                style={{ flex: '1 0 calc(100% / 7)' }}>
+                {renderDayCell(day, dayIndex)}
+              </div>
+            ))}
+          </WeekRow>
+        ))}
+      </MonthContainer>
     );
-  };
-
-  const weeks = getWeeksInMonth();
-
-  return (
-    <MonthContainer>
-      <MonthTitle>{currentMonth.format('YYYY년 M월')}</MonthTitle>
-
-      {weeks.map((week, weekIndex) => (
-        <WeekRow key={`week-${weekIndex}`} week={week} startDate={startDate} endDate={endDate}>
-          {week.map((day, dayIndex) => renderDayCell(day, dayIndex))}
-        </WeekRow>
-      ))}
-    </MonthContainer>
-  );
-};
+  },
+);
 
 // 단일 날짜 선택 캘린더
 export const SingleDatePicker: React.FC<SingleDatePickerProps> = ({
@@ -538,9 +805,9 @@ export const SingleDatePicker: React.FC<SingleDatePickerProps> = ({
     }
   }, [visibleMonths]);
 
-  const handleSelectDate = (date: Dayjs) => {
+  const handleSelectDate = useCallback((date: Dayjs) => {
     setSelectedDate(date);
-  };
+  }, []);
 
   const handleScroll = useCallback(
     (e: React.UIEvent<HTMLDivElement>) => {
@@ -566,10 +833,6 @@ export const SingleDatePicker: React.FC<SingleDatePickerProps> = ({
             scrollRef.current.scrollTop = scrollTop + (newScrollHeight - previousScrollHeight);
           }
         });
-        console.log(
-          'Added previous months:',
-          newMonths.map(m => m.format('YYYY-MM')),
-        );
       }
 
       if (scrollHeight - (clientHeight + scrollTop) < scrollThreshold && visibleMonths.length > 0) {
@@ -581,10 +844,6 @@ export const SingleDatePicker: React.FC<SingleDatePickerProps> = ({
           newMonths.push(lastMonth.add(i, 'month'));
         }
         setVisibleMonths(prev => [...prev, ...newMonths]);
-        console.log(
-          'Added next months:',
-          newMonths.map(m => m.format('YYYY-MM')),
-        );
       }
     },
     [visibleMonths],
@@ -685,19 +944,22 @@ export const RangeDatePicker: React.FC<RangeDatePickerProps> = ({
     }
   }, [visibleMonths]);
 
-  const handleSelectDate = (date: Dayjs) => {
-    if (!startDate || (startDate && endDate)) {
-      setStartDate(date);
-      setEndDate(null);
-    } else {
-      if (date.isBefore(startDate, 'day')) {
-        setEndDate(startDate);
+  const handleSelectDate = useCallback(
+    (date: Dayjs) => {
+      if (!startDate || (startDate && endDate)) {
         setStartDate(date);
+        setEndDate(null);
       } else {
-        setEndDate(date);
+        if (date.isBefore(startDate, 'day')) {
+          setEndDate(startDate);
+          setStartDate(date);
+        } else {
+          setEndDate(date);
+        }
       }
-    }
-  };
+    },
+    [startDate, endDate],
+  );
 
   const handleScroll = useCallback(
     (e: React.UIEvent<HTMLDivElement>) => {
@@ -721,10 +983,6 @@ export const RangeDatePicker: React.FC<RangeDatePickerProps> = ({
             scrollRef.current.scrollTop = scrollTop + (newScrollHeight - previousScrollHeight);
           }
         });
-        console.log(
-          '[Range] Added previous months:',
-          newMonths.map(m => m.format('YYYY-MM')),
-        );
       }
 
       if (scrollHeight - (clientHeight + scrollTop) < scrollThreshold && visibleMonths.length > 0) {
@@ -735,10 +993,6 @@ export const RangeDatePicker: React.FC<RangeDatePickerProps> = ({
           newMonths.push(lastMonth.add(i, 'month'));
         }
         setVisibleMonths(prev => [...prev, ...newMonths]);
-        console.log(
-          '[Range] Added next months:',
-          newMonths.map(m => m.format('YYYY-MM')),
-        );
       }
     },
     [visibleMonths],
