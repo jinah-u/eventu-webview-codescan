@@ -498,7 +498,9 @@ const EventWriteStep3 = () => {
       <TitleContainer>
         <EventUTypography typographyKey="subHeadingB">이벤트 당첨 시 받을 수 있는</EventUTypography>
         <ChipTextWrap>
-          <EventUTypography typographyKey="subHeadingB">브랜드/경품</EventUTypography>
+          <EventUTypography typographyKey="subHeadingB" colorKey="brand50">
+            브랜드/경품
+          </EventUTypography>
           <EventUTypography typographyKey="subHeadingB" inline>
             을 골라주세요
           </EventUTypography>
