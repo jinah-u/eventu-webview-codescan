@@ -103,7 +103,7 @@ const useDetailFormModal = (service: PostMessageService) => {
         description: [
           { content: '이벤트가 등록되면 정보 사실 확인 후 빠른 시일 내로 포인트가 지급돼요' },
           {
-            content: '* 한 번 등록된 게시물은 삭제가 어려워요.\n단, 1시간 이내로 수정은 가능해요',
+            content: '* 한 번 등록된 이벤트는 삭제가 어려워요.\n단, 1시간 이내로 수정은 가능해요',
             color: eventUColor.red50,
           },
         ],
