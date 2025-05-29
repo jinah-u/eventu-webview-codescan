@@ -69,7 +69,7 @@ const Content = ({ eventDetail }: ContentProps) => {
     return <></>;
   }
 
-  const { applyTypes, announcementTypes, applyPlatforms } = eventStore();
+  const { applyTypes, applyPlatforms } = eventStore();
 
   const keywordList = eventDetail.data.keywordList || [];
   const chipList = [
@@ -78,7 +78,7 @@ const Content = ({ eventDetail }: ContentProps) => {
     // 참여 유형
     applyTypes.find(t => t.value === eventDetail.data.eventApplyTypeId)?.label,
     // 발표 유형
-    announcementTypes.find(t => t.value === eventDetail.data.eventAnnouncementTypeId)?.label,
+    // announcementTypes.find(t => t.value === eventDetail.data.eventAnnouncementTypeId)?.label,
   ].filter(e => !!e);
 
   const applyPlatform = applyPlatforms.find(
