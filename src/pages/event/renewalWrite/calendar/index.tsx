@@ -203,6 +203,7 @@ interface RangeDatePickerProps {
 // 전체 컨테이너
 const AppContainer = styled('div')`
   width: 100%;
+  height: 100vh;
   max-width: 430px; /* 예시 너비 */
   margin: 0 auto;
   // border: 1px solid #e0e0e0;
@@ -240,7 +241,8 @@ const CalendarContainer = styled('div')`
 `;
 
 const CalendarScroll = styled('div')`
-  flex-grow: 1;
+  //flex-grow: 1;
+  height: calc(100vh - 145px);
   overflow-y: auto;
   /* WebView 스크롤 최적화 */
   -webkit-overflow-scrolling: touch;
