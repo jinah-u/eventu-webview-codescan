@@ -391,6 +391,7 @@ const EventWriteStep2 = () => {
                 <EventUInput
                   {...field}
                   readOnly
+                  autoComplete="off"
                   placeholder="일정 선택"
                   value={field.value ? dayjs(field.value).format('YYYY년 M월 D일 (dd)') : ''}
                   onClick={handleAnnouncementDateClick}
