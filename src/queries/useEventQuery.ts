@@ -66,7 +66,7 @@ const useMyEventListInfiniteQuery = (activeTab: number) => {
 // useMutations
 const useRegisterEventQuery = () => {
   return useMutation({
-    mutationFn: async ({ formValues }: { formValues: Event.Write.DetailFormValues }) =>
+    mutationFn: async ({ formValues }: { formValues: Event.WriteRenewal.EventWriteFormValues }) =>
       await eventService.requestRegisterEvent(formValues),
   });
 };
@@ -77,7 +77,7 @@ const useModifyEventQuery = () => {
       formValues,
     }: {
       eventId: number;
-      formValues: Event.Write.DetailFormValues;
+      formValues: Event.WriteRenewal.EventWriteFormValues;
     }) => await eventService.requestModifyEvent(eventId, formValues),
   });
 };
@@ -177,6 +177,38 @@ const useGetEventInterestCountListQuery = () => {
   });
 };
 
+const useCheckUrlDuplicationQuery = () => {
+  return useMutation({
+    mutationFn: async ({ url, eventId }: { url: string; eventId?: number }) =>
+      await eventService.checkUrlDuplication({ url, eventId }),
+  });
+};
+
+const useCheckBonusPointQuery = (check: boolean = true) => {
+  return useQuery({ ...eventQueryKeys.getBonusPointCheck(), enabled: check });
+};
+
+const useEventListByHostInfiniteQuery = (eventHost: string, enabled: boolean) => {
+  return useInfiniteQuery({
+    queryKey: ['useEventByHostInfiniteQuery', eventHost],
+    queryFn: async ({ pageParam }) => {
+      new Promise(resolve => setTimeout(resolve, 500));
+      return await eventService.requestEventListByHost(eventHost, pageParam);
+    },
+    initialPageParam: 1,
+    getNextPageParam: lastPage => {
+      if (!lastPage) return;
+      if (lastPage.pagination.page > 999) return;
+      if (lastPage.pagination.page === lastPage.pagination.totalPage) return;
+      return lastPage.pagination.page + 1;
+    },
+    enabled,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    refetchOnReconnect: false,
+  });
+};
+
 const useEventQuery = {
   useGetEventDetailQuery,
   useGetEventLinkHistoryQuery,
@@ -194,6 +226,9 @@ const useEventQuery = {
   useSetEventInterestQuery,
   useGetEventInterestCountListQuery,
   useRegisterEventReportQuery,
+  useEventListByHostInfiniteQuery,
+  useCheckUrlDuplicationQuery,
+  useCheckBonusPointQuery,
 };
 
 export default useEventQuery;

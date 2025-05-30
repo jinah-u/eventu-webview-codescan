@@ -20,7 +20,14 @@ const useGetSearchResultQuery = () => {
       return data;
     },
     onSuccess: (data, searchOptions) => {
-      queryClient.setQueryData(['searchResults', searchOptions], data);
+      const cacheKey = ['searchResults', searchOptions];
+      queryClient.setQueryData(cacheKey, data);
+
+      if (searchOptions.queryType === 'endlineEvent') {
+        setTimeout(() => {
+          queryClient.invalidateQueries({ queryKey: cacheKey });
+        }, 3600000); // 1시간
+      }
     },
   });
 };

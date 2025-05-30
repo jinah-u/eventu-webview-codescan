@@ -55,7 +55,10 @@ namespace Message {
     | 'check-permission'
     | 'open-native-setting'
     | 'open-offerwall'
-    | 'get-adid';
+    | 'get-adid'
+    | 'show-animation'
+    | 'squeeze-page'
+    | 'keyboard-visible';
 
   export interface InitEvent {
     webViewHeight: number;
@@ -115,7 +118,8 @@ namespace Message {
     position?: 'top' | 'bottom';
   }
   export interface KeyboardEvent {
-    height: number;
+    height?: number;
+    isVisible: boolean;
   }
   export interface CheckPermissionRequestEvent {
     group: 'storage' | 'notification';
@@ -125,6 +129,9 @@ namespace Message {
   }
   export interface CheckServicePushResponse {
     status: 'Y' | 'N';
+  }
+  export interface UpdatePushEvent {
+    subscribeYn: 'Y' | 'N';
   }
   export interface GetAdidEvent {
     id: string | null;
@@ -154,6 +161,9 @@ namespace Message {
   export interface MessageProps {
     resolveMessage: (messageData: MessageData<any>) => void;
     rejectMessage: () => void;
+  }
+  export interface ShowAnimationEvent {
+    url: string;
   }
 }
 export default Message;

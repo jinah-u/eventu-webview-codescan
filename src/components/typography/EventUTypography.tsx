@@ -43,18 +43,20 @@ interface TypographyProps {
   colorKey?: keyof EventUColors;
   typographyKey: TypographyKey;
   inline?: boolean;
+  style?: React.CSSProperties;
 }
 const EventUTypography = ({
   colorKey = 'black90',
   typographyKey,
   inline,
   children,
+  style,
 }: PropsWithChildren<TypographyProps>) => {
   return (
     <MuiTypography
       color={eventUColor[colorKey]}
       variant={typographyKey}
-      style={{ display: inline ? 'inline' : 'block' }}>
+      style={{ display: inline ? 'inline' : 'block', ...style }}>
       {children}
     </MuiTypography>
   );

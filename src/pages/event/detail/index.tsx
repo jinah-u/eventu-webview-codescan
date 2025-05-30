@@ -22,6 +22,8 @@ import EventDetailHeader from './component/header/Header';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useEventLink } from 'hooks/useEventLink';
 import { useThrottle } from 'hooks/useThrottle';
+import eventUQueryClient from '../../../queries/eventUQueryClient';
+import { eventQueryKeys } from '../../../queries/queryKeys';
 
 const EventDetailPage = () => {
   const msgService = new PostMessageService();
@@ -121,6 +123,8 @@ const EventDetailPage = () => {
         earnedPoint ? `이벤트 참여완료! ${earnedPoint}P 적립되었어요` : `이벤트 참여완료!`,
       );
     }
+    const queryKey = eventQueryKeys.getEventDetail(eventId).queryKey;
+    eventUQueryClient.invalidateQueries({ queryKey }).then();
   }, 500);
 
   const handleClickShare = async () => {

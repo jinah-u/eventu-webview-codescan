@@ -12,6 +12,7 @@ import { useEffect, useState } from 'react';
 import usePromotionModal from '../hook/usePromoModal';
 import { PostMessageService } from 'services';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import { usePostMessage } from 'hooks';
 
 export interface Promotion1Props {
   promotionId: number;
@@ -29,6 +30,11 @@ const Promotion1Page = () => {
   const msgService = new PostMessageService();
   const { openPromotionEnded } = usePromotionModal(msgService);
   const navigate = useCustomNavigate();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'promo_view', params: { promo_id: 1 } });
+  }, []);
 
   useEffect(() => {
     if (!promotionInfo.isLoading && promotionInfo.data?.code !== '000000') {
@@ -45,30 +51,20 @@ const Promotion1Page = () => {
     }
   }, [promotionInfo.isLoading, promotionInfo.data]);
 
-  const isApplicationPeriod = (() => {
-    if (promotionInfo.isLoading) {
-      return false;
-    }
-    if (!promotionInfo.data) {
-      return false;
-    }
-    const now = dayjs();
-    const startDtm = dayjs.unix(promotionInfo.data?.result?.applyStartDtm);
-    const endDtm = dayjs.unix(promotionInfo.data?.result?.applyEndDtm);
-    if (now.isBefore(startDtm) || now.isAfter(endDtm)) {
-      return false;
-    }
-    return true;
-  })();
+  const isApplicationPeriod = promotionInfo.data?.result
+    ? dayjs().isBetween(
+        dayjs.unix(promotionInfo.data.result.applyStartDtm),
+        dayjs.unix(promotionInfo.data.result.applyEndDtm),
+      )
+    : false;
   const isLogin = !checkSession.isLoading && !checkSession.isError;
+  const handleOnBannerLoaded = () => setIsBannerLoaded(true);
+
   const downwardProps: Promotion1Props = {
     promotionId,
     isLogin,
     isApplicationPeriod,
   };
-
-  const handleOnBannerLoaded = () => setIsBannerLoaded(true);
-
   return (
     <>
       {!promotionInfo.isLoading && (

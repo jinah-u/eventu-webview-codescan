@@ -2,7 +2,15 @@ import { Chip, ChipProps, styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
 import { CSSProperties } from 'react';
 
-type ChipType = 'filled' | 'filled2' | 'filled3' | 'outlined';
+type ChipType =
+  | 'filled'
+  | 'filled2'
+  | 'filled3'
+  | 'filled4'
+  | 'filled5'
+  | 'outlined'
+  | 'outlinedPoint'
+  | 'outlinedRound';
 type ChipStyle = {
   default: CSSProperties;
   pressed?: CSSProperties;
@@ -60,6 +68,32 @@ const chipStyles: Record<ChipType, ChipStyle> = {
       backgroundColor: eventUColor.brand20,
     },
   },
+  filled4: {
+    default: {
+      color: eventUColor.white,
+      backgroundColor: eventUColor.black100,
+      fontWeight: 700,
+      fontFamily: 'Roboto',
+      fontSize: 18,
+    },
+    pressed: {
+      color: eventUColor.white,
+      backgroundColor: eventUColor.black100,
+    },
+  },
+  filled5: {
+    default: {
+      color: eventUColor.white,
+      backgroundColor: eventUColor.brand50,
+      fontWeight: 700,
+      fontFamily: 'Roboto',
+      fontSize: 18,
+    },
+    pressed: {
+      color: eventUColor.white,
+      backgroundColor: eventUColor.brand50,
+    },
+  },
   outlined: {
     default: {
       color: eventUColor.black40,
@@ -87,6 +121,23 @@ const chipStyles: Record<ChipType, ChipStyle> = {
       border: `1px solid ${eventUColor.black20}`,
     },
   },
+  outlinedPoint: {
+    default: {
+      color: eventUColor.white,
+      backgroundColor: eventUColor.brand50,
+      border: `1px solid ${eventUColor.brand50}`,
+      fontWeight: 700,
+      fontFamily: 'Roboto',
+      fontSize: 12,
+      height: 'auto',
+    },
+  },
+  outlinedRound: {
+    default: {
+      backgroundColor: eventUColor.black2,
+      borderRadius: '100px',
+    },
+  },
 };
 
 interface EventUChipProps extends Omit<ChipProps, 'variant'> {
@@ -107,6 +158,12 @@ const EventUChip = styled(Chip, {
   ...(error && chipStyles[chiptype]?.error),
   ...(!disablePressEffect &&
     chipStyles[chiptype]?.pressed && { ':active': chipStyles[chiptype].pressed }),
+  ...(chiptype === 'outlinedPoint' && {
+    '& .MuiChip-label': {
+      paddingLeft: '4px',
+      paddingRight: '4px',
+    },
+  }),
 }));
 
 export default EventUChip;

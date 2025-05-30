@@ -37,6 +37,7 @@ namespace Search {
     applyTypeId?: number;
     keywordId?: number;
     keywordIds?: number[];
+    randomSeed?: number;
   }
 
   export interface FeedRequest extends SearchCommonOptions {

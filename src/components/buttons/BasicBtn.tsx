@@ -5,6 +5,7 @@ import { PropsWithChildren } from 'react';
 type EventUButtonType =
   | 'primaryFilled'
   | 'primaryFilled2'
+  | 'primaryFilledBlack'
   | 'primaryOutline'
   | 'secondaryFilled'
   | 'secondaryOutlineBrand50'
@@ -64,6 +65,23 @@ const eventUBtnStyles: EventUBtnStyleRecord = {
     },
     active: {
       backgroundColor: eventUColor.brand40,
+    },
+    gap: '4px',
+  },
+  primaryFilledBlack: {
+    fontSize: '16px',
+    fontWeight: 700,
+    height: '56px',
+    borderRadius: '12px',
+    padding: '0 12px',
+    color: 'black90',
+    variant: 'contained',
+    disabled: {
+      color: 'white',
+      backgroundColor: eventUColor.black10,
+    },
+    active: {
+      backgroundColor: eventUColor.black70,
     },
     gap: '4px',
   },
@@ -185,6 +203,7 @@ export const BasicBtn = styled(Button)<EventUBtnProps>(({ buttontype }) => ({
   height: eventUBtnStyles[buttontype].height,
   borderRadius: eventUBtnStyles[buttontype].borderRadius,
   padding: eventUBtnStyles[buttontype].padding,
+  textTransform: 'none',
   ...(eventUBtnStyles[buttontype].width && { width: eventUBtnStyles[buttontype].width }),
   ...(eventUBtnStyles[buttontype].gap && { gap: eventUBtnStyles[buttontype].gap }),
   ...(eventUBtnStyles[buttontype]?.active?.backgroundColor && {

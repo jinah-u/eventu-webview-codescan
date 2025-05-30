@@ -1,4 +1,5 @@
 import { createQueryKeys } from '@lukemorales/query-key-factory';
+import dayjs from 'dayjs';
 import PromotionService from 'services/promotionService';
 
 const api = new PromotionService();
@@ -6,7 +7,7 @@ const promotionQueryKeys = createQueryKeys('promotion', {
   getPromotionInfo: (promotionId: number) => ({
     queryKey: [promotionId, 'getPromotionInfo'],
     queryFn: async () => {
-      return await api.getPromotionInfo(promotionId);
+      return { ...(await api.getPromotionInfo(promotionId)), timestamp: dayjs().unix() };
     },
   }),
   getTicketList: (promotionId: number, containUsedTicket: boolean) => ({

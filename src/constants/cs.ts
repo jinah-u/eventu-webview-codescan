@@ -38,7 +38,7 @@ export const TERMS_CD_DATA: Record<CS.TermsCd, CS.Terms> = {
   },
   '302010': {
     termsCd: '302010',
-    termsTitle: '이벤트 글쓰기 등록 약관',
+    termsTitle: '이벤트 등록 약관',
     requiredYn: 'Y',
     displayYn: 'Y',
   },

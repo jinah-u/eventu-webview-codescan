@@ -1,0 +1,64 @@
+name: deploy-content
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: '배포할 브랜치 (master, develop, ...)'
+        required: true
+        default: 'develop'
+      contentVersion:
+        description: '배포 대상 버전 (1.8.1, 1.8.2, ...)'
+        required: true
+
+env:
+  node_version: 20
+  build_script: ${{ github.event.inputs.branch == 'master' && 'yarn build:prod' || 'yarn build:dev' }}
+  deploy_base_path: ${{ github.event.inputs.branch == 'master' && '/dufs-live/eventu/App/nginx/webview.eventu.co.kr/content/html' || '/dufs-dev/eventu/App/nginx/dev-webview.eventu.co.kr/content/html' }}
+  PUBLIC_URL: '/${{ github.event.inputs.contentVersion }}' # yarn build 시 PUBLIC_URL env가 참조됨
+  CI: false
+
+run-name: Deploy content using [${{github.event.inputs.branch}}] by [${{ github.actor }}]
+
+jobs:
+  deploy-content:
+    name: deploy content
+    runs-on: datau-runner
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.branch }}
+
+      - name: Set Sentry Release
+        run: echo "REACT_APP_SENTRY_RELEASE=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+      
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.node_version }}
+          cache: 'yarn'
+
+      - name: Install dependencies
+        run: |
+          yarn install --immutable --immutable-cache --check-cache
+
+      - name: build
+        run: |
+          ${{ env.build_script }}
+        env:
+          REACT_APP_SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          REACT_APP_SENTRY_RELEASE: ${{ env.REACT_APP_SENTRY_RELEASE }}
+
+      - name: Extract an SSH key from a GitHub secret
+        run: |
+          mkdir keys
+          echo "${{ secrets.SSH_KEY_NFS }}" > keys/ssh-nfs
+          chmod 600 keys/ssh-nfs
+
+      - name: Deploy content files onto NFS
+        run: |
+          mkdir postdeploy
+          mv build/index.html postdeploy/index.html
+          mv build/asset-manifest.json postdeploy/asset-manifest.json
+
+          ssh -i keys/ssh-nfs -o StrictHostKeyChecking=no pessimon@20.41.118.53 "mkdir -p ${{ env.deploy_base_path }}/${{ github.event.inputs.contentVersion }}"
+          scp -i keys/ssh-nfs -o StrictHostKeyChecking=no -r build/* pessimon@20.41.118.53:${{ env.deploy_base_path }}/${{ github.event.inputs.contentVersion }}
+          scp -i keys/ssh-nfs -o StrictHostKeyChecking=no -r postdeploy/* pessimon@20.41.118.53:${{ env.deploy_base_path }}/${{ github.event.inputs.contentVersion }}

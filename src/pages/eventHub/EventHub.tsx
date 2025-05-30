@@ -4,6 +4,8 @@ import BaseBanner from '../../components/banners/BaseBanner';
 import { EventUTypography, InfiniteScroll } from '../../components';
 import { useCheckSessionM } from '../../queries/useMemberQuery';
 import { useEffect, useState } from 'react';
+import { usePostMessage } from 'hooks';
+import { PostMessageService } from 'services';
 
 const BANNER_STYLES = {
   container: {
@@ -18,13 +20,19 @@ const BANNER_STYLES = {
 } as const;
 
 const EventHubPage = () => {
+  const msgService = new PostMessageService();
   const { mutateAsync: checkSession } = useCheckSessionM();
   const [isLogin, setIsLogin] = useState(false);
   const bannerResult = useGetBannerInfinte('201013', isLogin, isLogin);
+  const { logAnalyticsEvent } = usePostMessage(msgService);
 
   useEffect(() => {
     checkSession().then(() => setIsLogin(true));
   }, [checkSession]);
+
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'event_view_promolist' });
+  }, []);
 
   const renderTitle = () => (
     <S.TitleWrapper>

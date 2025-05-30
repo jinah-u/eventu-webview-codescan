@@ -1,54 +1,37 @@
-import { FormControlLabel, Switch, SwitchProps, styled } from '@mui/material';
+import { Switch, SwitchProps, styled } from '@mui/material';
 
-const SwitchStyle = styled((props: SwitchProps) => (
+const EventUSwitch = styled((props: SwitchProps) => (
   <Switch focusVisibleClassName=".Mui-focusVisible" disableRipple {...props} />
 ))(({ theme }) => ({
-  borderRadius: 26,
-  width: 36,
-  height: 21,
+  borderRadius: 30,
+  width: 50,
+  height: 30,
   padding: 0,
+  '& .MuiSwitch-root': {
+    margin: 0,
+  },
   '& .MuiSwitch-switchBase': {
     padding: 0,
     margin: 3,
     transitionDuration: '300ms',
     '&.Mui-checked': {
-      transform: 'translateX(16px)',
+      transform: 'translateX(20px)',
       color: '#fff',
       '& + .MuiSwitch-track': {
-        backgroundColor: theme.palette.brand50.main,
         opacity: 1,
-        border: 0,
+        backgroundColor: theme.palette.brand50.main,
       },
-      '& .Mui-disabled + .MuiSwitch-track': {
-        opacity: 0.5,
-      },
-    },
-    '& .Mui-focusVisible .MuiSwitch-thumb': {
-      color: '#33cf4d',
-      border: '6px solid #fff',
-    },
-    '& .Mui-disabled .MuiSwitch-thumb': {
-      color: theme.palette.mode === 'light' ? '#e6e6e6' : '#4d4d4d',
-    },
-    '& .Mui-disabled + .MuiSwitch-track': {
-      opacity: theme.palette.mode === 'light' ? 0.7 : 0.3,
     },
     '& .MuiSwitch-thumb': {
-      width: 15,
-      height: 15,
+      width: 24,
+      height: 24,
       boxShadow: 'none',
     },
-    '& .MuiSwitch-track': {
-      borderRadius: 26,
-      backgroundColor: theme.palette.black40.main,
-      opacity: 1,
-      transition: theme.transitions.create(['background-color'], {
-        duration: 500,
-      }),
-    },
+  },
+  '& .MuiSwitch-track': {
+    opacity: 1,
+    backgroundColor: theme.palette.black20.main,
   },
 }));
-const EventUSwitch = () => (
-  <FormControlLabel control={<SwitchStyle sx={{ m: 1 }} />} label="switch" />
-);
+
 export default EventUSwitch;

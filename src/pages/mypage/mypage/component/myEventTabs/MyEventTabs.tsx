@@ -20,7 +20,7 @@ const MyEventTabs = ({ activeTab, setActiveTab }: MyEventTabsProps) => {
   const tabInfo: Search.TabInfoItem[] = [
     { text: '관심', value: 0 },
     { text: '참여', value: 1 },
-    { text: '작성', value: 2 },
+    { text: '등록', value: 2 },
   ];
 
   const queryResult = useEventQuery.useMyEventListInfiniteQuery(activeTab);
@@ -99,9 +99,9 @@ const MyEventTabs = ({ activeTab, setActiveTab }: MyEventTabsProps) => {
                     <img src={noResultWriteSrc} alt="결과없음 아이콘" />
                   </NoResultWriteIcon>
                   <EventUTypography typographyKey="body2" colorKey="black50">
-                    작성 이벤트가 없어요.
+                    등록한 이벤트가 없어요.
                     <br />
-                    이벤트 공유하고 포인트도 적립해보세요.
+                    이벤트 등록하고 포인트도 적립해보세요.
                   </EventUTypography>
                 </>
               )}

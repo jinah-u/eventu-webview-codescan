@@ -202,6 +202,7 @@ export const endlineEventQuery = ({
   resultColumn,
   timestamp,
   applyTypeId,
+  randomSeed,
 }: Search.EventRequest) => {
   const today = new Date();
   const startRange = new Date(today).setHours(0, 0, 0, 0) / 1000;
@@ -211,10 +212,7 @@ export const endlineEventQuery = ({
     start: start,
     resultColumn: resultColumn,
     timestamp: timestamp,
-    sortQuery: {
-      event_end_dt: 'asc',
-      event_nm: 'asc',
-    },
+    ...(randomSeed ? { randomSeed } : { sortQuery: { event_end_dt: 'asc', event_nm: 'asc' } }),
     mustQuery: {
       rangeQuery: {
         event_start_dt: { lte: startRange },

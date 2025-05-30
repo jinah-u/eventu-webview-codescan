@@ -171,7 +171,9 @@ const convertRouteObjectList = (routeList: CustomRouteObject[]): RouteObject[] =
 };
 
 const createCustomBrowserRouter = (routeList: CustomRouteObject[]): any => {
-  return createBrowserRouter(convertRouteObjectList(routeList));
+  return createBrowserRouter(convertRouteObjectList(routeList), {
+    basename: process.env.PUBLIC_URL || '/',
+  });
 };
 
 const router = createCustomBrowserRouter(customRouteList);

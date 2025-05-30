@@ -13,7 +13,8 @@ module.exports = {
         },
         sourcemaps: {
           assets: './build/static/js/**',
-          filesToDeleteAfterUpload: './build/static/js/**/*.map',
+          filesToDeleteAfterUpload:
+            process.env.REACT_APP_REST_ENV !== 'DEV' ? './build/static/js/**/*.map' : [],
         },
       }),
     ],

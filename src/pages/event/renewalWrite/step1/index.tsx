@@ -1,0 +1,399 @@
+import EventUTypography from '../../../../components/typography/EventUTypography';
+import { EventUBtn, EventUChip, EventUField, EventUInput } from '../../../../components';
+import {
+  ChipTextWrap,
+  FooterContainer,
+  StepProgressBar,
+  TitleContainer,
+  PageContainer,
+  InputContainer,
+  LabelWrap,
+} from '../event.write.style';
+import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
+import { Controller, useForm } from 'react-hook-form';
+import EventUPhotoPicker from '../../../../components/forms/EventUPhotoPicker';
+import {
+  detailFormDefaultValues as baseDefaultValues,
+  UPLOAD,
+} from '../../../../constants/eventWrite';
+import { fileUtils, parserUtils } from '../../../../utils';
+import { Event } from '../../../../types';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { PostMessageService } from '../../../../services';
+import { eventWriteStep1Schema } from '../schema';
+import useEventQuery from '../../../../queries/useEventQuery';
+import useImgCrop from '../../../../hooks/useImgCrop.hook';
+import { useEffect, useState, useMemo, useRef } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import useDetailFormModal from 'pages/event/renewalWrite/hook/useEventWriteModal';
+import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
+import urlIcon from 'assets/icons/ico-link.png';
+import { snackbarStore } from 'stores';
+import { useTempSave } from 'hooks/useTempSave.hook';
+import imgCoin from 'assets/images/pages/event/img_coin.png';
+import { usePostMessage } from 'hooks';
+
+const msgService = new PostMessageService();
+
+const EventWriteStep1 = () => {
+  const webviewNavigator = useNavigate();
+  const [searchParams] = useSearchParams();
+  const navigate = useCustomNavigate();
+  const { openCropBase64 } = useImgCrop(msgService);
+  const { openConfirmOnBackPress } = useDetailFormModal(msgService);
+  const { openToSnackbar } = snackbarStore();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+  const tempSave = useTempSave(msgService);
+  const pathParams = useParams();
+  const eventId = Number(pathParams.eventId) || 0;
+  const isNew = eventId === 0;
+  const initValues = useMemo(
+    () => (window as any).__eventuLocationState__ ?? JSON.parse(searchParams.get('initValues')),
+    [isNew, searchParams],
+  );
+
+  console.log('@@EVENT_WRITE_STEP1 - initValues before check:', JSON.stringify(initValues));
+
+  const uploadImages = useEventQuery.useUploadEventImagesQuery();
+  const { mutateAsync: checkUrlDuplication } = useEventQuery.useCheckUrlDuplicationQuery();
+
+  const [shouldBlock, setShouldBlock] = useState<boolean>(false);
+  const eventNmInputRef = useRef<HTMLInputElement>(null);
+  const eventApplyUrlInputRef = useRef<HTMLInputElement>(null);
+
+  const {
+    control,
+    setValue,
+    handleSubmit,
+    watch,
+    clearErrors,
+    setError,
+    trigger,
+    reset,
+    formState: { isDirty },
+  } = useForm<Event.WriteRenewal.EventWriteStep1>({
+    mode: 'onSubmit',
+    reValidateMode: 'onSubmit',
+    shouldFocusError: true,
+    defaultValues: { ...initValues },
+    resolver: yupResolver(eventWriteStep1Schema),
+  });
+
+  const eventNmValue = watch('eventNm');
+  const eventApplyUrlValue = watch('eventApplyUrl');
+  const curFormValues = watch();
+
+  const isButtonEnabled =
+    !!eventNmValue &&
+    eventNmValue.trim().length >= 2 &&
+    !!eventApplyUrlValue &&
+    eventApplyUrlValue.trim().length >= 7;
+
+  const onFormValid = async (data: Event.WriteRenewal.EventWriteStep1) => {
+    try {
+      let finalUrl = data.eventApplyUrl || '';
+      if (finalUrl && !/^https?:\/\//i.test(finalUrl)) {
+        finalUrl = `https://${finalUrl}`;
+      }
+
+      const result = await checkUrlDuplication({ url: finalUrl, eventId });
+      if (result) {
+        setError('eventApplyUrl', {
+          type: 'server',
+          message: '이미 해당 주소로 등록된 이벤트가 있어요',
+        });
+      } else {
+        const completeState = {
+          ...initValues,
+          ...data,
+          eventApplyUrl: finalUrl,
+        };
+
+        console.log('@@EVENT_WRITE_STEP1 - initValues in onFormValid:', JSON.stringify(initValues));
+        if (!isNew) {
+          const sessionState = sessionStorage.getItem('modify-event-detail');
+          const completeState = {
+            ...(sessionState ? JSON.parse(sessionState) : {}),
+            ...data,
+            eventApplyUrl: finalUrl,
+          };
+          sessionStorage.setItem('modify-event-detail', JSON.stringify(completeState));
+          return webviewNavigator(
+            `/event/${eventId}/modify/step2?initValues=${searchParams.get('initValues')}`,
+          );
+        }
+
+        const step1Animation = sessionStorage.getItem('step1-animation');
+        if (step1Animation || (initValues && initValues.step && initValues.step > 1)) {
+          setShouldBlock(false);
+          navigate('/event/0/write/step2', { state: completeState });
+        } else {
+          // setShouldBlock(false);
+          sessionStorage.setItem('step1-animation', 'true');
+          msgService.postMessage({
+            type: 'show-animation',
+            payload: { url: '/event/0/write/step2', state: completeState },
+          });
+        }
+      }
+    } catch (ex: any) {
+      console.error('URL check failed:', ex);
+      setError('eventApplyUrl', { type: 'server', message: 'URL 확인 중 오류가 발생했습니다.' });
+    }
+  };
+
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'event_view_write_step1' });
+  }, []);
+
+  useEffect(() => {
+    setTimeout(() => {
+      if (window.Platform.os === 'ios' && isNew) eventNmInputRef.current.focus();
+    }, 100);
+  }, []);
+
+  useObjectChangeObserver(curFormValues, ({ changedFieldName }) => {
+    // 필드 변경 시 해당 필드의 에러 제거
+    clearErrors(changedFieldName as keyof Event.WriteRenewal.EventWriteStep1);
+    // 필드 변경 시 뒤로가기 방지
+    setShouldBlock(true);
+  });
+
+  // isDirty 상태가 변경될 때 shouldBlock 업데이트
+  useEffect(() => {
+    if (isDirty) {
+      setShouldBlock(true);
+    }
+  }, [isDirty]);
+
+  useEffect(() => {
+    const onReceiveWannaGoBack = async () => {
+      if (!isNew) {
+        if (!shouldBlock) return;
+        msgService.postMessage({ type: 'dont-go-back', payload: null });
+        const isConfirm = await openConfirmOnBackPress(isNew);
+        console.log('!isNew - isConfirm:', isConfirm);
+        if (isConfirm) {
+          setShouldBlock(false);
+          setTimeout(() => navigate(-1), 100);
+        }
+      } else {
+        const flag = localStorage.getItem('temp-save-flag');
+        if (!shouldBlock || flag) {
+          localStorage.removeItem('temp-save-flag');
+          return;
+        }
+        msgService.postMessage({ type: 'dont-go-back', payload: null });
+        const isConfirm = await openConfirmOnBackPress(isNew);
+        if (isConfirm) {
+          setShouldBlock(false);
+          msgService.postMessage({
+            type: 'squeeze-page',
+            payload: { startUri: '/event/write/entry' },
+          });
+        }
+      }
+    };
+
+    window.addEventListener('wanna-go-back', onReceiveWannaGoBack);
+    return () => window.removeEventListener('wanna-go-back', onReceiveWannaGoBack);
+  }, [isNew, openConfirmOnBackPress, tempSave, isDirty, shouldBlock, msgService, setShouldBlock]);
+
+  // 임시 저장
+  useEffect(() => {
+    const onReceiveTempSave = async () => {
+      const result = await tempSave.set({
+        ...initValues,
+        ...curFormValues,
+        step: initValues?.step && initValues.step > 1 ? initValues.step : 1,
+      });
+      // 현재 포커스된 요소에서 포커스 아웃 처리
+      if (document.activeElement instanceof HTMLElement) {
+        (document.activeElement as HTMLElement).blur();
+      }
+      !!result && setShouldBlock(false);
+      if (!!result) {
+        localStorage.setItem('temp-save-flag', 'true');
+        openToSnackbar('임시 저장이 완료되었어요');
+      } else openToSnackbar('잠시 후 다시 시도해주세요');
+
+      logAnalyticsEvent({
+        eventName: 'event_click_write_draftsave',
+        params: {
+          step: 'step1',
+        },
+      });
+    };
+
+    window.addEventListener('temp-save', onReceiveTempSave);
+    return () => window.removeEventListener('temp-save', onReceiveTempSave);
+  }, [curFormValues, initValues, tempSave, openToSnackbar]);
+
+  useEffect(() => {
+    const modifyEventDetail = sessionStorage.getItem('modify-event-detail');
+    if (modifyEventDetail) {
+      reset(JSON.parse(modifyEventDetail));
+    }
+  }, [isNew, reset]);
+
+  const renderButton = () => {
+    return isNew ? (
+      <EventUBtn buttontype="primaryFilled" type="submit" fullWidth disabled={!isButtonEnabled}>
+        다음
+      </EventUBtn>
+    ) : (
+      <>
+        <EventUBtn buttontype="primaryFilled2" fullWidth disabled={true}>
+          이전
+        </EventUBtn>
+        <EventUBtn buttontype="primaryFilled" type="submit" fullWidth disabled={!isButtonEnabled}>
+          다음
+        </EventUBtn>
+      </>
+    );
+  };
+
+  return (
+    <PageContainer>
+      <form onSubmit={handleSubmit(onFormValid)}>
+        <TitleContainer>
+          <ChipTextWrap>
+            <EventUTypography typographyKey="subHeadingB">
+              이벤트 정보를 입력해 주세요
+            </EventUTypography>
+            <EventUChip
+              chiptype="outlinedPoint"
+              label={
+                <LabelWrap>
+                  <img src={imgCoin} alt="" width={18} />
+                  +30P
+                </LabelWrap>
+              }
+            />
+          </ChipTextWrap>
+          <EventUTypography typographyKey="body2">텍스트 입력/붙여넣기도 가능해요</EventUTypography>
+        </TitleContainer>
+        <InputContainer>
+          <Controller
+            name="eventNm"
+            control={control}
+            render={({ field, fieldState }) => {
+              return (
+                <EventUField
+                  title="이벤트명"
+                  light
+                  descLeft={fieldState.error?.message}
+                  error={!!fieldState.error}>
+                  <EventUInput
+                    {...field}
+                    placeholder="이벤트명을 입력해 주세요"
+                    maxLength={30}
+                    ref={eventNmInputRef}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        eventApplyUrlInputRef.current?.focus();
+                      }
+                    }}
+                    onBlur={() => trigger('eventNm')}
+                  />
+                </EventUField>
+              );
+            }}
+          />
+          <Controller
+            name="eventApplyUrl"
+            control={control}
+            render={({ field: { value, onChange, ...field }, fieldState }) => (
+              <EventUField
+                title="이벤트 URL 주소"
+                light
+                descLeft={fieldState.error?.message}
+                error={!!fieldState.error}>
+                <EventUInput
+                  {...field}
+                  maxLength={2083}
+                  placeholder="이벤트 URL 주소"
+                  value={value || ''}
+                  ref={eventApplyUrlInputRef}
+                  inputMode="email"
+                  onChange={ev => {
+                    let val = ev.target.value;
+                    val = parserUtils.trimSpaces(val);
+                    val = val.replace(/^(https?:\/\/){1,}(https?:\/\/)/i, '$2');
+                    val = val.replace(/^https?:\/\//i, match => match.toLowerCase());
+                    onChange(val);
+                  }}
+                  onKeyDown={(e: React.KeyboardEvent<HTMLTextAreaElement | HTMLInputElement>) => {
+                    if (e.key === 'Enter') eventApplyUrlInputRef.current.blur();
+                  }}
+                  onBlur={async () => {
+                    await trigger('eventApplyUrl');
+
+                    let finalUrl = value || '';
+                    if (finalUrl && !/^https?:\/\//i.test(finalUrl)) {
+                      finalUrl = `https://${finalUrl}`;
+                    }
+
+                    const result = await checkUrlDuplication({ url: finalUrl, eventId });
+                    if (result) {
+                      setError('eventApplyUrl', {
+                        type: 'server',
+                        message: '이미 해당 주소로 등록된 이벤트가 있어요',
+                      });
+                    }
+                  }}
+                  endIcon={<img src={urlIcon} alt="url_icon" width={20} height={20} />}
+                />
+              </EventUField>
+            )}
+          />
+          <Controller
+            name="eventImageFile"
+            control={control}
+            render={({ field, fieldState }) => (
+              <EventUField
+                title="이미지"
+                light
+                descLeft={fieldState.error?.message}
+                error={!!fieldState.error}>
+                <EventUPhotoPicker
+                  {...field}
+                  isLoading={uploadImages.isPending}
+                  onChange={v => {
+                    if (!v) {
+                      setValue('eventImageFileId', baseDefaultValues.eventImageFileId);
+                      setValue(
+                        'eventThumbnailImageFileId',
+                        baseDefaultValues.eventThumbnailImageFileId,
+                      );
+                    }
+                    field.onChange(v);
+                  }}
+                  onClick={async () => {
+                    const base64 = await openCropBase64({ width: 720, height: 800 });
+                    if (!base64) return;
+
+                    const file = fileUtils.convertBase64ToFile(base64, 'eventImage');
+                    const [mainResult, thumbnailResult] = await uploadImages.mutateAsync([
+                      { file, ...UPLOAD.MAIN },
+                      { file, ...UPLOAD.THUMBNAIL },
+                    ]);
+
+                    field.onChange(thumbnailResult.result.uri);
+                    setValue('eventImageFileId', mainResult.result.fileId);
+                    setValue('eventThumbnailImageFileId', thumbnailResult.result.fileId);
+                  }}
+                />
+              </EventUField>
+            )}
+          />
+        </InputContainer>
+        <StepProgressBar variant="determinate" value={25} />
+        <FooterContainer>{renderButton()}</FooterContainer>
+      </form>
+    </PageContainer>
+  );
+};
+
+export default EventWriteStep1;

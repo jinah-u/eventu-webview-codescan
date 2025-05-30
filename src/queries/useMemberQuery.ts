@@ -7,10 +7,11 @@ import dayjs from 'dayjs';
 const memberService = new MemberService();
 const fileService = new FileService();
 
-export const useGetMyInviteCode = () => {
+export const useGetMyInviteCode = (enabled = true) => {
   return useQuery({
     queryKey: ['myInviteCode'],
     queryFn: async () => await memberService.getMyInviteCode(),
+    enabled,
   });
 };
 

@@ -1,5 +1,5 @@
 import { styled } from '@mui/material';
-import NumberIcon from 'pages/promotion/1/component/Icons/NumberIcon';
+import NumberIcon from 'pages/promotion/component/Icons/NumberIcon';
 import step1ImgSrc from 'assets/images/pages/promotion/1/desc_step_1.png';
 import step2ImgSrc from 'assets/images/pages/promotion/1/desc_step_2.png';
 
@@ -12,6 +12,7 @@ const S = {
   Title: styled('div')(({ theme }) => ({
     color: theme.palette.white.main,
     ...theme.typography.heading3B,
+    fontFamily: 'Gmarket Sans TTF',
     padding: '10px 0px 20px 0px',
     textAlign: 'center',
   })),
@@ -66,7 +67,7 @@ const stepContents = [
       <>
         등록한 5건의 이벤트가 검수
         <br />
-        완료되면 커피 받을 수 있어요
+        완료되면 커피를 받을 수 있어요
       </>
     ),
     imgSrc: step2ImgSrc,

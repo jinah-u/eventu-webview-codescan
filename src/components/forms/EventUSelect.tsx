@@ -34,7 +34,7 @@ const EventUSelect = forwardRef<HTMLButtonElement, EventUSelectProps>(
   ({ placeholder, ...props }, ref) => {
     return (
       <SelectStyle {...props} type="button" ref={ref}>
-        {placeholder || '선택'}
+        {placeholder || '응모방법 선택'}
         <Arrow />
       </SelectStyle>
     );

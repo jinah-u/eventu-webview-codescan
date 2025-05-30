@@ -9,7 +9,7 @@ const ButtonInner = styled('div')<{ disabled?: boolean }>`
   font-size: 16px;
   font-weight: 700;
   font-family: Gmarket Sans TTF;
-  padding: 14px 0px 12px 0px;
+  padding: 16px 0px;
   text-align: center;
   width: 100%;
   box-sizing: border-box;

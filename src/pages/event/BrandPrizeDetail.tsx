@@ -78,10 +78,8 @@ const BrandPrizeDetail = () => {
 
   // 탭바 제어
   useEffect(() => {
-    const sortedApplyTypes = applyTypes
-      .filter(el => el.displayYn === 'Y')
-      .sort((a, b) => b.displayOrder - a.displayOrder);
-    const newTabInfoData = sortedApplyTypes.map(el => {
+    const filteredApplyTypes = applyTypes.filter(el => el.displayYn === 'Y');
+    const newTabInfoData = filteredApplyTypes.map(el => {
       return { text: el.label, value: el.value };
     });
     !!newTabInfoData && setTabInfo([{ text: '전체', value: 0 }, ...newTabInfoData]);

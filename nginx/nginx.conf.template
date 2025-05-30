@@ -31,36 +31,52 @@ http {
     
         ssl_certificate      /certs/cert.pem;
         ssl_certificate_key  /certs/nokey.pem;
-    
         ssl_session_timeout  5m;
         ssl_protocols TLSv1 TLSv1.1 TLSv1.2;
         ssl_ciphers HIGH:MEDIUM:!SSLv2:!PSK:!SRP:!ADH:!AECDH;
         ssl_prefer_server_ciphers   on;
-    
 
-        location /static {
-            root   /usr/share/nginx/html;
+        root   /usr/share/nginx/html;
+
+
+        # static 경로 (cache enabled)
+        location ~ ^(.*)/static(.*)$ {
             try_files $uri $uri/ =404;
         }
 
+        # 버전이 포함된 index 페이지 요청
+        location ~ ^/([0-9.]+)$ {
+            try_files /$1/index.html =404;
 
+            add_header Cache-Control 'no-store, no-cache';
+            expires off;
+            etag off;
+        }
+        
+        # 버전이 포함된 리소스 요청
+        location ~ ^/([0-9.]+)/(.*)$ {
+            try_files $uri /$1/index.html;
+
+            add_header Cache-Control 'no-store, no-cache';
+            expires off;
+            etag off;
+        }
+
+        # 버전 불포함된 리소스 요청 처리 (하위버전 호환)
         location / {
-            root   /usr/share/nginx/html;
-            index  index.html index.htm;
             try_files $uri $uri/ /index.html;
 
             add_header Cache-Control 'no-store, no-cache';
             expires off;
             etag off;
         }
-    
 
+        # 헬스체크 엔드포인트
         location /monitoring {
-                return 200 'Success!\n';
-                add_header Content-Type text/plain;
+            return 200 'Success!\n';
+            add_header Content-Type text/plain;
         }
     
-
         error_page   500 502 503 504  /50x.html;
         location = /50x.html {
             root   /usr/share/nginx/html;

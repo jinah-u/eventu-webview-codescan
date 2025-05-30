@@ -5,6 +5,7 @@ import { dateTimeUtils, parserUtils } from 'utils';
 import dayjs from 'dayjs';
 import EventDetailFireLottie from 'assets/lotties/EventDetailFireLottie';
 import { UseQueryResult } from '@tanstack/react-query';
+import Tooltip from '../../../../../components/tooltips/Tooltip';
 
 const S = {
   Wrappers: {
@@ -104,6 +105,13 @@ const InfoBanner = ({ eventDetail }: InfoBannerProps) => {
   return (
     <S.Wrappers.InfoBanner>
       <S.Containers.InfoBanner>
+        <Tooltip
+          top="-41px"
+          left="40%"
+          message="지금 이벤트U 회원은"
+          expireType="midnight"
+          tooltipType="event-detail-tooltip"
+        />
         <InfoBannerContent />
       </S.Containers.InfoBanner>
     </S.Wrappers.InfoBanner>

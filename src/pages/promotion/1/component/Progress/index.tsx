@@ -7,7 +7,7 @@ import imgWaterDropsSrc from 'assets/images/pages/promotion/1/ic_water_drops.png
 import imgCoffeeBeanSrc from 'assets/images/pages/promotion/1/ic_coffee_bean.png';
 import imgCoffeeSrc from 'assets/images/pages/promotion/1/ic_coffee.png';
 import iconDoneSrc from 'assets/images/pages/promotion/1/ic_check_done.png';
-import StepIcon from '../Icons/StepIcon';
+import StepIcon from '../../../component/Icons/StepIcon';
 import usePromotionQuery from 'queries/usePromotionQuery';
 import useSse from 'hooks/useServerSentEvent';
 import { InventoryResponse } from 'types/marketingPromotion';
@@ -16,23 +16,45 @@ import { PostMessageService } from 'services';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import GradientBtn from 'components/buttons/GradientBtn';
 import usePromotionModal from 'pages/promotion/hook/usePromoModal';
+import eventUQueryClient from 'queries/eventUQueryClient';
+import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
+import { usePostMessage } from 'hooks';
 
 const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props) => {
   const promoService = new PromotionService();
   const msgService = new PostMessageService();
 
-  const { useGetTicketList, useGetWinningList, useApplyPromotion } = usePromotionQuery(promotionId);
+  const { useGetTicketList, useGetApplicationList, useApplyPromotion } =
+    usePromotionQuery(promotionId);
   const totalTicket = useGetTicketList({ enabled: isLogin, containUsedTicket: true });
   const unusedTicket = useGetTicketList({ enabled: isLogin, containUsedTicket: false });
-  const winning = useGetWinningList(isLogin);
+  const applications = useGetApplicationList(isLogin);
   const { message: inventory } = useSse<InventoryResponse>({
     endpoint: `${promoService.getBaseUrl()}/${promotionId}/subscribe`,
     enabled: isLogin,
   });
   const { mutateAsync: applyPromotion, isPending: isApplicationPending } = useApplyPromotion();
-  const { openPromo1ApplySucceed, openPromo1ApplyFailedByQty, openAlertUnknownError } =
+  const { openPromo1ApplySucceed, openPromo1ApplyFailedByQty, openPromotionEnded } =
     usePromotionModal(msgService);
   const navigate = useCustomNavigate();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
+  const CTAButton = ({
+    onClick,
+    ctaText,
+    ...props
+  }: React.ComponentProps<typeof GradientBtn> & { ctaText: string }) => (
+    <GradientBtn
+      {...props}
+      onClick={ev => {
+        logAnalyticsEvent({
+          eventName: 'promo_cta_click',
+          params: { promo_id: 1, params: { button_text: ctaText } },
+        });
+        onClick(ev);
+      }}
+    />
+  );
 
   const renderSteps = () => {
     return [imgCupSrc, imgIceSrc, imgWaterDropsSrc, imgCoffeeBeanSrc, imgCoffeeSrc].map(
@@ -53,6 +75,9 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
   };
 
   const renderChipContent = () => {
+    if (!isApplicationPeriod) {
+      return <>커피가 모두 소진되었어요😭</>;
+    }
     if (!isLogin) {
       return (
         <>
@@ -92,61 +117,103 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
 
   const renderButton = () => {
     if (!isApplicationPeriod) {
-      return <GradientBtn disabled>이벤트 종료</GradientBtn>;
+      return (
+        <CTAButton
+          ctaText="이벤트 종료"
+          onClick={() => {
+            openPromotionEnded();
+          }}>
+          이벤트 종료
+        </CTAButton>
+      );
     }
     if (!isLogin) {
       return (
-        <GradientBtn
+        <CTAButton
+          ctaText="로그인 후 참여하기"
           onClick={() => {
             navigate('/loginBridge');
           }}>
           로그인 후 참여하기
-        </GradientBtn>
+        </CTAButton>
       );
     }
     if (inventory?.quantity <= 0) {
       return (
-        <GradientBtn
+        <CTAButton
+          ctaText="이벤트 등록하고 100P 받기"
           onClick={() => {
-            navigate('/event');
+            window.open('/event/write/entry');
           }}>
           이벤트 등록하고 100P 받기
-        </GradientBtn>
+        </CTAButton>
       );
     }
     if (unusedTicket.data?.result?.pagination.total >= 5) {
       return (
-        <GradientBtn
+        <CTAButton
+          ctaText="지금 커피 받기"
           onClick={async () => {
-            const { code } = await applyPromotion();
-            if (code === '000000') {
-              openPromo1ApplySucceed();
-            } else if (code === '600106') {
-              openPromo1ApplyFailedByQty();
-            } else {
-              openAlertUnknownError();
+            if (isApplicationPending) return;
+            try {
+              const { code, messages } = await applyPromotion();
+              if (code === '000000') {
+                logAnalyticsEvent({
+                  eventName: 'promo_view_participate_complete_popup',
+                  params: { promo_id: 1 },
+                });
+                logAnalyticsEvent({
+                  eventName: 'promo_view_reward_success_popup',
+                  params: {
+                    promo_id: 1,
+                    rewrard_name: '메가커피 아이스 아메리카노',
+                    issued_reward_quantity: (applications.data?.result?.pagination?.total || 0) + 1, // 성공했으므로 +1
+                  },
+                });
+              } else {
+                logAnalyticsEvent({
+                  eventName: 'promo_reward_failure',
+                  params: {
+                    promo_id: 1,
+                    rewrard_name: '메가커피 아이스 아메리카노',
+                    issued_reward_quantity: applications.data?.result?.pagination?.total || 0,
+                    failure_reason: messages.join(', '),
+                  },
+                });
+              }
+
+              if (code === '000000') {
+                await openPromo1ApplySucceed();
+              } else if (code === '600102') {
+                openPromotionEnded();
+              } else if (code === '600106') {
+                openPromo1ApplyFailedByQty();
+              }
+            } catch (_) {
+            } finally {
+              eventUQueryClient.invalidateQueries({ queryKey: promotionQueryKeys._def });
             }
-          }}
-          disabled={isApplicationPending}>
+          }}>
           <S.DoneIcon src={iconDoneSrc} />
           지금 커피 받기
-        </GradientBtn>
+        </CTAButton>
       );
     }
 
     return (
-      <GradientBtn
+      <CTAButton
+        ctaText="이벤트 등록하고 커피 재료 받기"
         onClick={() => {
-          navigate('/event');
+          window.open('/event/write/entry');
         }}>
         이벤트 등록하고 커피 재료 받기
-      </GradientBtn>
+      </CTAButton>
     );
   };
 
-  const renderWinning = () => {
+  const renderApplications = () => {
     if (!isLogin) return '? 개';
-    return `${winning.data?.result?.pagination?.total?.toLocaleString() || 0} 개`;
+    return `${applications.data?.result?.pagination?.total?.toLocaleString() || 0} 개`;
   };
 
   const renderQty = () => {
@@ -167,7 +234,7 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
       );
     }
 
-    return `${qty}개까지 제작 가능`;
+    return `(${qty.toLocaleString()}개까지 제작 가능)`;
   };
 
   const renderTicketTotal = () => {
@@ -201,7 +268,7 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
           </S.FontGmarket>
           <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'right' }}>
             <EventUTypography typographyKey="body1B" colorKey="brand50">
-              {renderWinning()}
+              {renderApplications()}
             </EventUTypography>
             <EventUTypography typographyKey="descriptionM" colorKey="black40">
               {renderQty()}

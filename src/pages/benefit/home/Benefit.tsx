@@ -14,6 +14,8 @@ import { useCheckSession } from '../../../queries/useMemberQuery';
 import { PostMessageService } from 'services';
 import { useModal, usePostMessage } from 'hooks';
 import { eventUColor } from 'constants/colors';
+import usePromotionQuery from 'queries/usePromotionQuery';
+import dayjs from 'dayjs';
 
 export interface BenefitHomeMenuItem {
   description: { top: string; bottom: string };
@@ -27,11 +29,14 @@ const Benefit = () => {
   const { openConfirm } = useModal(msgService);
   const { refetch } = useCheckSession(true);
   const navigate = useCustomNavigate();
+  const { useGetPromotionInfo } = usePromotionQuery(2);
+  const { data: promotionInfo } = useGetPromotionInfo();
 
   const handleClickOfferwall = async () => {
     const result = await getAdid();
 
     if (!result.payload?.id) {
+      logAnalyticsEvent({ eventName: 'offerwall_view_adid_popup' });
       const modalResult = await openConfirm({
         title: [{ content: '이벤트유 앱 활동 정보 수집' }],
         description: [
@@ -55,6 +60,17 @@ const Benefit = () => {
       }
     } else {
       msgService.postMessage({ type: 'open-offerwall', payload: null });
+    }
+  };
+
+  const hanndleClickInvite = () => {
+    if (
+      promotionInfo.result?.applyStartDtm &&
+      dayjs().isAfter(dayjs.unix(promotionInfo.result?.applyStartDtm))
+    ) {
+      navigate('/promotion/2and3');
+    } else {
+      navigate('/benefit/invite');
     }
   };
 
@@ -87,13 +103,13 @@ const Benefit = () => {
       onClick: () => navigate('/benefit/today-of-mission'),
     },
     {
-      description: { top: '친구초대!', bottom: '친구 1명 초대하면 1000P!' },
+      description: { top: '친구초대', bottom: '초대코드 공유하고 혜택 받기' },
       icon: (
         <S.LabelItemImg>
           <img src={invite} alt="초대" />
         </S.LabelItemImg>
       ),
-      onClick: () => navigate('/benefit/invite'),
+      onClick: hanndleClickInvite,
     },
     {
       description: { top: '매거진', bottom: '스토리 확인하고 포인트 받기' },

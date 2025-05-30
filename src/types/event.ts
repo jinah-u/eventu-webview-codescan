@@ -4,7 +4,11 @@ import {
   detailFormStep1Schema,
   detailFormStep2Schema,
   detailFormStep3Schema,
-} from 'pages/event/write/schema';
+  eventWriteStep1Schema,
+  eventWriteStep2Schema,
+  eventWriteStep3Schema,
+  eventWriteStep4Schema,
+} from 'pages/event/renewalWrite/schema';
 import { InferType } from 'yup';
 import Keyword from './keyword';
 
@@ -130,6 +134,10 @@ namespace Event {
     export type Report = {
       reportYn: 'Y' | 'N';
     };
+    export type BonusPoint = {
+      firstWrite: boolean;
+      weekend: boolean;
+    };
   }
 
   export interface AnnouncementType {
@@ -142,6 +150,8 @@ namespace Event {
     label: string;
     value: number;
     iconUrl: string;
+    imgUrl: string;
+    colorIconUrl: string;
     displayOrder: number;
     displayYn: 'Y' | 'N';
   }
@@ -170,6 +180,32 @@ namespace Event {
     type FormValues = {
       eventReportSelectionId: number;
       eventReportComment?: string;
+    };
+  }
+
+  export declare namespace WriteRenewal {
+    type EventWriteStep1 = InferType<typeof eventWriteStep1Schema>;
+    type EventWriteStep2 = InferType<typeof eventWriteStep2Schema>;
+    type EventWriteStep3 = InferType<typeof eventWriteStep3Schema>;
+    type EventWriteStep4 = InferType<typeof eventWriteStep4Schema>;
+    type EventWriteFormValues = {
+      eventApplyPlatformId: number;
+      eventHost: string;
+      isGuidelineChecked: boolean;
+      eventNm: string;
+      eventApplyUrl: string;
+      eventImageFile?: string;
+      eventImageFileId?: number;
+      eventThumbnailImageFileId?: number;
+      eventApplyTypeId: number;
+      eventDtRange: {
+        eventStartDt?: string;
+        eventEndDt?: string;
+      };
+      eventAnnouncementDt?: string;
+      keywordList: Keyword.Keyword[];
+      eventHint?: string;
+      eventContent: string;
     };
   }
 }

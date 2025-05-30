@@ -1,5 +1,4 @@
 export type InventoryResponse = {
-  inventoryId: number;
   promotionId: number;
   productId: string;
   quantity: number;
@@ -12,9 +11,10 @@ export type PromotionInfoResponse = {
   ticketIssueEndDtm: number;
   applyStartDtm: number;
   applyEndDtm: number;
-  displayStartDtm: number;
-  displayEndDtm: number;
-  maxApplicationCount: number;
+  showWinningStartDtm?: number;
+  showWinningEndDtm?: number;
+  maxApplicationCountPerMember: number;
+  maxObtainableTicketCountPerMember: number;
   ticketConsumesPerApplication: number;
 };
 

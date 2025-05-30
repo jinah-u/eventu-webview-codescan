@@ -62,9 +62,9 @@ const useDetailFormModal = (service: PostMessageService) => {
     if (isNew) {
       if (service.isWebView) {
         const result = await openConfirm({
-          title: [{ content: '잠깐! 작성 중인 내용이 있어요' }],
+          title: [{ content: '잠깐! 입력 중인 내용이 있어요' }],
           description: [
-            { content: '임시 저장하지 않고 화면을 벗어나면 지금까지 작성한 내용이 사라져요' },
+            { content: '임시 저장하지 않고 화면을 벗어나면\n지금까지 입력한 내용이 사라져요' },
           ],
           btns: [
             { title: '머무르기', btnType: 'primaryOutline' },
@@ -103,7 +103,7 @@ const useDetailFormModal = (service: PostMessageService) => {
         description: [
           { content: '이벤트가 등록되면 정보 사실 확인 후 빠른 시일 내로 포인트가 지급돼요' },
           {
-            content: '* 한 번 등록된 게시물은 삭제가 어려워요.\n단, 1시간 이내로 수정은 가능해요',
+            content: '* 한 번 등록된 이벤트는 삭제가 어려워요.\n단, 1시간 이내로 수정은 가능해요',
             color: eventUColor.red50,
           },
         ],
@@ -184,6 +184,48 @@ const useDetailFormModal = (service: PostMessageService) => {
     }
   };
 
+  const openFirstEventWrite = async () => {
+    if (service.isWebView) {
+      const result = await openConfirm({
+        title: [{ content: '처음 이벤트를 등록하시는군요?' }],
+        description: [
+          {
+            content: '감사의 선물로\n2배 더 적립해 드려요',
+            highlightWord: '2배',
+            highlightColor: eventUColor.brand50,
+          },
+        ],
+        btns: [{ title: '확인', btnType: 'primaryFilled' }],
+      });
+
+      return result === 'pressConfirm';
+    } else {
+      window.alert('처음 이벤트를 등록하시는군요?\n감사의 선물로 2배 더 적립해 드려요');
+      return true;
+    }
+  };
+
+  const openWeekendEventWrite = async () => {
+    if (service.isWebView) {
+      const result = await openConfirm({
+        title: [{ content: '주말에도 이벤트유와 함께!' }],
+        description: [
+          {
+            content: '50P 추가 적립해 드려요',
+            highlightWord: '50P',
+            highlightColor: eventUColor.brand50,
+          },
+        ],
+        btns: [{ title: '확인', btnType: 'primaryFilled' }],
+      });
+
+      return result === 'pressConfirm';
+    } else {
+      window.alert('처음 이벤트를 등록하시는군요?\n감사의 선물로 2배 더 적립해 드려요');
+      return true;
+    }
+  };
+
   return {
     openSelectEventApplyTypeId,
     openDatePicker,
@@ -193,6 +235,8 @@ const useDetailFormModal = (service: PostMessageService) => {
     openConfirmModify,
     openAlertModifyComplete,
     openAlertError,
+    openFirstEventWrite,
+    openWeekendEventWrite,
   };
 };
 export default useDetailFormModal;

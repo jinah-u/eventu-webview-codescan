@@ -25,6 +25,15 @@ namespace Modal {
     color?: CSSProperties['color'];
     textDecoration?: string;
     linkUri?: string;
+    // --- 하이라이트 기능 추가 ---
+    /**
+     * content 문자열 내에서 강조하고 싶은 특정 단어 또는 구문
+     */
+    highlightWord?: string;
+    /**
+     * highlightWord에 적용할 글자 색상
+     */
+    highlightColor?: CSSProperties['color'];
   };
   export type ModalData = {
     modalType: ModalType;
@@ -43,6 +52,7 @@ namespace Modal {
     // for datePicker
     enabledFromDate?: string;
     enabledToDate?: string;
+    imgUrl?: string;
   };
   export type ModalAction =
     | 'pressConfirm'
@@ -76,7 +86,8 @@ namespace Modal {
     btnType: Button.EventUButtonType;
     title: string;
   }
-  export type AlertModalData = Required<Pick<ModalData, 'title' | 'description' | 'btns'>>;
+  export type AlertModalData = Required<Pick<ModalData, 'title' | 'description' | 'btns'>> &
+    Pick<ModalData, 'imgUrl'>;
   export type SelectModalData = Pick<ModalData, 'selectOptions' | 'selectedOption'>;
   export type EventModalData = Pick<ModalData, 'title' | 'description' | 'url'>;
   export type ExitModalData = Pick<ModalData, 'title' | 'description' | 'btns'>;

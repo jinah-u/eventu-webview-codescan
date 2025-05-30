@@ -17,20 +17,24 @@ class PromotionService extends Api {
 
   getTicketList = (promotionId: number, containUsedTicket: boolean) => {
     return this.get<Pagination.Page<TicketResponse>>(
-      `/${promotionId}/tickets${containUsedTicket ? '?containUsedTicket=true' : ''}`,
+      `/${promotionId}/tickets?perPage=1${containUsedTicket ? '&containUsedTicket=true' : ''}`,
     );
   };
 
   getApplicationList = (promotionId: number) => {
-    return this.get<Pagination.Page<ApplicationResponse>>(`/${promotionId}/applications`);
+    return this.get<Pagination.Page<ApplicationResponse>>(`/${promotionId}/applications?perPage=1`);
   };
 
   getWinningList = (promotionId: number) => {
-    return this.get<Pagination.Page<ApplicationResponse>>(`/${promotionId}/winnings`);
+    return this.get<Pagination.Page<ApplicationResponse>>(`/${promotionId}/winnings?perPage=1`);
   };
 
   applyPromotion = (promotionId: number) => {
-    return this.post<null, null>(`/${promotionId}/applications`);
+    return this.post<null, null>(`/${promotionId}/applications?perPage=1`);
+  };
+
+  canApplyPromotion = (promotionId: number) => {
+    return this.get<null>(`/${promotionId}/can-apply`);
   };
 
   getBaseUrl = () => {

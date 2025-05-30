@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { messageStore } from 'stores';
 import { PostMessageService } from 'services';
 import { Message, Route } from 'types';
-import { keyboardStore } from 'stores/keyboard.store';
+// import { keyboardStore } from 'stores/keyboard.store';
 
 const useReceiveMessage = () => {
   const service = new PostMessageService();
@@ -14,7 +14,7 @@ const useReceiveMessage = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
-  const setKeyboardHeight = keyboardStore(state => state.setHeight);
+  // const setKeyboardHeight = keyboardStore(state => state.setHeight);
 
   /*const pullRequestEvent = () => {
     const rootDiv = document.getElementById('root');
@@ -146,8 +146,12 @@ const useReceiveMessage = () => {
     }
 
     if (type === 'keyboard') {
-      const { height } = payload as Message.KeyboardEvent;
-      setKeyboardHeight(height);
+      const { isVisible } = payload as Message.KeyboardEvent;
+      window.eventTarget.dispatchEvent(
+        new CustomEvent<Message.KeyboardEvent>('keyboard', {
+          detail: { isVisible },
+        }),
+      );
     }
   };
   const messageEventHandler = (event: any) => {

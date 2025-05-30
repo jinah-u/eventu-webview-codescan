@@ -49,6 +49,7 @@ const HomeEndlineEventList = () => {
         'total_apply_member_cnt',
       ],
       size: 3,
+      randomSeed: Date.now(),
     }).then(res => {
       if (!!res.result) {
         setTotal(res.result.hits.total.value);
