@@ -465,6 +465,7 @@ const DayCellStyled = styled('div')<DayCellProps>(({
     transform: 'translateZ(0)',
     backfaceVisibility: 'hidden',
     willChange: 'transform', // 렌더링 최적화
+    margin: '0 auto',
   };
 
   // 시작점/종료점/선택 배경 및 모서리 처리
