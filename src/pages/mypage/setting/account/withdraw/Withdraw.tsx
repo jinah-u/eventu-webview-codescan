@@ -66,7 +66,7 @@ const CheckboxLabel = styled('span')({
 });
 
 const WithdrawForm = styled('form')`
-  padding-top: 42px;
+  //padding-top: 42px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -171,7 +171,8 @@ const AccountWithdraw = () => {
         contents={[
           <>
             이벤트U 회원 탈퇴 시, 해당 아이디는
-            <EventUTypography typographyKey="body3M" colorKey="red50">
+            <EventUTypography typographyKey="body3M" colorKey="red50" inline={true}>
+              {' '}
               즉시 탈퇴 처리
             </EventUTypography>
             됩니다.
@@ -180,7 +181,8 @@ const AccountWithdraw = () => {
           </>,
           <>
             이벤트U 회원 탈퇴 시
-            <EventUTypography typographyKey="body3M" colorKey="red50">
+            <EventUTypography typographyKey="body3M" colorKey="red50" inline={true}>
+              {' '}
               회원 정보와 포인트,서비스 참여 및 당첨 기록이 모두 삭제
             </EventUTypography>
             되며 삭제된 데이터는 복구가 불가능합니다. 다만 법령에 의하여 보관해야 하는 경우 또는
