@@ -97,8 +97,6 @@ const RootLayout = () => {
 
   return (
     <RootLayoutContainer ref={rootRef}>
-      <a href="kakaoweb://closeBrowser">aos</a>
-      <a href="kakaotalk://inappbrowser/close">ios</a>
       <ErrorBoundary
         onError={handleOnError}
         fallbackRender={FallbackError}
