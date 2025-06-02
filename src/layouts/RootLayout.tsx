@@ -95,50 +95,10 @@ const RootLayout = () => {
     })();
   }, []);
 
-  const onButtonClick = () => {
-    (function () {
-      const deepLink = 'kakaotalk://inappbrowser/close';
-      // 1. 숨겨진 iframe을 동적으로 생성합니다.
-      const iframe = document.createElement('iframe');
-      iframe.style.display = 'none'; // 화면에 보이지 않도록 숨깁니다.
-      iframe.src = deepLink; // iframe의 src에 딥링크 스킴을 설정
-      // 2. iframe이 로드되거나 오류가 발생했을 때 처리할 로직
-      iframe.onload = function () {
-        console.log('iframe 로드 완료. 딥링크 스킴 호출 시도:', deepLink);
-        // iframe 로드 후에도 딥링크가 제대로 작동하지 않을 수 있습니다.
-        // 이는 브라우저/앱의 보안 정책 때문일 수 있습니다.
-      };
-      iframe.onerror = function () {
-        console.error('iframe에서 딥링크 스킴 호출 오류 발생:', deepLink);
-      };
-      // 3. iframe을 body에 추가합니다.
-      //    iframe을 DOM에 추가하는 순간 src에 설정된 URL(딥링크 스킴)을 로드하려고 시도합니다.
-      document.body.appendChild(iframe);
-      // 4. 짧은 지연 후 iframe을 제거합니다. (스킴이 실행될 시간을 주고 바로 제거)
-      //    이 지연 시간은 시스템 성능에 따라 조절될 수 있습니다.
-      setTimeout(() => {
-        try {
-          document.body.removeChild(iframe);
-          console.log('iframe 제거 완료.');
-        } catch (error) {
-          console.error('iframe 제거 중 오류 발생:', error);
-        }
-      }, 100); // 100ms 지연
-      console.log('카카오톡 인앱 브라우저 닫기 시도 (iframe 방식).');
-    })();
-  };
-
   return (
     <RootLayoutContainer ref={rootRef}>
-      <a href="kakaoweb://closeBrowser" style={{ fontSize: 30 }}>
-        aos
-      </a>
-      <a href="kakaotalk://inappbrowser/close" style={{ fontSize: 30 }}>
-        ios
-      </a>
-      <button onClick={onButtonClick} style={{ fontSize: 30 }}>
-        iframe!
-      </button>
+      <a href="kakaoweb://closeBrowser">aos</a>
+      <a href="kakaotalk://inappbrowser/close">ios</a>
       <ErrorBoundary
         onError={handleOnError}
         fallbackRender={FallbackError}
