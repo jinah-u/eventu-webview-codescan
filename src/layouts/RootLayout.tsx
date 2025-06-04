@@ -97,8 +97,18 @@ const RootLayout = () => {
     })();
   }, []);
 
+  /**
+   * for android start..
+   */
+  const [isAfter100ms, setIsAfter100ms] = useState<boolean>(false);
+  useEffect(() => {
+    setTimeout(() => {
+      setIsAfter100ms(true);
+    }, 100);
+  }, []);
   useEffect(() => {
     (async () => {
+      if (!isAfter100ms) return;
       if (validate(appVersion) && appOs === 'android' && compare(appVersion, '1.10.2', '=')) {
         setIsUpdateRequired(true);
 
@@ -113,7 +123,10 @@ const RootLayout = () => {
         }
       }
     })();
-  }, [appOs, appVersion, externalBrowser, openAlert]);
+  }, [isAfter100ms]);
+  /**
+   * for android end..
+   */
 
   return (
     <RootLayoutContainer ref={rootRef}>
