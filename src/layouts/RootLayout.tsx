@@ -92,8 +92,14 @@ const RootLayout = () => {
           window.location.reload();
         }
       }
-      // android 1.10.2
-      else if (validate(appVersion) && appOs === 'android' && compare(appVersion, '1.10.2', '=')) {
+
+      setIsUpdateRequired(false);
+    })();
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      if (validate(appVersion) && appOs === 'android' && compare(appVersion, '1.10.2', '=')) {
         setIsUpdateRequired(true);
 
         while (true) {
@@ -106,10 +112,8 @@ const RootLayout = () => {
           window.location.reload();
         }
       }
-
-      setIsUpdateRequired(false);
     })();
-  }, []);
+  }, [appOs, appVersion, externalBrowser, openAlert]);
 
   return (
     <RootLayoutContainer ref={rootRef}>
