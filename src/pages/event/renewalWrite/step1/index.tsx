@@ -118,9 +118,11 @@ const EventWriteStep1 = () => {
             eventApplyUrl: finalUrl,
           };
           sessionStorage.setItem('modify-event-detail', JSON.stringify(completeState));
-          return webviewNavigator(
-            `/event/${eventId}/modify/step2?initValues=${searchParams.get('initValues')}`,
+          sessionStorage.setItem(
+            'init-data',
+            JSON.stringify(JSON.parse(searchParams.get('initValues'))),
           );
+          return webviewNavigator(`/event/${eventId}/modify/step2`);
         }
 
         const step1Animation = sessionStorage.getItem('step1-animation');

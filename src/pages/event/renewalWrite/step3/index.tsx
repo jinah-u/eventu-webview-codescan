@@ -20,7 +20,7 @@ import SearchInput from 'pages/event/renewalWrite/component/SearchInput';
 import SearchActiveList from '../component/SearchActiveList';
 import { BaseNameTag2 } from 'components/nameTag/BaseNameTag';
 import { useTempSave } from 'hooks/useTempSave.hook';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import imgCoin from '../../../../assets/images/pages/event/img_coin.png';
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query';
 import { SearchService } from 'services/searchService';
@@ -154,7 +154,7 @@ const EventWriteStep3 = () => {
   const pathParams = useParams();
   const initValues = useMemo(() => (window as any).__eventuLocationState__ || {}, []);
   const tempSave = useTempSave(msgService);
-  const [searchParams] = useSearchParams();
+  // const [searchParams] = useSearchParams();
   const searchService = new SearchService();
 
   const { mutateAsync: searchSuggestionsMutate, isPending: isSuggestionLoading } = useMutation<
@@ -278,9 +278,7 @@ const EventWriteStep3 = () => {
     const step3Animation = sessionStorage.getItem('step3-animation');
     if (!isNew) {
       setStorageData();
-      return webviewNavigator(
-        `/event/${eventId}/modify/step4?initValues=${searchParams.get('initValues')}`,
-      );
+      return webviewNavigator(`/event/${eventId}/modify/step4`);
     }
 
     if (step3Animation || initValues.step > 3) {
