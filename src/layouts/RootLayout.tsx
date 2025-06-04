@@ -92,8 +92,8 @@ const RootLayout = () => {
           window.location.reload();
         }
       }
-      // aos 1.10.2
-      else if (validate(appVersion) && appOs === 'ios' && compare(appVersion, '1.8.2', '=')) {
+      // android 1.10.2
+      else if (validate(appVersion) && appOs === 'android' && compare(appVersion, '1.10.2', '=')) {
         setIsUpdateRequired(true);
 
         while (true) {
