@@ -127,7 +127,8 @@ const EventWriteStep1 = () => {
 
         const step1Animation = sessionStorage.getItem('step1-animation');
         if (step1Animation || (initValues && initValues.step && initValues.step > 1)) {
-          setShouldBlock(false);
+          const flag = localStorage.getItem('temp-save-flag');
+          if (flag) setShouldBlock(false);
           navigate('/event/0/write/step2', { state: completeState });
         } else {
           // setShouldBlock(false);
