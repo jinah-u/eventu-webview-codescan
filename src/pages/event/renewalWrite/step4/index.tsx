@@ -206,7 +206,7 @@ const EventWriteStep4 = () => {
     if (isNew) {
       if (bonusPoint?.firstWrite) {
         navigate(`/event/${eventId}/write/end/first`);
-      } else if (bonusPoint.weekend) {
+      } else if (bonusPoint?.weekend) {
         navigate(`/event/${eventId}/write/end/weekend`);
       } else {
         navigate(`/event/${eventId}/write/end/default`);
