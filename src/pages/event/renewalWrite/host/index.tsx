@@ -50,21 +50,21 @@ const EventBoxWrapper = styled(Box)({
   backgroundColor: eventUColor.white,
 });
 
-const SvgIcon = styled('div')(
-  ({ svgUrl, backgroundColor }: { svgUrl: string; backgroundColor: string }) => ({
-    width: 20,
-    height: 20,
-    backgroundColor: backgroundColor,
-    maskImage: `url(${svgUrl})`,
-    WebkitMaskImage: `url(${svgUrl})`,
-    maskSize: 'contain',
-    WebkitMaskSize: 'contain',
-    maskRepeat: 'no-repeat',
-    WebkitMaskRepeat: 'no-repeat',
-    maskPosition: 'center',
-    WebkitMaskPosition: 'center',
-  }),
-);
+// const SvgIcon = styled('div')(
+//   ({ svgUrl, backgroundColor }: { svgUrl: string; backgroundColor: string }) => ({
+//     width: 20,
+//     height: 20,
+//     backgroundColor: backgroundColor,
+//     maskImage: `url(${svgUrl})`,
+//     WebkitMaskImage: `url(${svgUrl})`,
+//     maskSize: 'contain',
+//     WebkitMaskSize: 'contain',
+//     maskRepeat: 'no-repeat',
+//     WebkitMaskRepeat: 'no-repeat',
+//     maskPosition: 'center',
+//     WebkitMaskPosition: 'center',
+//   }),
+// );
 
 const SearchResultContainer = styled(Box)({
   backgroundColor: eventUColor.brand5,
@@ -157,7 +157,8 @@ const HostEventItem = ({
 
       <EventChipsList sx={{ padding: 0, marginTop: '8px' }}>
         <HostChipWrapper>
-          <SvgIcon svgUrl={eventApplyIconUrl} backgroundColor={eventUColor.black40} />
+          <img src={eventApplyIconUrl} alt="" />
+          {/*<SvgIcon svgUrl={eventApplyIconUrl} backgroundColor={eventUColor.black40} />*/}
         </HostChipWrapper>
         {chipList.map((prize, idx) => (
           <EventUChip key={idx} label={prize} chiptype="filled" disablePressEffect />

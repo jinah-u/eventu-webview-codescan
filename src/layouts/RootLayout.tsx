@@ -19,6 +19,7 @@ const RootLayout = () => {
   const appVersion = window.Platform?.version ? window.Platform?.version.replace(' - DEV', '') : '';
   const appOs = window.Platform?.os || '';
   const appStoreUrl = 'https://apps.apple.com/kr/app/id6602889410';
+  const playStoreUrl = 'https://play.google.com/store/apps/details?id=com.datau.eventu';
 
   const [isUpdateRequired, setIsUpdateRequired] = useState(true);
   const { openAlert } = useModal(service);
@@ -77,7 +78,8 @@ const RootLayout = () => {
    */
   useEffect(() => {
     (async () => {
-      if (appOs === 'ios' && validate(appVersion) && compare(appVersion, '1.8.2', '=')) {
+      // ios 1.8.2
+      if (validate(appVersion) && appOs === 'ios' && compare(appVersion, '1.8.2', '=')) {
         setIsUpdateRequired(true);
 
         while (true) {
@@ -94,6 +96,37 @@ const RootLayout = () => {
       setIsUpdateRequired(false);
     })();
   }, []);
+
+  /**
+   * for android start..
+   */
+  const [isAfter100ms, setIsAfter100ms] = useState<boolean>(false);
+  useEffect(() => {
+    setTimeout(() => {
+      setIsAfter100ms(true);
+    }, 100);
+  }, []);
+  useEffect(() => {
+    (async () => {
+      if (!isAfter100ms) return;
+      if (validate(appVersion) && appOs === 'android' && compare(appVersion, '1.10.2', '=')) {
+        setIsUpdateRequired(true);
+
+        while (true) {
+          await openAlert({
+            title: [{ content: '필수 업데이트가 포함되어\n업데이트 후 앱을 재실행해 주세요.' }],
+            description: [],
+            btns: [{ btnType: 'primaryFilled', title: '확인' }],
+          });
+          await externalBrowser(playStoreUrl);
+          window.location.reload();
+        }
+      }
+    })();
+  }, [isAfter100ms]);
+  /**
+   * for android end..
+   */
 
   return (
     <RootLayoutContainer ref={rootRef}>

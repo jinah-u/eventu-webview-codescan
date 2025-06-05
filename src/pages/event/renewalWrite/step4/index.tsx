@@ -12,7 +12,7 @@ import {
   StepProgressBar,
   TitleContainer,
 } from '../event.write.style';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import useDetailFormModal from '../hook/useEventWriteModal';
 import { PostMessageService } from '../../../../services';
 import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
@@ -43,7 +43,7 @@ const EventWriteStep4 = () => {
   const navigate = useCustomNavigate();
   const pathParams = useParams();
   const tempSave = useTempSave(msgService);
-  const [searchParams] = useSearchParams();
+  // const [searchParams] = useSearchParams();
   const { logAnalyticsEvent } = usePostMessage(msgService);
   const initValues = useMemo(() => (window as any).__eventuLocationState__ || {}, []);
 
@@ -170,7 +170,7 @@ const EventWriteStep4 = () => {
     }
     // 수정
     else {
-      const compareData = searchParams.get('initValues');
+      const compareData = sessionStorage.getItem('init-data');
       const compareDataObj = JSON.parse(compareData);
       msgService.postMessage({
         type: 'squeeze-page',
