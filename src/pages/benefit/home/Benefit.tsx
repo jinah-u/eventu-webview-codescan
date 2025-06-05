@@ -103,7 +103,7 @@ const Benefit = () => {
       onClick: () => navigate('/benefit/today-of-mission'),
     },
     {
-      description: { top: '친구초대', bottom: '🔥100만원 상품권의 주인공은?' },
+      description: { top: '친구초대', bottom: '초대코드 공유하고 혜택 받기' },
       icon: (
         <S.LabelItemImg>
           <img src={invite} alt="초대" />
