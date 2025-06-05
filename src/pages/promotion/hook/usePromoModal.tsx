@@ -101,7 +101,13 @@ const usePromotionModal = (service: PostMessageService) => {
     }
   };
 
-  const openPromo3ApplyInfo = async (canWinningCount: number) => {
+  const openPromo3ApplyInfo = async ({
+    maxApplicationCountPerMember,
+    canWinningCount,
+  }: {
+    maxApplicationCountPerMember: number;
+    canWinningCount: number;
+  }) => {
     if (service.isWebView) {
       const result = await openAlert({
         title: [
@@ -111,7 +117,7 @@ const usePromotionModal = (service: PostMessageService) => {
         ],
         description: [
           {
-            content: `‘설정’> ‘계정관리’ 에 등록된 휴대폰 번호로 쿠폰을 발송해드릴게요`,
+            content: `‘설정’> ‘계정관리’ 에 등록된 휴대폰 번호로 쿠폰을 발송해드릴게요\n*1인 최대 ${maxApplicationCountPerMember}개까지의 쿠폰만 받을 수 있어요`,
           },
         ],
         btns: [{ title: '확인', btnType: 'primaryFilled' }],
