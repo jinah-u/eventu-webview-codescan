@@ -2,6 +2,7 @@ import { styled } from '@mui/material';
 import chatSrc from 'assets/images/pages/promotion/2and3/ic_chat.png';
 import { EventUInput, EventUTypography } from 'components';
 import { usePostMessage } from 'hooks';
+import { useThrottle } from 'hooks/useThrottle';
 import BlackBtn from 'pages/promotion/component/inputs/BlackBtn';
 import usePromotionModal from 'pages/promotion/hook/usePromoModal';
 import eventUQueryClient from 'queries/eventUQueryClient';
@@ -101,6 +102,7 @@ const Invitation = ({
   const openSnackbar = snackbarStore(state => state.openToSnackbar);
   const { openInviteCodeRegistered } = usePromotionModal(msgService);
   const { logAnalyticsEvent } = usePostMessage(msgService);
+  const throttle = useThrottle();
 
   useEffect(() => {
     const initInviteCode = params.cd;
@@ -165,7 +167,9 @@ const Invitation = ({
             value={isLogin ? inviteCode : ''}
             ref={inputRef}
           />
-          <BlackBtn disabled={inviteCode.length < 10 || !isLogin} onClick={handleSubmit}>
+          <BlackBtn
+            disabled={inviteCode.length < 10 || !isLogin}
+            onClick={throttle(handleSubmit, 500)}>
             확인
           </BlackBtn>
         </div>
