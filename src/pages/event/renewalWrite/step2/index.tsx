@@ -25,7 +25,7 @@ import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
 import styled from '@emotion/styled';
 import dayjs from 'dayjs';
 import { Box } from '@mui/material';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTempSave } from 'hooks/useTempSave.hook';
 import imgCoin from '../../../../assets/images/pages/event/img_coin.png';
@@ -55,13 +55,17 @@ const ItemWrapper = styled(Box)`
 const msgService = new PostMessageService();
 const channel = new BroadcastChannel('calendar-result');
 
+const step2Fields: (keyof Event.WriteRenewal.EventWriteStep2)[] = [
+  'eventApplyTypeId',
+  'eventDtRange',
+  'eventAnnouncementDt',
+];
+
 const EventWriteStep2 = () => {
   const webviewNavigator = useNavigate();
-  // const [searchParams] = useSearchParams();
   const navigate = useCustomNavigate();
   const tempSave = useTempSave(msgService);
   const pathParams = useParams();
-  const initValues = useMemo(() => (window as any).__eventuLocationState__ || {}, []);
   const { openSelectEventApplyTypeId } = useDetailFormModal(msgService);
   const { openToSnackbar } = snackbarStore();
   const { applyTypes } = eventStore();
@@ -69,6 +73,38 @@ const EventWriteStep2 = () => {
 
   const eventId = Number(pathParams.eventId) || 0;
   const isNew = eventId === 0;
+
+  const getInitialValues = () => {
+    const data = localStorage.getItem('event-write-data');
+    return data ? JSON.parse(data) : {};
+  };
+
+  const initValues = useMemo(getInitialValues, []);
+
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'event_view_write_step2' });
+
+    if (isNew) {
+      const currentData = getInitialValues();
+      const nextData: Partial<Event.WriteRenewal.EventWriteFormValues> = {
+        eventApplyPlatformId: currentData.eventApplyPlatformId,
+        eventHost: currentData.eventHost,
+        isGuidelineChecked: currentData.isGuidelineChecked,
+        eventNm: currentData.eventNm,
+        eventApplyUrl: currentData.eventApplyUrl,
+        eventImageFile: currentData.eventImageFile,
+        eventImageFileId: currentData.eventImageFileId,
+        eventThumbnailImageFileId: currentData.eventThumbnailImageFileId,
+      };
+
+      step2Fields.forEach(field => {
+        if (currentData[field]) {
+          (nextData as any)[field] = currentData[field];
+        }
+      });
+      localStorage.setItem('event-write-data', JSON.stringify(nextData));
+    }
+  }, [isNew]);
 
   const {
     control,
@@ -94,35 +130,29 @@ const EventWriteStep2 = () => {
   const eventApplyTypeId = watch('eventApplyTypeId');
 
   const onSubmit = (data: Event.WriteRenewal.EventWriteStep2) => {
+    const currentData = getInitialValues();
+    const nextData = {
+      ...currentData,
+      ...data,
+    };
+
+    // 이벤트 정보 저장
+    localStorage.setItem('event-write-data', JSON.stringify(nextData));
+
     if (!isNew) {
       setStorageData();
       return webviewNavigator(`/event/${eventId}/modify/step3`);
     }
-    const step2Animation = sessionStorage.getItem('step2-animation');
-    if (step2Animation || initValues.step > 2) {
-      reset({ ...initValues, ...curFormValues });
-      navigate('/event/0/write/step3', {
-        state: {
-          ...(window as any).__eventuLocationState__,
-          eventApplyTypeId: data.eventApplyTypeId,
-          eventDtRange: data.eventDtRange,
-          eventAnnouncementDt: data.eventAnnouncementDt,
-        },
-      });
+
+    const viewState = JSON.parse(localStorage.getItem('event-write-view-state') || '{}');
+    if (viewState.step2) {
+      navigate('/event/0/write/step3');
     } else {
-      sessionStorage.setItem('step2-animation', 'true');
-      reset({ ...initValues, ...curFormValues });
+      viewState.step2 = true;
+      localStorage.setItem('event-write-view-state', JSON.stringify(viewState));
       msgService.postMessage({
         type: 'show-animation',
-        payload: {
-          url: '/event/0/write/step3',
-          state: {
-            ...(window as any).__eventuLocationState__,
-            eventApplyTypeId: data.eventApplyTypeId,
-            eventDtRange: data.eventDtRange,
-            eventAnnouncementDt: data.eventAnnouncementDt,
-          },
-        },
+        payload: { url: '/event/0/write/step3' },
       });
     }
   };
@@ -139,10 +169,6 @@ const EventWriteStep2 = () => {
     const url = `/event/write/calendar?mode=single&date=${currentAnnouncementDate}&end=${getValues('eventDtRange.eventEndDt')}`;
     window.open(url);
   };
-
-  useEffect(() => {
-    logAnalyticsEvent({ eventName: 'event_view_write_step2' });
-  }, []);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -169,7 +195,6 @@ const EventWriteStep2 = () => {
   // 임시 저장
   useEffect(() => {
     const onReceiveTempSave = async () => {
-      console.log('Step 2 임시 저장 데이터:', { ...initValues, ...curFormValues });
       const currentStep = Math.max(initValues.step || 0, 2);
       const saveData = {
         ...initValues,
@@ -184,7 +209,7 @@ const EventWriteStep2 = () => {
       if (result) {
         // setShouldBlock(false);
         reset(saveData); //
-        localStorage.setItem('temp-save-flag', 'true');
+        localStorage.setItem('temp-save', JSON.stringify({ flag: true }));
         openToSnackbar('임시 저장이 완료되었어요');
       } else {
         openToSnackbar('잠시 후 다시 시도해주세요');

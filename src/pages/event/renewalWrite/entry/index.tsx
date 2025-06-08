@@ -88,9 +88,19 @@ const EventWriteEntry = () => {
           eventApplyPlatform.label,
           tempSaveData.value.eventHost,
         );
-        console.log('actionName : ', actionName);
         if (actionName === 'pressConfirm') {
-          navigate(`/event/0/write/step1`, { state: { ...tempSaveData.value } });
+          const savedData = tempSaveData.value;
+          localStorage.setItem('event-write-data', JSON.stringify(savedData));
+
+          const savedStep = savedData.step || 1;
+          const viewState = {};
+          if (savedStep > 1) (viewState as any).step1 = true;
+          if (savedStep > 2) (viewState as any).step2 = true;
+          if (savedStep > 3) (viewState as any).step3 = true;
+
+          localStorage.setItem('event-write-view-state', JSON.stringify(viewState));
+
+          navigate(`/event/0/write/step1`);
         } else if (actionName === 'pressCancel') {
           handleNextPage();
         }
@@ -101,6 +111,8 @@ const EventWriteEntry = () => {
   };
 
   const handleNextPage = () => {
+    localStorage.removeItem('event-write-data');
+    localStorage.removeItem('event-write-view-state');
     tempSave.clear();
     navigate('/event/write/platform');
   };

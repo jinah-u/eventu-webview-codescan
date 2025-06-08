@@ -43,9 +43,14 @@ const EventWriteStep4 = () => {
   const navigate = useCustomNavigate();
   const pathParams = useParams();
   const tempSave = useTempSave(msgService);
-  // const [searchParams] = useSearchParams();
   const { logAnalyticsEvent } = usePostMessage(msgService);
-  const initValues = useMemo(() => (window as any).__eventuLocationState__ || {}, []);
+
+  const getInitialValues = () => {
+    const data = localStorage.getItem('event-write-data');
+    return data ? JSON.parse(data) : {};
+  };
+
+  const initValues = useMemo(getInitialValues, []);
 
   const { openConfirmRegister, openConfirmModify, openAlertError } = useDetailFormModal(msgService);
 
@@ -127,14 +132,9 @@ const EventWriteStep4 = () => {
       return onFormInvalid({ [fieldName]: fieldName });
     }
 
-    // TODO 수정
-    const state = isNew
-      ? ((window as any).__eventuLocationState__ as Event.WriteRenewal.EventWriteFormValues)
-      : (JSON.parse(
-          sessionStorage.getItem('modify-event-detail'),
-        ) as Event.WriteRenewal.EventWriteFormValues);
+    const state = getInitialValues();
 
-    const eventData = {
+    const eventData: Event.WriteRenewal.EventWriteFormValues = {
       eventApplyPlatformId: state.eventApplyPlatformId,
       eventHost: state.eventHost,
       isGuidelineChecked: state.isGuidelineChecked,
@@ -188,8 +188,6 @@ const EventWriteStep4 = () => {
             .catch(async ex => {
               openAlertError(ex.message);
             });
-      } else {
-        handleNextPage(eventId);
       }
     }
   };
@@ -197,7 +195,7 @@ const EventWriteStep4 = () => {
   const onFormInvalid = (invalidFields: unknown) => {
     const firstFieldName = Object.keys(
       invalidFields as object,
-    )[0] as keyof Event.WriteRenewal.EventWriteFormValues;
+    )[0] as keyof Event.WriteRenewal.EventWriteStep4;
     const firstField = document.getElementsByName(firstFieldName)[0];
     firstField && firstField.scrollIntoView({ block: 'center' });
   };
@@ -237,8 +235,9 @@ const EventWriteStep4 = () => {
   // 임시 저장
   useEffect(() => {
     const onReceiveTempSave = async () => {
+      const currentData = getInitialValues();
       const result = await tempSave.set({
-        ...initValues,
+        ...currentData,
         ...(curFormValues as Event.WriteRenewal.EventWriteStep4),
         step: 4,
       });
@@ -249,7 +248,7 @@ const EventWriteStep4 = () => {
       }
 
       if (result) {
-        localStorage.setItem('temp-save-flag', 'true');
+        localStorage.setItem('temp-save', JSON.stringify({ flag: true }));
         openToSnackbar('임시 저장이 완료되었어요');
       } else openToSnackbar('잠시 후 다시 시도해주세요');
 
@@ -263,7 +262,7 @@ const EventWriteStep4 = () => {
 
     window.addEventListener('temp-save', onReceiveTempSave);
     return () => window.removeEventListener('temp-save', onReceiveTempSave);
-  }, [curFormValues, tempSave, openToSnackbar]);
+  }, [curFormValues, tempSave, openToSnackbar, logAnalyticsEvent]);
 
   // useEffect(() => {
   //   const onKeyboardVisible = async (e: Event) => {

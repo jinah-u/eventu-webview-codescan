@@ -10,7 +10,7 @@ import {
   LabelWrap,
 } from '../event.write.style';
 import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, SubmitHandler } from 'react-hook-form';
 import EventUPhotoPicker from '../../../../components/forms/EventUPhotoPicker';
 import {
   detailFormDefaultValues as baseDefaultValues,
@@ -24,7 +24,7 @@ import { eventWriteStep1Schema } from '../schema';
 import useEventQuery from '../../../../queries/useEventQuery';
 import useImgCrop from '../../../../hooks/useImgCrop.hook';
 import { useEffect, useState, useMemo, useRef } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import useDetailFormModal from 'pages/event/renewalWrite/hook/useEventWriteModal';
 import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
 import urlIcon from 'assets/icons/ico-link.png';
@@ -35,9 +35,23 @@ import { usePostMessage } from 'hooks';
 
 const msgService = new PostMessageService();
 
+const urlToBlob = async (url: string): Promise<File> => {
+  const response = await fetch(url);
+  const blob = await response.blob();
+  return new File([blob], 'image.png', { type: blob.type });
+};
+
+// step 1에 해당하지 않는 필드들을 정의합니다.
+const step1Fields: (keyof Event.WriteRenewal.EventWriteFormValues)[] = [
+  'eventNm',
+  'eventApplyUrl',
+  'eventImageFile',
+  'eventImageFileId',
+  'eventThumbnailImageFileId',
+];
+
 const EventWriteStep1 = () => {
   const webviewNavigator = useNavigate();
-  const [searchParams] = useSearchParams();
   const navigate = useCustomNavigate();
   const { openCropBase64 } = useImgCrop(msgService);
   const { openConfirmOnBackPress } = useDetailFormModal(msgService);
@@ -47,12 +61,39 @@ const EventWriteStep1 = () => {
   const pathParams = useParams();
   const eventId = Number(pathParams.eventId) || 0;
   const isNew = eventId === 0;
-  const initValues = useMemo(
-    () => (window as any).__eventuLocationState__ ?? JSON.parse(searchParams.get('initValues')),
-    [isNew, searchParams],
-  );
 
-  console.log('@@EVENT_WRITE_STEP1 - initValues before check:', JSON.stringify(initValues));
+  const getInitialValues = () => {
+    const data = localStorage.getItem('event-write-data');
+    return data ? JSON.parse(data) : {};
+  };
+
+  const initValues = useMemo(getInitialValues, []);
+
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'event_view_write_step1' });
+
+    if (isNew) {
+      const currentData = getInitialValues();
+      const nextData: Partial<Event.WriteRenewal.EventWriteFormValues> = {};
+
+      step1Fields.forEach(field => {
+        if (currentData[field]) {
+          (nextData as any)[field] = currentData[field];
+        }
+      });
+      // platform, host, terms 정보는 유지
+      if (currentData.eventApplyPlatformId) {
+        nextData.eventApplyPlatformId = currentData.eventApplyPlatformId;
+      }
+      if (currentData.eventHost) {
+        nextData.eventHost = currentData.eventHost;
+      }
+      if (currentData.isGuidelineChecked) {
+        nextData.isGuidelineChecked = currentData.isGuidelineChecked;
+      }
+      localStorage.setItem('event-write-data', JSON.stringify(nextData));
+    }
+  }, [isNew]);
 
   const uploadImages = useEventQuery.useUploadEventImagesQuery();
   const { mutateAsync: checkUrlDuplication } = useEventQuery.useCheckUrlDuplicationQuery();
@@ -89,65 +130,73 @@ const EventWriteStep1 = () => {
     !!eventApplyUrlValue &&
     eventApplyUrlValue.trim().length >= 7;
 
-  const onFormValid = async (data: Event.WriteRenewal.EventWriteStep1) => {
+  const onFormValid: SubmitHandler<Event.WriteRenewal.EventWriteStep1> = async data => {
+    // URL 중복 검사
+    const isUrlDuplicated = await checkUrlDuplication({ url: data.eventApplyUrl, eventId });
+    if (isUrlDuplicated) {
+      setError('eventApplyUrl', { message: '이미 등록된 이벤트에요' });
+      return;
+    }
+
     try {
       let finalUrl = data.eventApplyUrl || '';
       if (finalUrl && !/^https?:\/\//i.test(finalUrl)) {
         finalUrl = `https://${finalUrl}`;
       }
+      let eventImageFileId: number | undefined;
+      let eventThumbnailImageFileId: number | undefined;
 
-      const result = await checkUrlDuplication({ url: finalUrl, eventId });
-      if (result) {
-        setError('eventApplyUrl', {
-          type: 'server',
-          message: '이미 해당 주소로 등록된 이벤트가 있어요',
-        });
-      } else {
-        const completeState = {
-          ...initValues,
-          ...data,
-          eventApplyUrl: finalUrl,
-        };
-
-        console.log('@@EVENT_WRITE_STEP1 - initValues in onFormValid:', JSON.stringify(initValues));
-        if (!isNew) {
-          const sessionState = sessionStorage.getItem('modify-event-detail');
-          const completeState = {
-            ...(sessionState ? JSON.parse(sessionState) : {}),
-            ...data,
-            eventApplyUrl: finalUrl,
-          };
-          sessionStorage.setItem('modify-event-detail', JSON.stringify(completeState));
-          sessionStorage.setItem(
-            'init-data',
-            JSON.stringify(JSON.parse(searchParams.get('initValues'))),
-          );
-          return webviewNavigator(`/event/${eventId}/modify/step2`);
-        }
-
-        const step1Animation = sessionStorage.getItem('step1-animation');
-        if (step1Animation || (initValues && initValues.step && initValues.step > 1)) {
-          const flag = localStorage.getItem('temp-save-flag');
-          if (flag) setShouldBlock(false);
-          navigate('/event/0/write/step2', { state: completeState });
-        } else {
-          // setShouldBlock(false);
-          sessionStorage.setItem('step1-animation', 'true');
-          msgService.postMessage({
-            type: 'show-animation',
-            payload: { url: '/event/0/write/step2', state: completeState },
-          });
-        }
+      // 이미지 파일이 있을 경우 업로드
+      if (data.eventImageFile) {
+        const file = await urlToBlob(data.eventImageFile);
+        const uploadResult: any = await uploadImages.mutateAsync([
+          { file, ...UPLOAD.MAIN },
+          { file, ...UPLOAD.THUMBNAIL },
+        ]);
+        eventImageFileId = uploadResult.find(
+          (result: any) => result.uploadType === UPLOAD.MAIN,
+        )?.eventImageFileId;
+        eventThumbnailImageFileId = uploadResult.find(
+          (result: any) => result.uploadType === UPLOAD.THUMBNAIL,
+        )?.eventImageFileId;
       }
-    } catch (ex: any) {
-      console.error('URL check failed:', ex);
-      setError('eventApplyUrl', { type: 'server', message: 'URL 확인 중 오류가 발생했습니다.' });
+      const currentData = getInitialValues();
+      const nextData = {
+        ...currentData,
+        ...data,
+        eventApplyUrl: finalUrl,
+        eventImageFileId,
+        eventThumbnailImageFileId,
+      };
+
+      // 이벤트 정보 저장
+      localStorage.setItem('event-write-data', JSON.stringify(nextData));
+
+      if (!isNew) {
+        // 수정 시 이벤트 상세 정보 저장
+        sessionStorage.setItem('modify-event-detail', JSON.stringify(nextData));
+        return webviewNavigator(`/event/${eventId}/modify/step2`);
+      }
+
+      const viewState = JSON.parse(localStorage.getItem('event-write-view-state') || '{}');
+      if (viewState.step1) {
+        // 임시저장이 돼 있을 경우에만 뒤로가기 방지 해제
+        const tempSave = JSON.parse(localStorage.getItem('temp-save') || '{}');
+        if (tempSave.flag) setShouldBlock(false);
+        navigate(`/event/0/write/step2`);
+      } else {
+        viewState.step1 = true;
+        localStorage.setItem('event-write-view-state', JSON.stringify(viewState));
+        msgService.postMessage({
+          type: 'show-animation',
+          payload: { url: '/event/0/write/step2' },
+        });
+      }
+    } catch (e) {
+      console.error(e);
+      openToSnackbar('오류가 발생했어요. 잠시 후 다시 시도해 주세요.');
     }
   };
-
-  useEffect(() => {
-    logAnalyticsEvent({ eventName: 'event_view_write_step1' });
-  }, []);
 
   useEffect(() => {
     setTimeout(() => {
@@ -181,9 +230,9 @@ const EventWriteStep1 = () => {
           setTimeout(() => navigate(-1), 100);
         }
       } else {
-        const flag = localStorage.getItem('temp-save-flag');
-        if (!shouldBlock || flag) {
-          localStorage.removeItem('temp-save-flag');
+        const tempSave = JSON.parse(localStorage.getItem('temp-save') || '{}');
+        if (!shouldBlock || tempSave.flag) {
+          localStorage.removeItem('temp-save');
           return;
         }
         msgService.postMessage({ type: 'dont-go-back', payload: null });
@@ -216,7 +265,7 @@ const EventWriteStep1 = () => {
       }
       !!result && setShouldBlock(false);
       if (!!result) {
-        localStorage.setItem('temp-save-flag', 'true');
+        localStorage.setItem('temp-save', JSON.stringify({ flag: true }));
         openToSnackbar('임시 저장이 완료되었어요');
       } else openToSnackbar('잠시 후 다시 시도해주세요');
 
