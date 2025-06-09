@@ -52,7 +52,10 @@ const Section2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Proos) => {
       return (
         <BlackBtn
           onClick={async () => {
-            await openPromo3ApplyInfo(Math.floor(unusedTicketCnt / 5));
+            await openPromo3ApplyInfo({
+              maxApplicationCountPerMember: promotionInfo.maxApplicationCountPerMember,
+              canWinningCount: Math.floor(unusedTicketCnt / 5),
+            });
             const { code, messages } = await applyPromotion();
             if (code === '000000') {
               logAnalyticsEvent({
