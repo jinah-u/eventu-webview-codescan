@@ -12,7 +12,8 @@ import { eventUColor } from '../../../constants/colors';
 import useEventQuery from 'queries/useEventQuery';
 import { usePostMessage } from 'hooks';
 import useWindowOpenNavigate from '../../../hooks/useWindowOpenNavigate.hook';
-import imgCoin from 'assets/images/pages/mypage/coin.png';
+// import imgCoin from 'assets/images/pages/mypage/coin.png';
+import EventHubBanner from 'components/banners/EventHubBanner';
 
 const Mypage = () => {
   const msgService = new PostMessageService();
@@ -93,7 +94,7 @@ const Mypage = () => {
 
   const goMemberClass = () => navigate('/mypage/member-class');
 
-  const goEventHubPage = () => navigate('/eventHub');
+  // const goEventHubPage = () => navigate('/eventHub');
 
   return (
     <S.Container ref={listRef}>
@@ -148,13 +149,14 @@ const Mypage = () => {
             <S.KeywordBtn chiptype="filled3" label="보러가기" onClick={goInterestBrandPrize} />
           </S.FavoriteBrandsSection>
         </S.ProfileCard>
-        <S.EventHubCard onClick={goEventHubPage}>
+        <EventHubBanner />
+        {/* <S.EventHubCard onClick={goEventHubPage}>
           <div>
             <S.EventHubTitle>이벤트U 모아보기</S.EventHubTitle>
             <S.EventHubDescription>추가 경품과 리워드를 받으세요!</S.EventHubDescription>
           </div>
           <img src={imgCoin} alt="" />
-        </S.EventHubCard>
+        </S.EventHubCard> */}
       </S.ProfileContainer>
       <MyEventTabs activeTab={activeTab} setActiveTab={setActiveTab} />
     </S.Container>
