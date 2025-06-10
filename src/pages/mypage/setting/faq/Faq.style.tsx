@@ -1,6 +1,7 @@
 import { styled } from '@mui/material';
 import { EventUBtn } from 'components';
-import { ReactComponent as Pen } from 'assets/icons/ico_pen.svg';
+// import { ReactComponent as Pen } from 'assets/icons/ico_pen.svg';
+import { FixedBottomContainer } from 'components/containers/FixedContainer';
 
 export const Title = styled('div')`
   display: flex;
@@ -23,7 +24,7 @@ export const TitleText = styled('span')(({ theme }) => ({
 }));
 
 export const Container = styled('div')`
-  padding-bottom: 1px;
+  // min-height: 100dvh;
 `;
 
 export const Content = styled('div')``;
@@ -43,8 +44,39 @@ export const QnaButton = styled(EventUBtn)(({ theme }) => ({
   },
 }));
 
-export const PenIcon = styled(Pen)(() => ({
-  width: 20,
-  height: 20,
-  display: 'block',
+// export const PenIcon = styled(Pen)(() => ({
+//   width: 20,
+//   height: 20,
+//   display: 'block',
+// }));
+
+export const QnaButtonContainer = styled(FixedBottomContainer)(({ theme }) => ({
+  border: 0,
+  textAlign: 'center',
+  backgroundColor: theme.palette.white.main,
+  borderTop: `1px solid ${theme.palette.black6.main}`,
+  gap: 4,
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
 }));
+
+export const EmptyContainer = styled('div')`
+  background-color: ${({ theme }) => theme.palette.black2.main};
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: calc(100vh - 95px);
+  // height: 100dvh;
+`;
+
+export const EmptyImage = styled('img')`
+  width: 70px;
+  height: 70px;
+  margin-bottom: 12px;
+`;
+
+export const FaqContainer = styled('div')`
+  margin-bottom: 75px;
+`;
