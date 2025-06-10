@@ -196,6 +196,12 @@ const EventWriteStep1 = () => {
 
   useEffect(() => {
     const onReceiveWannaGoBack = async () => {
+      const currentData = getInitialValues();
+      console.log('currentData : ', currentData);
+      localStorage.setItem(
+        'event-write-data',
+        JSON.stringify({ ...currentData, ...curFormValues }),
+      );
       if (!isNew) {
         if (!shouldBlock) return;
         msgService.postMessage({ type: 'dont-go-back', payload: null });
