@@ -3,7 +3,7 @@ import emptyProfile from 'assets/images/empty/empty_profile.png';
 import { useGetMemberProfile, useIsReportMember } from 'queries/useMemberQuery';
 import useEventQuery from 'queries/useEventQuery';
 import { useParams } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
 import { PostMessageService } from '../../../services';
@@ -12,6 +12,8 @@ import dayjs from 'dayjs';
 import noResultWriteSrc from '../../../assets/images/pages/mypage/no_result_write.png';
 import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 import { snackbarStore } from '../../../stores';
+import usePointQuery from '../../../queries/usePointQuery';
+import { InformationOfMemberClass } from '../../mypage/memberClass/MemberClass';
 
 const EventContentInfiniteScroll = styled(InfiniteScroll)`
   background-color: ${eventUColor.black2};
@@ -51,6 +53,12 @@ const AuthorProfile = () => {
   const isReport = useIsReportMember();
   const eventResults = useEventQuery.useMemberWriteEventListInfiniteQuery(memberId);
   // const { isLoading } = eventResults;
+
+  const { useGetInformationOfOtherMemberClass } = usePointQuery();
+  const { data: uc } = useGetInformationOfOtherMemberClass(memberId);
+  const [userClass, setUserClass] = useState<InformationOfMemberClass>(
+    new InformationOfMemberClass(0, []),
+  );
 
   const moveMemberReport = () => {
     isReport.mutateAsync(memberId).then(response => {
@@ -97,6 +105,14 @@ const AuthorProfile = () => {
     };
   }, []);
 
+  useEffect(() => {
+    if (uc) {
+      setUserClass(
+        new InformationOfMemberClass(uc.result.accumulatedPoint, uc.result.memberClasses),
+      );
+    }
+  }, [uc]);
+
   return (
     !isError && (
       <S.Container>
@@ -104,6 +120,21 @@ const AuthorProfile = () => {
           <S.ProfileRow>
             <S.ProfileImg src={emptyProfile} srcSet={data?.result?.profileImgUrl} />
             <S.ProfileName>{data?.result?.nickname}</S.ProfileName>
+          </S.ProfileRow>
+          <S.ProfileRow>
+            <S.ProfileRowItem>
+              <S.ProfileRowItemTitle>등록한 이벤트</S.ProfileRowItemTitle>
+              <S.ProfileRowItemValue>
+                {(eventResults.data?.pages[0]?.pagination?.total ?? 0).toLocaleString()}건
+              </S.ProfileRowItemValue>
+            </S.ProfileRowItem>
+            <S.Separator />
+            <S.ProfileRowItem>
+              <S.ProfileRowItemTitle>회원 등급</S.ProfileRowItemTitle>
+              <S.ProfileRowItemValue>
+                Lv.{userClass.getCurrentClass().memberClassCode}
+              </S.ProfileRowItemValue>
+            </S.ProfileRowItem>
           </S.ProfileRow>
         </S.ProfileContainer>
         <EventContentInfiniteScroll useInfiniteQueryResult={eventResults}>

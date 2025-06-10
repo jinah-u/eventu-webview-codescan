@@ -12,9 +12,10 @@ export const Container = styled('div')`
 `;
 
 export const ProfileContainer = styled('div')`
-  padding: 12px 16px;
+  padding: 20px;
   display: flex;
-  gap: 14px;
+  flex-direction: column;
+  gap: 16px;
   border-radius: 16px;
   box-shadow: 0 0 4px 0px rgba(0, 0, 0, 0.1);
   background-color: ${eventUColor.white};
@@ -102,4 +103,34 @@ export const SubTitle = styled('div')`
   font-weight: 700;
   line-height: 32px; /* 177.778% */
   margin-bottom: 12px;
+`;
+
+export const ProfileRowItem = styled('div')`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+`;
+
+export const ProfileRowItemTitle = styled('span')`
+  color: ${eventUColor.black60};
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 24px;
+`;
+
+export const ProfileRowItemValue = styled('span')`
+  color: ${eventUColor.black100};
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 32px;
+`;
+
+export const Separator = styled('div')`
+  width: 1px;
+  height: 30px;
+  margin: 0 20px;
+  background-color: ${eventUColor.black20};
 `;

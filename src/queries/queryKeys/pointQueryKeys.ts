@@ -15,6 +15,10 @@ const pointQueryKeys = createQueryKeys('points', {
     queryKey: ['point', 'getInformationOfMemberClass'],
     queryFn: async () => await api.getInformationOfMemberClass(),
   }),
+  getInformationOfOtherMemberClass: (memberId: number) => ({
+    queryKey: ['point', 'getInformationOfOtherMemberClass'],
+    queryFn: async () => await api.getInformationOfOtherMemberClass(memberId),
+  }),
   getCurrentHavePoint: () => ({
     queryKey: ['point', 'getCurrentHavePoint'],
     queryFn: async () => await api.getCurrentHavePoint(),
