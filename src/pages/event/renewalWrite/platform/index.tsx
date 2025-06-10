@@ -47,7 +47,7 @@ const EventWritePlatform = () => {
       eventApplyPlatformId: platformId,
     };
     localStorage.setItem('event-write-data', JSON.stringify(newData));
-    navigate(`/event/write/host`);
+    navigate(`/event/write/host/${platformId}`);
   };
 
   return (

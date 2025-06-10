@@ -148,7 +148,7 @@ const TruncatedText = styled(EventUTypography)`
 const MAX_KEYWORD_SELECTION = 5;
 const msgService = new PostMessageService();
 
-const step3Fields: (keyof Event.WriteRenewal.EventWriteStep3)[] = ['keywordList'];
+// const step3Fields: (keyof Event.WriteRenewal.EventWriteStep3)[] = ['keywordList'];
 
 const EventWriteStep3 = () => {
   const webviewNavigator = useNavigate();
@@ -196,38 +196,38 @@ const EventWriteStep3 = () => {
   useEffect(() => {
     logAnalyticsEvent({ eventName: 'event_view_write_step3' });
 
-    if (isNew) {
-      const currentData = getInitialValues();
-      const { keywordList, ...rest } = currentData;
-      const nextData: Partial<Event.WriteRenewal.EventWriteFormValues> = { ...(rest as any) };
-
-      if (keywordList) {
-        nextData.keywordList = keywordList;
-      }
-
-      const keysToPreserve = [
-        'eventApplyPlatformId',
-        'eventHost',
-        'isGuidelineChecked',
-        'eventNm',
-        'eventApplyUrl',
-        'eventImageFile',
-        'eventImageFileId',
-        'eventThumbnailImageFileId',
-        'eventApplyTypeId',
-        'eventDtRange',
-        'eventAnnouncementDt',
-        'keywordList',
-      ];
-
-      Object.keys(currentData).forEach(key => {
-        if (!keysToPreserve.includes(key as keyof Event.WriteRenewal.EventWriteFormValues)) {
-          delete (nextData as any)[key];
-        }
-      });
-
-      localStorage.setItem('event-write-data', JSON.stringify(nextData));
-    }
+    // if (isNew) {
+    //   const currentData = getInitialValues();
+    //   const { keywordList, ...rest } = currentData;
+    //   const nextData: Partial<Event.WriteRenewal.EventWriteFormValues> = { ...(rest as any) };
+    //
+    //   if (keywordList) {
+    //     nextData.keywordList = keywordList;
+    //   }
+    //
+    //   const keysToPreserve = [
+    //     'eventApplyPlatformId',
+    //     'eventHost',
+    //     'isGuidelineChecked',
+    //     'eventNm',
+    //     'eventApplyUrl',
+    //     'eventImageFile',
+    //     'eventImageFileId',
+    //     'eventThumbnailImageFileId',
+    //     'eventApplyTypeId',
+    //     'eventDtRange',
+    //     'eventAnnouncementDt',
+    //     'keywordList',
+    //   ];
+    //
+    //   Object.keys(currentData).forEach(key => {
+    //     if (!keysToPreserve.includes(key as keyof Event.WriteRenewal.EventWriteFormValues)) {
+    //       delete (nextData as any)[key];
+    //     }
+    //   });
+    //
+    //   localStorage.setItem('event-write-data', JSON.stringify(nextData));
+    // }
   }, [isNew]);
 
   const handleInputChange = (value: string) => {
@@ -321,16 +321,18 @@ const EventWriteStep3 = () => {
   };
 
   const handleNextPage = () => {
-    const currentData = getInitialValues();
     const nextData = {
-      ...currentData,
+      ...getInitialValues(),
       keywordList: selectedKeywords,
     };
+    console.log('nextData : ', nextData);
+
     localStorage.setItem('event-write-data', JSON.stringify(nextData));
 
     if (!isNew) {
-      setStorageData();
-      return webviewNavigator(`/event/${eventId}/modify/step4`);
+      // setStorageData();
+      // return webviewNavigator(`/event/${eventId}/modify/step4`);
+      return navigate(`/event/${eventId}/modify/step4`);
     }
 
     const viewState = JSON.parse(localStorage.getItem('event-write-view-state') || '{}');
@@ -440,39 +442,45 @@ const EventWriteStep3 = () => {
     }
   }, [isNew]);
 
-  useEffect(() => {
-    if (!isNew) {
-      const modifyEventDetail = sessionStorage.getItem('modify-event-detail');
-      if (modifyEventDetail) {
-        setSelectedKeywords(JSON.parse(modifyEventDetail).keywordList);
-      }
-    }
-  }, [isNew]);
+  // useEffect(() => {
+  //   if (!isNew) {
+  //     const modifyEventDetail = sessionStorage.getItem('modify-event-detail');
+  //     if (modifyEventDetail) {
+  //       setSelectedKeywords(JSON.parse(modifyEventDetail).keywordList);
+  //     }
+  //   }
+  // }, [isNew]);
 
   useEffect(() => {
     const onReceiveWannaGoBack = async () => {
-      if (!isNew) {
-        msgService.postMessage({ type: 'dont-go-back', payload: null });
-        setStorageData();
-        webviewNavigator(-1);
-      }
+      // if (!isNew) {
+      //   msgService.postMessage({ type: 'dont-go-back', payload: null });
+      //   setStorageData();
+      //   webviewNavigator(-1);
+      // } else if (isNew) {
+      const currentData = getInitialValues();
+      localStorage.setItem(
+        'event-write-data',
+        JSON.stringify({ ...currentData, keywordList: selectedKeywords }),
+      );
+      // }
     };
     window.addEventListener('wanna-go-back', onReceiveWannaGoBack);
     return () => window.removeEventListener('wanna-go-back', onReceiveWannaGoBack);
   }, [isNew, msgService, webviewNavigator, selectedKeywords]);
 
-  const setStorageData = () => {
-    const sessionState = sessionStorage.getItem('modify-event-detail');
-    if (sessionState) {
-      sessionStorage.setItem(
-        'modify-event-detail',
-        JSON.stringify({
-          ...JSON.parse(sessionState),
-          keywordList: selectedKeywords,
-        }),
-      );
-    }
-  };
+  // const setStorageData = () => {
+  //   const sessionState = sessionStorage.getItem('modify-event-detail');
+  //   if (sessionState) {
+  //     sessionStorage.setItem(
+  //       'modify-event-detail',
+  //       JSON.stringify({
+  //         ...JSON.parse(sessionState),
+  //         keywordList: selectedKeywords,
+  //       }),
+  //     );
+  //   }
+  // };
 
   const renderButton = () => {
     return isNew ? (
@@ -497,8 +505,9 @@ const EventWriteStep3 = () => {
           buttontype="primaryFilled2"
           fullWidth
           onClick={() => {
-            setStorageData();
-            webviewNavigator(-1);
+            // setStorageData();
+            // webviewNavigator(-1);
+            navigate(-1);
           }}>
           이전
         </EventUBtn>

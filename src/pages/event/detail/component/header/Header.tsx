@@ -11,7 +11,7 @@ import { Event } from 'types';
 import { useCustomNavigate } from '../../../../../hooks/useCustomNavigate';
 import useEventQuery from 'queries/useEventQuery';
 import { FixedTopContainer } from 'components/containers/FixedContainer';
-import { parserUtils } from '../../../../../utils';
+// import { parserUtils } from '../../../../../utils';
 
 const S = {
   BackIcon: styled(ArrowLeftIcon)(() => ({})),
@@ -69,9 +69,11 @@ const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
     } catch (ex: any) {
       return openToSnackbar(ex.message);
     }
+    localStorage.removeItem('event-write-data');
 
     const initValues = eventService.convertToFormValues(detail);
-    navigate(`/event/${detail.eventId}/modify/step1?initValues=${parserUtils.encode(initValues)}`);
+    localStorage.setItem('event-write-data', JSON.stringify(initValues));
+    navigate(`/event/${detail.eventId}/modify/step1`);
   };
 
   const handleClickReport = () => {

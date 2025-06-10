@@ -25,8 +25,8 @@ import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
 import styled from '@emotion/styled';
 import dayjs from 'dayjs';
 import { Box } from '@mui/material';
-import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useMemo } from 'react';
+import { useParams } from 'react-router-dom';
 import { useTempSave } from 'hooks/useTempSave.hook';
 import imgCoin from '../../../../assets/images/pages/event/img_coin.png';
 import icoClose from 'assets/icons/ico_close_circle.png';
@@ -55,14 +55,14 @@ const ItemWrapper = styled(Box)`
 const msgService = new PostMessageService();
 const channel = new BroadcastChannel('calendar-result');
 
-const step2Fields: (keyof Event.WriteRenewal.EventWriteStep2)[] = [
-  'eventApplyTypeId',
-  'eventDtRange',
-  'eventAnnouncementDt',
-];
+// const step2Fields: (keyof Event.WriteRenewal.EventWriteStep2)[] = [
+//   'eventApplyTypeId',
+//   'eventDtRange',
+//   'eventAnnouncementDt',
+// ];
 
 const EventWriteStep2 = () => {
-  const webviewNavigator = useNavigate();
+  // const webviewNavigator = useNavigate();
   const navigate = useCustomNavigate();
   const tempSave = useTempSave(msgService);
   const pathParams = useParams();
@@ -76,6 +76,7 @@ const EventWriteStep2 = () => {
 
   const getInitialValues = () => {
     const data = localStorage.getItem('event-write-data');
+    console.log('data :', data);
     return data ? JSON.parse(data) : {};
   };
 
@@ -84,26 +85,26 @@ const EventWriteStep2 = () => {
   useEffect(() => {
     logAnalyticsEvent({ eventName: 'event_view_write_step2' });
 
-    if (isNew) {
-      const currentData = getInitialValues();
-      const nextData: Partial<Event.WriteRenewal.EventWriteFormValues> = {
-        eventApplyPlatformId: currentData.eventApplyPlatformId,
-        eventHost: currentData.eventHost,
-        isGuidelineChecked: currentData.isGuidelineChecked,
-        eventNm: currentData.eventNm,
-        eventApplyUrl: currentData.eventApplyUrl,
-        eventImageFile: currentData.eventImageFile,
-        eventImageFileId: currentData.eventImageFileId,
-        eventThumbnailImageFileId: currentData.eventThumbnailImageFileId,
-      };
-
-      step2Fields.forEach(field => {
-        if (currentData[field]) {
-          (nextData as any)[field] = currentData[field];
-        }
-      });
-      localStorage.setItem('event-write-data', JSON.stringify(nextData));
-    }
+    // if (isNew) {
+    //   const currentData = getInitialValues();
+    //   const nextData: Partial<Event.WriteRenewal.EventWriteFormValues> = {
+    //     eventApplyPlatformId: currentData.eventApplyPlatformId,
+    //     eventHost: currentData.eventHost,
+    //     isGuidelineChecked: currentData.isGuidelineChecked,
+    //     eventNm: currentData.eventNm,
+    //     eventApplyUrl: currentData.eventApplyUrl,
+    //     eventImageFile: currentData.eventImageFile,
+    //     eventImageFileId: currentData.eventImageFileId,
+    //     eventThumbnailImageFileId: currentData.eventThumbnailImageFileId,
+    //   };
+    //
+    //   step2Fields.forEach(field => {
+    //     if (currentData[field]) {
+    //       (nextData as any)[field] = currentData[field];
+    //     }
+    //   });
+    //   localStorage.setItem('event-write-data', JSON.stringify(nextData));
+    // }
   }, [isNew]);
 
   const {
@@ -118,11 +119,12 @@ const EventWriteStep2 = () => {
     resolver: yupResolver(eventWriteStep2Schema),
     mode: 'onSubmit',
     defaultValues: {
-      eventDtRange: {
+      eventApplyTypeId: initValues.eventApplyTypeId,
+      eventDtRange: initValues.eventDtRange ?? {
         eventStartDt: dayjs().format('YYYY-MM-DD'),
         eventEndDt: dayjs().add(4, 'day').format('YYYY-MM-DD'),
       },
-      ...initValues,
+      eventAnnouncementDt: initValues.eventAnnouncementDt,
     },
   });
 
@@ -130,18 +132,21 @@ const EventWriteStep2 = () => {
   const eventApplyTypeId = watch('eventApplyTypeId');
 
   const onSubmit = (data: Event.WriteRenewal.EventWriteStep2) => {
-    const currentData = getInitialValues();
     const nextData = {
-      ...currentData,
+      ...getInitialValues(),
       ...data,
     };
+    console.log('data ', data);
+
+    console.log('nd ', nextData);
 
     // 이벤트 정보 저장
     localStorage.setItem('event-write-data', JSON.stringify(nextData));
 
     if (!isNew) {
-      setStorageData();
-      return webviewNavigator(`/event/${eventId}/modify/step3`);
+      // setStorageData();
+      // return webviewNavigator(`/event/${eventId}/modify/step3`);
+      return navigate(`/event/${eventId}/modify/step3`);
     }
 
     const viewState = JSON.parse(localStorage.getItem('event-write-view-state') || '{}');
@@ -226,37 +231,44 @@ const EventWriteStep2 = () => {
     return () => window.removeEventListener('temp-save', onReceiveTempSave);
   }, [curFormValues, tempSave, openToSnackbar, initValues, reset]);
 
-  useEffect(() => {
-    if (!isNew) {
-      const modifyEventDetail = sessionStorage.getItem('modify-event-detail');
-      if (modifyEventDetail) {
-        reset(JSON.parse(modifyEventDetail));
-      }
-    }
-  }, [isNew, reset]);
+  // useEffect(() => {
+  //   if (!isNew) {
+  //     const modifyEventDetail = sessionStorage.getItem('modify-event-detail');
+  //     if (modifyEventDetail) {
+  //       reset(JSON.parse(modifyEventDetail));
+  //     }
+  //   }
+  // }, [isNew, reset]);
 
   useEffect(() => {
     const onReceiveWannaGoBack = async () => {
-      if (!isNew) {
-        msgService.postMessage({ type: 'dont-go-back', payload: null });
-        setStorageData();
-        webviewNavigator(-1);
-      }
+      // if (!isNew) {
+      //   msgService.postMessage({ type: 'dont-go-back', payload: null });
+      //   setStorageData();
+      //   webviewNavigator(-1);
+      // } else if (isNew) {
+      const currentData = getInitialValues();
+      console.log('currentData : ', currentData);
+      localStorage.setItem(
+        'event-write-data',
+        JSON.stringify({ ...currentData, ...curFormValues }),
+      );
+      // }
     };
     window.addEventListener('wanna-go-back', onReceiveWannaGoBack);
     return () => window.removeEventListener('wanna-go-back', onReceiveWannaGoBack);
-  }, [isNew, msgService]);
+  }, [isNew, msgService, curFormValues]);
 
-  const setStorageData = () => {
-    const sessionState = sessionStorage.getItem('modify-event-detail');
-    const completeState = {
-      ...(sessionState ? JSON.parse(sessionState) : {}),
-      eventApplyTypeId: getValues('eventApplyTypeId'),
-      eventDtRange: getValues('eventDtRange'),
-      eventAnnouncementDt: getValues('eventAnnouncementDt'),
-    };
-    sessionStorage.setItem('modify-event-detail', JSON.stringify(completeState));
-  };
+  // const setStorageData = () => {
+  //   const sessionState = sessionStorage.getItem('modify-event-detail');
+  //   const completeState = {
+  //     ...(sessionState ? JSON.parse(sessionState) : {}),
+  //     eventApplyTypeId: getValues('eventApplyTypeId'),
+  //     eventDtRange: getValues('eventDtRange'),
+  //     eventAnnouncementDt: getValues('eventAnnouncementDt'),
+  //   };
+  //   sessionStorage.setItem('modify-event-detail', JSON.stringify(completeState));
+  // };
 
   const renderButton = () => {
     return isNew ? (
@@ -269,8 +281,9 @@ const EventWriteStep2 = () => {
           buttontype="primaryFilled2"
           fullWidth
           onClick={() => {
-            setStorageData();
-            webviewNavigator(-1);
+            // setStorageData();
+            // webviewNavigator(-1);
+            navigate(-1);
           }}>
           이전
         </EventUBtn>

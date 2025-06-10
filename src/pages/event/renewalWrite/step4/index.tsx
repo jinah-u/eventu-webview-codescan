@@ -3,7 +3,7 @@ import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { EventUBtn, EventUField, EventUInput, EventUTextarea } from '../../../../components';
 import { Event } from '../../../../types';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { detailFormDefaultValues as defaultValues } from '../../../../constants/eventWrite';
+// import { detailFormDefaultValues as defaultValues } from '../../../../constants/eventWrite';
 import { banWordApiSchema, eventWriteStep4Schema } from '../schema';
 import {
   ChipTextWrap,
@@ -12,7 +12,7 @@ import {
   StepProgressBar,
   TitleContainer,
 } from '../event.write.style';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import useDetailFormModal from '../hook/useEventWriteModal';
 import { PostMessageService } from '../../../../services';
 import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
@@ -39,7 +39,7 @@ const Lifter = styled('div')<{ extraHeight?: number }>`
 const msgService = new PostMessageService();
 
 const EventWriteStep4 = () => {
-  const webviewNavigator = useNavigate();
+  // const webviewNavigator = useNavigate();
   const navigate = useCustomNavigate();
   const pathParams = useParams();
   const tempSave = useTempSave(msgService);
@@ -63,12 +63,12 @@ const EventWriteStep4 = () => {
   const registerEvent = useEventQuery.useRegisterEventQuery();
   const modifyEvent = useEventQuery.useModifyEventQuery();
 
-  const { control, handleSubmit, watch, setError, clearErrors, trigger, reset, getValues } =
+  const { control, handleSubmit, watch, setError, clearErrors, trigger } =
     useForm<Event.WriteRenewal.EventWriteStep4>({
       resolver: yupResolver(eventWriteStep4Schema),
       mode: 'onSubmit',
       reValidateMode: 'onSubmit',
-      defaultValues: initValues ? { ...defaultValues, ...initValues } : { ...defaultValues },
+      defaultValues: initValues,
       shouldFocusError: false,
     });
 
@@ -162,6 +162,8 @@ const EventWriteStep4 = () => {
           .mutateAsync({ formValues: eventData })
           .then(async result => {
             await tempSave.clear();
+            localStorage.removeItem('event-write-view-state');
+            localStorage.removeItem('event-write-data');
             handleNextPage(result.eventId);
           })
           .catch(ex => {
@@ -187,6 +189,9 @@ const EventWriteStep4 = () => {
             })
             .catch(async ex => {
               openAlertError(ex.message);
+            })
+            .finally(() => {
+              localStorage.removeItem('event-write-data');
             });
       }
     }
@@ -276,34 +281,42 @@ const EventWriteStep4 = () => {
   //   };
   // }, []);
 
-  useEffect(() => {
-    const sessionState = sessionStorage.getItem('modify-event-detail');
-    if (sessionState) {
-      reset(JSON.parse(sessionState));
-    }
-  }, [isNew, reset]);
+  // useEffect(() => {
+  //   const sessionState = sessionStorage.getItem('modify-event-detail');
+  //   if (sessionState) {
+  //     reset(JSON.parse(sessionState));
+  //   }
+  // }, [isNew, reset]);
 
   useEffect(() => {
     const onReceiveWannaGoBack = async () => {
-      if (!isNew) {
-        msgService.postMessage({ type: 'dont-go-back', payload: null });
-        setStorageData();
-        webviewNavigator(-1);
-      }
+      // if (!isNew) {
+      //   msgService.postMessage({ type: 'dont-go-back', payload: null });
+      //   setStorageData();
+      //   webviewNavigator(-1);
+      // } else if (isNew) {
+      // msgService.postMessage({ type: 'dont-go-back', payload: null });
+      const currentData = getInitialValues();
+      console.log('curFormValues : ', curFormValues);
+      localStorage.setItem(
+        'event-write-data',
+        JSON.stringify({ ...currentData, ...curFormValues }),
+      );
+      // }
     };
     window.addEventListener('wanna-go-back', onReceiveWannaGoBack);
     return () => window.removeEventListener('wanna-go-back', onReceiveWannaGoBack);
-  }, [isNew, msgService]);
+  }, [isNew, msgService, curFormValues]);
 
-  const setStorageData = () => {
-    const sessionState = sessionStorage.getItem('modify-event-detail');
-    const completeState = {
-      ...(sessionState ? JSON.parse(sessionState) : {}),
-      eventHint: getValues('eventHint'),
-      eventContent: getValues('eventContent'),
-    };
-    sessionStorage.setItem('modify-event-detail', JSON.stringify(completeState));
-  };
+  // const setStorageData = () => {
+  //   const sessionState = sessionStorage.getItem('modify-event-detail');
+  //   const completeState = {
+  //     ...(sessionState ? JSON.parse(sessionState) : {}),
+  //     eventHint: getValues('eventHint'),
+  //     eventContent: getValues('eventContent'),
+  //   };
+  //   sessionStorage.setItem('modify-event-detail', JSON.stringify(completeState));
+  // };
 
   const renderButton = () => {
     return isNew ? (
@@ -316,8 +329,9 @@ const EventWriteStep4 = () => {
           buttontype="primaryFilled2"
           fullWidth
           onClick={() => {
-            setStorageData();
-            webviewNavigator(-1);
+            // setStorageData();
+            // webviewNavigator(-1);
+            navigate(-1);
           }}>
           이전
         </EventUBtn>

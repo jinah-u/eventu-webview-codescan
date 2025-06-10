@@ -24,7 +24,7 @@ import { eventWriteStep1Schema } from '../schema';
 import useEventQuery from '../../../../queries/useEventQuery';
 import useImgCrop from '../../../../hooks/useImgCrop.hook';
 import { useEffect, useState, useMemo, useRef } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import useDetailFormModal from 'pages/event/renewalWrite/hook/useEventWriteModal';
 import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
 import urlIcon from 'assets/icons/ico-link.png';
@@ -35,23 +35,8 @@ import { usePostMessage } from 'hooks';
 
 const msgService = new PostMessageService();
 
-const urlToBlob = async (url: string): Promise<File> => {
-  const response = await fetch(url);
-  const blob = await response.blob();
-  return new File([blob], 'image.png', { type: blob.type });
-};
-
-// step 1에 해당하지 않는 필드들을 정의합니다.
-const step1Fields: (keyof Event.WriteRenewal.EventWriteFormValues)[] = [
-  'eventNm',
-  'eventApplyUrl',
-  'eventImageFile',
-  'eventImageFileId',
-  'eventThumbnailImageFileId',
-];
-
 const EventWriteStep1 = () => {
-  const webviewNavigator = useNavigate();
+  // const webviewNavigator = useNavigate();
   const navigate = useCustomNavigate();
   const { openCropBase64 } = useImgCrop(msgService);
   const { openConfirmOnBackPress } = useDetailFormModal(msgService);
@@ -72,27 +57,27 @@ const EventWriteStep1 = () => {
   useEffect(() => {
     logAnalyticsEvent({ eventName: 'event_view_write_step1' });
 
-    if (isNew) {
-      const currentData = getInitialValues();
-      const nextData: Partial<Event.WriteRenewal.EventWriteFormValues> = {};
-
-      step1Fields.forEach(field => {
-        if (currentData[field]) {
-          (nextData as any)[field] = currentData[field];
-        }
-      });
-      // platform, host, terms 정보는 유지
-      if (currentData.eventApplyPlatformId) {
-        nextData.eventApplyPlatformId = currentData.eventApplyPlatformId;
-      }
-      if (currentData.eventHost) {
-        nextData.eventHost = currentData.eventHost;
-      }
-      if (currentData.isGuidelineChecked) {
-        nextData.isGuidelineChecked = currentData.isGuidelineChecked;
-      }
-      localStorage.setItem('event-write-data', JSON.stringify(nextData));
-    }
+    // if (isNew) {
+    //   const currentData = getInitialValues();
+    //   const nextData: Partial<Event.WriteRenewal.EventWriteFormValues> = {};
+    //
+    //   step1Fields.forEach(field => {
+    //     if (currentData[field]) {
+    //       (nextData as any)[field] = currentData[field];
+    //     }
+    //   });
+    //   // platform, host, terms 정보는 유지
+    //   if (currentData.eventApplyPlatformId) {
+    //     nextData.eventApplyPlatformId = currentData.eventApplyPlatformId;
+    //   }
+    //   if (currentData.eventHost) {
+    //     nextData.eventHost = currentData.eventHost;
+    //   }
+    //   if (currentData.isGuidelineChecked) {
+    //     nextData.isGuidelineChecked = currentData.isGuidelineChecked;
+    //   }
+    //   localStorage.setItem('event-write-data', JSON.stringify(nextData));
+    // }
   }, [isNew]);
 
   const uploadImages = useEventQuery.useUploadEventImagesQuery();
@@ -110,13 +95,18 @@ const EventWriteStep1 = () => {
     clearErrors,
     setError,
     trigger,
-    reset,
     formState: { isDirty },
   } = useForm<Event.WriteRenewal.EventWriteStep1>({
     mode: 'onSubmit',
     reValidateMode: 'onSubmit',
     shouldFocusError: true,
-    defaultValues: { ...initValues },
+    defaultValues: {
+      eventNm: initValues.eventNm,
+      eventApplyUrl: initValues.eventApplyUrl,
+      eventImageFile: initValues.eventImageFile,
+      eventImageFileId: initValues.eventImageFileId,
+      eventThumbnailImageFileId: initValues.eventThumbnailImageFileId,
+    },
     resolver: yupResolver(eventWriteStep1Schema),
   });
 
@@ -143,23 +133,8 @@ const EventWriteStep1 = () => {
       if (finalUrl && !/^https?:\/\//i.test(finalUrl)) {
         finalUrl = `https://${finalUrl}`;
       }
-      let eventImageFileId: number | undefined;
-      let eventThumbnailImageFileId: number | undefined;
+      const { eventImageFileId, eventThumbnailImageFileId } = curFormValues;
 
-      // 이미지 파일이 있을 경우 업로드
-      if (data.eventImageFile) {
-        const file = await urlToBlob(data.eventImageFile);
-        const uploadResult: any = await uploadImages.mutateAsync([
-          { file, ...UPLOAD.MAIN },
-          { file, ...UPLOAD.THUMBNAIL },
-        ]);
-        eventImageFileId = uploadResult.find(
-          (result: any) => result.uploadType === UPLOAD.MAIN,
-        )?.eventImageFileId;
-        eventThumbnailImageFileId = uploadResult.find(
-          (result: any) => result.uploadType === UPLOAD.THUMBNAIL,
-        )?.eventImageFileId;
-      }
       const currentData = getInitialValues();
       const nextData = {
         ...currentData,
@@ -174,8 +149,9 @@ const EventWriteStep1 = () => {
 
       if (!isNew) {
         // 수정 시 이벤트 상세 정보 저장
-        sessionStorage.setItem('modify-event-detail', JSON.stringify(nextData));
-        return webviewNavigator(`/event/${eventId}/modify/step2`);
+        // sessionStorage.setItem('modify-event-detail', JSON.stringify(nextData));
+        // return webviewNavigator(`/event/${eventId}/modify/step2`);
+        return navigate(`/event/${eventId}/modify/step2`);
       }
 
       const viewState = JSON.parse(localStorage.getItem('event-write-view-state') || '{}');
@@ -226,6 +202,7 @@ const EventWriteStep1 = () => {
         const isConfirm = await openConfirmOnBackPress(isNew);
         console.log('!isNew - isConfirm:', isConfirm);
         if (isConfirm) {
+          localStorage.removeItem('event-write-data');
           setShouldBlock(false);
           setTimeout(() => navigate(-1), 100);
         }
@@ -281,12 +258,12 @@ const EventWriteStep1 = () => {
     return () => window.removeEventListener('temp-save', onReceiveTempSave);
   }, [curFormValues, initValues, tempSave, openToSnackbar]);
 
-  useEffect(() => {
-    const modifyEventDetail = sessionStorage.getItem('modify-event-detail');
-    if (modifyEventDetail) {
-      reset(JSON.parse(modifyEventDetail));
-    }
-  }, [isNew, reset]);
+  // useEffect(() => {
+  //   const modifyEventDetail = sessionStorage.getItem('modify-event-detail');
+  //   if (modifyEventDetail) {
+  //     reset(JSON.parse(modifyEventDetail));
+  //   }
+  // }, [isNew, reset]);
 
   const renderButton = () => {
     return isNew ? (
