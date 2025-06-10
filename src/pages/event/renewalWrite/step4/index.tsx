@@ -172,7 +172,7 @@ const EventWriteStep4 = () => {
     }
     // 수정
     else {
-      const compareData = sessionStorage.getItem('init-data');
+      const compareData = localStorage.getItem('init-event-write-data');
       const compareDataObj = JSON.parse(compareData);
       msgService.postMessage({
         type: 'squeeze-page',

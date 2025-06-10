@@ -73,6 +73,7 @@ const EventDetailHeader = ({ eventDetail }: EventDetailHeaderProps) => {
 
     const initValues = eventService.convertToFormValues(detail);
     localStorage.setItem('event-write-data', JSON.stringify(initValues));
+    localStorage.setItem('init-event-write-data', JSON.stringify(initValues));
     navigate(`/event/${detail.eventId}/modify/step1`);
   };
 
