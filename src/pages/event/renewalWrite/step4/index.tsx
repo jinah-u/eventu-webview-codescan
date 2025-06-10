@@ -191,8 +191,11 @@ const EventWriteStep4 = () => {
               openAlertError(ex.message);
             })
             .finally(() => {
+              localStorage.removeItem('init-event-write-data');
               localStorage.removeItem('event-write-data');
             });
+      } else {
+        handleNextPage(eventId);
       }
     }
   };
