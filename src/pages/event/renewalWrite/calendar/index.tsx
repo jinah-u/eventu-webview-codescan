@@ -1111,6 +1111,7 @@ const FooterContainer = styled(FixedBottomContainer)`
   border: 0;
   // border-top: 1px solid ${({ theme }) => theme.palette.black6.main};
   box-shadow: 0 -3px 6px rgba(0, 0, 0, 0.08); /* y-offset과 blur 조절, 투명도 약간 조절 */
+  transform: translateZ(0); /* WebView 렌더링 이슈 해결 */
 `;
 
 const DateWrapper = styled('div')`

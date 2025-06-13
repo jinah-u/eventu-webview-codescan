@@ -77,28 +77,37 @@ const EventWriteEntry = () => {
   }, []);
 
   const handleEventWriteBtnClick = async () => {
-    localStorage.removeItem('temp-save-flag');
-    const tempSaveData = await tempSave.get();
-    if (tempSaveData) {
-      const eventApplyPlatform = applyPlatforms.find(
-        platform => platform.value === Number(tempSaveData.value.eventApplyPlatformId),
-      );
-      if (eventApplyPlatform?.label && tempSaveData.value.eventHost) {
-        const actionName = await openConfirmTempSave(
-          eventApplyPlatform.label,
-          tempSaveData.value.eventHost,
-        );
-        if (actionName === 'pressConfirm') {
-          const savedData = tempSaveData.value;
-          localStorage.setItem('event-write-data', JSON.stringify(savedData));
-          localStorage.setItem('event-write-view-state', JSON.stringify(savedData.step));
+    try {
+      localStorage.removeItem('temp-save-flag');
+      const tempSaveData = await tempSave.get();
+      console.log('tempSaveData : ', tempSaveData);
 
-          navigate(`/event/0/write/step1`);
-        } else if (actionName === 'pressCancel') {
+      if (tempSaveData) {
+        const eventApplyPlatform = applyPlatforms.find(
+          platform => platform.value === Number(tempSaveData.value.eventApplyPlatformId),
+        );
+        if (eventApplyPlatform?.label && tempSaveData.value.eventHost) {
+          const actionName = await openConfirmTempSave(
+            eventApplyPlatform.label,
+            tempSaveData.value.eventHost,
+          );
+          if (actionName === 'pressConfirm') {
+            const savedData = tempSaveData.value;
+            localStorage.setItem('event-write-data', JSON.stringify(savedData));
+            localStorage.setItem('event-write-view-state', JSON.stringify(savedData.step));
+
+            navigate(`/event/0/write/step1`);
+          } else if (actionName === 'pressCancel') {
+            handleNextPage();
+          }
+        } else {
           handleNextPage();
         }
+      } else {
+        handleNextPage();
       }
-    } else {
+    } catch (e) {
+      console.warn(e);
       handleNextPage();
     }
   };
