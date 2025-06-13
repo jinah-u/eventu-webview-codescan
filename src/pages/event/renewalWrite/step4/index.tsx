@@ -24,7 +24,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
 import { useTempSave } from 'hooks/useTempSave.hook';
 import useEventQuery from 'queries/useEventQuery';
-import { snackbarStore } from 'stores';
 import imgCoin from '../../../../assets/images/pages/event/img_coin.png';
 import { usePostMessage } from 'hooks';
 
@@ -54,7 +53,7 @@ const EventWriteStep4 = () => {
 
   const { openConfirmRegister, openConfirmModify, openAlertError } = useDetailFormModal(msgService);
 
-  const { openToSnackbar } = snackbarStore();
+  // const { openToSnackbar } = snackbarStore();
 
   const eventId = Number(pathParams.eventId) || 0;
   const isNew = eventId === 0;
@@ -224,7 +223,7 @@ const EventWriteStep4 = () => {
 
   useEffect(() => {
     logAnalyticsEvent({ eventName: 'event_view_write_step4' });
-  }, []);
+  }, [isNew]);
 
   useEffect(() => {
     if (isNew && window.Platform.os === 'ios') {
@@ -241,36 +240,36 @@ const EventWriteStep4 = () => {
   });
 
   // 임시 저장
-  useEffect(() => {
-    const onReceiveTempSave = async () => {
-      const currentData = getInitialValues();
-      const result = await tempSave.set({
-        ...currentData,
-        ...(curFormValues as Event.WriteRenewal.EventWriteStep4),
-        step: 4,
-      });
-
-      // 현재 포커스된 요소에서 포커스 아웃 처리
-      if (document.activeElement instanceof HTMLElement) {
-        (document.activeElement as HTMLElement).blur();
-      }
-
-      if (result) {
-        localStorage.setItem('temp-save', JSON.stringify({ flag: true }));
-        openToSnackbar('임시 저장이 완료되었어요');
-      } else openToSnackbar('잠시 후 다시 시도해주세요');
-
-      logAnalyticsEvent({
-        eventName: 'event_click_write_draftsave',
-        params: {
-          step: 'step4',
-        },
-      });
-    };
-
-    window.addEventListener('temp-save', onReceiveTempSave);
-    return () => window.removeEventListener('temp-save', onReceiveTempSave);
-  }, [curFormValues, tempSave, openToSnackbar, logAnalyticsEvent]);
+  // useEffect(() => {
+  //   const onReceiveTempSave = async () => {
+  //     const currentData = getInitialValues();
+  //     const result = await tempSave.set({
+  //       ...currentData,
+  //       ...(curFormValues as Event.WriteRenewal.EventWriteStep4),
+  //       step: 4,
+  //     });
+  //
+  //     // 현재 포커스된 요소에서 포커스 아웃 처리
+  //     if (document.activeElement instanceof HTMLElement) {
+  //       (document.activeElement as HTMLElement).blur();
+  //     }
+  //
+  //     if (result) {
+  //       localStorage.setItem('temp-save', JSON.stringify({ flag: true }));
+  //       openToSnackbar('임시 저장이 완료되었어요');
+  //     } else openToSnackbar('잠시 후 다시 시도해주세요');
+  //
+  //     logAnalyticsEvent({
+  //       eventName: 'event_click_write_draftsave',
+  //       params: {
+  //         step: 'step4',
+  //       },
+  //     });
+  //   };
+  //
+  //   window.addEventListener('temp-save', onReceiveTempSave);
+  //   return () => window.removeEventListener('temp-save', onReceiveTempSave);
+  // }, [curFormValues, tempSave, openToSnackbar, logAnalyticsEvent]);
 
   // useEffect(() => {
   //   const onKeyboardVisible = async (e: Event) => {

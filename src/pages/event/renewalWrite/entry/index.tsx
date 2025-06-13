@@ -91,14 +91,7 @@ const EventWriteEntry = () => {
         if (actionName === 'pressConfirm') {
           const savedData = tempSaveData.value;
           localStorage.setItem('event-write-data', JSON.stringify(savedData));
-
-          const savedStep = savedData.step || 1;
-          const viewState = {};
-          if (savedStep > 1) (viewState as any).step1 = true;
-          if (savedStep > 2) (viewState as any).step2 = true;
-          if (savedStep > 3) (viewState as any).step3 = true;
-
-          localStorage.setItem('event-write-view-state', JSON.stringify(viewState));
+          localStorage.setItem('event-write-view-state', JSON.stringify(savedData.step));
 
           navigate(`/event/0/write/step1`);
         } else if (actionName === 'pressCancel') {

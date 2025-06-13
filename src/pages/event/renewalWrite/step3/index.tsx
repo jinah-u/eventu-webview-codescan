@@ -19,7 +19,6 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import SearchInput from 'pages/event/renewalWrite/component/SearchInput';
 import SearchActiveList from '../component/SearchActiveList';
 import { BaseNameTag2 } from 'components/nameTag/BaseNameTag';
-import { useTempSave } from 'hooks/useTempSave.hook';
 import { useNavigate, useParams } from 'react-router-dom';
 import imgCoin from '../../../../assets/images/pages/event/img_coin.png';
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query';
@@ -154,7 +153,7 @@ const EventWriteStep3 = () => {
   const webviewNavigator = useNavigate();
   const navigate = useCustomNavigate();
   const pathParams = useParams();
-  const tempSave = useTempSave(msgService);
+  // const tempSave = useTempSave(msgService);
   const searchService = new SearchService();
 
   const { openToSnackbar } = snackbarStore();
@@ -192,43 +191,6 @@ const EventWriteStep3 = () => {
     mutationFn: (options: Search.SearchOptions): Promise<any> =>
       searchService.getSearchResults(options),
   });
-
-  useEffect(() => {
-    logAnalyticsEvent({ eventName: 'event_view_write_step3' });
-
-    // if (isNew) {
-    //   const currentData = getInitialValues();
-    //   const { keywordList, ...rest } = currentData;
-    //   const nextData: Partial<Event.WriteRenewal.EventWriteFormValues> = { ...(rest as any) };
-    //
-    //   if (keywordList) {
-    //     nextData.keywordList = keywordList;
-    //   }
-    //
-    //   const keysToPreserve = [
-    //     'eventApplyPlatformId',
-    //     'eventHost',
-    //     'isGuidelineChecked',
-    //     'eventNm',
-    //     'eventApplyUrl',
-    //     'eventImageFile',
-    //     'eventImageFileId',
-    //     'eventThumbnailImageFileId',
-    //     'eventApplyTypeId',
-    //     'eventDtRange',
-    //     'eventAnnouncementDt',
-    //     'keywordList',
-    //   ];
-    //
-    //   Object.keys(currentData).forEach(key => {
-    //     if (!keysToPreserve.includes(key as keyof Event.WriteRenewal.EventWriteFormValues)) {
-    //       delete (nextData as any)[key];
-    //     }
-    //   });
-    //
-    //   localStorage.setItem('event-write-data', JSON.stringify(nextData));
-    // }
-  }, [isNew]);
 
   const handleInputChange = (value: string) => {
     setInputText(value);
@@ -401,38 +363,38 @@ const EventWriteStep3 = () => {
   //   }
   // }, [isNew]);
 
-  useEffect(() => {
-    const onReceiveTempSave = async () => {
-      const currentData = getInitialValues();
-      const data = {
-        ...(currentData as Event.WriteRenewal.EventWriteFormValues),
-        keywordList: selectedKeywords,
-        step: (currentData.step ?? 0) > 3 ? currentData.step : 3,
-      };
-      const result = await tempSave.set(data);
-
-      if (document.activeElement instanceof HTMLElement) {
-        (document.activeElement as HTMLElement).blur();
-      }
-
-      if (!!result) {
-        localStorage.setItem('temp-save', JSON.stringify({ flag: true }));
-        openToSnackbar('임시 저장이 완료되었어요');
-      } else {
-        openToSnackbar('잠시 후 다시 시도해주세요');
-      }
-
-      logAnalyticsEvent({
-        eventName: 'event_click_write_draftsave',
-        params: {
-          step: 'step3',
-        },
-      });
-    };
-
-    window.addEventListener('temp-save', onReceiveTempSave);
-    return () => window.removeEventListener('temp-save', onReceiveTempSave);
-  }, [selectedKeywords, tempSave, openToSnackbar, logAnalyticsEvent]);
+  // useEffect(() => {
+  //   const onReceiveTempSave = async () => {
+  //     const currentData = getInitialValues();
+  //     const data = {
+  //       ...(currentData as Event.WriteRenewal.EventWriteFormValues),
+  //       keywordList: selectedKeywords,
+  //       step: (currentData.step ?? 0) > 3 ? currentData.step : 3,
+  //     };
+  //     const result = await tempSave.set(data);
+  //
+  //     if (document.activeElement instanceof HTMLElement) {
+  //       (document.activeElement as HTMLElement).blur();
+  //     }
+  //
+  //     if (!!result) {
+  //       localStorage.setItem('temp-save', JSON.stringify({ flag: true }));
+  //       openToSnackbar('임시 저장이 완료되었어요');
+  //     } else {
+  //       openToSnackbar('잠시 후 다시 시도해주세요');
+  //     }
+  //
+  //     logAnalyticsEvent({
+  //       eventName: 'event_click_write_draftsave',
+  //       params: {
+  //         step: 'step3',
+  //       },
+  //     });
+  //   };
+  //
+  //   window.addEventListener('temp-save', onReceiveTempSave);
+  //   return () => window.removeEventListener('temp-save', onReceiveTempSave);
+  // }, [selectedKeywords, tempSave, openToSnackbar, logAnalyticsEvent]);
 
   useEffect(() => {
     if (isNew) {
@@ -440,6 +402,10 @@ const EventWriteStep3 = () => {
         if (inputRef.current) inputRef.current.focus();
       }, 100);
     }
+  }, [isNew]);
+
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'event_view_write_step3' });
   }, [isNew]);
 
   // useEffect(() => {
