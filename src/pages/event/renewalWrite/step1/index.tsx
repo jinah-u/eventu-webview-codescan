@@ -124,7 +124,10 @@ const EventWriteStep1 = () => {
     // URL 중복 검사
     const isUrlDuplicated = await checkUrlDuplication({ url: data.eventApplyUrl, eventId });
     if (isUrlDuplicated) {
-      setError('eventApplyUrl', { message: '이미 등록된 이벤트에요' });
+      setError('eventApplyUrl', {
+        type: 'server',
+        message: '이미 해당 주소로 등록된 이벤트가 있어요',
+      });
       return;
     }
 
