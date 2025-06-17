@@ -171,31 +171,27 @@ const EventWriteStep4 = () => {
     }
     // 수정
     else {
-      const compareData = localStorage.getItem('init-event-write-data');
-      const compareDataObj = JSON.parse(compareData);
+      // const compareData = localStorage.getItem('init-event-write-data');
+      // const compareDataObj = JSON.parse(compareData);
       msgService.postMessage({
         type: 'squeeze-page',
         payload: { startUri: `/event/${eventId}`, endUri: `/event/${eventId}` },
       });
 
-      if (isObjectsDifferent(compareDataObj, eventData)) {
-        const isConfirm = await openConfirmModify();
-        isConfirm &&
-          modifyEvent
-            .mutateAsync({ eventId, formValues: eventData })
-            .then(async () => {
-              handleNextPage(eventId);
-            })
-            .catch(async ex => {
-              openAlertError(ex.message);
-            })
-            .finally(() => {
-              localStorage.removeItem('init-event-write-data');
-              localStorage.removeItem('event-write-data');
-            });
-      } else {
-        handleNextPage(eventId);
-      }
+      const isConfirm = await openConfirmModify();
+      isConfirm &&
+        modifyEvent
+          .mutateAsync({ eventId, formValues: eventData })
+          .then(async () => {
+            handleNextPage(eventId);
+          })
+          .catch(async ex => {
+            openAlertError(ex.message);
+          })
+          .finally(() => {
+            localStorage.removeItem('init-event-write-data');
+            localStorage.removeItem('event-write-data');
+          });
     }
   };
 
