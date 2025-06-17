@@ -128,18 +128,18 @@ const EventWriteStep2 = () => {
   };
 
   const handleDateRangeClick = () => {
+    (document.activeElement as HTMLElement)?.blur();
     const currentRange = getValues('eventDtRange') || { eventStartDt: '', eventEndDt: '' };
     const url = `/event/write/calendar?mode=range&start=${currentRange.eventStartDt || ''}&end=${currentRange.eventEndDt || ''}`;
-    const uniqueUrl = `${url}&_v=${Date.now()}`;
-    window.open(uniqueUrl);
+    window.open(url);
   };
 
   const handleAnnouncementDateClick = () => {
+    (document.activeElement as HTMLElement)?.blur();
     const currentAnnouncementDate =
       getValues('eventAnnouncementDt') || getValues('eventDtRange.eventEndDt');
     const url = `/event/write/calendar?mode=single&date=${currentAnnouncementDate}&end=${getValues('eventDtRange.eventEndDt')}`;
-    const uniqueUrl = `${url}&_v=${Date.now()}`;
-    window.open(uniqueUrl);
+    window.open(url);
   };
 
   useEffect(() => {
