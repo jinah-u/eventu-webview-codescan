@@ -178,10 +178,13 @@ const EventWriteStep1 = () => {
   };
 
   useEffect(() => {
+    if (!isNew) {
+      setShouldBlock(true);
+    }
     setTimeout(() => {
       if (window.Platform.os === 'ios' && isNew) eventNmInputRef.current.focus();
     }, 100);
-  }, []);
+  }, [isNew]);
 
   useObjectChangeObserver(curFormValues, ({ changedFieldName }) => {
     // 필드 변경 시 해당 필드의 에러 제거
@@ -200,19 +203,25 @@ const EventWriteStep1 = () => {
   useEffect(() => {
     const onReceiveWannaGoBack = async () => {
       const currentData = getInitialValues();
-      console.log('currentData : ', currentData);
       localStorage.setItem(
         'event-write-data',
         JSON.stringify({ ...currentData, ...curFormValues }),
       );
       if (!isNew) {
+        if (!shouldBlock) return;
         msgService.postMessage({ type: 'dont-go-back', payload: null });
         const isConfirm = await openConfirmOnBackPress(isNew);
-        console.log('!isNew - isConfirm:', isConfirm);
         if (isConfirm) {
-          localStorage.removeItem('event-write-data');
           setShouldBlock(false);
-          setTimeout(() => navigate(-1), 100);
+          localStorage.removeItem('event-write-data');
+          setTimeout(() => {
+            navigate(-1);
+          }, 100);
+          // msgService.postMessage({ type: 'close-page', payload: {} });
+          // msgService.postMessage({
+          //   type: 'squeeze-page',
+          //   payload: { startUri: `/event/${eventId}/modify/step1` },
+          // });
         }
       } else {
         // const tempSave = JSON.parse(localStorage.getItem('temp-save') || '{}');
