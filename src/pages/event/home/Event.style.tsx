@@ -5,11 +5,17 @@ import writeIconSrc from 'assets/images/list/write_idea.png';
 import eventuBoxIconSrc from 'assets/icons/ico_eventu_box.png';
 import { ReactComponent as FireSvg } from 'assets/icons/ico_fire_hd.svg';
 
+export const PageWrapper = styled('div')`
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+`;
+
 export const Container = styled('div')`
   padding: 12px 20px 120px;
   //height: calc(100vh - 180px);
   // min-height: 100dvh;
-  height: 100%;
+  flex: 1;
   background-color: #fafafa;
   display: flex;
   flex-direction: column;
