@@ -202,6 +202,7 @@ const EventWriteStep1 = () => {
 
   useEffect(() => {
     const onReceiveWannaGoBack = async () => {
+      (document.activeElement as HTMLElement)?.blur();
       const currentData = getInitialValues();
       localStorage.setItem(
         'event-write-data',
