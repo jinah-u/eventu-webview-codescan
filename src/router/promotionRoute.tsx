@@ -1,13 +1,14 @@
 import { CustomRouteObject } from './rootRouter';
-import Promotion1Page from 'pages/promotion/1';
-import Promotion2And3Page from 'pages/promotion/2and3';
+import EventWrite2506 from 'pages/promotion/eventWrite/2506';
+import MemberInvite2506 from 'pages/promotion/memberInvite/2506';
+import MemberInvite2507 from 'pages/promotion/memberInvite/2507';
 
 const promotionRoute: CustomRouteObject = {
   path: 'promotion',
   children: [
     {
       path: '1',
-      element: <Promotion1Page />,
+      element: <EventWrite2506 />,
       routeEvent: {
         path: '1',
         title: '',
@@ -19,7 +20,7 @@ const promotionRoute: CustomRouteObject = {
     },
     {
       path: '2and3',
-      element: <Promotion2And3Page />,
+      element: <MemberInvite2506 />,
       routeEvent: {
         path: '2and3',
         title: '',
@@ -31,9 +32,33 @@ const promotionRoute: CustomRouteObject = {
     },
     {
       path: '2and3/:cd',
-      element: <Promotion2And3Page />,
+      element: <MemberInvite2506 />,
       routeEvent: {
         path: '2and3/:cd',
+        title: '',
+        eventType: 'push',
+        direction: 'left',
+        isBottomTab: false,
+        isHeader: false,
+      },
+    },
+    {
+      path: 'memberInvite/2507',
+      element: <MemberInvite2507 />,
+      routeEvent: {
+        path: 'memberInvite/2507',
+        title: '',
+        eventType: 'push',
+        direction: 'left',
+        isBottomTab: false,
+        isHeader: false,
+      },
+    },
+    {
+      path: 'memberInvite/2507/:cd',
+      element: <MemberInvite2507 />,
+      routeEvent: {
+        path: 'memberInvite/2507/:cd',
         title: '',
         eventType: 'push',
         direction: 'left',

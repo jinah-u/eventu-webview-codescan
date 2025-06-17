@@ -30,3 +30,8 @@ export type ApplicationResponse = {
   promotionId: number;
   registerDtm: number;
 };
+
+export type ApplicationCountResponse = {
+  promotionId: number;
+  applicationCount: number;
+};
