@@ -173,7 +173,17 @@ const useModal = (service: PostMessageService) => {
         btns: [{ title: '확인', btnType: 'primaryFilled' }],
       });
 
-      return result === 'pressConfirm';
+      /**
+       * openAlert에서 pressConfirm 돌아오지 않는 경우가 없을 것처럼 예상되지만,
+       * postMessage의 messageStore 관련한 state 관리 버그 때문에(예상), result 없이 promise가 resolve되는 현상 있음.
+       *
+       * 예상치 못하게 promise가 resolve 되는 경우 다시 await 걸 수 있도록 재귀 호출. (임시방편 처리)
+       */
+      if (result === 'pressConfirm') {
+        return true;
+      } else {
+        return await openExpiredContent();
+      }
     } else {
       window.alert('만료된 콘텐츠는 열람이 불가합니다.');
       return true;
