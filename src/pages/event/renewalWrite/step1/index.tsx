@@ -206,7 +206,6 @@ const EventWriteStep1 = () => {
         JSON.stringify({ ...currentData, ...curFormValues }),
       );
       if (!isNew) {
-        if (!shouldBlock) return;
         msgService.postMessage({ type: 'dont-go-back', payload: null });
         const isConfirm = await openConfirmOnBackPress(isNew);
         console.log('!isNew - isConfirm:', isConfirm);
