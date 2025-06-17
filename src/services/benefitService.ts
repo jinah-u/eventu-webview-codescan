@@ -72,7 +72,9 @@ class BenefitService extends Api {
     if (response.code === '000000') {
       return response.result;
     } else {
-      throw new Error(response.messages.join(', '));
+      throw new Error(response.messages.join(', '), {
+        cause: { result: response.result, code: response.code },
+      });
     }
   };
 
