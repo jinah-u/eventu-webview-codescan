@@ -10,7 +10,6 @@ import { FixedBottomContainer } from '../../../../components/containers/FixedCon
 import imgEventBg from 'assets/images/pages/event/img_event_bg.png';
 import { PostMessageService } from 'services';
 import { usePostMessage } from 'hooks';
-import { useSearchParams } from 'react-router-dom';
 
 const DescriptionContainer = styled('div')`
   padding: 0 20px;
@@ -66,7 +65,6 @@ const EventWriteTerms = () => {
   const { logAnalyticsEvent } = usePostMessage(msgService);
   const navigate = useCustomNavigate();
   const { openNavigate } = useWindowOpenNavigate();
-  const [searchParams] = useSearchParams();
 
   const [isChecked, setIsChecked] = useState<boolean>(false); // useState 사용
 
@@ -75,9 +73,13 @@ const EventWriteTerms = () => {
   }, []);
 
   const handleNextPage = () => {
-    navigate(`/event/0/write/step1?initValues=${searchParams.get('initValues')}`, {
-      state: { ...(window as any).__eventuLocationState__, isGuidelineChecked: isChecked },
-    });
+    const currentData = JSON.parse(localStorage.getItem('event-write-data') || '{}');
+    const newData = {
+      ...currentData,
+      isGuidelineChecked: isChecked,
+    };
+    localStorage.setItem('event-write-data', JSON.stringify(newData));
+    navigate(`/event/0/write/step1`);
   };
 
   const handleNextButtonClick = () => {

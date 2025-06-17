@@ -62,9 +62,18 @@ const useDetailFormModal = (service: PostMessageService) => {
     if (isNew) {
       if (service.isWebView) {
         const result = await openConfirm({
-          title: [{ content: '잠깐! 입력 중인 내용이 있어요' }],
+          title: [{ content: '잠깐만요! 입력 중인 내용이 있어요' }],
           description: [
-            { content: '임시 저장하지 않고 화면을 벗어나면\n지금까지 입력한 내용이 사라져요' },
+            {
+              content:
+                '지금 나가면 이벤트 등록이 중단되고,\n다른 사람이 먼저 등록할 수 있어요.\n정말 나가시겠어요?',
+            },
+            {
+              content: '*입력 내용은 자동 임시저장됩니다.',
+              highlightWord: '자동 임시저장',
+              highlightColor: eventUColor.red50,
+              color: eventUColor.red50,
+            },
           ],
           btns: [
             { title: '머무르기', btnType: 'primaryOutline' },
@@ -74,7 +83,9 @@ const useDetailFormModal = (service: PostMessageService) => {
 
         return result === 'pressConfirm';
       } else {
-        return window.confirm('임시 저장하지 않고 화면을 벗어나면 지금까지 작성한 내용이 사라져요');
+        return window.confirm(
+          '지금 나가면 이벤트 등록이 중단되고, 다른 사람이 먼저 등록할 수 있어요. 정말 나가시겠어요?',
+        );
       }
     }
     // 수정

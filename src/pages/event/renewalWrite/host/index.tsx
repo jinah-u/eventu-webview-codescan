@@ -5,7 +5,6 @@ import EventUInput from '../../../../components/forms/EventUInput';
 import { parserUtils } from '../../../../utils';
 import { Keyword } from '../../../../types';
 import { eventStore } from '../../../../stores';
-import { useParams } from 'react-router-dom';
 import { Box, CircularProgress } from '@mui/material';
 import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
 import useEventQuery from '../../../../queries/useEventQuery';
@@ -171,62 +170,47 @@ const HostEventItem = ({
 const EventWriteHost = () => {
   const msgService = new PostMessageService();
   const navigate = useCustomNavigate();
-  const pathParams = useParams();
   const { applyPlatforms } = eventStore();
   const { logAnalyticsEvent } = usePostMessage(msgService);
 
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLInputElement>();
 
   const [searchText, setSearchText] = useState<string>('');
   const [eventHostInput, setEventHostInput] = useState<string>('');
   const [queryEnabled, setQueryEnabled] = useState<boolean>(false);
   const [searchPerformed, setSearchPerformed] = useState<boolean>(false);
+  const [eventWriteData, setEventWriteData] = useState<any>({});
+  const [selectedPlatform, setSelectedPlatform] = useState<any>({});
 
   const eventList = useEventQuery.useEventListByHostInfiniteQuery(searchText, queryEnabled);
 
   useEffect(() => {
+    const storedData = JSON.parse(localStorage.getItem('event-write-data') || '{}');
+    console.log('storedData : ', storedData);
+    setEventWriteData(storedData);
+    setSelectedPlatform(
+      applyPlatforms.find(platform => platform.value === Number(storedData?.eventApplyPlatformId)),
+    );
     logAnalyticsEvent({ eventName: 'event_view_write_organizer' });
   }, []);
 
-  // useEffect(() => {
-  //   setTimeout(() => {
-  //     inputRef.current?.focus();
-  //     inputRef.current.click();
-  //   }, 100);
-  // }, []);
-
   useEffect(() => {
-    // if (inputRef.current && msgService.platform.os === 'android') {
-    //   try {
-    //     msgService.postMessage({
-    //       type: 'keyboard-visible',
-    //       payload: { type: 'show' },
-    //     });
-    //   } catch (e: any) {
-    //     console.error('Error getting event list', e);
-    //   } finally {
-    //     inputRef.current.focus();
-    //     inputRef.current.click();
-    //   }
-    // } else {
     setTimeout(() => {
       inputRef.current?.focus();
     }, 100);
-    // }
   }, []);
 
-  const selectedPlatform = applyPlatforms.find(
-    platform => platform.value === Number(pathParams.platformId),
-  );
+  // const selectedPlatform = applyPlatforms.find(
+  //   platform => platform.value === Number(eventWriteData?.eventApplyPlatformId),
+  // );
 
   const handleNextPage = () => {
-    const initValues = {
-      eventApplyPlatformId: pathParams.platformId,
+    const newData = {
+      ...eventWriteData,
       eventHost: searchText,
     };
-    navigate(`/event/write/terms?initValues=${parserUtils.encode(initValues)}`, {
-      state: { eventApplyPlatformId: pathParams.platformId, eventHost: searchText },
-    });
+    localStorage.setItem('event-write-data', JSON.stringify(newData));
+    navigate(`/event/write/terms`);
   };
 
   const handleEventSearchByHost = () => {
@@ -287,9 +271,9 @@ const EventWriteHost = () => {
     <PageContainer style={{ minHeight: '100dvh' }}>
       <TitleContainer>
         <ChipTextWrap>
-          <img src={selectedPlatform.colorIconUrl} alt="" style={{ width: '24px' }} />
+          <img src={selectedPlatform?.colorIconUrl} alt="" style={{ width: '24px' }} />
           <EventUTypography typographyKey="subHeadingB" colorKey="brand50">
-            {selectedPlatform.label}
+            {selectedPlatform?.label}
           </EventUTypography>
         </ChipTextWrap>
         <EventUTypography typographyKey="subHeadingB">이벤트를 진행하는</EventUTypography>

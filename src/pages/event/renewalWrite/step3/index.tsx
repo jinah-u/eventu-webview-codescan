@@ -10,7 +10,7 @@ import { EventUBtn, EventUCheckbox } from '../../../../components';
 import EventUChip from '../../../../components/chips/EventUChip';
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { styled } from '@mui/material';
-import { Keyword, Search } from '../../../../types';
+import { Keyword, Search, Event } from 'types';
 import { useDebounce } from 'use-debounce';
 import { snackbarStore } from '../../../../stores';
 import { Box, CircularProgress } from '@mui/material';
@@ -19,7 +19,6 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import SearchInput from 'pages/event/renewalWrite/component/SearchInput';
 import SearchActiveList from '../component/SearchActiveList';
 import { BaseNameTag2 } from 'components/nameTag/BaseNameTag';
-import { useTempSave } from 'hooks/useTempSave.hook';
 import { useNavigate, useParams } from 'react-router-dom';
 import imgCoin from '../../../../assets/images/pages/event/img_coin.png';
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query';
@@ -148,26 +147,29 @@ const TruncatedText = styled(EventUTypography)`
 const MAX_KEYWORD_SELECTION = 5;
 const msgService = new PostMessageService();
 
+// const step3Fields: (keyof Event.WriteRenewal.EventWriteStep3)[] = ['keywordList'];
+
 const EventWriteStep3 = () => {
   const webviewNavigator = useNavigate();
   const navigate = useCustomNavigate();
   const pathParams = useParams();
-  const initValues = useMemo(() => (window as any).__eventuLocationState__ || {}, []);
-  const tempSave = useTempSave(msgService);
-  // const [searchParams] = useSearchParams();
+  // const tempSave = useTempSave(msgService);
   const searchService = new SearchService();
-
-  const { mutateAsync: searchSuggestionsMutate, isPending: isSuggestionLoading } = useMutation<
-    any,
-    unknown,
-    Search.SearchOptions
-  >({
-    mutationFn: (options: Search.SearchOptions): Promise<any> =>
-      searchService.getSearchResults(options),
-  });
 
   const { openToSnackbar } = snackbarStore();
   const { logAnalyticsEvent } = usePostMessage(msgService);
+
+  const eventId = Number(pathParams.eventId) || 0;
+  const isNew = eventId === 0;
+
+  const getInitialValues = (): Partial<Event.WriteRenewal.EventWriteFormValues> & {
+    step?: number;
+  } => {
+    const data = localStorage.getItem('event-write-data');
+    return data ? JSON.parse(data) : { keywordList: [] };
+  };
+
+  const initValues = useMemo(getInitialValues, []);
 
   const [inputText, setInputText] = useState('');
   const [debouncedInputText] = useDebounce(inputText, 300);
@@ -177,12 +179,18 @@ const EventWriteStep3 = () => {
   const [searchWord, setSearchWord] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);
   const [selectedKeywords, setSelectedKeywords] = useState<Keyword.Keyword[]>(
-    initValues.keywordList || initValues.keyword?.keywordList || [],
+    initValues.keywordList || [],
   );
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const eventId = Number(pathParams.eventId) || 0;
-  const isNew = eventId === 0;
+  const { mutateAsync: searchSuggestionsMutate, isPending: isSuggestionLoading } = useMutation<
+    any,
+    unknown,
+    Search.SearchOptions
+  >({
+    mutationFn: (options: Search.SearchOptions): Promise<any> =>
+      searchService.getSearchResults(options),
+  });
 
   const handleInputChange = (value: string) => {
     setInputText(value);
@@ -275,27 +283,29 @@ const EventWriteStep3 = () => {
   };
 
   const handleNextPage = () => {
-    const step3Animation = sessionStorage.getItem('step3-animation');
+    const nextData = {
+      ...getInitialValues(),
+      keywordList: selectedKeywords,
+    };
+    console.log('nextData : ', nextData);
+
+    localStorage.setItem('event-write-data', JSON.stringify(nextData));
+
     if (!isNew) {
-      setStorageData();
-      return webviewNavigator(`/event/${eventId}/modify/step4`);
+      // setStorageData();
+      // return webviewNavigator(`/event/${eventId}/modify/step4`);
+      return navigate(`/event/${eventId}/modify/step4`);
     }
 
-    if (step3Animation || initValues.step > 3) {
-      navigate('/event/0/write/step4', {
-        state: { ...(window as any).__eventuLocationState__, keywordList: selectedKeywords },
-      });
+    const viewState = JSON.parse(localStorage.getItem('event-write-view-state') || '{}');
+    if (viewState.step3) {
+      navigate('/event/0/write/step4');
     } else {
-      sessionStorage.setItem('step3-animation', 'true');
+      viewState.step3 = true;
+      localStorage.setItem('event-write-view-state', JSON.stringify(viewState));
       msgService.postMessage({
         type: 'show-animation',
-        payload: {
-          url: '/event/0/write/step4',
-          state: {
-            ...(window as any).__eventuLocationState__,
-            keywordList: selectedKeywords,
-          },
-        },
+        payload: { url: '/event/0/write/step4' },
       });
     }
   };
@@ -306,10 +316,6 @@ const EventWriteStep3 = () => {
     setShowSuggestions(false);
     if (inputRef.current) inputRef.current.blur();
   };
-
-  useEffect(() => {
-    logAnalyticsEvent({ eventName: 'event_view_write_step3' });
-  }, []);
 
   useEffect(() => {
     const trimmedDebouncedInput = debouncedInputText.trim();
@@ -352,63 +358,43 @@ const EventWriteStep3 = () => {
   }, [debouncedInputText, searchSuggestionsMutate, showSuggestions]);
 
   // useEffect(() => {
-  //   console.log('useEffect debouncedInputText', debouncedInputText);
-  //   console.log('useEffect searchWord', searchWord);
-  //   if (searchWord.trim().length > 0 && !showSuggestions) {
-  //     // keywordSearchResults.refetch();
+  //   if (isNew && (window as any).__eventuLocationState__.keywordList?.length > 0) {
+  //     setSelectedKeywords((window as any).__eventuLocationState__.keywordList);
   //   }
-  // }, [searchWord, showSuggestions, keywordSearchResults]);
+  // }, [isNew]);
 
-  useEffect(() => {
-    if (isNew && (window as any).__eventuLocationState__.keywordList?.length > 0) {
-      setSelectedKeywords((window as any).__eventuLocationState__.keywordList);
-    }
-
-    // const handleClickOutside = (event: MouseEvent) => {
-    //   if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-    //     setShowSuggestions(false);
-    //   }
-    // };
-    //
-    // document.addEventListener('mousedown', handleClickOutside);
-    // return () => {
-    //   document.removeEventListener('mousedown', handleClickOutside);
-    // };
-  }, [isNew]);
-
-  useEffect(() => {
-    const onReceiveTempSave = async () => {
-      delete initValues.keyword;
-      const data = {
-        ...initValues,
-        keyword: selectedKeywords as Keyword.Keyword[],
-        step: initValues.step > 3 ? initValues.step : 3,
-      };
-      const result = await tempSave.set(data);
-      (window as any).__eventuLocationState__.keyword = selectedKeywords;
-
-      if (document.activeElement instanceof HTMLElement) {
-        (document.activeElement as HTMLElement).blur();
-      }
-
-      if (!!result) {
-        localStorage.setItem('temp-save-flag', 'true');
-        openToSnackbar('임시 저장이 완료되었어요');
-      } else {
-        openToSnackbar('잠시 후 다시 시도해주세요');
-      }
-
-      logAnalyticsEvent({
-        eventName: 'event_click_write_draftsave',
-        params: {
-          step: 'step3',
-        },
-      });
-    };
-
-    window.addEventListener('temp-save', onReceiveTempSave);
-    return () => window.removeEventListener('temp-save', onReceiveTempSave);
-  }, [selectedKeywords, tempSave, openToSnackbar, initValues]);
+  // useEffect(() => {
+  //   const onReceiveTempSave = async () => {
+  //     const currentData = getInitialValues();
+  //     const data = {
+  //       ...(currentData as Event.WriteRenewal.EventWriteFormValues),
+  //       keywordList: selectedKeywords,
+  //       step: (currentData.step ?? 0) > 3 ? currentData.step : 3,
+  //     };
+  //     const result = await tempSave.set(data);
+  //
+  //     if (document.activeElement instanceof HTMLElement) {
+  //       (document.activeElement as HTMLElement).blur();
+  //     }
+  //
+  //     if (!!result) {
+  //       localStorage.setItem('temp-save', JSON.stringify({ flag: true }));
+  //       openToSnackbar('임시 저장이 완료되었어요');
+  //     } else {
+  //       openToSnackbar('잠시 후 다시 시도해주세요');
+  //     }
+  //
+  //     logAnalyticsEvent({
+  //       eventName: 'event_click_write_draftsave',
+  //       params: {
+  //         step: 'step3',
+  //       },
+  //     });
+  //   };
+  //
+  //   window.addEventListener('temp-save', onReceiveTempSave);
+  //   return () => window.removeEventListener('temp-save', onReceiveTempSave);
+  // }, [selectedKeywords, tempSave, openToSnackbar, logAnalyticsEvent]);
 
   useEffect(() => {
     if (isNew) {
@@ -419,38 +405,48 @@ const EventWriteStep3 = () => {
   }, [isNew]);
 
   useEffect(() => {
-    if (!isNew) {
-      const modifyEventDetail = sessionStorage.getItem('modify-event-detail');
-      if (modifyEventDetail) {
-        setSelectedKeywords(JSON.parse(modifyEventDetail).keywordList);
-      }
-    }
+    logAnalyticsEvent({ eventName: 'event_view_write_step3' });
   }, [isNew]);
+
+  // useEffect(() => {
+  //   if (!isNew) {
+  //     const modifyEventDetail = sessionStorage.getItem('modify-event-detail');
+  //     if (modifyEventDetail) {
+  //       setSelectedKeywords(JSON.parse(modifyEventDetail).keywordList);
+  //     }
+  //   }
+  // }, [isNew]);
 
   useEffect(() => {
     const onReceiveWannaGoBack = async () => {
-      if (!isNew) {
-        msgService.postMessage({ type: 'dont-go-back', payload: null });
-        setStorageData();
-        webviewNavigator(-1);
-      }
+      // if (!isNew) {
+      //   msgService.postMessage({ type: 'dont-go-back', payload: null });
+      //   setStorageData();
+      //   webviewNavigator(-1);
+      // } else if (isNew) {
+      const currentData = getInitialValues();
+      localStorage.setItem(
+        'event-write-data',
+        JSON.stringify({ ...currentData, keywordList: selectedKeywords }),
+      );
+      // }
     };
     window.addEventListener('wanna-go-back', onReceiveWannaGoBack);
     return () => window.removeEventListener('wanna-go-back', onReceiveWannaGoBack);
   }, [isNew, msgService, webviewNavigator, selectedKeywords]);
 
-  const setStorageData = () => {
-    const sessionState = sessionStorage.getItem('modify-event-detail');
-    if (sessionState) {
-      sessionStorage.setItem(
-        'modify-event-detail',
-        JSON.stringify({
-          ...JSON.parse(sessionState),
-          keywordList: selectedKeywords,
-        }),
-      );
-    }
-  };
+  // const setStorageData = () => {
+  //   const sessionState = sessionStorage.getItem('modify-event-detail');
+  //   if (sessionState) {
+  //     sessionStorage.setItem(
+  //       'modify-event-detail',
+  //       JSON.stringify({
+  //         ...JSON.parse(sessionState),
+  //         keywordList: selectedKeywords,
+  //       }),
+  //     );
+  //   }
+  // };
 
   const renderButton = () => {
     return isNew ? (
@@ -475,8 +471,9 @@ const EventWriteStep3 = () => {
           buttontype="primaryFilled2"
           fullWidth
           onClick={() => {
-            setStorageData();
-            webviewNavigator(-1);
+            // setStorageData();
+            // webviewNavigator(-1);
+            navigate(-1);
           }}>
           이전
         </EventUBtn>

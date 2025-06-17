@@ -3,7 +3,7 @@ import { Controller, SubmitHandler, useForm } from 'react-hook-form';
 import { EventUBtn, EventUField, EventUInput, EventUTextarea } from '../../../../components';
 import { Event } from '../../../../types';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { detailFormDefaultValues as defaultValues } from '../../../../constants/eventWrite';
+// import { detailFormDefaultValues as defaultValues } from '../../../../constants/eventWrite';
 import { banWordApiSchema, eventWriteStep4Schema } from '../schema';
 import {
   ChipTextWrap,
@@ -12,7 +12,7 @@ import {
   StepProgressBar,
   TitleContainer,
 } from '../event.write.style';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import useDetailFormModal from '../hook/useEventWriteModal';
 import { PostMessageService } from '../../../../services';
 import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
@@ -24,7 +24,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
 import { useTempSave } from 'hooks/useTempSave.hook';
 import useEventQuery from 'queries/useEventQuery';
-import { snackbarStore } from 'stores';
 import imgCoin from '../../../../assets/images/pages/event/img_coin.png';
 import { usePostMessage } from 'hooks';
 
@@ -39,17 +38,22 @@ const Lifter = styled('div')<{ extraHeight?: number }>`
 const msgService = new PostMessageService();
 
 const EventWriteStep4 = () => {
-  const webviewNavigator = useNavigate();
+  // const webviewNavigator = useNavigate();
   const navigate = useCustomNavigate();
   const pathParams = useParams();
   const tempSave = useTempSave(msgService);
-  // const [searchParams] = useSearchParams();
   const { logAnalyticsEvent } = usePostMessage(msgService);
-  const initValues = useMemo(() => (window as any).__eventuLocationState__ || {}, []);
+
+  const getInitialValues = () => {
+    const data = localStorage.getItem('event-write-data');
+    return data ? JSON.parse(data) : {};
+  };
+
+  const initValues = useMemo(getInitialValues, []);
 
   const { openConfirmRegister, openConfirmModify, openAlertError } = useDetailFormModal(msgService);
 
-  const { openToSnackbar } = snackbarStore();
+  // const { openToSnackbar } = snackbarStore();
 
   const eventId = Number(pathParams.eventId) || 0;
   const isNew = eventId === 0;
@@ -58,12 +62,12 @@ const EventWriteStep4 = () => {
   const registerEvent = useEventQuery.useRegisterEventQuery();
   const modifyEvent = useEventQuery.useModifyEventQuery();
 
-  const { control, handleSubmit, watch, setError, clearErrors, trigger, reset, getValues } =
+  const { control, handleSubmit, watch, setError, clearErrors, trigger } =
     useForm<Event.WriteRenewal.EventWriteStep4>({
       resolver: yupResolver(eventWriteStep4Schema),
       mode: 'onSubmit',
       reValidateMode: 'onSubmit',
-      defaultValues: initValues ? { ...defaultValues, ...initValues } : { ...defaultValues },
+      defaultValues: initValues,
       shouldFocusError: false,
     });
 
@@ -127,14 +131,9 @@ const EventWriteStep4 = () => {
       return onFormInvalid({ [fieldName]: fieldName });
     }
 
-    // TODO 수정
-    const state = isNew
-      ? ((window as any).__eventuLocationState__ as Event.WriteRenewal.EventWriteFormValues)
-      : (JSON.parse(
-          sessionStorage.getItem('modify-event-detail'),
-        ) as Event.WriteRenewal.EventWriteFormValues);
+    const state = getInitialValues();
 
-    const eventData = {
+    const eventData: Event.WriteRenewal.EventWriteFormValues = {
       eventApplyPlatformId: state.eventApplyPlatformId,
       eventHost: state.eventHost,
       isGuidelineChecked: state.isGuidelineChecked,
@@ -162,6 +161,8 @@ const EventWriteStep4 = () => {
           .mutateAsync({ formValues: eventData })
           .then(async result => {
             await tempSave.clear();
+            localStorage.removeItem('event-write-view-state');
+            localStorage.removeItem('event-write-data');
             handleNextPage(result.eventId);
           })
           .catch(ex => {
@@ -170,7 +171,7 @@ const EventWriteStep4 = () => {
     }
     // 수정
     else {
-      const compareData = sessionStorage.getItem('init-data');
+      const compareData = localStorage.getItem('init-event-write-data');
       const compareDataObj = JSON.parse(compareData);
       msgService.postMessage({
         type: 'squeeze-page',
@@ -187,6 +188,10 @@ const EventWriteStep4 = () => {
             })
             .catch(async ex => {
               openAlertError(ex.message);
+            })
+            .finally(() => {
+              localStorage.removeItem('init-event-write-data');
+              localStorage.removeItem('event-write-data');
             });
       } else {
         handleNextPage(eventId);
@@ -197,7 +202,7 @@ const EventWriteStep4 = () => {
   const onFormInvalid = (invalidFields: unknown) => {
     const firstFieldName = Object.keys(
       invalidFields as object,
-    )[0] as keyof Event.WriteRenewal.EventWriteFormValues;
+    )[0] as keyof Event.WriteRenewal.EventWriteStep4;
     const firstField = document.getElementsByName(firstFieldName)[0];
     firstField && firstField.scrollIntoView({ block: 'center' });
   };
@@ -218,7 +223,7 @@ const EventWriteStep4 = () => {
 
   useEffect(() => {
     logAnalyticsEvent({ eventName: 'event_view_write_step4' });
-  }, []);
+  }, [isNew]);
 
   useEffect(() => {
     if (isNew && window.Platform.os === 'ios') {
@@ -235,35 +240,36 @@ const EventWriteStep4 = () => {
   });
 
   // 임시 저장
-  useEffect(() => {
-    const onReceiveTempSave = async () => {
-      const result = await tempSave.set({
-        ...initValues,
-        ...(curFormValues as Event.WriteRenewal.EventWriteStep4),
-        step: 4,
-      });
-
-      // 현재 포커스된 요소에서 포커스 아웃 처리
-      if (document.activeElement instanceof HTMLElement) {
-        (document.activeElement as HTMLElement).blur();
-      }
-
-      if (result) {
-        localStorage.setItem('temp-save-flag', 'true');
-        openToSnackbar('임시 저장이 완료되었어요');
-      } else openToSnackbar('잠시 후 다시 시도해주세요');
-
-      logAnalyticsEvent({
-        eventName: 'event_click_write_draftsave',
-        params: {
-          step: 'step4',
-        },
-      });
-    };
-
-    window.addEventListener('temp-save', onReceiveTempSave);
-    return () => window.removeEventListener('temp-save', onReceiveTempSave);
-  }, [curFormValues, tempSave, openToSnackbar]);
+  // useEffect(() => {
+  //   const onReceiveTempSave = async () => {
+  //     const currentData = getInitialValues();
+  //     const result = await tempSave.set({
+  //       ...currentData,
+  //       ...(curFormValues as Event.WriteRenewal.EventWriteStep4),
+  //       step: 4,
+  //     });
+  //
+  //     // 현재 포커스된 요소에서 포커스 아웃 처리
+  //     if (document.activeElement instanceof HTMLElement) {
+  //       (document.activeElement as HTMLElement).blur();
+  //     }
+  //
+  //     if (result) {
+  //       localStorage.setItem('temp-save', JSON.stringify({ flag: true }));
+  //       openToSnackbar('임시 저장이 완료되었어요');
+  //     } else openToSnackbar('잠시 후 다시 시도해주세요');
+  //
+  //     logAnalyticsEvent({
+  //       eventName: 'event_click_write_draftsave',
+  //       params: {
+  //         step: 'step4',
+  //       },
+  //     });
+  //   };
+  //
+  //   window.addEventListener('temp-save', onReceiveTempSave);
+  //   return () => window.removeEventListener('temp-save', onReceiveTempSave);
+  // }, [curFormValues, tempSave, openToSnackbar, logAnalyticsEvent]);
 
   // useEffect(() => {
   //   const onKeyboardVisible = async (e: Event) => {
@@ -277,34 +283,42 @@ const EventWriteStep4 = () => {
   //   };
   // }, []);
 
-  useEffect(() => {
-    const sessionState = sessionStorage.getItem('modify-event-detail');
-    if (sessionState) {
-      reset(JSON.parse(sessionState));
-    }
-  }, [isNew, reset]);
+  // useEffect(() => {
+  //   const sessionState = sessionStorage.getItem('modify-event-detail');
+  //   if (sessionState) {
+  //     reset(JSON.parse(sessionState));
+  //   }
+  // }, [isNew, reset]);
 
   useEffect(() => {
     const onReceiveWannaGoBack = async () => {
-      if (!isNew) {
-        msgService.postMessage({ type: 'dont-go-back', payload: null });
-        setStorageData();
-        webviewNavigator(-1);
-      }
+      // if (!isNew) {
+      //   msgService.postMessage({ type: 'dont-go-back', payload: null });
+      //   setStorageData();
+      //   webviewNavigator(-1);
+      // } else if (isNew) {
+      // msgService.postMessage({ type: 'dont-go-back', payload: null });
+      const currentData = getInitialValues();
+      console.log('curFormValues : ', curFormValues);
+      localStorage.setItem(
+        'event-write-data',
+        JSON.stringify({ ...currentData, ...curFormValues }),
+      );
+      // }
     };
     window.addEventListener('wanna-go-back', onReceiveWannaGoBack);
     return () => window.removeEventListener('wanna-go-back', onReceiveWannaGoBack);
-  }, [isNew, msgService]);
+  }, [isNew, msgService, curFormValues]);
 
-  const setStorageData = () => {
-    const sessionState = sessionStorage.getItem('modify-event-detail');
-    const completeState = {
-      ...(sessionState ? JSON.parse(sessionState) : {}),
-      eventHint: getValues('eventHint'),
-      eventContent: getValues('eventContent'),
-    };
-    sessionStorage.setItem('modify-event-detail', JSON.stringify(completeState));
-  };
+  // const setStorageData = () => {
+  //   const sessionState = sessionStorage.getItem('modify-event-detail');
+  //   const completeState = {
+  //     ...(sessionState ? JSON.parse(sessionState) : {}),
+  //     eventHint: getValues('eventHint'),
+  //     eventContent: getValues('eventContent'),
+  //   };
+  //   sessionStorage.setItem('modify-event-detail', JSON.stringify(completeState));
+  // };
 
   const renderButton = () => {
     return isNew ? (
@@ -317,8 +331,9 @@ const EventWriteStep4 = () => {
           buttontype="primaryFilled2"
           fullWidth
           onClick={() => {
-            setStorageData();
-            webviewNavigator(-1);
+            // setStorageData();
+            // webviewNavigator(-1);
+            navigate(-1);
           }}>
           이전
         </EventUBtn>

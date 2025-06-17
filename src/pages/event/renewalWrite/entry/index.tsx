@@ -81,6 +81,7 @@ const EventWriteEntry = () => {
       localStorage.removeItem('temp-save-flag');
       const tempSaveData = await tempSave.get();
       console.log('tempSaveData : ', tempSaveData);
+
       if (tempSaveData) {
         const eventApplyPlatform = applyPlatforms.find(
           platform => platform.value === Number(tempSaveData.value.eventApplyPlatformId),
@@ -91,7 +92,11 @@ const EventWriteEntry = () => {
             tempSaveData.value.eventHost,
           );
           if (actionName === 'pressConfirm') {
-            navigate(`/event/0/write/step1`, { state: { ...tempSaveData.value } });
+            const savedData = tempSaveData.value;
+            localStorage.setItem('event-write-data', JSON.stringify(savedData));
+            localStorage.setItem('event-write-view-state', JSON.stringify(savedData.step));
+
+            navigate(`/event/0/write/step1`);
           } else if (actionName === 'pressCancel') {
             handleNextPage();
           }
@@ -108,6 +113,8 @@ const EventWriteEntry = () => {
   };
 
   const handleNextPage = () => {
+    localStorage.removeItem('event-write-data');
+    localStorage.removeItem('event-write-view-state');
     tempSave.clear();
     navigate('/event/write/platform');
   };

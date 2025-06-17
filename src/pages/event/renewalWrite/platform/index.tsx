@@ -41,6 +41,12 @@ const EventWritePlatform = () => {
   }, []);
 
   const handleClickItem = (platformId: number) => {
+    const currentData = JSON.parse(localStorage.getItem('event-write-data') || '{}');
+    const newData = {
+      ...currentData,
+      eventApplyPlatformId: platformId,
+    };
+    localStorage.setItem('event-write-data', JSON.stringify(newData));
     navigate(`/event/write/host/${platformId}`);
   };
 
