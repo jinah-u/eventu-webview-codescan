@@ -13,7 +13,6 @@ import useEventQuery from 'queries/useEventQuery';
 import { usePostMessage } from 'hooks';
 import useWindowOpenNavigate from '../../../hooks/useWindowOpenNavigate.hook';
 import imgCoin from 'assets/images/pages/mypage/coin.png';
-import memberStore from '../../../stores/member.store';
 
 const Mypage = () => {
   const msgService = new PostMessageService();
@@ -22,14 +21,11 @@ const Mypage = () => {
   const navigate = useCustomNavigate();
   const { openNavigate } = useWindowOpenNavigate();
 
-  const { data, isSuccess, refetch } = useCheckSession(true);
+  const { data, isSuccess } = useCheckSession(true);
   const { useGetInformationOfMemberClass, useGetCurrentHavePoint } = usePointQuery();
   const queryResult = useEventQuery.useMyEventListInfiniteQuery(1);
   const { data: uc } = useGetInformationOfMemberClass();
   const { data: hp } = useGetCurrentHavePoint();
-
-  const { nickname, setMyProfile } = memberStore();
-  const marketingModalShown = useRef(false);
 
   const [userClass, setUserClass] = useState<InformationOfMemberClass>(
     new InformationOfMemberClass(0, []),
@@ -49,12 +45,6 @@ const Mypage = () => {
   }, [listRef, activeTab]);
 
   useEffect(() => {
-    if (isSuccess && data?.result) {
-      setMyProfile({ nickname: data.result.nickname });
-    }
-  }, [isSuccess, data, setMyProfile]);
-
-  useEffect(() => {
     if (uc) {
       setUserClass(
         new InformationOfMemberClass(uc.result.accumulatedPoint, uc.result.memberClasses),
@@ -62,32 +52,23 @@ const Mypage = () => {
     }
   }, [uc]);
 
-  // 데이터 리프레시: 페이지가 다시 보일 때마다 실행
   useEffect(() => {
     const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        refetch();
+      if (document.visibilityState === 'visible' && isSuccess) {
+        msgService.postMessage({
+          type: 'open-marketing-push',
+          payload: {
+            title: '매일 혜택을 놓칠 수 있어요!',
+            subTitle: '놓치면 아쉬운 신규 이벤트와 혜택을 푸시로 받아보세요',
+          },
+        });
       }
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [refetch]);
-
-  // 마케팅 모달: 최초 데이터 로드 성공 시 한 번만 실행
-  useEffect(() => {
-    if (isSuccess && !marketingModalShown.current) {
-      msgService.postMessage({
-        type: 'open-marketing-push',
-        payload: {
-          title: '매일 혜택을 놓칠 수 있어요!',
-          subTitle: '놓치면 아쉬운 신규 이벤트와 혜택을 푸시로 받아보세요',
-        },
-      });
-      marketingModalShown.current = true;
-    }
-  }, [isSuccess, data, msgService]);
+  }, [isSuccess]);
 
   //firebase analytics 마이탭 페이지 도달시
   useEffect(() => {
@@ -121,7 +102,7 @@ const Mypage = () => {
           <S.ProfileSection>
             <S.ProfileRow>
               <S.ProfileImg src={emptyProfile} srcSet={data?.result?.profileImgUrl} />
-              <S.ProfileName>{nickname}</S.ProfileName>
+              <S.ProfileName>{data?.result?.nickname}</S.ProfileName>
               <S.ProfileBtn label="수정" onClick={goModifyProfile} />
             </S.ProfileRow>
             <S.ProfilePointWrapper>

@@ -21,7 +21,6 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import usePrompt from 'hooks/usePrompt';
 import { snackbarStore } from '../../../../stores';
 import useLock from '../../../../hooks/useLock.hook';
-import memberStore from '../../../../stores/member.store';
 
 const Container = styled('div')`
   display: flex;
@@ -123,7 +122,6 @@ const MyProfile = () => {
   const uploadProfileImageFile = useUploadProfileImage();
   const { openAlert } = useModal(postMessageService);
   const { openToSnackbar } = snackbarStore();
-  const { setMyProfile } = memberStore();
   const { openCropBase64 } = useImgCrop(postMessageService);
   const [profileImageBase64, setProfileImageBase64] = useState<string | null>(null);
   const [availableNickname, setAvailableNickname] = useState<boolean>(false);
@@ -242,9 +240,6 @@ const MyProfile = () => {
       .then(async response => {
         if (response.code === '000000') {
           disabledBlock();
-          if (requestParam.nickname) {
-            setMyProfile({ nickname: requestParam.nickname });
-          }
 
           if (postMessageService.isWebView) {
             await openAlert({

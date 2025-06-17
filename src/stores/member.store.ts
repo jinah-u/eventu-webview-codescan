@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { Member } from '../types';
 
 interface MemberAction {
-  setMyProfile: (data: Partial<Member.MyProfile>) => void;
+  setMyProfile: (data: Member.MyProfile) => void;
 }
 
 const memberStore = create<Member.MyProfile & MemberAction>(set => ({
@@ -16,7 +16,7 @@ const memberStore = create<Member.MyProfile & MemberAction>(set => ({
   profileImgUrl: '',
   snsTypeCd: '',
   email: '',
-  setMyProfile: (data: Partial<Member.MyProfile>) => set(state => ({ ...state, ...data })),
+  setMyProfile: (data: Member.MyProfile) => set({ ...data }),
 }));
 
 export default memberStore;
