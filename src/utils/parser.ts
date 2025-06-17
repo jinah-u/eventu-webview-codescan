@@ -35,5 +35,20 @@ function toLimitedString(n: number, limit: number, postfix: string = '') {
   return n.toString();
 }
 
-const utils = { trimSpaces, trimSpecialChars, encode, decode, toKiloString, toLimitedString };
+function toLimitedLengthString(str: string, limit: number, postfix = '...') {
+  if (str.length > limit) {
+    return str.substring(0, limit) + postfix;
+  }
+  return str;
+}
+
+const utils = {
+  trimSpaces,
+  trimSpecialChars,
+  encode,
+  decode,
+  toKiloString,
+  toLimitedString,
+  toLimitedLengthString,
+};
 export default utils;

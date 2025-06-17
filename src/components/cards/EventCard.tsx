@@ -133,10 +133,19 @@ const EventCard = ({
               </PlatformIconWrapper>
             )}
             {prizeList.slice(0, MAX_CARD_PRIZE_COUNT).map((prize, idx) => (
-              <EventUChip key={idx} label={prize} chiptype="filled" disablePressEffect />
+              <EventUChip
+                key={idx}
+                label={parserUtils.toLimitedLengthString(prize, 8)}
+                chiptype="filled"
+                disablePressEffect
+              />
             ))}
             {!!applyTypeLabel && (
-              <EventUChip label={applyTypeLabel} chiptype="filled" disablePressEffect />
+              <EventUChip
+                label={parserUtils.toLimitedLengthString(applyTypeLabel, 8)}
+                chiptype="filled"
+                disablePressEffect
+              />
             )}
           </EventChipsList>
         </ContentBox>
