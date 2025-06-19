@@ -158,7 +158,7 @@ const InviteFriend2507Page = () => {
         '🎉 친구초대하고 상품권, 스타벅스 받아가세요!',
         '',
         '▼ 친구랑 함께 경품받기  ▼',
-        `https://abr.ge/2a3907/${myInviteCode}`,
+        `https://abr.ge/2a3907?cd=${myInviteCode}`,
         `추천코드: ${myInviteCode}`,
         '',
         '✅이벤트 페이지에서 추천코드를 입력해주세요.',
