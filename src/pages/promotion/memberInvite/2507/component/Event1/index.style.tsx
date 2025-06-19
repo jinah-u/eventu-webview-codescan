@@ -7,7 +7,7 @@ export const Container = styled('div')(({ theme }) => ({
   [theme.breakpoints.up(320 + 1)]: {
     padding: '30px 20px 20px 20px',
   },
-  background: 'linear-gradient(0deg, rgba(58,29,117,1) 0%, rgba(16,2,37,1) 100%)',
+  background: 'linear-gradient(180deg, rgba(0, 69, 225, 1) 0%, rgba(0, 54, 177, 1) 100%)',
   display: 'flex',
   flexDirection: 'column',
   gap: 10,

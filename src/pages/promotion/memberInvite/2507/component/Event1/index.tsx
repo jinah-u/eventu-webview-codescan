@@ -202,7 +202,7 @@ const Event1 = ({
         <S.Title>
           친구를 초대한
           <br />
-          <RedChip>100명</RedChip>에게<RedChip>100%</RedChip>드려요!
+          <RedChip>100명</RedChip> 에게 <RedChip>100%</RedChip> 드려요!
         </S.Title>
       </div>
       <S.Card>

@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
 const Container = styled('div')(({ theme }) => ({
-  backgroundColor: theme.palette.brand90.main,
+  backgroundColor: 'rgba(0, 40, 129, 1)',
   padding: '10px 20px 20px 20px',
 }));
 
