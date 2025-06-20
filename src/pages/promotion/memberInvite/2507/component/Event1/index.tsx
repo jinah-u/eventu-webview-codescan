@@ -21,6 +21,7 @@ import { usePostMessage } from 'hooks';
 import { EVENT1_PROMO_ID, PROMO_ID } from '../../constant';
 import useSse from 'hooks/useServerSentEvent';
 import PromotionService from 'services/promotionService';
+import { parserUtils } from 'utils';
 
 interface Props {
   promotionInfo?: PromotionInfoResponse;
@@ -166,7 +167,13 @@ const Event1 = ({
     }
     return (
       <EventUTypography typographyKey="body1B" colorKey="brand50">
-        {(unusedTicket.data?.result?.pagination?.total || 0).toLocaleString()} 장
+        {parserUtils.toLimitedString(
+          unusedTicket.data?.result?.pagination?.total || 0,
+          9999,
+          '+',
+          true,
+        )}{' '}
+        장
       </EventUTypography>
     );
   };

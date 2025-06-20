@@ -27,12 +27,12 @@ function toKiloString(n: number) {
   return (Math.floor(n / 100) / 10).toLocaleString() + 'k';
 }
 
-function toLimitedString(n: number, limit: number, postfix: string = '') {
+function toLimitedString(n: number, limit: number, postfix: string = '', attachComma?: boolean) {
   if (n > limit) {
-    return limit + postfix;
+    return (attachComma ? limit.toLocaleString() : limit) + postfix;
   }
 
-  return n.toString();
+  return attachComma ? n.toLocaleString() : limit.toString();
 }
 
 function toLimitedLengthString(str: string, limit: number, postfix = '...') {
