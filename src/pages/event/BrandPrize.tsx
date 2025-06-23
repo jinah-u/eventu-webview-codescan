@@ -15,6 +15,7 @@ import { PostMessageService } from 'services';
 import { usePostMessage } from 'hooks';
 import { EventUTypography } from 'components';
 import BrandPrizeTopBanner from 'components/banners/BrandPrizeTopBanner';
+import { parserUtils } from '../../utils';
 
 const BrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -150,7 +151,7 @@ const BrandPrize = () => {
             <Black70Text>{nickname}</Black70Text> 님이 받을 수 있는
             <EventUTypography typographyKey="subHeadingB" colorKey="brand50">
               <Black80Text>{categoryNm} 이벤트 경품</Black80Text>{' '}
-              {Math.min(brandPrizes.data?.pages[0].total.value, 9999) || 0}건
+              {parserUtils.toLimitedString(brandPrizes.data?.pages[0].total.value || 0, 9999)}건
             </EventUTypography>
           </EventUTypography>
         </TitleWrapper>
