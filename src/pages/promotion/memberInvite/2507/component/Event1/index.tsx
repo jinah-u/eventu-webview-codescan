@@ -167,12 +167,7 @@ const Event1 = ({
     }
     return (
       <EventUTypography typographyKey="body1B" colorKey="brand50">
-        {parserUtils.toLimitedString(
-          unusedTicket.data?.result?.pagination?.total || 0,
-          9999,
-          '+',
-          true,
-        )}{' '}
+        {parserUtils.toLimitedString(unusedTicket.data?.result?.pagination?.total || 0, 9999, '+')}{' '}
         장
       </EventUTypography>
     );
