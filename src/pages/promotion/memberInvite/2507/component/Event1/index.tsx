@@ -21,7 +21,6 @@ import { usePostMessage } from 'hooks';
 import { EVENT1_PROMO_ID, PROMO_ID } from '../../constant';
 import useSse from 'hooks/useServerSentEvent';
 import PromotionService from 'services/promotionService';
-import { parserUtils } from 'utils';
 
 interface Props {
   promotionInfo?: PromotionInfoResponse;
@@ -167,8 +166,7 @@ const Event1 = ({
     }
     return (
       <EventUTypography typographyKey="body1B" colorKey="brand50">
-        {parserUtils.toLimitedString(unusedTicket.data?.result?.pagination?.total || 0, 9999, '+')}{' '}
-        장
+        {(unusedTicket.data?.result?.pagination?.total || 0).toLocaleString()} 장
       </EventUTypography>
     );
   };
@@ -212,7 +210,7 @@ const Event1 = ({
           <S.GiftImage src={giftSrc} />
           <PurpleChip>100명</PurpleChip>
           <TransparentChip>
-            {(sseData?.applicationCount || 0).toLocaleString()} 응모
+            {(sseData?.applicationCount || 0).toLocaleString()}장 응모 중
           </TransparentChip>
         </S.GiftCard>
         <S.GiftText>백화점 상품권 1만원</S.GiftText>
