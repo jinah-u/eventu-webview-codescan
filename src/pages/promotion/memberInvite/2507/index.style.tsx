@@ -10,6 +10,7 @@ export const Container = styled('div')(({ theme }) => ({
 
 export const FixedTop = styled(FixedTopContainer)(({ theme }) => ({
   padding: '10px 20px !important',
+  pointerEvents: 'none',
 }));
 
 export const FixedBottom = styled(FixedBottomContainer)(({ theme }) => ({
