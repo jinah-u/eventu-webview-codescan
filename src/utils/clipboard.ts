@@ -1,7 +1,7 @@
 export const copyToClipboard = async (text: string) => {
-  if (navigator.clipboard) {
+  try {
     await navigator.clipboard.writeText(text);
-  } else {
+  } catch (_) {
     var textarea = document.createElement('textarea');
     textarea.textContent = text;
     document.body.appendChild(textarea);
