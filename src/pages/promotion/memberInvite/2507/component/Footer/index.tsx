@@ -3,16 +3,16 @@ import { styled } from '@mui/material';
 const S = {
   Container: styled('div')(({ theme }) => ({
     padding: 20,
-    backgroundColor: theme.palette.brand90.main,
+    backgroundColor: 'rgba(0, 40, 129, 1)',
   })),
   Text: styled('p')(({ theme }) => ({
     margin: 0,
-    color: theme.palette.brand40.main,
+    color: theme.palette.black8.main,
     ...theme.typography.body3,
   })),
   Bold: styled('span')(({ theme }) => ({
     marginBottom: 4,
-    color: theme.palette.brand40.main,
+    color: theme.palette.black8.main,
     ...theme.typography.body3B,
   })),
 };

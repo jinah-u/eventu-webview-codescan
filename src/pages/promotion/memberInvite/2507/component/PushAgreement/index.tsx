@@ -3,7 +3,7 @@ import alertSrc from 'assets/images/pages/promotion/memberInvite/ic_alert.png';
 import { EventUSwitch } from 'components';
 
 const Container = styled('div')(({ theme }) => ({
-  background: theme.palette.brand90.main,
+  background: 'rgba(0, 40, 129, 1)',
   padding: '0 20px 10px 20px',
 }));
 

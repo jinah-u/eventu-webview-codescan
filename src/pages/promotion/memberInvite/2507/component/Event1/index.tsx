@@ -202,7 +202,7 @@ const Event1 = ({
         <S.Title>
           친구를 초대한
           <br />
-          <RedChip>100명</RedChip>에게<RedChip>100%</RedChip>드려요!
+          <RedChip>100명</RedChip> 에게 <RedChip>100%</RedChip> 드려요!
         </S.Title>
       </div>
       <S.Card>
@@ -210,7 +210,7 @@ const Event1 = ({
           <S.GiftImage src={giftSrc} />
           <PurpleChip>100명</PurpleChip>
           <TransparentChip>
-            {(sseData?.applicationCount || 0).toLocaleString()} 응모
+            {(sseData?.applicationCount || 0).toLocaleString()}장 응모 중
           </TransparentChip>
         </S.GiftCard>
         <S.GiftText>백화점 상품권 1만원</S.GiftText>

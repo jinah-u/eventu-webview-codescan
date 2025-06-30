@@ -29,10 +29,10 @@ function toKiloString(n: number) {
 
 function toLimitedString(n: number, limit: number, postfix: string = '') {
   if (n > limit) {
-    return limit + postfix;
+    return limit.toLocaleString() + postfix;
   }
 
-  return n.toString();
+  return n.toLocaleString();
 }
 
 function toLimitedLengthString(str: string, limit: number, postfix = '...') {
