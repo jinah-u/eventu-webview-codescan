@@ -62,6 +62,6 @@ jobs:
 
       - uses: Azure/k8s-deploy@v5
         with:
-          namespace: ${{ env.namespace  }}
-          manifests: ${{ github.event.inputs.branch == 'master' && './deploy/live-dep.yaml' || './deploy/dev-dep.yaml' }}
+          namespace: ${{ env.namespace }}
+          manifests: ${{ github.event.inputs.branch == 'master' && './deploy/live' || './deploy/dev' }}
           images: ${{ env.docker_registry }}/datauniverse-lab/eventu/${{ env.image_name }}:v${{ github.run_number }}
