@@ -7,7 +7,7 @@ spec:
   selector:
     app: dev-webview.eventu.co.kr
   ports:
-    - port: 443
+    - port: 1020
       protocol: TCP
       targetPort: 1020
   type: LoadBalancer
