@@ -533,6 +533,9 @@ const EventWriteStep3 = () => {
                   }
                 }
               }}
+              onBlur={() => {
+                setShowSuggestions(false);
+              }}
               onFocus={() => {
                 setShowSuggestions(true);
                 if (inputText && suggestions.length === 0) {
