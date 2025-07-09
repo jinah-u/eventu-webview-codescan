@@ -28,7 +28,6 @@ spec:
             httpGet:
               path: /monitoring
               port: 1020
-              scheme: HTTPS
             initialDelaySeconds: 10
             periodSeconds: 10
             timeoutSeconds: 5
@@ -41,14 +40,11 @@ spec:
             - name: nfs
               mountPath: /var/log/nginx
               subPath: App/nginx/webview.eventu.co.kr/log
-            - name: nfs
-              mountPath: /certs
-              subPath: Cert
-          env: 
-          - name: POD_NAME
-            valueFrom:
-              fieldRef:
-                fieldPath: metadata.name
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
       imagePullSecrets:
         - name: ghcrsecret
       volumes:
