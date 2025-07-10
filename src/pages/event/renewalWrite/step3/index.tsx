@@ -198,6 +198,9 @@ const EventWriteStep3 = () => {
   };
 
   const getSearchResults = async (pageParam: number) => {
+    if (searchWord.trim() === '') {
+      return { hits: [], total: { value: 0 } };
+    }
     const searchOptions: Search.SearchOptions = {
       index: 'keyword',
       queryType: 'word',
@@ -287,13 +290,10 @@ const EventWriteStep3 = () => {
       ...getInitialValues(),
       keywordList: selectedKeywords,
     };
-    console.log('nextData : ', nextData);
 
     localStorage.setItem('event-write-data', JSON.stringify(nextData));
 
     if (!isNew) {
-      // setStorageData();
-      // return webviewNavigator(`/event/${eventId}/modify/step4`);
       return navigate(`/event/${eventId}/modify/step4`);
     }
 
@@ -311,8 +311,13 @@ const EventWriteStep3 = () => {
   };
 
   const handleSuggestionClick = (keyword: string) => {
-    setInputText(keyword);
-    setSearchWord(keyword);
+    const trimmedKeyword = keyword.trim();
+    if (trimmedKeyword) {
+      setInputText(trimmedKeyword);
+      setSearchWord(trimmedKeyword);
+    } else {
+      setSearchWord(keyword);
+    }
     setShowSuggestions(false);
     if (inputRef.current) inputRef.current.blur();
   };
@@ -357,45 +362,6 @@ const EventWriteStep3 = () => {
     }
   }, [debouncedInputText, searchSuggestionsMutate, showSuggestions]);
 
-  // useEffect(() => {
-  //   if (isNew && (window as any).__eventuLocationState__.keywordList?.length > 0) {
-  //     setSelectedKeywords((window as any).__eventuLocationState__.keywordList);
-  //   }
-  // }, [isNew]);
-
-  // useEffect(() => {
-  //   const onReceiveTempSave = async () => {
-  //     const currentData = getInitialValues();
-  //     const data = {
-  //       ...(currentData as Event.WriteRenewal.EventWriteFormValues),
-  //       keywordList: selectedKeywords,
-  //       step: (currentData.step ?? 0) > 3 ? currentData.step : 3,
-  //     };
-  //     const result = await tempSave.set(data);
-  //
-  //     if (document.activeElement instanceof HTMLElement) {
-  //       (document.activeElement as HTMLElement).blur();
-  //     }
-  //
-  //     if (!!result) {
-  //       localStorage.setItem('temp-save', JSON.stringify({ flag: true }));
-  //       openToSnackbar('임시 저장이 완료되었어요');
-  //     } else {
-  //       openToSnackbar('잠시 후 다시 시도해주세요');
-  //     }
-  //
-  //     logAnalyticsEvent({
-  //       eventName: 'event_click_write_draftsave',
-  //       params: {
-  //         step: 'step3',
-  //       },
-  //     });
-  //   };
-  //
-  //   window.addEventListener('temp-save', onReceiveTempSave);
-  //   return () => window.removeEventListener('temp-save', onReceiveTempSave);
-  // }, [selectedKeywords, tempSave, openToSnackbar, logAnalyticsEvent]);
-
   useEffect(() => {
     if (isNew) {
       setTimeout(() => {
@@ -408,45 +374,17 @@ const EventWriteStep3 = () => {
     logAnalyticsEvent({ eventName: 'event_view_write_step3' });
   }, [isNew]);
 
-  // useEffect(() => {
-  //   if (!isNew) {
-  //     const modifyEventDetail = sessionStorage.getItem('modify-event-detail');
-  //     if (modifyEventDetail) {
-  //       setSelectedKeywords(JSON.parse(modifyEventDetail).keywordList);
-  //     }
-  //   }
-  // }, [isNew]);
-
   useEffect(() => {
     const onReceiveWannaGoBack = async () => {
-      // if (!isNew) {
-      //   msgService.postMessage({ type: 'dont-go-back', payload: null });
-      //   setStorageData();
-      //   webviewNavigator(-1);
-      // } else if (isNew) {
       const currentData = getInitialValues();
       localStorage.setItem(
         'event-write-data',
         JSON.stringify({ ...currentData, keywordList: selectedKeywords }),
       );
-      // }
     };
     window.addEventListener('wanna-go-back', onReceiveWannaGoBack);
     return () => window.removeEventListener('wanna-go-back', onReceiveWannaGoBack);
   }, [isNew, msgService, webviewNavigator, selectedKeywords]);
-
-  // const setStorageData = () => {
-  //   const sessionState = sessionStorage.getItem('modify-event-detail');
-  //   if (sessionState) {
-  //     sessionStorage.setItem(
-  //       'modify-event-detail',
-  //       JSON.stringify({
-  //         ...JSON.parse(sessionState),
-  //         keywordList: selectedKeywords,
-  //       }),
-  //     );
-  //   }
-  // };
 
   const renderButton = () => {
     return isNew ? (
@@ -471,8 +409,6 @@ const EventWriteStep3 = () => {
           buttontype="primaryFilled2"
           fullWidth
           onClick={() => {
-            // setStorageData();
-            // webviewNavigator(-1);
             navigate(-1);
           }}>
           이전
@@ -518,23 +454,17 @@ const EventWriteStep3 = () => {
               placeholder="검색"
               value={inputText}
               onChange={e => handleInputChange(e.target.value)}
-              iconClick={() => {
-                const trimmedInput = inputText.trim();
-                if (trimmedInput) {
-                  handleSuggestionClick(trimmedInput);
-                }
-              }}
+              iconClick={() => handleSuggestionClick(inputText)}
               onKeyDown={e => {
                 if (e.key === 'Enter') {
                   e.preventDefault();
-                  const trimmedInput = inputText.trim();
-                  if (trimmedInput) {
-                    handleSuggestionClick(trimmedInput);
-                  }
+                  handleSuggestionClick(inputText);
                 }
               }}
               onBlur={() => {
-                setShowSuggestions(false);
+                setTimeout(() => {
+                  setShowSuggestions(false);
+                }, 150);
               }}
               onFocus={() => {
                 setShowSuggestions(true);
@@ -583,24 +513,15 @@ const EventWriteStep3 = () => {
 
               {/* 2. 추천 단어가 있을 때 (로딩 중이더라도 이전/업데이트된 결과 표시) */}
               {suggestions.length > 0 && (
-                <SearchActiveList
-                  matchKeywords={suggestions}
-                  isShow={true}
-                  onKeywordClick={handleSuggestionClick}
-                  inputText={inputText}
-                />
+                <>
+                  <SearchActiveList
+                    matchKeywords={suggestions}
+                    isShow={true}
+                    onKeywordClick={handleSuggestionClick}
+                    inputText={inputText}
+                  />
+                </>
               )}
-
-              {/* 3. 로딩이 끝났고, 입력값이 있는데, 추천 단어가 없을 때 */}
-              {/* {!isSuggestionLoading &&
-                suggestions.length === 0 &&
-                debouncedInputText.trim().length > 0 && (
-                  <NoResultContainer>
-                    <EventUTypography typographyKey="body2" colorKey="black40">
-                      추천 검색어가 없어요
-                    </EventUTypography>
-                  </NoResultContainer>
-                )}*/}
             </SuggestionAndResultContainer>
           )}
 
