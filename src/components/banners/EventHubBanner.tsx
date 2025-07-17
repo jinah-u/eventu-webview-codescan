@@ -20,7 +20,7 @@ const EventHubBanner = () => {
     <BaseBanner
       ratio={{ x: 960, y: 198 }}
       bannerInfo={bannerInfo}
-      isAllowEmpty
+      isAllowEmpty={false}
       style={style}
       // logAnalyticsEventName="home_click_top_banner_ads"
     />
