@@ -99,7 +99,7 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
     }
 
     if (unusedTicketsCount < 1) {
-      const isConfirm = await openEvent1NoTicket(promotionInfo.maxObtainableTicketCountPerMember);
+      const isConfirm = await openEvent1NoTicket();
       isConfirm && setTimeout(onClickShare, 300);
       return;
     }
@@ -148,15 +148,16 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
         </S.CardCover>
       );
     }
-
     if (isInventoryLoading) return;
-
+    if (!application.isLoading && applicationsCount >= promotionInfo.maxApplicationCountPerMember) {
+      return <S.CardCover>최대 응모 횟수 도달</S.CardCover>;
+    }
     if (!inventory || inventory.quantity <= 0) {
       return (
         <S.CardCover>
-          모든 선물이 소진됐어요 🥲
+          모든 경품이 소진됐어요 🥲
           <EventUTypography typographyKey="body3M" colorKey="white">
-            새로운 선물을 기대해주세요!
+            새로운 경품을 기대해주세요!
           </EventUTypography>
         </S.CardCover>
       );
@@ -196,7 +197,7 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
     if (!isLogin) {
       return (
         <EventUTypography typographyKey="body3M" colorKey="black100">
-          ? 장
+          0 장
         </EventUTypography>
       );
     }
@@ -216,7 +217,7 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
         <S.Title>
           친구 초대하고
           <br />
-          함께 선물 받아가세요!
+          함께 경품 받아가세요!
         </S.Title>
       </div>
       <S.Card>

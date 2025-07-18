@@ -44,8 +44,10 @@ export const CardCover = styled('div')(({ theme }) => ({
   color: theme.palette.white.main,
   borderRadius: 20,
   display: 'flex',
+  flexDirection: 'column',
   justifyContent: 'center',
   alignItems: 'center',
+  gap: 10,
 }));
 
 export const GiftCard = styled('div')(({ theme }) => ({

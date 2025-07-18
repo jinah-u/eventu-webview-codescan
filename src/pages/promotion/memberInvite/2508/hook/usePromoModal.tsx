@@ -49,13 +49,13 @@ const usePromotionModal = (service: PostMessageService) => {
     }
   };
 
-  const openEvent1NoTicket = async (maxObtainableTicketCount: number) => {
+  const openEvent1NoTicket = async () => {
     if (service.isWebView) {
       const result = await openConfirm({
         title: [{ content: `보유한 응모권이 없어요` }],
         description: [
           {
-            content: `친구가 초대를 수락할 때마다\n응모권을 받을 수 있어요\n(최대 ${maxObtainableTicketCount.toLocaleString()}개)`,
+            content: `친구가 초대를 수락할 때마다\n응모권을 받을 수 있어요`,
           },
         ],
         btns: [
@@ -122,7 +122,7 @@ const usePromotionModal = (service: PostMessageService) => {
       const result = await openConfirm({
         title: [
           {
-            content: `내가 받을 수 있는 경품 : ${canWinningCount.toLocaleString()}개`,
+            content: `받을 수 있는 경품 : ${canWinningCount.toLocaleString()}개`,
           },
         ],
         description: [

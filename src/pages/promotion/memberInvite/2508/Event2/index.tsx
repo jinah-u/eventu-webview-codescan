@@ -14,6 +14,7 @@ import { usePostMessage } from 'hooks';
 import { EVENT2_PROMO_ID, PROMO_ID } from '../constant';
 import useInventory from 'pages/promotion/component/hooks/useInventory';
 import GiftCard from 'pages/promotion/component/Cards/GiftCard';
+import { EventUTypography } from 'components';
 
 interface Event2Props {
   promotionInfo: PromotionInfoResponse;
@@ -91,21 +92,33 @@ const Event2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Event2Props) =>
   };
 
   const renderCover = () => {
-    const shouldShowCover = (() => {
-      if (!isApplicationPeriod) return true;
-      if (!isInventoryLoading) return false;
-      if (!inventory || inventory?.quantity === 0) return true;
-
-      if (
-        !applications.isLoading &&
-        applicationsCount >= promotionInfo.maxApplicationCountPerMember
-      )
-        return true;
-
-      return false;
-    })();
-
-    return shouldShowCover ? <S.CardCover>참여 마감</S.CardCover> : <></>;
+    if (!isApplicationPeriod) {
+      return (
+        <S.CardCover>
+          참여 마감
+          <EventUTypography typographyKey="body3M" colorKey="white">
+            다음 이벤트를 기대해주세요!
+          </EventUTypography>
+        </S.CardCover>
+      );
+    }
+    if (isInventoryLoading) return;
+    if (
+      !applications.isLoading &&
+      applicationsCount >= promotionInfo.maxApplicationCountPerMember
+    ) {
+      return <S.CardCover>최대 응모 횟수 도달</S.CardCover>;
+    }
+    if (!inventory || inventory.quantity <= 0) {
+      return (
+        <S.CardCover>
+          모든 경품이 소진됐어요 🥲
+          <EventUTypography typographyKey="body3M" colorKey="white">
+            새로운 경품을 기대해주세요!
+          </EventUTypography>
+        </S.CardCover>
+      );
+    }
   };
 
   const renderCheckpoint = (index: number) => (
@@ -123,7 +136,7 @@ const Event2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Event2Props) =>
         <S.Title>
           <RedChip>5명만</RedChip> 초대해도
           <br />
-          무조건 드리는 선물!
+          무조건 드리는 경품!
         </S.Title>
       </div>
       <S.Card>
@@ -131,11 +144,11 @@ const Event2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Event2Props) =>
           imageSrc={inventory?.imageFileUrl}
           leftBottom={`${(inventory?.quantity || 0).toLocaleString()}개 남음`}
         />
-        <S.GiftText>초대 받은 친구 수</S.GiftText>
+        <S.GiftText>경품 달성 현황</S.GiftText>
         <DottedProgressBar
           trackSize={5}
           currentCheckpoint={
-            unusedTicketsCount === 0 ? 0 : unusedTicketsCount % 5 === 5 ? 5 : unusedTicketsCount % 5
+            unusedTicketsCount === 0 ? 0 : unusedTicketsCount % 5 === 0 ? 5 : unusedTicketsCount % 5
           }
           renderCheckpoint={renderCheckpoint}
         />
