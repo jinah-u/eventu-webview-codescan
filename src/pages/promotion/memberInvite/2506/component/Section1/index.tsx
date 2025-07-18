@@ -1,7 +1,7 @@
-import { PurpleChip, RedChip, YellowChip } from 'pages/promotion/component/chips/PromotionChips';
+import { PurpleChip, RedChip, YellowChip } from 'pages/promotion/component/Chips/PromotionChips';
 import giftSrc from 'assets/images/pages/promotion/memberInvite/gift_shinsegae_50k_double.png';
 import * as S from './index.style';
-import BlackBtn from 'pages/promotion/component/inputs/BlackBtn';
+import BlackBtn from 'pages/promotion/component/Buttons/BlackBtn';
 import usePromotionQuery from 'queries/usePromotionQuery';
 import { EventUTypography } from 'components';
 import dayjs from 'dayjs';
@@ -65,7 +65,7 @@ const Section1 = ({
       }, 300);
     }
 
-    const { code } = await applyPromotion();
+    const { code } = await applyPromotion(2);
     if (code) {
       if (code === '000000') {
         await openPromo2ApplySucceed();

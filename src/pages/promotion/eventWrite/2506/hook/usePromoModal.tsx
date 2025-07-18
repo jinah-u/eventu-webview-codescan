@@ -1,8 +1,9 @@
+import { eventUColor } from 'constants/colors';
 import { useModal } from 'hooks';
 import { PostMessageService } from 'services';
 
 const usePromotionModal = (service: PostMessageService) => {
-  const { openAlert } = useModal(service);
+  const { openAlert, openConfirm } = useModal(service);
 
   const openPromotionEnded = async () => {
     if (service.isWebView) {
@@ -19,7 +20,36 @@ const usePromotionModal = (service: PostMessageService) => {
     }
   };
 
-  const openPromo1ApplySucceed = async () => {
+  const openConfirmApply = async (phoneNum: string) => {
+    if (service.isWebView) {
+      const result = await openConfirm({
+        title: [
+          {
+            content: `미리 확인해주세요🖐️`,
+          },
+        ],
+        description: [
+          {
+            content: `경품을 받으실 연락처를\n꼭! 확인하고 진행해주세요\n(연락처 : ${phoneNum})`,
+            highlightWord: `(연락처 : ${phoneNum})`,
+            highlightColor: eventUColor.red50,
+          },
+        ],
+        btns: [
+          { title: '연락처 변경', btnType: 'primaryOutline' },
+          { title: '진행', btnType: 'primaryFilled' },
+        ],
+      });
+
+      return result;
+    } else {
+      return window.confirm(
+        `경품을 받으실 연락처를\n꼭! 확인하고 진행해주세요\n(연락처 : ${phoneNum})`,
+      );
+    }
+  };
+
+  const openApplySucceed = async () => {
     if (service.isWebView) {
       const result = await openAlert({
         title: [{ content: '커피 제작 성공!' }],
@@ -41,7 +71,7 @@ const usePromotionModal = (service: PostMessageService) => {
     }
   };
 
-  const openPromo1ApplyFailedByQty = async () => {
+  const openApplyFailedByQty = async () => {
     if (service.isWebView) {
       const result = await openAlert({
         title: [{ content: '커피 소진 안내' }],
@@ -63,7 +93,7 @@ const usePromotionModal = (service: PostMessageService) => {
     }
   };
 
-  const openAlertUnknownError = async () => {
+  const openUnknownError = async () => {
     if (service.isWebView) {
       const result = await openAlert({
         title: [{ content: '알 수 없는 오류로 응모에 실패했습니다.' }],
@@ -80,9 +110,10 @@ const usePromotionModal = (service: PostMessageService) => {
 
   return {
     openPromotionEnded,
-    openPromo1ApplySucceed,
-    openPromo1ApplyFailedByQty,
-    openAlertUnknownError,
+    openConfirmApply,
+    openApplySucceed,
+    openApplyFailedByQty,
+    openUnknownError,
   };
 };
 export default usePromotionModal;

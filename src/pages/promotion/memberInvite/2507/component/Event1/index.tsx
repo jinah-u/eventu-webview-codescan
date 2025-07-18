@@ -3,10 +3,10 @@ import {
   RedChip,
   TransparentChip,
   YellowChip,
-} from 'pages/promotion/component/chips/PromotionChips';
+} from 'pages/promotion/component/Chips/PromotionChips';
 import giftSrc from 'assets/images/pages/promotion/memberInvite/gift_shinsegae_10k.png';
 import * as S from './index.style';
-import BlackBtn from 'pages/promotion/component/inputs/BlackBtn';
+import BlackBtn from 'pages/promotion/component/Buttons/BlackBtn';
 import usePromotionQuery from 'queries/usePromotionQuery';
 import { EventUTypography } from 'components';
 import dayjs from 'dayjs';
@@ -16,7 +16,7 @@ import usePromotionModal from '../../hook/usePromoModal';
 import { PostMessageService } from 'services';
 import eventUQueryClient from 'queries/eventUQueryClient';
 import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
-import { ApplicationCountResponse, PromotionInfoResponse } from 'types/marketingPromotion';
+import { InventoryWithStatsResponse, PromotionInfoResponse } from 'types/marketingPromotion';
 import { usePostMessage } from 'hooks';
 import { EVENT1_PROMO_ID, PROMO_ID } from '../../constant';
 import useSse from 'hooks/useServerSentEvent';
@@ -50,10 +50,14 @@ const Event1 = ({
   const { openPromotionEnded, openEvent1ApplyFailedByTicket, openEvent1ApplySucceed } =
     usePromotionModal(msgService);
   const { logAnalyticsEvent } = usePostMessage(msgService);
-  const { message: sseData } = useSse<ApplicationCountResponse>({
+  const { message: inventories } = useSse<InventoryWithStatsResponse[]>({
     enabled: true,
     endpoint: `${new PromotionService().getBaseUrl()}/${promotionId}/subscribe`,
   });
+  const inventory = inventories
+    ?.filter(item => item.activeStartDtm < dayjs().unix() && dayjs().unix() < item.activeEndDtm)
+    .sort((a, b) => b.activeEndDtm - a.activeEndDtm)
+    .at(0);
 
   const handleClickApply = async () => {
     logAnalyticsEvent({
@@ -81,7 +85,7 @@ const Event1 = ({
       );
     }
 
-    const { code } = await applyPromotion();
+    const { code } = await applyPromotion(inventory.inventoryId);
     if (code) {
       if (code === '000000') {
         await openEvent1ApplySucceed();
@@ -210,7 +214,7 @@ const Event1 = ({
           <S.GiftImage src={giftSrc} />
           <PurpleChip>100명</PurpleChip>
           <TransparentChip>
-            {(sseData?.applicationCount || 0).toLocaleString()}장 응모 중
+            {(inventory?.applicationCount || 0).toLocaleString()}장 응모 중
           </TransparentChip>
         </S.GiftCard>
         <S.GiftText>백화점 상품권 1만원</S.GiftText>

@@ -2,7 +2,7 @@ import { styled } from '@mui/material';
 import chatSrc from 'assets/images/pages/promotion/memberInvite/ic_chat.png';
 import { EventUInput, EventUTypography } from 'components';
 import { useThrottle } from 'hooks/useThrottle';
-import BlackBtn from 'pages/promotion/component/inputs/BlackBtn';
+import BlackBtn from 'pages/promotion/component/Buttons/BlackBtn';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 

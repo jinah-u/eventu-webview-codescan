@@ -2,13 +2,13 @@ import {
   RedChip,
   TransparentChip,
   YellowChip,
-} from 'pages/promotion/component/chips/PromotionChips';
+} from 'pages/promotion/component/Chips/PromotionChips';
 import * as S from './index.style';
 import giftSrc from 'assets/images/pages/promotion/memberInvite/gift_starbucks_americano.png';
 import flagSrc from 'assets/images/pages/promotion/memberInvite/ic_flag.png';
 import DottedProgressBar from 'components/progressBar/DottedProgressBar';
 import usePromotionQuery from 'queries/usePromotionQuery';
-import BlackBtn from 'pages/promotion/component/inputs/BlackBtn';
+import BlackBtn from 'pages/promotion/component/Buttons/BlackBtn';
 import useSse from 'hooks/useServerSentEvent';
 import { InventoryResponse, PromotionInfoResponse } from 'types/marketingPromotion';
 import PromotionService from 'services/promotionService';
@@ -56,7 +56,7 @@ const Section2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Proos) => {
               maxApplicationCountPerMember: promotionInfo.maxApplicationCountPerMember,
               canWinningCount: Math.floor(unusedTicketCnt / 5),
             });
-            const { code, messages } = await applyPromotion();
+            const { code, messages } = await applyPromotion(4);
             if (code === '000000') {
               logAnalyticsEvent({
                 eventName: 'promo_view_reward_success_popup',
