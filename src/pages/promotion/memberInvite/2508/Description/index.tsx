@@ -78,7 +78,7 @@ const contentData = [
       <>
         응모권으로 <Underline>경품 응모</Underline>하고
         <br />
-        <Underline>추가 경품</Underline>도 받아보세요
+        <Underline>추가 선물</Underline>도 받아보세요
       </>
     ),
     src: step3src,

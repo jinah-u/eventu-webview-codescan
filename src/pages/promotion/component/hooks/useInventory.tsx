@@ -13,7 +13,7 @@ const getActiveOne = (inventories: Inventory[] | undefined) => {
   const now = dayjs();
   const activeOne = inventories
     .filter(item => item.activeStartDtm <= now.unix() && now.unix() <= item.activeEndDtm)
-    .sort((a, b) => b.activeEndDtm - a.activeEndDtm)
+    .sort((a, b) => b.activeStartDtm - a.activeStartDtm) // 유효 시작일이 더 나중인 재고가 먼저 오도록 정렬
     .at(0);
 
   return activeOne ?? null;

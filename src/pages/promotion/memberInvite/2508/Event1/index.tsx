@@ -141,7 +141,17 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
     if (!isApplicationPeriod) {
       return (
         <S.CardCover>
-          참여 마감
+          이벤트가 종료되었어요
+          <EventUTypography typographyKey="body3M" colorKey="white">
+            다음 이벤트를 기대해주세요!
+          </EventUTypography>
+        </S.CardCover>
+      );
+    }
+    if (!application.isLoading && applicationsCount >= promotionInfo.maxApplicationCountPerMember) {
+      return (
+        <S.CardCover>
+          경품 수령 한도에 도달했어요
           <EventUTypography typographyKey="body3M" colorKey="white">
             다음 이벤트를 기대해주세요!
           </EventUTypography>
@@ -149,9 +159,6 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
       );
     }
     if (isInventoryLoading) return;
-    if (!application.isLoading && applicationsCount >= promotionInfo.maxApplicationCountPerMember) {
-      return <S.CardCover>최대 응모 횟수 도달</S.CardCover>;
-    }
     if (!inventory || inventory.quantity <= 0) {
       return (
         <S.CardCover>
@@ -175,7 +182,7 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
     if (!isLogin) {
       return (
         <EventUTypography typographyKey="body1B" colorKey="brand50">
-          ? 장
+          0 장
         </EventUTypography>
       );
     }
@@ -249,7 +256,7 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
       </div>
       <PushToggle
         description={
-          inventory?.quantity > 0 ? (
+          isApplicationPeriod && inventory?.quantity > 0 ? (
             <>
               푸시 알림을 켜고
               <br />

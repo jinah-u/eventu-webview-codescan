@@ -95,7 +95,20 @@ const Event2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Event2Props) =>
     if (!isApplicationPeriod) {
       return (
         <S.CardCover>
-          참여 마감
+          이벤트가 종료되었어요
+          <EventUTypography typographyKey="body3M" colorKey="white">
+            다음 이벤트를 기대해주세요!
+          </EventUTypography>
+        </S.CardCover>
+      );
+    }
+    if (
+      !applications.isLoading &&
+      applicationsCount >= promotionInfo.maxApplicationCountPerMember
+    ) {
+      return (
+        <S.CardCover>
+          경품 수령 한도에 도달했어요
           <EventUTypography typographyKey="body3M" colorKey="white">
             다음 이벤트를 기대해주세요!
           </EventUTypography>
@@ -103,12 +116,6 @@ const Event2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Event2Props) =>
       );
     }
     if (isInventoryLoading) return;
-    if (
-      !applications.isLoading &&
-      applicationsCount >= promotionInfo.maxApplicationCountPerMember
-    ) {
-      return <S.CardCover>최대 응모 횟수 도달</S.CardCover>;
-    }
     if (!inventory || inventory.quantity <= 0) {
       return (
         <S.CardCover>
