@@ -9,9 +9,7 @@ import flagSrc from 'assets/images/pages/promotion/memberInvite/ic_flag.png';
 import DottedProgressBar from 'components/progressBar/DottedProgressBar';
 import usePromotionQuery from 'queries/usePromotionQuery';
 import BlackBtn from 'pages/promotion/component/Buttons/BlackBtn';
-import useSse from 'hooks/useServerSentEvent';
-import { InventoryWithStatsResponse, PromotionInfoResponse } from 'types/marketingPromotion';
-import PromotionService from 'services/promotionService';
+import { PromotionInfoResponse } from 'types/marketingPromotion';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { PostMessageService } from 'services';
 import usePromotionModal from '../../hook/usePromoModal';
@@ -19,7 +17,7 @@ import eventUQueryClient from 'queries/eventUQueryClient';
 import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
 import { usePostMessage } from 'hooks';
 import { EVENT2_PROMO_ID, EVENT2_REWARD_NM, PROMO_ID } from '../../constant';
-import dayjs from 'dayjs';
+import usePromoSse from 'pages/promotion/component/hooks/usePromoSse';
 
 interface Proos {
   promotionInfo?: PromotionInfoResponse;
@@ -28,7 +26,6 @@ interface Proos {
 }
 const Event2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Proos) => {
   const promotionId = EVENT2_PROMO_ID;
-  const promoService = new PromotionService();
   const msgService = new PostMessageService();
 
   const { useGetTicketList, useGetApplicationList, useApplyPromotion } =
@@ -36,14 +33,7 @@ const Event2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Proos) => {
   const { openPromotionEnded, openEvent2ApplyInfo, openEvent2ApplySucceed } =
     usePromotionModal(msgService);
   const unusedTicket = useGetTicketList({ enabled: isLogin, containUsedTicket: false });
-  const { message: inventories } = useSse<InventoryWithStatsResponse[]>({
-    enabled: true,
-    endpoint: `${promoService.getBaseUrl()}/${promotionId}/subscribe`,
-  });
-  const inventory = inventories
-    ?.filter(item => item.activeStartDtm <= dayjs().unix() && dayjs().unix() <= item.activeEndDtm)
-    .sort((a, b) => b.activeEndDtm - a.activeEndDtm)
-    .at(0);
+  const { activeInventory: inventory } = usePromoSse(promotionId);
 
   const applications = useGetApplicationList(isLogin);
   const { mutateAsync: applyPromotion } = useApplyPromotion();

@@ -41,7 +41,7 @@ const usePromoSse = (promotionId: number, enabled = true) => {
     return () => clearInterval(id);
   }, [message?.inventories, activeInventory]);
 
-  return { isLoading: !message, activeInventory, inventories: message.inventories };
+  return { isLoading: !message, activeInventory, inventories: message?.inventories };
 };
 
 export default usePromoSse;
