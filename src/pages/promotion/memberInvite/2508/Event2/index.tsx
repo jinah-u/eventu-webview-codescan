@@ -12,7 +12,7 @@ import eventUQueryClient from 'queries/eventUQueryClient';
 import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
 import { usePostMessage } from 'hooks';
 import { EVENT2_PROMO_ID, PROMO_ID } from '../constant';
-import useInventory from 'pages/promotion/component/hooks/useInventory';
+import usePromoSse from 'pages/promotion/component/hooks/usePromoSse';
 import GiftCard from 'pages/promotion/component/Cards/GiftCard';
 import { EventUTypography } from 'components';
 
@@ -30,7 +30,7 @@ const Event2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Event2Props) =>
     usePromotionModal(msgService);
   const unusedTicket = useGetTicketList({ enabled: isLogin, containUsedTicket: false });
   const unusedTicketsCount = unusedTicket.data?.result?.pagination?.total || 0;
-  const { inventory, isLoading: isInventoryLoading } = useInventory(EVENT2_PROMO_ID);
+  const { activeInventory, isLoading: isInventoryLoading } = usePromoSse(EVENT2_PROMO_ID);
 
   const applications = useGetApplicationList(isLogin);
   const applicationsCount = applications.data?.result?.pagination?.total || 0;
@@ -53,13 +53,13 @@ const Event2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Event2Props) =>
             });
             if (!isConfirm) return;
 
-            const { code, messages } = await applyPromotion(inventory.inventoryId);
+            const { code, messages } = await applyPromotion(activeInventory.inventoryId);
             if (code === '000000') {
               logAnalyticsEvent({
                 eventName: 'promo_view_reward_success_popup',
                 params: {
                   promo_id: PROMO_ID,
-                  reward_name: inventory.nm,
+                  reward_name: activeInventory.nm,
                   issued_reward_quantity: applicationsCount + 1, // 성공했으므로 +1
                 },
               });
@@ -68,7 +68,7 @@ const Event2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Event2Props) =>
                 eventName: 'promo_reward_failure',
                 params: {
                   promo_id: PROMO_ID,
-                  reward_name: inventory.nm,
+                  reward_name: activeInventory.nm,
                   issued_reward_quantity: applicationsCount,
                   failure_reason: messages.join(', '),
                 },
@@ -116,7 +116,7 @@ const Event2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Event2Props) =>
       );
     }
     if (isInventoryLoading) return;
-    if (!inventory || inventory.quantity <= 0) {
+    if (!activeInventory || activeInventory.quantity <= 0) {
       return (
         <S.CardCover>
           모든 경품이 소진됐어요 🥲
@@ -148,8 +148,8 @@ const Event2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Event2Props) =>
       </div>
       <S.Card>
         <GiftCard
-          imageSrc={inventory?.imageFileUrl}
-          leftBottom={`${(inventory?.quantity || 0).toLocaleString()}개 남음`}
+          imageSrc={activeInventory?.imageFileUrl}
+          leftBottom={`${(activeInventory?.quantity || 0).toLocaleString()}개 남음`}
         />
         <S.GiftText>경품 달성 현황</S.GiftText>
         <DottedProgressBar

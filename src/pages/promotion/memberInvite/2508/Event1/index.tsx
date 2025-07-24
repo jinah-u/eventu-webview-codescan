@@ -16,7 +16,7 @@ import { EVENT1_PROMO_ID, PAGE_URL, PROMO_ID } from '../constant';
 import PushToggle from '../../../component/Toggles/PushToggle';
 import { useCheckSessionWithoutIntercept } from 'queries/useMemberQuery';
 import { snackbarStore } from 'stores';
-import useInventory from 'pages/promotion/component/hooks/useInventory';
+import usePromoSse from 'pages/promotion/component/hooks/usePromoSse';
 import GiftCard from 'pages/promotion/component/Cards/GiftCard';
 import { parserUtils } from 'utils';
 
@@ -50,7 +50,7 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
   const checkSession = useCheckSessionWithoutIntercept(true);
   const isMarketingAgreed = checkSession.data?.data?.result?.marketingYn === 'Y';
   const { logAnalyticsEvent } = usePostMessage(msgService);
-  const { inventory, isLoading: isInventoryLoading } = useInventory(EVENT1_PROMO_ID);
+  const { activeInventory, isLoading: isInventoryLoading } = usePromoSse(EVENT1_PROMO_ID);
 
   const handleClickToggle = async (ev: React.ChangeEvent<HTMLInputElement>) => {
     if (!isLogin) {
@@ -113,7 +113,7 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
     }
     // 진행
     else if (modalResult === 'pressConfirm') {
-      const { code, result } = await applyPromotion(inventory.inventoryId);
+      const { code, result } = await applyPromotion(activeInventory.inventoryId);
       if (code === '000000') {
         eventUQueryClient.invalidateQueries({ queryKey: promotionQueryKeys._def });
         // 당첨 성공
@@ -159,7 +159,7 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
       );
     }
     if (isInventoryLoading) return;
-    if (!inventory || inventory.quantity <= 0) {
+    if (!activeInventory || activeInventory.quantity <= 0) {
       return (
         <S.CardCover>
           모든 경품이 소진됐어요 🥲
@@ -229,11 +229,11 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
       </div>
       <S.Card>
         <GiftCard
-          imageSrc={inventory?.imageFileUrl}
-          rightTop={`${(inventory?.winningCount || 0).toLocaleString()}명 당첨!`}
-          leftBottom={`${(inventory?.quantity || 0).toLocaleString()}개 남음`}
+          imageSrc={activeInventory?.imageFileUrl}
+          rightTop={`${(activeInventory?.winningCount || 0).toLocaleString()}명 당첨!`}
+          leftBottom={`${(activeInventory?.quantity || 0).toLocaleString()}개 남음`}
         />
-        <S.GiftText>{inventory?.nm}</S.GiftText>
+        <S.GiftText>{activeInventory?.nm}</S.GiftText>
         <BlackBtn onClick={handleClickApply}>응모하기</BlackBtn>
         {renderCover()}
       </S.Card>
@@ -256,7 +256,7 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
       </div>
       <PushToggle
         description={
-          isApplicationPeriod && inventory?.quantity > 0 ? (
+          isApplicationPeriod && activeInventory?.quantity > 0 ? (
             <>
               푸시 알림을 켜고
               <br />

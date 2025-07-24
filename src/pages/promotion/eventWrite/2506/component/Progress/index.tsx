@@ -16,7 +16,7 @@ import usePromotionModal from '../../hook/usePromoModal';
 import eventUQueryClient from 'queries/eventUQueryClient';
 import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
 import { usePostMessage } from 'hooks';
-import useInventory from 'pages/promotion/component/hooks/useInventory';
+import usePromoSse from 'pages/promotion/component/hooks/usePromoSse';
 import { parserUtils } from 'utils';
 
 const Progress = ({ promotionId, isLogin, phoneNum, isApplicationPeriod }: Promotion1Props) => {
@@ -27,7 +27,7 @@ const Progress = ({ promotionId, isLogin, phoneNum, isApplicationPeriod }: Promo
   const totalTicket = useGetTicketList({ enabled: isLogin, containUsedTicket: true });
   const unusedTicket = useGetTicketList({ enabled: isLogin, containUsedTicket: false });
   const applications = useGetApplicationList(isLogin);
-  const { inventory } = useInventory(1, isLogin);
+  const { activeInventory } = usePromoSse(1, isLogin);
   const { mutateAsync: applyPromotion, isPending: isApplicationPending } = useApplyPromotion();
   const { openConfirmApply, openApplySucceed, openApplyFailedByQty, openPromotionEnded } =
     usePromotionModal(msgService);
@@ -84,7 +84,7 @@ const Progress = ({ promotionId, isLogin, phoneNum, isApplicationPeriod }: Promo
         </>
       );
     }
-    if ((inventory?.quantity || 0) <= 0) {
+    if ((activeInventory?.quantity || 0) <= 0) {
       return <>커피가 모두 소진되었어요😭</>;
     }
     const unusedCnt = unusedTicket.data?.result?.pagination?.total || 0;
@@ -133,7 +133,7 @@ const Progress = ({ promotionId, isLogin, phoneNum, isApplicationPeriod }: Promo
         </CTAButton>
       );
     }
-    if (inventory?.quantity <= 0) {
+    if (activeInventory?.quantity <= 0) {
       return (
         <CTAButton
           ctaText="이벤트 등록하고 100P 받기"
@@ -156,7 +156,7 @@ const Progress = ({ promotionId, isLogin, phoneNum, isApplicationPeriod }: Promo
               return navigate('/mypage/setting/phone');
             } else if (modalResult === 'pressConfirm') {
               try {
-                const { code, messages } = await applyPromotion(inventory.inventoryId);
+                const { code, messages } = await applyPromotion(activeInventory.inventoryId);
                 if (code === '000000') {
                   logAnalyticsEvent({
                     eventName: 'promo_view_participate_complete_popup',
@@ -228,7 +228,7 @@ const Progress = ({ promotionId, isLogin, phoneNum, isApplicationPeriod }: Promo
       );
     if (!isLogin) return '(로그인 후 확인 가능)';
 
-    const qty = inventory?.quantity || 0;
+    const qty = activeInventory?.quantity || 0;
     if (qty === 0) {
       return (
         <EventUTypography typographyKey="descriptionM" colorKey="brand50">
