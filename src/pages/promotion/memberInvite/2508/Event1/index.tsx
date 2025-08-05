@@ -19,6 +19,7 @@ import { snackbarStore } from 'stores';
 import usePromoSse from 'pages/promotion/component/hooks/usePromoSse';
 import GiftCard from 'pages/promotion/component/Cards/GiftCard';
 import { parserUtils } from 'utils';
+import GiftCardCover from 'pages/promotion/component/Cards/GiftCardCover';
 
 interface Event1Props {
   promotionInfo: PromotionInfoResponse;
@@ -137,40 +138,6 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
     }
   };
 
-  const renderCover = () => {
-    if (!isApplicationPeriod) {
-      return (
-        <S.CardCover>
-          이벤트가 종료되었어요
-          <EventUTypography typographyKey="body3M" colorKey="white">
-            다음 이벤트를 기대해주세요!
-          </EventUTypography>
-        </S.CardCover>
-      );
-    }
-    if (!application.isLoading && applicationsCount >= promotionInfo.maxApplicationCountPerMember) {
-      return (
-        <S.CardCover>
-          경품 수령 한도에 도달했어요
-          <EventUTypography typographyKey="body3M" colorKey="white">
-            다음 이벤트를 기대해주세요!
-          </EventUTypography>
-        </S.CardCover>
-      );
-    }
-    if (isInventoryLoading) return;
-    if (!activeInventory || activeInventory.quantity <= 0) {
-      return (
-        <S.CardCover>
-          모든 경품이 소진됐어요 🥲
-          <EventUTypography typographyKey="body3M" colorKey="white">
-            새로운 경품을 기대해주세요!
-          </EventUTypography>
-        </S.CardCover>
-      );
-    }
-  };
-
   const renderUnusedTickets = () => {
     if (!isApplicationPeriod) {
       return (
@@ -215,6 +182,65 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
     );
   };
 
+  const getCoverContent = () => {
+    if (!isApplicationPeriod) {
+      return (
+        <>
+          이벤트가 종료되었어요
+          <EventUTypography typographyKey="body3M" colorKey="white">
+            다음 이벤트를 기대해주세요!
+          </EventUTypography>
+        </>
+      );
+    }
+    if (isInventoryLoading) {
+      return null;
+    }
+    if (!activeInventory || activeInventory.quantity <= 0) {
+      return (
+        <>
+          모든 경품이 소진됐어요 🥲
+          <EventUTypography typographyKey="body3M" colorKey="white">
+            새로운 경품을 기대해주세요!
+          </EventUTypography>
+        </>
+      );
+    }
+    if (!application.isLoading && applicationsCount >= promotionInfo.maxApplicationCountPerMember) {
+      return (
+        <>
+          경품 수령 한도에 도달했어요
+          <EventUTypography typographyKey="body3M" colorKey="white">
+            다음 이벤트를 기대해주세요!
+          </EventUTypography>
+        </>
+      );
+    }
+
+    return null;
+  };
+
+  const coverContent = getCoverContent();
+
+  const renderPushDescription = () => {
+    if (isApplicationPeriod && activeInventory?.quantity > 0) {
+      return (
+        <>
+          푸시 알림을 켜고
+          <br />
+          경품 소식을 받아주세요!
+        </>
+      );
+    }
+    return (
+      <>
+        이벤트가 준비되면
+        <br />
+        가장 먼저 알려드릴게요!
+      </>
+    );
+  };
+
   return (
     <S.Container>
       <div style={{ textAlign: 'center' }}>
@@ -224,7 +250,7 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
         <S.Title>
           친구 초대하고
           <br />
-          함께 경품 받아가세요!
+          <S.YellowUnderline>함께 경품</S.YellowUnderline> 받아가세요!
         </S.Title>
       </div>
       <S.Card>
@@ -234,8 +260,10 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
           leftBottom={`${(activeInventory?.quantity || 0).toLocaleString()}개 남음`}
         />
         <S.GiftText>{activeInventory?.nm}</S.GiftText>
-        <BlackBtn onClick={handleClickApply}>응모하기</BlackBtn>
-        {renderCover()}
+        <BlackBtn onClick={handleClickApply} disabled={!!coverContent}>
+          응모하기
+        </BlackBtn>
+        {coverContent && <GiftCardCover>{coverContent}</GiftCardCover>}
       </S.Card>
       <div>
         <S.StatTop>
@@ -249,30 +277,14 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
           {renderApplications()}
         </S.StatBottom>
       </div>
-      <div style={{ padding: '0 20px', textAlign: 'center', opacity: 0.7 }}>
-        <EventUTypography
-          typographyKey="body3M"
-          colorKey="white">{`※ 당첨자 발표 후 설정 > 계정 관리 > 휴대폰 번호에 등록된 연락처로 MMS 경품 쿠폰을 발송해드립니다.`}</EventUTypography>
+      <div style={{ padding: '0 20px', textAlign: 'center' }}>
+        <S.Note>
+          {`※ 당첨 시 '설정' > '계정관리' > '휴대폰 번호'에 등록된 연락처로 MMS(문자 메시지)를 통해 경품을 보내드립니다.`}
+        </S.Note>
       </div>
-      <PushToggle
-        description={
-          isApplicationPeriod && activeInventory?.quantity > 0 ? (
-            <>
-              푸시 알림을 켜고
-              <br />
-              경품 소식을 받아주세요!
-            </>
-          ) : (
-            <>
-              이벤트가 준비되면
-              <br />
-              가장 먼저 알려드릴게요!
-            </>
-          )
-        }
-        turnedOn={isMarketingAgreed}
-        onClick={handleClickToggle}
-      />
+      <PushToggle turnedOn={isMarketingAgreed} onClick={handleClickToggle}>
+        {renderPushDescription()}
+      </PushToggle>
     </S.Container>
   );
 };

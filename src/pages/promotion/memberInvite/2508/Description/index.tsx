@@ -6,7 +6,7 @@ import { EventUTypography } from 'components';
 import NumberIcon from 'pages/promotion/component/Icons/NumberIcon';
 
 const Container = styled('div')(({ theme }) => ({
-  backgroundColor: 'rgba(217, 229, 255, 1)',
+  backgroundColor: '#ECE5EC',
   [theme.breakpoints.down(320 + 1)]: {
     padding: '10px 0 20px 0',
   },

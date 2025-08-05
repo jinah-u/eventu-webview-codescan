@@ -129,14 +129,14 @@ const InviteFriend2508Page = () => {
     copyToClipboard(myInviteCode);
     openShareSheet({
       message: [
-        '[총 300만원 상당의 경품 러쉬]',
-        '🎉 친구초대하고 상품권, 스타벅스 받아가세요!',
-        '',
-        '▼ 친구랑 함께 경품받기  ▼',
-        `https://abr.ge/2a3907?cd=${myInviteCode}`,
+        `[🧑‍🤝‍🧑친구 초대 이벤트]`,
+        `이벤트U에서 친구와 함께 특별한 경품을 받아보세요🎁`,
+        ``,
+        `▼친구와 함께 경품 받기▼`,
+        `https://abr.ge/amuev40?cd=${myInviteCode}`,
+        ``,
         `추천코드: ${myInviteCode}`,
-        '',
-        '✅이벤트 페이지에서 추천코드를 입력해주세요.',
+        `✅이벤트 페이지에서 추천코드를 입력해주세요.`,
       ].join('\n'),
     });
   };

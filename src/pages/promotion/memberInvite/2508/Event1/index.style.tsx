@@ -7,7 +7,7 @@ export const Container = styled('div')(({ theme }) => ({
   [theme.breakpoints.up(320 + 1)]: {
     padding: '30px 20px 20px 20px',
   },
-  background: 'linear-gradient(180deg, rgba(0, 69, 225, 1) 0%, rgba(0, 54, 177, 1) 100%)',
+  background: 'linear-gradient(180deg, #00010A 0%, #1F051F 100%)',
   display: 'flex',
   flexDirection: 'column',
   gap: 20,
@@ -35,24 +35,6 @@ export const GiftCard = styled('div')(() => ({
   position: 'relative',
   height: 'auto',
   borderRadius: 16,
-}));
-
-export const CardCover = styled('div')(({ theme }) => ({
-  ...theme.typography.heading3B,
-  position: 'absolute',
-  top: 0,
-  left: 0,
-  right: 0,
-  bottom: 0,
-  padding: 20,
-  backgroundColor: `rgba(0, 0, 0, 0.7)`,
-  color: theme.palette.white.main,
-  borderRadius: 20,
-  display: 'flex',
-  flexDirection: 'column',
-  justifyContent: 'center',
-  alignItems: 'center',
-  gap: 10,
 }));
 
 export const GiftImage = styled('img')(() => ({
@@ -104,4 +86,17 @@ export const StatBottomTitle = styled('span')(({ theme }) => ({
   ...theme.typography.body3M,
   fontFamily: 'Gmarket Sans TTF',
   color: theme.palette.black60.main,
+}));
+
+export const Note = styled('span')(({ theme }) => ({
+  ...theme.typography.body3M,
+  color: theme.palette.white.main,
+  opacity: 0.7,
+}));
+
+export const YellowUnderline = styled('span')(({ theme }) => ({
+  textDecoration: 'underline',
+  textDecorationColor: '#FFF582',
+  textDecorationThickness: '2px',
+  textUnderlineOffset: 6,
 }));

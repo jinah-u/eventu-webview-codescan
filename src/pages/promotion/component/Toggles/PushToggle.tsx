@@ -1,7 +1,7 @@
 import { styled } from '@mui/material';
 import alertSrc from 'assets/images/pages/promotion/memberInvite/ic_alert.png';
 import { EventUSwitch } from 'components';
-import React from 'react';
+import React, { PropsWithChildren } from 'react';
 
 const YellowCard = styled('div')(() => ({
   backgroundColor: '#F9F7B9',
@@ -25,18 +25,17 @@ const Description = styled('p')(({ theme }) => ({
   margin: 0,
 }));
 
-interface Props {
-  description: React.ReactNode;
+interface Props extends PropsWithChildren {
   onClick: (event: React.ChangeEvent<HTMLInputElement>, checked: boolean) => void;
   turnedOn?: boolean;
 }
 
-const PushToggle = ({ description, turnedOn, onClick }: Props) => {
+const PushToggle = ({ children, turnedOn, onClick }: Props) => {
   return (
     <YellowCard>
-      <div style={{ display: 'flex', gap: 10 }}>
+      <div style={{ display: 'flex', gap: 6 }}>
         <AlertImage src={alertSrc} />
-        <Description>{description}</Description>
+        <Description>{children}</Description>
       </div>
       <EventUSwitch onChange={onClick} checked={turnedOn} />
     </YellowCard>

@@ -88,7 +88,7 @@ const Progress = ({ promotionId, isLogin, phoneNum, isApplicationPeriod }: Promo
       return <>커피가 모두 소진되었어요😭</>;
     }
     const unusedCnt = unusedTicket.data?.result?.pagination?.total || 0;
-    if (unusedCnt >= 5)
+    if (unusedCnt >= 5) {
       return (
         <>
           커피{' '}
@@ -98,6 +98,7 @@ const Progress = ({ promotionId, isLogin, phoneNum, isApplicationPeriod }: Promo
           제작 완료!
         </>
       );
+    }
 
     return (
       <>
@@ -166,7 +167,7 @@ const Progress = ({ promotionId, isLogin, phoneNum, isApplicationPeriod }: Promo
                     eventName: 'promo_view_reward_success_popup',
                     params: {
                       promo_id: 1,
-                      rewrard_name: '메가커피 아이스 아메리카노',
+                      rewrard_name: activeInventory?.nm,
                       issued_reward_quantity:
                         (applications.data?.result?.pagination?.total || 0) + 1, // 성공했으므로 +1
                     },
@@ -176,7 +177,7 @@ const Progress = ({ promotionId, isLogin, phoneNum, isApplicationPeriod }: Promo
                     eventName: 'promo_reward_failure',
                     params: {
                       promo_id: 1,
-                      rewrard_name: '메가커피 아이스 아메리카노',
+                      rewrard_name: activeInventory?.nm,
                       issued_reward_quantity: applications.data?.result?.pagination?.total || 0,
                       failure_reason: messages.join(', '),
                     },
@@ -232,7 +233,7 @@ const Progress = ({ promotionId, isLogin, phoneNum, isApplicationPeriod }: Promo
     if (qty === 0) {
       return (
         <EventUTypography typographyKey="descriptionM" colorKey="brand50">
-          (제작 가능 커피 모두 소진)
+          (제작 가능한 커피 모두 소진)
         </EventUTypography>
       );
     }
@@ -267,7 +268,7 @@ const Progress = ({ promotionId, isLogin, phoneNum, isApplicationPeriod }: Promo
       <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         <S.GrayCard isUpper>
           <S.FontGmarket fontSize={16} fontWeight={700} colorKey="black90">
-            내가 제작한 커피
+            내가 만든 커피
           </S.FontGmarket>
           <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'right' }}>
             <EventUTypography typographyKey="body1B" colorKey="brand50">

@@ -30,9 +30,11 @@ const usePromotionModal = (service: PostMessageService) => {
         ],
         description: [
           {
-            content: `경품을 받으실 연락처를\n꼭! 확인하고 진행해주세요\n(연락처 : ${phoneNum})`,
-            highlightWord: `(연락처 : ${phoneNum})`,
-            highlightColor: eventUColor.red50,
+            content: `경품을 받으실 연락처를\n꼭! 확인하고 진행해주세요`,
+          },
+          {
+            content: `(연락처 : ${phoneNum})`,
+            color: eventUColor.brand50,
           },
         ],
         btns: [

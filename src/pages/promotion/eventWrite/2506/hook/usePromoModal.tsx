@@ -55,8 +55,7 @@ const usePromotionModal = (service: PostMessageService) => {
         title: [{ content: '커피 제작 성공!' }],
         description: [
           {
-            content:
-              "'설정'> '계정관리' 에 등록된 휴대폰 번호로 쿠폰을 문자로 발송해드릴게요\n(발송에 시간이 소요될 수 있어요)",
+            content: '휴대폰 번호로 쿠폰을 문자로 발송해드릴게요\n(발송에 시간이 소요될 수 있어요)',
           },
         ],
         btns: [{ title: '확인', btnType: 'primaryFilled' }],
@@ -64,9 +63,7 @@ const usePromotionModal = (service: PostMessageService) => {
 
       return result === 'pressConfirm';
     } else {
-      window.alert(
-        "'설정'> '계정관리' 에 등록된 휴대폰 번호로 쿠폰을 문자로 발송해드릴게요\n(발송에 시간이 소요될 수 있어요)",
-      );
+      window.alert('휴대폰 번호로 쿠폰을 문자로 발송해드릴게요\n(발송에 시간이 소요될 수 있어요)');
       return true;
     }
   };

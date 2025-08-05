@@ -7,7 +7,7 @@ export const Container = styled('div')(({ theme }) => ({
   [theme.breakpoints.up(320 + 1)]: {
     padding: '30px 20px 20px 20px',
   },
-  background: 'linear-gradient(180deg, rgba(0, 54, 177, 1) 0%, rgba(0, 40, 129, 1) 100%);',
+  background: 'linear-gradient(180deg, #1F051F 0%, #3B0A43 100%)',
 }));
 
 export const Title = styled('span')(({ theme }) => ({

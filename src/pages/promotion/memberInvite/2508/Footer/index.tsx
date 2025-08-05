@@ -3,7 +3,7 @@ import { styled } from '@mui/material';
 const S = {
   Container: styled('div')(() => ({
     padding: 20,
-    backgroundColor: 'rgba(0, 40, 129, 1)',
+    backgroundColor: '#3B0A43',
   })),
   Text: styled('p')(({ theme }) => ({
     margin: 0,
