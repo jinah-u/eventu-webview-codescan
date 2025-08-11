@@ -2,6 +2,7 @@ import { CustomRouteObject } from './rootRouter';
 import EventWrite2506 from 'pages/promotion/eventWrite/2506';
 import MemberInvite2506 from 'pages/promotion/memberInvite/2506';
 import MemberInvite2507 from 'pages/promotion/memberInvite/2507';
+import MemberInvite2508 from 'pages/promotion/memberInvite/2508';
 
 const promotionRoute: CustomRouteObject = {
   path: 'promotion',
@@ -66,6 +67,31 @@ const promotionRoute: CustomRouteObject = {
         isHeader: false,
       },
     },
+    {
+      path: 'memberInvite/2508',
+      element: <MemberInvite2508 />,
+      routeEvent: {
+        path: 'memberInvite/2508',
+        title: '',
+        eventType: 'push',
+        direction: 'left',
+        isBottomTab: false,
+        isHeader: false,
+      },
+    },
+    {
+      path: 'memberInvite/2508/:cd',
+      element: <MemberInvite2508 />,
+      routeEvent: {
+        path: 'memberInvite/2508/:cd',
+        title: '',
+        eventType: 'push',
+        direction: 'left',
+        isBottomTab: false,
+        isHeader: false,
+      },
+    },
   ],
 };
+
 export default promotionRoute;

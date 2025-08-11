@@ -7,6 +7,7 @@ import { eventUColor } from '../../../../../constants/colors';
 import { PostMessageService } from '../../../../../services';
 import { useModal, usePostMessage } from '../../../../../hooks';
 import useLock from '../../../../../hooks/useLock.hook';
+import { parserUtils } from 'utils';
 
 const InputPhone = styled(EventUInput)`
   &:disabled {
@@ -43,13 +44,6 @@ const AccountPhone = () => {
     mode: 'onBlur',
   });
 
-  const addHyphen = (str: string | null | undefined): string => {
-    if (!str) {
-      return '';
-    }
-    const regex = /^(\d{0,3})(\S{0,4})(\d{0,4})$/;
-    return str.replace(regex, (_, $1, $2, $3) => [$1, $2, $3].join('-'));
-  };
   const { lock, activeLock } = useLock();
 
   const onSubmit = async (data: AccountPhoneForm) => {
@@ -68,7 +62,7 @@ const AccountPhone = () => {
   };
 
   useEffect(() => {
-    data?.result && setValue('phoneNum', addHyphen(data.result.phoneNum));
+    data?.result && setValue('phoneNum', parserUtils.addHyphen(data.result.phoneNum));
   }, [isLoading, data]);
 
   useEffect(() => {

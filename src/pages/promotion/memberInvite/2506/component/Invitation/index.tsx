@@ -3,7 +3,7 @@ import chatSrc from 'assets/images/pages/promotion/memberInvite/ic_chat.png';
 import { EventUInput, EventUTypography } from 'components';
 import { usePostMessage } from 'hooks';
 import { useThrottle } from 'hooks/useThrottle';
-import BlackBtn from 'pages/promotion/component/inputs/BlackBtn';
+import BlackBtn from 'pages/promotion/component/Buttons/BlackBtn';
 import usePromotionModal from '../../hook/usePromoModal';
 import eventUQueryClient from 'queries/eventUQueryClient';
 import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';

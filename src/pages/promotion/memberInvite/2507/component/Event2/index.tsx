@@ -2,16 +2,14 @@ import {
   RedChip,
   TransparentChip,
   YellowChip,
-} from 'pages/promotion/component/chips/PromotionChips';
+} from 'pages/promotion/component/Chips/PromotionChips';
 import * as S from './index.style';
 import giftSrc from 'assets/images/pages/promotion/memberInvite/gift_starbucks_americano.png';
 import flagSrc from 'assets/images/pages/promotion/memberInvite/ic_flag.png';
 import DottedProgressBar from 'components/progressBar/DottedProgressBar';
 import usePromotionQuery from 'queries/usePromotionQuery';
-import BlackBtn from 'pages/promotion/component/inputs/BlackBtn';
-import useSse from 'hooks/useServerSentEvent';
-import { InventoryResponse, PromotionInfoResponse } from 'types/marketingPromotion';
-import PromotionService from 'services/promotionService';
+import BlackBtn from 'pages/promotion/component/Buttons/BlackBtn';
+import { PromotionInfoResponse } from 'types/marketingPromotion';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { PostMessageService } from 'services';
 import usePromotionModal from '../../hook/usePromoModal';
@@ -19,6 +17,7 @@ import eventUQueryClient from 'queries/eventUQueryClient';
 import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
 import { usePostMessage } from 'hooks';
 import { EVENT2_PROMO_ID, EVENT2_REWARD_NM, PROMO_ID } from '../../constant';
+import usePromoSse from 'pages/promotion/component/hooks/usePromoSse';
 
 interface Proos {
   promotionInfo?: PromotionInfoResponse;
@@ -27,7 +26,6 @@ interface Proos {
 }
 const Event2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Proos) => {
   const promotionId = EVENT2_PROMO_ID;
-  const promoService = new PromotionService();
   const msgService = new PostMessageService();
 
   const { useGetTicketList, useGetApplicationList, useApplyPromotion } =
@@ -35,10 +33,8 @@ const Event2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Proos) => {
   const { openPromotionEnded, openEvent2ApplyInfo, openEvent2ApplySucceed } =
     usePromotionModal(msgService);
   const unusedTicket = useGetTicketList({ enabled: isLogin, containUsedTicket: false });
-  const { message: inventory } = useSse<InventoryResponse>({
-    enabled: true,
-    endpoint: `${promoService.getBaseUrl()}/${promotionId}/subscribe`,
-  });
+  const { activeInventory: inventory } = usePromoSse(promotionId);
+
   const applications = useGetApplicationList(isLogin);
   const { mutateAsync: applyPromotion } = useApplyPromotion();
   const navigate = useCustomNavigate();
@@ -59,7 +55,7 @@ const Event2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Proos) => {
             });
             if (!isConfirm) return;
 
-            const { code, messages } = await applyPromotion();
+            const { code, messages } = await applyPromotion(inventory.inventoryId);
             if (code === '000000') {
               logAnalyticsEvent({
                 eventName: 'promo_view_reward_success_popup',

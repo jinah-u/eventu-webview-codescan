@@ -9,9 +9,6 @@ import imgCoffeeSrc from 'assets/images/pages/promotion/eventWrite/ic_coffee.png
 import iconDoneSrc from 'assets/images/pages/promotion/eventWrite/ic_check_done.png';
 import StepIcon from '../../../../component/Icons/StepIcon';
 import usePromotionQuery from 'queries/usePromotionQuery';
-import useSse from 'hooks/useServerSentEvent';
-import { InventoryResponse } from 'types/marketingPromotion';
-import PromotionService from 'services/promotionService';
 import { PostMessageService } from 'services';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import GradientBtn from 'components/buttons/GradientBtn';
@@ -19,9 +16,10 @@ import usePromotionModal from '../../hook/usePromoModal';
 import eventUQueryClient from 'queries/eventUQueryClient';
 import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
 import { usePostMessage } from 'hooks';
+import usePromoSse from 'pages/promotion/component/hooks/usePromoSse';
+import { parserUtils } from 'utils';
 
-const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props) => {
-  const promoService = new PromotionService();
+const Progress = ({ promotionId, isLogin, phoneNum, isApplicationPeriod }: Promotion1Props) => {
   const msgService = new PostMessageService();
 
   const { useGetTicketList, useGetApplicationList, useApplyPromotion } =
@@ -29,12 +27,9 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
   const totalTicket = useGetTicketList({ enabled: isLogin, containUsedTicket: true });
   const unusedTicket = useGetTicketList({ enabled: isLogin, containUsedTicket: false });
   const applications = useGetApplicationList(isLogin);
-  const { message: inventory } = useSse<InventoryResponse>({
-    endpoint: `${promoService.getBaseUrl()}/${promotionId}/subscribe`,
-    enabled: isLogin,
-  });
+  const { activeInventory } = usePromoSse(1, isLogin);
   const { mutateAsync: applyPromotion, isPending: isApplicationPending } = useApplyPromotion();
-  const { openPromo1ApplySucceed, openPromo1ApplyFailedByQty, openPromotionEnded } =
+  const { openConfirmApply, openApplySucceed, openApplyFailedByQty, openPromotionEnded } =
     usePromotionModal(msgService);
   const navigate = useCustomNavigate();
   const { logAnalyticsEvent } = usePostMessage(msgService);
@@ -89,11 +84,11 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
         </>
       );
     }
-    if ((inventory?.quantity || 0) <= 0) {
+    if ((activeInventory?.quantity || 0) <= 0) {
       return <>커피가 모두 소진되었어요😭</>;
     }
     const unusedCnt = unusedTicket.data?.result?.pagination?.total || 0;
-    if (unusedCnt >= 5)
+    if (unusedCnt >= 5) {
       return (
         <>
           커피{' '}
@@ -103,6 +98,7 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
           제작 완료!
         </>
       );
+    }
 
     return (
       <>
@@ -138,7 +134,7 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
         </CTAButton>
       );
     }
-    if (inventory?.quantity <= 0) {
+    if (activeInventory?.quantity <= 0) {
       return (
         <CTAButton
           ctaText="이벤트 등록하고 100P 받기"
@@ -155,43 +151,51 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
           ctaText="지금 커피 받기"
           onClick={async () => {
             if (isApplicationPending) return;
-            try {
-              const { code, messages } = await applyPromotion();
-              if (code === '000000') {
-                logAnalyticsEvent({
-                  eventName: 'promo_view_participate_complete_popup',
-                  params: { promo_id: 1 },
-                });
-                logAnalyticsEvent({
-                  eventName: 'promo_view_reward_success_popup',
-                  params: {
-                    promo_id: 1,
-                    rewrard_name: '메가커피 아이스 아메리카노',
-                    issued_reward_quantity: (applications.data?.result?.pagination?.total || 0) + 1, // 성공했으므로 +1
-                  },
-                });
-              } else {
-                logAnalyticsEvent({
-                  eventName: 'promo_reward_failure',
-                  params: {
-                    promo_id: 1,
-                    rewrard_name: '메가커피 아이스 아메리카노',
-                    issued_reward_quantity: applications.data?.result?.pagination?.total || 0,
-                    failure_reason: messages.join(', '),
-                  },
-                });
-              }
 
-              if (code === '000000') {
-                await openPromo1ApplySucceed();
-              } else if (code === '600102') {
-                openPromotionEnded();
-              } else if (code === '600106') {
-                openPromo1ApplyFailedByQty();
+            const modalResult = await openConfirmApply(parserUtils.addHyphen(phoneNum));
+            if (modalResult === 'pressCancel') {
+              return navigate('/mypage/setting/phone');
+            } else if (modalResult === 'pressConfirm') {
+              try {
+                const { code, messages } = await applyPromotion(activeInventory.inventoryId);
+                if (code === '000000') {
+                  logAnalyticsEvent({
+                    eventName: 'promo_view_participate_complete_popup',
+                    params: { promo_id: 1 },
+                  });
+                  logAnalyticsEvent({
+                    eventName: 'promo_view_reward_success_popup',
+                    params: {
+                      promo_id: 1,
+                      rewrard_name: activeInventory?.nm,
+                      issued_reward_quantity:
+                        (applications.data?.result?.pagination?.total || 0) + 1, // 성공했으므로 +1
+                    },
+                  });
+                } else {
+                  logAnalyticsEvent({
+                    eventName: 'promo_reward_failure',
+                    params: {
+                      promo_id: 1,
+                      rewrard_name: activeInventory?.nm,
+                      issued_reward_quantity: applications.data?.result?.pagination?.total || 0,
+                      failure_reason: messages.join(', '),
+                    },
+                  });
+                }
+
+                if (code === '000000') {
+                  await openApplySucceed();
+                } else if (code === '600102') {
+                  openPromotionEnded();
+                } else if (code === '600106') {
+                  openApplyFailedByQty();
+                }
+              } catch (_) {
+                // nothing to do
+              } finally {
+                eventUQueryClient.invalidateQueries({ queryKey: promotionQueryKeys._def });
               }
-            } catch (_) {
-            } finally {
-              eventUQueryClient.invalidateQueries({ queryKey: promotionQueryKeys._def });
             }
           }}>
           <S.DoneIcon src={iconDoneSrc} />
@@ -225,11 +229,11 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
       );
     if (!isLogin) return '(로그인 후 확인 가능)';
 
-    const qty = inventory?.quantity || 0;
+    const qty = activeInventory?.quantity || 0;
     if (qty === 0) {
       return (
         <EventUTypography typographyKey="descriptionM" colorKey="brand50">
-          (제작 가능 커피 모두 소진)
+          (제작 가능한 커피 모두 소진)
         </EventUTypography>
       );
     }
@@ -264,7 +268,7 @@ const Progress = ({ promotionId, isLogin, isApplicationPeriod }: Promotion1Props
       <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         <S.GrayCard isUpper>
           <S.FontGmarket fontSize={16} fontWeight={700} colorKey="black90">
-            내가 제작한 커피
+            내가 만든 커피
           </S.FontGmarket>
           <div style={{ display: 'flex', flexDirection: 'column', textAlign: 'right' }}>
             <EventUTypography typographyKey="body1B" colorKey="brand50">
