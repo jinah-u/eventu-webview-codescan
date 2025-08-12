@@ -121,6 +121,7 @@ namespace Search {
   export interface MatchQueryOptions {
     delete_yn?: 'Y' | 'N';
     block_yn?: 'Y' | 'N';
+    verify_yn?: 'Y' | 'N';
     apply_type_id?: number;
     apply_type_ids?: number;
     keyword_ids?: number;

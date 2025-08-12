@@ -18,6 +18,7 @@ export interface Promotion1Props {
   promotionId: number;
   isLogin: boolean;
   isApplicationPeriod: boolean;
+  phoneNum?: string;
   isLoading?: boolean;
 }
 
@@ -58,12 +59,14 @@ const Promotion1Page = () => {
       )
     : false;
   const isLogin = !checkSession.isLoading && !checkSession.isError;
+  const phoneNum = checkSession?.data?.data?.result?.phoneNum;
   const handleOnBannerLoaded = () => setIsBannerLoaded(true);
 
   const downwardProps: Promotion1Props = {
     promotionId,
     isLogin,
     isApplicationPeriod,
+    phoneNum,
   };
   return (
     <>

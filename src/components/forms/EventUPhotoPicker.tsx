@@ -76,9 +76,16 @@ const EventUPhotoPicker = forwardRef<HTMLDivElement, EventUPhotoPickerProps>(
           {!isLoading && !value && (
             <S.DescContainer>
               <S.UploadIcon />
-              <EventUTypography typographyKey="body2" colorKey="black40">
-                <div>이미지 업로드</div>
+              <EventUTypography typographyKey="body2M" colorKey="black40">
+                이미지를 등록해주세요
               </EventUTypography>
+              <div style={{ marginTop: '12px' }}>
+                <EventUTypography typographyKey="body3" colorKey="black40">
+                  <strong>이미지가 없는 게시물</strong>은 보상 지급 대상에서
+                  <br />
+                  <strong>제외</strong>되거나 <strong>삭제</strong>될 수 있어요.
+                </EventUTypography>
+              </div>
             </S.DescContainer>
           )}
           {isLoading && <Skeleton variant="rectangular" animation="wave" height="100%" />}

@@ -29,7 +29,7 @@ const Benefit = () => {
   const { openConfirm } = useModal(msgService);
   const { refetch } = useCheckSession(true);
   const navigate = useCustomNavigate();
-  const NEXT_PROMO_ID = 4;
+  const NEXT_PROMO_ID = 6;
   const { useGetPromotionInfo } = usePromotionQuery(NEXT_PROMO_ID);
   const promoInfo = useGetPromotionInfo();
   const isAfterNextPromo = dayjs().isAfter(dayjs.unix(promoInfo.data?.result?.applyStartDtm || 0));
@@ -67,9 +67,9 @@ const Benefit = () => {
 
   const hanndleClickInvite = () => {
     if (isAfterNextPromo) {
-      navigate('/promotion/memberInvite/2507');
+      navigate('/promotion/memberInvite/2508');
     } else {
-      navigate('/promotion/2and3');
+      navigate('/promotion/memberInvite/2507');
     }
   };
 
@@ -104,13 +104,7 @@ const Benefit = () => {
     {
       description: {
         top: '친구초대',
-        bottom: promoInfo.isLoading ? (
-          <>&nbsp;</>
-        ) : isAfterNextPromo ? (
-          '🔥 𝟙𝟘𝟘% 경품 받아가세요!'
-        ) : (
-          '🔥100만원 상품권의 주인공은?'
-        ),
+        bottom: '🔥 𝟙𝟘𝟘% 경품 받아가세요!',
       },
       icon: (
         <S.LabelItemImg>

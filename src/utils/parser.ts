@@ -42,6 +42,14 @@ function toLimitedLengthString(str: string, limit: number, postfix = '...') {
   return str;
 }
 
+function addHyphen(str: string | null | undefined) {
+  if (!str) {
+    return '';
+  }
+  const regex = /^(\d{0,3})(\S{0,4})(\d{0,4})$/;
+  return str.replace(regex, (_, $1, $2, $3) => [$1, $2, $3].join('-'));
+}
+
 const utils = {
   trimSpaces,
   trimSpecialChars,
@@ -50,5 +58,6 @@ const utils = {
   toKiloString,
   toLimitedString,
   toLimitedLengthString,
+  addHyphen,
 };
 export default utils;
