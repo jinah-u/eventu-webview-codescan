@@ -7,7 +7,7 @@ import useMagazineQuery from 'queries/useMagazineQuery';
 import { useEffect } from 'react';
 import { eventStore, snackbarStore } from 'stores';
 import { PostMessageService } from 'services';
-import { usePostMessage } from 'hooks';
+import { useModal, usePostMessage } from 'hooks';
 
 const MagazineMainImg = styled('img')({
   marginBottom: '32px',
@@ -21,6 +21,7 @@ const MagazineDetail = () => {
 
   const navigate = useCustomNavigate();
   const { openToSnackbar } = snackbarStore();
+  const { openExpiredContent } = useModal(msgService);
   const { keywordCategories } = eventStore();
 
   const [searchParams] = useSearchParams();
@@ -50,7 +51,13 @@ const MagazineDetail = () => {
     if (magazine.isSuccess && magazine.data.getPoint > 0) {
       openToSnackbar(`매거진 확인 완료! ${magazine.data.getPoint}P 적립되었어요`);
     }
-  }, [magazine.isSuccess]);
+    if (magazine.isError) {
+      const cause = magazine.error.cause as any;
+      if (cause && cause.code === '400002') {
+        openExpiredContent().then(() => navigate(-1));
+      }
+    }
+  }, [magazine.isSuccess, magazine.isError, magazine.error]);
 
   if (!magazine.data) return <></>;
   return (

@@ -24,6 +24,7 @@ const usePrompt = ({
   });
 
   const blockCallback = () => {
+    (document.activeElement as HTMLElement)?.blur();
     openConfirm({
       title: [],
       description: [

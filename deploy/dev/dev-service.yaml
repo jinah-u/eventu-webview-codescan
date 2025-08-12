@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: dev-webview-eventu-co-kr-svc
+  namespace: eventu
+spec:
+  selector:
+    app: dev-webview.eventu.co.kr
+  ports:
+    - port: 1020
+      protocol: TCP
+      targetPort: 1020

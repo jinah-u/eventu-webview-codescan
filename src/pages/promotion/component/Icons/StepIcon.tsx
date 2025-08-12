@@ -1,5 +1,5 @@
 import { styled } from '@mui/material';
-import iconDoneSrc from 'assets/images/pages/promotion/1/ic_check_done.png';
+import iconDoneSrc from 'assets/images/pages/promotion/eventWrite/ic_check_done.png';
 
 interface IconProps {
   active: boolean;

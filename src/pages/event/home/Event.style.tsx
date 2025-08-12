@@ -3,13 +3,19 @@ import giftIconSrc from 'assets/images/list/giveaway.png';
 import handIconSrc from 'assets/images/list/raised_hand.png';
 import writeIconSrc from 'assets/images/list/write_idea.png';
 import eventuBoxIconSrc from 'assets/icons/ico_eventu_box.png';
-import { ReactComponent as FireSvg } from 'assets/icons/ico_fire_hd.svg';
+import fireIconSrc from 'assets/icons/ico_fire_hd.png';
+
+export const PageWrapper = styled('div')`
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+`;
 
 export const Container = styled('div')`
   padding: 12px 20px 120px;
   //height: calc(100vh - 180px);
   // min-height: 100dvh;
-  height: 100%;
+  flex: 1;
   background-color: #fafafa;
   display: flex;
   flex-direction: column;
@@ -83,11 +89,7 @@ export const HandIcon = styled(() => <img src={handIconSrc} alt="유형별 이�
 export const WriteIcon = styled(() => (
   <img src={writeIconSrc} style={{ width: 30, height: 30 }} alt="이벤트 등록 아이콘" />
 ))({});
-export const FireIcon = styled(FireSvg)({
-  width: 32,
-  height: 32,
-  bottom: -2,
-});
+export const FireIcon = styled(() => <img src={fireIconSrc} alt="fire" />)({});
 
 export const EventBoxIcon = styled(() => (
   <img src={eventuBoxIconSrc} alt="이벤트U 모아보기 아이콘" />

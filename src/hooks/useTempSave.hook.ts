@@ -28,7 +28,7 @@ export const useTempSave = ({ isWebView }: PostMessageService) => {
     return tempSaveData;
   };
 
-  const set = async (formValues: Event.WriteRenewal.EventWriteFormValues & { step: number }) => {
+  const set = async (formValues: Event.WriteRenewal.EventWriteFormValues & { step: any }) => {
     const tempSaveData: AppStorage.TempSaveData = {
       timestamp: dayjs().unix(),
       value: formValues,

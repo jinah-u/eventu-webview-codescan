@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 
-type useSseConfig = {
+type UseSseConfig = {
   endpoint: string;
   enabled?: boolean;
 };
 
-const useSse = <Message = unknown>({ endpoint, enabled }: useSseConfig) => {
+const useSse = <Message = unknown>({ endpoint, enabled }: UseSseConfig) => {
   const source = useRef<EventSource>(null);
-  const [message, setMessage] = useState<Message>(null);
+  const [message, setMessage] = useState<Message | null>(null);
 
   useEffect(() => {
     if (enabled) {

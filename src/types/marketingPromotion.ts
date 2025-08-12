@@ -4,6 +4,20 @@ export type InventoryResponse = {
   quantity: number;
 };
 
+export type InventoryWithStatsResponse = {
+  inventoryId: number;
+  nm: string;
+  promotionId: number;
+  initQuantity: number;
+  quantity: number;
+  imageFileId: number;
+  imageFileUrl: string;
+  activeStartDtm: number;
+  activeEndDtm: number;
+  applicationCount: number;
+  winningCount: number;
+};
+
 export type PromotionInfoResponse = {
   promotionId: number;
   nm: string;
@@ -29,4 +43,14 @@ export type ApplicationResponse = {
   applicationId: number;
   promotionId: number;
   registerDtm: number;
+};
+
+export type ApplicationCountResponse = {
+  promotionId: number;
+  applicationCount: number;
+};
+
+export type ApplyResponse = {
+  applicationId: number;
+  isWin: boolean;
 };

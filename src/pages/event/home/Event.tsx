@@ -130,7 +130,7 @@ const EventPage = () => {
   };
 
   return (
-    <>
+    <S.PageWrapper>
       <EventTabBanner />
       <S.EventHeader>
         <img src={live} alt="live" style={{ width: 41 }} />
@@ -185,7 +185,7 @@ const EventPage = () => {
         </S.IconWithText>
         <img src={point} alt="point" width={115} height={32} />
       </S.EventWriteContainer>
-    </>
+    </S.PageWrapper>
   );
 };
 

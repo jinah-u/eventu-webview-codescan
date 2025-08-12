@@ -41,14 +41,11 @@ const usePromotionQuery = (promotionId: number) => {
   // mutations
   const useApplyPromotion = () => {
     return useMutation({
-      mutationFn: () => api.applyPromotion(promotionId),
+      mutationFn: (inventoryId?: number) => api.applyPromotion(promotionId, inventoryId),
       onSuccess: () => {
         eventUQueryClient.refetchQueries({ queryKey: promotionQueryKeys._def });
       },
     });
-  };
-  const useCanApplyPromotion = () => {
-    return useMutation({ mutationFn: () => api.canApplyPromotion(promotionId) });
   };
 
   return {
@@ -57,7 +54,6 @@ const usePromotionQuery = (promotionId: number) => {
     useGetApplicationList,
     useGetWinningList,
     useApplyPromotion,
-    useCanApplyPromotion,
   };
 };
 

@@ -1,5 +1,6 @@
 import {
   ApplicationResponse,
+  ApplyResponse,
   PromotionInfoResponse,
   TicketResponse,
 } from 'types/marketingPromotion';
@@ -29,12 +30,10 @@ class PromotionService extends Api {
     return this.get<Pagination.Page<ApplicationResponse>>(`/${promotionId}/winnings?perPage=1`);
   };
 
-  applyPromotion = (promotionId: number) => {
-    return this.post<null, null>(`/${promotionId}/applications?perPage=1`);
-  };
-
-  canApplyPromotion = (promotionId: number) => {
-    return this.get<null>(`/${promotionId}/can-apply`);
+  applyPromotion = (promotionId: number, inventoryId: number) => {
+    return this.post<ApplyResponse, null>(
+      `/${promotionId}/applications?inventoryId=${inventoryId}`,
+    );
   };
 
   getBaseUrl = () => {

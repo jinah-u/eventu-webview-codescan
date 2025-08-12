@@ -3,7 +3,7 @@ import { Search } from 'types';
 import { EventUChip } from 'components';
 import useSearchQuery from 'queries/useSearchQuery';
 import { useEffect } from 'react';
-import { ReactComponent as FireIcon } from 'assets/icons/ico_fire_hd.svg';
+import fireIcon from 'assets/icons/ico_fire_hd.png';
 import { parserUtils } from 'utils';
 
 const S = {
@@ -69,7 +69,7 @@ const EndlineEventBanner = ({ onClickButton }: EndlineEventBannerProps) => {
         <S.DescLine2>
           {parserUtils.toLimitedString(total, 9999)}건
           <S.IconWrapper>
-            <FireIcon style={{ position: 'absolute', width: 32, height: 32, bottom: -2 }} />
+            <img src={fireIcon} alt="fire" style={{ width: 32, height: 32 }} />
           </S.IconWrapper>
         </S.DescLine2>
       </S.DescContainer>

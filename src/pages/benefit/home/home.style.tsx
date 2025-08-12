@@ -119,7 +119,7 @@ export const TopDesc = styled('span')(({ theme }) => ({
   fontWeight: '500',
   lineHeight: '24px',
 }));
-export const BottomDesc = styled('span')(({ theme }) => ({
+export const BottomDesc = styled('div')(({ theme }) => ({
   ...theme.typography.body2,
   color: theme.palette.black50.main,
 }));

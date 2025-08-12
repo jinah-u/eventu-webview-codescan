@@ -18,7 +18,7 @@ import usePromotionQuery from 'queries/usePromotionQuery';
 import dayjs from 'dayjs';
 
 export interface BenefitHomeMenuItem {
-  description: { top: string; bottom: string };
+  description: { top: React.ReactNode; bottom: React.ReactNode };
   icon: React.ReactNode;
   onClick: () => void;
 }
@@ -29,8 +29,10 @@ const Benefit = () => {
   const { openConfirm } = useModal(msgService);
   const { refetch } = useCheckSession(true);
   const navigate = useCustomNavigate();
-  const { useGetPromotionInfo } = usePromotionQuery(2);
-  const { data: promotionInfo } = useGetPromotionInfo();
+  const NEXT_PROMO_ID = 6;
+  const { useGetPromotionInfo } = usePromotionQuery(NEXT_PROMO_ID);
+  const promoInfo = useGetPromotionInfo();
+  const isAfterNextPromo = dayjs().isAfter(dayjs.unix(promoInfo.data?.result?.applyStartDtm || 0));
 
   const handleClickOfferwall = async () => {
     const result = await getAdid();
@@ -64,13 +66,10 @@ const Benefit = () => {
   };
 
   const hanndleClickInvite = () => {
-    if (
-      promotionInfo.result?.applyStartDtm &&
-      dayjs().isAfter(dayjs.unix(promotionInfo.result?.applyStartDtm))
-    ) {
-      navigate('/promotion/2and3');
+    if (isAfterNextPromo) {
+      navigate('/promotion/memberInvite/2508');
     } else {
-      navigate('/benefit/invite');
+      navigate('/promotion/memberInvite/2507');
     }
   };
 
@@ -103,7 +102,10 @@ const Benefit = () => {
       onClick: () => navigate('/benefit/today-of-mission'),
     },
     {
-      description: { top: '친구초대', bottom: '🔥100만원 상품권의 주인공은?' },
+      description: {
+        top: '친구초대',
+        bottom: '🔥 𝟙𝟘𝟘% 경품 받아가세요!',
+      },
       icon: (
         <S.LabelItemImg>
           <img src={invite} alt="초대" />

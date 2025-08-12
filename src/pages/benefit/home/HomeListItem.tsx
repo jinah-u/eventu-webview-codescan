@@ -3,7 +3,7 @@ import * as S from './home.style';
 
 const HomeListItem = ({ icon, description, onClick }: BenefitHomeMenuItem) => {
   return (
-    <S.ListItemBox onClick={onClick} aria-label={description.bottom}>
+    <S.ListItemBox onClick={onClick}>
       {icon}
       <S.ItemDescBox>
         <S.TopDesc>{description.top}</S.TopDesc>

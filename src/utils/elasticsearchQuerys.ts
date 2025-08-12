@@ -160,7 +160,7 @@ export const wordSearchQuery = ({
       },
       mustQuery: {
         rangeQuery: { event_start_dt: { lte: today }, event_end_dt: { gte: today } },
-        matchQuery: { delete_yn: 'N', block_yn: 'N' },
+        matchQuery: { delete_yn: 'N', block_yn: 'N', verify_yn: 'Y' },
       },
       shouldQuery: {
         multiQuery: { query: searchWord.trim(), fields: ['event_nm.search', 'keyword_nms.search'] },
@@ -218,7 +218,7 @@ export const endlineEventQuery = ({
         event_start_dt: { lte: startRange },
         event_end_dt: { gte: startRange, lt: endRange },
       },
-      matchQuery: { delete_yn: 'N', block_yn: 'N' },
+      matchQuery: { delete_yn: 'N', block_yn: 'N', verify_yn: 'Y' },
     },
   };
   if (!!applyTypeId && applyTypeId > 0 && newQuery.mustQuery?.matchQuery)
@@ -275,7 +275,7 @@ export const kindsOfEventQuery = ({
     },
     mustQuery: {
       rangeQuery: { event_start_dt: { lte: today }, event_end_dt: { gte: today } },
-      matchQuery: { delete_yn: 'N', block_yn: 'N' },
+      matchQuery: { delete_yn: 'N', block_yn: 'N', verify_yn: 'Y' },
     },
   };
   if (!!applyTypeId && applyTypeId > 0 && newQuery.mustQuery?.matchQuery)
@@ -304,7 +304,7 @@ export const feedQuery = ({
     timestamp: timestamp,
     mustQuery: {
       rangeQuery: { event_start_dt: { lte: today }, event_end_dt: { gte: today } },
-      matchQuery: { delete_yn: 'N', block_yn: 'N' },
+      matchQuery: { delete_yn: 'N', block_yn: 'N', verify_yn: 'Y' },
     },
     randomSeed: randomSeed,
     filterEventIds: eventIds,

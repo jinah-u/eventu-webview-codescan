@@ -29,11 +29,35 @@ function toKiloString(n: number) {
 
 function toLimitedString(n: number, limit: number, postfix: string = '') {
   if (n > limit) {
-    return limit + postfix;
+    return limit.toLocaleString() + postfix;
   }
 
-  return n.toString();
+  return n.toLocaleString();
 }
 
-const utils = { trimSpaces, trimSpecialChars, encode, decode, toKiloString, toLimitedString };
+function toLimitedLengthString(str: string, limit: number, postfix = '...') {
+  if (str.length > limit) {
+    return str.substring(0, limit) + postfix;
+  }
+  return str;
+}
+
+function addHyphen(str: string | null | undefined) {
+  if (!str) {
+    return '';
+  }
+  const regex = /^(\d{0,3})(\S{0,4})(\d{0,4})$/;
+  return str.replace(regex, (_, $1, $2, $3) => [$1, $2, $3].join('-'));
+}
+
+const utils = {
+  trimSpaces,
+  trimSpecialChars,
+  encode,
+  decode,
+  toKiloString,
+  toLimitedString,
+  toLimitedLengthString,
+  addHyphen,
+};
 export default utils;
