@@ -18,6 +18,8 @@ spec:
       labels:
         app: webview.eventu.co.kr
     spec:
+      nodeSelector:
+        nodegroup: userpool1
       containers:
         - name: container
           image: ghcr.io/datauniverse-lab/eventu/eventu-webview
