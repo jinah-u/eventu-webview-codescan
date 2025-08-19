@@ -66,7 +66,7 @@ const FaqPage = () => {
         )}
       <S.QnaButtonContainer>
         <EventUTypography typographyKey="body3M" colorKey="black50">
-          원하는 답변을 찾기 못하셨나요?
+          원하는 답변을 찾지 못하셨나요?
         </EventUTypography>
         <EventUBtn fullWidth buttontype="primaryFilled" onClick={handleClickQnaButton}>
           1:1문의 이용하기
