@@ -24,6 +24,7 @@ namespace Drawing {
     imgUrl: string;
     validDt: number;
     registerDtm: number;
+    drawingTypeCd: string;
   }
 
   export interface ApplyRequest {

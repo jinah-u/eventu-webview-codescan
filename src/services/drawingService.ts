@@ -15,6 +15,10 @@ class DrawingService extends Api {
     return this.post<undefined, Drawing.ApplyRequest>(`/v1/coupons/drawings/apply`, request);
   };
 
+  checkCouponDrawingStock = (request: Drawing.ApplyRequest) => {
+    return this.post<undefined, Drawing.ApplyRequest>(`/v1/coupons/drawings/check-stock`, request);
+  };
+
   getDrawingWiningUnconfirmed = () => {
     return this.get<number>(`/v1/coupons/drawings/winging/unconfirmed`);
   };

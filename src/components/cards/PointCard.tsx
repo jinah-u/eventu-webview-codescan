@@ -12,6 +12,7 @@ interface PointCardProps extends CardProps {
   numberOfApplied: number;
   numberOfWinners: number;
   image?: string;
+  is100Winning?: boolean;
 }
 const PointCardContent = styled(CardContent)(() => ({
   display: 'flex',
@@ -134,9 +135,11 @@ const PointCard = ({
   nesesaryPoint,
   numberOfWinners,
   numberOfApplied,
+  is100Winning,
   ...props
 }: PointCardProps) => {
   const indicatorGenerator = (numberOfWinners: number) => {
+    if (is100Winning) return '100%';
     return numberOfWinners > 0 ? `${numberOfWinners}명` : '100%';
   };
   return (
