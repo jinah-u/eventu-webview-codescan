@@ -7,6 +7,7 @@ import { ExplainFooter, PointCard } from 'components';
 import { useEffect } from 'react';
 import {
   useApplyDrawing,
+  useDrawingCheckStock,
   useGetDrawing,
   useGetDrawingWiningUnconfirmed,
 } from 'queries/useDrawingQuery';
@@ -86,6 +87,7 @@ const Drawing = () => {
   const { data, refetch: refetchGetDrawing } = useGetDrawing();
   const { data: isUnconfirmed } = useGetDrawingWiningUnconfirmed();
   const apply = useApplyDrawing();
+  const checkStock = useDrawingCheckStock();
   const { useGetCurrentHavePoint } = usePointQuery();
   const { data: myPoint, refetch: refetchHavePoint } = useGetCurrentHavePoint();
 
@@ -120,7 +122,7 @@ const Drawing = () => {
     applyDrawing(drawingId, quantity);
   };
 
-  const openPointBottomSheet = (item: DrawingType.Response) => {
+  const openPointBottomSheet = async (item: DrawingType.Response) => {
     //firebase analytics 행운경품 응모버튼 클릭시
     logAnalyticsEvent({
       eventName: 'luckydraw_click',
@@ -137,6 +139,18 @@ const Drawing = () => {
       openToSnackbar('보유 포인트가 부족해요');
       return;
     }
+
+    // 수량 확인
+    const response = await checkStock.mutateAsync({
+      drawingId: item.drawingId,
+      applyQuantity: 1,
+    });
+
+    if (response.code !== '000000') {
+      openToSnackbar(response.messages.join('\n'));
+      return;
+    }
+
     window.eventTarget.removeEventListener('open-point-card', applyListener);
     postMessageService.postMessage({
       type: 'open-point-card',
@@ -232,6 +246,7 @@ const Drawing = () => {
                 endDt={dayjs(item.endDtm * 1000)}
                 image={item.imgUrl}
                 description={item.drawingNm}
+                is100Winning={item.drawingTypeCd === '402002'}
                 onClick={() => openPointBottomSheet(item)}
               />
             </PointItem>
