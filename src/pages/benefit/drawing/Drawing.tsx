@@ -122,7 +122,7 @@ const Drawing = () => {
     applyDrawing(drawingId, quantity);
   };
 
-  const openPointBottomSheet = async (item: DrawingType.Response) => {
+  const openPointBottomSheet = (item: DrawingType.Response) => {
     //firebase analytics 행운경품 응모버튼 클릭시
     logAnalyticsEvent({
       eventName: 'luckydraw_click',
@@ -141,25 +141,27 @@ const Drawing = () => {
     }
 
     // 수량 확인
-    const response = await checkStock.mutateAsync({
-      drawingId: item.drawingId,
-      applyQuantity: 1,
-    });
-
-    if (response.code !== '000000') {
-      openToSnackbar(response.messages.join('\n'));
-      return;
-    }
-
-    window.eventTarget.removeEventListener('open-point-card', applyListener);
-    postMessageService.postMessage({
-      type: 'open-point-card',
-      payload: {
+    checkStock
+      .mutateAsync({
         drawingId: item.drawingId,
-      },
-    });
+        applyQuantity: 1,
+      })
+      .then(response => {
+        if (response.code !== '000000') {
+          openToSnackbar(response.messages.join('\n'));
+          return;
+        }
 
-    window.eventTarget.addEventListener('open-point-card', applyListener, { once: true });
+        window.eventTarget.removeEventListener('open-point-card', applyListener);
+        postMessageService.postMessage({
+          type: 'open-point-card',
+          payload: {
+            drawingId: item.drawingId,
+          },
+        });
+
+        window.eventTarget.addEventListener('open-point-card', applyListener, { once: true });
+      });
   };
 
   //firebase analytics 행운경품 페이지 도달시
