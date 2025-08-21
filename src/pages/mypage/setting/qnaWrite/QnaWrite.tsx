@@ -101,7 +101,7 @@ const QnaWritePage = () => {
                 <EventUField title="제목" light error={!!error} descLeft={error?.message}>
                   <EventUInput
                     {...field}
-                    placeholder="제목을 입력해주세요."
+                    placeholder="제목을 입력해 주세요"
                     error={!!error}
                     maxLength={20}
                   />
@@ -120,7 +120,7 @@ const QnaWritePage = () => {
                       selected={!!value}
                       placeholder={
                         qnaCategories.result.list.find(category => category.categoryId === value)
-                          ?.categoryTitle || '문의유형을 선택해주세요.'
+                          ?.categoryTitle || '문의 유형을 선택해 주세요'
                       }
                       error={!!error}
                       onClick={async () => {
@@ -164,7 +164,7 @@ const QnaWritePage = () => {
                   descRight={`${field.value.length}/1000`}>
                   <EventUTextarea
                     {...field}
-                    placeholder="내용을 입력해주세요."
+                    placeholder="내용을 입력해 주세요"
                     error={!!error}
                     minRows={3}
                     maxLength={1000}

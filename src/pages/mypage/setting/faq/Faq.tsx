@@ -24,12 +24,12 @@ const FaqPage = () => {
   return (
     <S.Container>
       {!!faqResult.data && (
-        <S.FaqContainer>
+        <>
           {faqResult.data.pages[0]?.result.list.length > 0 && (
-            <InfiniteScroll useInfiniteQueryResult={faqResult}>
-              <List>
-                {faqResult.data.pages[0]?.result.list.length > 0 &&
-                  faqResult.data.pages.map(page =>
+            <S.FaqContainer>
+              <InfiniteScroll useInfiniteQueryResult={faqResult}>
+                <List>
+                  {faqResult.data.pages.map(page =>
                     page.result.list.map(({ faqId, faqTitle, faqContent }) => (
                       <ExpandableItem
                         key={faqId}
@@ -48,30 +48,47 @@ const FaqPage = () => {
                       />
                     )),
                   )}
-              </List>
-            </InfiniteScroll>
+                </List>
+              </InfiniteScroll>
+            </S.FaqContainer>
           )}
-        </S.FaqContainer>
+
+          {faqResult.data.pages[0]?.result.list.length === 0 && (
+            <S.EmptyContainer>
+              <S.EmptyImage src={speechBubbleQuestionMark} />
+              <EventUTypography typographyKey="body1" colorKey="black50">
+                자주 찾는 답변을 준비중이에요
+              </EventUTypography>
+            </S.EmptyContainer>
+          )}
+        </>
       )}
 
       {faqResult.data &&
         faqResult.data.pages.length > 0 &&
-        faqResult.data.pages[0].result.list.length === 0 && (
-          <S.EmptyContainer>
-            <S.EmptyImage src={speechBubbleQuestionMark} />
-            <EventUTypography typographyKey="body1" colorKey="black50">
-              자주 찾는 답변을 준비중이에요
+        faqResult.data.pages[0].result.list.length > 0 && (
+          <S.QnaButtonContainer>
+            <EventUTypography typographyKey="body3M" colorKey="black50">
+              원하는 답변을 찾지 못하셨나요?
             </EventUTypography>
-          </S.EmptyContainer>
+            <EventUBtn fullWidth buttontype="primaryFilled" onClick={handleClickQnaButton}>
+              1:1문의 이용하기
+            </EventUBtn>
+          </S.QnaButtonContainer>
         )}
-      <S.QnaButtonContainer>
-        <EventUTypography typographyKey="body3M" colorKey="black50">
-          원하는 답변을 찾지 못하셨나요?
-        </EventUTypography>
-        <EventUBtn fullWidth buttontype="primaryFilled" onClick={handleClickQnaButton}>
-          1:1문의 이용하기
-        </EventUBtn>
-      </S.QnaButtonContainer>
+
+      {faqResult.data &&
+        faqResult.data.pages.length > 0 &&
+        faqResult.data.pages[0].result.list.length === 0 && (
+          <S.EmptyQnaButtonContainer>
+            <EventUTypography typographyKey="body3M" colorKey="black50">
+              원하는 답변을 찾지 못하셨나요?
+            </EventUTypography>
+            <EventUBtn fullWidth buttontype="primaryFilled" onClick={handleClickQnaButton}>
+              1:1문의 이용하기
+            </EventUBtn>
+          </S.EmptyQnaButtonContainer>
+        )}
     </S.Container>
   );
 };
