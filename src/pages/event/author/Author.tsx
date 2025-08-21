@@ -138,7 +138,7 @@ const AuthorProfile = () => {
           </S.ProfileRow>
         </S.ProfileContainer>
         <EventContentInfiniteScroll useInfiniteQueryResult={eventResults}>
-          <S.SubTitle>작성이벤트</S.SubTitle>
+          {/* <S.SubTitle>작성이벤트</S.SubTitle>*/}
           {!!eventResults.data?.pages &&
           eventResults.data.pages.every(page => page.list.length > 0) ? (
             eventResults.data.pages.map(page =>
