@@ -4,7 +4,7 @@ import { ReactComponent as PointIcon } from 'assets/icons/drawing_point.svg';
 import giftImg from 'assets/images/pages/gift2.png';
 import dayjs from 'dayjs';
 import { ExplainFooter, PointCard } from 'components';
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import {
   useApplyDrawing,
   useDrawingCheckStock,
@@ -114,15 +114,18 @@ const Drawing = () => {
       });
   };
 
-  const applyListener = (e: Event) => {
+  // 항상 같은 참조
+  const applyListener = useCallback((e: Event) => {
     const event = e as CustomEvent<{ drawingId: number; quantity: number }>;
     const drawingId = event.detail.drawingId;
     const quantity = event.detail.quantity;
 
     applyDrawing(drawingId, quantity);
-  };
+  }, []);
 
   const openPointBottomSheet = (item: DrawingType.Response) => {
+    window.eventTarget.removeEventListener('open-point-card', applyListener);
+
     //firebase analytics 행운경품 응모버튼 클릭시
     logAnalyticsEvent({
       eventName: 'luckydraw_click',
@@ -152,7 +155,6 @@ const Drawing = () => {
           return;
         }
 
-        window.eventTarget.removeEventListener('open-point-card', applyListener);
         postMessageService.postMessage({
           type: 'open-point-card',
           payload: {
