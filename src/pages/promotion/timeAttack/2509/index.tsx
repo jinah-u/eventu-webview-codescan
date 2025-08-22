@@ -1,8 +1,5 @@
 import * as S from './index.style';
-import { usePostMessage } from 'hooks';
-import { useEffect, useRef } from 'react';
-import { PostMessageService } from 'services';
-import { PAGE_URL, PROMO_ID } from './constant';
+import { useRef } from 'react';
 import BannerTop from './component/BannerTop';
 import { ButtonBase } from '@mui/material';
 import { ReactComponent as CloseIcon } from 'assets/icons/secondary_ico_close.svg';
@@ -19,10 +16,8 @@ import ImgBtmSrc from 'assets/images/pages/promotion/timeAttack/img_btm_2509.png
 import StageList from './component/StageList';
 
 const TimeAttack2509Page = () => {
-  const msgService = new PostMessageService();
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const postMessage = usePostMessage(msgService);
   const checkSession = useCheckSessionWithoutIntercept(true);
   const isLogin = !checkSession.isLoading && !checkSession.isError;
   const navigate = useCustomNavigate();
@@ -35,10 +30,6 @@ const TimeAttack2509Page = () => {
     dayjs.unix(promotion.data?.result?.applyEndDtm || 0),
   );
 
-  useEffect(() => {
-    postMessage.logAnalyticsEvent({ eventName: 'promo_view', params: { promo_id: PROMO_ID } });
-  }, []);
-
   const handleClickToggle = async (ev: React.ChangeEvent<HTMLInputElement>) => {
     if (!isLogin) {
       return navigate('/loginBridge');
@@ -48,18 +39,10 @@ const TimeAttack2509Page = () => {
       openToSnackbar(
         `[이벤트U] ${dayjs().format('YYYY-MM-DD')}\n마케팅 정보 수신 동의가 처리되었습니다.`,
       );
-      postMessage.logAnalyticsEvent({
-        eventName: 'notify_on_marketing_toggle',
-        params: { page_url: PAGE_URL, promo_id: PROMO_ID },
-      });
     } else {
       openToSnackbar(
         `[이벤트U] ${dayjs().format('YYYY-MM-DD')}\n마케팅 정보 수신 동의가 거부되었습니다.`,
       );
-      postMessage.logAnalyticsEvent({
-        eventName: 'notify_off_marketing_toggle',
-        params: { page_url: PAGE_URL, promo_id: PROMO_ID },
-      });
     }
 
     eventUQueryClient.invalidateQueries({ queryKey: ['auth', 'checkSessionWithoutIntercept'] });
