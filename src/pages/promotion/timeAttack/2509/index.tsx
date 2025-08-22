@@ -14,14 +14,18 @@ import usePromotionQuery from 'queries/usePromotionQuery';
 import AspectRatioImage from 'components/image/AspectRatioImage';
 import ImgBtmSrc from 'assets/images/pages/promotion/timeAttack/img_btm_2509.png';
 import StageList from './component/StageList';
+import { usePostMessage } from 'hooks';
+import { PostMessageService } from 'services';
 
 const TimeAttack2509Page = () => {
+  const msgService = new PostMessageService();
   const containerRef = useRef<HTMLDivElement>(null);
 
   const checkSession = useCheckSessionWithoutIntercept(true);
   const isLogin = !checkSession.isLoading && !checkSession.isError;
   const navigate = useCustomNavigate();
   const openToSnackbar = snackbarStore(state => state.openToSnackbar);
+  const postMessage = usePostMessage(msgService);
 
   const promoQueries = usePromotionQuery(8);
   const promotion = promoQueries.useGetPromotionInfo();
@@ -36,13 +40,19 @@ const TimeAttack2509Page = () => {
     }
     const isTurnedOn = ev.target.checked;
     if (isTurnedOn) {
-      openToSnackbar(
-        `[이벤트U] ${dayjs().format('YYYY-MM-DD')}\n마케팅 정보 수신 동의가 처리되었습니다.`,
-      );
+      const result = await postMessage.updateMarketingPush('Y');
+      if (result.payload.subscribeYn === 'Y') {
+        openToSnackbar(
+          `[이벤트U] ${dayjs().format('YYYY-MM-DD')}\n마케팅 정보 수신 동의가 처리되었습니다.`,
+        );
+      }
     } else {
-      openToSnackbar(
-        `[이벤트U] ${dayjs().format('YYYY-MM-DD')}\n마케팅 정보 수신 동의가 거부되었습니다.`,
-      );
+      const result = await postMessage.updateMarketingPush('N');
+      if (result.payload.subscribeYn === 'N') {
+        openToSnackbar(
+          `[이벤트U] ${dayjs().format('YYYY-MM-DD')}\n마케팅 정보 수신 동의가 거부되었습니다.`,
+        );
+      }
     }
 
     eventUQueryClient.invalidateQueries({ queryKey: ['auth', 'checkSessionWithoutIntercept'] });
