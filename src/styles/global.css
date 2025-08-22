@@ -3,3 +3,9 @@
   src: url('../assets/fonts/GmarketSansTTFBold.ttf');
   font-display: swap;
 }
+
+@font-face {
+  font-family: 'DNFBitBitv2 TTF';
+  src: url('../assets/fonts/DNFBitBitv2.ttf');
+  font-display: swap;
+}
