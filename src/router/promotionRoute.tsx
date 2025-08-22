@@ -3,6 +3,7 @@ import EventWrite2506 from 'pages/promotion/eventWrite/2506';
 import MemberInvite2506 from 'pages/promotion/memberInvite/2506';
 import MemberInvite2507 from 'pages/promotion/memberInvite/2507';
 import MemberInvite2508 from 'pages/promotion/memberInvite/2508';
+import TimeAttack2509 from 'pages/promotion/timeAttack/2509';
 
 const promotionRoute: CustomRouteObject = {
   path: 'promotion',
@@ -84,6 +85,18 @@ const promotionRoute: CustomRouteObject = {
       element: <MemberInvite2508 />,
       routeEvent: {
         path: 'memberInvite/2508/:cd',
+        title: '',
+        eventType: 'push',
+        direction: 'left',
+        isBottomTab: false,
+        isHeader: false,
+      },
+    },
+    {
+      path: 'timeAttack/2509',
+      element: <TimeAttack2509 />,
+      routeEvent: {
+        path: 'timeAttack/2509',
         title: '',
         eventType: 'push',
         direction: 'left',
