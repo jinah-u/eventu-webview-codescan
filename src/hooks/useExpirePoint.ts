@@ -30,7 +30,7 @@ const useExpirePoint = (enabled: boolean) => {
       return;
     }
     const res = await openAlert({
-      title: [{ content: `적립한 포인트가 ${days}일 뒤에 소멸할 예정이에요!` }],
+      title: [{ content: `${days}일 뒤 소멸 예정인 포인트가 있어요\n미리 확인하고 사용해보세요` }],
       description: [],
       btns: [{ btnType: 'primaryFilled', title: '지금 확인하기' }],
     });
