@@ -39,12 +39,13 @@ const S = {
       borderBottom: `1px solid ${theme.palette.black6.main}`,
     })),
     Header: {
-      Container: styled('div')`
-        padding: 20px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      `,
+      Container: styled('div')(({ theme }) => ({
+        backgroundColor: theme.palette.white.main,
+        padding: 20,
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+      })),
       TitleContainer: styled('div')(({ theme }) => ({
         ...theme.typography.body1M,
         color: theme.palette.black90.main,

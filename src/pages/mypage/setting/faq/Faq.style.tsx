@@ -24,7 +24,8 @@ export const TitleText = styled('span')(({ theme }) => ({
 }));
 
 export const Container = styled('div')`
-  // min-height: 100dvh;
+  background-color: ${({ theme }) => theme.palette.black2.main};
+  min-height: 100dvh;
 `;
 
 export const Content = styled('div')``;
@@ -61,14 +62,30 @@ export const QnaButtonContainer = styled(FixedBottomContainer)(({ theme }) => ({
   alignItems: 'center',
 }));
 
+export const EmptyQnaButtonContainer = styled('div')(({ theme }) => ({
+  position: 'fixed',
+  bottom: 0,
+  left: '50%',
+  transform: 'translateX(-50%)',
+  width: '100%',
+  maxWidth: 430,
+  padding: '8px 16px 16px 20px',
+  backgroundColor: theme.palette.white.main,
+  borderTop: `1px solid ${theme.palette.black6.main}`,
+  gap: 4,
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  zIndex: 10,
+}));
+
 export const EmptyContainer = styled('div')`
   background-color: ${({ theme }) => theme.palette.black2.main};
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  height: calc(100vh - 95px);
-  // height: 100dvh;
+  height: 100dvh;
 `;
 
 export const EmptyImage = styled('img')`
@@ -77,6 +94,8 @@ export const EmptyImage = styled('img')`
   margin-bottom: 12px;
 `;
 
-export const FaqContainer = styled('div')`
-  margin-bottom: 75px;
-`;
+export const FaqContainer = styled('div')(({ theme }) => ({
+  backgroundColor: theme.palette.white.main,
+  marginBottom: 75,
+  minHeight: 'calc(100dvh - 75px)',
+}));
