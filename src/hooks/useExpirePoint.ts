@@ -2,7 +2,6 @@ import usePointQuery from '../queries/usePointQuery';
 import { useAppStorage, useModal } from './index';
 import { PostMessageService } from '../services';
 import dayjs from 'dayjs';
-import { useCustomNavigate } from './useCustomNavigate';
 
 const useExpirePoint = (enabled: boolean) => {
   const service = new PostMessageService();
@@ -10,7 +9,6 @@ const useExpirePoint = (enabled: boolean) => {
   const { useCheckExpirePointsQuery } = usePointQuery();
   const { data, isSuccess } = useCheckExpirePointsQuery(enabled);
   const { getItem, setItem } = useAppStorage();
-  const navigate = useCustomNavigate();
 
   const isChecked = async () => {
     const app = await getItem('todayExpirePoint');
