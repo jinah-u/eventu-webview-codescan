@@ -36,7 +36,7 @@ const useExpirePoint = (enabled: boolean) => {
     });
     if (res === 'pressConfirm') {
       await checking();
-      navigate('/mypage/point-history');
+      window.open('/mypage/point-history');
     }
   };
 
