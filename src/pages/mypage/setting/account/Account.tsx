@@ -5,9 +5,6 @@ import { ReactComponent as KakaoIcon } from 'assets/icons/ico_sns_kakao.svg';
 import { ReactComponent as AppleIcon } from 'assets/icons/ico_sns_apple.svg';
 import { useCheckSession } from 'queries/useMemberQuery';
 import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
-import React from 'react';
-import { PostMessageService } from 'services';
-import { usePostMessage } from 'hooks';
 
 const Container = styled('div')`
   padding: 0;
@@ -56,16 +53,8 @@ const SNSIcon = styled('div')`
 `;
 
 const Account = () => {
-  const msgService = new PostMessageService();
-  const { logAnalyticsEvent } = usePostMessage(msgService);
-
   const navigate = useCustomNavigate();
   const { data } = useCheckSession(true);
-
-  //firebase analytics 설정-계정관리 페이지 도달시
-  React.useEffect(() => {
-    logAnalyticsEvent({ eventName: 'settings_view_account' });
-  }, []);
 
   const SnsIcon = () => {
     return data?.result.snsTypeCd === '104001' ? <KakaoIcon /> : <AppleIcon />;

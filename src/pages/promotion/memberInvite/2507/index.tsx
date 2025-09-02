@@ -24,7 +24,7 @@ import usePromotionModal from './hook/usePromoModal';
 import eventUQueryClient from 'queries/eventUQueryClient';
 import { ButtonBase } from '@mui/material';
 import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
-import { EVENT1_PROMO_ID, EVENT2_PROMO_ID, PAGE_URL, PROMO_ID } from './constant';
+import { EVENT1_PROMO_ID, EVENT2_PROMO_ID } from './constant';
 
 const InviteFriend2507Page = () => {
   const msgService = new PostMessageService();
@@ -43,7 +43,7 @@ const InviteFriend2507Page = () => {
     usePromotionModal(msgService);
   const { mutateAsync: registerInviteCode } = useRegisterInviteCode();
   const { openInviteCodeRegistered } = usePromotionModal(msgService);
-  const { logAnalyticsEvent } = usePostMessage(msgService);
+  const { setUserProperty } = usePostMessage(msgService);
 
   /**
    * event1
@@ -70,13 +70,6 @@ const InviteFriend2507Page = () => {
   );
 
   const isAllEventApplicationEnded = !isEvent1ApplicationPeriod && !isEvent2ApplicationPeriod;
-
-  useEffect(() => {
-    postMessage.logAnalyticsEvent({
-      eventName: 'promo_view',
-      params: { promo_id: PROMO_ID },
-    });
-  }, []);
 
   /**
    * Reload after the period has ended
@@ -132,6 +125,10 @@ const InviteFriend2507Page = () => {
   const myCode = useGetMyInviteCode(isLogin);
   const myInviteCode = myCode.data?.result?.inviteCd || '';
 
+  useEffect(() => {
+    setUserProperty({ key: 'invite_users', value: myCode.data.result.inviteCnt });
+  }, [myCode.data]);
+
   const handleClickCopy = () => {
     if (!isLogin) {
       return navigate('/loginBridge');
@@ -177,14 +174,6 @@ const InviteFriend2507Page = () => {
   const handleClickInviteSubmit = (inviteCode: string) => {
     registerInviteCode(inviteCode).then(async res => {
       if (res.code === '000000') {
-        logAnalyticsEvent({
-          eventName: 'invite_view_referrercomplete_popup',
-          params: {
-            user_referral_code: myInviteCode,
-            page_url: PAGE_URL,
-            promo_id: PROMO_ID,
-          },
-        });
         await openInviteCodeRegistered();
         eventUQueryClient.invalidateQueries({ queryKey: promotionQueryKeys._def });
         containerRef.current?.scrollTo({
@@ -194,14 +183,6 @@ const InviteFriend2507Page = () => {
       } else {
         const errorMsg = res.messages.at(0);
         openToSnackbar(errorMsg);
-        logAnalyticsEvent({
-          eventName: 'invite_view_referrer_failure_popup',
-          params: {
-            page_url: PAGE_URL,
-            promo_id: PROMO_ID,
-            failure_reason: errorMsg,
-          },
-        });
       }
     });
   };
@@ -217,10 +198,6 @@ const InviteFriend2507Page = () => {
         const result = await postMessage.updateMarketingPush('Y');
         if (result.payload.subscribeYn === 'Y') {
           await openAlertMarketingPush();
-          postMessage.logAnalyticsEvent({
-            eventName: 'notify_on_marketing_toggle',
-            params: { page_url: PAGE_URL, promo_id: PROMO_ID },
-          });
         }
       }
     } else {
@@ -229,10 +206,6 @@ const InviteFriend2507Page = () => {
         openToSnackbar(
           `[이벤트U] ${dayjs().format('YYYY-MM-DD')}\n마케팅 정보 수신 동의가 거부되었습니다.`,
         );
-        postMessage.logAnalyticsEvent({
-          eventName: 'notify_off_marketing_toggle',
-          params: { page_url: PAGE_URL, promo_id: PROMO_ID },
-        });
       }
     }
 
@@ -253,18 +226,6 @@ const InviteFriend2507Page = () => {
         isLogin={isLogin}
         nickname={nickname}
         onClickShare={() => {
-          postMessage.logAnalyticsEvent({
-            eventName: 'invite_click_sharemycode',
-            params: {
-              user_referral_code: myInviteCode,
-              page_url: PAGE_URL,
-              promo_id: PROMO_ID,
-            },
-          });
-          postMessage.logAnalyticsEvent({
-            eventName: 'promo_share_button',
-            params: { promo_id: PROMO_ID, button_type: 'inpage' },
-          });
           handleClickShare();
         }}
       />
@@ -281,18 +242,6 @@ const InviteFriend2507Page = () => {
         isApplicationPeriod={!isAllEventApplicationEnded}
         myInviteCode={myInviteCode}
         onClickCopy={() => {
-          postMessage.logAnalyticsEvent({
-            eventName: 'invite_click_copymycode',
-            params: {
-              user_referral_code: myInviteCode,
-              page_url: PAGE_URL,
-              promo_id: PROMO_ID,
-            },
-          });
-          postMessage.logAnalyticsEvent({
-            eventName: 'user_referral_code',
-            params: { page_url: PAGE_URL, promo_id: PROMO_ID },
-          });
           handleClickCopy();
         }}
         onClickSubmit={handleClickInviteSubmit}
@@ -319,18 +268,6 @@ const InviteFriend2507Page = () => {
           buttontype="primaryFilled"
           fullWidth
           onClick={() => {
-            postMessage.logAnalyticsEvent({
-              eventName: 'invite_click_sharemycode',
-              params: {
-                user_referral_code: myInviteCode,
-                page_url: PAGE_URL,
-                promo_id: PROMO_ID,
-              },
-            });
-            postMessage.logAnalyticsEvent({
-              eventName: 'promo_share_button',
-              params: { promo_id: PROMO_ID, button_type: 'floating' },
-            });
             handleClickShare();
           }}
           disabled={isAllEventApplicationEnded}>

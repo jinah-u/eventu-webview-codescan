@@ -25,7 +25,6 @@ import { useInfiniteQuery, useMutation } from '@tanstack/react-query';
 import { SearchService } from 'services/searchService';
 import { InfiniteScroll } from 'components';
 import React from 'react';
-import { usePostMessage } from 'hooks';
 
 const PageContent = styled('div')`
   display: flex;
@@ -157,7 +156,6 @@ const EventWriteStep3 = () => {
   const searchService = new SearchService();
 
   const { openToSnackbar } = snackbarStore();
-  const { logAnalyticsEvent } = usePostMessage(msgService);
 
   const eventId = Number(pathParams.eventId) || 0;
   const isNew = eventId === 0;
@@ -368,10 +366,6 @@ const EventWriteStep3 = () => {
         if (inputRef.current) inputRef.current.focus();
       }, 100);
     }
-  }, [isNew]);
-
-  useEffect(() => {
-    logAnalyticsEvent({ eventName: 'event_view_write_step3' });
   }, [isNew]);
 
   useEffect(() => {

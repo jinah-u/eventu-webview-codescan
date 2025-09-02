@@ -40,6 +40,11 @@ const Event2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Event2Props) =>
   const { logAnalyticsEvent } = usePostMessage(msgService);
 
   const handleClickApply = async () => {
+    logAnalyticsEvent({
+      eventName: 'click_participate_promotion',
+      params: { promotion_id: PROMO_ID, cta_text: '100% 당첨 경품 받기' },
+    });
+
     if (!isLogin) {
       return navigate('/loginBridge');
     }
@@ -50,28 +55,7 @@ const Event2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Event2Props) =>
     });
     if (!isConfirm) return;
 
-    const { code, messages } = await applyPromotion(activeInventory.inventoryId);
-    if (code === '000000') {
-      logAnalyticsEvent({
-        eventName: 'promo_view_reward_success_popup',
-        params: {
-          promo_id: PROMO_ID,
-          reward_name: activeInventory.nm,
-          issued_reward_quantity: applicationsCount + 1, // 성공했으므로 +1
-        },
-      });
-    } else {
-      logAnalyticsEvent({
-        eventName: 'promo_reward_failure',
-        params: {
-          promo_id: PROMO_ID,
-          reward_name: activeInventory.nm,
-          issued_reward_quantity: applicationsCount,
-          failure_reason: messages.join(', '),
-        },
-      });
-    }
-
+    const { code } = await applyPromotion(activeInventory.inventoryId);
     if (code === '000000') {
       // 성공
       await openEvent2ApplySucceed();

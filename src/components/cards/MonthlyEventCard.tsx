@@ -121,8 +121,8 @@ const MonthlyEventCard = ({
   const handleMoveDetail = (eventId: number) => {
     //firebase analytics 매월진행되는 경품이벤트 경품 배너 클릭 시
     logAnalyticsEvent({
-      eventName: 'monthlyEvent_click_gift_banner',
-      params: { gift: eventNm },
+      eventName: 'click_draw',
+      params: { draw_id: eventId },
     });
 
     navigate(`/monthly-event/inprogress/${eventId}`);

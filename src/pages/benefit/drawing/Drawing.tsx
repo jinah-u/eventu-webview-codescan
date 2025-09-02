@@ -104,6 +104,10 @@ const Drawing = () => {
             type: 'open-point-card-complete',
             payload: {},
           });
+          logAnalyticsEvent({
+            eventName: 'complete_exchange_gift',
+            params: { gift_id: drawingId },
+          });
         } else {
           openToSnackbar(response.messages.join('\n'));
         }
@@ -125,12 +129,6 @@ const Drawing = () => {
 
   const openPointBottomSheet = (item: DrawingType.Response) => {
     window.eventTarget.removeEventListener('open-point-card', applyListener);
-
-    //firebase analytics 행운경품 응모버튼 클릭시
-    logAnalyticsEvent({
-      eventName: 'luckydraw_click',
-      params: { item: item.drawingNm, points: item.applyPoint },
-    });
 
     if (!onlineManager.isOnline()) return;
     if (item.applyLimitQuantity <= item.totalApplyQuantity) {
@@ -168,16 +166,13 @@ const Drawing = () => {
 
   //firebase analytics 행운경품 페이지 도달시
   useEffect(() => {
-    logAnalyticsEvent({ eventName: 'luckydraw_view_list' });
+    logAnalyticsEvent({ eventName: 'view_luckygift_page' });
   }, []);
 
   useEffect(() => {
     setTimeout(() => {
       (async () => {
         if (isUnconfirmed) {
-          //firebase analytics 행운경품 당첨 당첨팝업 발생시
-          logAnalyticsEvent({ eventName: 'luckydraw_view_win_popup' });
-
           if (postMessageService.isWebView) {
             await openAlert({
               title: [{ content: '행운경품 당첨!' }],

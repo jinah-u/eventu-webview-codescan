@@ -9,8 +9,6 @@ import emptyGiftbox from 'assets/images/empty/empty_giftbox.png';
 import { HomeBrandPrizeSkeleton } from 'components/skeletons/HomeBrandPrizeSkeleton';
 import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
 import { eventStore } from 'stores';
-import { PostMessageService } from 'services';
-import { usePostMessage } from 'hooks';
 
 const S = {
   Content: styled('div')(() => ({
@@ -46,9 +44,6 @@ const S = {
 };
 
 const HomeInterestPrizeList = () => {
-  const msgService = new PostMessageService();
-  const { logAnalyticsEvent } = usePostMessage(msgService);
-
   const { keywordCategories } = eventStore();
 
   const navigate = useCustomNavigate();
@@ -96,8 +91,6 @@ const HomeInterestPrizeList = () => {
               <HomeRoundedButton
                 iconType="add"
                 onClick={() => {
-                  //firebase analytics 홈-관심 브랜드/경품에서 [관심경품 등록] 버튼 클릭시
-                  logAnalyticsEvent({ eventName: 'interestGift_click_register_homebtn' });
                   navigate('/event/brand-prize');
                 }}>
                 관심경품 등록

@@ -16,18 +16,12 @@ import { useCheckSession } from 'queries/useMemberQuery';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { parserUtils } from 'utils';
 import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
-import React from 'react';
-import { PostMessageService } from 'services';
-import { usePostMessage } from 'hooks';
 import { ValidationError } from 'yup';
 
 /**
  * 이벤트 응모 URL 검사 페이지
  */
 const EventWriteApplyUrlPage = () => {
-  const msgService = new PostMessageService();
-  const { logAnalyticsEvent } = usePostMessage(msgService);
-
   // 로그인 여부 확인
   useCheckSession(true);
 
@@ -35,11 +29,6 @@ const EventWriteApplyUrlPage = () => {
   const [searchParams] = useSearchParams();
   const pathParams = useParams();
   const eventId = Number(pathParams.eventId) || 0;
-
-  //firebase analytics 이벤트 글쓰기 화면 도달 시
-  React.useEffect(() => {
-    logAnalyticsEvent({ eventName: 'event_view_write' });
-  }, []);
 
   const initValues =
     parserUtils.decode<Event.Write.DetailFormValues>(searchParams.get('initValues')) || {};

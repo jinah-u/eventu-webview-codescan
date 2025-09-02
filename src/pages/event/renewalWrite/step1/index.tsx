@@ -31,7 +31,6 @@ import urlIcon from 'assets/icons/ico-link.png';
 import { snackbarStore } from 'stores';
 import { useTempSave } from 'hooks/useTempSave.hook';
 import imgCoin from 'assets/images/pages/event/img_coin.png';
-import { usePostMessage } from 'hooks';
 
 const msgService = new PostMessageService();
 
@@ -41,7 +40,6 @@ const EventWriteStep1 = () => {
   const { openCropBase64 } = useImgCrop(msgService);
   const { openConfirmOnBackPress } = useDetailFormModal(msgService);
   const { openToSnackbar } = snackbarStore();
-  const { logAnalyticsEvent } = usePostMessage(msgService);
   const tempSave = useTempSave(msgService);
   const pathParams = useParams();
   const eventId = Number(pathParams.eventId) || 0;
@@ -55,8 +53,6 @@ const EventWriteStep1 = () => {
   const initValues = useMemo(getInitialValues, []);
 
   useEffect(() => {
-    logAnalyticsEvent({ eventName: 'event_view_write_step1' });
-
     // if (isNew) {
     //   const currentData = getInitialValues();
     //   const nextData: Partial<Event.WriteRenewal.EventWriteFormValues> = {};

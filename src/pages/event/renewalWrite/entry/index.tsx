@@ -1,16 +1,9 @@
 import { Container, styled } from '@mui/material';
 import { EventUBtn } from '../../../../components';
-// import blast from '../../../../assets/images/pages/event/img_celebration_blast.png';
-// import mobilePreview from '../../../../assets/images/pages/event/img_mobile_preview.png';
-// import point from '../../../../assets/images/pages/event/img_icon_100p.png';
-// import reward from '../../../../assets/images/pages/event/img_coin_reward_x2.png';
-// import EventUTypography from '../../../../components/typography/EventUTypography';
 import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
 import { useTempSave } from '../../../../hooks/useTempSave.hook';
 import { PostMessageService } from '../../../../services';
 import useEventModal from '../../home/hook/useEventModal';
-// import PrizeSlide from '../component/prizeMarquee';
-// import EventUChip from '../../../../components/chips/EventUChip';
 import { FooterContainer } from '../event.write.style';
 import { eventStore } from 'stores';
 import { useCheckSession } from '../../../../queries/useMemberQuery';
@@ -46,21 +39,6 @@ const ImageContainer = styled('div')`
   position: relative;
   margin-bottom: 66px;
 `;
-//
-// const SlideSection = styled('div')`
-//   padding: 40px 0;
-// `;
-//
-// const MainMessage = styled('div')`
-//   display: flex;
-//   flex-direction: column;
-//   align-items: center;
-// `;
-//
-// const Description = styled('div')`
-//   padding-top: 10px;
-//   padding-bottom: 20px;
-// `;
 
 const msgService = new PostMessageService();
 
@@ -73,7 +51,7 @@ const EventWriteEntry = () => {
   const { logAnalyticsEvent } = usePostMessage(msgService);
 
   useEffect(() => {
-    logAnalyticsEvent({ eventName: 'event_view_write' });
+    logAnalyticsEvent({ eventName: 'click_regist_event_page' });
   }, []);
 
   const handleEventWriteBtnClick = async () => {

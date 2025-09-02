@@ -48,7 +48,7 @@ const Home = () => {
 
   //firebase analytics 홈탭 페이지 도달 시
   useEffect(() => {
-    logAnalyticsEvent({ eventName: 'home_view' });
+    logAnalyticsEvent({ eventName: 'view_home' });
 
     // 홈으로 돌아왔을 때 상단이동
     // containerDiv.current.scrollIntoView();

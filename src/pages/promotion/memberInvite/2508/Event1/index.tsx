@@ -12,7 +12,7 @@ import eventUQueryClient from 'queries/eventUQueryClient';
 import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
 import { PromotionInfoResponse } from 'types/marketingPromotion';
 import { usePostMessage } from 'hooks';
-import { EVENT1_PROMO_ID, PAGE_URL, PROMO_ID } from '../constant';
+import { EVENT1_PROMO_ID, PROMO_ID } from '../constant';
 import PushToggle from '../../../component/Toggles/PushToggle';
 import { useCheckSessionWithoutIntercept } from 'queries/useMemberQuery';
 import { snackbarStore } from 'stores';
@@ -64,10 +64,6 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
         const result = await postMessage.updateMarketingPush('Y');
         if (result.payload.subscribeYn === 'Y') {
           await openAlertMarketingPush();
-          postMessage.logAnalyticsEvent({
-            eventName: 'notify_on_marketing_toggle',
-            params: { page_url: PAGE_URL, promo_id: PROMO_ID },
-          });
         }
       }
     } else {
@@ -76,10 +72,6 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
         openToSnackbar(
           `[이벤트U] ${dayjs().format('YYYY-MM-DD')}\n마케팅 정보 수신 동의가 거부되었습니다.`,
         );
-        postMessage.logAnalyticsEvent({
-          eventName: 'notify_off_marketing_toggle',
-          params: { page_url: PAGE_URL, promo_id: PROMO_ID },
-        });
       }
     }
 
@@ -88,8 +80,8 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
 
   const handleClickApply = async () => {
     logAnalyticsEvent({
-      eventName: 'promo_cta_click',
-      params: { promo_id: PROMO_ID, button_text: '응모하기' },
+      eventName: 'click_participate_promotion',
+      params: { promotion_id: PROMO_ID, cta_text: '응모하기' },
     });
 
     if (isApplicationPending) {
@@ -120,14 +112,6 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
         // 당첨 성공
         if (result.isWin) {
           await openEvent1Winner();
-          logAnalyticsEvent({
-            eventName: 'promo_view_participate_complete_popup',
-            params: {
-              promo_id: PROMO_ID,
-              leftover_ticket_quantity: unusedTicketsCount - 1,
-              issued_ticket_quantity: applicationsCount,
-            },
-          });
         }
         // 당첨 실패
         else {

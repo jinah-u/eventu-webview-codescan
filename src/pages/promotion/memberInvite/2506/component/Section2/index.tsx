@@ -17,7 +17,6 @@ import { PostMessageService } from 'services';
 import usePromotionModal from '../../hook/usePromoModal';
 import eventUQueryClient from 'queries/eventUQueryClient';
 import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
-import { usePostMessage } from 'hooks';
 
 interface Proos {
   promotionInfo?: PromotionInfoResponse;
@@ -41,7 +40,6 @@ const Section2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Proos) => {
   const applications = useGetApplicationList(isLogin);
   const { mutateAsync: applyPromotion } = useApplyPromotion();
   const navigate = useCustomNavigate();
-  const { logAnalyticsEvent } = usePostMessage(msgService);
 
   const renderBtn = () => {
     if (!isLogin) {
@@ -56,28 +54,7 @@ const Section2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Proos) => {
               maxApplicationCountPerMember: promotionInfo.maxApplicationCountPerMember,
               canWinningCount: Math.floor(unusedTicketCnt / 5),
             });
-            const { code, messages } = await applyPromotion(4);
-            if (code === '000000') {
-              logAnalyticsEvent({
-                eventName: 'promo_view_reward_success_popup',
-                params: {
-                  promo_id: '2and3',
-                  reward_name: '스타벅스 카페 아메리카노',
-                  issued_reward_quantity: applications.data?.result?.pagination?.total + 1, // 성공했으므로 +1
-                },
-              });
-            } else {
-              logAnalyticsEvent({
-                eventName: 'promo_reward_failure',
-                params: {
-                  promo_id: '2and3',
-                  reward_name: '스타벅스 카페 아메리카노',
-                  issued_reward_quantity: applications.data?.result?.pagination?.total,
-                  failure_reason: messages.join(', '),
-                },
-              });
-            }
-
+            const { code } = await applyPromotion(4);
             if (code === '000000') {
               // 성공
               await openPromo3ApplySucceed(Math.floor(unusedTicketCnt / 5) - 1);

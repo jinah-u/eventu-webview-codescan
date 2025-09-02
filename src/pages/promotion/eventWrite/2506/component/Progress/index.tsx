@@ -42,10 +42,6 @@ const Progress = ({ promotionId, isLogin, phoneNum, isApplicationPeriod }: Promo
     <GradientBtn
       {...props}
       onClick={ev => {
-        logAnalyticsEvent({
-          eventName: 'promo_cta_click',
-          params: { promo_id: 1, params: { button_text: ctaText } },
-        });
         onClick(ev);
       }}
     />
@@ -157,33 +153,7 @@ const Progress = ({ promotionId, isLogin, phoneNum, isApplicationPeriod }: Promo
               return navigate('/mypage/setting/phone');
             } else if (modalResult === 'pressConfirm') {
               try {
-                const { code, messages } = await applyPromotion(activeInventory.inventoryId);
-                if (code === '000000') {
-                  logAnalyticsEvent({
-                    eventName: 'promo_view_participate_complete_popup',
-                    params: { promo_id: 1 },
-                  });
-                  logAnalyticsEvent({
-                    eventName: 'promo_view_reward_success_popup',
-                    params: {
-                      promo_id: 1,
-                      rewrard_name: activeInventory?.nm,
-                      issued_reward_quantity:
-                        (applications.data?.result?.pagination?.total || 0) + 1, // 성공했으므로 +1
-                    },
-                  });
-                } else {
-                  logAnalyticsEvent({
-                    eventName: 'promo_reward_failure',
-                    params: {
-                      promo_id: 1,
-                      rewrard_name: activeInventory?.nm,
-                      issued_reward_quantity: applications.data?.result?.pagination?.total || 0,
-                      failure_reason: messages.join(', '),
-                    },
-                  });
-                }
-
+                const { code } = await applyPromotion(activeInventory.inventoryId);
                 if (code === '000000') {
                   await openApplySucceed();
                 } else if (code === '600102') {
@@ -208,6 +178,10 @@ const Progress = ({ promotionId, isLogin, phoneNum, isApplicationPeriod }: Promo
       <CTAButton
         ctaText="이벤트 등록하고 커피 재료 받기"
         onClick={() => {
+          logAnalyticsEvent({
+            eventName: 'click_participate_promotion',
+            params: { promotion_id: 1, cta_text: '이벤트 등록하고 커피 재료 받기' },
+          });
           window.open('/event/write/entry');
         }}>
         이벤트 등록하고 커피 재료 받기

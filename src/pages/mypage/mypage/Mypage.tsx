@@ -18,7 +18,7 @@ import EventHubBanner from 'components/banners/EventHubBanner';
 
 const Mypage = () => {
   const msgService = new PostMessageService();
-  const { logAnalyticsEvent } = usePostMessage(msgService);
+  const { logAnalyticsEvent, setUserProperties } = usePostMessage(msgService);
 
   const navigate = useCustomNavigate();
   const { openNavigate } = useWindowOpenNavigate();
@@ -98,18 +98,17 @@ const Mypage = () => {
 
   //firebase analytics 마이탭 페이지 도달시
   useEffect(() => {
-    uc?.result &&
-      queryResult?.data &&
-      hp?.result &&
-      logAnalyticsEvent({
-        eventName: 'my_view',
-        params: {
-          participated_event_count: queryResult?.data?.pages?.[0].pagination?.total,
-          owned_points: hp?.result?.point,
-          grade: `LV${uc?.result?.memberClasses?.[0].memberClassCode}`,
-        },
-      });
+    const userProperties = {
+      user_point_remained: hp?.result?.point,
+      event_participate_count: queryResult?.data?.pages?.[0].pagination?.total,
+      membership_tier: uc?.result?.memberClasses?.[0].memberClassCode,
+    };
+    setUserProperties({ properties: userProperties });
   }, [hp?.result?.point, queryResult?.data, uc?.result?.memberClasses]);
+
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'view_mypage' });
+  }, []);
 
   const goInterestBrandPrize = () => navigate('/mypage/interest-brand-prize');
 

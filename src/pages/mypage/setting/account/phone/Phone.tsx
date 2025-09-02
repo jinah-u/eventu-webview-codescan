@@ -5,7 +5,7 @@ import { useCheckSession, useRequestPassPhone } from 'queries/useMemberQuery';
 import { useEffect, useState } from 'react';
 import { eventUColor } from '../../../../../constants/colors';
 import { PostMessageService } from '../../../../../services';
-import { useModal, usePostMessage } from '../../../../../hooks';
+import { useModal } from '../../../../../hooks';
 import useLock from '../../../../../hooks/useLock.hook';
 import { parserUtils } from 'utils';
 
@@ -30,7 +30,6 @@ interface AccountPhoneForm {
 
 const AccountPhone = () => {
   const messageService = new PostMessageService();
-  const { logAnalyticsEvent } = usePostMessage(messageService);
   const [isCheck, setIsCheck] = useState(true);
   const { data, isLoading } = useCheckSession(isCheck);
   const passPhone = useRequestPassPhone();
@@ -68,8 +67,6 @@ const AccountPhone = () => {
   useEffect(() => {
     const listener = async (e: any) => {
       const passResponse = e as CustomEvent<{ isSuccess: boolean }>;
-      //firebase analytics 설정-계정관리 휴대폰변경완료 팝업 발생시
-      logAnalyticsEvent({ eventName: 'settings_view_numchangecomplete_popup' });
 
       let msg = '휴대폰번호 변경이 완료되었어요';
       if (!passResponse.detail.isSuccess) {

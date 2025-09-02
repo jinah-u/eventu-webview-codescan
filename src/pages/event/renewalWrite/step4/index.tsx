@@ -25,7 +25,6 @@ import { useObjectChangeObserver } from 'hooks/useObjectChangeObserver';
 import { useTempSave } from 'hooks/useTempSave.hook';
 import useEventQuery from 'queries/useEventQuery';
 import imgCoin from '../../../../assets/images/pages/event/img_coin.png';
-import { usePostMessage } from 'hooks';
 
 const InputContainer = styled(Box)`
   padding: 0 20px;
@@ -42,7 +41,6 @@ const EventWriteStep4 = () => {
   const navigate = useCustomNavigate();
   const pathParams = useParams();
   const tempSave = useTempSave(msgService);
-  const { logAnalyticsEvent } = usePostMessage(msgService);
 
   const getInitialValues = () => {
     const data = localStorage.getItem('event-write-data');
@@ -216,10 +214,6 @@ const EventWriteStep4 = () => {
       navigate(`/event/${eventId}`, { replace: true });
     }
   };
-
-  useEffect(() => {
-    logAnalyticsEvent({ eventName: 'event_view_write_step4' });
-  }, [isNew]);
 
   useEffect(() => {
     if (isNew && window.Platform.os === 'ios') {

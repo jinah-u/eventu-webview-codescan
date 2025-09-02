@@ -15,13 +15,6 @@ const OneClickComponentBanner = () => {
   const { data } = useGetBanner(isLogin ? '201005' : '201006', isLogin, !checkSession.isLoading);
 
   //firebase analytics 매월진행되는 경품이벤트 광고배너 클릭시
-  return (
-    <BaseBanner
-      ratio={{ x: 640, y: 204 }}
-      style={style}
-      bannerInfo={data?.result.list}
-      logAnalyticsEventName="monthlyEvent_click_bottom_banner_mkt"
-    />
-  );
+  return <BaseBanner ratio={{ x: 640, y: 204 }} style={style} bannerInfo={data?.result.list} />;
 };
 export default OneClickComponentBanner;

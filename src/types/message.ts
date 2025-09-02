@@ -58,7 +58,12 @@ namespace Message {
     | 'get-adid'
     | 'show-animation'
     | 'squeeze-page'
-    | 'keyboard-visible';
+    | 'keyboard-visible'
+    | 'set-user-properties'
+    | 'set-user-property'
+    | 'unset-user-properties'
+    | 'clear-all-user-properties'
+    | 'reset-user';
 
   export interface InitEvent {
     webViewHeight: number;

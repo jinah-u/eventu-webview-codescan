@@ -14,8 +14,6 @@ import { eventStore } from 'stores';
 import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
 import { useCheckSession } from 'queries/useMemberQuery';
 import endlineTopBanner from 'assets/images/banners/endline_top_banner.png';
-import { PostMessageService } from 'services';
-import { usePostMessage } from 'hooks';
 import AspectRatioImage from 'components/image/AspectRatioImage';
 
 const EndlineEventContainer = styled('div')(({ theme }) => ({
@@ -41,9 +39,6 @@ const EventItemsWrapper = styled('div')({
 });
 
 const EndlineEvent = () => {
-  const msgService = new PostMessageService();
-  const { logAnalyticsEvent } = usePostMessage(msgService);
-
   // 로그인 여부 확인
   useCheckSession(true);
 
@@ -61,11 +56,6 @@ const EndlineEvent = () => {
   const searchService = new SearchService();
 
   const listRef = useRef<HTMLDivElement>(null);
-
-  //firebase analytics 이제 곧 사라지는 이벤트(마감임박이벤트) 페이지 도달 시
-  useEffect(() => {
-    logAnalyticsEvent({ eventName: 'expiringEvent_view_list' });
-  }, []);
 
   // 스크롤 초기화
   useEffect(() => {
@@ -135,8 +125,6 @@ const EndlineEvent = () => {
   };
 
   const goEventDetailPage = (eventId: number, eventNm: string) => {
-    //firebase analytics 이제 곧 사라지는 이벤트(마감임박이벤트) 클릭시
-    logAnalyticsEvent({ eventName: 'expiringEvent_click_select', params: { event: eventNm } });
     navigate(`/event/${eventId}`);
   };
 

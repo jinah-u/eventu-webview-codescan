@@ -1,5 +1,5 @@
 import * as S from './index.style';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import BannerTop from './component/BannerTop';
 import { ButtonBase } from '@mui/material';
 import { ReactComponent as CloseIcon } from 'assets/icons/secondary_ico_close.svg';
@@ -26,6 +26,7 @@ const TimeAttack2509Page = () => {
   const navigate = useCustomNavigate();
   const openToSnackbar = snackbarStore(state => state.openToSnackbar);
   const postMessage = usePostMessage(msgService);
+  const { logAnalyticsEvent } = usePostMessage(msgService);
 
   const promoQueries = usePromotionQuery(8);
   const promotion = promoQueries.useGetPromotionInfo();
@@ -61,6 +62,10 @@ const TimeAttack2509Page = () => {
   const handleClickBack = () => {
     navigate(-1);
   };
+
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'view_promotion', params: { promotion_id: 8 } });
+  }, []);
 
   return (
     <S.Container ref={containerRef}>
