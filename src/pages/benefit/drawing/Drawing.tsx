@@ -4,9 +4,10 @@ import { ReactComponent as PointIcon } from 'assets/icons/drawing_point.svg';
 import giftImg from 'assets/images/pages/gift2.png';
 import dayjs from 'dayjs';
 import { ExplainFooter, PointCard } from 'components';
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import {
   useApplyDrawing,
+  useDrawingCheckStock,
   useGetDrawing,
   useGetDrawingWiningUnconfirmed,
 } from 'queries/useDrawingQuery';
@@ -86,6 +87,7 @@ const Drawing = () => {
   const { data, refetch: refetchGetDrawing } = useGetDrawing();
   const { data: isUnconfirmed } = useGetDrawingWiningUnconfirmed();
   const apply = useApplyDrawing();
+  const checkStock = useDrawingCheckStock();
   const { useGetCurrentHavePoint } = usePointQuery();
   const { data: myPoint, refetch: refetchHavePoint } = useGetCurrentHavePoint();
 
@@ -102,6 +104,10 @@ const Drawing = () => {
             type: 'open-point-card-complete',
             payload: {},
           });
+          logAnalyticsEvent({
+            eventName: 'complete_exchange_gift',
+            params: { gift_id: drawingId },
+          });
         } else {
           openToSnackbar(response.messages.join('\n'));
         }
@@ -112,20 +118,17 @@ const Drawing = () => {
       });
   };
 
-  const applyListener = (e: Event) => {
+  // 항상 같은 참조
+  const applyListener = useCallback((e: Event) => {
     const event = e as CustomEvent<{ drawingId: number; quantity: number }>;
     const drawingId = event.detail.drawingId;
     const quantity = event.detail.quantity;
 
     applyDrawing(drawingId, quantity);
-  };
+  }, []);
 
   const openPointBottomSheet = (item: DrawingType.Response) => {
-    //firebase analytics 행운경품 응모버튼 클릭시
-    logAnalyticsEvent({
-      eventName: 'luckydraw_click',
-      params: { item: item.drawingNm, points: item.applyPoint },
-    });
+    window.eventTarget.removeEventListener('open-point-card', applyListener);
 
     if (!onlineManager.isOnline()) return;
     if (item.applyLimitQuantity <= item.totalApplyQuantity) {
@@ -137,29 +140,39 @@ const Drawing = () => {
       openToSnackbar('보유 포인트가 부족해요');
       return;
     }
-    window.eventTarget.removeEventListener('open-point-card', applyListener);
-    postMessageService.postMessage({
-      type: 'open-point-card',
-      payload: {
-        drawingId: item.drawingId,
-      },
-    });
 
-    window.eventTarget.addEventListener('open-point-card', applyListener, { once: true });
+    // 수량 확인
+    checkStock
+      .mutateAsync({
+        drawingId: item.drawingId,
+        applyQuantity: 1,
+      })
+      .then(response => {
+        if (response.code !== '000000') {
+          openToSnackbar(response.messages.join('\n'));
+          return;
+        }
+
+        postMessageService.postMessage({
+          type: 'open-point-card',
+          payload: {
+            drawingId: item.drawingId,
+          },
+        });
+
+        window.eventTarget.addEventListener('open-point-card', applyListener, { once: true });
+      });
   };
 
   //firebase analytics 행운경품 페이지 도달시
   useEffect(() => {
-    logAnalyticsEvent({ eventName: 'luckydraw_view_list' });
+    logAnalyticsEvent({ eventName: 'view_luckygift_page' });
   }, []);
 
   useEffect(() => {
     setTimeout(() => {
       (async () => {
         if (isUnconfirmed) {
-          //firebase analytics 행운경품 당첨 당첨팝업 발생시
-          logAnalyticsEvent({ eventName: 'luckydraw_view_win_popup' });
-
           if (postMessageService.isWebView) {
             await openAlert({
               title: [{ content: '행운경품 당첨!' }],
@@ -232,6 +245,7 @@ const Drawing = () => {
                 endDt={dayjs(item.endDtm * 1000)}
                 image={item.imgUrl}
                 description={item.drawingNm}
+                is100Winning={item.drawingTypeCd === '402002'}
                 onClick={() => openPointBottomSheet(item)}
               />
             </PointItem>

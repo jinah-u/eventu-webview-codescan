@@ -7,7 +7,7 @@ import useMagazineQuery from 'queries/useMagazineQuery';
 import { useEffect } from 'react';
 import { eventStore, snackbarStore } from 'stores';
 import { PostMessageService } from 'services';
-import { useModal, usePostMessage } from 'hooks';
+import { useModal } from 'hooks';
 
 const MagazineMainImg = styled('img')({
   marginBottom: '32px',
@@ -17,7 +17,6 @@ const ListContainer = styled('div')({
 });
 const MagazineDetail = () => {
   const msgService = new PostMessageService();
-  const { logAnalyticsEvent } = usePostMessage(msgService);
 
   const navigate = useCustomNavigate();
   const { openToSnackbar } = snackbarStore();
@@ -32,22 +31,10 @@ const MagazineDetail = () => {
   const magazine = useMagazineQuery.useGetMagazineById(magazineId);
 
   const goBrandPrizeDetail = (keywordId: number, keywordCategoryId: number, keywordNm: string) => {
-    //firebase analytics 메거진 콘텐츠 하단 경품 클릭 시
-    logAnalyticsEvent({
-      eventName: 'magazine_click_gift',
-      params: keywordCategoryId === 2 ? { brand: keywordNm } : { gift: keywordNm },
-    });
     navigate(`/event/brand-prize/${keywordId}`);
   };
 
   useEffect(() => {
-    //firebase analytics 매거진 콘텐츠 상세페이지 도달 시
-    magazine?.data &&
-      logAnalyticsEvent({
-        eventName: 'magazine_click_content',
-        params: { content: magazine?.data?.magazineNm },
-      });
-
     if (magazine.isSuccess && magazine.data.getPoint > 0) {
       openToSnackbar(`매거진 확인 완료! ${magazine.data.getPoint}P 적립되었어요`);
     }
@@ -122,8 +109,6 @@ const MagazineDetail = () => {
           buttontype="primaryFilled"
           // buttontype="primaryFilled2"
           onClick={() => {
-            //firebase analytics 매거진 콘텐츠 상세페이지에서 [다른 이야기 보러가기] 버튼 클릭시
-            logAnalyticsEvent({ eventName: 'magazine_click_otherstory' });
             if (isStack) navigate(-1);
             else navigate(`/benefit/magazine`, { replace: true });
           }}

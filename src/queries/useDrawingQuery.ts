@@ -50,6 +50,13 @@ export const useApplyDrawing = () => {
   });
 };
 
+export const useDrawingCheckStock = () => {
+  return useMutation({
+    mutationFn: async (param: Drawing.ApplyRequest) =>
+      await drawingService.checkCouponDrawingStock(param),
+  });
+};
+
 export const useConfirmDrawingWining = () => {
   return useMutation({
     mutationFn: async () => await drawingService.confirmDrawingWinning(),

@@ -25,7 +25,7 @@ const EventPage = () => {
 
   //firebase analytics 이벤트탭 페이지 도달시
   React.useEffect(() => {
-    logAnalyticsEvent({ eventName: 'event_view_list' });
+    logAnalyticsEvent({ eventName: 'view_fnb_event' });
   }, []);
 
   const navigate = useCustomNavigate();
@@ -173,7 +173,7 @@ const EventPage = () => {
       </S.Container>
       <S.EventWriteContainer
         onClick={() => {
-          logAnalyticsEvent({ eventName: 'event_click_write' });
+          logAnalyticsEvent({ eventName: 'click_regist_event' });
           goEventWrite();
         }}>
         {renderTooltip()}

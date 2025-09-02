@@ -9,7 +9,7 @@ import {
   useGetMyEventAddress,
   useRegisterWinningAddress,
 } from 'queries/useMonthlyEventQuery';
-import { useModal, usePostMessage } from 'hooks';
+import { useModal } from 'hooks';
 import { PostMessageService } from 'services';
 import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -62,7 +62,6 @@ interface Props {
 
 const MonthlyEventAddress = ({ isEdit }: Props) => {
   const messageService = new PostMessageService();
-  const { logAnalyticsEvent } = usePostMessage(messageService);
 
   const navigate = useCustomNavigate();
   const webNavigate = useNavigate();
@@ -122,10 +121,6 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
         .then(async response => {
           setIsEdit(false);
           // disabledBlock();
-
-          //firebase analytics매월진행되는 경품이벤트- 당첨 정보 저장 완료 팝업[P6] 발생 시
-          logAnalyticsEvent({ eventName: 'monthlyEvent_view_infosave_popup' });
-
           if (messageService.isWebView) {
             await openAlert({
               title: [{ content: '당첨 정보 저장이 완료되었습니다.' }],

@@ -18,7 +18,7 @@ import EventHubBanner from 'components/banners/EventHubBanner';
 
 const Mypage = () => {
   const msgService = new PostMessageService();
-  const { logAnalyticsEvent } = usePostMessage(msgService);
+  const { logAnalyticsEvent, setUserProperties } = usePostMessage(msgService);
 
   const navigate = useCustomNavigate();
   const { openNavigate } = useWindowOpenNavigate();
@@ -78,32 +78,37 @@ const Mypage = () => {
 
   // 마케팅 모달: 최초 데이터 로드 성공 시 한 번만 실행
   useEffect(() => {
-    if (isSuccess && !marketingModalShown.current) {
-      msgService.postMessage({
-        type: 'open-marketing-push',
-        payload: {
-          title: '매일 혜택을 놓칠 수 있어요!',
-          subTitle: '놓치면 아쉬운 신규 이벤트와 혜택을 푸시로 받아보세요',
-        },
-      });
-      marketingModalShown.current = true;
-    }
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible' && isSuccess && !marketingModalShown.current) {
+        msgService.postMessage({
+          type: 'open-marketing-push',
+          payload: {
+            title: '매일 혜택을 놓칠 수 있어요!',
+            subTitle: '놓치면 아쉬운 신규 이벤트와 혜택을 푸시로 받아보세요',
+          },
+        });
+        marketingModalShown.current = true;
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, [isSuccess, data, msgService]);
 
   //firebase analytics 마이탭 페이지 도달시
   useEffect(() => {
-    uc?.result &&
-      queryResult?.data &&
-      hp?.result &&
-      logAnalyticsEvent({
-        eventName: 'my_view',
-        params: {
-          participated_event_count: queryResult?.data?.pages?.[0].pagination?.total,
-          owned_points: hp?.result?.point,
-          grade: `LV${uc?.result?.memberClasses?.[0].memberClassCode}`,
-        },
-      });
+    const userProperties = {
+      user_point_remained: hp?.result?.point,
+      event_participate_count: queryResult?.data?.pages?.[0].pagination?.total,
+      membership_tier: uc?.result?.memberClasses?.[0].memberClassCode,
+    };
+    setUserProperties({ properties: userProperties });
   }, [hp?.result?.point, queryResult?.data, uc?.result?.memberClasses]);
+
+  useEffect(() => {
+    logAnalyticsEvent({ eventName: 'view_mypage' });
+  }, []);
 
   const goInterestBrandPrize = () => navigate('/mypage/interest-brand-prize');
 

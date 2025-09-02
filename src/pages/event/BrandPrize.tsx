@@ -11,8 +11,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { eventStore } from 'stores';
 import { useCheckSession } from 'queries/useMemberQuery';
 import BrandPrizeSkeleton from 'components/skeletons/BrandPrizeSkeleton';
-import { PostMessageService } from 'services';
-import { usePostMessage } from 'hooks';
 import { EventUTypography } from 'components';
 import BrandPrizeTopBanner from 'components/banners/BrandPrizeTopBanner';
 import { parserUtils } from '../../utils';
@@ -48,9 +46,6 @@ const BrandPrizeItemsWrapper = styled('div')({
 });
 
 const BrandPrize = () => {
-  const msgService = new PostMessageService();
-  const { logAnalyticsEvent } = usePostMessage(msgService);
-
   const { data: session } = useCheckSession(true);
 
   const [searchParams] = useSearchParams();
@@ -71,11 +66,6 @@ const BrandPrize = () => {
   const searchService = new SearchService();
 
   const listRef = useRef<HTMLDivElement>(null);
-
-  //firebase analytics 경품별 이벤트 페이지 조회 시
-  useEffect(() => {
-    logAnalyticsEvent({ eventName: 'eventBygift_view' });
-  }, []);
 
   // 닉네임 기록
   useEffect(() => {

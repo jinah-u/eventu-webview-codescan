@@ -15,6 +15,9 @@ const usePointQuery = () => {
   const useGetInformationOfMemberClass = () => {
     return useQuery({ ...pointQueryKeys.getInformationOfMemberClass() });
   };
+  const useGetInformationOfOtherMemberClass = (memberId: number) => {
+    return useQuery({ ...pointQueryKeys.getInformationOfOtherMemberClass(memberId) });
+  };
   const useGetCurrentHavePoint = () => {
     return useQuery({ ...pointQueryKeys.getCurrentHavePoint() });
   };
@@ -41,6 +44,7 @@ const usePointQuery = () => {
     useGetPointTypes,
     useGetInformationOfPoint,
     useGetInformationOfMemberClass,
+    useGetInformationOfOtherMemberClass,
     useGetCurrentHavePoint,
     useCheckExpirePointsQuery,
     useGetPointHistories,

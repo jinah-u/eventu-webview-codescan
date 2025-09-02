@@ -9,8 +9,6 @@ import dayjs from 'dayjs';
 import { useEffect } from 'react';
 import NotificationSkeleton from '../../../../components/skeletons/NotificationSkeleton';
 import WinningEmptyState from './WinningEmptyState';
-import { PostMessageService } from 'services';
-import { usePostMessage } from 'hooks';
 import useWindowOpenNavigate from '../../../../hooks/useWindowOpenNavigate.hook';
 import { snackbarStore } from '../../../../stores';
 
@@ -127,9 +125,6 @@ const Footer = styled(Box)`
 `;
 
 const WinningList = () => {
-  const msgService = new PostMessageService();
-  const { logAnalyticsEvent } = usePostMessage(msgService);
-
   const { data, isLoading } = useGetDrawingWiningList();
   const confirmWining = useConfirmDrawingWining();
   const { openNavigate } = useWindowOpenNavigate();
@@ -145,9 +140,6 @@ const WinningList = () => {
   };
 
   useEffect(() => {
-    //firebase analytics 행운경품 당첨 이력 페이지 도달시
-    logAnalyticsEvent({ eventName: 'luckydraw_view_winhistory' });
-
     confirmWining.mutate();
   }, []);
 

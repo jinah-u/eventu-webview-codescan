@@ -1,4 +1,4 @@
-import { useModal, usePostMessage } from 'hooks';
+import { useModal } from 'hooks';
 import { MenuItem, MenuList } from './component/SettingMenu';
 import { styled } from '@mui/material';
 import { PostMessageService } from 'services';
@@ -6,7 +6,6 @@ import { eventUColor } from 'constants/colors';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import MemberService from 'services/memberService';
 import { useTempSave } from 'hooks/useTempSave.hook';
-import React from 'react';
 import useLock from '../../../../hooks/useLock.hook';
 
 const Container = styled('div')`
@@ -15,18 +14,12 @@ const Container = styled('div')`
 
 const SettingPage = () => {
   const postMessageService = new PostMessageService();
-  const { logAnalyticsEvent } = usePostMessage(postMessageService);
 
   const navigate = useCustomNavigate();
   const { openConfirm } = useModal(postMessageService);
   const memberService = new MemberService();
   const { clear } = useTempSave(postMessageService);
   const { lock, activeLock } = useLock();
-
-  //firebase analytics 설정 페이지 도달시
-  React.useEffect(() => {
-    logAnalyticsEvent({ eventName: 'settings_view' });
-  }, []);
 
   const handleMovePage = (path: string) => {
     navigate(path);
@@ -63,9 +56,6 @@ const SettingPage = () => {
     }
 
     if (confirm) {
-      //firebase analytics  로그아웃팝업에서 [확인]버튼 클릭시
-      logAnalyticsEvent({ eventName: 'logout_click' });
-
       const payload = {};
       await clear();
       memberService.logout().finally(() => {

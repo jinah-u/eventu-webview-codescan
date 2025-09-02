@@ -38,7 +38,6 @@ const Benefit = () => {
     const result = await getAdid();
 
     if (!result.payload?.id) {
-      logAnalyticsEvent({ eventName: 'offerwall_view_adid_popup' });
       const modalResult = await openConfirm({
         title: [{ content: '이벤트유 앱 활동 정보 수집' }],
         description: [
@@ -126,7 +125,7 @@ const Benefit = () => {
 
   //firebase analytics 혜택탭 페이지 도달시
   useEffect(() => {
-    logAnalyticsEvent({ eventName: 'benefit_view_list' });
+    logAnalyticsEvent({ eventName: 'view_benefit' });
   }, []);
 
   useEffect(() => {

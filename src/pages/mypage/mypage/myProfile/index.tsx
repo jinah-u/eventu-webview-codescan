@@ -16,7 +16,7 @@ import { PostMessageService } from 'services';
 import useImgCrop from 'hooks/useImgCrop.hook';
 import { fileUtils } from 'utils';
 import { Member } from 'types';
-import { useModal } from 'hooks';
+import { useModal, usePostMessage } from 'hooks';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import usePrompt from 'hooks/usePrompt';
 import { snackbarStore } from '../../../../stores';
@@ -131,6 +131,7 @@ const MyProfile = () => {
   const [isModify, setIsModify] = useState(
     !!(availableNickname || profileImageBase64 || defaultImgYn === 'Y'),
   );
+  const { setUserProperty } = usePostMessage(postMessageService);
 
   const {
     getValues,
@@ -243,6 +244,7 @@ const MyProfile = () => {
         if (response.code === '000000') {
           disabledBlock();
           if (requestParam.nickname) {
+            setUserProperty({ key: 'user_nickname', value: requestParam.nickname });
             setMyProfile({ nickname: requestParam.nickname });
           }
 

@@ -87,6 +87,42 @@ const usePostMessage = (service: PostMessageService) => {
     service.postMessage({ type: 'show-animation', payload: { url } });
   };
 
+  // Analytics 관련 함수들
+  const setUserProperties = (payload: Analytics.SetUserPropertiesEvent) => {
+    service.postMessage({
+      type: 'set-user-properties',
+      payload,
+    });
+  };
+
+  const setUserProperty = (payload: Analytics.SetUserPropertyEvent) => {
+    service.postMessage({
+      type: 'set-user-property',
+      payload,
+    });
+  };
+
+  const unsetUserProperties = (payload: Analytics.UnsetUserPropertiesEvent) => {
+    service.postMessage({
+      type: 'unset-user-properties',
+      payload,
+    });
+  };
+
+  const clearAllUserProperties = (payload: Analytics.ClearAllUserPropertiesEvent) => {
+    service.postMessage({
+      type: 'clear-all-user-properties',
+      payload,
+    });
+  };
+
+  const resetUser = (payload: Analytics.ResetUserEvent) => {
+    service.postMessage({
+      type: 'reset-user',
+      payload,
+    });
+  };
+
   return {
     route,
     modal,
@@ -105,6 +141,12 @@ const usePostMessage = (service: PostMessageService) => {
     updateMarketingPush,
     getAdid,
     showAnimation,
+    // Analytics 관련 함수들
+    setUserProperties,
+    setUserProperty,
+    unsetUserProperties,
+    clearAllUserProperties,
+    resetUser,
   };
 };
 export default usePostMessage;

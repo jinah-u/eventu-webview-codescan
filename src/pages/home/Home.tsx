@@ -27,7 +27,8 @@ const Home = () => {
         // 결과가 존재하면,
         if (query.result) {
           // 소멸 예정일이 30일일 때,
-          if (query.result === 30) {
+          // 20250825 리워드 프로모션 대응 2, 3일 뒤 소멸 포인트 안내 추가
+          if ([2, 3, 30].includes(query.result)) {
             // 소멸예정팝업 노출
             await openExpirePointsModal(query.result);
           }
@@ -47,7 +48,7 @@ const Home = () => {
 
   //firebase analytics 홈탭 페이지 도달 시
   useEffect(() => {
-    logAnalyticsEvent({ eventName: 'home_view' });
+    logAnalyticsEvent({ eventName: 'view_home' });
 
     // 홈으로 돌아왔을 때 상단이동
     // containerDiv.current.scrollIntoView();

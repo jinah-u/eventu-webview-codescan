@@ -65,13 +65,11 @@ const EventWriteEnd = () => {
 
   const handleEventConfirmBtn = async () => {
     if (type === 'first') {
-      logAnalyticsEvent({ eventName: 'event_view_write_popup_doublepoint' });
       const isConfirm = await openFirstEventWrite();
       if (isConfirm) {
         navigate(`/event/${eventId}`, { replace: true });
       }
     } else if (type === 'weekend') {
-      logAnalyticsEvent({ eventName: 'event_view_write_popup_weekend' });
       const isConfirm = await openWeekendEventWrite();
       if (isConfirm) {
         navigate(`/event/${eventId}`, { replace: true });
@@ -90,7 +88,7 @@ const EventWriteEnd = () => {
   };
 
   useEffect(() => {
-    logAnalyticsEvent({ eventName: 'event_view_write_complete' });
+    logAnalyticsEvent({ eventName: 'complete_regist_event', params: { event_id: eventId } });
   }, []);
 
   useEffect(() => {

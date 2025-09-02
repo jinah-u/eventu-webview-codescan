@@ -1,6 +1,6 @@
 import { styled } from '@mui/material';
 import { EventCard, InfiniteScroll } from 'components';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Search } from 'types';
 import useSearchQuery from 'queries/useSearchQuery';
 import { SearchService } from 'services/searchService';
@@ -16,8 +16,7 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { eventStore, snackbarStore } from 'stores';
 import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
 import { PostMessageService } from 'services';
-import { useModal } from 'hooks';
-import { usePostMessage } from 'hooks';
+import { useModal, usePostMessage } from 'hooks';
 
 const NameTagWrapper = styled('div')(({ theme }) => ({
   padding: '20px',
@@ -45,9 +44,6 @@ const EventItemsWrapper = styled('div')({
 });
 
 const BrandPrizeDetail = () => {
-  const msgService = new PostMessageService();
-  const { logAnalyticsEvent } = usePostMessage(msgService);
-
   const postMessageService = new PostMessageService();
   const { openExpiredContent } = useModal(postMessageService);
   const params = useParams();
@@ -68,6 +64,8 @@ const BrandPrizeDetail = () => {
   const searchService = new SearchService();
   const keyword = useSearchQuery.useGetKeywordById(keywordId, isInterestKeyword.isSuccess);
   const keywordQuery = useKeywordQuery.useSetInterestQuery();
+  const serverInterestList = useKeywordQuery.useGetInterestKeywordsQuery();
+  const { setUserProperty, unsetUserProperties } = usePostMessage(postMessageService);
 
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -93,6 +91,15 @@ const BrandPrizeDetail = () => {
       });
     }
   }, [keyword.isError, keyword.data]);
+
+  useEffect(() => {
+    unsetUserProperties({
+      keys: ['wish_reward1', 'wish_reward2', 'wish_reward3', 'wish_reward4', 'wish_reward5'],
+    });
+    serverInterestList.data?.map((item, index) =>
+      setUserProperty({ key: `wish_reward${index + 1}`, value: item.keywordNm }),
+    );
+  }, [serverInterestList]);
 
   const searchKindsOfEvents = async (pageParam: number) => {
     const searchOptions: Search.SearchOptions = {
@@ -153,6 +160,7 @@ const BrandPrizeDetail = () => {
       .then(response => {
         // if (response && response.code === '000000') isInterestKeyword.refetch();
         isInterestKeyword.refetch();
+        serverInterestList.refetch();
 
         if (response && response.code === '300101') {
           postMessageService.postMessage({
@@ -164,12 +172,6 @@ const BrandPrizeDetail = () => {
             },
           });
         } else {
-          //firebase analytics 관심 브랜드/경품에서 관심경품 상세 페이지에서 [알림받기] 버튼 클릭 시
-          isInterestKeyword.data?.interestYn !== 'Y' &&
-            logAnalyticsEvent({
-              eventName: 'interestGift_click_notify',
-              params: { gift: keyword.data.keywordNm },
-            });
           openToSnackbar(
             isInterestKeyword.data?.interestYn !== 'Y'
               ? `${keyword.data.keywordNm} 알림 설정이 완료되었어요`

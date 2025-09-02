@@ -13,8 +13,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { eventStore } from '../../stores';
 import { useCheckSession } from 'queries/useMemberQuery';
 import EventCardListSkeleton from '../../components/skeletons/EventCardListSkeleton';
-import { PostMessageService } from 'services';
-import { usePostMessage } from 'hooks';
 
 const EventListContainer = styled('div')(({ theme }) => ({
   minHeight: '100vh',
@@ -39,9 +37,6 @@ const EventItemsWrapper = styled('div')({
 });
 
 const ApplyTypeEvent = () => {
-  const msgService = new PostMessageService();
-  const { logAnalyticsEvent } = usePostMessage(msgService);
-
   useCheckSession(true);
 
   const [searchParams] = useSearchParams();
@@ -58,11 +53,6 @@ const ApplyTypeEvent = () => {
   const searchService = new SearchService();
 
   const listRef = useRef<HTMLDivElement>(null);
-
-  //firebase analytics 참여별 이벤트 페이지 조회 시
-  useEffect(() => {
-    logAnalyticsEvent({ eventName: 'eventByapply_view' });
-  }, []);
 
   // 스크롤 초기화
   useEffect(() => {

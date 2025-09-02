@@ -23,7 +23,7 @@ import usePromotionModal from './hook/usePromoModal';
 import eventUQueryClient from 'queries/eventUQueryClient';
 import { ButtonBase } from '@mui/material';
 import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
-import { EVENT1_PROMO_ID, EVENT2_PROMO_ID, PAGE_URL, PROMO_ID } from './constant';
+import { EVENT1_PROMO_ID, EVENT2_PROMO_ID, PROMO_ID } from './constant';
 
 const InviteFriend2508Page = () => {
   const msgService = new PostMessageService();
@@ -31,7 +31,6 @@ const InviteFriend2508Page = () => {
   const inviContainerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const postMessage = usePostMessage(msgService);
   const checkSession = useCheckSessionWithoutIntercept(true);
   const isLogin = !checkSession.isLoading && !checkSession.isError;
   const navigate = useCustomNavigate();
@@ -39,7 +38,7 @@ const InviteFriend2508Page = () => {
   const { shareSheet: openShareSheet } = usePostMessage(msgService);
   const { openPromotionEnded, openInviteCodeRegistered } = usePromotionModal(msgService);
   const { mutateAsync: registerInviteCode } = useRegisterInviteCode();
-  const { logAnalyticsEvent } = usePostMessage(msgService);
+  const { setUserProperty, logAnalyticsEvent } = usePostMessage(msgService);
 
   /**
    * event1
@@ -64,9 +63,9 @@ const InviteFriend2508Page = () => {
   const isAllEventApplicationEnded = !isEvent1ApplicationPeriod && !isEvent2ApplicationPeriod;
 
   useEffect(() => {
-    postMessage.logAnalyticsEvent({
-      eventName: 'promo_view',
-      params: { promo_id: PROMO_ID },
+    logAnalyticsEvent({
+      eventName: 'view_promotion',
+      params: { promotion_id: PROMO_ID },
     });
   }, []);
 
@@ -107,6 +106,10 @@ const InviteFriend2508Page = () => {
   const myCode = useGetMyInviteCode(isLogin);
   const myInviteCode = myCode.data?.result?.inviteCd || '';
 
+  useEffect(() => {
+    setUserProperty({ key: 'invite_users', value: myCode.data?.result?.inviteCnt || 0 });
+  }, [myCode.data]);
+
   const handleClickCopy = () => {
     if (!isLogin) {
       return navigate('/loginBridge');
@@ -142,33 +145,17 @@ const InviteFriend2508Page = () => {
   };
 
   const handleClickEvent1Share = () => {
-    postMessage.logAnalyticsEvent({
-      eventName: 'invite_click_sharemycode',
-      params: {
-        user_referral_code: myInviteCode,
-        page_url: PAGE_URL,
-        promo_id: PROMO_ID,
-      },
-    });
-    postMessage.logAnalyticsEvent({
-      eventName: 'promo_share_button',
-      params: { promo_id: PROMO_ID, button_type: 'inpage' },
+    logAnalyticsEvent({
+      eventName: 'click_share',
+      params: { promotion_id: PROMO_ID },
     });
     handleClickShare();
   };
 
   const handleClickBottomShare = () => {
-    postMessage.logAnalyticsEvent({
-      eventName: 'invite_click_sharemycode',
-      params: {
-        user_referral_code: myInviteCode,
-        page_url: PAGE_URL,
-        promo_id: PROMO_ID,
-      },
-    });
-    postMessage.logAnalyticsEvent({
-      eventName: 'promo_share_button',
-      params: { promo_id: PROMO_ID, button_type: 'floating' },
+    logAnalyticsEvent({
+      eventName: 'click_share',
+      params: { promotion_id: PROMO_ID },
     });
     handleClickShare();
   };
@@ -182,32 +169,12 @@ const InviteFriend2508Page = () => {
   };
 
   const handleClickInvitationCopy = () => {
-    postMessage.logAnalyticsEvent({
-      eventName: 'invite_click_copymycode',
-      params: {
-        user_referral_code: myInviteCode,
-        page_url: PAGE_URL,
-        promo_id: PROMO_ID,
-      },
-    });
-    postMessage.logAnalyticsEvent({
-      eventName: 'user_referral_code',
-      params: { page_url: PAGE_URL, promo_id: PROMO_ID },
-    });
     handleClickCopy();
   };
 
   const handleClickInvitationSubmit = (inviteCode: string) => {
     registerInviteCode(inviteCode).then(async res => {
       if (res.code === '000000') {
-        logAnalyticsEvent({
-          eventName: 'invite_view_referrercomplete_popup',
-          params: {
-            user_referral_code: myInviteCode,
-            page_url: PAGE_URL,
-            promo_id: PROMO_ID,
-          },
-        });
         await openInviteCodeRegistered();
         eventUQueryClient.invalidateQueries({ queryKey: promotionQueryKeys._def });
         containerRef.current?.scrollTo({
@@ -217,14 +184,6 @@ const InviteFriend2508Page = () => {
       } else {
         const errorMsg = res.messages.at(0);
         openToSnackbar(errorMsg);
-        logAnalyticsEvent({
-          eventName: 'invite_view_referrer_failure_popup',
-          params: {
-            page_url: PAGE_URL,
-            promo_id: PROMO_ID,
-            failure_reason: errorMsg,
-          },
-        });
       }
     });
   };

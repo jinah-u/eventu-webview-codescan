@@ -14,8 +14,7 @@ import winningInfoImg from 'assets/images/pages/mypage/winning_info.png';
 import { useForm } from 'react-hook-form';
 import { useWithdrawMember } from 'queries/useMemberQuery';
 import { PostMessageService } from 'services';
-import { useAppStorage, useModal, usePostMessage } from 'hooks';
-import React from 'react';
+import { useAppStorage, useModal } from 'hooks';
 
 const MainSubject = styled(Box)`
   color: ${eventUColor.black90};
@@ -80,7 +79,6 @@ interface WithdrawFormProp {
 const AccountWithdraw = () => {
   const messageService = new PostMessageService();
   const appStorage = useAppStorage();
-  const { logAnalyticsEvent } = usePostMessage(messageService);
 
   const { openConfirm } = useModal(messageService);
   const { clearItem } = useAppStorage();
@@ -91,11 +89,6 @@ const AccountWithdraw = () => {
   } = useForm<WithdrawFormProp>({
     mode: 'onChange',
   });
-
-  //firebase analytics 회원탈퇴 페이지 도달시
-  React.useEffect(() => {
-    logAnalyticsEvent({ eventName: 'deleteAccount_view' });
-  }, []);
 
   const withdrawMember = useWithdrawMember();
 
@@ -125,8 +118,6 @@ const AccountWithdraw = () => {
       }
 
       if (confirm) {
-        //firebase analytics 회원탈퇴 여부 팝업에서 [확인] 버튼 클릭시
-        logAnalyticsEvent({ eventName: 'deleteAccount_click_yes_popup' });
         await appStorage.removeItem('marketing-popup');
         await clearItem();
 

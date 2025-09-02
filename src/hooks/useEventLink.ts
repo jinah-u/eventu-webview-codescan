@@ -15,9 +15,6 @@ const EVENT_LINK_MODAL_OPEN_LIMIT = 2;
  * https://www.notion.so/datau/04-00-a47e11d9c24243c69954d46d713ce589?pvs=4#e90b7b7d65bf46ce9df8f3f7af2db318
  */
 export const useEventLink = (service: PostMessageService) => {
-  const msgService = new PostMessageService();
-  const { logAnalyticsEvent } = usePostMessage(msgService);
-
   const { isWebView } = service;
 
   const appStorage = useAppStorage();
@@ -36,12 +33,6 @@ export const useEventLink = (service: PostMessageService) => {
   };
 
   const _openEventWithModal = async (eventUrl: string, eventNm: string) => {
-    //firebase analytics 이벤트 상세정보에서 참여하기 버튼 클릭 후 안내팝업 발생 시
-    logAnalyticsEvent({
-      eventName: 'event_view_notice_popup',
-      params: { event: eventNm },
-    });
-
     if (isWebView) {
       const result = await openEventWithModal({
         title: [{ content: '이벤트U는 이벤트 중개 앱이에요', fontSize: 18, fontWeight: 700 }],

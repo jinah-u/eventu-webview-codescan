@@ -71,7 +71,7 @@ export class InformationOfMemberClass implements InformationOfMemberClassInterfa
 
 const MemberClass = () => {
   const msgService = new PostMessageService();
-  const { logAnalyticsEvent } = usePostMessage(msgService);
+  const { setUserProperty } = usePostMessage(msgService);
 
   const { useGetInformationOfMemberClass } = usePointQuery();
   const [information, setInformation] = useState<InformationOfMemberClass>(
@@ -170,9 +170,9 @@ const MemberClass = () => {
   //firebase analytics 회원등급 페이지 도달시
   useEffect(() => {
     if (data?.result) {
-      logAnalyticsEvent({
-        eventName: 'my_view_grade',
-        params: { achieved_grade: `LV${data?.result?.memberClasses?.[0]?.memberClassCode}` },
+      setUserProperty({
+        key: 'membership_tier',
+        value: data?.result?.memberClasses?.[0]?.memberClassCode,
       });
     }
   }, [data?.result]);

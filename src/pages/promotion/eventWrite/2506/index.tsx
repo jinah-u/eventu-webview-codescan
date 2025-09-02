@@ -34,7 +34,7 @@ const Promotion1Page = () => {
   const { logAnalyticsEvent } = usePostMessage(msgService);
 
   useEffect(() => {
-    logAnalyticsEvent({ eventName: 'promo_view', params: { promo_id: 1 } });
+    logAnalyticsEvent({ eventName: 'view_promotion', params: { promotion_id: 1 } });
   }, []);
 
   useEffect(() => {

@@ -15,8 +15,7 @@ import { PostMessageService } from 'services';
 import usePromotionModal from '../../hook/usePromoModal';
 import eventUQueryClient from 'queries/eventUQueryClient';
 import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
-import { usePostMessage } from 'hooks';
-import { EVENT2_PROMO_ID, EVENT2_REWARD_NM, PROMO_ID } from '../../constant';
+import { EVENT2_PROMO_ID } from '../../constant';
 import usePromoSse from 'pages/promotion/component/hooks/usePromoSse';
 
 interface Proos {
@@ -38,7 +37,6 @@ const Event2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Proos) => {
   const applications = useGetApplicationList(isLogin);
   const { mutateAsync: applyPromotion } = useApplyPromotion();
   const navigate = useCustomNavigate();
-  const { logAnalyticsEvent } = usePostMessage(msgService);
 
   const renderBtn = () => {
     if (!isLogin) {
@@ -55,27 +53,7 @@ const Event2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Proos) => {
             });
             if (!isConfirm) return;
 
-            const { code, messages } = await applyPromotion(inventory.inventoryId);
-            if (code === '000000') {
-              logAnalyticsEvent({
-                eventName: 'promo_view_reward_success_popup',
-                params: {
-                  promo_id: PROMO_ID,
-                  reward_name: EVENT2_REWARD_NM,
-                  issued_reward_quantity: applications.data?.result?.pagination?.total + 1, // 성공했으므로 +1
-                },
-              });
-            } else {
-              logAnalyticsEvent({
-                eventName: 'promo_reward_failure',
-                params: {
-                  promo_id: PROMO_ID,
-                  reward_name: EVENT2_REWARD_NM,
-                  issued_reward_quantity: applications.data?.result?.pagination?.total,
-                  failure_reason: messages.join(', '),
-                },
-              });
-            }
+            const { code } = await applyPromotion(inventory.inventoryId);
 
             if (code === '000000') {
               // 성공

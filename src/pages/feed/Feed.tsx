@@ -25,7 +25,7 @@ const Feed = () => {
 
   //firebase analytics 피드탭 페이지 도달시
   React.useEffect(() => {
-    logAnalyticsEvent({ eventName: 'feed_view_list' });
+    logAnalyticsEvent({ eventName: 'view_feed' });
   }, []);
 
   return (

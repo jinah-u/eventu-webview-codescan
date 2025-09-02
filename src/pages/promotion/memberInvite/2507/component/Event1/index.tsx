@@ -17,8 +17,7 @@ import { PostMessageService } from 'services';
 import eventUQueryClient from 'queries/eventUQueryClient';
 import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
 import { PromotionInfoResponse } from 'types/marketingPromotion';
-import { usePostMessage } from 'hooks';
-import { EVENT1_PROMO_ID, PROMO_ID } from '../../constant';
+import { EVENT1_PROMO_ID } from '../../constant';
 import usePromoSse from 'pages/promotion/component/hooks/usePromoSse';
 
 interface Props {
@@ -48,15 +47,9 @@ const Event1 = ({
   const navigate = useCustomNavigate();
   const { openPromotionEnded, openEvent1ApplyFailedByTicket, openEvent1ApplySucceed } =
     usePromotionModal(msgService);
-  const { logAnalyticsEvent } = usePostMessage(msgService);
   const { activeInventory: inventory } = usePromoSse(promotionId);
 
   const handleClickApply = async () => {
-    logAnalyticsEvent({
-      eventName: 'promo_cta_click',
-      params: { promo_id: PROMO_ID, button_text: '응모하기' },
-    });
-
     if (isApplicationPending) {
       return;
     }
@@ -81,14 +74,6 @@ const Event1 = ({
     if (code) {
       if (code === '000000') {
         await openEvent1ApplySucceed();
-        logAnalyticsEvent({
-          eventName: 'promo_view_participate_complete_popup',
-          params: {
-            promo_id: PROMO_ID,
-            leftover_ticket_quantity: unusedCount - 1,
-            issued_ticket_quantity: application.data?.result?.pagination?.total || 0,
-          },
-        });
       } else if (code === '600102') {
         await openPromotionEnded();
       }

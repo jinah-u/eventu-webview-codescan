@@ -8,8 +8,7 @@ import dateTimeUtils from '../../utils/dateTimeUtils';
 import { eventStore } from 'stores';
 import { useCheckSession } from 'queries/useMemberQuery';
 import { useSearchParams } from 'react-router-dom';
-import { useAppStorage, usePostMessage } from '../../hooks';
-import { PostMessageService } from 'services';
+import { useAppStorage } from '../../hooks';
 
 const PopularBrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -24,9 +23,6 @@ const ListContents = styled('div')({
 });
 
 const PopularBrandPrizeTotal = () => {
-  const msgService = new PostMessageService();
-  const { logAnalyticsEvent } = usePostMessage(msgService);
-
   // 로그인 여부 확인
   useCheckSession(true);
 
@@ -56,11 +52,6 @@ const PopularBrandPrizeTotal = () => {
       navigate(`/event/popular?keywordId=${keywordId}`, { replace: true });
     }
   };
-
-  //firebase analytics 요즘 인기있는 이벤트 경품 페이지 도달 시
-  React.useEffect(() => {
-    logAnalyticsEvent({ eventName: 'popularGift_view_list' });
-  }, []);
 
   return (
     <PopularBrandPrizeContainer>

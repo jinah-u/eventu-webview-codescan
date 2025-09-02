@@ -29,7 +29,6 @@ import { useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import imgCoin from '../../../../assets/images/pages/event/img_coin.png';
 import icoClose from 'assets/icons/ico_close_circle.png';
-import { usePostMessage } from 'hooks';
 
 const DateRangeContainer = styled(Box)`
   display: flex;
@@ -68,7 +67,6 @@ const EventWriteStep2 = () => {
   const { openSelectEventApplyTypeId } = useDetailFormModal(msgService);
   // const { openToSnackbar } = snackbarStore();
   const { applyTypes } = eventStore();
-  const { logAnalyticsEvent } = usePostMessage(msgService);
 
   const eventId = Number(pathParams.eventId) || 0;
   const isNew = eventId === 0;
@@ -234,10 +232,6 @@ const EventWriteStep2 = () => {
     window.addEventListener('wanna-go-back', onReceiveWannaGoBack);
     return () => window.removeEventListener('wanna-go-back', onReceiveWannaGoBack);
   }, [isNew, msgService, curFormValues]);
-
-  useEffect(() => {
-    logAnalyticsEvent({ eventName: 'event_view_write_step2' });
-  }, [isNew]);
 
   // const setStorageData = () => {
   //   const sessionState = sessionStorage.getItem('modify-event-detail');

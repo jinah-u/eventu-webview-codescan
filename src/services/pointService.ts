@@ -75,6 +75,9 @@ class PointService extends Api {
 
   getInformationOfMemberClass = () => this.get<InformationOfMemberClassState>(`/member-class`);
 
+  getInformationOfOtherMemberClass = (memberId: number) =>
+    this.get<InformationOfMemberClassState>(`/member-class/${memberId}`);
+
   checkExpirePoints = async () => {
     return await this.get<number>('/expire-points');
   };

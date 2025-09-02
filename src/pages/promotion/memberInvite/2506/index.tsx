@@ -63,13 +63,6 @@ const Promo2And3Page = () => {
 
   const isAllPromoApplicationEnded = !isPromo2ApplicationPeriod && !isPromo3ApplicationPeriod;
 
-  useEffect(() => {
-    postMessage.logAnalyticsEvent({
-      eventName: 'promo_view',
-      params: { promo_id: '2and3' },
-    });
-  }, []);
-
   /**
    * Reload after the period has ended
    */
@@ -176,10 +169,6 @@ const Promo2And3Page = () => {
         const result = await postMessage.updateMarketingPush('Y');
         if (result.payload.subscribeYn === 'Y') {
           await openAlertMarketingPush();
-          postMessage.logAnalyticsEvent({
-            eventName: 'notify_on_marketing_toggle',
-            params: { page_url: '/promotion/2and3', promo_id: '2and3' },
-          });
         }
       }
     } else {
@@ -188,10 +177,6 @@ const Promo2And3Page = () => {
         openToSnackbar(
           `[이벤트U] ${dayjs().format('YYYY-MM-DD')}\n마케팅 정보 수신 동의가 거부되었습니다.`,
         );
-        postMessage.logAnalyticsEvent({
-          eventName: 'notify_off_marketing_toggle',
-          params: { page_url: '/promotion/2and3', promo_id: '2and3' },
-        });
       }
     }
 
@@ -212,18 +197,6 @@ const Promo2And3Page = () => {
         isLogin={isLogin}
         nickname={nickname}
         onClickShare={() => {
-          postMessage.logAnalyticsEvent({
-            eventName: 'invite_click_sharemycode',
-            params: {
-              user_referral_code: myInviteCode,
-              page_url: '/promotion/2and3',
-              promo_id: '2and3',
-            },
-          });
-          postMessage.logAnalyticsEvent({
-            eventName: 'promo_share_button',
-            params: { promo_id: '2and3', button_type: 'inpage' },
-          });
           handleClickShare();
         }}
       />
@@ -240,18 +213,6 @@ const Promo2And3Page = () => {
         isApplicationPeriod={!isAllPromoApplicationEnded}
         myInviteCode={myInviteCode}
         onClickCopy={() => {
-          postMessage.logAnalyticsEvent({
-            eventName: 'invite_click_copymycode',
-            params: {
-              user_referral_code: myInviteCode,
-              page_url: '/promotion/2and3',
-              promo_id: '2and3',
-            },
-          });
-          postMessage.logAnalyticsEvent({
-            eventName: 'user_referral_code',
-            params: { page_url: '/promotion/2and3', promo_id: '2and3' },
-          });
           handleClickCopy();
         }}
       />
@@ -277,18 +238,6 @@ const Promo2And3Page = () => {
           buttontype="primaryFilled"
           fullWidth
           onClick={() => {
-            postMessage.logAnalyticsEvent({
-              eventName: 'invite_click_sharemycode',
-              params: {
-                user_referral_code: myInviteCode,
-                page_url: '/promotion/2and3',
-                promo_id: '2and3',
-              },
-            });
-            postMessage.logAnalyticsEvent({
-              eventName: 'promo_share_button',
-              params: { promo_id: '2and3', button_type: 'floating' },
-            });
             handleClickShare();
           }}
           disabled={isAllPromoApplicationEnded}>

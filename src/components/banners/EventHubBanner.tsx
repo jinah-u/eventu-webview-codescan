@@ -22,7 +22,6 @@ const EventHubBanner = () => {
       bannerInfo={bannerInfo}
       isAllowEmpty={false}
       style={style}
-      // logAnalyticsEventName="home_click_top_banner_ads"
     />
   );
 };

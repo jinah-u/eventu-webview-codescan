@@ -24,6 +24,11 @@ const FixedBottom = ({ isLogin, isApplicationPeriod }: Promotion1Props) => {
   const { shareSheet: openShareSheet, logAnalyticsEvent } = usePostMessage(msgService);
 
   const handleClickRegister = () => {
+    logAnalyticsEvent({
+      eventName: 'click_participate_promotion',
+      params: { promotion_id: 1, cta_text: '이벤트 등록하러 가기' },
+    });
+
     if (!isApplicationPeriod) {
       return openPromotionEnded();
     }
@@ -36,8 +41,8 @@ const FixedBottom = ({ isLogin, isApplicationPeriod }: Promotion1Props) => {
 
   const handleClickShare = () => {
     logAnalyticsEvent({
-      eventName: 'promo_share_button',
-      params: { promo_id: 1, page_url: '/promotion/1' },
+      eventName: 'click_share',
+      params: { promotion_id: 1 },
     });
     openShareSheet({
       message: [

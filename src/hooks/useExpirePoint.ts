@@ -2,7 +2,6 @@ import usePointQuery from '../queries/usePointQuery';
 import { useAppStorage, useModal } from './index';
 import { PostMessageService } from '../services';
 import dayjs from 'dayjs';
-import { useCustomNavigate } from './useCustomNavigate';
 
 const useExpirePoint = (enabled: boolean) => {
   const service = new PostMessageService();
@@ -10,7 +9,6 @@ const useExpirePoint = (enabled: boolean) => {
   const { useCheckExpirePointsQuery } = usePointQuery();
   const { data, isSuccess } = useCheckExpirePointsQuery(enabled);
   const { getItem, setItem } = useAppStorage();
-  const navigate = useCustomNavigate();
 
   const isChecked = async () => {
     const app = await getItem('todayExpirePoint');
@@ -30,13 +28,13 @@ const useExpirePoint = (enabled: boolean) => {
       return;
     }
     const res = await openAlert({
-      title: [{ content: `적립한 포인트가 ${days}일 뒤에 소멸할 예정이에요!` }],
+      title: [{ content: `${days}일 뒤 소멸 예정인 포인트가 있어요\n미리 확인하고 사용해보세요` }],
       description: [],
       btns: [{ btnType: 'primaryFilled', title: '지금 확인하기' }],
     });
     if (res === 'pressConfirm') {
       await checking();
-      navigate('/mypage/point-history');
+      window.open('/mypage/point-history');
     }
   };
 

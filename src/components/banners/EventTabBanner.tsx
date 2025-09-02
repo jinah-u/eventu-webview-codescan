@@ -15,13 +15,6 @@ const EventTabBanner = () => {
   const { data } = useGetBanner('201007', isLogin, !checkSession.isLoading);
 
   //firebase analytics 이벤트탭 하단 배너 클릭시
-  return (
-    <BaseBanner
-      ratio={{ x: 640, y: 204 }}
-      bannerInfo={data?.result.list}
-      style={style}
-      logAnalyticsEventName="event_click_bottom_banner_ads"
-    />
-  );
+  return <BaseBanner ratio={{ x: 640, y: 204 }} bannerInfo={data?.result.list} style={style} />;
 };
 export default EventTabBanner;

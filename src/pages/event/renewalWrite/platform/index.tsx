@@ -7,9 +7,6 @@ import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
 import { ChipTextWrap, TitleContainer } from '../event.write.style';
 import iconMagnifire from 'assets/icons/ico_magnifier_24.png';
 import imgEventBg from 'assets/images/pages/event/img_event_bg.png';
-import { PostMessageService } from 'services';
-import { usePostMessage } from 'hooks';
-import { useEffect } from 'react';
 
 const PageContainer = styled(Container)`
   display: flex;
@@ -31,14 +28,8 @@ const ItemContainer = styled('div')`
 `;
 
 const EventWritePlatform = () => {
-  const msgService = new PostMessageService();
   const { applyPlatforms } = eventStore();
   const navigate = useCustomNavigate();
-  const { logAnalyticsEvent } = usePostMessage(msgService);
-
-  useEffect(() => {
-    logAnalyticsEvent({ eventName: 'event_view_write_platform' });
-  }, []);
 
   const handleClickItem = (platformId: number) => {
     const currentData = JSON.parse(localStorage.getItem('event-write-data') || '{}');

@@ -12,7 +12,7 @@ import { usePostMessage } from 'hooks';
 
 const InterestBrandPrizePage = () => {
   const msgService = new PostMessageService();
-  const { logAnalyticsEvent } = usePostMessage(msgService);
+  const { setUserProperty, unsetUserProperties } = usePostMessage(msgService);
 
   const navigate = useCustomNavigate();
   const throttle = useThrottle();
@@ -21,11 +21,6 @@ const InterestBrandPrizePage = () => {
   const serverInterestList = useKeywordQuery.useGetInterestKeywordsQuery();
   const [interestList, setInterestList] = useState<Keyword.InterestKeyword[]>();
   const { mutateAsync: setInterest } = useKeywordQuery.useSetInterestQuery();
-
-  //firebase analytics관심 브랜드/경품 페이지 도달 시
-  useEffect(() => {
-    logAnalyticsEvent({ eventName: 'interestGift_view_list' });
-  }, []);
 
   useEffect(() => {
     if (serverInterestList.data) {
@@ -36,6 +31,17 @@ const InterestBrandPrizePage = () => {
       setInterestList(newList);
     }
   }, [serverInterestList.data]);
+
+  useEffect(() => {
+    unsetUserProperties({
+      keys: ['wish_reward1', 'wish_reward2', 'wish_reward3', 'wish_reward4', 'wish_reward5'],
+    });
+    interestList
+      ?.filter(item => item.interestYn === 'Y')
+      .map((item, index) =>
+        setUserProperty({ key: `wish_reward${index + 1}`, value: item.keywordNm }),
+      );
+  }, [interestList]);
 
   const handleSubscription = throttle((old: Keyword.InterestKeyword) => {
     const newIsInterest = !(old.interestYn === 'Y');
@@ -56,13 +62,9 @@ const InterestBrandPrizePage = () => {
   }, 500);
 
   const goBrandPrizeDetail = (keywordId: number) => {
-    //firebase analytics 관심 브랜드/경품에서 관심경품 클릭 시
-    logAnalyticsEvent({ eventName: 'interestGift_click_select' });
     navigate(`/event/brand-prize/${keywordId}`);
   };
   const goBrandPrize = () => {
-    //firebase analytics 관심 브랜드/경품에서 [관심경품 등록]버튼 클릭시
-    logAnalyticsEvent({ eventName: 'interestGift_click_register_giftbtn' });
     navigate(`/event/brand-prize`);
   };
 

@@ -20,8 +20,6 @@ import EventUChip from '../../../../components/chips/EventUChip';
 import { eventUColor } from '../../../../constants/colors';
 import InfinityScroll from '../../../../components/lists/InfinityScroll';
 import img3DHand from 'assets/images/pages/event/img_3d_hand.png';
-import { PostMessageService } from 'services';
-import { usePostMessage } from 'hooks';
 
 const StyledInfinityScroll = styled(InfinityScroll)({
   // height: '100%',
@@ -168,10 +166,8 @@ const HostEventItem = ({
 };
 
 const EventWriteHost = () => {
-  const msgService = new PostMessageService();
   const navigate = useCustomNavigate();
   const { applyPlatforms } = eventStore();
-  const { logAnalyticsEvent } = usePostMessage(msgService);
 
   const inputRef = useRef<HTMLInputElement>();
 
@@ -191,7 +187,6 @@ const EventWriteHost = () => {
     setSelectedPlatform(
       applyPlatforms.find(platform => platform.value === Number(storedData?.eventApplyPlatformId)),
     );
-    logAnalyticsEvent({ eventName: 'event_view_write_organizer' });
   }, []);
 
   useEffect(() => {
