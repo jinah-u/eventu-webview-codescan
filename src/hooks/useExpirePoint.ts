@@ -1,3 +1,5 @@
+// 09/04 포인트 소멸 알림 모달 삭제로 인해 현재 사용하지 않는 훅
+
 import usePointQuery from '../queries/usePointQuery';
 import { useAppStorage, useModal } from './index';
 import { PostMessageService } from '../services';
