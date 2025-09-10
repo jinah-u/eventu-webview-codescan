@@ -132,7 +132,7 @@ const Drawing = () => {
 
     if (!onlineManager.isOnline()) return;
     if (item.applyLimitQuantity <= item.totalApplyQuantity) {
-      openToSnackbar('이미 최대 응모 수를 초과했어요');
+      openToSnackbar('지금은 응모가 불가해요');
       return;
     }
 
