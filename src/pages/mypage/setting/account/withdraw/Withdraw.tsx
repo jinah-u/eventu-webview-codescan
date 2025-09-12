@@ -79,7 +79,7 @@ interface WithdrawFormProp {
 const AccountWithdraw = () => {
   const messageService = new PostMessageService();
   const appStorage = useAppStorage();
-  const { logAnalyticsEvent } = usePostMessage(msgService);
+  const { logAnalyticsEvent } = usePostMessage(messageService);
 
   const { openConfirm } = useModal(messageService);
   const { clearItem } = useAppStorage();
