@@ -9,6 +9,8 @@ import emptyGiftbox from 'assets/images/empty/empty_giftbox.png';
 import { HomeBrandPrizeSkeleton } from 'components/skeletons/HomeBrandPrizeSkeleton';
 import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
 import { eventStore } from 'stores';
+import { PostMessageService } from '../../../services';
+import { usePostMessage } from '../../../hooks';
 
 const S = {
   Content: styled('div')(() => ({
@@ -45,6 +47,8 @@ const S = {
 
 const HomeInterestPrizeList = () => {
   const { keywordCategories } = eventStore();
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
 
   const navigate = useCustomNavigate();
   const { data, isLoading } = useKeywordQuery.useGetInterestKeywordsQuery(true);
@@ -91,6 +95,7 @@ const HomeInterestPrizeList = () => {
               <HomeRoundedButton
                 iconType="add"
                 onClick={() => {
+                  logAnalyticsEvent({ eventName: 'click_reward_event' });
                   navigate('/event/brand-prize');
                 }}>
                 관심경품 등록

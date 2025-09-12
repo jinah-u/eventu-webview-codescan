@@ -10,6 +10,8 @@ import noResultInterestSrc from 'assets/images/pages/mypage/no_result_interest.p
 import noResultApplySrc from 'assets/images/pages/mypage/no_result_apply.png';
 import noResultWriteSrc from 'assets/images/pages/mypage/no_result_write.png';
 import { NoResultApplyIcon, NoResultInterestIcon, NoResultWriteIcon } from './MyEventTabs.style';
+import { PostMessageService } from '../../../../../services';
+import { usePostMessage } from '../../../../../hooks';
 
 interface MyEventTabsProps {
   activeTab: number;
@@ -17,6 +19,8 @@ interface MyEventTabsProps {
 }
 
 const MyEventTabs = ({ activeTab, setActiveTab }: MyEventTabsProps) => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
   const tabInfo: Search.TabInfoItem[] = [
     { text: '관심', value: 0 },
     { text: '참여', value: 1 },
@@ -29,6 +33,7 @@ const MyEventTabs = ({ activeTab, setActiveTab }: MyEventTabsProps) => {
   const navigate = useCustomNavigate();
 
   const handleClickCard = (item: Event.Response.List) => {
+    logAnalyticsEvent({ eventName: 'click_event', params: { event_id: item.eventId } });
     navigate(`/event/${item.eventId}`);
   };
 

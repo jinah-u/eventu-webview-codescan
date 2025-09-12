@@ -110,13 +110,19 @@ const Mypage = () => {
     logAnalyticsEvent({ eventName: 'view_mypage' });
   }, []);
 
-  const goInterestBrandPrize = () => navigate('/mypage/interest-brand-prize');
+  const goInterestBrandPrize = () => {
+    logAnalyticsEvent({ eventName: 'click_wishreward_page' });
+    navigate('/mypage/interest-brand-prize');
+  };
 
   const goModifyProfile = () => {
     openNavigate('/mypage/profile');
   };
 
-  const goMemberClass = () => navigate('/mypage/member-class');
+  const goMemberClass = () => {
+    logAnalyticsEvent({ eventName: 'click_membershiptier_page' });
+    navigate('/mypage/member-class');
+  };
 
   // const goEventHubPage = () => navigate('/eventHub');
 
@@ -131,7 +137,11 @@ const Mypage = () => {
               <S.ProfileBtn label="수정" onClick={goModifyProfile} />
             </S.ProfileRow>
             <S.ProfilePointWrapper>
-              <S.ProfilePoint onClick={() => navigate('/mypage/point-history')}>
+              <S.ProfilePoint
+                onClick={() => {
+                  logAnalyticsEvent({ eventName: 'click_mypoint_page' });
+                  navigate('/mypage/point-history');
+                }}>
                 <div>
                   <S.ProfilePointLabel>보유포인트</S.ProfilePointLabel>
                   <S.ProfilePointNumber>

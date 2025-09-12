@@ -44,7 +44,7 @@ const HiddenCard = ({
 }: HiddenCardProps) => {
   const [point, setPoint] = useState(0);
   const service = new PostMessageService();
-  const { externalBrowser } = usePostMessageHook(service);
+  const { externalBrowser, logAnalyticsEvent } = usePostMessageHook(service);
   const feedBanner = useGetFeedBanner();
   const { openToSnackbar } = snackbarStore();
   const { id, color, isGavePoint, point: receivePoint } = hiddenCard;
@@ -91,6 +91,8 @@ const HiddenCard = ({
     if (lock) return;
     activeLock();
     if (!isGavePoint) {
+      logAnalyticsEvent({ eventName: 'click_feed_reward' });
+
       setTimeout(() => {
         feedBanner.mutateAsync().then(async feedBanner => {
           let toastMsg = '';

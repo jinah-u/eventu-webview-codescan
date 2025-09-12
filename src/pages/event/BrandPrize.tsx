@@ -14,6 +14,8 @@ import BrandPrizeSkeleton from 'components/skeletons/BrandPrizeSkeleton';
 import { EventUTypography } from 'components';
 import BrandPrizeTopBanner from 'components/banners/BrandPrizeTopBanner';
 import { parserUtils } from '../../utils';
+import { PostMessageService } from '../../services';
+import { usePostMessage } from '../../hooks';
 
 const BrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -46,6 +48,9 @@ const BrandPrizeItemsWrapper = styled('div')({
 });
 
 const BrandPrize = () => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   const { data: session } = useCheckSession(true);
 
   const [searchParams] = useSearchParams();
@@ -166,7 +171,13 @@ const BrandPrize = () => {
                         ({ keywordCategoryId }) => keywordCategoryId === brandPrizeData.category_id,
                       )?.categoryImageUrl
                     }
-                    onClick={() => handleClickBrandPrizeItem(brandPrizeData.keyword_id)}
+                    onClick={() => {
+                      logAnalyticsEvent({
+                        eventName: 'click_reward',
+                        params: { reward_name: brandPrizeData.keyword_nm },
+                      });
+                      handleClickBrandPrizeItem(brandPrizeData.keyword_id);
+                    }}
                   />
                 );
               })}

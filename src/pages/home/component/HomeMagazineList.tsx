@@ -11,6 +11,8 @@ import { MagazineListSkeleton } from 'components/skeletons/MagazineSkeleton';
 import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
 import { TextSkeleton } from 'components/skeletons/skeletons.style';
 import { eventStore } from 'stores';
+import { PostMessageService } from '../../../services';
+import { usePostMessage } from '../../../hooks';
 
 const S = {
   TabWrapper: styled('div')({
@@ -25,6 +27,8 @@ const S = {
 
 const HomeMagazineList = () => {
   const navigate = useCustomNavigate();
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
 
   const [activeTab, setActiveTab] = useState<number>(0);
   const [tabInfo, setTabInfo] = useState<Search.TabInfoItem[]>([{ text: '전체', value: 0 }]);
@@ -59,6 +63,7 @@ const HomeMagazineList = () => {
   };
 
   const goBrandPrizeDetail = (keywordId: number) => {
+    logAnalyticsEvent({ eventName: 'click_reward', params: { reward_id: keywordId } });
     navigate(`/event/brand-prize/${keywordId}`);
   };
 
@@ -80,7 +85,10 @@ const HomeMagazineList = () => {
               title="매거진"
               titleIcon={<FountainPenIcon />}
               link="이야기 보러가기"
-              onClickLink={() => navigate(`/benefit/magazine`)}
+              onClickLink={() => {
+                logAnalyticsEvent({ eventName: 'click_magazine_page' });
+                navigate(`/benefit/magazine`);
+              }}
             />
             <S.TabWrapper>
               <ListTabs
@@ -97,7 +105,13 @@ const HomeMagazineList = () => {
                   id={magazine.magazineId}
                   title={magazine.magazineNm}
                   mainImg={magazine.thumbnailImgUrl}
-                  onClick={() => navigate(`/benefit/magazine/${magazine.magazineId}`)}
+                  onClick={() => {
+                    logAnalyticsEvent({
+                      eventName: 'click_magazine',
+                      params: { magazine_id: magazine.magazineId },
+                    });
+                    navigate(`/benefit/magazine/${magazine.magazineId}`);
+                  }}
                   prizes={[
                     {
                       id: magazine.keywordId1,

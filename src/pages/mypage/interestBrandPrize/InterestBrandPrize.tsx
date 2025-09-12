@@ -12,7 +12,7 @@ import { usePostMessage } from 'hooks';
 
 const InterestBrandPrizePage = () => {
   const msgService = new PostMessageService();
-  const { setUserProperty, unsetUserProperties } = usePostMessage(msgService);
+  const { setUserProperty, unsetUserProperties, logAnalyticsEvent } = usePostMessage(msgService);
 
   const navigate = useCustomNavigate();
   const throttle = useThrottle();
@@ -61,7 +61,8 @@ const InterestBrandPrizePage = () => {
     });
   }, 500);
 
-  const goBrandPrizeDetail = (keywordId: number) => {
+  const goBrandPrizeDetail = (keywordId: number, keywordNm: string) => {
+    logAnalyticsEvent({ eventName: 'click_reward', params: { reward_name: keywordNm } });
     navigate(`/event/brand-prize/${keywordId}`);
   };
   const goBrandPrize = () => {
@@ -76,7 +77,7 @@ const InterestBrandPrizePage = () => {
           <InterestBrandPrizeItem
             key={item.keywordId}
             item={item}
-            onClickItem={() => goBrandPrizeDetail(item.keywordId!)}
+            onClickItem={() => goBrandPrizeDetail(item.keywordId, item.keywordNm!)}
             onClickButton={() => handleSubscription(item)}
           />
         ))

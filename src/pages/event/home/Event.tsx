@@ -30,11 +30,24 @@ const EventPage = () => {
 
   const navigate = useCustomNavigate();
 
-  const goEndline = () => navigate('/event/endline');
-  const goBrandPrize = () => navigate('/event/brand-prize');
-  const goApplyType = () => navigate('/event/apply-type');
-  const goEventHub = () => navigate('/eventHub');
+  const goEndline = () => {
+    logAnalyticsEvent({ eventName: 'click_deadline_event_page' });
+    navigate('/event/endline');
+  };
+  const goBrandPrize = () => {
+    logAnalyticsEvent({ eventName: 'click_reward_event' });
+    navigate('/event/brand-prize');
+  };
+  const goApplyType = () => {
+    logAnalyticsEvent({ eventName: 'click_reward_event_page' });
+    navigate('/event/apply-type');
+  };
+  const goEventHub = () => {
+    logAnalyticsEvent({ eventName: 'click_promolist_page' });
+    navigate('/eventHub');
+  };
   const goEventWrite = async () => {
+    logAnalyticsEvent({ eventName: 'click_regist_event_page' });
     navigate('/event/write/entry');
   };
 

@@ -15,6 +15,8 @@ import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
 import { useCheckSession } from 'queries/useMemberQuery';
 import endlineTopBanner from 'assets/images/banners/endline_top_banner.png';
 import AspectRatioImage from 'components/image/AspectRatioImage';
+import { PostMessageService } from '../../services';
+import { usePostMessage } from '../../hooks';
 
 const EndlineEventContainer = styled('div')(({ theme }) => ({
   minHeight: '100vh',
@@ -39,6 +41,9 @@ const EventItemsWrapper = styled('div')({
 });
 
 const EndlineEvent = () => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   // 로그인 여부 확인
   useCheckSession(true);
 
@@ -125,6 +130,7 @@ const EndlineEvent = () => {
   };
 
   const goEventDetailPage = (eventId: number, eventNm: string) => {
+    logAnalyticsEvent({ eventName: 'click_event', params: { event_id: eventId } });
     navigate(`/event/${eventId}`);
   };
 

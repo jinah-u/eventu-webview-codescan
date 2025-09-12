@@ -46,6 +46,7 @@ const EventItemsWrapper = styled('div')({
 const BrandPrizeDetail = () => {
   const postMessageService = new PostMessageService();
   const { openExpiredContent } = useModal(postMessageService);
+  const { logAnalyticsEvent } = usePostMessage(postMessageService);
   const params = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useCustomNavigate();
@@ -186,6 +187,11 @@ const BrandPrizeDetail = () => {
                 subTitle: '놓치면 아쉬운 신규 이벤트와 혜택을 푸시로 받아보세요',
               },
             });
+          } else {
+            logAnalyticsEvent({
+              eventName: 'click_reward_notification',
+              params: { reward_name: keyword.data.keywordNm },
+            });
           }
         }
       });
@@ -196,6 +202,7 @@ const BrandPrizeDetail = () => {
   };
 
   const goEventDetailPage = (eventId: number) => {
+    logAnalyticsEvent({ eventName: 'click_event', params: { event_id: eventId } });
     navigate(`/event/${eventId}`);
   };
 

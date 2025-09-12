@@ -155,6 +155,11 @@ const Progress = ({ promotionId, isLogin, phoneNum, isApplicationPeriod }: Promo
               try {
                 const { code } = await applyPromotion(activeInventory.inventoryId);
                 if (code === '000000') {
+                  logAnalyticsEvent({
+                    eventName: 'complete_participate_promotion',
+                    params: { promotion_id: 1 },
+                  });
+
                   await openApplySucceed();
                 } else if (code === '600102') {
                   openPromotionEnded();

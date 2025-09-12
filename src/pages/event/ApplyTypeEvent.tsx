@@ -13,6 +13,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { eventStore } from '../../stores';
 import { useCheckSession } from 'queries/useMemberQuery';
 import EventCardListSkeleton from '../../components/skeletons/EventCardListSkeleton';
+import { PostMessageService } from '../../services';
+import { usePostMessage } from '../../hooks';
 
 const EventListContainer = styled('div')(({ theme }) => ({
   minHeight: '100vh',
@@ -37,6 +39,8 @@ const EventItemsWrapper = styled('div')({
 });
 
 const ApplyTypeEvent = () => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
   useCheckSession(true);
 
   const [searchParams] = useSearchParams();
@@ -123,6 +127,7 @@ const ApplyTypeEvent = () => {
   };
 
   const goEventDetailPage = (eventId: number, eventNm: string) => {
+    logAnalyticsEvent({ eventName: 'click_event', params: { event_id: eventId } });
     navigate(`/event/${eventId}`);
   };
 

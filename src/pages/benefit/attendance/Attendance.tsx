@@ -24,7 +24,7 @@ const HeadBox = styled(C.HeadBox)`
 
 const Attendance = () => {
   const msgService = new PostMessageService();
-  const { setUserProperty } = usePostMessage(msgService);
+  const { setUserProperty, logAnalyticsEvent } = usePostMessage(msgService);
 
   const service = new PostMessageService();
   const { openTakePoint } = useModal(service);
@@ -48,6 +48,7 @@ const Attendance = () => {
   };
   const handleAttendanceClick = async () => {
     if (informationOfAttendance.attendanceCount === 7 || isPending) return;
+    logAnalyticsEvent({ eventName: 'click_attendance' });
     const { code, result } = await mutateAsync();
     if (code === '000000') {
       if (result) {

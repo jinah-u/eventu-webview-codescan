@@ -35,6 +35,8 @@ const Benefit = () => {
   const isAfterNextPromo = dayjs().isAfter(dayjs.unix(promoInfo.data?.result?.applyStartDtm || 0));
 
   const handleClickOfferwall = async () => {
+    logAnalyticsEvent({ eventName: 'click_offerwall_page' });
+
     const result = await getAdid();
 
     if (!result.payload?.id) {
@@ -65,6 +67,7 @@ const Benefit = () => {
   };
 
   const hanndleClickInvite = () => {
+    logAnalyticsEvent({ eventName: 'click_invite_promotion' });
     if (isAfterNextPromo) {
       navigate('/promotion/memberInvite/2508');
     } else {
@@ -89,7 +92,10 @@ const Benefit = () => {
           <img src={attendance} alt="출석" />
         </S.LabelItemImg>
       ),
-      onClick: () => navigate('/benefit/attendance'),
+      onClick: () => {
+        logAnalyticsEvent({ eventName: 'click_attendance_page' });
+        navigate('/benefit/attendance');
+      },
     },
     {
       description: { top: '오늘의 미션', bottom: '미션 수행하고 포인트 받기' },
@@ -98,7 +104,10 @@ const Benefit = () => {
           <img src={mission} alt="미션" />
         </S.LabelItemImg>
       ),
-      onClick: () => navigate('/benefit/today-of-mission'),
+      onClick: () => {
+        logAnalyticsEvent({ eventName: 'click_mission_page' });
+        navigate('/benefit/today-of-mission');
+      },
     },
     {
       description: {
@@ -153,7 +162,10 @@ const Benefit = () => {
             <S.LuckyPrizeIcon />
           </S.LuckyPrizeInner>
           <EventUBtn
-            onClick={() => navigate('/benefit/drawing')}
+            onClick={() => {
+              logAnalyticsEvent({ eventName: 'click_luckygift_page' });
+              navigate('/benefit/drawing');
+            }}
             aria-label="행운경품 버튼"
             buttontype="primaryFilled"
             style={{ height: '40px', fontSize: '14px' }}

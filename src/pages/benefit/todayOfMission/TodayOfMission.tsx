@@ -3,7 +3,7 @@ import { ItemImg } from './todayOfMission.style';
 import TodayOfMissionPrimary from './components/TodayOfMissionPrimary';
 import MissionListItem, { MissionListItemProps } from './components/MissionListItem';
 import { useEffect, useState } from 'react';
-import { useModal } from 'hooks';
+import { useModal, usePostMessage } from 'hooks';
 import { PostMessageService } from 'services';
 import attendance from 'assets/images/pages/benefit/item_attendance.png';
 import eventApply from 'assets/images/pages/benefit/item_event_apply.png';
@@ -17,6 +17,7 @@ import { Message } from '../../../types';
 type MissionList = Omit<MissionListItemProps, 'isPending'>[];
 const TodayOfMission = () => {
   const service = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(service);
 
   const { useGetInformationOfMission, useRequestMissionReward } = useMissionQuery();
   const { informationOfMission, setInformationOfMission } = missionStore(state => state);
@@ -128,6 +129,7 @@ const TodayOfMission = () => {
     const { code, result } = await mutateAsync({ pointTypeCode: 12 });
     if (code === '000000') {
       if (result) {
+        logAnalyticsEvent({ eventName: 'complete_mission' });
         setInformationOfMission(result);
         if (result.history) {
           await openTakePoint('missionAllComplete', result.history[0].point);

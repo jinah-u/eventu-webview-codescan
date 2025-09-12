@@ -11,6 +11,8 @@ import dayjs from 'dayjs';
 import dateTimeUtils from '../../../utils/dateTimeUtils';
 import { eventStore } from 'stores';
 import { useEffect } from 'react';
+import { usePostMessage } from '../../../hooks';
+import { PostMessageService } from '../../../services';
 
 const HomeEventPrizeListContainer = styled('div')({
   display: 'grid',
@@ -33,6 +35,8 @@ const ListContents = styled('div')({
 const HomePopularEventPrizeList = () => {
   const navigate = useCustomNavigate();
   const { keywordCategories } = eventStore();
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
 
   const todayNineAm = dayjs().set('hour', 9).set('minute', 0).set('second', 0);
   const isBefore = dayjs().isBefore(todayNineAm);
@@ -79,7 +83,13 @@ const HomePopularEventPrizeList = () => {
                         ({ keywordCategoryId }) => keywordCategoryId === item.keywordCategoryId,
                       )?.categoryImageUrl
                     }
-                    onClick={() => navigate(`/event/popular?keywordId=${item.keywordId}`)}
+                    onClick={() => {
+                      logAnalyticsEvent({
+                        eventName: 'click_hot_reward',
+                        params: { reward_name: item.keywordNm },
+                      });
+                      navigate(`/event/popular?keywordId=${item.keywordId}`);
+                    }}
                     rank={index + 1}
                     textAlign={'left'}
                     isRank
@@ -88,7 +98,10 @@ const HomePopularEventPrizeList = () => {
                 ))}
               <HomeRoundedButton
                 iconType="arrowRight"
-                onClick={() => navigate(`/event/popular/total`)}>
+                onClick={() => {
+                  logAnalyticsEvent({ eventName: 'click_hot_reward_more' });
+                  navigate(`/event/popular/total`);
+                }}>
                 더보기
               </HomeRoundedButton>
             </ListContents>
