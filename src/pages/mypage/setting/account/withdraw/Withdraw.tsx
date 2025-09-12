@@ -14,7 +14,7 @@ import winningInfoImg from 'assets/images/pages/mypage/winning_info.png';
 import { useForm } from 'react-hook-form';
 import { useWithdrawMember } from 'queries/useMemberQuery';
 import { PostMessageService } from 'services';
-import { useAppStorage, useModal } from 'hooks';
+import { useAppStorage, useModal, usePostMessage } from 'hooks';
 
 const MainSubject = styled(Box)`
   color: ${eventUColor.black90};
@@ -79,6 +79,7 @@ interface WithdrawFormProp {
 const AccountWithdraw = () => {
   const messageService = new PostMessageService();
   const appStorage = useAppStorage();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
 
   const { openConfirm } = useModal(messageService);
   const { clearItem } = useAppStorage();
@@ -122,6 +123,7 @@ const AccountWithdraw = () => {
         await clearItem();
 
         withdrawMember.mutateAsync().then(() => {
+          logAnalyticsEvent({ eventName: 'delete_account' });
           localStorage.removeItem('accessToken');
           localStorage.removeItem('refreshToken');
           messageService.postMessage({ type: 'log-out', payload: {} });
