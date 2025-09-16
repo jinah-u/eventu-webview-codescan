@@ -35,11 +35,11 @@ const EventPage = () => {
     navigate('/event/endline');
   };
   const goBrandPrize = () => {
-    logAnalyticsEvent({ eventName: 'click_reward_event' });
+    logAnalyticsEvent({ eventName: 'click_reward_event_page' });
     navigate('/event/brand-prize');
   };
   const goApplyType = () => {
-    logAnalyticsEvent({ eventName: 'click_reward_event_page' });
+    logAnalyticsEvent({ eventName: 'click_category_event_page' });
     navigate('/event/apply-type');
   };
   const goEventHub = () => {
