@@ -3,42 +3,54 @@ import * as S from '../todayOfMission.style';
 import { EventUBtn } from 'components';
 
 interface TodayOfMissionPrimaryProps {
-  disabled: boolean;
   completed: boolean;
-  handleOnClick: () => void;
+  rewarded: boolean;
+  isPending: boolean;
+  onClickReward: () => void;
+  onClickReward2X: () => void;
 }
 const TodayOfMissionPrimary = ({
-  disabled,
   completed,
-  handleOnClick,
+  rewarded,
+  onClickReward,
+  onClickReward2X,
 }: TodayOfMissionPrimaryProps) => {
-  const btnTxt = ({ disabled, completed }: { disabled: boolean; completed: boolean }) => {
-    if (completed) {
-      return '내일 다시 만나요';
-    } else {
-      if (disabled) {
-        return '완료 보상받기';
-      } else {
-        return '완료 보상받기';
-      }
-    }
-  };
   return (
     <C.PrimaryContainer>
       <C.HeadBox>
         <S.HeadTitle>
-          오늘의 미션 완료시 <span className="brand50">35p</span> 적립!
+          미션 완료시 <S.HeadTitleHighlight>최대 60P</S.HeadTitleHighlight> 적립!
         </S.HeadTitle>
       </C.HeadBox>
-      <C.PrimaryInteractionContainer>
-        <EventUBtn
-          buttontype="primaryFilled"
-          fullWidth
-          disabled={disabled || completed}
-          onClick={handleOnClick}>
-          {btnTxt({ disabled: disabled || completed, completed })}
-        </EventUBtn>
-      </C.PrimaryInteractionContainer>
+      <C.HorizontalContainer>
+        {!rewarded && (
+          <>
+            <EventUBtn
+              buttontype="primaryFilled2"
+              fullWidth
+              disabled={!completed}
+              onClick={onClickReward}>
+              완료 보상받기
+            </EventUBtn>
+            <EventUBtn
+              buttontype="primaryFilled"
+              fullWidth
+              disabled={!completed}
+              onClick={onClickReward2X}
+              style={{ gap: 4 }}>
+              <S.BtnInnerTxt disabled={!completed}>AD</S.BtnInnerTxt>보상 2배 받기
+            </EventUBtn>
+          </>
+        )}
+        {rewarded && (
+          <EventUBtn
+            buttontype="primaryFilled"
+            style={{ display: 'block', width: '100%', margin: '0 10px' }}
+            disabled>
+            내일 다시 만나요
+          </EventUBtn>
+        )}
+      </C.HorizontalContainer>
     </C.PrimaryContainer>
   );
 };

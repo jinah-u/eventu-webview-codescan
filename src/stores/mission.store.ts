@@ -23,7 +23,15 @@ const missionStore = create<TodayOfMissionState & TodayOfMissionAction>(set => (
       rewardReceived: false,
       completed: false,
     },
+    video: {
+      rewardReceived: false,
+      completed: false,
+    },
     todayOfMission: {
+      rewardReceived: false,
+      completed: false,
+    },
+    todayOfMission2X: {
       rewardReceived: false,
       completed: false,
     },

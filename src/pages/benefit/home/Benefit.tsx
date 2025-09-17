@@ -13,9 +13,10 @@ import { useEffect } from 'react';
 import { useCheckSession } from '../../../queries/useMemberQuery';
 import { PostMessageService } from 'services';
 import { useModal, usePostMessage } from 'hooks';
-import { eventUColor } from 'constants/colors';
 import usePromotionQuery from 'queries/usePromotionQuery';
 import dayjs from 'dayjs';
+import AdBanner from 'components/ads/banner';
+import { eventUColor } from 'constants/colors';
 
 export interface BenefitHomeMenuItem {
   description: { top: React.ReactNode; bottom: React.ReactNode };
@@ -181,6 +182,11 @@ const Benefit = () => {
           </EventUList>
         </S.MenuList>
       </S.Container>
+      <AdBanner
+        placementCd="201020"
+        sspVariant="banner"
+        style={{ margin: 20, borderRadius: 20, overflow: 'hidden' }}
+      />
     </S.BenefitContainer>
   );
 };

@@ -12,6 +12,8 @@ import noResultWriteSrc from 'assets/images/pages/mypage/no_result_write.png';
 import { NoResultApplyIcon, NoResultInterestIcon, NoResultWriteIcon } from './MyEventTabs.style';
 import { PostMessageService } from '../../../../../services';
 import { usePostMessage } from '../../../../../hooks';
+import React from 'react';
+import AdBanner from 'components/ads/banner';
 
 interface MyEventTabsProps {
   activeTab: number;
@@ -28,7 +30,7 @@ const MyEventTabs = ({ activeTab, setActiveTab }: MyEventTabsProps) => {
   ];
 
   const queryResult = useEventQuery.useMyEventListInfiniteQuery(activeTab);
-  const total = Math.min(queryResult.data?.pages.at(-1)?.pagination.total, 9999) || 0;
+  const total = queryResult.data?.pages.at(-1)?.pagination.total || 0;
 
   const navigate = useCustomNavigate();
 
@@ -55,19 +57,26 @@ const MyEventTabs = ({ activeTab, setActiveTab }: MyEventTabsProps) => {
           <S.TabContentInfiniteScroll useInfiniteQueryResult={queryResult}>
             {!!queryResult.data &&
               queryResult.data?.pages.map(page =>
-                page.list.map(item => (
-                  <EventCard
-                    key={item.eventId}
-                    eventNm={item.eventNm}
-                    participants={item.eventApplicants}
-                    eventEndDt={!!item.eventEndDt ? dayjs.unix(item.eventEndDt) : dayjs()}
-                    eventApplyType={item.eventApplyTypeId}
-                    eventApplyPlatform={item.eventApplyPlatformId}
-                    prizeList={item.keywordList.map(keyword => keyword.keywordNm)}
-                    image={item.eventThumbnailImageUrl}
-                    onClick={() => handleClickCard(item)}
-                    style={{ marginBottom: 16 }}
-                  />
+                page.list.map((item, idx) => (
+                  <React.Fragment key={item.eventId}>
+                    <EventCard
+                      eventNm={item.eventNm}
+                      participants={item.eventApplicants}
+                      eventEndDt={!!item.eventEndDt ? dayjs.unix(item.eventEndDt) : dayjs()}
+                      eventApplyType={item.eventApplyTypeId}
+                      eventApplyPlatform={item.eventApplyPlatformId}
+                      prizeList={item.keywordList.map(keyword => keyword.keywordNm)}
+                      image={item.eventThumbnailImageUrl}
+                      onClick={() => handleClickCard(item)}
+                    />
+                    {idx === 0 && (
+                      <AdBanner
+                        placementCd="201025"
+                        sspVariant="nameTag"
+                        style={{ borderRadius: 20, overflow: 'hidden' }}
+                      />
+                    )}
+                  </React.Fragment>
                 )),
               )}
           </S.TabContentInfiniteScroll>

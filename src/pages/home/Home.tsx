@@ -1,5 +1,5 @@
 import * as S from './Home.style';
-import { Footer, HomeTopBanner } from 'components';
+import { Footer } from 'components';
 import { useEffect, useRef } from 'react';
 import { useCheckSessionWithoutIntercept } from 'queries/useMemberQuery';
 import HomeInterestPrizeList from 'pages/home/component/HomeInterestPrizeList';
@@ -9,6 +9,7 @@ import HomeMonthlyEventList from './component/HomeMonthlyEventList';
 import HomeMagazineList from './component/HomeMagazineList';
 import { PostMessageService } from 'services';
 import { usePostMessage } from 'hooks';
+import AdBanner from 'components/ads/banner';
 
 const Home = () => {
   const msgService = new PostMessageService();
@@ -37,7 +38,7 @@ const Home = () => {
 
   return (
     <S.HomeContainer ref={containerDiv}>
-      <HomeTopBanner />
+      <AdBanner placementCd={isLogin ? '201003' : '201004'} />
       <S.HomeContentContainer>
         <HomePopularEventPrizeList />
         <HomeEndlineEventList />

@@ -14,7 +14,7 @@ import { usePostMessage } from 'hooks';
 import useWindowOpenNavigate from '../../../hooks/useWindowOpenNavigate.hook';
 import memberStore from '../../../stores/member.store';
 // import imgCoin from 'assets/images/pages/mypage/coin.png';
-import EventHubBanner from 'components/banners/EventHubBanner';
+import AdBanner from 'components/ads/banner';
 
 const Mypage = () => {
   const msgService = new PostMessageService();
@@ -183,14 +183,7 @@ const Mypage = () => {
             <S.KeywordBtn chiptype="filled3" label="보러가기" onClick={goInterestBrandPrize} />
           </S.FavoriteBrandsSection>
         </S.ProfileCard>
-        <EventHubBanner />
-        {/* <S.EventHubCard onClick={goEventHubPage}>
-          <div>
-            <S.EventHubTitle>이벤트U 모아보기</S.EventHubTitle>
-            <S.EventHubDescription>추가 경품과 리워드를 받으세요!</S.EventHubDescription>
-          </div>
-          <img src={imgCoin} alt="" />
-        </S.EventHubCard> */}
+        <AdBanner placementCd="201016" style={{ borderRadius: 20, overflow: 'hidden' }} />
       </S.ProfileContainer>
       <MyEventTabs activeTab={activeTab} setActiveTab={setActiveTab} />
     </S.Container>

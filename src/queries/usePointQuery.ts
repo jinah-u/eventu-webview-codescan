@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import { pointQueryKeys } from './queryKeys';
 import PointService, { PointHistory } from '../services/pointService';
 import { Pagination } from '../types';
@@ -40,6 +40,10 @@ const usePointQuery = () => {
       staleTime: 1000 * 60 * 10,
     });
   };
+  const useValidateCanReceivePoint = () => {
+    return useMutation({ mutationFn: api.validateCanReceivePoint });
+  };
+
   return {
     useGetPointTypes,
     useGetInformationOfPoint,
@@ -48,6 +52,7 @@ const usePointQuery = () => {
     useGetCurrentHavePoint,
     useCheckExpirePointsQuery,
     useGetPointHistories,
+    useValidateCanReceivePoint,
   };
 };
 export default usePointQuery;

@@ -10,3 +10,9 @@ export const useViewFeedQuery = () => {
     mutationFn: async () => await service.viewFeedTab(),
   });
 };
+
+export const useRewardHiddenCard = () => {
+  return useMutation({
+    mutationFn: service.rewardFeedHiddenCard,
+  });
+};

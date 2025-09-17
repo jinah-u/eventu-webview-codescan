@@ -12,8 +12,8 @@ import { eventStore } from 'stores';
 import { useCheckSession } from 'queries/useMemberQuery';
 import BrandPrizeSkeleton from 'components/skeletons/BrandPrizeSkeleton';
 import { EventUTypography } from 'components';
-import BrandPrizeTopBanner from 'components/banners/BrandPrizeTopBanner';
 import { parserUtils } from '../../utils';
+import AdBanner from 'components/ads/banner';
 import { PostMessageService } from '../../services';
 import { usePostMessage } from '../../hooks';
 
@@ -138,7 +138,7 @@ const BrandPrize = () => {
 
   return (
     <BrandPrizeContainer ref={listRef}>
-      <BrandPrizeTopBanner />
+      <AdBanner placementCd="201008" sspVariant="banner" />
       <ListTabs activeTab={categoryId} tabInfo={tabInfo} onClick={handleClickTab} />
       {!!nickname && (
         <TitleWrapper>

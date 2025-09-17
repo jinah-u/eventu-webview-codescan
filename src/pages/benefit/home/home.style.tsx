@@ -3,14 +3,14 @@ import { ReactComponent as RightArrowIcon } from 'assets/icons/benefit_mission_r
 import { eventUColor } from '../../../constants/colors';
 import giftbox from 'assets/images/pages/benefit/item_giftbox.png';
 export const BenefitContainer = styled('div')({
-  padding: 20,
-  minHeight: '101dvh',
+  minHeight: '100dvh',
   backgroundColor: '#fafafa',
 });
 export const Container = styled('div')(() => ({
   display: 'flex',
   flexFlow: 'column',
   gap: '20px',
+  padding: '20px 20px 20px 20px',
 }));
 export const HavePointBox = styled('div')(({ theme }) => ({
   display: 'flex',

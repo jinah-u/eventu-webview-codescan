@@ -34,11 +34,16 @@ export interface InformationOfMission {
   attendance: Mission;
   event: Mission;
   feed: Mission;
+  video: Mission;
   todayOfMission: Mission;
+  todayOfMission2X: Mission;
   history?: PointHistory[];
 }
 interface FeedCheckResponse {
   feedCheck: boolean;
+}
+interface FeedHiddenCardRewardResponse {
+  receivedPoint: number;
 }
 
 class BenefitService extends Api {
@@ -46,7 +51,9 @@ class BenefitService extends Api {
     super(`${process.env.REACT_APP_REST_API_URL}/v1/benefits`);
   }
   getInformationOfAttendance = async () => this.get<InformationOfAttendance>(`/attendance`);
+
   requestTodayOfAttendance = async () => this.get<InformationOfAttendance>('attendance/check');
+
   requestConsecutiveReward = async (request: RecordHistoryRequest) =>
     this.post<InformationOfAttendance, RecordHistoryRequest>('attendance/consecutive', request);
 
@@ -54,7 +61,9 @@ class BenefitService extends Api {
 
   requestMissionReward = async (request: RecordHistoryRequest) =>
     this.post<InformationOfMission, RecordHistoryRequest>('/mission/reward', request);
+
   checkViewFeedToday = async () => this.get<FeedCheckResponse>(`/feed/check`);
+
   getMagazineList = async (params: Magazine.ListRequest) => {
     const { page, perPage } = params;
     const response = await this.get<Pagination.Page<Magazine.Item>>(
@@ -103,6 +112,10 @@ class BenefitService extends Api {
     } else {
       throw new Error(response.messages.join(', '));
     }
+  };
+
+  rewardFeedHiddenCard = () => {
+    return this.post<FeedHiddenCardRewardResponse, void>(`/feed/hidden-card/reward`);
   };
 }
 export default BenefitService;

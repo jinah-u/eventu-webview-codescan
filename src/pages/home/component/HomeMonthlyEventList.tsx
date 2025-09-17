@@ -1,6 +1,5 @@
 import { HomeList, HomeListHeader } from '../../../components/lists/homeList/HomeList';
 import MonthlyEventCard from '../../../components/cards/MonthlyEventCard';
-import OneClickComponentBanner from 'components/banners/OneClickComponentBanner';
 import { useGetHomeMonthlyEvent } from 'queries/useMonthlyEventQuery';
 import dayjs from 'dayjs';
 import { ReactComponent as ConfettiIcon } from 'assets/icons/ico_confetti.svg';
@@ -9,8 +8,12 @@ import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
 import { useCustomNavigate } from '../../../hooks/useCustomNavigate';
 import { PostMessageService } from '../../../services';
 import { usePostMessage } from '../../../hooks';
+import AdBanner from 'components/ads/banner';
+import { useCheckSessionWithoutIntercept } from 'queries/useMemberQuery';
 
 const HomeMonthlyEventList = () => {
+  const checkSession = useCheckSessionWithoutIntercept(true);
+  const isLogin = !checkSession.isLoading && !checkSession.isError;
   const navigate = useCustomNavigate();
 
   const msgService = new PostMessageService();
@@ -53,7 +56,11 @@ const HomeMonthlyEventList = () => {
             onFinish={handleFinish}
             style={{ marginBottom: 16 }}
           />
-          <OneClickComponentBanner />
+          <AdBanner
+            placementCd={isLogin ? '201005' : '201006'}
+            sspVariant="nameTag"
+            style={{ borderRadius: 20, overflow: 'hidden' }}
+          />
         </HomeList>
       )}
     </>

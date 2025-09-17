@@ -10,7 +10,8 @@ import { ReactComponent as HourglassIcon } from 'assets/icons/ico_hourglass.svg'
 import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
 import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
 import { parserUtils } from 'utils';
-import EndEventComponentBanner from 'components/banners/EndEventComponentBanner';
+import { useCheckSessionWithoutIntercept } from 'queries/useMemberQuery';
+import AdBanner from 'components/ads/banner';
 import { PostMessageService } from '../../../services';
 import { usePostMessage } from '../../../hooks';
 
@@ -27,6 +28,8 @@ const HomeEndlineEventList = () => {
   const navigate = useCustomNavigate();
   const msgService = new PostMessageService();
   const { logAnalyticsEvent } = usePostMessage(msgService);
+  const checkSession = useCheckSessionWithoutIntercept(true);
+  const isLogin = !checkSession.isLoading && !checkSession.isError;
 
   const { mutateAsync: search, isPending } = useSearchQuery.useGetSearchResultQuery();
   const [total, setTotal] = useState<number>(0);
@@ -120,7 +123,13 @@ const HomeEndlineEventList = () => {
                 />
               ),
             )}
-            <EndEventComponentBanner />
+            {
+              <AdBanner
+                placementCd={isLogin ? '201011' : '201012'}
+                sspVariant="nameTag"
+                style={{ borderRadius: 20, overflow: 'hidden' }}
+              />
+            }
           </EventContents>
         </HomeList>
       )}
