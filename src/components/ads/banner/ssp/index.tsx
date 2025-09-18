@@ -63,7 +63,11 @@ const SspBanner = ({ placement, sspVariant, style }: SspBannerProps) => {
       return <div style={{ height: 1 }} />;
     }
     if (!isAdExist) {
-      return null;
+      return (
+        <div style={{ overflow: 'scroll' }}>
+          response from adpopcorn: {JSON.stringify(adResult)}
+        </div>
+      );
     }
 
     switch (sspVariant) {
