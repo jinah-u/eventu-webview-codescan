@@ -30,10 +30,13 @@ const TimeAttack2509Page = () => {
 
   const promoQueries = usePromotionQuery(8);
   const promotion = promoQueries.useGetPromotionInfo();
-  const isApplicationPeriod = dayjs().isBetween(
-    dayjs.unix(promotion.data?.result?.applyStartDtm || 0),
-    dayjs.unix(promotion.data?.result?.applyEndDtm || 0),
-  );
+  const isApplicationPeriod =
+    promotion.data?.result?.applyStartDtm && promotion.data?.result?.applyEndDtm
+      ? dayjs().isBetween(
+          dayjs.unix(promotion.data.result.applyStartDtm),
+          dayjs.unix(promotion.data.result.applyEndDtm),
+        )
+      : undefined;
 
   const handleClickToggle = async (ev: React.ChangeEvent<HTMLInputElement>) => {
     if (!isLogin) {
