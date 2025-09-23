@@ -4,13 +4,12 @@ import btnFinishSrc from 'assets/images/pages/promotion/timeAttack/btn_finish.pn
 import stage1Src from 'assets/images/pages/promotion/timeAttack/ic_stage1.png';
 import stage2Src from 'assets/images/pages/promotion/timeAttack/ic_stage2.png';
 import stage3Src from 'assets/images/pages/promotion/timeAttack/ic_stage3.png';
-import stage4Src from 'assets/images/pages/promotion/timeAttack/ic_stage4.png';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import { TIME_CAPSULE_EVENT_ID, WEEKLY_RELAY_EVENT_ID } from '../../constant';
+import { WEEKLY_RELAY_EVENT_ID } from '../../constant';
 import useWindowOpenNavigate from 'hooks/useWindowOpenNavigate.hook';
 
 interface Props {
-  isChallengePeriod: boolean;
+  isChallengePeriod: boolean | undefined;
 }
 
 interface StageItem {
@@ -47,14 +46,6 @@ const STAGES: StageItem[] = [
     iconSrc: stage3Src,
     open: true,
   },
-  {
-    background: 'linear-gradient(180deg, #011A43 0%, #010F36 100%)',
-    linkUrl: `/event/${TIME_CAPSULE_EVENT_ID}`,
-    title: '타임캡슐 100',
-    subTitle: '100일 뒤 1,000P 받기',
-    iconSrc: stage4Src,
-    titleColor: '#FDF900',
-  },
 ];
 
 const StageList = ({ isChallengePeriod }: Props) => {
@@ -75,11 +66,13 @@ const StageList = ({ isChallengePeriod }: Props) => {
             <S.TitleLabel color={item?.titleColor}>{item.title}</S.TitleLabel>
             <S.SubTitleLabel>{item.subTitle}</S.SubTitleLabel>
           </S.LabelWrapper>
-          <S.Button
-            isChallengePeriod={isChallengePeriod}
-            src={isChallengePeriod ? btnChallengeSrc : btnFinishSrc}
-            onClick={() => handleClick(item.linkUrl, item.open ?? false)}
-          />
+          {isChallengePeriod !== undefined && (
+            <S.Button
+              isChallengePeriod={isChallengePeriod}
+              src={isChallengePeriod ? btnChallengeSrc : btnFinishSrc}
+              onClick={() => handleClick(item.linkUrl, item.open ?? false)}
+            />
+          )}
         </S.Container>
       ))}
     </>
