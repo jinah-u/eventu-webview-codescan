@@ -22,9 +22,9 @@ const S = {
     flex-flow: column;
     gap: 4px;
   `,
-  SubTitle: styled('span')(({ theme }) => ({
+  SubTitle: styled('span')<{ subTitleColor?: string }>(({ theme, subTitleColor }) => ({
     ...theme.typography.body2,
-    color: eventUColor.black50,
+    color: subTitleColor ? subTitleColor : eventUColor.black50,
   })),
   Title: styled('span')(({ theme }) => ({ ...theme.typography.body1M })),
   Icon: styled('div')`
@@ -50,9 +50,10 @@ interface EventMenuProps {
   icon: React.ReactNode;
   onClick?: () => unknown;
   style?: React.CSSProperties;
+  subTitleColor?: string;
 }
 
-const EventMenu = ({ subTitle, title, icon, onClick, ...props }: EventMenuProps) => {
+const EventMenu = ({ subTitle, subTitleColor, title, icon, onClick, ...props }: EventMenuProps) => {
   const throttle = useThrottle();
 
   return (
@@ -61,7 +62,7 @@ const EventMenu = ({ subTitle, title, icon, onClick, ...props }: EventMenuProps)
         <S.Icon>{icon}</S.Icon>
         <S.DescContainer>
           <S.Title>{title}</S.Title>
-          <S.SubTitle>{subTitle}</S.SubTitle>
+          <S.SubTitle subTitleColor={subTitleColor}>{subTitle}</S.SubTitle>
         </S.DescContainer>
       </S.Inner>
       <ArrowIcon />
