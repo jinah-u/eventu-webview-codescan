@@ -1,8 +1,6 @@
 import { keyframes, styled } from '@mui/material';
 import Lottie from 'lottie-react';
-import blueCardLottie from 'assets/lotties/feed_blue_card.json';
-import mintCardLottie from 'assets/lotties/feed_mint_card.json';
-import pinkCardLottie from 'assets/lotties/feed_pink_card.json';
+import rewardLottie from 'assets/lotties/hidden-card-reward.json';
 import { Feed } from 'types';
 import pointStarImg from 'assets/images/pages/feed/point_star.png';
 
@@ -19,16 +17,15 @@ const moveUpDown = keyframes`
   90%, 100% { transform: translateY(0); }
 `;
 
-const LottieCardContainer = styled('div')<{ borderColors: string[] }>(({ borderColors }) => ({
-  position: 'relative',
+const Container = styled('div')<{ borderColors: string[] }>(({ borderColors }) => ({
   display: 'flex',
   justifyContent: 'center',
   alignItems: 'center',
+  background: `linear-gradient(to bottom right, ${borderColors[0]}, ${borderColors[1]}, ${borderColors[0]})`,
   width: '100%',
   height: '100%',
-  background: `linear-gradient(to bottom right, ${borderColors[0]}, ${borderColors[1]}, ${borderColors[0]})`,
 }));
-const BorderContainer = styled('div')({
+const BorderContainer = styled('div')<{ backgroundColor: string }>(({ backgroundColor }) => ({
   position: 'relative',
   display: 'flex',
   justifyContent: 'center',
@@ -37,7 +34,8 @@ const BorderContainer = styled('div')({
   height: 'calc((100vw - 16px) + 90px)',
   borderRadius: '20px',
   overflow: 'hidden',
-});
+  backgroundColor,
+}));
 const PointWrapper = styled('div')({
   position: 'absolute',
   top: '32px',
@@ -61,28 +59,38 @@ const StarImg = styled('img')({
   filter: 'drop-shadow(0px 4px 4px rgba(0, 0, 0, 0.25))',
 });
 const BackgroundLottie = styled(Lottie)({
-  transform: `scale(1.45)`,
+  transform: `scale(1)`,
 });
-
 const colorPalette = {
-  blue: { borderColor1: '#9747FF', borderColor2: '#00A3FF', lottie: blueCardLottie },
-  mint: { borderColor1: '#00C0B5', borderColor2: '#7910E1', lottie: mintCardLottie },
-  pink: { borderColor1: '#EF50A7', borderColor2: '#F9C200', lottie: pinkCardLottie },
+  blue: {
+    borderColor1: 'rgba(151, 71, 255, 1)',
+    borderColor2: 'rgba(0, 163, 255, 1)',
+    backgroundColor: 'rgba(0, 163, 255, 1)',
+  },
+  pink: {
+    borderColor1: 'rgba(249, 194, 0, 1)',
+    borderColor2: 'rgba(239, 80, 167, 1)',
+    backgroundColor: 'rgba(239, 80, 167, 1)',
+  },
+  purple: {
+    borderColor1: 'rgba(49, 26, 198, 1)',
+    borderColor2: 'rgba(101, 78, 254, 1)',
+    backgroundColor: 'rgba(101, 78, 254, 1)',
+  },
 };
 
 const LottieHiddenCard = ({ color, point }: randomProps) => {
   return (
-    <LottieCardContainer
-      borderColors={[colorPalette[color].borderColor1, colorPalette[color].borderColor2]}>
-      <BorderContainer>
+    <Container borderColors={[colorPalette[color].borderColor1, colorPalette[color].borderColor2]}>
+      <BorderContainer backgroundColor={colorPalette[color].backgroundColor}>
         <PointWrapper>
           <StarImg src={pointStarImg} alt={'별'} />
           <Point>{point}P</Point>
           <StarImg src={pointStarImg} alt={'별'} />
         </PointWrapper>
-        <BackgroundLottie animationData={colorPalette[color].lottie} loop={true} />
+        <BackgroundLottie animationData={rewardLottie} loop={false} />
       </BorderContainer>
-    </LottieCardContainer>
+    </Container>
   );
 };
 

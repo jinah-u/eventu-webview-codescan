@@ -9,6 +9,8 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import SearchBrandSkeleton from 'components/skeletons/SearchBrandSkeleton';
 import searchStore from '../../../stores/search.store';
 import { eventStore } from 'stores';
+import { PostMessageService } from '../../../services';
+import { usePostMessage } from '../../../hooks';
 
 const SearchResultListContainer = styled('div')({
   // marginTop: '102px',
@@ -27,6 +29,9 @@ const ResultItemsWrapper = styled('div')({
 });
 
 const SearchKeywordResult = () => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   const navigate = useCustomNavigate();
 
   const [searchParams] = useSearchParams();
@@ -38,6 +43,7 @@ const SearchKeywordResult = () => {
   const searchService = new SearchService();
 
   const searchBrandPrizeResults = async (pageParam: number) => {
+    logAnalyticsEvent({ eventName: 'search', params: { search_keyword: searchWordParam } });
     const searchOptions: Search.SearchOptions = {
       index: 'keyword',
       queryType: 'word',

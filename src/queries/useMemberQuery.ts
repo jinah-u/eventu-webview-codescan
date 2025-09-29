@@ -65,6 +65,13 @@ export const useGetReportSelections = () => {
   });
 };
 
+export const useGetMyDi = () => {
+  return useQuery({
+    queryKey: ['auth', 'getMyDi'],
+    queryFn: async () => await memberService.getMyDi(),
+  });
+};
+
 export const useReportMember = () => {
   return useMutation({
     mutationFn: async (report: Member.Report) => await memberService.reportMember(report),

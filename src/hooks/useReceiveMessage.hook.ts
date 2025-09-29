@@ -153,6 +153,16 @@ const useReceiveMessage = () => {
         }),
       );
     }
+
+    if (type === 'reward-video-closed') {
+      const event = payload as Message.RewardVideoCloseEvent;
+      console.log(`dispatched`, event);
+      window.eventTarget.dispatchEvent(
+        new CustomEvent<Message.RewardVideoCloseEvent>(`reward-video-closed`, {
+          detail: event,
+        }),
+      );
+    }
   };
   const messageEventHandler = (event: any) => {
     setIsReceived(true);

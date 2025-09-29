@@ -2,10 +2,10 @@ import { styled } from '@mui/material';
 import alertSrc from 'assets/images/pages/promotion/timeAttack/ic_alert.png';
 import { EventUSwitch } from 'components';
 
-const Container = styled('div')(({ theme }) => ({
-  background: 'rgba(0, 17, 63, 1)',
+const Container = styled('div')({
+  background: 'linear-gradient(180deg, #011A43 0%, #00113F 100%)',
   padding: '0 14px 0px 14px',
-}));
+});
 
 const YellowCard = styled('div')(() => ({
   backgroundColor: '#F9F7B9',

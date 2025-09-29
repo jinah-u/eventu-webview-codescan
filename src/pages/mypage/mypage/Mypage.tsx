@@ -14,7 +14,7 @@ import { usePostMessage } from 'hooks';
 import useWindowOpenNavigate from '../../../hooks/useWindowOpenNavigate.hook';
 import memberStore from '../../../stores/member.store';
 // import imgCoin from 'assets/images/pages/mypage/coin.png';
-import EventHubBanner from 'components/banners/EventHubBanner';
+import AdBanner from 'components/ads/banner';
 
 const Mypage = () => {
   const msgService = new PostMessageService();
@@ -110,13 +110,19 @@ const Mypage = () => {
     logAnalyticsEvent({ eventName: 'view_mypage' });
   }, []);
 
-  const goInterestBrandPrize = () => navigate('/mypage/interest-brand-prize');
+  const goInterestBrandPrize = () => {
+    logAnalyticsEvent({ eventName: 'click_wishreward_page' });
+    navigate('/mypage/interest-brand-prize');
+  };
 
   const goModifyProfile = () => {
     openNavigate('/mypage/profile');
   };
 
-  const goMemberClass = () => navigate('/mypage/member-class');
+  const goMemberClass = () => {
+    logAnalyticsEvent({ eventName: 'click_membershiptier_page' });
+    navigate('/mypage/member-class');
+  };
 
   // const goEventHubPage = () => navigate('/eventHub');
 
@@ -131,7 +137,11 @@ const Mypage = () => {
               <S.ProfileBtn label="수정" onClick={goModifyProfile} />
             </S.ProfileRow>
             <S.ProfilePointWrapper>
-              <S.ProfilePoint onClick={() => navigate('/mypage/point-history')}>
+              <S.ProfilePoint
+                onClick={() => {
+                  logAnalyticsEvent({ eventName: 'click_mypoint_page' });
+                  navigate('/mypage/point-history');
+                }}>
                 <div>
                   <S.ProfilePointLabel>보유포인트</S.ProfilePointLabel>
                   <S.ProfilePointNumber>
@@ -173,14 +183,7 @@ const Mypage = () => {
             <S.KeywordBtn chiptype="filled3" label="보러가기" onClick={goInterestBrandPrize} />
           </S.FavoriteBrandsSection>
         </S.ProfileCard>
-        <EventHubBanner />
-        {/* <S.EventHubCard onClick={goEventHubPage}>
-          <div>
-            <S.EventHubTitle>이벤트U 모아보기</S.EventHubTitle>
-            <S.EventHubDescription>추가 경품과 리워드를 받으세요!</S.EventHubDescription>
-          </div>
-          <img src={imgCoin} alt="" />
-        </S.EventHubCard> */}
+        <AdBanner placementCd="201016" style={{ borderRadius: 20, overflow: 'hidden' }} />
       </S.ProfileContainer>
       <MyEventTabs activeTab={activeTab} setActiveTab={setActiveTab} />
     </S.Container>

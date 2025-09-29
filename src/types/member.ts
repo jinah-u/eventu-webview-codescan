@@ -53,5 +53,9 @@ namespace Member {
     accessToken: string;
     refreshToken: string;
   }
+
+  export interface DiResponse {
+    memberDi: string;
+  }
 }
 export default Member;

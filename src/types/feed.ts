@@ -1,7 +1,7 @@
 import Search from './search';
 
 namespace Feed {
-  export type RandomColor = 'blue' | 'mint' | 'pink';
+  export type RandomColor = 'blue' | 'purple' | 'pink';
 
   export interface CardData {
     dataType: number; // 0: 이벤트, 1: 히든카드

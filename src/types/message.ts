@@ -3,6 +3,9 @@ import Modal from './modal';
 import Route from './route';
 import AppStorage from './appStorage';
 import { Analytics } from './analytics';
+import { RewardVideoStatus } from 'hooks/useAdpopcorn';
+import { AppInfo } from './appInfo';
+
 namespace Message {
   export type MessageType =
     | 'init'
@@ -51,11 +54,15 @@ namespace Message {
     | 'open-point-card'
     | 'open-point-card-complete'
     | 'log-analytics-event'
+    | 'log-ad-event'
     | 'keyboard'
     | 'check-permission'
     | 'open-native-setting'
     | 'open-offerwall'
     | 'get-adid'
+    | 'get-app-info'
+    | 'show-reward-video'
+    | 'reward-video-closed'
     | 'show-animation'
     | 'squeeze-page'
     | 'keyboard-visible'
@@ -141,6 +148,16 @@ namespace Message {
   export interface GetAdidEvent {
     id: string | null;
   }
+  export type GetAppInfoEvent = AppInfo;
+  export interface RewardVideoShowEvent {
+    id: string;
+    placementId: string;
+  }
+
+  export interface RewardVideoCloseEvent {
+    id: string;
+    status: RewardVideoStatus;
+  }
 
   export type MessagePayloadType =
     | InitEvent
@@ -157,7 +174,9 @@ namespace Message {
     | ShareSheetEvent
     | ToastEvent
     | Analytics.Event
-    | KeyboardEvent;
+    | KeyboardEvent
+    | RewardVideoCloseEvent;
+
   export type MessageOption = { isAsync: boolean };
   export interface MessageData<PayloadType> {
     type: MessageType;

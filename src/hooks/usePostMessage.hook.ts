@@ -3,6 +3,7 @@ import { messageStore } from 'stores';
 import { deferred } from 'utils';
 import { Message, Modal, ImageCrop } from 'types';
 import { Analytics } from 'types/analytics';
+import { Ad } from 'types/ad';
 
 const usePostMessage = (service: PostMessageService) => {
   /* 메시지 서비스 인스턴스 생성 */
@@ -62,6 +63,9 @@ const usePostMessage = (service: PostMessageService) => {
   const logAnalyticsEvent = (event: Analytics.Event) => {
     service.postMessage({ type: 'log-analytics-event', payload: event });
   };
+  const logAdEvent = (event: Ad.Event) => {
+    service.postMessage({ type: 'log-ad-event', payload: event });
+  };
   const checkPermission = (request: Message.CheckPermissionRequestEvent) => {
     service.postMessage({ type: 'check-permission', payload: request });
     return createDeferredMessage<Message.CheckPermissionResponseEvent>();
@@ -82,7 +86,13 @@ const usePostMessage = (service: PostMessageService) => {
     service.postMessage({ type: 'get-adid', payload: {} });
     return createDeferredMessage<Message.GetAdidEvent>();
   };
-
+  const getAppInfo = () => {
+    service.postMessage({ type: 'get-app-info', payload: {} });
+    return createDeferredMessage<Message.GetAppInfoEvent>();
+  };
+  const showRewardVideo = (id: string, placementId: string) => {
+    service.postMessage({ type: 'show-reward-video', payload: { id, placementId } });
+  };
   const showAnimation = (url: string) => {
     service.postMessage({ type: 'show-animation', payload: { url } });
   };
@@ -135,11 +145,14 @@ const usePostMessage = (service: PostMessageService) => {
     fileDown,
     sendToError,
     logAnalyticsEvent,
+    logAdEvent,
     checkPermission,
     checkServicePush,
     updateServicePush,
     updateMarketingPush,
     getAdid,
+    getAppInfo,
+    showRewardVideo,
     showAnimation,
     // Analytics 관련 함수들
     setUserProperties,

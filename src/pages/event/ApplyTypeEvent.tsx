@@ -13,6 +13,10 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { eventStore } from '../../stores';
 import { useCheckSession } from 'queries/useMemberQuery';
 import EventCardListSkeleton from '../../components/skeletons/EventCardListSkeleton';
+import { PostMessageService } from 'services';
+import { usePostMessage } from 'hooks';
+import AdBanner from 'components/ads/banner';
+import React from 'react';
 
 const EventListContainer = styled('div')(({ theme }) => ({
   minHeight: '100vh',
@@ -37,6 +41,9 @@ const EventItemsWrapper = styled('div')({
 });
 
 const ApplyTypeEvent = () => {
+  const PAGE_SIZE = 5;
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
   useCheckSession(true);
 
   const [searchParams] = useSearchParams();
@@ -89,11 +96,11 @@ const ApplyTypeEvent = () => {
       timestamp: timestamp,
       applyTypeId: applyTypeId,
     };
-    const start = pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10;
+    const start = (pageParam - 1) * PAGE_SIZE;
     return searchService.getInfinitySearchResults({
       ...searchOptions,
-      start: start,
-      size: pageParam === 1 ? 20 : start === 9990 ? 9 : 10,
+      start,
+      size: PAGE_SIZE,
     });
   };
 
@@ -106,7 +113,7 @@ const ApplyTypeEvent = () => {
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;
-      const totalPageLength = totalCnt <= 20 ? 1 : Math.ceil(Math.min(totalCnt, 9999) / 10) - 1;
+      const totalPageLength = Math.ceil(totalCnt / PAGE_SIZE);
       if (totalPageLength > pages.length) {
         return pages.length + 1;
       } else {
@@ -122,7 +129,8 @@ const ApplyTypeEvent = () => {
     webNavigate(`/event/apply-type?applyTypeId=${applyTypeId}`);
   };
 
-  const goEventDetailPage = (eventId: number, eventNm: string) => {
+  const goEventDetailPage = (eventId: number) => {
+    logAnalyticsEvent({ eventName: 'click_event', params: { event_id: eventId } });
     navigate(`/event/${eventId}`);
   };
 
@@ -145,20 +153,29 @@ const ApplyTypeEvent = () => {
             <EventListWrapper>
               {applyTypeEvents.data?.pages.map((group: any, index: number) => (
                 <EventItemsWrapper key={index}>
-                  {group.hits.map((el: any) => {
+                  {group.hits.map((el: any, hitIndex: number) => {
                     const eventData = el._source;
                     return (
-                      <EventCard
-                        key={eventData.event_id}
-                        image={eventData.thumbnail_img_url}
-                        eventNm={eventData.event_nm}
-                        participants={eventData.total_apply_member_cnt}
-                        eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
-                        prizeList={eventData.keyword_nms?.slice(1, -1).split('],[') || []}
-                        eventApplyType={eventData.apply_type_id}
-                        eventApplyPlatform={eventData.apply_platform_id}
-                        onClick={() => goEventDetailPage(eventData.event_id, eventData.event_nm)}
-                      />
+                      <React.Fragment key={eventData.event_id}>
+                        <EventCard
+                          key={eventData.event_id}
+                          image={eventData.thumbnail_img_url}
+                          eventNm={eventData.event_nm}
+                          participants={eventData.total_apply_member_cnt}
+                          eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
+                          prizeList={eventData.keyword_nms?.slice(1, -1).split('],[') || []}
+                          eventApplyType={eventData.apply_type_id}
+                          eventApplyPlatform={eventData.apply_platform_id}
+                          onClick={() => goEventDetailPage(eventData.event_id)}
+                        />
+                        {hitIndex === 0 && (
+                          <AdBanner
+                            placementCd="201024"
+                            sspVariant="nameTag"
+                            style={{ borderRadius: 20, overflow: 'hidden' }}
+                          />
+                        )}
+                      </React.Fragment>
                     );
                   })}
                 </EventItemsWrapper>

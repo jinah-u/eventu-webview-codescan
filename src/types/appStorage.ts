@@ -14,7 +14,8 @@ namespace AppStorage {
     | 'tempSave'
     | 'popularTotal'
     | 'todayExpirePoint'
-    | 'marketing-popup';
+    | 'marketing-popup'
+    | 'todayMissionVideoAttempts';
   export type StorageEventType = 'set' | 'get' | 'remove' | 'clear' | 'temp-save';
 
   export interface Request {

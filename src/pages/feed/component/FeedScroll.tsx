@@ -6,14 +6,12 @@ import { styled } from '@mui/material';
 import HiddenCard from './HiddenCard';
 import { Feed, Search } from 'types';
 import { useViewFeedQuery } from '../../../queries/useFeedQuery';
-import { useCheckSessionWithoutIntercept } from '../../../queries/useMemberQuery';
-import { useGetBanner } from '../../../queries/useBannerrQuery';
 import { Virtual } from 'swiper/modules';
 import useEventQuery from '../../../queries/useEventQuery';
 import useTouchDrag from '../../../hooks/useTouchDrag.hook';
 import useVisibilityChange from '../../../hooks/useVisibilityChange.hook';
 
-const colorPalette: Feed.RandomColor[] = ['blue', 'mint', 'pink'];
+const colorPalette: Feed.RandomColor[] = ['blue', 'pink', 'purple'];
 
 const ShoreScrollWrapper = styled('div')(({ isOne }: { isOne: boolean }) => ({
   display: 'flex',
@@ -47,7 +45,6 @@ const FeedScroll = () => {
 
   // 데이터 호출 상태값
   const [totalEventCnt, setTotalEventCnt] = useState<number | null>(null);
-  const [totalAdCnt, setTotalAdCnt] = useState<number | null>(null);
   const [showingCards, setShowingCards] = useState<number[] | null>([]);
   const [cardDatas, setCardDatas] = useState<{ [key: string]: Feed.CardData }>({});
   const [hiddenCardDatas, setHiddenCardDatas] = useState<{ [key: string]: Feed.HiddenCardItem }>(
@@ -85,9 +82,6 @@ const FeedScroll = () => {
     useEventQuery.useGetEventInterestCountListQuery();
 
   const searchQuery = useSearchQuery.useGetSearchResultQuery();
-  const checkSession = useCheckSessionWithoutIntercept(true);
-  const isLogin = !checkSession.isLoading && !checkSession.isError;
-  const bannerData = useGetBanner('201010', isLogin, !checkSession.isLoading);
   const { isDragging } = useTouchDrag();
   const { visibleCount } = useVisibilityChange({});
 
@@ -110,23 +104,17 @@ const FeedScroll = () => {
 
       const getRandom = (min: number, max: number) => Math.floor(Math.random() * (max - min) + min);
       setRandomSeed(getRandom(1, 1000));
-      viewFeedMutate().then(() => {
-        console.log('view feed requested.');
-      });
+      viewFeedMutate();
     }
   }, []);
 
-  useEffect(() => {
-    if (!!bannerData?.data?.result?.list) setTotalAdCnt(bannerData.data.result.list.length);
-  }, [bannerData]);
-
   // 총 이벤트 수 가져오기
   useEffect(() => {
-    if (randomSeed > 0 && totalAdCnt !== null && totalEventCnt === null)
+    if (randomSeed > 0 && totalEventCnt === null)
       updateEvents(1).then(res => {
         if (!!res) setTotalEventCnt(res.totalVal);
       });
-  }, [randomSeed, totalAdCnt, totalEventCnt]);
+  }, [randomSeed, totalEventCnt]);
 
   // 이벤트 or 히든카드 디폴트 목록 생성
   useEffect(() => {

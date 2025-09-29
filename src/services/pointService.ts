@@ -91,6 +91,10 @@ class PointService extends Api {
       return result;
     }
   }
+
+  validateCanReceivePoint = (pointTypeCode: number) => {
+    return this.get<void>(`can-receive?pointTypeCode=${pointTypeCode}`);
+  };
 }
 
 export default PointService;

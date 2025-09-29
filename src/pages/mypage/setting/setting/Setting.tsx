@@ -7,6 +7,7 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import MemberService from 'services/memberService';
 import { useTempSave } from 'hooks/useTempSave.hook';
 import useLock from '../../../../hooks/useLock.hook';
+import AdBanner from 'components/ads/banner';
 
 const Container = styled('div')`
   padding: 0;
@@ -77,6 +78,11 @@ const SettingPage = () => {
         <MenuItem title="버전" secondary={`v${window.Platform?.version || '0.0'}`} />
         <MenuItem title="로그아웃" onClick={handleLogout} />
       </MenuList>
+      <AdBanner
+        placementCd="201027"
+        sspVariant="banner"
+        style={{ margin: '40px 20px 20px 20px', borderRadius: 20, overflow: 'hidden' }}
+      />
     </Container>
   );
 };

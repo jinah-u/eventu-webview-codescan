@@ -41,16 +41,18 @@ const useMemberWriteEventListInfiniteQuery = (memberId: number) => {
   });
 };
 const useMyEventListInfiniteQuery = (activeTab: number) => {
+  const PAGE_SIZE = 5;
+
   return useInfiniteQuery({
     queryKey: ['useMyEventInfiniteQuery', activeTab],
     queryFn: async ({ pageParam }) => {
       new Promise(resolve => setTimeout(resolve, 500));
       if (activeTab === 1) {
-        return await eventService.requestGetMyApplyEventList(pageParam);
+        return await eventService.requestGetMyApplyEventList(pageParam, PAGE_SIZE);
       } else if (activeTab === 2) {
-        return await eventService.requestGetMyWriteEventList(pageParam);
+        return await eventService.requestGetMyWriteEventList(pageParam, PAGE_SIZE);
       } else {
-        return await eventService.requestGetMyInterestEventList(pageParam);
+        return await eventService.requestGetMyInterestEventList(pageParam, PAGE_SIZE);
       }
     },
     initialPageParam: 1,
