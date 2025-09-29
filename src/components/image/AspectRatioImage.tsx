@@ -9,8 +9,9 @@ interface AspectRatioImageProps extends React.ComponentProps<'img'> {
   isLoading?: boolean;
   objectFit?: CSSProperties['objectFit'];
   objectPosition?: CSSProperties['objectPosition'];
+  isOverlay?: boolean;
 }
-interface ImageContainerProps extends Pick<AspectRatioImageProps, 'ratio'> {}
+interface ImageContainerProps extends Pick<AspectRatioImageProps, 'ratio' | 'isOverlay'> {}
 interface ImageProps extends Pick<AspectRatioImageProps, 'objectFit' | 'objectPosition'> {}
 
 const S = {
@@ -18,6 +19,22 @@ const S = {
     position: relative;
     padding-bottom: ${({ ratio }) => !!ratio && ((ratio.y / ratio.x) * 100).toFixed(2)}%;
     overflow: hidden;
+    
+    ${({ isOverlay }) =>
+      isOverlay &&
+      `
+        &::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+
+          background: rgba(0, 0, 0, 0.50);
+          z-index: 1;
+
+          pointer-events: none; 
+        }
+      `}}
+    
   `,
   Image: styled('img')<ImageProps>`
     position: absolute;
@@ -37,9 +54,15 @@ const S = {
   `,
 };
 
-const AspectRatioImage = ({ ratio, isLoading, style, ...props }: AspectRatioImageProps) => {
+const AspectRatioImage = ({
+  ratio,
+  isOverlay,
+  isLoading,
+  style,
+  ...props
+}: AspectRatioImageProps) => {
   return (
-    <S.ImageContainer ratio={ratio} style={style}>
+    <S.ImageContainer ratio={ratio} isOverlay={isOverlay} style={style}>
       {!isLoading ? <S.Image {...props} /> : <S.Skeleton variant="rectangular" />}
     </S.ImageContainer>
   );

@@ -13,6 +13,7 @@ export interface BaseBannerProps {
   bannerInfo?: Banner.Common[];
   style?: CSSProperties;
   isAllowEmpty?: boolean;
+  isOverlay?: boolean;
   logAnalyticsEventName?: string;
 }
 
@@ -25,6 +26,7 @@ const BaseBanner = ({
   bannerInfo,
   style,
   isAllowEmpty,
+  isOverlay,
   logAnalyticsEventName,
 }: BaseBannerProps) => {
   const msgService = new PostMessageService();
@@ -72,6 +74,7 @@ const BaseBanner = ({
               <SwiperSlide key={info.bannerId}>
                 <S.Image
                   ratio={ratio}
+                  isOverlay={isOverlay}
                   src={info.bannerImgUrl}
                   onClick={() => {
                     logAnalyticsEventName &&
