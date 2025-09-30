@@ -3,14 +3,10 @@ import noResultIconSrc from 'assets/images/pages/mypage/no_result_apply.png';
 
 export const PageContainer = styled('div')({
   minHeight: '100dvh',
-  padding: '20px 20px 40px',
 });
 
-export const TitleWrapper = styled('div')({
-  display: 'flex',
-  alignItems: 'center',
-  height: '64px',
-  marginBottom: '20px',
+export const EventListWrap = styled('div')({
+  padding: '20px 20px 40px',
 });
 
 export const BannerWrapper = styled('div')({

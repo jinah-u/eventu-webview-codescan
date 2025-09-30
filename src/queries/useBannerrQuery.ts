@@ -19,13 +19,18 @@ export const useGetBanner = (bannerTypeCd: string, isLogin: boolean, enabled: bo
   });
 };
 
-export const useGetBannerInfinte = (bannerTypeCd: string, isLogin: boolean, enabled: boolean) => {
+export const useGetBannerInfinte = (
+  bannerTypeCd: string,
+  eventHubTypeId: number,
+  isLogin: boolean,
+  enabled: boolean,
+) => {
   const PER_PAGE = 10;
   return useInfiniteQuery({
-    queryKey: ['banner', 'no-session', 'infinite', bannerTypeCd],
+    queryKey: ['banner', 'no-session', 'infinite', bannerTypeCd, eventHubTypeId],
     queryFn: async ({ pageParam }) =>
       isLogin
-        ? await bannerService.getBannerSession(bannerTypeCd, pageParam, PER_PAGE)
+        ? await bannerService.getBannerSession(bannerTypeCd, eventHubTypeId, pageParam, PER_PAGE)
         : await bannerService.getBannerNoSession(bannerTypeCd, pageParam, PER_PAGE),
     initialPageParam: 1,
     getNextPageParam: ({
