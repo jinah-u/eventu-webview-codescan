@@ -14,7 +14,8 @@ import { usePostMessage } from 'hooks';
 import useWindowOpenNavigate from '../../../hooks/useWindowOpenNavigate.hook';
 import memberStore from '../../../stores/member.store';
 // import imgCoin from 'assets/images/pages/mypage/coin.png';
-import EventHubBanner from 'components/banners/EventHubBanner';
+import AdBanner from 'components/ads/banner';
+import reactQueryUtil from 'utils/reactQueryUtil';
 
 const Mypage = () => {
   const msgService = new PostMessageService();
@@ -36,6 +37,7 @@ const Mypage = () => {
     new InformationOfMemberClass(0, []),
   );
   const [activeTab, setActiveTab] = useState<number>(0);
+  const [scrollFinished, setScrollFinished] = useState<boolean>(false);
 
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -46,7 +48,12 @@ const Mypage = () => {
     setTimeout(() => {
       element.scrollIntoView({ behavior: 'auto' });
       element.scrollTop = 0;
+      setScrollFinished(true);
     }, 100);
+
+    return () => {
+      setScrollFinished(false);
+    };
   }, [listRef, activeTab]);
 
   useEffect(() => {
@@ -62,6 +69,13 @@ const Mypage = () => {
       );
     }
   }, [uc]);
+
+  useEffect(() => {
+    // 탭 이동 시 infiniteQuery 페이지 초기화
+    return () => {
+      reactQueryUtil.resetInfiniteQueryPagination(['useMyEventInfiniteQuery', activeTab]);
+    };
+  }, [activeTab]);
 
   // 데이터 리프레시: 페이지가 다시 보일 때마다 실행
   useEffect(() => {
@@ -110,13 +124,23 @@ const Mypage = () => {
     logAnalyticsEvent({ eventName: 'view_mypage' });
   }, []);
 
-  const goInterestBrandPrize = () => navigate('/mypage/interest-brand-prize');
+  const goInterestBrandPrize = () => {
+    logAnalyticsEvent({ eventName: 'click_wishreward_page' });
+    navigate('/mypage/interest-brand-prize');
+  };
 
   const goModifyProfile = () => {
     openNavigate('/mypage/profile');
   };
 
-  const goMemberClass = () => navigate('/mypage/member-class');
+  const goMemberClass = () => {
+    logAnalyticsEvent({ eventName: 'click_membershiptier_page' });
+    navigate('/mypage/member-class');
+  };
+
+  const handleClickTab = (tabId: number) => {
+    setActiveTab(tabId);
+  };
 
   // const goEventHubPage = () => navigate('/eventHub');
 
@@ -131,7 +155,11 @@ const Mypage = () => {
               <S.ProfileBtn label="수정" onClick={goModifyProfile} />
             </S.ProfileRow>
             <S.ProfilePointWrapper>
-              <S.ProfilePoint onClick={() => navigate('/mypage/point-history')}>
+              <S.ProfilePoint
+                onClick={() => {
+                  logAnalyticsEvent({ eventName: 'click_mypoint_page' });
+                  navigate('/mypage/point-history');
+                }}>
                 <div>
                   <S.ProfilePointLabel>보유포인트</S.ProfilePointLabel>
                   <S.ProfilePointNumber>
@@ -173,16 +201,9 @@ const Mypage = () => {
             <S.KeywordBtn chiptype="filled3" label="보러가기" onClick={goInterestBrandPrize} />
           </S.FavoriteBrandsSection>
         </S.ProfileCard>
-        <EventHubBanner />
-        {/* <S.EventHubCard onClick={goEventHubPage}>
-          <div>
-            <S.EventHubTitle>이벤트U 모아보기</S.EventHubTitle>
-            <S.EventHubDescription>추가 경품과 리워드를 받으세요!</S.EventHubDescription>
-          </div>
-          <img src={imgCoin} alt="" />
-        </S.EventHubCard> */}
+        <AdBanner placementCd="201016" style={{ borderRadius: 20, overflow: 'hidden' }} />
       </S.ProfileContainer>
-      <MyEventTabs activeTab={activeTab} setActiveTab={setActiveTab} />
+      {scrollFinished && <MyEventTabs activeTab={activeTab} onTabChange={handleClickTab} />}
     </S.Container>
   );
 };

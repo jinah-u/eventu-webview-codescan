@@ -1,14 +1,17 @@
+import { PLACEMENT_CD } from 'constants/ad';
 import { styled } from '@mui/material';
-import React, { useState } from 'react';
-import DefaultHiddenCard from './DefaultHiddenCard';
-import { Feed } from 'types';
-import LottieHiddenCard from './LottieHiddenCard';
-import { PostMessageService } from '../../../services';
-import { useGetFeedBanner } from '../../../queries/useBannerrQuery';
-import { snackbarStore } from '../../../stores';
-import usePostMessageHook from '../../../hooks/usePostMessage.hook';
-import useWindowOpenNavigate from '../../../hooks/useWindowOpenNavigate.hook';
-import useLock from '../../../hooks/useLock.hook';
+import React, { useEffect, useState } from 'react';
+import VideoHiddenCard from './VideoHiddenCard';
+import RewardHiddenCard from './RewardHiddenCard';
+import { Feed, Message } from 'types';
+import { PostMessageService } from 'services';
+import { useGetFeedBanner } from 'queries/useBannerrQuery';
+import { snackbarStore } from 'stores';
+import usePostMessage from 'hooks/usePostMessage.hook';
+import useLock from 'hooks/useLock.hook';
+import usePointQuery from 'queries/usePointQuery';
+import { useRewardHiddenCard } from 'queries/useFeedQuery';
+import { useGetAd } from 'queries/useAdQuery';
 
 interface HiddenCardProps {
   hiddenCard: Feed.HiddenCardItem;
@@ -42,22 +45,26 @@ const HiddenCard = ({
   scrollDirection,
   swiperRef,
 }: HiddenCardProps) => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent, showRewardVideo } = usePostMessage(msgService);
+  const appInfo = window.AppInfo;
+
   const [point, setPoint] = useState(0);
-  const service = new PostMessageService();
-  const { externalBrowser } = usePostMessageHook(service);
   const feedBanner = useGetFeedBanner();
   const { openToSnackbar } = snackbarStore();
-  const { id, color, isGavePoint, point: receivePoint } = hiddenCard;
-  const { openNavigate } = useWindowOpenNavigate();
+  const { id, color, isGavePoint, point: receivedPoint } = hiddenCard;
   const { lock, activeLock } = useLock();
+  const { useValidateCanReceivePoint } = usePointQuery();
+  const { mutateAsync: validateCanReceivePoint } = useValidateCanReceivePoint();
+  const { mutateAsync: rewardHiddenCard } = useRewardHiddenCard();
+  const ad = useGetAd(PLACEMENT_CD.P_201101);
+  const [videoProcessing, setVideoProcessing] = useState(false);
 
   const changeHiddenCardData = (isGetPoint: boolean, point?: number) => {
     const newHiddenCardData = { ...hiddenCardDatas };
     let unShowingNum = 0;
-
     const newItem = (item: Feed.HiddenCardItem) => {
       if (item.isGavePoint && item.id < id) unShowingNum++;
-
       return {
         ...item,
         isShow: isGetPoint
@@ -87,50 +94,95 @@ const HiddenCard = ({
     }
   };
 
-  const handleMoveToUrl = () => {
+  const handleClickCard = async () => {
+    if (isGavePoint) return;
     if (lock) return;
-    activeLock();
-    if (!isGavePoint) {
-      setTimeout(() => {
-        feedBanner.mutateAsync().then(async feedBanner => {
-          let toastMsg = '';
-          if (feedBanner.result.pointApplyOverYn === 'Y') {
-            setPoint(feedBanner.result.point);
-            toastMsg = `히든 카드 발견! ${feedBanner.result.point}P 적립되었어요`;
-            changeHiddenCardData(true, feedBanner.result.point);
-          } else {
-            toastMsg = `오늘 적립할 수 있는 포인트를 모두 받았어요`;
-            changeHiddenCardData(false);
-          }
+    const adData = ad?.data?.result;
+    if (!adData) return;
 
-          if (!!feedBanner.result.linkUrl) {
-            if (service.isWebView) {
-              await externalBrowser(feedBanner.result.linkUrl);
-            } else {
-              openNavigate(feedBanner.result.linkUrl);
-            }
-            const showToast = () => {
-              if (document.visibilityState === 'visible') {
-                openToSnackbar(toastMsg);
-                document.removeEventListener('visibilitychange', showToast);
-              }
-            };
-            document.addEventListener('visibilitychange', showToast);
-          } else {
-            openToSnackbar(toastMsg);
-          }
-        });
-      }, 50);
+    activeLock();
+    logAnalyticsEvent({ eventName: 'click_feed_reward' });
+
+    const HIDDENCARD_POINT_TYPE_CODE = 4;
+    const canReceive = await validateCanReceivePoint(HIDDENCARD_POINT_TYPE_CODE)
+      .then(result => result.code === '000000')
+      .catch(() => false);
+
+    if (canReceive) {
+      const placementId =
+        appInfo?.os === 'ios'
+          ? adData.placement.adpopcornIosPlacementId
+          : adData.placement.adpopcornAosPlacementId;
+      showRewardVideo(`${id}`, placementId);
+      setVideoProcessing(true);
+    } else {
+      openToSnackbar('오늘 적립할 수 있는 포인트를 모두 받았어요');
+      changeHiddenCardData(false);
     }
   };
 
+  useEffect(() => {
+    const onRewardVideoClosed = (ev: CustomEvent<Message.RewardVideoCloseEvent>) => {
+      console.log(`onRewardVideoClosed`, ev);
+      if (ev.detail.id !== id.toString()) return;
+
+      const isPlaybackSucceed = ev.detail && ev.detail.status === 'completed';
+      if (isPlaybackSucceed) {
+        // 동영상 재생 성공 시
+        rewardHiddenCard()
+          .then(response => {
+            if (response.code !== '000000') {
+              throw new Error(response.messages.join(','));
+            }
+
+            const receivedPoint = response.result.receivedPoint;
+            logAnalyticsEvent({
+              eventName: 'feed_view_hiddencardpoint',
+              params: { points: receivedPoint },
+            });
+
+            setPoint(receivedPoint);
+            changeHiddenCardData(true, receivedPoint);
+            openToSnackbar(`히든 카드 발견! ${receivedPoint}P 적립되었어요`);
+          })
+          .catch(err => {
+            console.error(err);
+          })
+          .finally(() => {
+            setVideoProcessing(false);
+          });
+      } else {
+        // 동영상 재생 실패 시
+        changeHiddenCardData(false);
+        openToSnackbar(`잠시 후 다시 시도해주세요`);
+      }
+    };
+    window.eventTarget.addEventListener(`reward-video-closed`, onRewardVideoClosed);
+    return () => {
+      window.eventTarget.removeEventListener(`reward-video-closed`, onRewardVideoClosed);
+    };
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [changeHiddenCardData, feedBanner, id]);
+
+  // 비디오 리워드 지급 전에는 뒤로가기 방지
+  useEffect(() => {
+    const onWannaGoBack = () => {
+      videoProcessing && msgService.postMessage({ type: 'dont-go-back', payload: null });
+    };
+
+    window.addEventListener('wanna-go-back', onWannaGoBack);
+    return () => window.removeEventListener('wanna-go-back', onWannaGoBack);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [videoProcessing]);
+
   return (
     <HiddenCardWrapper>
-      <HiddenCardContainer onClick={handleMoveToUrl}>
+      <HiddenCardContainer onClick={handleClickCard}>
         {isGavePoint ? (
-          <LottieHiddenCard color={color} point={point || receivePoint} />
+          <RewardHiddenCard color={color} point={point || receivedPoint} />
         ) : (
-          <DefaultHiddenCard color={color} />
+          <VideoHiddenCard color={color} />
         )}
       </HiddenCardContainer>
     </HiddenCardWrapper>

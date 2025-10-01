@@ -30,8 +30,6 @@ import MonthlyEventCard from './cards/MonthlyEventCard';
 import PointCard from './cards/PointCard';
 import EventUBtn, { BasicBtn } from './buttons/BasicBtn';
 import EventUIconBtn from './buttons/EventUIconBtn';
-import HomeTopBanner from './banners/HomeTopBanner';
-import OneClickEventBanner from './banners/OneClickComponentBanner';
 
 export {
   Footer,
@@ -65,6 +63,4 @@ export {
   EventUBtn,
   BasicBtn,
   EventUIconBtn,
-  HomeTopBanner,
-  OneClickEventBanner,
 };

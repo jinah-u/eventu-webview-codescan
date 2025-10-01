@@ -1,5 +1,4 @@
 import EventMenu from './component/EventMenu';
-import EventTabBanner from 'components/banners/EventTabBanner';
 import * as S from './Event.style';
 import { PostMessageService } from 'services';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
@@ -15,6 +14,7 @@ import useEventQuery from 'queries/useEventQuery';
 import { Search } from 'types';
 import { SearchService } from 'services/searchService';
 import { useQuery } from '@tanstack/react-query';
+import AdBanner from 'components/ads/banner';
 
 const EventPage = () => {
   const msgService = new PostMessageService();
@@ -30,11 +30,24 @@ const EventPage = () => {
 
   const navigate = useCustomNavigate();
 
-  const goEndline = () => navigate('/event/endline');
-  const goBrandPrize = () => navigate('/event/brand-prize');
-  const goApplyType = () => navigate('/event/apply-type');
-  const goEventHub = () => navigate('/eventHub');
+  const goEndline = () => {
+    logAnalyticsEvent({ eventName: 'click_deadline_event_page' });
+    navigate('/event/endline');
+  };
+  const goBrandPrize = () => {
+    logAnalyticsEvent({ eventName: 'click_reward_event_page' });
+    navigate('/event/brand-prize');
+  };
+  const goApplyType = () => {
+    logAnalyticsEvent({ eventName: 'click_category_event_page' });
+    navigate('/event/apply-type');
+  };
+  const goEventHub = () => {
+    logAnalyticsEvent({ eventName: 'click_promolist_page' });
+    navigate('/eventHub');
+  };
   const goEventWrite = async () => {
+    logAnalyticsEvent({ eventName: 'click_regist_event_page' });
     navigate('/event/write/entry');
   };
 
@@ -78,13 +91,6 @@ const EventPage = () => {
     },
     staleTime: 1000 * 60 * 5,
   });
-
-  // const isWeekend = () => {
-  //   const checkDate = new Date();
-  //   const day = checkDate.getDay();
-  //   // 0(일요일)이나 6(토요일)이면 주말
-  //   return day === 0 || day === 6;
-  // };
 
   const renderTooltip = () => {
     if (checkSession.isLoading) {
@@ -131,7 +137,7 @@ const EventPage = () => {
 
   return (
     <S.PageWrapper>
-      <EventTabBanner />
+      <AdBanner placementCd="201007" sspVariant="banner" />
       <S.EventHeader>
         <img src={live} alt="live" style={{ width: 41 }} />
         <EventUTypography typographyKey="body2M">

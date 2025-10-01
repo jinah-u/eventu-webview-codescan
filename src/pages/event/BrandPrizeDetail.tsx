@@ -1,6 +1,6 @@
 import { styled } from '@mui/material';
 import { EventCard, InfiniteScroll } from 'components';
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Search } from 'types';
 import useSearchQuery from 'queries/useSearchQuery';
 import { SearchService } from 'services/searchService';
@@ -17,6 +17,8 @@ import { eventStore, snackbarStore } from 'stores';
 import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
 import { PostMessageService } from 'services';
 import { useModal, usePostMessage } from 'hooks';
+import AdBanner from 'components/ads/banner';
+import reactQueryUtil from 'utils/reactQueryUtil';
 
 const NameTagWrapper = styled('div')(({ theme }) => ({
   padding: '20px',
@@ -44,8 +46,10 @@ const EventItemsWrapper = styled('div')({
 });
 
 const BrandPrizeDetail = () => {
+  const PAGE_SIZE = 5;
   const postMessageService = new PostMessageService();
   const { openExpiredContent } = useModal(postMessageService);
+  const { logAnalyticsEvent } = usePostMessage(postMessageService);
   const params = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useCustomNavigate();
@@ -101,6 +105,17 @@ const BrandPrizeDetail = () => {
     );
   }, [serverInterestList]);
 
+  useEffect(() => {
+    return () => {
+      reactQueryUtil.resetInfiniteQueryPagination([
+        'brandPrizeEvents',
+        keywordId,
+        applyTypeId,
+        timestamp,
+      ]);
+    };
+  }, [keywordId, applyTypeId, timestamp]);
+
   const searchKindsOfEvents = async (pageParam: number) => {
     const searchOptions: Search.SearchOptions = {
       index: 'event',
@@ -123,11 +138,11 @@ const BrandPrizeDetail = () => {
       applyTypeId: applyTypeId,
       keywordId: keywordId,
     };
-    const start = pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10;
+    const start = (pageParam - 1) * PAGE_SIZE;
     return searchService.getInfinitySearchResults({
       ...searchOptions,
-      start: start,
-      size: pageParam === 1 ? 20 : start === 9990 ? 9 : 10,
+      start,
+      size: PAGE_SIZE,
     });
   };
 
@@ -140,7 +155,7 @@ const BrandPrizeDetail = () => {
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;
-      const totalPageLength = totalCnt <= 20 ? 1 : Math.ceil(Math.min(totalCnt, 9999) / 10) - 1;
+      const totalPageLength = Math.ceil(totalCnt / PAGE_SIZE);
       if (totalPageLength > pages.length) {
         return pages.length + 1;
       } else {
@@ -186,6 +201,11 @@ const BrandPrizeDetail = () => {
                 subTitle: '놓치면 아쉬운 신규 이벤트와 혜택을 푸시로 받아보세요',
               },
             });
+          } else {
+            logAnalyticsEvent({
+              eventName: 'click_reward_notification',
+              params: { reward_name: keyword.data.keywordNm },
+            });
           }
         }
       });
@@ -196,6 +216,7 @@ const BrandPrizeDetail = () => {
   };
 
   const goEventDetailPage = (eventId: number) => {
+    logAnalyticsEvent({ eventName: 'click_event', params: { event_id: eventId } });
     navigate(`/event/${eventId}`);
   };
 
@@ -236,20 +257,28 @@ const BrandPrizeDetail = () => {
                 <EventListWrapper>
                   {brandPrizeEvents.data?.pages.map((group: any, index: number) => (
                     <EventItemsWrapper key={index}>
-                      {group.hits.map((el: any) => {
+                      {group.hits.map((el: any, hitIndex: number) => {
                         const eventData = el._source;
                         return (
-                          <EventCard
-                            key={eventData.event_id}
-                            image={eventData.thumbnail_img_url}
-                            eventNm={eventData.event_nm}
-                            participants={eventData.total_apply_member_cnt}
-                            eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
-                            prizeList={eventData.keyword_nms?.slice(1, -1).split('],[') || []}
-                            eventApplyType={eventData.apply_type_id}
-                            eventApplyPlatform={eventData.apply_platform_id}
-                            onClick={() => goEventDetailPage(eventData.event_id)}
-                          />
+                          <React.Fragment key={eventData.event_id}>
+                            <EventCard
+                              image={eventData.thumbnail_img_url}
+                              eventNm={eventData.event_nm}
+                              participants={eventData.total_apply_member_cnt}
+                              eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
+                              prizeList={eventData.keyword_nms?.slice(1, -1).split('],[') || []}
+                              eventApplyType={eventData.apply_type_id}
+                              eventApplyPlatform={eventData.apply_platform_id}
+                              onClick={() => goEventDetailPage(eventData.event_id)}
+                            />
+                            {hitIndex === 0 && (
+                              <AdBanner
+                                placementCd="201023"
+                                sspVariant="nameTag"
+                                style={{ borderRadius: 20, overflow: 'hidden' }}
+                              />
+                            )}
+                          </React.Fragment>
                         );
                       })}
                     </EventItemsWrapper>

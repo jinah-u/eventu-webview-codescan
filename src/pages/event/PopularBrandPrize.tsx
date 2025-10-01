@@ -6,7 +6,7 @@ import EventUTypography from '../../components/typography/EventUTypography';
 import { EventCard, InfiniteScroll } from '../../components';
 import dayjs from 'dayjs';
 import NoEventContainer from '../../components/lists/NoEventContainer';
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Search } from 'types';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { SearchService } from '../../services/searchService';
@@ -20,6 +20,8 @@ import useVisibilityChange from '../../hooks/useVisibilityChange.hook';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { HomeBrandPrizeListSkeleton } from '../../components/skeletons/HomeBrandPrizeSkeleton';
 import EventCardListSkeleton from '../../components/skeletons/EventCardListSkeleton';
+import AdBanner from 'components/ads/banner';
+import reactQueryUtil from 'utils/reactQueryUtil';
 
 const PopularBrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -62,6 +64,7 @@ const DivideLine = styled(Divider)({
 });
 
 const PopularBrandPrize = () => {
+  const PAGE_SIZE = 5;
   // 로그인 여부 확인
   useCheckSession(true);
 
@@ -106,6 +109,17 @@ const PopularBrandPrize = () => {
       });
   }, [selectedKeywordId, brandPrizeRef, popularKeywords]);
 
+  // 탭 변경 시 infiniteQuery 초기화
+  useEffect(() => {
+    return () => {
+      reactQueryUtil.resetInfiniteQueryPagination([
+        'popularBrandPrizeEvents',
+        selectedKeywordId,
+        timestamp,
+      ]);
+    };
+  }, [selectedKeywordId, timestamp]);
+
   const searchKindsOfEvents = async (pageParam: number) => {
     const searchOptions: Search.SearchOptions = {
       index: 'event',
@@ -127,11 +141,11 @@ const PopularBrandPrize = () => {
       timestamp: timestamp,
       keywordId: selectedKeywordId,
     };
-    const start = pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10;
+    const start = (pageParam - 1) * PAGE_SIZE;
     return searchService.getInfinitySearchResults({
       ...searchOptions,
-      start: start,
-      size: pageParam === 1 ? 20 : start === 9990 ? 9 : 10,
+      start,
+      size: PAGE_SIZE,
     });
   };
 
@@ -144,7 +158,7 @@ const PopularBrandPrize = () => {
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
       const totalCnt = lastPage.total.value;
-      const totalPageLength = totalCnt <= 20 ? 1 : Math.ceil(Math.min(totalCnt, 9999) / 10) - 1;
+      const totalPageLength = Math.ceil(totalCnt / PAGE_SIZE);
       if (totalPageLength > pages.length) {
         return pages.length + 1;
       } else {
@@ -227,20 +241,28 @@ const PopularBrandPrize = () => {
             <EventListWrapper>
               {popularBrandPrizeEvents.data?.pages.map((group: any, index: number) => (
                 <EventItemsWrapper key={index}>
-                  {group.hits.map((el: any) => {
+                  {group.hits.map((el: any, hitIndex: number) => {
                     const eventData = el._source;
                     return (
-                      <EventCard
-                        key={eventData.event_id}
-                        image={eventData.thumbnail_img_url}
-                        eventNm={eventData.event_nm}
-                        participants={eventData.total_apply_member_cnt}
-                        eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
-                        prizeList={eventData.keyword_nms?.slice(1, -1).split('],[') || []}
-                        eventApplyType={eventData.apply_type_id}
-                        eventApplyPlatform={eventData.apply_platform_id}
-                        onClick={() => goEventDetailPage(eventData.event_id)}
-                      />
+                      <React.Fragment key={eventData.event_id}>
+                        <EventCard
+                          image={eventData.thumbnail_img_url}
+                          eventNm={eventData.event_nm}
+                          participants={eventData.total_apply_member_cnt}
+                          eventEndDt={dayjs.unix(eventData.event_end_dt || 0)}
+                          prizeList={eventData.keyword_nms?.slice(1, -1).split('],[') || []}
+                          eventApplyType={eventData.apply_type_id}
+                          eventApplyPlatform={eventData.apply_platform_id}
+                          onClick={() => goEventDetailPage(eventData.event_id)}
+                        />
+                        {hitIndex === 0 && (
+                          <AdBanner
+                            placementCd="201022"
+                            sspVariant="nameTag"
+                            style={{ borderRadius: 20, overflow: 'hidden' }}
+                          />
+                        )}
+                      </React.Fragment>
                     );
                   })}
                 </EventItemsWrapper>

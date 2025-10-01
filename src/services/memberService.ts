@@ -72,6 +72,10 @@ class MemberService extends Api {
     return this.delete('/v1/members/withdraw');
   };
 
+  getMyDi = async () => {
+    return this.get<Member.DiResponse>(`/v1/members/me/di`);
+  };
+
   logout = async () => {
     return this.post(`/v1/members/logout`);
   };

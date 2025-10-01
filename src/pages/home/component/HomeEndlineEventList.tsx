@@ -10,7 +10,10 @@ import { ReactComponent as HourglassIcon } from 'assets/icons/ico_hourglass.svg'
 import { HomeListHeaderSkeleton } from 'components/skeletons/HomeListSkeleton';
 import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
 import { parserUtils } from 'utils';
-import EndEventComponentBanner from 'components/banners/EndEventComponentBanner';
+import { useCheckSessionWithoutIntercept } from 'queries/useMemberQuery';
+import AdBanner from 'components/ads/banner';
+import { PostMessageService } from '../../../services';
+import { usePostMessage } from '../../../hooks';
 
 const EventContents = styled('div')({
   display: 'grid',
@@ -23,6 +26,10 @@ const Highlight = styled('span')(({ theme }) => ({
 
 const HomeEndlineEventList = () => {
   const navigate = useCustomNavigate();
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+  const checkSession = useCheckSessionWithoutIntercept(true);
+  const isLogin = !checkSession.isLoading && !checkSession.isError;
 
   const { mutateAsync: search, isPending } = useSearchQuery.useGetSearchResultQuery();
   const [total, setTotal] = useState<number>(0);
@@ -76,7 +83,10 @@ const HomeEndlineEventList = () => {
             }
             titleIcon={<HourglassIcon />}
             link="이벤트 보러가기"
-            onClickLink={() => navigate(`/event/endline`)}
+            onClickLink={() => {
+              logAnalyticsEvent({ eventName: 'click_deadline_event_page' });
+              navigate(`/event/endline`);
+            }}
           />
           <EventContents>
             {eventList.map(
@@ -99,7 +109,10 @@ const HomeEndlineEventList = () => {
               }) => (
                 <EventCard
                   key={event_id}
-                  onClick={() => navigate(`/event/${event_id}`)}
+                  onClick={() => {
+                    logAnalyticsEvent({ eventName: 'click_event', params: { event_id } });
+                    navigate(`/event/${event_id}`);
+                  }}
                   eventApplyType={apply_type_id || 0}
                   eventApplyPlatform={apply_platform_id || 0}
                   image={thumbnail_img_url}
@@ -110,7 +123,13 @@ const HomeEndlineEventList = () => {
                 />
               ),
             )}
-            <EndEventComponentBanner />
+            {
+              <AdBanner
+                placementCd={isLogin ? '201011' : '201012'}
+                sspVariant="nameTag"
+                style={{ borderRadius: 20, overflow: 'hidden' }}
+              />
+            }
           </EventContents>
         </HomeList>
       )}

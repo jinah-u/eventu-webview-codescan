@@ -109,6 +109,11 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
       const { code, result } = await applyPromotion(activeInventory.inventoryId);
       if (code === '000000') {
         eventUQueryClient.invalidateQueries({ queryKey: promotionQueryKeys._def });
+
+        logAnalyticsEvent({
+          eventName: 'complete_participate_promotion',
+          params: { promotion_id: EVENT1_PROMO_ID },
+        });
         // 당첨 성공
         if (result.isWin) {
           await openEvent1Winner();

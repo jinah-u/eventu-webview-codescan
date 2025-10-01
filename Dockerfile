@@ -1,4 +1,4 @@
-FROM nginx:1.26.2
+FROM nginx:1.29.0
 
 RUN ln -snf /usr/share/zoneinfo/Asia/Seoul /etc/localtime
 

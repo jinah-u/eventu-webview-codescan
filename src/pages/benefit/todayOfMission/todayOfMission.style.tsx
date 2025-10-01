@@ -13,9 +13,10 @@ export const CheckIcon = Check;
 export const HeadTitle = styled('span')(({ theme }) => ({
   ...theme.typography.heading3B,
   color: theme.palette.black80.main,
-  '.brand50': {
-    color: theme.palette.brand50.main,
-  },
+}));
+export const HeadTitleHighlight = styled('span')(({ theme }) => ({
+  ...theme.typography.heading3B,
+  color: theme.palette.brand50.main,
 }));
 export const MissionBtn = styled('button')(() => ({
   width: '100%',
@@ -53,3 +54,15 @@ export const StatusText = styled('span')<{ completed: boolean }>(
     ...(completed ? { color: theme.palette.black40.main } : { color: theme.palette.brand50.main }),
   }),
 );
+export const BtnInnerTxt = styled('span')<{ disabled?: boolean }>(({ theme, disabled }) => ({
+  ...theme.typography.body3B,
+  borderRadius: 100,
+  padding: '1px 6px',
+  lineHeight: '18px',
+  color: theme.palette.brand50.main,
+  backgroundColor: theme.palette.brand20.main,
+  ...(disabled && {
+    color: theme.palette.white.main,
+    backgroundColor: theme.palette.black20.main,
+  }),
+}));

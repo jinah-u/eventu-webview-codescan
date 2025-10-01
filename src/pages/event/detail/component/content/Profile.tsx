@@ -6,6 +6,8 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useGetMemberProfile } from 'queries/useMemberQuery';
 import { Event } from 'types';
 import emptyProfile from 'assets/images/empty/empty_profile.png';
+import { PostMessageService } from '../../../../../services';
+import { usePostMessage } from '../../../../../hooks';
 
 const S = {
   Containers: {
@@ -34,12 +36,17 @@ interface ProfileProps {
 const Profile = ({ eventDetail }: ProfileProps) => {
   const navigate = useCustomNavigate();
 
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   const registerMemberId = eventDetail.data?.registerMemberId || 0;
   const memberProfile = useGetMemberProfile(registerMemberId);
   const isMemberWithdrawn = memberProfile.data?.code === '100110';
 
   const handleClickProfile = () => {
     if (eventDetail.isLoading || memberProfile.isLoading) return;
+
+    logAnalyticsEvent({ eventName: 'click_user_profile' });
 
     const isMine = eventDetail.data?.isMineYn === 'Y';
     if (isMine || isMemberWithdrawn) return;

@@ -135,6 +135,14 @@ const useModal = (service: PostMessageService) => {
       ...modalData[takePointModalType],
     });
   };
+  const openNoAd = async () => {
+    return await modal({
+      modalType: 'alert',
+      title: [],
+      description: [{ content: '현재 재생할 광고가 없습니다.\n잠시 후 다시 시도해주세요' }],
+      btns: [{ title: '확인', btnType: 'primaryFilled' }],
+    });
+  };
   const openApplyComplete = async () => {
     return await modal({
       modalType: 'apply-complete',
@@ -200,6 +208,7 @@ const useModal = (service: PostMessageService) => {
     openLuckPrize,
     openDatePicker,
     openTakePoint,
+    openNoAd,
     openApplyComplete,
     openExpiredContent,
   };

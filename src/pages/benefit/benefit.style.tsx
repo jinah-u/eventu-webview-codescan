@@ -28,3 +28,12 @@ export const PrimaryInteractionContainer = styled('div')(({ theme }) => ({
   padding: 20,
   marginBottom: 10,
 }));
+
+export const HorizontalContainer = styled('div')(({ theme }) => ({
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+  gap: 4,
+  padding: 10,
+  marginBottom: 18,
+}));

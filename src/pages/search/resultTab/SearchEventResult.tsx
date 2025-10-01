@@ -8,6 +8,8 @@ import dayjs from 'dayjs';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import EventCardListSkeleton from '../../../components/skeletons/EventCardListSkeleton';
 import searchStore from '../../../stores/search.store';
+import { PostMessageService } from '../../../services';
+import { usePostMessage } from '../../../hooks';
 
 const SearchResultListContainer = styled('div')({
   padding: '16px 20px 40px',
@@ -25,6 +27,9 @@ const ResultItemsWrapper = styled('div')({
 });
 
 const SearchEventResult = () => {
+  const msgService = new PostMessageService();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+
   const navigate = useCustomNavigate();
 
   const [searchParams] = useSearchParams();
@@ -35,6 +40,7 @@ const SearchEventResult = () => {
   const searchService = new SearchService();
 
   const searchEventResults = async (pageParam: number) => {
+    logAnalyticsEvent({ eventName: 'search', params: { search_keyword: searchWordParam } });
     const searchOptions: Search.SearchOptions = {
       index: 'event',
       queryType: 'word',

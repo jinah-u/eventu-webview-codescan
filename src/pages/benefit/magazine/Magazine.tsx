@@ -9,6 +9,8 @@ import BenefitService from 'services/benefitService';
 import { Magazine as MagazineType } from 'types';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { eventStore } from 'stores';
+import React from 'react';
+import AdBanner from 'components/ads/banner';
 
 const MagazineScroll = styled(InfiniteScroll)({
   marginBottom: '32px',
@@ -27,7 +29,7 @@ const Magazine = () => {
     queryKey: ['magazineList'],
     queryFn: async ({ pageParam }) => {
       await new Promise(resolve => setTimeout(resolve, 500));
-      return benefitService.getMagazineList({ page: pageParam, perPage: 10 });
+      return benefitService.getMagazineList({ page: pageParam, perPage: 5 });
     },
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => {
@@ -72,9 +74,9 @@ const Magazine = () => {
         <MagazineScroll useInfiniteQueryResult={magazineList}>
           {magazineList.data?.pages.map((group: any, pageIdx: number) => (
             <div key={pageIdx}>
-              {group.list.map((magazine: MagazineType.Item) => {
+              {group.list.map((magazine: MagazineType.Item, idx: number) => {
                 return (
-                  <div key={magazine.magazineId}>
+                  <React.Fragment key={magazine.magazineId}>
                     <CardContainer>
                       <MagazineCard
                         id={magazine.magazineId}
@@ -138,7 +140,14 @@ const Magazine = () => {
                         ]}
                       />
                     </CardContainer>
-                  </div>
+                    {idx === 0 && (
+                      <AdBanner
+                        placementCd="201019"
+                        sspVariant="nameTag"
+                        style={{ margin: '32px 20px' }}
+                      />
+                    )}
+                  </React.Fragment>
                 );
               })}
             </div>
