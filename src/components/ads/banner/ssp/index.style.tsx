@@ -100,7 +100,7 @@ export const Banner = ({ mainImageURL, title, desc, style }: CommonProps) => {
       />
       <Gradient />
       <EventUTypography
-        typographyKey="body1"
+        typographyKey="body2"
         colorKey="white"
         style={{
           position: 'absolute',

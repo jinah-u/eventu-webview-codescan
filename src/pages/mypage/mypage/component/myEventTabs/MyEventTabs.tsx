@@ -17,10 +17,10 @@ import AdBanner from 'components/ads/banner';
 
 interface MyEventTabsProps {
   activeTab: number;
-  setActiveTab: React.Dispatch<React.SetStateAction<number>>;
+  onTabChange: (tabId: number) => void;
 }
 
-const MyEventTabs = ({ activeTab, setActiveTab }: MyEventTabsProps) => {
+const MyEventTabs = ({ activeTab, onTabChange }: MyEventTabsProps) => {
   const msgService = new PostMessageService();
   const { logAnalyticsEvent } = usePostMessage(msgService);
   const tabInfo: Search.TabInfoItem[] = [
@@ -40,7 +40,7 @@ const MyEventTabs = ({ activeTab, setActiveTab }: MyEventTabsProps) => {
   };
 
   const handleClickTab = (clickedTab: number) => {
-    setActiveTab(clickedTab);
+    onTabChange(clickedTab);
   };
 
   return (

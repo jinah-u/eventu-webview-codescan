@@ -7,6 +7,7 @@ import { PostMessageService } from 'services';
 import { Ad } from 'types/ad';
 import { SspVariant } from '..';
 import * as S from './index.style';
+import { Fade } from '@mui/material';
 
 interface SspBannerProps {
   placement: Ad.Response['placement'];
@@ -24,7 +25,7 @@ const SspBanner = ({ placement, sspVariant, style }: SspBannerProps) => {
     placement.adpopcornIosPlacementId,
     placement.adpopcornAosPlacementId,
   );
-  const isAdExist = adResult && !adResult.isNoAd && adResult.adData;
+  const isAdExist = !!adResult && !adResult.isNoAd && !!adResult.adData;
 
   /**
    * handlers
@@ -47,7 +48,6 @@ const SspBanner = ({ placement, sspVariant, style }: SspBannerProps) => {
     msgService.isWebView,
     openNavigate,
   ]);
-
   const handleBannerImpressed = useCallback(() => {
     if (!isAdExist) {
       return;
@@ -59,17 +59,6 @@ const SspBanner = ({ placement, sspVariant, style }: SspBannerProps) => {
    * renderers
    */
   const renderCustomBanner = () => {
-    if (!adResult) {
-      return <div style={{ height: 1 }} />;
-    }
-    if (!isAdExist) {
-      return (
-        <div style={{ overflow: 'scroll' }}>
-          response from adpopcorn: {JSON.stringify(adResult)}
-        </div>
-      );
-    }
-
     switch (sspVariant) {
       case 'nameTag':
         return <S.NameTag {...adResult.adData} onClick={handleBannerClick} style={style} />;
@@ -82,11 +71,13 @@ const SspBanner = ({ placement, sspVariant, style }: SspBannerProps) => {
     onImpression: handleBannerImpressed,
   });
 
-  return (
-    <div ref={bannerRef} onClick={handleBannerClick}>
-      {renderCustomBanner()}
-    </div>
-  );
+  return isAdExist ? (
+    <Fade in={isAdExist} timeout={1000}>
+      <div ref={bannerRef} onClick={handleBannerClick}>
+        {renderCustomBanner()}
+      </div>
+    </Fade>
+  ) : null;
 };
 
 export default SspBanner;

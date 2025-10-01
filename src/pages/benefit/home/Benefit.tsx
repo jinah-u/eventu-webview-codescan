@@ -182,11 +182,13 @@ const Benefit = () => {
           </EventUList>
         </S.MenuList>
       </S.Container>
-      <AdBanner
-        placementCd="201020"
-        sspVariant="banner"
-        style={{ margin: 20, borderRadius: 20, overflow: 'hidden' }}
-      />
+      <S.BannerContainer>
+        <AdBanner
+          placementCd="201020"
+          sspVariant="banner"
+          style={{ borderRadius: 20, overflow: 'hidden' }}
+        />
+      </S.BannerContainer>
     </S.BenefitContainer>
   );
 };

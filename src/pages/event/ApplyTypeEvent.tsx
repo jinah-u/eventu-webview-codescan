@@ -17,6 +17,7 @@ import { PostMessageService } from 'services';
 import { usePostMessage } from 'hooks';
 import AdBanner from 'components/ads/banner';
 import React from 'react';
+import reactQueryUtil from 'utils/reactQueryUtil';
 
 const EventListContainer = styled('div')(({ theme }) => ({
   minHeight: '100vh',
@@ -74,6 +75,13 @@ const ApplyTypeEvent = () => {
     });
     !!newTabInfoData && setTabInfo([{ text: '전체', value: 0 }, ...newTabInfoData]);
   }, [applyTypes]);
+
+  // 탭 이동 시 infiniteQuery 페이지 초기화
+  useEffect(() => {
+    return () => {
+      reactQueryUtil.resetInfiniteQueryPagination(['applyTypeEvents', applyTypeId, timestamp]);
+    };
+  }, [applyTypeId, timestamp]);
 
   const searchKindsOfEvents = async (pageParam: number) => {
     const searchOptions: Search.SearchOptions = {

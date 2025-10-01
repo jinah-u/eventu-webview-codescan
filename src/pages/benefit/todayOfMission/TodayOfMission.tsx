@@ -17,7 +17,6 @@ import { Message } from '../../../types';
 import { PLACEMENT_CD } from 'constants/ad';
 import { eventUColor } from 'constants/colors';
 import { useGetAd } from 'queries/useAdQuery';
-import { useAppInfo } from 'hooks/useAppInfo';
 import useTodayMissionVideoAttempts from 'hooks/useTodayMissionVideoAttempts';
 import useWindowOpenNavigate from 'hooks/useWindowOpenNavigate.hook';
 
@@ -56,7 +55,7 @@ const INITIAL_LIST = [
 const TodayOfMission = () => {
   const service = new PostMessageService();
   const { logAnalyticsEvent, showRewardVideo } = usePostMessage(service);
-  const appInfo = useAppInfo(service);
+  const appInfo = window.AppInfo;
   const navigate = useCustomNavigate();
   const { openNavigate } = useWindowOpenNavigate();
 
