@@ -9,7 +9,7 @@ const guideRoute: CustomRouteObject = {
       element: <AdidSettingGuidePage />,
       routeEvent: {
         path: '/adidSetting',
-        title: '',
+        title: '이벤트U 권한 허용 가이드',
         eventType: 'push',
         direction: 'left',
         isBottomTab: false,

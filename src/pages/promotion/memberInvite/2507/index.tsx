@@ -43,7 +43,7 @@ const InviteFriend2507Page = () => {
     usePromotionModal(msgService);
   const { mutateAsync: registerInviteCode } = useRegisterInviteCode();
   const { openInviteCodeRegistered } = usePromotionModal(msgService);
-  const { setUserProperty } = usePostMessage(msgService);
+  // const { setUserProperty } = usePostMessage(msgService);
 
   /**
    * event1
@@ -125,9 +125,9 @@ const InviteFriend2507Page = () => {
   const myCode = useGetMyInviteCode(isLogin);
   const myInviteCode = myCode.data?.result?.inviteCd || '';
 
-  useEffect(() => {
-    setUserProperty({ key: 'invite_users', value: myCode.data.result.inviteCnt });
-  }, [myCode.data]);
+  // useEffect(() => {
+  //   setUserProperty({ key: 'invite_users', value: myCode.data.result.inviteCnt });
+  // }, [myCode.data]);
 
   const handleClickCopy = () => {
     if (!isLogin) {

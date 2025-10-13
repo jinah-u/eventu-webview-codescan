@@ -4,7 +4,7 @@ import { CustomGap } from '../friendInvit/friendInvite.style';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useParams, useSearchParams } from 'react-router-dom';
 import useMagazineQuery from 'queries/useMagazineQuery';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { eventStore, snackbarStore } from 'stores';
 import { PostMessageService } from 'services';
 import { useModal } from 'hooks';
@@ -27,8 +27,10 @@ const MagazineDetail = () => {
   const params = useParams();
   const magazineId = Number(params.magazineId);
   const isStack = !!Number(searchParams.get('isStack')) || false;
-
   const magazine = useMagazineQuery.useGetMagazineById(magazineId);
+
+  const [imageLoaded, setImageLoaded] = useState<boolean>(false);
+  const [imageSrc, setImageSrc] = useState<string | null>(null);
 
   const goBrandPrizeDetail = (keywordId: number, keywordCategoryId: number, keywordNm: string) => {
     navigate(`/event/brand-prize/${keywordId}`);
@@ -46,10 +48,21 @@ const MagazineDetail = () => {
     }
   }, [magazine.isSuccess, magazine.isError, magazine.error]);
 
-  if (!magazine.data) return <></>;
+  // 로딩 시 이미지가 끊겨보이는 현상 수정 (로드 후 한번에 보여주도록)
+  useEffect(() => {
+    if (magazine.isLoading) return;
+    const img = new Image();
+    img.src = magazine.data.imageUrl;
+    img.onload = () => {
+      setImageSrc(img.src);
+      setImageLoaded(true);
+    };
+  }, [magazine]);
+
+  if (!magazine.data || !imageLoaded) return <></>;
   return (
     <Stack>
-      <MagazineMainImg src={magazine.data.imageUrl} />
+      <MagazineMainImg src={imageSrc} />
       <ListContainer>
         <BrandPrizeList
           listType="magazine"

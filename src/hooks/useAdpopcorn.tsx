@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { PostMessageService } from 'services';
 import { useAdpopcornStore } from 'stores/adpopcorn.store';
 import { AdpopcornEvent, NativeBannerAdInstance } from 'types/adpopcorn';
-import { useAppInfo } from './useAppInfo';
 const SCRIPT_ID = 'adpopcorn-sdk';
 const SCRIPT_URL = 'https://webapi.adpopcorn.com/ssp/web-sdk/ap-ssp-web-sdk-1.12.0.min.js';
 const msgService = new PostMessageService();
@@ -18,7 +17,7 @@ const getAppKey = (os?: 'android' | 'ios') => {
  */
 export const useInitAdpopcorn = () => {
   const { scriptStatus, setScriptStatus } = useAdpopcornStore(state => state);
-  const appInfo = useAppInfo(msgService);
+  const appInfo = window.AppInfo;
 
   useEffect(() => {
     if (!msgService.isWebView) return;
@@ -74,7 +73,7 @@ export const useLoadNativeBanner = (iosPlacementId: string, aosPlacementId: stri
   const instance = useRef<NativeBannerAdInstance>(null);
 
   const scriptStatus = useAdpopcornStore(state => state.scriptStatus);
-  const appInfo = useAppInfo(msgService);
+  const appInfo = window.AppInfo;
   const [adResult, setAdResult] = useState<AdpopcornEvent | null>(null);
 
   useEffect(() => {

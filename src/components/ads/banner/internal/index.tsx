@@ -1,4 +1,4 @@
-import { styled } from '@mui/material';
+import { Fade, styled } from '@mui/material';
 import { usePostMessage } from 'hooks';
 import { useImpression } from 'hooks/useImpression';
 import useWindowOpenNavigate from 'hooks/useWindowOpenNavigate.hook';
@@ -25,6 +25,7 @@ const InternalBanner = ({
 }: InternalBannerProps) => {
   const { logAdEvent, externalBrowser } = usePostMessage(msgService);
   const { openNavigate } = useWindowOpenNavigate();
+  const isExist = bannerId && bannerImgUrl && linkUrl;
 
   const handleImpression = useCallback(() => {
     logAdEvent({ type: 'impression', bannerId });
@@ -32,21 +33,22 @@ const InternalBanner = ({
 
   const handleClick = useCallback(() => {
     if (!linkUrl) return;
-
     logAdEvent({ type: 'click', bannerId });
 
     const isExternalLink = linkUrl.startsWith('http');
     const shouldOpenExternal = isExternalLink && msgService.isWebView;
-
     shouldOpenExternal ? externalBrowser(linkUrl) : openNavigate(linkUrl);
   }, [bannerId, externalBrowser, linkUrl, logAdEvent, openNavigate]);
 
   const bannerRef = useImpression<HTMLDivElement>({ onImpression: handleImpression });
-  return (
-    <div ref={bannerRef} style={style}>
-      <Image src={bannerImgUrl} alt={bannerId.toString()} onClick={handleClick} />
-    </div>
-  );
+
+  return isExist ? (
+    <Fade in timeout={1000}>
+      <div ref={bannerRef} style={style}>
+        <Image src={bannerImgUrl} alt={bannerId.toString()} onClick={handleClick} />
+      </div>
+    </Fade>
+  ) : null;
 };
 
 export default InternalBanner;

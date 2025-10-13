@@ -16,12 +16,7 @@ const AdBanner = ({ placementCd, sspVariant = 'banner', style }: AdProps) => {
   const adData = ad.data?.result;
 
   if (ad.isLoading) {
-    // return <div style={{ height: 1 }}></div>; // scroll 보존을 위한 height: 1
-    return <div>ad.loading</div>; // scroll 보존을 위한 height: 1
-  }
-
-  if (ad.error) {
-    return <div>ad.error occured. {JSON.stringify(ad.error)}</div>;
+    return <div style={{ height: 1 }}></div>; // scroll 보존을 위한 height: 1
   }
 
   if (!adData) {
@@ -36,12 +31,7 @@ const AdBanner = ({ placementCd, sspVariant = 'banner', style }: AdProps) => {
     return <InternalBanner banner={adData.banner} style={style} />;
   }
 
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', overflow: 'scroll' }}>
-      <div>eventu server response: {JSON.stringify(adData)}</div>
-      <div>isMobile: {!!window.ReactNativeWebView ? 'true' : 'false'}</div>
-    </div>
-  );
+  return null;
 };
 
 export default AdBanner;

@@ -18,6 +18,7 @@ import EventCardListSkeleton from 'components/skeletons/EventCardListSkeleton';
 import { PostMessageService } from 'services';
 import { useModal, usePostMessage } from 'hooks';
 import AdBanner from 'components/ads/banner';
+import reactQueryUtil from 'utils/reactQueryUtil';
 
 const NameTagWrapper = styled('div')(({ theme }) => ({
   padding: '20px',
@@ -103,6 +104,17 @@ const BrandPrizeDetail = () => {
       setUserProperty({ key: `wish_reward${index + 1}`, value: item.keywordNm }),
     );
   }, [serverInterestList]);
+
+  useEffect(() => {
+    return () => {
+      reactQueryUtil.resetInfiniteQueryPagination([
+        'brandPrizeEvents',
+        keywordId,
+        applyTypeId,
+        timestamp,
+      ]);
+    };
+  }, [keywordId, applyTypeId, timestamp]);
 
   const searchKindsOfEvents = async (pageParam: number) => {
     const searchOptions: Search.SearchOptions = {

@@ -123,3 +123,4 @@ export const BottomDesc = styled('div')(({ theme }) => ({
   ...theme.typography.body2,
   color: theme.palette.black50.main,
 }));
+export const BannerContainer = styled('div')(({ theme }) => ({ padding: 20 }));

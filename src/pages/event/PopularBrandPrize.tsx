@@ -21,6 +21,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { HomeBrandPrizeListSkeleton } from '../../components/skeletons/HomeBrandPrizeSkeleton';
 import EventCardListSkeleton from '../../components/skeletons/EventCardListSkeleton';
 import AdBanner from 'components/ads/banner';
+import reactQueryUtil from 'utils/reactQueryUtil';
 
 const PopularBrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -107,6 +108,17 @@ const PopularBrandPrize = () => {
         behavior: 'smooth',
       });
   }, [selectedKeywordId, brandPrizeRef, popularKeywords]);
+
+  // 탭 변경 시 infiniteQuery 초기화
+  useEffect(() => {
+    return () => {
+      reactQueryUtil.resetInfiniteQueryPagination([
+        'popularBrandPrizeEvents',
+        selectedKeywordId,
+        timestamp,
+      ]);
+    };
+  }, [selectedKeywordId, timestamp]);
 
   const searchKindsOfEvents = async (pageParam: number) => {
     const searchOptions: Search.SearchOptions = {

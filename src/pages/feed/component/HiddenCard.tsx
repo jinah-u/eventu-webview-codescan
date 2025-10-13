@@ -12,7 +12,6 @@ import useLock from 'hooks/useLock.hook';
 import usePointQuery from 'queries/usePointQuery';
 import { useRewardHiddenCard } from 'queries/useFeedQuery';
 import { useGetAd } from 'queries/useAdQuery';
-import { useAppInfo } from 'hooks/useAppInfo';
 
 interface HiddenCardProps {
   hiddenCard: Feed.HiddenCardItem;
@@ -48,7 +47,7 @@ const HiddenCard = ({
 }: HiddenCardProps) => {
   const msgService = new PostMessageService();
   const { logAnalyticsEvent, showRewardVideo } = usePostMessage(msgService);
-  const appInfo = useAppInfo(msgService);
+  const appInfo = window.AppInfo;
 
   const [point, setPoint] = useState(0);
   const feedBanner = useGetFeedBanner();
@@ -59,6 +58,7 @@ const HiddenCard = ({
   const { mutateAsync: validateCanReceivePoint } = useValidateCanReceivePoint();
   const { mutateAsync: rewardHiddenCard } = useRewardHiddenCard();
   const ad = useGetAd(PLACEMENT_CD.P_201101);
+  const [videoProcessing, setVideoProcessing] = useState(false);
 
   const changeHiddenCardData = (isGetPoint: boolean, point?: number) => {
     const newHiddenCardData = { ...hiddenCardDatas };
@@ -114,6 +114,7 @@ const HiddenCard = ({
           ? adData.placement.adpopcornIosPlacementId
           : adData.placement.adpopcornAosPlacementId;
       showRewardVideo(`${id}`, placementId);
+      setVideoProcessing(true);
     } else {
       openToSnackbar('오늘 적립할 수 있는 포인트를 모두 받았어요');
       changeHiddenCardData(false);
@@ -127,6 +128,7 @@ const HiddenCard = ({
 
       const isPlaybackSucceed = ev.detail && ev.detail.status === 'completed';
       if (isPlaybackSucceed) {
+        // 동영상 재생 성공 시
         rewardHiddenCard()
           .then(response => {
             if (response.code !== '000000') {
@@ -145,8 +147,12 @@ const HiddenCard = ({
           })
           .catch(err => {
             console.error(err);
+          })
+          .finally(() => {
+            setVideoProcessing(false);
           });
       } else {
+        // 동영상 재생 실패 시
         changeHiddenCardData(false);
         openToSnackbar(`잠시 후 다시 시도해주세요`);
       }
@@ -158,6 +164,17 @@ const HiddenCard = ({
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [changeHiddenCardData, feedBanner, id]);
+
+  // 비디오 리워드 지급 전에는 뒤로가기 방지
+  useEffect(() => {
+    const onWannaGoBack = () => {
+      videoProcessing && msgService.postMessage({ type: 'dont-go-back', payload: null });
+    };
+
+    window.addEventListener('wanna-go-back', onWannaGoBack);
+    return () => window.removeEventListener('wanna-go-back', onWannaGoBack);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [videoProcessing]);
 
   return (
     <HiddenCardWrapper>

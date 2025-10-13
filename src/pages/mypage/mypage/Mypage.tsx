@@ -15,6 +15,7 @@ import useWindowOpenNavigate from '../../../hooks/useWindowOpenNavigate.hook';
 import memberStore from '../../../stores/member.store';
 // import imgCoin from 'assets/images/pages/mypage/coin.png';
 import AdBanner from 'components/ads/banner';
+import reactQueryUtil from 'utils/reactQueryUtil';
 
 const Mypage = () => {
   const msgService = new PostMessageService();
@@ -36,6 +37,7 @@ const Mypage = () => {
     new InformationOfMemberClass(0, []),
   );
   const [activeTab, setActiveTab] = useState<number>(0);
+  const [scrollFinished, setScrollFinished] = useState<boolean>(false);
 
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -46,7 +48,12 @@ const Mypage = () => {
     setTimeout(() => {
       element.scrollIntoView({ behavior: 'auto' });
       element.scrollTop = 0;
+      setScrollFinished(true);
     }, 100);
+
+    return () => {
+      setScrollFinished(false);
+    };
   }, [listRef, activeTab]);
 
   useEffect(() => {
@@ -62,6 +69,13 @@ const Mypage = () => {
       );
     }
   }, [uc]);
+
+  useEffect(() => {
+    // 탭 이동 시 infiniteQuery 페이지 초기화
+    return () => {
+      reactQueryUtil.resetInfiniteQueryPagination(['useMyEventInfiniteQuery', activeTab]);
+    };
+  }, [activeTab]);
 
   // 데이터 리프레시: 페이지가 다시 보일 때마다 실행
   useEffect(() => {
@@ -122,6 +136,10 @@ const Mypage = () => {
   const goMemberClass = () => {
     logAnalyticsEvent({ eventName: 'click_membershiptier_page' });
     navigate('/mypage/member-class');
+  };
+
+  const handleClickTab = (tabId: number) => {
+    setActiveTab(tabId);
   };
 
   // const goEventHubPage = () => navigate('/eventHub');
@@ -185,7 +203,7 @@ const Mypage = () => {
         </S.ProfileCard>
         <AdBanner placementCd="201016" style={{ borderRadius: 20, overflow: 'hidden' }} />
       </S.ProfileContainer>
-      <MyEventTabs activeTab={activeTab} setActiveTab={setActiveTab} />
+      {scrollFinished && <MyEventTabs activeTab={activeTab} onTabChange={handleClickTab} />}
     </S.Container>
   );
 };

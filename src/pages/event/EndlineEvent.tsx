@@ -19,6 +19,7 @@ import React from 'react';
 import AdBanner from 'components/ads/banner';
 import { PostMessageService } from '../../services';
 import { usePostMessage } from '../../hooks';
+import reactQueryUtil from 'utils/reactQueryUtil';
 
 const EndlineEventContainer = styled('div')(({ theme }) => ({
   minHeight: '100vh',
@@ -78,6 +79,11 @@ const EndlineEvent = () => {
     });
     !!newTabInfoData && setTabInfo([{ text: '전체', value: 0 }, ...newTabInfoData]);
   }, [applyTypes]);
+
+  // 탭 이동 시 infiniteQuery 페이지 초기화
+  useEffect(() => {
+    reactQueryUtil.resetInfiniteQueryPagination(['endlineEvents', applyTypeId, timestamp]);
+  }, [applyTypeId, timestamp]);
 
   const searchEndlineEvents = async (pageParam: number) => {
     const searchOptions: Search.SearchOptions = {

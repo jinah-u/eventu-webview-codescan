@@ -169,8 +169,9 @@ const EventPage = () => {
               onClick={goApplyType}
             />
             <EventMenu
-              title="이벤트U 모아보기"
-              subTitle="앱 전용 이벤트는 여기서!"
+              title="오직 이벤트U에서만!"
+              subTitle="회원전용 이벤트"
+              subTitleColor={eventUColor.brand50}
               icon={<S.EventBoxIcon />}
               onClick={goEventHub}
             />
