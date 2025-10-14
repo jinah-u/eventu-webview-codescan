@@ -1,6 +1,7 @@
 import Api from './api';
 
 import { Pagination, Banner } from 'types';
+import { EVENT_HUB_TYPE } from '../constants/eventHub';
 
 class MemberService extends Api {
   constructor() {
@@ -13,9 +14,14 @@ class MemberService extends Api {
     );
   };
 
-  getBannerSession = (bannerTypeCd: string, page: number = 1, perPage: number = 20) => {
+  getBannerSession = (
+    bannerTypeCd: string,
+    eventHubTypeId: number = EVENT_HUB_TYPE.INPROGRESS,
+    page: number = 1,
+    perPage: number = 20,
+  ) => {
     return this.get<Pagination.Page<Banner.Common>>(
-      `/v1/banners/${bannerTypeCd}?page=${page}&perPage=${perPage}`,
+      `/v1/banners/${bannerTypeCd}?type=${eventHubTypeId}&page=${page}&perPage=${perPage}`,
     );
   };
 

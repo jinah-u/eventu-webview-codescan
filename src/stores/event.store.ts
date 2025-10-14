@@ -6,6 +6,7 @@ import { devtools, persist } from 'zustand/middleware';
 export interface EventState {
   // constant
   announcementTypes: Event.AnnouncementType[];
+  eventHubTypes: Event.EventHubType[];
   // load from server
   applyTypes: Event.ApplyType[];
   applyPlatforms: Event.ApplyPlatform[];
@@ -33,6 +34,20 @@ const eventStore = create<EventState & EventAction>()(
           {
             label: '개별 발표',
             value: 2,
+            displayOrder: 1,
+            displayYn: 'Y',
+          },
+        ],
+        eventHubTypes: [
+          {
+            label: '진행 중인 이벤트',
+            value: 0,
+            displayOrder: 0,
+            displayYn: 'Y',
+          },
+          {
+            label: '종료된 이벤트',
+            value: 1,
             displayOrder: 1,
             displayYn: 'Y',
           },
