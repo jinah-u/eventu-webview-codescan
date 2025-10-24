@@ -7,4 +7,4 @@ export const PAGE_URL = '/promotion/timeAttack/2509';
 /**
  * 데이터 관련
  */
-export const WEEKLY_RELAY_EVENT_ID = 16800;
+export const WEEKLY_RELAY_EVENT_ID = 21628;
