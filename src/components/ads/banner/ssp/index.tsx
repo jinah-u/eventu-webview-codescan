@@ -61,9 +61,9 @@ const SspBanner = ({ placement, sspVariant, style }: SspBannerProps) => {
   const renderCustomBanner = () => {
     switch (sspVariant) {
       case 'nameTag':
-        return <S.NameTag {...adResult.adData} onClick={handleBannerClick} style={style} />;
+        return <S.NameTag {...adResult.adData} style={style} />;
       case 'banner':
-        return <S.Banner {...adResult.adData} onClick={handleBannerClick} style={style} />;
+        return <S.Banner {...adResult.adData} style={style} />;
     }
   };
 
