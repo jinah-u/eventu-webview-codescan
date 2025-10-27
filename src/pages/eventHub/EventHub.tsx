@@ -1,7 +1,7 @@
 import * as S from './EventHub.style';
 import { useGetBannerInfinte } from '../../queries/useBannerrQuery';
 import BaseBanner from '../../components/banners/BaseBanner';
-import { InfiniteScroll } from '../../components';
+import { EventUTypography, InfiniteScroll } from '../../components';
 import { useCheckSessionM } from '../../queries/useMemberQuery';
 import { useEffect, useRef, useState } from 'react';
 import ListTabs from '../../components/lists/ListTabs';
@@ -31,7 +31,18 @@ const EventHubPage = () => {
   const webNavigate = useNavigate();
   const { mutateAsync: checkSession } = useCheckSessionM();
   const [isLogin, setIsLogin] = useState(false);
-  const bannerResult = useGetBannerInfinte('201013', eventHubTypeId, isLogin, isLogin);
+  const bannerResult = useGetBannerInfinte(
+    '201013',
+    eventHubTypeId === EVENT_HUB_TYPE.TOTAL ? EVENT_HUB_TYPE.INPROGRESS : eventHubTypeId,
+    isLogin,
+    isLogin,
+  );
+  const expiredBannerResult = useGetBannerInfinte(
+    '201013',
+    EVENT_HUB_TYPE.EXPIRED,
+    isLogin,
+    isLogin && eventHubTypeId === EVENT_HUB_TYPE.TOTAL,
+  );
 
   const [tabInfo, setTabInfo] = useState<Search.TabInfoItem[]>([]);
 
@@ -63,13 +74,12 @@ const EventHubPage = () => {
     checkSession().then(() => setIsLogin(true));
   }, [checkSession]);
 
-  const renderBanners = () =>
-    bannerResult.data.pages.map(page =>
+  const renderBanners = (banner: typeof bannerResult) =>
+    banner.data.pages.map(page =>
       page.result.list.map(banner => (
         <S.BannerWrapper key={banner.bannerId}>
           <BaseBanner
             ratio={BANNER_STYLES.bannerRatio}
-            isOverlay={eventHubTypeId === EVENT_HUB_TYPE.EXPIRED}
             style={BANNER_STYLES.container}
             bannerInfo={[{ ...banner }]}
           />
@@ -91,24 +101,47 @@ const EventHubPage = () => {
         tabInfo={tabInfo}
         onClick={handleClickTab}
         tabsWrapperStyle={{ backgroundColor: theme.palette.white.main }}
-        tabBtnStyle={{
-          fontSize: theme.typography.body1.fontSize,
-          fontWeight: theme.typography.body1.fontWeight,
-          fontFamily: theme.typography.body1.fontFamily,
-        }}
       />
-      <InfiniteScroll useInfiniteQueryResult={bannerResult}>
-        <EventListWrap>
+      <EventListWrap>
+        {eventHubTypeId === EVENT_HUB_TYPE.TOTAL && (
+          <EventUTypography
+            typographyKey="subHeadingB"
+            colorKey="black90"
+            style={{ lineHeight: '32px', marginBottom: '12px' }}>
+            진행 중인 이벤트
+          </EventUTypography>
+        )}
+        <InfiniteScroll useInfiniteQueryResult={bannerResult}>
           {bannerResult.isLoading ? (
             <></>
           ) : bannerResult.data?.pages.length > 0 &&
             bannerResult.data?.pages[0].result?.pagination.total > 0 ? (
-            renderBanners()
+            renderBanners(bannerResult)
           ) : (
             renderEmptyState()
           )}
+        </InfiniteScroll>
+      </EventListWrap>
+      {eventHubTypeId === EVENT_HUB_TYPE.TOTAL && (
+        <EventListWrap>
+          <EventUTypography
+            typographyKey="subHeadingB"
+            colorKey="black90"
+            style={{ lineHeight: '32px', marginBottom: '12px' }}>
+            종료된 이벤트
+          </EventUTypography>
+          <InfiniteScroll useInfiniteQueryResult={expiredBannerResult}>
+            {expiredBannerResult.isLoading ? (
+              <></>
+            ) : expiredBannerResult.data?.pages.length > 0 &&
+              expiredBannerResult.data?.pages[0].result?.pagination.total > 0 ? (
+              renderBanners(expiredBannerResult)
+            ) : (
+              renderEmptyState()
+            )}
+          </InfiniteScroll>
         </EventListWrap>
-      </InfiniteScroll>
+      )}
     </S.PageContainer>
   );
 };

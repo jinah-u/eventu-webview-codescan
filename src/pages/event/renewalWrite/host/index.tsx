@@ -64,14 +64,12 @@ const EventBoxWrapper = styled(Box)({
 // );
 
 const SearchResultContainer = styled(Box)({
-  backgroundColor: eventUColor.brand5,
   width: '100%',
   height: 'calc(100% - 300px)',
   flexGrow: 1,
   overflowY: 'auto',
   zIndex: 1,
   position: 'absolute',
-  top: '230px',
 });
 
 const HostSearchContainer = styled(Box)({
@@ -79,7 +77,9 @@ const HostSearchContainer = styled(Box)({
   justifyContent: 'space-between',
   alignItems: 'center',
   gap: '10px',
-  margin: '0 20px',
+  padding: '0 20px',
+
+  backgroundColor: eventUColor.white,
 });
 
 const HostInput = styled(EventUInput)({
@@ -90,7 +90,7 @@ const SearchTitleContainer = styled(Box)({
   display: 'flex',
   flexDirection: 'column',
   gap: '4px',
-  padding: '33px 20px 20px',
+  padding: '20px 20px 20px',
 });
 
 const SearchResultTextContainer = styled(Box)<{ hasData?: boolean }>(props => ({
@@ -239,19 +239,28 @@ const EventWriteHost = () => {
       );
     } else if (hasData) {
       return (
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px',
+            flexWrap: 'wrap',
+            lineHeight: '1.43',
+          }}>
           <EventUTypography typographyKey="body2B" colorKey="black60">
             [{searchText}]
           </EventUTypography>
-          <EventUTypography typographyKey="body2" colorKey="black40">
-            이벤트가
-          </EventUTypography>
-          <EventUTypography typographyKey="body2B" colorKey="black60">
-            {eventList.data?.pages?.[0]?.pagination.total}건
-          </EventUTypography>
-          <EventUTypography typographyKey="body2" colorKey="black40">
-            진행중이에요
-          </EventUTypography>
+          <Box sx={{ display: 'flex', gap: '4px' }}>
+            <EventUTypography typographyKey="body2" colorKey="black40">
+              이벤트가
+            </EventUTypography>
+            <EventUTypography typographyKey="body2B" colorKey="black60">
+              {eventList.data?.pages?.[0]?.pagination.total}건
+            </EventUTypography>
+            <EventUTypography typographyKey="body2" colorKey="black40">
+              진행중이에요
+            </EventUTypography>
+          </Box>
         </Box>
       );
     }
@@ -262,9 +271,18 @@ const EventWriteHost = () => {
 
   const isButtonDisabled = !searchPerformed || eventList.isLoading;
 
+  const BottomContainer = ({
+    children,
+    hasData,
+  }: {
+    children: React.ReactNode;
+    hasData: boolean;
+  }) => hasData && <Box>{children}</Box>;
+
   return (
-    <PageContainer style={{ minHeight: '100dvh' }}>
-      <TitleContainer>
+    <PageContainer
+      style={{ minHeight: '100dvh', ...(hasData && { backgroundColor: eventUColor.brand5 }) }}>
+      <TitleContainer style={{ backgroundColor: eventUColor.white }}>
         <ChipTextWrap>
           <img src={selectedPlatform?.colorIconUrl} alt="" style={{ width: '24px' }} />
           <EventUTypography typographyKey="subHeadingB" colorKey="brand50">
@@ -310,7 +328,7 @@ const EventWriteHost = () => {
           {renderSearchResultText()}
         </SearchResultTextContainer>
       )}
-      {hasData && (
+      <BottomContainer hasData={hasData}>
         <SearchResultContainer>
           <SearchTitleContainer>
             <EventUTypography typographyKey="body1B" colorKey="brand70">
@@ -340,7 +358,7 @@ const EventWriteHost = () => {
             )}
           </StyledInfinityScroll>
         </SearchResultContainer>
-      )}
+      </BottomContainer>
 
       <FooterContainer>
         <EventUBtn

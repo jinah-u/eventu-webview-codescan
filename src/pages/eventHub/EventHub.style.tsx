@@ -6,7 +6,7 @@ export const PageContainer = styled('div')({
 });
 
 export const EventListWrap = styled('div')({
-  padding: '20px 20px 40px',
+  padding: '20px 20px 0px',
 });
 
 export const BannerWrapper = styled('div')({

@@ -1,4 +1,5 @@
 export const EVENT_HUB_TYPE = {
-  INPROGRESS: 0,
-  EXPIRED: 1,
+  TOTAL: 0,
+  INPROGRESS: 1,
+  EXPIRED: 2,
 } as const;

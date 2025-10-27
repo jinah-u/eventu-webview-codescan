@@ -7,13 +7,14 @@ import { useParams } from 'react-router-dom';
 import { RadioGroup, styled } from '@mui/material';
 import { eventUColor } from 'constants/colors';
 import { EventUBtn, EventUInput, EventURadio } from 'components';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { Member } from 'types';
-import { useEffect } from 'react';
+import { useRef, useState } from 'react';
 import { PostMessageService } from 'services';
 import { useModal } from 'hooks';
 import { FixedBottomContainer } from 'components/containers/FixedContainer';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import { Lifter } from '../../write/Detail.style';
 // import {snackbarStore} from "../../../../stores";
 
 const Container = styled('div')`
@@ -64,6 +65,7 @@ const Footer = styled(FixedBottomContainer)`
 `;
 
 const AuthorReport = () => {
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState<boolean>(false);
   const messageService = new PostMessageService();
   const params = useParams();
   const navigate = useCustomNavigate();
@@ -74,12 +76,9 @@ const AuthorReport = () => {
   const report = useReportMember();
   // const { openToSnackbar } = snackbarStore();
   const {
-    register,
     handleSubmit,
+    control,
     formState: { isValid },
-    setValue,
-    watch,
-    trigger,
   } = useForm<Member.Report>({
     mode: 'onChange',
     defaultValues: {
@@ -88,9 +87,11 @@ const AuthorReport = () => {
     },
   });
 
-  const selectedId = watch('selectionId');
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const onSubmit = async (data: Member.Report) => {
+    if (inputRef.current) inputRef.current.blur(); //submit 이후에 키패드가 열려있다면 키패드 비활성화
+
     let confirm = false;
     if (messageService.isWebView) {
       confirm =
@@ -155,10 +156,6 @@ const AuthorReport = () => {
     }
   };
 
-  useEffect(() => {
-    setValue('inputContent', '');
-  }, [selectedId]);
-
   return (
     <Container>
       <Header>
@@ -168,45 +165,78 @@ const AuthorReport = () => {
         </SubTitle>
       </Header>
       <form onSubmit={handleSubmit(onSubmit)}>
-        <input type="hidden" {...register('reportMemberId')} />
-        <input
-          type="hidden"
-          {...register('selectionId', {
+        <Controller
+          name="reportMemberId"
+          control={control}
+          render={({ field }) => <input type="hidden" {...field} />}
+        />
+        <Controller
+          name="selectionId"
+          control={control}
+          rules={{
             required: {
               value: true,
               message: '신고 사유를 선택해주세요.',
             },
-          })}
-        />
-        <SelectionsWrapper
-          onChange={(_, value) => {
-            setValue('selectionId', Number(value));
-            trigger('selectionId');
-          }}>
-          {selections?.result.list.map(item => (
+          }}
+          render={({ field }) => (
             <>
-              <EventURadio
-                key={item.selectionId}
-                label={item.selectionDesc}
-                value={item.selectionId}
-              />
-              {item.inputYn === 'Y' && Number(item.selectionId) === selectedId && (
-                <EventUInput
-                  {...register('inputContent', {
-                    required: {
-                      value: true,
-                      message: '신고 사유를 입력하세요',
-                    },
-                  })}
-                  key={`input-text-${item.selectionId}`}
-                  placeholder="신고 사유를 입력하세요"
-                  maxLength={30}
-                  style={{ width: '100%' }}
-                />
-              )}
+              <input type="hidden" {...field} />
+              <SelectionsWrapper
+                onChange={(_, value) => {
+                  field.onChange(Number(value));
+                }}>
+                {selections?.result.list.map(item => (
+                  <>
+                    <EventURadio
+                      key={item.selectionId}
+                      label={item.selectionDesc}
+                      value={item.selectionId}
+                    />
+                    {item.inputYn === 'Y' && Number(item.selectionId) === field.value && (
+                      <Controller
+                        name="inputContent"
+                        control={control}
+                        rules={{
+                          required: {
+                            value: true,
+                            message: '신고 사유를 입력하세요',
+                          },
+                        }}
+                        render={({ field }) => (
+                          <EventUInput
+                            {...field}
+                            ref={inputRef}
+                            key={`input-text-${item.selectionId}`}
+                            placeholder="신고 사유를 입력하세요"
+                            maxLength={30}
+                            style={{ width: '100%' }}
+                            onFocus={() => {
+                              setIsKeyboardVisible(true);
+                              setTimeout(() => {
+                                inputRef.current?.scrollIntoView({
+                                  behavior: 'smooth',
+                                  block: 'center',
+                                });
+                              }, 300);
+                            }}
+                            onBlur={() => {
+                              setIsKeyboardVisible(false);
+                            }}
+                          />
+                        )}
+                      />
+                    )}
+                  </>
+                ))}
+              </SelectionsWrapper>
             </>
-          ))}
-        </SelectionsWrapper>
+          )}
+        />
+
+        <Lifter
+          extraHeight={messageService.platform.os === 'android' && isKeyboardVisible ? 150 : 0}
+        />
         <Footer>
           <EventUBtn buttontype="primaryFilled" type="submit" fullWidth disabled={!isValid}>
             신고하기

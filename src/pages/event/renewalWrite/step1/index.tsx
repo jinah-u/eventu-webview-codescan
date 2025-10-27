@@ -364,7 +364,7 @@ const EventWriteStep1 = () => {
                   placeholder="이벤트 URL 주소"
                   value={value || ''}
                   ref={eventApplyUrlInputRef}
-                  inputMode="email"
+                  inputMode="url"
                   onChange={ev => {
                     let val = ev.target.value;
                     val = parserUtils.trimSpaces(val);

@@ -40,15 +40,21 @@ const eventStore = create<EventState & EventAction>()(
         ],
         eventHubTypes: [
           {
-            label: '진행 중인 이벤트',
+            label: '전체',
             value: 0,
             displayOrder: 0,
             displayYn: 'Y',
           },
           {
-            label: '종료된 이벤트',
+            label: '진행 중인 이벤트',
             value: 1,
             displayOrder: 1,
+            displayYn: 'Y',
+          },
+          {
+            label: '종료된 이벤트',
+            value: 2,
+            displayOrder: 2,
             displayYn: 'Y',
           },
         ],
