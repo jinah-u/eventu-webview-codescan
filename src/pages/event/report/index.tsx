@@ -38,6 +38,10 @@ const EventReportPage = () => {
   const [canSubmit, setCanSubmit] = useState<boolean>(false);
   const [isKeyboardVisible, setIsKeyboardVisible] = useState<boolean>(false);
 
+  /** * 소프트 키보드 활성화 시 인풋 요소 가려짐을 방지하기 위한 최소 여백 높이
+   * (대부분의 모바일 키보드 높이는 뷰포트의 1/3~1/2 사이이며, Lifter 기본 높이 84px를 보정함) */
+  const lifterHeight = window.innerHeight / 3;
+
   const { mutateAsync: registerReport } = useEventQuery.useRegisterEventReportQuery();
 
   const onFormValid = async (submitValues: Event.Report.FormValues) => {
@@ -70,6 +74,17 @@ const EventReportPage = () => {
 
     setCanSubmit(condition);
   }, [formValues, selections]);
+
+  useEffect(() => {
+    if (isKeyboardVisible) {
+      setTimeout(() => {
+        inputRef.current.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
+      }, 300);
+    }
+  }, [isKeyboardVisible]);
 
   return (
     <Container.Page>
@@ -115,15 +130,7 @@ const EventReportPage = () => {
                                 placeholder="신고 사유를 입력하세요"
                                 maxLength={30}
                                 style={{ width: '100%', marginTop: 16 }}
-                                onFocus={() => {
-                                  setIsKeyboardVisible(true);
-                                  setTimeout(() => {
-                                    inputRef.current?.scrollIntoView({
-                                      behavior: 'smooth',
-                                      block: 'center',
-                                    });
-                                  }, 300);
-                                }}
+                                onFocus={() => setIsKeyboardVisible(true)}
                                 onBlur={() => {
                                   setIsKeyboardVisible(false);
                                 }}
@@ -139,7 +146,9 @@ const EventReportPage = () => {
             />
           </Container.Board>
         </Container.Content>
-        <Lifter extraHeight={service.platform.os === 'android' && isKeyboardVisible ? 200 : 0} />
+        {service.platform.os === 'android' && (
+          <Lifter extraHeight={isKeyboardVisible ? lifterHeight : 0} />
+        )}
         <Container.Footer>
           <EventUBtn buttontype="primaryFilled" disabled={!canSubmit} type="submit" fullWidth>
             신고하기

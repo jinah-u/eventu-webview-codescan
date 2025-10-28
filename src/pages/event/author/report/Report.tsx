@@ -9,7 +9,7 @@ import { eventUColor } from 'constants/colors';
 import { EventUBtn, EventUInput, EventURadio } from 'components';
 import { Controller, useForm } from 'react-hook-form';
 import { Member } from 'types';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PostMessageService } from 'services';
 import { useModal } from 'hooks';
 import { FixedBottomContainer } from 'components/containers/FixedContainer';
@@ -71,6 +71,11 @@ const AuthorReport = () => {
   const navigate = useCustomNavigate();
   const { openConfirm, openAlert } = useModal(messageService);
   const memberId = Number(params.memberId);
+
+  /** * 소프트 키보드 활성화 시 인풋 요소 가려짐을 방지하기 위한 최소 여백 높이
+   * (대부분의 모바일 키보드 높이는 뷰포트의 1/3~1/2 사이이며, Lifter 기본 높이 84px를 보정함) */
+  const lifterHeight = window.innerHeight / 3;
+
   const { data } = useGetMemberProfile(memberId);
   const { data: selections } = useGetReportSelections();
   const report = useReportMember();
@@ -156,6 +161,17 @@ const AuthorReport = () => {
     }
   };
 
+  useEffect(() => {
+    if (isKeyboardVisible) {
+      setTimeout(() => {
+        inputRef.current.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
+      }, 300);
+    }
+  }, [isKeyboardVisible]);
+
   return (
     <Container>
       <Header>
@@ -211,15 +227,7 @@ const AuthorReport = () => {
                             placeholder="신고 사유를 입력하세요"
                             maxLength={30}
                             style={{ width: '100%' }}
-                            onFocus={() => {
-                              setIsKeyboardVisible(true);
-                              setTimeout(() => {
-                                inputRef.current?.scrollIntoView({
-                                  behavior: 'smooth',
-                                  block: 'center',
-                                });
-                              }, 300);
-                            }}
+                            onFocus={() => setIsKeyboardVisible(true)}
                             onBlur={() => {
                               setIsKeyboardVisible(false);
                             }}
@@ -233,10 +241,9 @@ const AuthorReport = () => {
             </>
           )}
         />
-
-        <Lifter
-          extraHeight={messageService.platform.os === 'android' && isKeyboardVisible ? 150 : 0}
-        />
+        {messageService.platform.os === 'android' && (
+          <Lifter extraHeight={isKeyboardVisible ? lifterHeight : 0} />
+        )}
         <Footer>
           <EventUBtn buttontype="primaryFilled" type="submit" fullWidth disabled={!isValid}>
             신고하기
