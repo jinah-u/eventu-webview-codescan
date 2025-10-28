@@ -12,12 +12,13 @@ import {
   useGetDrawingWiningUnconfirmed,
 } from 'queries/useDrawingQuery';
 import usePointQuery from 'queries/usePointQuery';
-import { Drawing as DrawingType } from 'types';
+import { Drawing as DrawingType, Modal } from 'types';
 import { PostMessageService } from 'services';
 import { useModal, usePostMessage } from 'hooks';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { snackbarStore } from 'stores';
 import { onlineManager } from '@tanstack/react-query';
+import useMissionQuery from '../../../queries/useMissionQuery';
 
 const Container = styled('div')`
   background-color: ${eventUColor.black2};
@@ -82,32 +83,74 @@ const Drawing = () => {
   const postMessageService = new PostMessageService();
   const { logAnalyticsEvent } = usePostMessage(postMessageService);
   const { openToSnackbar } = snackbarStore();
-  const { openAlert } = useModal(postMessageService);
+  const { openAlert, openConfirm } = useModal(postMessageService);
   const navigate = useCustomNavigate();
-  const { data, refetch: refetchGetDrawing } = useGetDrawing();
+  const { useGetInformationOfMission } = useMissionQuery();
+  const { useGetCurrentHavePoint } = usePointQuery();
+  const { data: drawingList, refetch: refetchGetDrawing } = useGetDrawing();
   const { data: isUnconfirmed } = useGetDrawingWiningUnconfirmed();
+  const { refetch: refetchMissionList } = useGetInformationOfMission(dayjs().unix());
+  const { data: myPoint, refetch: refetchHavePoint } = useGetCurrentHavePoint();
   const apply = useApplyDrawing();
   const checkStock = useDrawingCheckStock();
-  const { useGetCurrentHavePoint } = usePointQuery();
-  const { data: myPoint, refetch: refetchHavePoint } = useGetCurrentHavePoint();
+
+  const handlePointPopup = async (title: string, description: string) => {
+    const confirmProperty: Modal.AlertModalData = {
+      title: [{ content: title }],
+      description: [{ content: description }],
+      btns: [
+        { title: '나중에', btnType: 'primaryOutline' },
+        { title: '포인트 적립', btnType: 'primaryFilled' },
+      ],
+    };
+
+    refetchMissionList().then(async value => {
+      const { feed, video, event, attendance } = value.data.result;
+      /*오늘의 미션 포인트 수령 여부*/
+      const _isMissionComplete: boolean =
+        attendance.rewardReceived &&
+        event.rewardReceived &&
+        feed.rewardReceived &&
+        video.rewardReceived;
+
+      let confirm: boolean;
+      postMessageService.isWebView
+        ? (confirm = (await openConfirm(confirmProperty)) === 'pressConfirm')
+        : (confirm = window.confirm(title));
+
+      /*오늘의 미션 완료 여부 페이지 이동=> Y: 혜택, N:오늘의 미션*/
+      if (confirm) navigate(_isMissionComplete ? '/benefit' : '/benefit/today-of-mission');
+      else return;
+    });
+  };
+
+  const applyCompleteListener = useCallback((e: Event) => {
+    if (e.type === 'open-point-card-complete') {
+      const applyMinimumPoint = 50;
+      refetchHavePoint().then(({ data: _p }) => {
+        if (_p.result.point < applyMinimumPoint) {
+          return handlePointPopup('잔여 포인트가 얼마 남지 않았어요', '포인트 적립하러 가볼까요?');
+        }
+      });
+    }
+  }, []);
 
   const applyDrawing = (drawingId: number, quantity: number) => {
+    const _messageType = 'open-point-card-complete';
+    window.eventTarget.removeEventListener(_messageType, applyCompleteListener);
+
     if (!onlineManager.isOnline()) return;
     apply
-      .mutateAsync({
-        drawingId: drawingId,
-        applyQuantity: quantity,
-      })
+      .mutateAsync({ drawingId: drawingId, applyQuantity: quantity })
       .then(response => {
         if (response.code === '000000') {
-          postMessageService.postMessage({
-            type: 'open-point-card-complete',
-            payload: {},
-          });
+          postMessageService.postMessage({ type: _messageType, payload: {} });
           logAnalyticsEvent({
             eventName: 'complete_exchange_gift',
             params: { gift_id: drawingId },
           });
+
+          window.eventTarget.addEventListener(_messageType, applyCompleteListener, { once: true });
         } else {
           openToSnackbar(response.messages.join('\n'));
         }
@@ -127,7 +170,7 @@ const Drawing = () => {
     applyDrawing(drawingId, quantity);
   }, []);
 
-  const openPointBottomSheet = (item: DrawingType.Response) => {
+  const openPointBottomSheet = async (item: DrawingType.Response) => {
     window.eventTarget.removeEventListener('open-point-card', applyListener);
 
     if (!onlineManager.isOnline()) return;
@@ -136,9 +179,9 @@ const Drawing = () => {
       return;
     }
 
+    /*응모 포인트 부족 Confirm*/
     if (item.applyPoint > myPoint.result.point) {
-      openToSnackbar('보유 포인트가 부족해요');
-      return;
+      return handlePointPopup('응모 가능한 포인트가 부족해요!', '포인트 적립하러 가볼까요?');
     }
 
     // 수량 확인
@@ -152,12 +195,9 @@ const Drawing = () => {
           openToSnackbar(response.messages.join('\n'));
           return;
         }
-
         postMessageService.postMessage({
           type: 'open-point-card',
-          payload: {
-            drawingId: item.drawingId,
-          },
+          payload: { drawingId: item.drawingId },
         });
 
         window.eventTarget.addEventListener('open-point-card', applyListener, { once: true });
@@ -177,15 +217,11 @@ const Drawing = () => {
             await openAlert({
               title: [{ content: '행운경품 당첨!' }],
               description: [
-                {
-                  content: '행운경품 당첨 소식이 있습니다.\n' + '어떤 경품인지 확인해볼까요?',
-                },
+                { content: '행운경품 당첨 소식이 있습니다.\n' + '어떤 경품인지 확인해볼까요?' },
               ],
               btns: [{ title: '확인', btnType: 'primaryFilled' }],
             });
-          } else {
-            alert('행운경품 당첨!');
-          }
+          } else alert('행운경품 당첨!');
 
           navigate('/benefit/drawing/winning');
         }
@@ -195,8 +231,8 @@ const Drawing = () => {
 
   useEffect(() => {
     let timeoutId: ReturnType<typeof setTimeout>;
-    if (data?.result.pagination.total > 0) {
-      const item = data?.result.list.reduce((minItem, currentItem) => {
+    if (drawingList?.result.pagination.total > 0) {
+      const item = drawingList?.result.list.reduce((minItem, currentItem) => {
         return currentItem.endDtm < minItem.endDtm ? currentItem : minItem;
       });
 
@@ -214,7 +250,7 @@ const Drawing = () => {
     return () => {
       timeoutId && clearTimeout(timeoutId);
     };
-  }, [data?.result]);
+  }, [drawingList?.result]);
 
   return (
     <>
@@ -235,7 +271,7 @@ const Drawing = () => {
           <MyPointCnt>{(myPoint?.result.point || 0).toLocaleString()}p</MyPointCnt>
         </MyPointWrapper>
         <List>
-          {data?.result.list.map(item => (
+          {drawingList?.result.list.map(item => (
             <PointItem>
               <PointCard
                 title={item.drawingNm}
@@ -284,11 +320,11 @@ const Drawing = () => {
             <>당첨자 선정은 추첨 방식으로 공정히 진행됩니다.</>,
             <>
               추첨 및 당첨자 안내는 마감일 기준 7일 이내에 당첨이력 조회 페이지를 통해 확인
-              가능하며, 미당첨일 시 당첨이력 조회 페이지에 노출되지 않습니다.
+              가능하며, 미당첨일 시 당첨이력 조회 페이지에 노출되지 않습니다.
             </>,
             <>
               당첨 상품이 5만 원을 초과하는 경우, 제세공과금(22%)은 당첨자 본인이 부담합니다.
-              <br />- 미성년자 당첨의 경우 법정 대리인 명의로만  제세공과금 납부가 가능합니다
+              <br />- 미성년자 당첨의 경우 법정 대리인 명의로만 제세공과금 납부가 가능합니다
             </>,
             <>
               제세공과금 납부 및 상품수령 관련 안내를 위해 응모 시 기입된 휴대폰 정보로

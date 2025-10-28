@@ -68,7 +68,7 @@ const dateTimeUtils: DateTimeUtils = {
     if (typeof date === 'string') date = dayjs(date);
     else if (typeof date === 'number') date = dayjs.unix(date);
 
-    return date.format('YYYY-MM-DD');
+    return date.format('YY/MM/DD');
   },
   HHMMSS(date: Dayjs | string | number) {
     if (typeof date === 'string') date = dayjs(date);

@@ -15,6 +15,7 @@ import { dateTimeUtils } from 'utils';
 const ParticleWrapper = styled('div')`
   position: absolute;
   top: 0;
+  left: 0;
   z-index: 10;
 `;
 
@@ -34,7 +35,7 @@ const ButtonWrapper = styled('div')`
 
 const WinningContainer = styled(Container)`
   position: relative;
-  height: 100vh;
+  height: calc(100vh + 73px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -51,6 +52,7 @@ const WinningWrapper = styled('div')`
 
 const WinningHeaderImg = styled('img')`
   width: 320px;
+  margin-top: 20px;
 `;
 
 const WinningHeaderTextWrapper = styled('div')`
@@ -92,6 +94,11 @@ const DetailWrapper = styled('div')`
 `;
 
 const InfoTextWrapper = styled('div')`
+  display: flex;
+  flex-direction: column;
+`;
+
+const InfoText = styled('span')`
   color: ${eventUColor.black90};
   font-family: 'Noto Sans KR';
   font-size: 12px;
@@ -100,7 +107,7 @@ const InfoTextWrapper = styled('div')`
   line-height: 18px;
 `;
 
-const WarningTextWrapper = styled(InfoTextWrapper)`
+const WarningText = styled(InfoText)`
   color: ${eventUColor.red50};
 `;
 
@@ -119,7 +126,6 @@ const WinningDetail = () => {
 
   const handleImageDown = async () => {
     fileDown(data?.result.barcodeImgUrl ?? '').then(response => {
-      console.warn(response);
       if (response.payload.isSuccess) {
         openToSnackbar('쿠폰 이미지가 저장되었어요');
       } else {
@@ -128,6 +134,15 @@ const WinningDetail = () => {
     });
   };
 
+  const startDt = dateTimeUtils.slashYYMMDD(data?.result.validStartDt ?? '');
+  const endDt = dateTimeUtils.slashYYMMDD(data?.result.validEndDt ?? '');
+
+  const couponInfo: { label: string; value: string }[] = [
+    { label: '교환처', value: data?.result.brandNm },
+    { label: '상품명', value: data?.result.productNm },
+    { label: '유효기간', value: `${startDt} ~ ${endDt}` },
+  ];
+
   return (
     <WinningContainer>
       <WinningWrapper>
@@ -135,21 +150,13 @@ const WinningDetail = () => {
           <Lottie animationData={particleLottie} loop={false} start={startAnimation} />
         </ParticleWrapper>
         <WinningHeaderImg src={winningHeaderImage} />
-        <WinningHeaderTextWrapper>행운경품 당첨을 축하드려요!</WinningHeaderTextWrapper>
+        <WinningHeaderTextWrapper children="행운경품 당첨을 축하드려요!" />
         <CouponImgWrapper src={data?.result.barcodeImgUrl} />
         <DetailWrapper>
           <InfoTextWrapper>
-            상품명: {data?.result.productNm} <br />
-            유효기간:{' '}
-            {data?.result.validStartDt &&
-              data?.result.validEndDt &&
-              `${dateTimeUtils.slashYYMMDD(data.result.validStartDt)} ~ ${dateTimeUtils.slashYYMMDD(data.result.validEndDt)}`}
+            {couponInfo?.map(_c => <InfoText children={`${_c.label} : ${_c.value}`} />)}
           </InfoTextWrapper>
-          <WarningTextWrapper>
-            본 쿠폰은 프로모션(B2B) 발송상품으로
-            <br />
-            유효기간 연장 및 환불 대상이 아닙니다.
-          </WarningTextWrapper>
+          <WarningText children="*본 쿠폰은 프로모션(B2B) 발송상품으로 유효기간 연장 및 환불 대상이 아닙니다." />
         </DetailWrapper>
       </WinningWrapper>
       <ButtonWrapper>

@@ -5,7 +5,7 @@ const HavePoint = () => {
   const { data } = useGetCurrentHavePoint();
   return (
     <S.HavePointBox>
-      <S.HavePointLabel>보유 포인트</S.HavePointLabel>
+      <S.HavePointLabel>보유포인트</S.HavePointLabel>
       <S.HavePointValue>
         {data && data.result.point ? data.result.point.toLocaleString() : 0}p
       </S.HavePointValue>
