@@ -268,8 +268,9 @@ const Drawing = () => {
         </MyPointWrapper>
         <List>
           {drawingList?.result.list.map(item => (
-            <PointItem>
+            <PointItem key={item.drawingId}>
               <PointCard
+                key={item.drawingId}
                 title={item.drawingNm}
                 nesesaryPoint={item.applyPoint}
                 numberOfApplied={item.totalApplyQuantity}
