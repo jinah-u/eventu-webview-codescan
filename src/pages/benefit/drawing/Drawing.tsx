@@ -105,21 +105,17 @@ const Drawing = () => {
     };
 
     refetchMissionList().then(async value => {
-      const { feed, video, event, attendance } = value.data.result;
+      const { todayOfMission, todayOfMission2X } = value.data.result;
       /*오늘의 미션 포인트 수령 여부*/
       const _isMissionComplete: boolean =
-        attendance.rewardReceived &&
-        event.rewardReceived &&
-        feed.rewardReceived &&
-        video.rewardReceived;
+        todayOfMission.rewardReceived || todayOfMission2X.rewardReceived;
 
       let confirm: boolean;
       postMessageService.isWebView
         ? (confirm = (await openConfirm(confirmProperty)) === 'pressConfirm')
         : (confirm = window.confirm(title));
-
       /*오늘의 미션 완료 여부 페이지 이동=> Y: 혜택, N:오늘의 미션*/
-      if (confirm) navigate(_isMissionComplete ? '/benefit' : '/benefit/today-of-mission');
+      if (confirm) window.open(_isMissionComplete ? '/benefit' : '/benefit/today-of-mission');
       else return;
     });
   };
