@@ -28,7 +28,7 @@ const AdBanner = ({ placementCd, sspVariant = 'banner', style }: AdProps) => {
   }
 
   if (adData.banner) {
-    return <InternalBanner banner={adData.banner} style={style} />;
+    return <InternalBanner placementCd={placementCd} banner={adData.banner} style={style} />;
   }
 
   return null;

@@ -13,6 +13,7 @@ const Image = styled('img')(() => ({
 }));
 
 interface InternalBannerProps {
+  placementCd: Ad.PlacementCd;
   banner: Ad.Response['banner'];
   style?: React.CSSProperties;
 }
@@ -20,10 +21,11 @@ interface InternalBannerProps {
 const msgService = new PostMessageService();
 
 const InternalBanner = ({
+  placementCd,
   banner: { bannerId, bannerImgUrl, linkUrl },
   style,
 }: InternalBannerProps) => {
-  const { logAdEvent, externalBrowser } = usePostMessage(msgService);
+  const { logAdEvent, externalBrowser, logAnalyticsEvent } = usePostMessage(msgService);
   const { openNavigate } = useWindowOpenNavigate();
   const isExist = bannerId && bannerImgUrl && linkUrl;
 
@@ -34,6 +36,10 @@ const InternalBanner = ({
   const handleClick = useCallback(() => {
     if (!linkUrl) return;
     logAdEvent({ type: 'click', bannerId });
+    logAnalyticsEvent({
+      eventName: 'click_banner',
+      params: { banner_id: bannerId, placement_cd: placementCd, banner_type: 'internal' },
+    });
 
     const isExternalLink = linkUrl.startsWith('http');
     const shouldOpenExternal = isExternalLink && msgService.isWebView;
