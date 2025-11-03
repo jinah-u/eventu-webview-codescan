@@ -1,19 +1,6 @@
 namespace Push {
-  export type PushType =
-    | 'benefit'
-    | 'point'
-    | 'event_u_news'
-    | 'monthly_event_winner'
-    | 'interest_event'
-    | 'interest_keyword'
-    | 'write_event_count'
-    | 'none';
-  type SendType = 'token' | 'topic';
-  type PushClassification = 'app' | 'marketing' | 'none';
-  export type NotificationClassification = 'interest' | 'news';
-  export type NotificationType = 'new' | 'winner' | 'endline' | 'benefit' | 'notify' | 'event';
-  type PushMessageType = 'group' | 'individual' | 'data';
-  type MessageGroupType = 'interest_keyword' | 'event_winners' | 'expire_event' | string;
+  export type Category = 'all' | 'benefit' | 'event' | 'interest' | 'news';
+  export type PushType = 'information' | 'marketing' | 'none';
   export interface Notifee {
     /**
      * A unique identifier for your notification.
@@ -46,26 +33,19 @@ namespace Push {
      * Data can be used to provide additional context to your notification which can be retrieved
      * at a later point in time (e.g. via an event).
      */
-    data?: PushData;
+    data?: PushSendData;
   }
-  export interface PushData {
-    pushId: number;
-    pushMessageType: PushMessageType;
-    messageGroupType: MessageGroupType;
-    sendType: SendType;
-    pushClassification: PushClassification;
-    pushType: PushType;
-    notificationClassification: NotificationClassification;
-    notificationType: NotificationType;
-    title: string;
-    subtitle?: string;
+  export interface PushSendData {
+    sendId?: number;
+    taskId?: number;
+    category: Category;
+    title?: string;
     body?: string;
-    registerDtm?: string;
+    pageMoveUrl?: string;
+    pushType: PushType;
     notificationIconUrl?: string;
     notificationBannerImgUrl?: string;
-    keyword?: string;
-    pageMoveUrl?: string;
-    deliveredDtm?: string;
+    registerDtm?: string;
     readDtm?: string;
   }
 }

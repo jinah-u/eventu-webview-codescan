@@ -6,7 +6,6 @@ import { eventUColor } from 'constants/colors';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import MemberService from 'services/memberService';
 import { useTempSave } from 'hooks/useTempSave.hook';
-import useLock from '../../../../hooks/useLock.hook';
 import AdBanner from 'components/ads/banner';
 
 const Container = styled('div')`
@@ -20,16 +19,9 @@ const SettingPage = () => {
   const { openConfirm } = useModal(postMessageService);
   const memberService = new MemberService();
   const { clear } = useTempSave(postMessageService);
-  const { lock, activeLock } = useLock();
 
   const handleMovePage = (path: string) => {
     navigate(path);
-  };
-
-  const handleMovePushPage = () => {
-    if (lock) return;
-    activeLock();
-    postMessageService.postMessage({ type: 'open-push-setting', payload: {} });
   };
 
   const handleLogout = async () => {
@@ -71,7 +63,7 @@ const SettingPage = () => {
     <Container>
       <MenuList>
         <MenuItem title="계정관리" path="/mypage/setting/account" onClick={handleMovePage} />
-        <MenuItem title="알림" onClick={handleMovePushPage} />
+        <MenuItem title="알림" path="/mypage/setting/notification" onClick={handleMovePage} />
         <MenuItem title="공지사항" path="/mypage/setting/notice" onClick={handleMovePage} />
         <MenuItem title="약관 및 정책" path="/mypage/setting/terms" onClick={handleMovePage} />
         <MenuItem title="고객센터" path="/mypage/setting/faq" onClick={handleMovePage} />

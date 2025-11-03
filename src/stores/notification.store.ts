@@ -1,16 +1,16 @@
-import { Push } from 'types';
 import { create } from 'zustand';
 import { Pagination } from '../types';
 import { InfiniteData } from '@tanstack/react-query';
+import Push from 'types/push';
 
 interface NotificationState {
-  notifications: InfiniteData<Pagination.Page<Push.PushData>>;
-  notificationClassification: Push.NotificationClassification;
+  notifications: InfiniteData<Pagination.Page<Push.PushSendData>>;
+  notificationCategory: Push.Category;
 }
 
 interface NotificationAction {
-  setNotifications: (notifications: InfiniteData<Pagination.Page<Push.PushData>>) => void;
-  setNotificationClassification: (classification: Push.NotificationClassification) => void;
+  setNotifications: (notifications: InfiniteData<Pagination.Page<Push.PushSendData>>) => void;
+  setNotificationCategory: (category: Push.Category) => void;
 }
 
 export const notificationStore = create<NotificationState & NotificationAction>()(set => ({
@@ -31,8 +31,7 @@ export const notificationStore = create<NotificationState & NotificationAction>(
     ],
     pageParams: [],
   },
-  notificationClassification: 'interest',
+  notificationCategory: 'all',
   setNotifications: notifications => set({ notifications: notifications }),
-  setNotificationClassification: classification =>
-    set({ notificationClassification: classification }),
+  setNotificationCategory: category => set({ notificationCategory: category }),
 }));

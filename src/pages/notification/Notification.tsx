@@ -5,10 +5,10 @@ import { notificationStore } from '../../stores/notification.store';
 import { useEffect, useRef } from 'react';
 
 const Notification = () => {
-  const { notificationClassification: activeTab, setNotificationClassification: setActiveTab } =
+  const { notificationCategory: activeTab, setNotificationCategory: setActiveTab } =
     notificationStore(state => state);
 
-  const handleTabClick = (tab: 'interest' | 'news') => {
+  const handleTabClick = (tab: 'all' | 'interest' | 'event' | 'benefit' | 'news') => {
     setActiveTab(tab);
   };
 
@@ -21,8 +21,20 @@ const Notification = () => {
     <S.NotificationListContainer>
       <div style={{ height: 1, background: 'none' }} ref={divRef}></div>
       <S.ListTabBox>
+        <S.TabBtn active={activeTab === 'all'} onClick={() => handleTabClick('all')}>
+          전체
+        </S.TabBtn>
+        <Divider orientation="vertical" style={{ height: 20, margin: 0 }} />
         <S.TabBtn active={activeTab === 'interest'} onClick={() => handleTabClick('interest')}>
-          관심
+          관심경품
+        </S.TabBtn>
+        <Divider orientation="vertical" style={{ height: 20, margin: 0 }} />
+        <S.TabBtn active={activeTab === 'event'} onClick={() => handleTabClick('event')}>
+          이벤트
+        </S.TabBtn>
+        <Divider orientation="vertical" style={{ height: 20, margin: 0 }} />
+        <S.TabBtn active={activeTab === 'benefit'} onClick={() => handleTabClick('benefit')}>
+          혜택
         </S.TabBtn>
         <Divider orientation="vertical" style={{ height: 20, margin: 0 }} />
         <S.TabBtn active={activeTab === 'news'} onClick={() => handleTabClick('news')}>

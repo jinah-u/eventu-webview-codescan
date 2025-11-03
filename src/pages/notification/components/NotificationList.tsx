@@ -1,4 +1,4 @@
-import { Push } from 'types';
+// import { Push } from 'types';
 import { styled } from '@mui/material';
 import DateTimeUtils from '../../../utils/dateTimeUtils';
 import event from 'assets/images/pages/notification/event.png';
@@ -6,7 +6,7 @@ import benefit from 'assets/images/pages/notification/benefit.png';
 import notify from 'assets/images/pages/notification/notice.png';
 import dayjs from 'dayjs';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import EmptyContent from '../components/EmptyContent';
+import EmptyContent from './EmptyContent';
 import {
   useNotificationInfiniteQuery,
   useReadNotificationMutation,
@@ -16,10 +16,11 @@ import { InfiniteScroll } from '../../../components';
 import { useEffect } from 'react';
 import { PostMessageService } from '../../../services';
 import NotificationSkeleton from '../../../components/skeletons/NotificationSkeleton';
+import Push from 'types/push';
 
 interface NotificationListItemProps {
-  updateReadDtm: (pageIdx: number, notification: Push.PushData) => void;
-  notification: Push.PushData;
+  updateReadDtm: (pageIdx: number, notification: Push.PushSendData) => void;
+  notification: Push.PushSendData;
   pageIdx: number;
   notificationIdx: number;
 }
@@ -46,39 +47,23 @@ const ItemImg = styled('img')({
 });
 const ItemContentsBox = styled('div')({
   width: '100%',
+  display: 'flex',
+  flexDirection: 'column', // 세로 정렬
+  justifyContent: 'flex-start',
+  height: '100%', // 아래로 밀릴 수 있도록 높이 확보
 });
-const ContentsTopBox = styled('div')({
+const ContentsBottomBox = styled('div')({
   width: '100%',
   display: 'flex',
+  justifyContent: 'flex-start',
+  alignItems: 'center',
+  marginTop: 'auto', // 맨 아래로 밀기
+  paddingTop: 8, // 위와 최소 간격 확보
 });
-const LeftBox = styled('div')({
-  width: '100%',
-  display: 'flex',
-  gap: 4,
-});
-const Keyword = styled('span')(({ theme }) => ({
-  ...theme.typography.body3,
-  color: theme.palette.black50.main,
-  maxWidth: 120,
-  whiteSpace: 'nowrap',
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-}));
-const NotificationTypeWord = styled('span')<{
-  notificationType: Push.NotificationType | undefined;
-}>(({ theme, notificationType }) => ({
-  ...theme.typography.body3,
-  color:
-    notificationType === 'new'
-      ? theme.palette.blue.main
-      : notificationType === 'winner'
-        ? theme.palette.brand50.main
-        : theme.palette.red.main,
-}));
 const DeliveredTime = styled('div')(({ theme }) => ({
   ...theme.typography.number4,
   color: theme.palette.black50.main,
-  textAlign: 'right',
+  textAlign: 'left',
   width: 68,
 }));
 const ContentsTitle = styled('div')(({ theme }) => ({
@@ -93,73 +78,44 @@ const ContentsTitle = styled('div')(({ theme }) => ({
   '-webkit-line-clamp': '2',
   '-webkit-box-orient': 'vertical',
 }));
-const transferNotiTypeToString = (notificationType: Push.NotificationType | undefined) => {
-  switch (notificationType) {
-    case 'new':
-      return 'NEW';
-    case 'endline':
-      return '마감임박';
-    case 'winner':
-      return '당첨자 발표';
-    case 'benefit':
-      return '혜택';
-    case 'notify':
-      return '알림';
-    case 'event':
-      return '이벤트';
-    default:
-      return '';
-  }
-};
-const NotificationListInterestItem = ({
-  notification,
-  updateReadDtm,
-  pageIdx,
-}: NotificationListItemProps) => {
-  const { title, readDtm, notificationIconUrl, keyword, notificationType, deliveredDtm } =
-    notification;
-  const navigate = useCustomNavigate();
-  const handleClick = (notification: Push.PushData) => {
-    if (notification) {
-      if (!notification.readDtm) updateReadDtm(pageIdx, notification);
-      if (notification.pageMoveUrl) navigate(notification.pageMoveUrl ?? '/');
-    }
-  };
-  return (
-    <NotificationListItemBox isRead={!!readDtm} onClick={() => handleClick(notification)}>
-      <ItemImgBox>
-        <ItemImg src={notificationIconUrl ?? benefit} />
-      </ItemImgBox>
-      <ItemContentsBox>
-        <ContentsTopBox>
-          <LeftBox>
-            <Keyword>{keyword}</Keyword>
-            <NotificationTypeWord notificationType={notificationType}>
-              {transferNotiTypeToString(notificationType)}
-            </NotificationTypeWord>
-          </LeftBox>
-          <DeliveredTime>{DateTimeUtils.deliverTimeCalculate(deliveredDtm)}</DeliveredTime>
-        </ContentsTopBox>
-        <ContentsTitle>{title}</ContentsTitle>
-      </ItemContentsBox>
-    </NotificationListItemBox>
-  );
-};
-const NotificationListNewsItem = ({
+const ContentsBody = styled('div')(({ theme }) => ({
+  ...theme.typography.body2B,
+  maxWidth: 'calc(100vw - 130px)',
+  color: theme.palette.black70.main,
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  display: '-webkit-box',
+  wordBreak: 'normal',
+  overflowWrap: 'break-word',
+  '-webkit-line-clamp': '2',
+  '-webkit-box-orient': 'vertical',
+}));
+
+const NotificationListAllItem = ({
   notification,
   updateReadDtm,
   pageIdx,
 }: NotificationListItemProps) => {
   const navigate = useCustomNavigate();
-  const { title, readDtm, notificationType, deliveredDtm, notificationIconUrl } = notification;
-  const handleClick = (notification: Push.PushData) => {
+  const {
+    title,
+    body,
+    readDtm,
+    notificationIconUrl,
+    notificationBannerImgUrl,
+    registerDtm,
+    category,
+  } = notification;
+  const handleClick = (notification: Push.PushSendData) => {
     if (notification) {
       if (!notification.readDtm) updateReadDtm(pageIdx, notification);
       if (notification.pageMoveUrl) navigate(notification.pageMoveUrl ?? '/');
     }
   };
-  const imgProvider = (notificationType: Push.NotificationType | undefined) => {
-    switch (notificationType) {
+  const imgProvider = (category: Push.Category | undefined) => {
+    switch (category) {
+      case 'interest':
+        return notificationIconUrl ?? benefit;
       case 'benefit':
         return benefit;
       case 'event':
@@ -170,29 +126,78 @@ const NotificationListNewsItem = ({
   };
   return (
     <NotificationListItemBox isRead={!!readDtm} onClick={() => handleClick(notification)}>
-      <ItemImgBox>
-        <ItemImg src={notificationIconUrl ?? imgProvider(notificationType)} />
-      </ItemImgBox>
       <ItemContentsBox>
-        <ContentsTopBox>
-          <LeftBox>
-            <Keyword>{transferNotiTypeToString(notificationType)}</Keyword>
-          </LeftBox>
-          <DeliveredTime>{DateTimeUtils.deliverTimeCalculate(deliveredDtm)}</DeliveredTime>
-        </ContentsTopBox>
         <ContentsTitle>{title}</ContentsTitle>
+        <ContentsBody>{body}</ContentsBody>
+        <ContentsBottomBox>
+          <DeliveredTime>{DateTimeUtils.deliverTimeCalculate(registerDtm)}</DeliveredTime>
+        </ContentsBottomBox>
       </ItemContentsBox>
+      <ItemImgBox>
+        <ItemImg src={notificationIconUrl ?? notificationBannerImgUrl ?? imgProvider(category)} />
+      </ItemImgBox>
     </NotificationListItemBox>
   );
 };
+
+const NotificationListCategoryItem = ({
+  notification,
+  updateReadDtm,
+  pageIdx,
+}: NotificationListItemProps) => {
+  const navigate = useCustomNavigate();
+  const {
+    title,
+    body,
+    readDtm,
+    notificationIconUrl,
+    notificationBannerImgUrl,
+    registerDtm,
+    category,
+  } = notification;
+  const handleClick = (notification: Push.PushSendData) => {
+    if (notification) {
+      if (!notification.readDtm) updateReadDtm(pageIdx, notification);
+      if (notification.pageMoveUrl) navigate(notification.pageMoveUrl ?? '/');
+    }
+  };
+  const imgProvider = (category: Push.Category | undefined) => {
+    switch (category) {
+      case 'interest':
+        return notificationIconUrl ?? benefit;
+      case 'benefit':
+        return benefit;
+      case 'event':
+        return event;
+      default:
+        return notify;
+    }
+  };
+  return (
+    <NotificationListItemBox isRead={!!readDtm} onClick={() => handleClick(notification)}>
+      <ItemContentsBox>
+        <ContentsTitle>{title}</ContentsTitle>
+        <ContentsBody>{body}</ContentsBody>
+        <ContentsBottomBox>
+          <DeliveredTime>{DateTimeUtils.deliverTimeCalculate(registerDtm)}</DeliveredTime>
+        </ContentsBottomBox>
+      </ItemContentsBox>
+      <ItemImgBox>
+        <ItemImg src={notificationIconUrl ?? notificationBannerImgUrl ?? imgProvider(category)} />
+      </ItemImgBox>
+    </NotificationListItemBox>
+  );
+};
+
 const NotificationList = () => {
   const {
     notifications: infiniteData,
     setNotifications,
-    notificationClassification: activeTab,
+    notificationCategory: activeTab,
   } = notificationStore(state => state);
   const result = useNotificationInfiniteQuery(activeTab);
   const { data, isLoading, isSuccess } = result;
+
   useEffect(() => {
     const post = new PostMessageService();
     post.postMessage({ type: 'notification', payload: {} });
@@ -201,19 +206,21 @@ const NotificationList = () => {
     } else {
       setNotifications({ pages: [], pageParams: [] });
     }
-  }, [isSuccess, data]);
+  }, [activeTab]);
 
   const { mutateAsync } = useReadNotificationMutation();
-  const updateReadDtm = async (pageIdx: number, notification: Push.PushData) => {
+  const updateReadDtm = async (pageIdx: number, notification: Push.PushSendData) => {
     let update = { ...infiniteData };
     let targetPageList = update.pages[pageIdx].list;
-    let targetIdx = targetPageList.findIndex(push => push.pushId === notification.pushId);
+    let targetIdx = targetPageList.findIndex(push =>
+      push.sendId ? push.sendId === notification.sendId : push.taskId === notification.taskId,
+    );
     if (targetIdx !== -1) {
       if (!targetPageList[targetIdx].readDtm) {
         targetPageList[targetIdx].readDtm = dayjs().toISOString();
       }
       setNotifications(update);
-      await mutateAsync({ pushIds: [notification.pushId] });
+      await mutateAsync({ sendIds: [notification.sendId], taskIds: [notification.taskId] });
     }
   };
 
@@ -226,9 +233,9 @@ const NotificationList = () => {
           {data && data.pages[0].pagination.total > 0 ? (
             <NotificationListContainer>
               {data.pages.map((page, pageIdx) =>
-                page.list.map((notification, notificationIdx) =>
-                  activeTab === 'interest' ? (
-                    <NotificationListInterestItem
+                page.list.map((notification: Push.PushSendData, notificationIdx: number) =>
+                  activeTab === 'all' ? (
+                    <NotificationListAllItem
                       key={`${activeTab}-${pageIdx}-${notificationIdx}`}
                       updateReadDtm={updateReadDtm}
                       notification={notification}
@@ -236,7 +243,7 @@ const NotificationList = () => {
                       notificationIdx={notificationIdx}
                     />
                   ) : (
-                    <NotificationListNewsItem
+                    <NotificationListCategoryItem
                       key={`${activeTab}-${pageIdx}-${notificationIdx}`}
                       updateReadDtm={updateReadDtm}
                       notification={notification}
@@ -248,7 +255,7 @@ const NotificationList = () => {
               )}
             </NotificationListContainer>
           ) : (
-            <EmptyContent activeTab={activeTab} />
+            <EmptyContent />
           )}
         </InfiniteScroll>
       )}

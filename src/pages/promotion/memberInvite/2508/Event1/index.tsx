@@ -62,13 +62,13 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
       const isConfirm = await openConfirmMarketingPush();
       if (isConfirm) {
         const result = await postMessage.updateMarketingPush('Y');
-        if (result.payload.subscribeYn === 'Y') {
+        if (result.payload.settingYn === 'Y') {
           await openAlertMarketingPush();
         }
       }
     } else {
       const result = await postMessage.updateMarketingPush('N');
-      if (result.payload.subscribeYn === 'N') {
+      if (result.payload.settingYn === 'N') {
         openToSnackbar(
           `[이벤트U] ${dayjs().format('YYYY-MM-DD')}\n마케팅 정보 수신 동의가 거부되었습니다.`,
         );

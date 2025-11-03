@@ -18,6 +18,7 @@ import {
 } from 'pages';
 import { CustomRouteObject } from './rootRouter';
 import { TERMS_CD_DATA } from 'constants/cs';
+import NotificationPage from 'pages/mypage/setting/notification/Notification';
 
 const getTermsDetailRoutes: () => CustomRouteObject[] = () =>
   Object.entries(TERMS_CD_DATA).map(([_, terms]) => ({
@@ -152,6 +153,19 @@ const mypageRoute: CustomRouteObject = {
             path: '/faq',
             eventType: 'push',
             title: '고객센터',
+            direction: 'left',
+            leftBtn: { type: 'back' },
+            isHeader: true,
+            isBottomTab: false,
+          },
+        },
+        {
+          path: 'notification',
+          element: <NotificationPage />,
+          routeEvent: {
+            path: '/notification',
+            title: '알림',
+            eventType: 'push',
             direction: 'left',
             leftBtn: { type: 'back' },
             isHeader: true,

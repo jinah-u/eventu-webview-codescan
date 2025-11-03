@@ -118,3 +118,27 @@ export const useWithdrawMember = () => {
     },
   });
 };
+
+export const useGetMemberPushSetting = () => {
+  return useQuery({
+    queryKey: ['auth', 'pushSetting'],
+    queryFn: async () => await memberService.getMemberPushSetting(),
+    staleTime: 0,
+  });
+};
+
+export const useGetMemberPushSettingM = () => {
+  return useMutation({
+    mutationFn: async () => {
+      return await memberService.getMemberPushSetting();
+    },
+  });
+};
+
+export const useUpdateMemberPushSetting = () => {
+  return useMutation({
+    mutationFn: async ({ params }: { params: Member.MemberPush[] }) => {
+      return await memberService.updateMemberPushSetting(params);
+    },
+  });
+};

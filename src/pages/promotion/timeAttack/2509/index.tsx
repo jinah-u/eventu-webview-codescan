@@ -45,14 +45,14 @@ const TimeAttack2509Page = () => {
     const isTurnedOn = ev.target.checked;
     if (isTurnedOn) {
       const result = await postMessage.updateMarketingPush('Y');
-      if (result.payload.subscribeYn === 'Y') {
+      if (result.payload.settingYn === 'Y') {
         openToSnackbar(
           `[이벤트U] ${dayjs().format('YYYY-MM-DD')}\n마케팅 정보 수신 동의가 처리되었습니다.`,
         );
       }
     } else {
       const result = await postMessage.updateMarketingPush('N');
-      if (result.payload.subscribeYn === 'N') {
+      if (result.payload.settingYn === 'N') {
         openToSnackbar(
           `[이벤트U] ${dayjs().format('YYYY-MM-DD')}\n마케팅 정보 수신 동의가 거부되었습니다.`,
         );

@@ -57,5 +57,10 @@ namespace Member {
   export interface DiResponse {
     memberDi: string;
   }
+
+  export interface MemberPush {
+    notificationTypeCd: string;
+    settingYn: 'Y' | 'N';
+  }
 }
 export default Member;
