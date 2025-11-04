@@ -15,7 +15,7 @@ class NotificationService extends api {
 
   retrieveInfiniteNotifications = async (searchParams: URLSearchParams) => {
     const { code, result } = await this.get<Pagination.Page<Push.PushSendData>>(
-      '/v1/fcms/notification/list',
+      '/notification/list',
       searchParams,
     );
     if (code === '000000') {
@@ -24,6 +24,6 @@ class NotificationService extends api {
   };
 
   readNotifications = async (request: RequestReadNotification) =>
-    await this.post<unknown, RequestReadNotification>('/v1/fcms/read/notifications', request);
+    await this.post<unknown, RequestReadNotification>('/read/notifications', request);
 }
 export default NotificationService;
