@@ -27,7 +27,7 @@ const InternalBanner = ({
 }: InternalBannerProps) => {
   const { logAdEvent, externalBrowser, logAnalyticsEvent } = usePostMessage(msgService);
   const { openNavigate } = useWindowOpenNavigate();
-  const isExist = bannerId && bannerImgUrl && linkUrl;
+  const isExist = bannerId && bannerImgUrl;
 
   const handleImpression = useCallback(() => {
     logAdEvent({ type: 'impression', bannerId });
