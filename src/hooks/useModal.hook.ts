@@ -201,15 +201,7 @@ const useModal = (service: PostMessageService) => {
     const result = await modal({
       modalType: 'marketing-agree',
       title: [],
-      description: [
-        {
-          content: '*참여 하기 터치 시 알림 수신 동의로 간주됩니다.',
-          fontSize: 12,
-          fontWeight: 400,
-          fontFamily: 'Noto Sans KR',
-          color: eventUColor.black80,
-        },
-      ],
+      description: [],
       btns: [
         { title: '뒤로 가기', btnType: 'primaryOutline' },
         { title: '참여 하기', btnType: 'primaryFilled' },
