@@ -25,15 +25,15 @@ const ContainerWrapper = styled('div')`
 
 const PushSettingItem = styled('div')`
   // padding: 4px;
-  // border-radius: 16px;
+  border-radius: 16px;
   background-color: ${eventUColor.white};
   margin-bottom: 20px;
-  box-shadow: 0px 0px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
 `;
 
 const MainRecord = styled('div')`
   padding: 20px;
-  background: ${eventUColor.brand5};
+  background: ${eventUColor.white};
   display: flex;
   flex-direction: row;
   gap: 16px;
@@ -41,7 +41,7 @@ const MainRecord = styled('div')`
 `;
 
 const Record = styled('div')`
-  padding: 20px;
+  padding: 0 20px;
   display: flex;
   flex-direction: row;
   //gap: 16px;
@@ -86,7 +86,7 @@ const Description = styled('span')`
 
 const Guide = styled('span')`
   display: inline-block;
-  color: ${eventUColor.black100};
+  color: ${eventUColor.black50};
   font-family: 'Noto Sans KR', sans-serif;
   font-size: 12px;
   font-style: normal;
@@ -120,12 +120,7 @@ const NotificationPage = () => {
     const result = await postMessage.updateMarketingPush(value ? 'Y' : 'N');
     const updateDtm = dayjs().format('YYYY-MM-DD');
     const agreeMsg = result.payload.settingYn ? '처리' : '거부';
-    openToSnackbar(
-      <>
-        [이벤트U] {updateDtm} <br />
-        마케팅 정보 수신 동의가 {agreeMsg}되었습니다.
-      </>,
-    );
+    openToSnackbar(`[이벤트U] ${updateDtm} \n마케팅 정보 수신 동의가 ${agreeMsg}되었습니다.`);
   };
 
   // 화면에 렌더링할 알림 항목 목록
@@ -156,13 +151,13 @@ const NotificationPage = () => {
               </ToggleWrapper>
             </MainRecord>
           ))}
-          <Record>
-            <Item>
-              <Guide>- 선택 항목에 동의하지 않아도 서비스를 이용할 수 있어요.</Guide>
-              <Guide>- 수신을 거부하면 이벤트 및 프로모션 안내 알림을 받을 수 없어요.</Guide>
-            </Item>
-          </Record>
         </PushSettingItem>
+        <Record>
+          <Item>
+            <Guide>- 선택 항목에 동의하지 않아도 서비스를 이용할 수 있어요.</Guide>
+            <Guide>- 수신을 거부하면 이벤트 및 프로모션 안내 알림을 받을 수 없어요.</Guide>
+          </Item>
+        </Record>
       </ContainerWrapper>
     </Container>
   );

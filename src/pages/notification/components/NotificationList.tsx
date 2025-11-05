@@ -1,9 +1,13 @@
 // import { Push } from 'types';
 import { styled } from '@mui/material';
 import DateTimeUtils from '../../../utils/dateTimeUtils';
-import event from 'assets/images/pages/notification/event.png';
 import benefit from 'assets/images/pages/notification/benefit.png';
-import notify from 'assets/images/pages/notification/notice.png';
+import notify from 'assets/images/pages/notification/noti.png';
+import pointExpiration from 'assets/images/pages/notification/point_expiration.png';
+import qna from 'assets/images/pages/notification/qna.png';
+import notice from 'assets/images/pages/notification/notice.png';
+import trending from 'assets/images/pages/notification/trending.png';
+import monthlyEvent from 'assets/images/pages/notification/monthly_event.png';
 import dayjs from 'dayjs';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import EmptyContent from './EmptyContent';
@@ -79,9 +83,9 @@ const ContentsTitle = styled('div')(({ theme }) => ({
   '-webkit-box-orient': 'vertical',
 }));
 const ContentsBody = styled('div')(({ theme }) => ({
-  ...theme.typography.body2B,
+  ...theme.typography.body3M,
   maxWidth: 'calc(100vw - 130px)',
-  color: theme.palette.black70.main,
+  color: theme.palette.black90.main,
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   display: '-webkit-box',
@@ -112,15 +116,30 @@ const NotificationListAllItem = ({
       if (notification.pageMoveUrl) navigate(notification.pageMoveUrl ?? '/');
     }
   };
-  const imgProvider = (category: Push.Category | undefined) => {
+  const imgProvider = (category: Push.Category | undefined, title: string) => {
     switch (category) {
       case 'interest':
         return notificationIconUrl ?? benefit;
       case 'benefit':
         return benefit;
       case 'event':
-        return event;
+        if (title.includes('경품 이벤트 당첨자')) {
+          return monthlyEvent;
+        }
+        if (title.includes('인기 급상승')) {
+          return trending;
+        }
+        return monthlyEvent;
       default:
+        if (title.includes('포인트 소멸')) {
+          return pointExpiration;
+        }
+        if (title.includes('1:1 문의')) {
+          return qna;
+        }
+        if (title.includes('공지사항')) {
+          return notice;
+        }
         return notify;
     }
   };
@@ -134,7 +153,9 @@ const NotificationListAllItem = ({
         </ContentsBottomBox>
       </ItemContentsBox>
       <ItemImgBox>
-        <ItemImg src={notificationIconUrl ?? notificationBannerImgUrl ?? imgProvider(category)} />
+        <ItemImg
+          src={notificationIconUrl ?? notificationBannerImgUrl ?? imgProvider(category, title)}
+        />
       </ItemImgBox>
     </NotificationListItemBox>
   );
@@ -161,15 +182,30 @@ const NotificationListCategoryItem = ({
       if (notification.pageMoveUrl) navigate(notification.pageMoveUrl ?? '/');
     }
   };
-  const imgProvider = (category: Push.Category | undefined) => {
+  const imgProvider = (category: Push.Category | undefined, title: string) => {
     switch (category) {
       case 'interest':
         return notificationIconUrl ?? benefit;
       case 'benefit':
         return benefit;
       case 'event':
-        return event;
+        if (title.includes('경품 이벤트 당첨자')) {
+          return monthlyEvent;
+        }
+        if (title.includes('인기 급상승')) {
+          return trending;
+        }
+        return monthlyEvent;
       default:
+        if (title.includes('포인트 소멸')) {
+          return pointExpiration;
+        }
+        if (title.includes('1:1 문의')) {
+          return qna;
+        }
+        if (title.includes('공지사항')) {
+          return notice;
+        }
         return notify;
     }
   };
@@ -183,7 +219,9 @@ const NotificationListCategoryItem = ({
         </ContentsBottomBox>
       </ItemContentsBox>
       <ItemImgBox>
-        <ItemImg src={notificationIconUrl ?? notificationBannerImgUrl ?? imgProvider(category)} />
+        <ItemImg
+          src={notificationIconUrl ?? notificationBannerImgUrl ?? imgProvider(category, title)}
+        />
       </ItemImgBox>
     </NotificationListItemBox>
   );
@@ -199,6 +237,7 @@ const NotificationList = () => {
   const { data, isLoading, isSuccess } = result;
 
   useEffect(() => {
+    console.log('NotificationList useEffect fired');
     const post = new PostMessageService();
     post.postMessage({ type: 'notification', payload: {} });
     if (isSuccess && data) {
@@ -206,7 +245,7 @@ const NotificationList = () => {
     } else {
       setNotifications({ pages: [], pageParams: [] });
     }
-  }, [activeTab]);
+  }, []);
 
   const { mutateAsync } = useReadNotificationMutation();
   const updateReadDtm = async (pageIdx: number, notification: Push.PushSendData) => {
