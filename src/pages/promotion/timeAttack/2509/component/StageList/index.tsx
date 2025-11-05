@@ -4,12 +4,11 @@ import btnFinishSrc from 'assets/images/pages/promotion/timeAttack/btn_finish.pn
 import stage1Src from 'assets/images/pages/promotion/timeAttack/ic_stage1.png';
 import stage2Src from 'assets/images/pages/promotion/timeAttack/ic_stage2.png';
 import stage3Src from 'assets/images/pages/promotion/timeAttack/ic_stage3.png';
-import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { WEEKLY_RELAY_EVENT_ID } from '../../constant';
-import useWindowOpenNavigate from 'hooks/useWindowOpenNavigate.hook';
 
 interface Props {
   isChallengePeriod: boolean | undefined;
+  handleClickStageItems: (url: string, open: boolean) => Promise<void>;
 }
 
 interface StageItem {
@@ -48,35 +47,25 @@ const STAGES: StageItem[] = [
   },
 ];
 
-const StageList = ({ isChallengePeriod }: Props) => {
-  const navigate = useCustomNavigate();
-  const { openNavigate } = useWindowOpenNavigate();
-
-  const handleClick = (url: string, open: boolean) => {
-    if (!isChallengePeriod) return;
-    open ? openNavigate(url) : navigate(url);
-  };
-
-  return (
-    <>
-      {STAGES.map((item, index) => (
-        <S.Container background={item.background} key={`stage-${index}`}>
-          <S.Icon src={item.iconSrc} />
-          <S.LabelWrapper>
-            <S.TitleLabel color={item?.titleColor}>{item.title}</S.TitleLabel>
-            <S.SubTitleLabel>{item.subTitle}</S.SubTitleLabel>
-          </S.LabelWrapper>
-          {isChallengePeriod !== undefined && (
-            <S.Button
-              isChallengePeriod={isChallengePeriod}
-              src={isChallengePeriod ? btnChallengeSrc : btnFinishSrc}
-              onClick={() => handleClick(item.linkUrl, item.open ?? false)}
-            />
-          )}
-        </S.Container>
-      ))}
-    </>
-  );
-};
+const StageList = ({ isChallengePeriod, handleClickStageItems }: Props) => (
+  <>
+    {STAGES.map((item, index) => (
+      <S.Container background={item.background} key={`stage-${index}`}>
+        <S.Icon src={item.iconSrc} />
+        <S.LabelWrapper>
+          <S.TitleLabel color={item?.titleColor}>{item.title}</S.TitleLabel>
+          <S.SubTitleLabel>{item.subTitle}</S.SubTitleLabel>
+        </S.LabelWrapper>
+        {isChallengePeriod !== undefined && (
+          <S.Button
+            isChallengePeriod={isChallengePeriod}
+            src={isChallengePeriod ? btnChallengeSrc : btnFinishSrc}
+            onClick={() => handleClickStageItems(item.linkUrl, item.open ?? false)}
+          />
+        )}
+      </S.Container>
+    ))}
+  </>
+);
 
 export default StageList;

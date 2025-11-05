@@ -16,7 +16,8 @@ namespace Modal {
     | 'advertise'
     | 'select'
     | 'update'
-    | 'apply-complete';
+    | 'apply-complete'
+    | 'marketing-agree';
   export type DescriptionType = {
     content: string;
     fontSize?: CSSProperties['fontSize'];
@@ -94,6 +95,7 @@ namespace Modal {
   export type NotificationModalData = Pick<ModalData, 'title' | 'description' | 'mainImg' | 'btns'>;
   export type AdvertiseModalData = Pick<ModalData, 'btns' | 'bannerList'>;
   export type LuckyPrizeModalData = Pick<ModalData, 'title' | 'luckyPrize'>;
+  export type MarketingAgreeModalData = Pick<ModalData, 'btns'>;
   export type DatePickerModalData = Pick<
     ModalData,
     'value' | 'btns' | 'enabledFromDate' | 'enabledToDate'
