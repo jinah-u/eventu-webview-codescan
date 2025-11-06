@@ -95,72 +95,6 @@ const ContentsBody = styled('div')(({ theme }) => ({
   '-webkit-box-orient': 'vertical',
 }));
 
-const NotificationListAllItem = ({
-  notification,
-  updateReadDtm,
-  pageIdx,
-}: NotificationListItemProps) => {
-  const navigate = useCustomNavigate();
-  const {
-    title,
-    body,
-    readDtm,
-    notificationIconUrl,
-    notificationBannerImgUrl,
-    registerDtm,
-    category,
-  } = notification;
-  const handleClick = (notification: Push.PushSendData) => {
-    if (notification) {
-      if (!notification.readDtm) updateReadDtm(pageIdx, notification);
-      if (notification.pageMoveUrl) navigate(notification.pageMoveUrl ?? '/');
-    }
-  };
-  const imgProvider = (category: Push.Category | undefined, title: string) => {
-    switch (category) {
-      case 'interest':
-        return notificationIconUrl ?? benefit;
-      case 'benefit':
-        return benefit;
-      case 'event':
-        if (title.includes('경품 이벤트 당첨자')) {
-          return monthlyEvent;
-        }
-        if (title.includes('인기 급상승')) {
-          return trending;
-        }
-        return monthlyEvent;
-      default:
-        if (title.includes('포인트 소멸')) {
-          return pointExpiration;
-        }
-        if (title.includes('1:1 문의')) {
-          return qna;
-        }
-        if (title.includes('공지사항')) {
-          return notice;
-        }
-        return notify;
-    }
-  };
-  return (
-    <NotificationListItemBox isRead={!!readDtm} onClick={() => handleClick(notification)}>
-      <ItemContentsBox>
-        <ContentsTitle>{title}</ContentsTitle>
-        <ContentsBody>{body}</ContentsBody>
-        <ContentsBottomBox>
-          <DeliveredTime>{DateTimeUtils.deliverTimeCalculate(registerDtm)}</DeliveredTime>
-        </ContentsBottomBox>
-      </ItemContentsBox>
-      <ItemImgBox>
-        <ItemImg
-          src={notificationIconUrl ?? notificationBannerImgUrl ?? imgProvider(category, title)}
-        />
-      </ItemImgBox>
-    </NotificationListItemBox>
-  );
-};
-
 const NotificationListCategoryItem = ({
   notification,
   updateReadDtm,
@@ -189,23 +123,13 @@ const NotificationListCategoryItem = ({
       case 'benefit':
         return benefit;
       case 'event':
-        if (title.includes('경품 이벤트 당첨자')) {
-          return monthlyEvent;
-        }
-        if (title.includes('인기 급상승')) {
-          return trending;
-        }
+        if (title.includes('경품 이벤트 당첨자')) return monthlyEvent;
+        if (title.includes('인기 급상승')) return trending;
         return monthlyEvent;
       default:
-        if (title.includes('포인트 소멸')) {
-          return pointExpiration;
-        }
-        if (title.includes('1:1 문의')) {
-          return qna;
-        }
-        if (title.includes('공지사항')) {
-          return notice;
-        }
+        if (title.includes('포인트 소멸')) return pointExpiration;
+        if (title.includes('1:1 문의')) return qna;
+        if (title.includes('공지사항')) return notice;
         return notify;
     }
   };
@@ -247,6 +171,15 @@ const NotificationList = () => {
     }
   }, []);
 
+  useEffect(() => {
+    console.log('NotificationList useEffect isSuccess/data fired');
+    if (isSuccess && data) {
+      setNotifications({ ...data });
+    } else {
+      setNotifications({ pages: [], pageParams: [] });
+    }
+  }, [data, isSuccess]);
+
   const { mutateAsync } = useReadNotificationMutation();
   const updateReadDtm = async (pageIdx: number, notification: Push.PushSendData) => {
     let update = { ...infiniteData };
@@ -272,25 +205,15 @@ const NotificationList = () => {
           {data && data.pages[0].pagination.total > 0 ? (
             <NotificationListContainer>
               {data.pages.map((page, pageIdx) =>
-                page.list.map((notification: Push.PushSendData, notificationIdx: number) =>
-                  activeTab === 'all' ? (
-                    <NotificationListAllItem
-                      key={`${activeTab}-${pageIdx}-${notificationIdx}`}
-                      updateReadDtm={updateReadDtm}
-                      notification={notification}
-                      pageIdx={pageIdx}
-                      notificationIdx={notificationIdx}
-                    />
-                  ) : (
-                    <NotificationListCategoryItem
-                      key={`${activeTab}-${pageIdx}-${notificationIdx}`}
-                      updateReadDtm={updateReadDtm}
-                      notification={notification}
-                      pageIdx={pageIdx}
-                      notificationIdx={notificationIdx}
-                    />
-                  ),
-                ),
+                page.list.map((notification: Push.PushSendData, notificationIdx: number) => (
+                  <NotificationListCategoryItem
+                    key={`${activeTab}-${pageIdx}-${notificationIdx}`}
+                    updateReadDtm={updateReadDtm}
+                    notification={notification}
+                    pageIdx={pageIdx}
+                    notificationIdx={notificationIdx}
+                  />
+                )),
               )}
             </NotificationListContainer>
           ) : (

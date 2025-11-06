@@ -27,5 +27,5 @@ export const EmptyContents = styled('div')({
   alignItems: 'center',
   justifyContent: 'center',
   gap: 10,
-  marginTop: 200,
+  marginTop: 69,
 });

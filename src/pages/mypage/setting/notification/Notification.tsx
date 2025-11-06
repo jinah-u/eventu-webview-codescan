@@ -117,9 +117,9 @@ const NotificationPage = () => {
   const handleChange = async (code: string, value: boolean) => {
     setSettings(prev => ({ ...prev, [code]: value }));
 
-    const result = await postMessage.updateMarketingPush(value ? 'Y' : 'N');
+    await postMessage.updateMarketingPush(value ? 'Y' : 'N');
     const updateDtm = dayjs().format('YYYY-MM-DD');
-    const agreeMsg = result.payload.settingYn ? '처리' : '거부';
+    const agreeMsg = value ? '처리' : '거부';
     openToSnackbar(`[이벤트U] ${updateDtm} \n마케팅 정보 수신 동의가 ${agreeMsg}되었습니다.`);
   };
 

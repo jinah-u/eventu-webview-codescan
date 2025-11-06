@@ -10,7 +10,6 @@ export interface RequestReadNotification {
 class NotificationService extends api {
   constructor() {
     super(`${process.env.REACT_APP_REST_API_URL}/v1/fcms`);
-    // super(`http://localhost:8080`);
   }
 
   retrieveInfiniteNotifications = async (searchParams: URLSearchParams) => {

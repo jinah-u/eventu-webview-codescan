@@ -42,22 +42,28 @@ const Notification = () => {
           소식
         </S.TabBtn>
       </S.ListTabBox>
-      <div style={{ padding: '0 20px 20px 20px' }}>
+      <div
+        style={{
+          padding: '0 20px 20px 20px',
+          display: 'flex',
+          gap: 10,
+          top: 50,
+          position: 'sticky',
+          alignItems: 'center',
+          justifyContent: 'center',
+          background: '#fff',
+          zIndex: 10,
+        }}>
         <AdBanner
           placementCd="201026"
           style={{
             display: 'flex',
-            gap: 10,
-            position: 'sticky',
-            top: 50,
-            alignItems: 'center',
             width: '100%',
             minWidth: 320,
             maxWidth: 960,
             height: 'auto',
             borderRadius: 20,
             overflow: 'hidden',
-            justifyContent: 'center',
           }}
         />
       </div>
