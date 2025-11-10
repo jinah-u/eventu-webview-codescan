@@ -8,10 +8,10 @@ import { WEEKLY_RELAY_EVENT_ID } from '../../constant';
 
 interface Props {
   isChallengePeriod: boolean | undefined;
-  handleClickStageItems: (url: string, open: boolean) => Promise<void>;
+  handleClickStageItems: (item: StageItem) => Promise<void>;
 }
 
-interface StageItem {
+export interface StageItem {
   background: string;
   linkUrl: string;
   title: string;
@@ -19,6 +19,7 @@ interface StageItem {
   iconSrc: string;
   titleColor?: string;
   open?: boolean;
+  isRequireMarketingAgree?: boolean;
 }
 
 const STAGES: StageItem[] = [
@@ -36,6 +37,7 @@ const STAGES: StageItem[] = [
     title: '위클리 릴레이어택',
     subTitle: '매주 접속만 해도 경품이?!',
     iconSrc: stage2Src,
+    isRequireMarketingAgree: true,
   },
   {
     background: '#011A43',
@@ -60,7 +62,7 @@ const StageList = ({ isChallengePeriod, handleClickStageItems }: Props) => (
           <S.Button
             isChallengePeriod={isChallengePeriod}
             src={isChallengePeriod ? btnChallengeSrc : btnFinishSrc}
-            onClick={() => handleClickStageItems(item.linkUrl, item.open ?? false)}
+            onClick={() => handleClickStageItems(item)}
           />
         )}
       </S.Container>

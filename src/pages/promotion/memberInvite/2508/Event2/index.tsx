@@ -43,7 +43,7 @@ const Event2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Event2Props) =>
   const openToSnackbar = snackbarStore(state => state.openToSnackbar);
   const { logAnalyticsEvent } = usePostMessage(msgService);
   const checkSession = useCheckSessionWithoutIntercept(true);
-  const isMarketingAgreed = checkSession.data?.data?.result?.marketingYn === 'Y';
+  const isMarketingAgreed = checkSession.data?.data?.result?.marketingSettingYn === 'Y';
   const postMessage = usePostMessage(msgService);
 
   /*마케팅 푸시 알림 여부 확인, 경품 받기*/

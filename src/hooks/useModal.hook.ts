@@ -203,8 +203,8 @@ const useModal = (service: PostMessageService) => {
       title: [],
       description: [],
       btns: [
-        { title: '뒤로 가기', btnType: 'primaryOutline' },
-        { title: '참여 하기', btnType: 'primaryFilled' },
+        { title: '뒤로가기', btnType: 'primaryOutline' },
+        { title: '참여하기', btnType: 'primaryFilled' },
       ],
     });
     return result.payload.value ?? 'none';

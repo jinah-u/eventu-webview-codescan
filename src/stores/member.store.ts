@@ -16,6 +16,7 @@ const memberStore = create<Member.MyProfile & MemberAction>(set => ({
   profileImgUrl: '',
   snsTypeCd: '',
   email: '',
+  marketingSettingYn: '',
   setMyProfile: (data: Partial<Member.MyProfile>) => set(state => ({ ...state, ...data })),
 }));
 

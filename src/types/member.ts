@@ -11,7 +11,10 @@ namespace Member {
   export interface MyProfile {
     memberNm: string;
     phoneNum: string;
+    /*마케팅 약관 수신 동의 여부 value: Y|N */
     marketingYn: string;
+    /*마케팅 푸시 알림 설정 여부 value: Y|N */
+    marketingSettingYn: string;
     certYn: string;
     requiredTermsYn: string;
     nickname: string;

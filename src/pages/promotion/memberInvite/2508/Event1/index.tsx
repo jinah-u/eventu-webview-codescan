@@ -43,7 +43,7 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
   const { openEvent1NoTicket, openEvent1ConfirmApply, openEvent1Winner, openEvent1NotWinner } =
     usePromotionModal(msgService);
   const checkSession = useCheckSessionWithoutIntercept(true);
-  const isMarketingAgreed = checkSession.data?.data?.result?.marketingYn === 'Y';
+  const isMarketingAgreed = checkSession.data?.data?.result?.marketingSettingYn === 'Y';
   const { logAnalyticsEvent } = usePostMessage(msgService);
   const { activeInventory, isLoading: isInventoryLoading } = usePromoSse(EVENT1_PROMO_ID);
 

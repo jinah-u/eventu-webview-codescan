@@ -11,7 +11,7 @@ import { snackbarStore } from 'stores';
 import usePromotionQuery from 'queries/usePromotionQuery';
 import AspectRatioImage from 'components/image/AspectRatioImage';
 import ImgBtmSrc from 'assets/images/pages/promotion/timeAttack/img_btm_2509.png';
-import StageList from './component/StageList';
+import StageList, { StageItem } from './component/StageList';
 import { useModal, usePostMessage } from 'hooks';
 import { PostMessageService } from 'services';
 import eventUQueryClient from '../../../../queries/eventUQueryClient';
@@ -29,7 +29,7 @@ const TimeAttack2509Page = () => {
   const openToSnackbar = snackbarStore(state => state.openToSnackbar);
   const postMessage = usePostMessage(msgService);
   const { logAnalyticsEvent } = usePostMessage(msgService);
-  const isMarketingAgreed = checkSession.data?.data?.result?.marketingYn === 'Y';
+  const isMarketingAgreed = checkSession.data?.data?.result?.marketingSettingYn === 'Y';
   const promoQueries = usePromotionQuery(8);
   const promotion = promoQueries.useGetPromotionInfo();
 
@@ -43,7 +43,11 @@ const TimeAttack2509Page = () => {
 
   const handleClickBack = () => navigate(-1);
 
-  const handleClickStageItems = async (url: string, open: boolean) => {
+  const handleClickStageItems = async ({
+    open = false,
+    linkUrl,
+    isRequireMarketingAgree = false,
+  }: StageItem) => {
     if (isWebView) {
       if (!isLogin) {
         return navigate('/loginBridge');
@@ -51,22 +55,25 @@ const TimeAttack2509Page = () => {
       if (!isApplicationPeriod) return;
 
       let result = 'pressConfirm';
-      if (!isMarketingAgreed) {
-        result = await openMarketingAgree();
-        if (result === 'pressConfirm') {
-          const result = await postMessage.updateMarketingPush('Y');
-          if (result.payload.settingYn === 'Y') {
-            openToSnackbar(
-              `[이벤트U] ${dayjs().format('YYYY-MM-DD')}\n마케팅 정보 수신 동의가 처리되었습니다.`,
-            );
-            eventUQueryClient.invalidateQueries({
-              queryKey: ['auth', 'checkSessionWithoutIntercept'],
-            });
+      /*마케팅 푸시 알림 동의가 필수 인 경우*/
+      if (isRequireMarketingAgree) {
+        if (!isMarketingAgreed) {
+          result = await openMarketingAgree();
+          if (result === 'pressConfirm') {
+            const result = await postMessage.updateMarketingPush('Y');
+            if (result.payload.settingYn === 'Y') {
+              openToSnackbar(
+                `[이벤트U] ${dayjs().format('YYYY-MM-DD')}\n마케팅 정보 수신 동의가 처리되었습니다.`,
+              );
+              eventUQueryClient.invalidateQueries({
+                queryKey: ['auth', 'checkSessionWithoutIntercept'],
+              });
+            }
           }
         }
       }
       if (result === 'pressConfirm') {
-        open ? openNavigate(url) : navigate(url);
+        open ? openNavigate(linkUrl) : navigate(linkUrl);
       }
     } else alert('webview 환경에서 실행해주세요.');
   };
