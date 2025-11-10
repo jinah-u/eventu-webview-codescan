@@ -76,7 +76,7 @@ const Footer = () => {
             </tr>
             <tr>
               <TableTd1>사업자주소</TableTd1>
-              <td>서울 영등포구 국제금융로2길 32, 7층(여의도동,여의도파이낸스타워)</td>
+              <td>서울특별시 영등포구 여의대로 70 원센티널 10층</td>
             </tr>
             <tr>
               <TableTd1>사업자등록번호</TableTd1>
