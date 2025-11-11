@@ -14,47 +14,61 @@ const Container = styled('div')`
   flex-direction: column;
   align-items: center;
   flex: 1;
+  background-color: ${eventUColor.black2};
+  height: 100vh;
 `;
 
 const ContainerWrapper = styled('div')`
   width: 100%;
   max-width: 430px;
-  border-radius: 16px;
   padding: 20px;
   overflow-y: auto;
 `;
 
 const PushSettingItem = styled('div')`
-  // padding: 4px;
+  padding: 20px;
   border-radius: 16px;
   background-color: ${eventUColor.white};
   margin-bottom: 20px;
   box-shadow: 0 0 4px rgba(0, 0, 0, 0.1);
+  min-width: 320px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 `;
 
 const MainRecord = styled('div')`
-  padding: 20px;
   background: ${eventUColor.white};
   display: flex;
-  flex-direction: row;
-  gap: 16px;
-  // border-radius: 12px;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 280px;
+  justify-content: center;
+  align-items: flex-start;
 `;
 
 const Record = styled('div')`
-  padding: 0 20px;
   display: flex;
   flex-direction: row;
-  //gap: 16px;
   border-radius: 20px;
 `;
 
 const Item = styled('div')`
   flex: 1;
   display: flex;
+  flex-direction: row;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+`;
+
+const GuideItem = styled('div')`
+  flex: 1;
+  display: flex;
   flex-direction: column;
-  row-gap: 8px;
-  padding-right: 16px;
+  row-gap: 17px;
+  // padding-right: 16px;
 `;
 
 const ToggleWrapper = styled('div')`
@@ -65,7 +79,7 @@ const ToggleWrapper = styled('div')`
 
 const Title = styled('span')`
   display: inline-block;
-  color: ${eventUColor.black100};
+  color: ${eventUColor.black90};
   font-family: 'Noto Sans KR', sans-serif;
   font-size: 16px;
   font-style: normal;
@@ -81,7 +95,8 @@ const Description = styled('span')`
   font-size: 14px;
   font-style: normal;
   font-weight: 400;
-  line-height: 20px;
+  line-height: 24px;
+  width: 228px;
   margin: 0;
 `;
 
@@ -148,19 +163,19 @@ const NotificationPage = () => {
             <MainRecord key={code}>
               <Item>
                 <Title>{title}</Title>
-                <Description>{description}</Description>
+                <ToggleWrapper>
+                  <Toggle value={settings[code] || false} onChange={v => handleChange(code, v)} />
+                </ToggleWrapper>
               </Item>
-              <ToggleWrapper>
-                <Toggle value={settings[code] || false} onChange={v => handleChange(code, v)} />
-              </ToggleWrapper>
+              <Description>{description}</Description>
             </MainRecord>
           ))}
         </PushSettingItem>
         <Record>
-          <Item>
-            <Guide>- 선택 항목에 동의하지 않아도 서비스를 이용할 수 있어요.</Guide>
-            <Guide>- 수신을 거부하면 이벤트 및 프로모션 안내 알림을 받을 수 없어요.</Guide>
-          </Item>
+          <GuideItem>
+            <Guide>· 선택 항목에 동의하지 않아도 서비스를 이용할 수 있어요.</Guide>
+            <Guide>· 수신을 거부하면 이벤트 및 프로모션 안내 알림을 받을 수 없어요.</Guide>
+          </GuideItem>
         </Record>
       </ContainerWrapper>
     </Container>

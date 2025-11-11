@@ -1,13 +1,5 @@
-// import { Push } from 'types';
 import { styled } from '@mui/material';
 import DateTimeUtils from '../../../utils/dateTimeUtils';
-import benefit from 'assets/images/pages/notification/benefit.png';
-import notify from 'assets/images/pages/notification/noti.png';
-import pointExpiration from 'assets/images/pages/notification/point_expiration.png';
-import qna from 'assets/images/pages/notification/qna.png';
-import notice from 'assets/images/pages/notification/notice.png';
-import trending from 'assets/images/pages/notification/trending.png';
-import monthlyEvent from 'assets/images/pages/notification/monthly_event.png';
 import dayjs from 'dayjs';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import EmptyContent from './EmptyContent';
@@ -30,25 +22,18 @@ interface NotificationListItemProps {
 }
 const NotificationListContainer = styled('div')(() => ({
   display: 'grid',
+  gap: '8px',
+  padding: '8px 20px',
 }));
 const NotificationListItemBox = styled('div')<{ isRead: boolean }>(({ theme, isRead = false }) => ({
   maxWidth: '100vw',
-  background: isRead ? theme.palette.black4.main : theme.palette.common.white,
-  padding: '20px',
+  background: theme.palette.common.white,
+  opacity: isRead ? 0.6 : 1,
+  padding: '16px 20px',
   display: 'flex',
   gap: 20,
+  borderRadius: 12,
 }));
-const ItemImgBox = styled('div')({
-  width: 72,
-  height: 72,
-  borderRadius: 20,
-  boxShadow: '0px 0px 4px 0px rgba(0,0,0,0.10)',
-});
-const ItemImg = styled('img')({
-  width: 72,
-  height: 72,
-  borderRadius: 20,
-});
 const ItemContentsBox = styled('div')({
   width: '100%',
   display: 'flex',
@@ -56,43 +41,49 @@ const ItemContentsBox = styled('div')({
   justifyContent: 'flex-start',
   height: '100%', // 아래로 밀릴 수 있도록 높이 확보
 });
-const ContentsBottomBox = styled('div')({
+const ContentsTopBox = styled('div')({
   width: '100%',
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  gap: 6,
+  paddingBottom: 8,
+});
+const ContentsCategoryBox = styled('div')(({ theme }) => ({
   display: 'flex',
   justifyContent: 'flex-start',
   alignItems: 'center',
-  marginTop: 'auto', // 맨 아래로 밀기
-  paddingTop: 8, // 위와 최소 간격 확보
-});
+  padding: '4px 8px',
+  borderRadius: 6,
+  ...theme.typography.number5B,
+}));
 const DeliveredTime = styled('div')(({ theme }) => ({
-  ...theme.typography.number4,
+  ...theme.typography.number5,
   color: theme.palette.black50.main,
-  textAlign: 'left',
-  width: 68,
+  textAlign: 'right',
 }));
 const ContentsTitle = styled('div')(({ theme }) => ({
-  ...theme.typography.body2B,
-  maxWidth: 'calc(100vw - 130px)',
+  ...theme.typography.body1B,
   color: theme.palette.black90.main,
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   display: '-webkit-box',
   wordBreak: 'normal',
   overflowWrap: 'break-word',
-  '-webkit-line-clamp': '2',
+  '-webkit-line-clamp': '1',
   '-webkit-box-orient': 'vertical',
 }));
 const ContentsBody = styled('div')(({ theme }) => ({
-  ...theme.typography.body3M,
-  maxWidth: 'calc(100vw - 130px)',
+  ...theme.typography.body2,
   color: theme.palette.black90.main,
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   display: '-webkit-box',
   wordBreak: 'normal',
   overflowWrap: 'break-word',
-  '-webkit-line-clamp': '2',
+  '-webkit-line-clamp': '1',
   '-webkit-box-orient': 'vertical',
+  paddingTop: 4,
 }));
 
 const NotificationListCategoryItem = ({
@@ -105,8 +96,8 @@ const NotificationListCategoryItem = ({
     title,
     body,
     readDtm,
-    notificationIconUrl,
-    notificationBannerImgUrl,
+    // notificationIconUrl,
+    // notificationBannerImgUrl,
     registerDtm,
     category,
   } = notification;
@@ -116,37 +107,35 @@ const NotificationListCategoryItem = ({
       if (notification.pageMoveUrl) navigate(notification.pageMoveUrl ?? '/');
     }
   };
-  const imgProvider = (category: Push.Category | undefined, title: string) => {
+  const getCategoryInfo = (category: string | undefined) => {
     switch (category) {
       case 'interest':
-        return notificationIconUrl ?? benefit;
-      case 'benefit':
-        return benefit;
+        return { label: '관심경품', bg: '#FFEEC6', color: '#FC6F0B' };
       case 'event':
-        if (title.includes('경품 이벤트 당첨자')) return monthlyEvent;
-        if (title.includes('인기 급상승')) return trending;
-        return monthlyEvent;
+        return { label: '이벤트', bg: '#F8F3FD', color: '#7910E1' };
+      case 'benefit':
+        return { label: '혜택', bg: '#E5F6FF', color: '#0082CC' };
+      case 'news':
+        return { label: '소식', bg: '#E3F6E4', color: '#008B07' };
       default:
-        if (title.includes('포인트 소멸')) return pointExpiration;
-        if (title.includes('1:1 문의')) return qna;
-        if (title.includes('공지사항')) return notice;
-        return notify;
+        return { label: '기타', bg: '#F5F5F5', color: '#757575' };
     }
   };
+
+  const categoryInfo = getCategoryInfo(category);
   return (
     <NotificationListItemBox isRead={!!readDtm} onClick={() => handleClick(notification)}>
       <ItemContentsBox>
+        <ContentsTopBox>
+          <ContentsCategoryBox
+            style={{ backgroundColor: categoryInfo.bg, color: categoryInfo.color }}>
+            {categoryInfo.label}
+          </ContentsCategoryBox>
+          <DeliveredTime>{DateTimeUtils.deliverTimeCalculate(registerDtm)}</DeliveredTime>
+        </ContentsTopBox>
         <ContentsTitle>{title}</ContentsTitle>
         <ContentsBody>{body}</ContentsBody>
-        <ContentsBottomBox>
-          <DeliveredTime>{DateTimeUtils.deliverTimeCalculate(registerDtm)}</DeliveredTime>
-        </ContentsBottomBox>
       </ItemContentsBox>
-      <ItemImgBox>
-        <ItemImg
-          src={notificationIconUrl ?? notificationBannerImgUrl ?? imgProvider(category, title)}
-        />
-      </ItemImgBox>
     </NotificationListItemBox>
   );
 };
