@@ -43,6 +43,7 @@ const MainRecord = styled('div')`
   flex-direction: column;
   gap: 8px;
   min-width: 280px;
+  width: 100%;
   justify-content: center;
   align-items: flex-start;
 `;

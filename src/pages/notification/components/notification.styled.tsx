@@ -2,6 +2,7 @@ import { styled } from '@mui/material';
 
 export const NotificationListContainer = styled('div')(({ theme }) => ({
   background: theme.palette.black2.main,
+  height: '100vh',
 }));
 export const ListTabBox = styled('div')(({ theme }) => ({
   background: theme.palette.white.main,
