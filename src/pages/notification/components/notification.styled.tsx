@@ -2,7 +2,7 @@ import { styled } from '@mui/material';
 
 export const NotificationListContainer = styled('div')(({ theme }) => ({
   background: theme.palette.black2.main,
-  height: '100vh',
+  minHeight: '100vh',
 }));
 export const ListTabBox = styled('div')(({ theme }) => ({
   background: theme.palette.white.main,
@@ -12,6 +12,7 @@ export const ListTabBox = styled('div')(({ theme }) => ({
   gap: 10,
   position: 'sticky',
   top: 0,
+  zIndex: 10,
   padding: '12px 7px 12px 20px',
   alignItems: 'center',
   overflowX: 'auto',
@@ -49,5 +50,5 @@ export const EmptyContents = styled('div')({
   alignItems: 'center',
   justifyContent: 'center',
   gap: 10,
-  marginTop: 69,
+  marginTop: 89,
 });
