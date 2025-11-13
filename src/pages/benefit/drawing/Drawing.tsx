@@ -170,14 +170,14 @@ const Drawing = () => {
     window.eventTarget.removeEventListener('open-point-card', applyListener);
 
     if (!onlineManager.isOnline()) return;
-    if (item.applyLimitQuantity <= item.totalApplyQuantity) {
-      openToSnackbar('지금은 응모가 불가해요');
-      return;
-    }
 
     /*응모 포인트 부족 Confirm*/
     if (item.applyPoint > myPoint.result.point) {
       return handlePointPopup('응모 가능한 포인트가 부족해요!', '포인트 적립하러 가볼까요?');
+    }
+    if (item.applyLimitQuantity <= item.totalApplyQuantity) {
+      openToSnackbar('지금은 응모가 불가해요');
+      return;
     }
 
     // 수량 확인
