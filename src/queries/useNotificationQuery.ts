@@ -24,7 +24,7 @@ export const useNotificationInfiniteQuery = (notificationCategory: Push.Category
     },
     initialPageParam: 1,
     getNextPageParam: ({ pagination: { page, totalPage } }) => {
-      return page < 10 && page < totalPage ? page + 1 : undefined;
+      return page < totalPage ? page + 1 : undefined;
     },
     staleTime: 1000 * 60 * 10,
   });

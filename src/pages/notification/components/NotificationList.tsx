@@ -1,3 +1,4 @@
+// NotificationList.tsx
 import { styled } from '@mui/material';
 import DateTimeUtils from '../../../utils/dateTimeUtils';
 import dayjs from 'dayjs';
@@ -15,11 +16,13 @@ import NotificationSkeleton from '../../../components/skeletons/NotificationSkel
 import Push from 'types/push';
 
 interface NotificationListItemProps {
-  updateReadDtm: (pageIdx: number, notification: Push.PushSendData) => void;
   notification: Push.PushSendData;
   pageIdx: number;
   notificationIdx: number;
+  updateReadDtm: (notification: Push.PushSendData) => void;
+  isRead: boolean;
 }
+
 const NotificationListContainer = styled('div')(() => ({
   display: 'grid',
   gap: '8px',
@@ -37,9 +40,9 @@ const NotificationListItemBox = styled('div')<{ isRead: boolean }>(({ theme, isR
 const ItemContentsBox = styled('div')({
   width: '100%',
   display: 'flex',
-  flexDirection: 'column', // 세로 정렬
+  flexDirection: 'column',
   justifyContent: 'flex-start',
-  height: '100%', // 아래로 밀릴 수 있도록 높이 확보
+  height: '100%',
 });
 const ContentsTopBox = styled('div')({
   width: '100%',
@@ -89,24 +92,16 @@ const ContentsBody = styled('div')(({ theme }) => ({
 const NotificationListCategoryItem = ({
   notification,
   updateReadDtm,
-  pageIdx,
+  isRead,
 }: NotificationListItemProps) => {
   const navigate = useCustomNavigate();
-  const {
-    title,
-    body,
-    readDtm,
-    // notificationIconUrl,
-    // notificationBannerImgUrl,
-    registerDtm,
-    category,
-  } = notification;
-  const handleClick = (notification: Push.PushSendData) => {
-    if (notification) {
-      if (!notification.readDtm) updateReadDtm(pageIdx, notification);
-      if (notification.pageMoveUrl) navigate(notification.pageMoveUrl ?? '/');
-    }
+  const { title, body, registerDtm, category, pageMoveUrl } = notification;
+
+  const handleClick = () => {
+    if (!isRead) updateReadDtm(notification);
+    if (pageMoveUrl) navigate(pageMoveUrl ?? '/');
   };
+
   const getCategoryInfo = (category: string | undefined) => {
     switch (category) {
       case 'interest':
@@ -123,8 +118,9 @@ const NotificationListCategoryItem = ({
   };
 
   const categoryInfo = getCategoryInfo(category);
+
   return (
-    <NotificationListItemBox isRead={!!readDtm} onClick={() => handleClick(notification)}>
+    <NotificationListItemBox isRead={isRead} onClick={handleClick}>
       <ItemContentsBox>
         <ContentsTopBox>
           <ContentsCategoryBox
@@ -142,17 +138,21 @@ const NotificationListCategoryItem = ({
 
 const NotificationList = () => {
   const {
-    notifications: infiniteData,
     setNotifications,
     notificationCategory: activeTab,
+    readMap,
+    setReadMap,
   } = notificationStore(state => state);
+
   const result = useNotificationInfiniteQuery(activeTab);
   const { data, isLoading, isSuccess } = result;
 
+  const { mutateAsync } = useReadNotificationMutation();
+
   useEffect(() => {
-    console.log('NotificationList useEffect fired');
     const post = new PostMessageService();
     post.postMessage({ type: 'notification', payload: {} });
+
     if (isSuccess && data) {
       setNotifications({ ...data });
     } else {
@@ -161,7 +161,6 @@ const NotificationList = () => {
   }, []);
 
   useEffect(() => {
-    console.log('NotificationList useEffect isSuccess/data fired');
     if (isSuccess && data) {
       setNotifications({ ...data });
     } else {
@@ -169,18 +168,10 @@ const NotificationList = () => {
     }
   }, [data, isSuccess]);
 
-  const { mutateAsync } = useReadNotificationMutation();
-  const updateReadDtm = async (pageIdx: number, notification: Push.PushSendData) => {
-    let update = { ...infiniteData };
-    let targetPageList = update.pages[pageIdx].list;
-    let targetIdx = targetPageList.findIndex(push =>
-      push.sendId ? push.sendId === notification.sendId : push.taskId === notification.taskId,
-    );
-    if (targetIdx !== -1) {
-      if (!targetPageList[targetIdx].readDtm) {
-        targetPageList[targetIdx].readDtm = dayjs().toISOString();
-      }
-      setNotifications(update);
+  const updateReadDtm = async (notification: Push.PushSendData) => {
+    const id = notification.sendId ?? notification.taskId;
+    if (!readMap[id]) {
+      setReadMap({ ...readMap, [id]: dayjs().toISOString() });
       await mutateAsync({ sendIds: [notification.sendId], taskIds: [notification.taskId] });
     }
   };
@@ -194,15 +185,20 @@ const NotificationList = () => {
           {data && data.pages[0].pagination.total > 0 ? (
             <NotificationListContainer>
               {data.pages.map((page, pageIdx) =>
-                page.list.map((notification: Push.PushSendData, notificationIdx: number) => (
-                  <NotificationListCategoryItem
-                    key={`${activeTab}-${pageIdx}-${notificationIdx}`}
-                    updateReadDtm={updateReadDtm}
-                    notification={notification}
-                    pageIdx={pageIdx}
-                    notificationIdx={notificationIdx}
-                  />
-                )),
+                page.list.map((notification: Push.PushSendData, notificationIdx: number) => {
+                  const id = notification.sendId ?? notification.taskId;
+                  const isRead = !!notification.readDtm || !!readMap[id];
+                  return (
+                    <NotificationListCategoryItem
+                      key={`${activeTab}-${pageIdx}-${notificationIdx}`}
+                      notification={notification}
+                      pageIdx={pageIdx}
+                      notificationIdx={notificationIdx}
+                      updateReadDtm={updateReadDtm}
+                      isRead={isRead}
+                    />
+                  );
+                }),
               )}
             </NotificationListContainer>
           ) : (
@@ -213,4 +209,5 @@ const NotificationList = () => {
     </>
   );
 };
+
 export default NotificationList;

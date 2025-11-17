@@ -7,7 +7,7 @@ import dayjs from 'dayjs';
 import { snackbarStore } from 'stores';
 import { PostMessageService } from 'services';
 import { usePostMessage } from 'hooks';
-import { useDebouncedCallback } from 'use-debounce';
+import { useThrottle } from 'hooks/useThrottle';
 
 const Container = styled('div')`
   display: flex;
@@ -121,6 +121,8 @@ const NotificationPage = () => {
   const postMessageService = new PostMessageService();
   const postMessage = usePostMessage(postMessageService);
 
+  const throttle = useThrottle();
+
   useEffect(() => {
     if (isSuccess && data?.result.list) {
       const initial: Record<string, boolean> = {};
@@ -131,17 +133,14 @@ const NotificationPage = () => {
     }
   }, [isSuccess, data]);
 
-  const debounceUpdatePush = useDebouncedCallback(async (code: string, value: boolean) => {
+  const handleChange = throttle(async (code: string, value: boolean) => {
+    setSettings(prev => ({ ...prev, [code]: value }));
+
     await postMessage.updateMarketingPush(value ? 'Y' : 'N');
     const updateDtm = dayjs().format('YYYY-MM-DD');
     const agreeMsg = value ? '처리' : '거부';
     openToSnackbar(`[이벤트U] ${updateDtm} \n마케팅 정보 수신 동의가 ${agreeMsg}되었습니다.`);
   }, 500);
-
-  const handleChange = async (code: string, value: boolean) => {
-    setSettings(prev => ({ ...prev, [code]: value }));
-    debounceUpdatePush(code, value);
-  };
 
   // 화면에 렌더링할 알림 항목 목록
   const notificationItems: {
