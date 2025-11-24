@@ -22,6 +22,7 @@ import EventDetailHeader from './component/header/Header';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useEventLink } from 'hooks/useEventLink';
 import { useThrottle } from 'hooks/useThrottle';
+import AdEventBanner from './component/content/AdEventBanner';
 
 const EventDetailPage = () => {
   const msgService = new PostMessageService();
@@ -153,6 +154,9 @@ const EventDetailPage = () => {
         <Container.PageContainer>
           <Container.ContentContainer>
             <EventDetailHeader eventDetail={eventDetail} />
+            {eventDetail.data.eventType === 'AD' &&
+              eventDetail.data.pointLimitReachedYn === 'N' &&
+              eventDetail.data.point > 0 && <AdEventBanner point={eventDetail.data.point} />}
             <AspectRatioImage src={eventDetail.data?.eventImageUrl} ratio={{ x: 360, y: 360 }} />
             <InfoBanner eventDetail={eventDetail} />
             <EventDetailStack divider={<Divider />}>
