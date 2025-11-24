@@ -34,14 +34,13 @@ const Gradient = styled('div')(() => ({
   opacity: 0.8,
 }));
 
-type CommonProps = AdpopcornEvent['adData'] & { onClick: () => void } & {
+type CommonProps = AdpopcornEvent['adData'] & {
   style?: React.CSSProperties;
 };
 
-export const NameTag = ({ onClick, iconImageURL, title, desc, style }: CommonProps) => {
+export const NameTag = ({ iconImageURL, title, desc, style }: CommonProps) => {
   return (
     <div
-      onClick={onClick}
       style={{
         position: 'relative',
         display: 'flex',

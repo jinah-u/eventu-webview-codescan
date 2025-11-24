@@ -159,7 +159,7 @@ const PointCard = ({
             </NesesaryPointDisplay>
           </PointCardBotTopBox>
           <PointCardBotBottomBox>
-            {numberOfApplied > 0 && !is100Winning && (
+            {numberOfApplied > 0 && (
               <EventUTypography typographyKey="body3" colorKey="black40">
                 {numberOfApplied.toLocaleString()}회 응모
               </EventUTypography>

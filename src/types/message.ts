@@ -28,12 +28,12 @@ namespace Message {
     | 'refresh-token'
     | 'share-sheet'
     | 'more-menu'
-    | 'open-push-setting'
+    // | 'open-push-setting'
     | 'open-marketing-push'
     | 'update-marketing-push'
-    | 'check-service-push'
+    // | 'check-service-push'
     | 'open-service-push'
-    | 'update-service-push'
+    // | 'update-service-push'
     | 'open-window'
     | 'navigate'
     | 'close-page'
@@ -143,7 +143,7 @@ namespace Message {
     status: 'Y' | 'N';
   }
   export interface UpdatePushEvent {
-    subscribeYn: 'Y' | 'N';
+    settingYn: 'Y' | 'N';
   }
   export interface GetAdidEvent {
     id: string | null;

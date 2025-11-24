@@ -50,14 +50,14 @@ const MagazineDetail = () => {
 
   // 로딩 시 이미지가 끊겨보이는 현상 수정 (로드 후 한번에 보여주도록)
   useEffect(() => {
-    if (magazine.isLoading) return;
+    if (!magazine.data) return;
     const img = new Image();
     img.src = magazine.data.imageUrl;
     img.onload = () => {
       setImageSrc(img.src);
       setImageLoaded(true);
     };
-  }, [magazine]);
+  }, [magazine.data]);
 
   if (!magazine.data || !imageLoaded) return <></>;
   return (

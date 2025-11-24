@@ -10,6 +10,7 @@ interface ListTabsProps extends ListTabsWrapperProps {
 }
 interface ListTabsWrapperProps {
   tabsWrapperStyle?: CSSProperties;
+  tabBtnStyle?: CSSProperties;
 }
 interface TabInfo {
   text: string;
@@ -17,6 +18,7 @@ interface TabInfo {
   count?: number;
 }
 interface TabBtnItemProps {
+  tabBtnStyle?: CSSProperties;
   isActive: boolean;
   isTotal: boolean;
   text: string;
@@ -34,7 +36,9 @@ const ListTabsWrapper = styled('div')<ListTabsWrapperProps>(({ theme, tabsWrappe
   padding: !!tabsWrapperStyle?.padding ? tabsWrapperStyle?.padding : '0 20px',
   width: '100%',
   height: '50px',
-  backgroundColor: theme.palette.black2.main,
+  backgroundColor: !!tabsWrapperStyle?.backgroundColor
+    ? tabsWrapperStyle.backgroundColor
+    : theme.palette.black2.main,
   whiteSpace: 'nowrap',
   overflowX: 'scroll',
   msOverflowStyle: 'none',
@@ -49,20 +53,24 @@ const ListTabsWrapper = styled('div')<ListTabsWrapperProps>(({ theme, tabsWrappe
     maxWidth: '884px',
   },
 }));
-const TabBtn = styled('button')<{ isActive: boolean }>(({ theme, isActive = false }) => ({
-  ...theme.typography.body2,
-  padding: 0,
-  backgroundColor: 'transparent',
-  border: 'none',
-  color: isActive ? theme.palette.black90.main : theme.palette.black40.main,
-  fontWeight: isActive ? theme.typography.body2M.fontWeight : theme.typography.body2.fontWeight,
-}));
+const TabBtn = styled('button')<{ tabBtnStyle?: CSSProperties; isActive: boolean }>(
+  ({ theme, tabBtnStyle, isActive = false }) => ({
+    ...theme.typography.body2,
+    ...tabBtnStyle,
+    padding: 0,
+    backgroundColor: 'transparent',
+    border: 'none',
+    color: isActive ? theme.palette.black90.main : theme.palette.black40.main,
+    fontWeight: isActive ? theme.typography.body2M.fontWeight : theme.typography.body2.fontWeight,
+  }),
+);
 const TabDivider = styled(Divider)({
   margin: '0 10px',
   height: '14px',
 });
 
 const TabBtnItem = ({
+  tabBtnStyle,
   isActive,
   isTotal,
   text,
@@ -72,7 +80,7 @@ const TabBtnItem = ({
 }: TabBtnItemProps) => (
   <>
     {!isTotal && <TabDivider orientation="vertical" />}
-    <TabBtn isActive={isActive} onClick={onClick}>
+    <TabBtn tabBtnStyle={tabBtnStyle} isActive={isActive} onClick={onClick}>
       {text}
       {!isTotal && showCnt && !!count && ` ${Math.min(count, 999)}${count > 999 ? '+' : ''}`}
     </TabBtn>
@@ -80,6 +88,7 @@ const TabBtnItem = ({
 );
 
 const ListTabs = ({
+  tabBtnStyle,
   activeTab,
   tabInfo,
   showCnt = false,
@@ -106,6 +115,7 @@ const ListTabs = ({
       {tabInfo.map(info => (
         <TabBtnItem
           key={info.value}
+          tabBtnStyle={tabBtnStyle}
           isActive={info.value === activeTab}
           isTotal={info.value === 0}
           text={info.text}

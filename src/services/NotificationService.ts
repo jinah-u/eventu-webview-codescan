@@ -1,9 +1,10 @@
 import api from './api';
-import { Push } from 'types';
 import { Pagination } from '../types';
+import Push from 'types/push';
 
-export interface ReadNotificationProps {
-  pushIds: number[];
+export interface RequestReadNotification {
+  sendIds?: number[];
+  taskIds?: number[];
 }
 
 class NotificationService extends api {
@@ -11,11 +12,9 @@ class NotificationService extends api {
     super(`${process.env.REACT_APP_REST_API_URL}/v1/fcms`);
   }
 
-  retrieveMyNotifications = async () => this.get<Push.PushData[]>('notification');
-
   retrieveInfiniteNotifications = async (searchParams: URLSearchParams) => {
-    const { code, result } = await this.get<Pagination.Page<Push.PushData>>(
-      'notification',
+    const { code, result } = await this.get<Pagination.Page<Push.PushSendData>>(
+      '/notification/list',
       searchParams,
     );
     if (code === '000000') {
@@ -23,7 +22,7 @@ class NotificationService extends api {
     }
   };
 
-  readNotifications = async (pushIds: ReadNotificationProps) =>
-    this.post<unknown, ReadNotificationProps>('read', pushIds);
+  readNotifications = async (request: RequestReadNotification) =>
+    await this.post<unknown, RequestReadNotification>('/read/notifications', request);
 }
 export default NotificationService;

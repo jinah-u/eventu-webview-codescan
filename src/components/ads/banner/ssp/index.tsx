@@ -18,7 +18,7 @@ interface SspBannerProps {
 const SspBanner = ({ placement, sspVariant, style }: SspBannerProps) => {
   const msgService = new PostMessageService();
 
-  const { externalBrowser } = usePostMessage(msgService);
+  const { externalBrowser, logAnalyticsEvent } = usePostMessage(msgService);
   const { openNavigate } = useWindowOpenNavigate();
 
   const { adResult, instance } = useLoadNativeBanner(
@@ -38,6 +38,10 @@ const SspBanner = ({ placement, sspVariant, style }: SspBannerProps) => {
     const landingUrl = adResult.adData.landingURL;
     const isExternalLink = landingUrl.startsWith('http');
     const shouldOpenExternal = isExternalLink && msgService.isWebView;
+    logAnalyticsEvent({
+      eventName: 'click_banner',
+      params: { placement_cd: placement.placementCd, banner_type: 'ssp' },
+    });
 
     shouldOpenExternal ? externalBrowser(landingUrl) : openNavigate(landingUrl);
   }, [
@@ -61,9 +65,9 @@ const SspBanner = ({ placement, sspVariant, style }: SspBannerProps) => {
   const renderCustomBanner = () => {
     switch (sspVariant) {
       case 'nameTag':
-        return <S.NameTag {...adResult.adData} onClick={handleBannerClick} style={style} />;
+        return <S.NameTag {...adResult.adData} style={style} />;
       case 'banner':
-        return <S.Banner {...adResult.adData} onClick={handleBannerClick} style={style} />;
+        return <S.Banner {...adResult.adData} style={style} />;
     }
   };
 

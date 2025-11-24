@@ -70,16 +70,16 @@ const usePostMessage = (service: PostMessageService) => {
     service.postMessage({ type: 'check-permission', payload: request });
     return createDeferredMessage<Message.CheckPermissionResponseEvent>();
   };
-  const checkServicePush = () => {
-    service.postMessage({ type: 'check-service-push', payload: {} });
-    return createDeferredMessage<Message.CheckServicePushResponse>();
-  };
-  const updateServicePush = (subscribeYn: Message.UpdatePushEvent['subscribeYn']) => {
-    service.postMessage({ type: 'update-service-push', payload: { subscribeYn } });
-    return createDeferredMessage<Message.UpdatePushEvent>();
-  };
-  const updateMarketingPush = (subscribeYn: Message.UpdatePushEvent['subscribeYn']) => {
-    service.postMessage({ type: 'update-marketing-push', payload: { subscribeYn } });
+  // const checkServicePush = () => {
+  //   service.postMessage({ type: 'check-service-push', payload: {} });
+  //   return createDeferredMessage<Message.CheckServicePushResponse>();
+  // };
+  // const updateServicePush = (subscribeYn: Message.UpdatePushEvent['subscribeYn']) => {
+  //   service.postMessage({ type: 'update-service-push', payload: { subscribeYn } });
+  //   return createDeferredMessage<Message.UpdatePushEvent>();
+  // };
+  const updateMarketingPush = (settingYn: Message.UpdatePushEvent['settingYn']) => {
+    service.postMessage({ type: 'update-marketing-push', payload: { settingYn } });
     return createDeferredMessage<Message.UpdatePushEvent>();
   };
   const getAdid = () => {
@@ -147,8 +147,8 @@ const usePostMessage = (service: PostMessageService) => {
     logAnalyticsEvent,
     logAdEvent,
     checkPermission,
-    checkServicePush,
-    updateServicePush,
+    // checkServicePush,
+    // updateServicePush,
     updateMarketingPush,
     getAdid,
     getAppInfo,

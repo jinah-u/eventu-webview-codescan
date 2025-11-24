@@ -25,6 +25,7 @@ import { ButtonBase } from '@mui/material';
 import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
 import { EVENT1_PROMO_ID, EVENT2_PROMO_ID, PROMO_ID } from './constant';
 
+/* 2025년 8월 ~ing */
 const InviteFriend2508Page = () => {
   const msgService = new PostMessageService();
   const containerRef = useRef<HTMLDivElement>(null);

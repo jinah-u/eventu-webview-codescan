@@ -3,7 +3,6 @@ import * as S from './index.style';
 import BlackBtn from 'pages/promotion/component/Buttons/BlackBtn';
 import usePromotionQuery from 'queries/usePromotionQuery';
 import { EventUTypography } from 'components';
-import dayjs from 'dayjs';
 import couponSrc from 'assets/images/pages/promotion/memberInvite/ic_coupon.png';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import usePromotionModal from '../hook/usePromoModal';
@@ -11,14 +10,14 @@ import { PostMessageService } from 'services';
 import eventUQueryClient from 'queries/eventUQueryClient';
 import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
 import { PromotionInfoResponse } from 'types/marketingPromotion';
-import { usePostMessage } from 'hooks';
+import { useModal, usePostMessage } from 'hooks';
 import { EVENT1_PROMO_ID, PROMO_ID } from '../constant';
-import PushToggle from '../../../component/Toggles/PushToggle';
 import { useCheckSessionWithoutIntercept } from 'queries/useMemberQuery';
-import { snackbarStore } from 'stores';
 import usePromoSse from 'pages/promotion/component/hooks/usePromoSse';
 import GiftCard from 'pages/promotion/component/Cards/GiftCard';
 import { parserUtils } from 'utils';
+import dayjs from 'dayjs';
+import { snackbarStore } from 'stores';
 import GiftCardCover from 'pages/promotion/component/Cards/GiftCardCover';
 
 interface Event1Props {
@@ -30,6 +29,7 @@ interface Event1Props {
 
 const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: Event1Props) => {
   const msgService = new PostMessageService();
+  const { openMarketingAgree } = useModal(msgService);
   const { useGetTicketList, useGetApplicationList, useApplyPromotion } =
     usePromotionQuery(EVENT1_PROMO_ID);
   const { mutateAsync: applyPromotion, isPending: isApplicationPending } = useApplyPromotion();
@@ -40,88 +40,78 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
   const navigate = useCustomNavigate();
   const openToSnackbar = snackbarStore(state => state.openToSnackbar);
   const postMessage = usePostMessage(msgService);
-  const {
-    openEvent1NoTicket,
-    openEvent1ConfirmApply,
-    openEvent1Winner,
-    openEvent1NotWinner,
-    openConfirmMarketingPush,
-    openAlertMarketingPush,
-  } = usePromotionModal(msgService);
+  const { openEvent1NoTicket, openEvent1ConfirmApply, openEvent1Winner, openEvent1NotWinner } =
+    usePromotionModal(msgService);
   const checkSession = useCheckSessionWithoutIntercept(true);
-  const isMarketingAgreed = checkSession.data?.data?.result?.marketingYn === 'Y';
+  const isMarketingAgreed = checkSession.data?.data?.result?.marketingSettingYn === 'Y';
   const { logAnalyticsEvent } = usePostMessage(msgService);
   const { activeInventory, isLoading: isInventoryLoading } = usePromoSse(EVENT1_PROMO_ID);
 
-  const handleClickToggle = async (ev: React.ChangeEvent<HTMLInputElement>) => {
-    if (!isLogin) {
-      return navigate('/loginBridge');
-    }
-    const isTurnedOn = ev.target.checked;
-    if (isTurnedOn) {
-      const isConfirm = await openConfirmMarketingPush();
-      if (isConfirm) {
-        const result = await postMessage.updateMarketingPush('Y');
-        if (result.payload.subscribeYn === 'Y') {
-          await openAlertMarketingPush();
-        }
-      }
-    } else {
-      const result = await postMessage.updateMarketingPush('N');
-      if (result.payload.subscribeYn === 'N') {
-        openToSnackbar(
-          `[이벤트U] ${dayjs().format('YYYY-MM-DD')}\n마케팅 정보 수신 동의가 거부되었습니다.`,
-        );
-      }
-    }
-
-    eventUQueryClient.invalidateQueries({ queryKey: ['auth', 'checkSessionWithoutIntercept'] });
-  };
-
+  /*마케팅 푸시 알림 여부 확인, 응모*/
   const handleClickApply = async () => {
     logAnalyticsEvent({
       eventName: 'click_participate_promotion',
       params: { promotion_id: PROMO_ID, cta_text: '응모하기' },
     });
 
-    if (isApplicationPending) {
-      return;
-    }
     if (!isLogin) {
       return navigate('/loginBridge');
     }
 
-    if (unusedTicketsCount < 1) {
-      const isConfirm = await openEvent1NoTicket();
-      isConfirm && setTimeout(onClickShare, 300);
-      return;
-    }
+    let result = 'pressConfirm';
 
-    const modalResult = await openEvent1ConfirmApply(
-      parserUtils.addHyphen(checkSession.data?.data?.result?.phoneNum),
-    );
-    // 연락처 변경
-    if (modalResult === 'pressCancel') {
-      return navigate('/mypage/setting/phone');
-    }
-    // 진행
-    else if (modalResult === 'pressConfirm') {
-      const { code, result } = await applyPromotion(activeInventory.inventoryId);
-      if (code === '000000') {
-        eventUQueryClient.invalidateQueries({ queryKey: promotionQueryKeys._def });
-
-        logAnalyticsEvent({
-          eventName: 'complete_participate_promotion',
-          params: { promotion_id: EVENT1_PROMO_ID },
-        });
-        // 당첨 성공
-        if (result.isWin) {
-          await openEvent1Winner();
+    /*마케팅 푸시 알림 미동의 회원*/
+    if (!isMarketingAgreed) {
+      result = await openMarketingAgree();
+      if (result === 'pressConfirm') {
+        const result = await postMessage.updateMarketingPush('Y');
+        if (result.payload.settingYn === 'Y') {
+          openToSnackbar(
+            `[이벤트U] ${dayjs().format('YYYY-MM-DD')}\n마케팅 정보 수신 동의가 처리되었습니다.`,
+          );
+          eventUQueryClient.invalidateQueries({
+            queryKey: ['auth', 'checkSessionWithoutIntercept'],
+          });
         }
-        // 당첨 실패
-        else {
-          const isConfirm = await openEvent1NotWinner();
-          isConfirm && setTimeout(onClickShare, 300);
+      }
+    }
+
+    if (result === 'pressConfirm') {
+      if (isApplicationPending) {
+        return;
+      }
+      if (unusedTicketsCount < 1) {
+        const isConfirm = await openEvent1NoTicket();
+        isConfirm && setTimeout(onClickShare, 300);
+        return;
+      }
+
+      const modalResult = await openEvent1ConfirmApply(
+        parserUtils.addHyphen(checkSession.data?.data?.result?.phoneNum),
+      );
+      // 연락처 변경
+      if (modalResult === 'pressCancel') {
+        return navigate('/mypage/setting/phone');
+      }
+      // 진행
+      else if (modalResult === 'pressConfirm') {
+        const { code, result } = await applyPromotion(activeInventory.inventoryId);
+        if (code === '000000') {
+          eventUQueryClient.invalidateQueries({ queryKey: promotionQueryKeys._def });
+
+          logAnalyticsEvent({
+            eventName: 'complete_participate_promotion',
+            params: { promotion_id: EVENT1_PROMO_ID },
+          });
+          // 당첨 성공
+          if (result.isWin) {
+            await openEvent1Winner();
+          }
+          // 당첨 실패
+          else {
+            const isConfirm = await openEvent1NotWinner();
+            isConfirm && setTimeout(onClickShare, 300);
+          }
         }
       }
     }
@@ -211,25 +201,6 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
 
   const coverContent = getCoverContent();
 
-  const renderPushDescription = () => {
-    if (isApplicationPeriod && activeInventory?.quantity > 0) {
-      return (
-        <>
-          푸시 알림을 켜고
-          <br />
-          경품 소식을 받아주세요!
-        </>
-      );
-    }
-    return (
-      <>
-        이벤트가 준비되면
-        <br />
-        가장 먼저 알려드릴게요!
-      </>
-    );
-  };
-
   return (
     <S.Container>
       <div style={{ textAlign: 'center' }}>
@@ -271,9 +242,6 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
           {`※ 당첨 시 '설정' > '계정관리' > '휴대폰 번호'에 등록된 연락처로 MMS(문자 메시지)를 통해 경품을 보내드립니다.`}
         </S.Note>
       </div>
-      <PushToggle turnedOn={isMarketingAgreed} onClick={handleClickToggle}>
-        {renderPushDescription()}
-      </PushToggle>
     </S.Container>
   );
 };

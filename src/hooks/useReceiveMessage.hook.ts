@@ -145,6 +145,10 @@ const useReceiveMessage = () => {
       );
     }
 
+    if (type === 'open-point-card-complete') {
+      window.eventTarget.dispatchEvent(new CustomEvent('open-point-card-complete'));
+    }
+
     if (type === 'keyboard') {
       const { isVisible } = payload as Message.KeyboardEvent;
       window.eventTarget.dispatchEvent(

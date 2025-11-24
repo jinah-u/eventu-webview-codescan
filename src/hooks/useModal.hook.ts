@@ -197,6 +197,18 @@ const useModal = (service: PostMessageService) => {
       return true;
     }
   };
+  const openMarketingAgree = async () => {
+    const result = await modal({
+      modalType: 'marketing-agree',
+      title: [],
+      description: [],
+      btns: [
+        { title: '뒤로가기', btnType: 'primaryOutline' },
+        { title: '참여하기', btnType: 'primaryFilled' },
+      ],
+    });
+    return result.payload.value ?? 'none';
+  };
   return {
     openAlert,
     openConfirm,
@@ -211,6 +223,7 @@ const useModal = (service: PostMessageService) => {
     openNoAd,
     openApplyComplete,
     openExpiredContent,
+    openMarketingAgree,
   };
 };
 export default useModal;

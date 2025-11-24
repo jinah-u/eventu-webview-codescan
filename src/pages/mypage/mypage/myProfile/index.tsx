@@ -62,6 +62,8 @@ const ImageEditButton = styled('button')`
   cursor: pointer;
   padding: 0;
   box-shadow: 0px 0px 4px 0px rgba(0, 0, 0, 0.1);
+
+  -webkit-tap-highlight-color: transparent;
 `;
 
 const PenIcon = styled(PenIconSvg)`
@@ -126,11 +128,9 @@ const MyProfile = () => {
   const { setMyProfile } = memberStore();
   const { openCropBase64 } = useImgCrop(postMessageService);
   const [profileImageBase64, setProfileImageBase64] = useState<string | null>(null);
-  const [availableNickname, setAvailableNickname] = useState<boolean>(false);
+  const [availableNickname, setAvailableNickname] = useState<boolean>(true);
   const [defaultImgYn, setDefaultImgYn] = useState<'N' | 'Y'>('N');
-  const [isModify, setIsModify] = useState(
-    !!(availableNickname || profileImageBase64 || defaultImgYn === 'Y'),
-  );
+  const [isModify, setIsModify] = useState(!!(profileImageBase64 || defaultImgYn === 'Y'));
   const { setUserProperty } = usePostMessage(postMessageService);
 
   const {
@@ -306,7 +306,7 @@ const MyProfile = () => {
     setValue('file', imgFile);
     // setValue('defaultImgYn', 'N');
     setDefaultImgYn('N');
-    setIsModify(true);
+    setIsModify(availableNickname);
   };
 
   const handleDefaultProfile = () => {
@@ -315,7 +315,7 @@ const MyProfile = () => {
     setValue('file', undefined);
     // setValue('defaultImgYn', 'Y');
     setDefaultImgYn('Y');
-    setIsModify(!!sessionData?.profileImgUrl);
+    setIsModify(!!sessionData?.profileImgUrl && availableNickname);
   };
 
   const handleSelectPhoto = () => {
@@ -336,7 +336,7 @@ const MyProfile = () => {
             const imgFile = fileUtils.convertBase64ToFile(base64, 'myProfile');
             setValue('file', imgFile);
             setDefaultImgYn('N');
-            setIsModify(true);
+            setIsModify(availableNickname);
           }
         },
         { once: true },
@@ -401,6 +401,7 @@ const MyProfile = () => {
                   required: '사용불가한 닉네임이에요',
                   validate: validateNickname,
                   onChange: () => {
+                    setAvailableNickname(false);
                     setIsModify(false);
                   },
                 })}

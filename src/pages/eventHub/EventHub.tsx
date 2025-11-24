@@ -3,7 +3,14 @@ import { useGetBannerInfinte } from '../../queries/useBannerrQuery';
 import BaseBanner from '../../components/banners/BaseBanner';
 import { EventUTypography, InfiniteScroll } from '../../components';
 import { useCheckSessionM } from '../../queries/useMemberQuery';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import ListTabs from '../../components/lists/ListTabs';
+import { eventStore } from 'stores';
+import { Search } from '../../types';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { EventListWrap } from './EventHub.style';
+import { useTheme } from '@mui/material';
+import { EVENT_HUB_TYPE } from '../../constants/eventHub';
 
 const BANNER_STYLES = {
   container: {
@@ -18,26 +25,57 @@ const BANNER_STYLES = {
 } as const;
 
 const EventHubPage = () => {
+  const [searchParams] = useSearchParams();
+  const eventHubTypeId = Number(searchParams.get('type')) || 0;
+
+  const webNavigate = useNavigate();
   const { mutateAsync: checkSession } = useCheckSessionM();
   const [isLogin, setIsLogin] = useState(false);
-  const bannerResult = useGetBannerInfinte('201013', isLogin, isLogin);
+  const bannerResult = useGetBannerInfinte(
+    '201013',
+    eventHubTypeId === EVENT_HUB_TYPE.TOTAL ? EVENT_HUB_TYPE.INPROGRESS : eventHubTypeId,
+    isLogin,
+    isLogin,
+  );
+  const expiredBannerResult = useGetBannerInfinte(
+    '201013',
+    EVENT_HUB_TYPE.EXPIRED,
+    isLogin,
+    isLogin && eventHubTypeId === EVENT_HUB_TYPE.TOTAL,
+  );
+
+  const [tabInfo, setTabInfo] = useState<Search.TabInfoItem[]>([]);
+
+  const theme = useTheme();
+
+  const { eventHubTypes } = eventStore();
+
+  const listRef = useRef<HTMLDivElement>(null);
+
+  const handleClickTab = (eventHubTypeId: number) => {
+    webNavigate(`?type=${eventHubTypeId}`);
+  };
+
+  // 스크롤 초기화
+  useEffect(() => {
+    if (listRef.current) listRef.current.scrollIntoView();
+  }, [eventHubTypeId, listRef]);
+
+  // 탭바 제어
+  useEffect(() => {
+    const filteredApplyTypes = eventHubTypes.filter(el => el.displayYn === 'Y');
+    const newTabInfoData = filteredApplyTypes.map(el => {
+      return { text: el.label, value: el.value };
+    });
+    !!newTabInfoData && setTabInfo(newTabInfoData);
+  }, [eventHubTypes]);
 
   useEffect(() => {
     checkSession().then(() => setIsLogin(true));
   }, [checkSession]);
 
-  const renderTitle = () => (
-    <S.TitleWrapper>
-      <EventUTypography typographyKey="subHeadingB" colorKey="black100">
-        이벤트U 에서
-        <br />
-        직접 진행하는 이벤트를 확인하세요!
-      </EventUTypography>
-    </S.TitleWrapper>
-  );
-
-  const renderBanners = () =>
-    bannerResult.data.pages.map(page =>
+  const renderBanners = (banner: typeof bannerResult) =>
+    banner.data.pages.map(page =>
       page.result.list.map(banner => (
         <S.BannerWrapper key={banner.bannerId}>
           <BaseBanner
@@ -57,20 +95,53 @@ const EventHubPage = () => {
   );
 
   return (
-    <S.PageContainer>
-      <InfiniteScroll useInfiniteQueryResult={bannerResult}>
-        {bannerResult.isLoading ? (
-          <></>
-        ) : bannerResult.data?.pages.length > 0 &&
-          bannerResult.data?.pages[0].result?.pagination.total > 0 ? (
-          <>
-            {renderTitle()}
-            {renderBanners()}
-          </>
-        ) : (
-          renderEmptyState()
+    <S.PageContainer ref={listRef}>
+      <ListTabs
+        activeTab={eventHubTypeId}
+        tabInfo={tabInfo}
+        onClick={handleClickTab}
+        tabsWrapperStyle={{ backgroundColor: theme.palette.white.main }}
+      />
+      <EventListWrap>
+        {eventHubTypeId === EVENT_HUB_TYPE.TOTAL && (
+          <EventUTypography
+            typographyKey="subHeadingB"
+            colorKey="black90"
+            style={{ lineHeight: '32px', marginBottom: '12px' }}>
+            진행 중인 이벤트
+          </EventUTypography>
         )}
-      </InfiniteScroll>
+        <InfiniteScroll useInfiniteQueryResult={bannerResult}>
+          {bannerResult.isLoading ? (
+            <></>
+          ) : bannerResult.data?.pages.length > 0 &&
+            bannerResult.data?.pages[0].result?.pagination.total > 0 ? (
+            renderBanners(bannerResult)
+          ) : (
+            renderEmptyState()
+          )}
+        </InfiniteScroll>
+      </EventListWrap>
+      {eventHubTypeId === EVENT_HUB_TYPE.TOTAL && (
+        <EventListWrap>
+          <EventUTypography
+            typographyKey="subHeadingB"
+            colorKey="black90"
+            style={{ lineHeight: '32px', marginBottom: '12px' }}>
+            종료된 이벤트
+          </EventUTypography>
+          <InfiniteScroll useInfiniteQueryResult={expiredBannerResult}>
+            {expiredBannerResult.isLoading ? (
+              <></>
+            ) : expiredBannerResult.data?.pages.length > 0 &&
+              expiredBannerResult.data?.pages[0].result?.pagination.total > 0 ? (
+              renderBanners(expiredBannerResult)
+            ) : (
+              renderEmptyState()
+            )}
+          </InfiniteScroll>
+        </EventListWrap>
+      )}
     </S.PageContainer>
   );
 };

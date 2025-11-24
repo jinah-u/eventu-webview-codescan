@@ -146,6 +146,12 @@ namespace Event {
     displayOrder: number;
     displayYn: 'Y' | 'N';
   }
+  export interface EventHubType {
+    label: string;
+    value: number;
+    displayOrder: number;
+    displayYn: 'Y' | 'N';
+  }
   export interface ApplyPlatform {
     label: string;
     value: number;

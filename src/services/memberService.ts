@@ -79,6 +79,14 @@ class MemberService extends Api {
   logout = async () => {
     return this.post(`/v1/members/logout`);
   };
+
+  getMemberPushSetting = async () => {
+    return this.get<Pagination.Page<Member.MemberPush>>(`/v1/members/push/settings`);
+  };
+
+  updateMemberPushSetting = async (params: Member.MemberPush[]) => {
+    return this.post<number, Member.MemberPush[]>(`/v1/members/push/settings`, params);
+  };
 }
 
 export default MemberService;

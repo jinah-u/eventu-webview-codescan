@@ -19,7 +19,7 @@ const QnaDetailPage = () => {
         <>
           <S.ContentContainer>
             <EventUField light title="제목">
-              <EventUInput disabled value={qnaDetail.result.questionTitle} />
+              <S.EventUScrollableText>{qnaDetail.result.questionTitle}</S.EventUScrollableText>
             </EventUField>
             <EventUField light title="문의 유형">
               <EventUInput

@@ -10,11 +10,14 @@ import { PostMessageService } from 'services';
 import usePromotionModal from '../hook/usePromoModal';
 import eventUQueryClient from 'queries/eventUQueryClient';
 import promotionQueryKeys from 'queries/queryKeys/promotionQueryKeys';
-import { usePostMessage } from 'hooks';
+import { useModal, usePostMessage } from 'hooks';
 import { EVENT2_PROMO_ID, PROMO_ID } from '../constant';
 import usePromoSse from 'pages/promotion/component/hooks/usePromoSse';
 import GiftCard from 'pages/promotion/component/Cards/GiftCard';
 import { EventUTypography } from 'components';
+import { useCheckSessionWithoutIntercept } from '../../../../../queries/useMemberQuery';
+import dayjs from 'dayjs';
+import { snackbarStore } from '../../../../../stores';
 import GiftCardCover from 'pages/promotion/component/Cards/GiftCardCover';
 
 interface Event2Props {
@@ -24,7 +27,7 @@ interface Event2Props {
 }
 const Event2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Event2Props) => {
   const msgService = new PostMessageService();
-
+  const { openMarketingAgree } = useModal(msgService);
   const { useGetTicketList, useGetApplicationList, useApplyPromotion } =
     usePromotionQuery(EVENT2_PROMO_ID);
   const { openPromotionEnded, openEvent2ApplyInfo, openEvent2ApplySucceed } =
@@ -37,8 +40,13 @@ const Event2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Event2Props) =>
   const applicationsCount = applications.data?.result?.pagination?.total || 0;
   const { mutateAsync: applyPromotion } = useApplyPromotion();
   const navigate = useCustomNavigate();
+  const openToSnackbar = snackbarStore(state => state.openToSnackbar);
   const { logAnalyticsEvent } = usePostMessage(msgService);
+  const checkSession = useCheckSessionWithoutIntercept(true);
+  const isMarketingAgreed = checkSession.data?.data?.result?.marketingSettingYn === 'Y';
+  const postMessage = usePostMessage(msgService);
 
+  /*마케팅 푸시 알림 여부 확인, 경품 받기*/
   const handleClickApply = async () => {
     logAnalyticsEvent({
       eventName: 'click_participate_promotion',
@@ -49,20 +57,37 @@ const Event2 = ({ promotionInfo, isLogin, isApplicationPeriod }: Event2Props) =>
       return navigate('/loginBridge');
     }
 
-    const isConfirm = await openEvent2ApplyInfo({
-      maxApplicationCountPerMember: promotionInfo.maxApplicationCountPerMember,
-      canWinningCount: Math.floor(unusedTicketsCount / 5),
-    });
-    if (!isConfirm) return;
+    let result = 'pressConfirm';
+    if (!isMarketingAgreed) {
+      result = await openMarketingAgree();
+      if (result === 'pressConfirm') {
+        const result = await postMessage.updateMarketingPush('Y');
+        if (result.payload.settingYn === 'Y') {
+          openToSnackbar(
+            `[이벤트U] ${dayjs().format('YYYY-MM-DD')}\n마케팅 정보 수신 동의가 처리되었습니다.`,
+          );
+          eventUQueryClient.invalidateQueries({
+            queryKey: ['auth', 'checkSessionWithoutIntercept'],
+          });
+        }
+      }
+    }
+    if (result === 'pressConfirm') {
+      const isConfirm = await openEvent2ApplyInfo({
+        maxApplicationCountPerMember: promotionInfo.maxApplicationCountPerMember,
+        canWinningCount: Math.floor(unusedTicketsCount / 5),
+      });
+      if (!isConfirm) return;
 
-    const { code } = await applyPromotion(activeInventory.inventoryId);
-    if (code === '000000') {
-      // 성공
-      await openEvent2ApplySucceed();
-    } else if (code === '600102') {
-      openPromotionEnded();
-    } else {
-      eventUQueryClient.invalidateQueries({ queryKey: promotionQueryKeys._def });
+      const { code } = await applyPromotion(activeInventory?.inventoryId);
+      if (code === '000000') {
+        // 성공
+        await openEvent2ApplySucceed();
+      } else if (code === '600102') {
+        openPromotionEnded();
+      } else {
+        eventUQueryClient.invalidateQueries({ queryKey: promotionQueryKeys._def });
+      }
     }
   };
 

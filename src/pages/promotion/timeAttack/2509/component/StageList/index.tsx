@@ -4,15 +4,14 @@ import btnFinishSrc from 'assets/images/pages/promotion/timeAttack/btn_finish.pn
 import stage1Src from 'assets/images/pages/promotion/timeAttack/ic_stage1.png';
 import stage2Src from 'assets/images/pages/promotion/timeAttack/ic_stage2.png';
 import stage3Src from 'assets/images/pages/promotion/timeAttack/ic_stage3.png';
-import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { WEEKLY_RELAY_EVENT_ID } from '../../constant';
-import useWindowOpenNavigate from 'hooks/useWindowOpenNavigate.hook';
 
 interface Props {
   isChallengePeriod: boolean | undefined;
+  handleClickStageItems: (item: StageItem) => Promise<void>;
 }
 
-interface StageItem {
+export interface StageItem {
   background: string;
   linkUrl: string;
   title: string;
@@ -20,6 +19,7 @@ interface StageItem {
   iconSrc: string;
   titleColor?: string;
   open?: boolean;
+  isRequireMarketingAgree?: boolean;
 }
 
 const STAGES: StageItem[] = [
@@ -37,6 +37,7 @@ const STAGES: StageItem[] = [
     title: '위클리 릴레이어택',
     subTitle: '매주 접속만 해도 경품이?!',
     iconSrc: stage2Src,
+    isRequireMarketingAgree: true,
   },
   {
     background: '#011A43',
@@ -48,35 +49,25 @@ const STAGES: StageItem[] = [
   },
 ];
 
-const StageList = ({ isChallengePeriod }: Props) => {
-  const navigate = useCustomNavigate();
-  const { openNavigate } = useWindowOpenNavigate();
-
-  const handleClick = (url: string, open: boolean) => {
-    if (!isChallengePeriod) return;
-    open ? openNavigate(url) : navigate(url);
-  };
-
-  return (
-    <>
-      {STAGES.map((item, index) => (
-        <S.Container background={item.background} key={`stage-${index}`}>
-          <S.Icon src={item.iconSrc} />
-          <S.LabelWrapper>
-            <S.TitleLabel color={item?.titleColor}>{item.title}</S.TitleLabel>
-            <S.SubTitleLabel>{item.subTitle}</S.SubTitleLabel>
-          </S.LabelWrapper>
-          {isChallengePeriod !== undefined && (
-            <S.Button
-              isChallengePeriod={isChallengePeriod}
-              src={isChallengePeriod ? btnChallengeSrc : btnFinishSrc}
-              onClick={() => handleClick(item.linkUrl, item.open ?? false)}
-            />
-          )}
-        </S.Container>
-      ))}
-    </>
-  );
-};
+const StageList = ({ isChallengePeriod, handleClickStageItems }: Props) => (
+  <>
+    {STAGES.map((item, index) => (
+      <S.Container background={item.background} key={`stage-${index}`}>
+        <S.Icon src={item.iconSrc} />
+        <S.LabelWrapper>
+          <S.TitleLabel color={item?.titleColor}>{item.title}</S.TitleLabel>
+          <S.SubTitleLabel>{item.subTitle}</S.SubTitleLabel>
+        </S.LabelWrapper>
+        {isChallengePeriod !== undefined && (
+          <S.Button
+            isChallengePeriod={isChallengePeriod}
+            src={isChallengePeriod ? btnChallengeSrc : btnFinishSrc}
+            onClick={() => handleClickStageItems(item)}
+          />
+        )}
+      </S.Container>
+    ))}
+  </>
+);
 
 export default StageList;

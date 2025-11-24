@@ -124,7 +124,7 @@ const customRouteList: CustomRouteObject[] = [
         element: <EventHub />,
         routeEvent: {
           path: '/eventHub',
-          title: '이벤트U 모아보기',
+          title: '회원전용 이벤트',
           eventType: 'push',
           direction: 'left',
           isHeader: true,
