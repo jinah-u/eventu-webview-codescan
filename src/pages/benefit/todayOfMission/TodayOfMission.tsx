@@ -181,7 +181,10 @@ const TodayOfMission = () => {
     const pointTypeCode = is2X ? 24 : 12;
     const { code, result } = await missionReward.mutateAsync({ pointTypeCode });
     if (code === '000000') {
-      logAnalyticsEvent({ eventName: 'complete_mission' });
+      logAnalyticsEvent({
+        eventName: 'complete_mission',
+        params: { mission_type: is2X ? 'AD' : 'general' },
+      });
 
       if (result) {
         setInformationOfMission(result);
