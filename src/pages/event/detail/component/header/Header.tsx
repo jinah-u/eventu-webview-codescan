@@ -19,7 +19,7 @@ const S = {
   PenIcon: styled(PenIcon)(() => ({ height: 24, width: 24 })),
   SirenIcon: styled(SirenIcon)(() => ({ height: 24, width: 24 })),
   Container: styled(FixedTopContainer)`
-    padding: 10px 20px;
+    padding: 10px 20px !important;
     z-index: 1000;
     display: flex;
     justify-content: space-between;

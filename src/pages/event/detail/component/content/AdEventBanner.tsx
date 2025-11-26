@@ -13,6 +13,9 @@ const S = {
     left: 0,
     zIndex: 2000,
     pointerEvents: 'none',
+    backgroundColor: 'rgba(0,0,0,0)',
+    opacity: 0,
+    transition: 'opacity 0.8s ease',
   })),
 
   BannerContent: styled(`div`)(() => ({
@@ -28,7 +31,7 @@ const S = {
     justifyContent: 'space-between',
     boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
     transform: 'translateY(-100%)',
-    transition: 'transform 0.5s ease',
+    transition: 'transform 0.8s ease',
   })),
 
   BannerTitle: styled(`div`)(({ theme }) => ({
@@ -83,10 +86,13 @@ const AdEventBanner = ({ point }: AdEventBannerProps) => {
   }, []);
 
   return (
-    <S.BannerContainer>
+    <S.BannerContainer
+      style={{
+        opacity: visible ? 1 : 0,
+      }}>
       <S.BannerContent
         style={{
-          transform: visible ? 'translateY(54px)' : 'translateY(-100%)',
+          transform: visible ? 'translateY(54px)' : 'translateY(10px)',
         }}>
         <div>
           <S.BannerTitle>참여하고 특별 포인트를 받으세요</S.BannerTitle>
