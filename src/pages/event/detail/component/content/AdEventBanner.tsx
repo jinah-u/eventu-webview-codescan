@@ -5,12 +5,12 @@ import { useEffect, useState } from 'react';
 const S = {
   BannerContainer: styled(`div`)(() => ({
     width: '100%',
+    maxWidth: 430,
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
     position: 'fixed',
     top: 0,
-    left: 0,
     zIndex: 2000,
     pointerEvents: 'none',
     backgroundColor: 'rgba(0,0,0,0)',
@@ -19,7 +19,8 @@ const S = {
   })),
 
   BannerContent: styled(`div`)(() => ({
-    width: 320,
+    width: '100%',
+    margin: '0 20px',
     height: 'auto',
     overflow: 'hidden',
     padding: 12,
@@ -35,14 +36,14 @@ const S = {
   })),
 
   BannerTitle: styled(`div`)(({ theme }) => ({
-    ...theme.typography.number3B,
+    ...theme.typography.body2B,
     color: theme.palette.black90.main,
     textAlign: 'left',
     lineHeight: '24px',
   })),
 
   BannerDescription: styled(`div`)(({ theme }) => ({
-    ...theme.typography.number5,
+    ...theme.typography.description,
     color: theme.palette.black50.main,
     textAlign: 'left',
     lineHeight: '16px',
@@ -57,10 +58,9 @@ const S = {
   })),
 
   BannerPointText: styled(`div`)(({ theme }) => ({
-    ...theme.typography.number4,
+    ...theme.typography.body3M,
     color: theme.palette.brand50.main,
     lineHeight: '18px',
-    fontWeight: 500,
     fontStyle: 'normal',
   })),
 };
