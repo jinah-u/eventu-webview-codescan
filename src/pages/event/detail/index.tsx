@@ -115,14 +115,13 @@ const EventDetailPage = () => {
   const handleClickApply = throttle(async () => {
     const result = await setApplyStatus(!isApplied);
     const earnedPoint = result.earnedPoint;
+    const earnedPointString = earnedPoint.toLocaleString();
 
     if (result.applyYn === 'Y') {
       setUserProperty({ key: 'last_participate_event', value: eventDetail?.data?.eventId });
       setIsAppliedThisTime(true);
       openToSnackbar(
-        earnedPoint
-          ? `이벤트 참여완료! ${earnedPoint.toLocaleString}P 적립되었어요`
-          : `이벤트 참여완료!`,
+        earnedPoint ? `이벤트 참여완료! ${earnedPointString}P 적립되었어요` : `이벤트 참여완료!`,
       );
       eventDetail.data.eventApplicants = eventDetail?.data.eventApplicants + 1;
 
