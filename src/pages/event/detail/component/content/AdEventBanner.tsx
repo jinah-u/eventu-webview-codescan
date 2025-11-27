@@ -85,6 +85,8 @@ const AdEventBanner = ({ point }: AdEventBannerProps) => {
     };
   }, []);
 
+  const formattedPoint = point.toLocaleString();
+
   return (
     <S.BannerContainer
       style={{
@@ -95,7 +97,7 @@ const AdEventBanner = ({ point }: AdEventBannerProps) => {
           transform: visible ? 'translateY(54px)' : 'translateY(10px)',
         }}>
         <div>
-          <S.BannerTitle>참여하고 특별 포인트를 받으세요</S.BannerTitle>
+          <S.BannerTitle>참여하고 특별 포인트를 받으세요!</S.BannerTitle>
           <S.BannerDescription>소진 시 조기 마감</S.BannerDescription>
         </div>
         <S.BannerPoint>
@@ -104,7 +106,7 @@ const AdEventBanner = ({ point }: AdEventBannerProps) => {
             alt="event ad point icon"
             style={{ width: 13, height: 14, marginRight: 2 }}
           />
-          <S.BannerPointText>{point}P</S.BannerPointText>
+          <S.BannerPointText>{formattedPoint}P</S.BannerPointText>
         </S.BannerPoint>
       </S.BannerContent>
     </S.BannerContainer>
