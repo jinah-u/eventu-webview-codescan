@@ -22,6 +22,7 @@ import EventDetailHeader from './component/header/Header';
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useEventLink } from 'hooks/useEventLink';
 import { useThrottle } from 'hooks/useThrottle';
+import AdEventBanner from './component/content/AdEventBanner';
 
 const EventDetailPage = () => {
   const msgService = new PostMessageService();
@@ -114,12 +115,13 @@ const EventDetailPage = () => {
   const handleClickApply = throttle(async () => {
     const result = await setApplyStatus(!isApplied);
     const earnedPoint = result.earnedPoint;
+    const earnedPointString = earnedPoint.toLocaleString();
 
     if (result.applyYn === 'Y') {
       setUserProperty({ key: 'last_participate_event', value: eventDetail?.data?.eventId });
       setIsAppliedThisTime(true);
       openToSnackbar(
-        earnedPoint ? `이벤트 참여완료! ${earnedPoint}P 적립되었어요` : `이벤트 참여완료!`,
+        earnedPoint ? `이벤트 참여완료! ${earnedPointString}P 적립되었어요` : `이벤트 참여완료!`,
       );
       eventDetail.data.eventApplicants = eventDetail?.data.eventApplicants + 1;
 
@@ -153,6 +155,9 @@ const EventDetailPage = () => {
         <Container.PageContainer>
           <Container.ContentContainer>
             <EventDetailHeader eventDetail={eventDetail} />
+            {eventDetail.data.eventType === 'AD' &&
+              eventDetail.data.pointLimitReachedYn === 'N' &&
+              eventDetail.data.point > 0 && <AdEventBanner point={eventDetail.data.point} />}
             <AspectRatioImage src={eventDetail.data?.eventImageUrl} ratio={{ x: 360, y: 360 }} />
             <InfoBanner eventDetail={eventDetail} />
             <EventDetailStack divider={<Divider />}>

@@ -82,6 +82,9 @@ namespace Event {
       registerDtm: number;
       updateMemberId: number;
       updateDtm: number;
+      eventType: string;
+      point: number;
+      pointLimitReachedYn: 'Y' | 'N';
     };
     export type LinkHistory = {
       eventLinkHistoryId: number;
