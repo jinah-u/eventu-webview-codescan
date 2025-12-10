@@ -35,7 +35,6 @@ const Home = () => {
     // 홈으로 돌아왔을 때 상단이동
     // containerDiv.current.scrollIntoView();
   }, []);
-
   return (
     <S.HomeContainer ref={containerDiv}>
       <AdBanner placementCd={isLogin ? '201003' : '201004'} />

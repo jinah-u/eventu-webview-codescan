@@ -27,5 +27,9 @@ const pointQueryKeys = createQueryKeys('points', {
     queryKey: ['point', 'checkExpirePoints'],
     queryFn: async () => await api.checkExpirePoints(),
   }),
+  maxRewardPoints: () => ({
+    queryKey: ['point', 'maxRewardPoints'],
+    queryFn: async () => await api.getMaxRewardPoints(),
+  }),
 });
 export default pointQueryKeys;

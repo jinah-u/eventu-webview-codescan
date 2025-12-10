@@ -1,8 +1,6 @@
 import { PLACEMENT_CD } from 'constants/ad';
 import { styled } from '@mui/material';
 import React, { useEffect, useState } from 'react';
-import VideoHiddenCard from './VideoHiddenCard';
-import RewardHiddenCard from './RewardHiddenCard';
 import { Feed, Message } from 'types';
 import { PostMessageService } from 'services';
 import { useGetFeedBanner } from 'queries/useBannerrQuery';
@@ -12,6 +10,7 @@ import useLock from 'hooks/useLock.hook';
 import usePointQuery from 'queries/usePointQuery';
 import { useRewardHiddenCard } from 'queries/useFeedQuery';
 import { useGetAd } from 'queries/useAdQuery';
+import FlipCard from './flipCard/FlipCard';
 
 interface HiddenCardProps {
   hiddenCard: Feed.HiddenCardItem;
@@ -31,7 +30,7 @@ const HiddenCardContainer = styled('div')({
   alignItems: 'center',
   height: 'calc((100vw - 16px) + 96px)',
   borderRadius: '20px',
-  overflow: 'hidden',
+  // overflow: 'hidden',
   transition: 'transform 0.05s',
 
   '&:active': { transform: 'scale(0.96)' },
@@ -49,12 +48,11 @@ const HiddenCard = ({
   const { logAnalyticsEvent, showRewardVideo } = usePostMessage(msgService);
   const appInfo = window.AppInfo;
 
-  const [point, setPoint] = useState(0);
   const feedBanner = useGetFeedBanner();
   const { openToSnackbar } = snackbarStore();
-  const { id, color, isGavePoint, point: receivedPoint } = hiddenCard;
+  const { id, isGavePoint, point: receivedPoint } = hiddenCard;
   const { lock, activeLock } = useLock();
-  const { useValidateCanReceivePoint } = usePointQuery();
+  const { useValidateCanReceivePoint, useMaxRewardPointSelector } = usePointQuery();
   const { mutateAsync: validateCanReceivePoint } = useValidateCanReceivePoint();
   const { mutateAsync: rewardHiddenCard } = useRewardHiddenCard();
   const ad = useGetAd(PLACEMENT_CD.P_201101);
@@ -141,7 +139,6 @@ const HiddenCard = ({
               params: { points: receivedPoint },
             });
 
-            setPoint(receivedPoint);
             changeHiddenCardData(true, receivedPoint);
             openToSnackbar(`히든 카드 발견! ${receivedPoint}P 적립되었어요`);
           })
@@ -176,14 +173,12 @@ const HiddenCard = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [videoProcessing]);
 
+  const maxPoint = useMaxRewardPointSelector(4);
+
   return (
     <HiddenCardWrapper>
       <HiddenCardContainer onClick={handleClickCard}>
-        {isGavePoint ? (
-          <RewardHiddenCard color={color} point={point || receivedPoint} />
-        ) : (
-          <VideoHiddenCard color={color} />
-        )}
+        <FlipCard isGavePoint={isGavePoint} point={receivedPoint} maxPoint={maxPoint} />
       </HiddenCardContainer>
     </HiddenCardWrapper>
   );
