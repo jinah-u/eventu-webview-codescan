@@ -140,7 +140,7 @@ const HiddenCard = ({
             });
 
             changeHiddenCardData(true, receivedPoint);
-            openToSnackbar(`히든 카드 발견! ${receivedPoint}P 적립되었어요`);
+            openToSnackbar(`히든 카드 발견! ${receivedPoint.toLocaleString()}P 적립되었어요`);
           })
           .catch(err => {
             console.error(err);
