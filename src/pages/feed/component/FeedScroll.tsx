@@ -10,6 +10,7 @@ import { Virtual } from 'swiper/modules';
 import useEventQuery from '../../../queries/useEventQuery';
 import useTouchDrag from '../../../hooks/useTouchDrag.hook';
 import useVisibilityChange from '../../../hooks/useVisibilityChange.hook';
+import { USE_MOCK_DATA } from 'constants/mock';
 
 const colorPalette: Feed.RandomColor[] = ['blue', 'pink', 'purple'];
 
@@ -61,7 +62,6 @@ type FeedHiddenCardMap = { [key: string]: Feed.HiddenCardItem };
 // - true 설정 시 서버 API(viewFeedMutate)를 호출하지 않고 로컬 더미 데이터를 생성합니다.
 // - 총 20개의 더미 이벤트와 히든카드가 자동으로 리스트에 추가됩니다.
 // --------------------------------------------------------------------------
-import { USE_MOCK_DATA } from 'constants/mock';
 
 const FeedScroll = () => {
   const swiperRef = useRef<any>(null); // Swiper 인스턴스 참조
