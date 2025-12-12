@@ -1,4 +1,5 @@
 import { PLACEMENT_CD } from 'constants/ad';
+import { USE_MOCK_DATA } from 'constants/mock';
 import { styled } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import { Feed, Message } from 'types';
@@ -60,19 +61,17 @@ const HiddenCard = ({
 
   const changeHiddenCardData = (isGetPoint: boolean, point?: number) => {
     const newHiddenCardData = { ...hiddenCardDatas };
-    let unShowingNum = 0;
+    // let unShowingNum = 0; // 이전 카드를 숨기는 로직 제거로 인해 주석 처리
     const newItem = (item: Feed.HiddenCardItem) => {
-      if (item.isGavePoint && item.id < id) unShowingNum++;
+      // if (item.isGavePoint && item.id < id) unShowingNum++; // 이전 카드를 숨기는 로직 제거
       return {
         ...item,
         isShow: isGetPoint
-          ? item.isGavePoint
-            ? false
-            : item.isShow
+          ? item.isShow // 이전 카드를 숨기지 않음 (animation fix)
           : item.id === id
             ? false
             : item.isShow,
-        isGavePoint: isGetPoint && item.id === id,
+        isGavePoint: item.id === id ? isGetPoint : item.isGavePoint, // 현재 카드만 포인트 지급 상태로 변경
         point: !!point && item.id === id ? point : 0,
       };
     };
@@ -83,18 +82,26 @@ const HiddenCard = ({
 
     setHiddenCardDatas(newHiddenCardData);
     if (isGetPoint) {
-      swiperRef.current?.slideTo(activeIndex - unShowingNum, 0);
+      // 리스트 변화가 없으므로 slideTo 불필요 (현재 위치 유지)
+      // swiperRef.current?.slideTo(activeIndex - unShowingNum, 0);
     } else {
-      swiperRef.current?.slideTo(
-        activeIndex - unShowingNum + (scrollDirection !== 'up' ? 0 : -1),
-        0,
-      );
+      // 실패 시 현재 카드가 숨겨지므로 인덱스 조정 필요 (unShowingNum은 0으로 가정)
+      swiperRef.current?.slideTo(activeIndex + (scrollDirection !== 'up' ? 0 : -1), 0);
     }
   };
 
   const handleClickCard = async () => {
     if (isGavePoint) return;
     if (lock) return;
+
+    // --- MOCK DATA ---
+    if (USE_MOCK_DATA) {
+      changeHiddenCardData(true, 100);
+      openToSnackbar(`(Mock) 히든 카드 발견! 100P 적립되었어요`);
+      return;
+    }
+    // -----------------
+
     const adData = ad?.data?.result;
     if (!adData) return;
 

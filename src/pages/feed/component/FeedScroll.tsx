@@ -50,6 +50,19 @@ type FeedShowingCardList = number[] | null;
 
 type FeedHiddenCardMap = { [key: string]: Feed.HiddenCardItem };
 
+// --------------------------------------------------------------------------
+// [개발용 Mock Data 설정]
+// 로컬 환경에서 인증/API 없이 피드 동작 및 애니메이션을 검증하기 위한 설정입니다.
+//
+// 사용법:
+// 1. constants/mock.ts 파일의 USE_MOCK_DATA 값을 true로 변경하세요.
+//
+// 기능:
+// - true 설정 시 서버 API(viewFeedMutate)를 호출하지 않고 로컬 더미 데이터를 생성합니다.
+// - 총 20개의 더미 이벤트와 히든카드가 자동으로 리스트에 추가됩니다.
+// --------------------------------------------------------------------------
+import { USE_MOCK_DATA } from 'constants/mock';
+
 const FeedScroll = () => {
   const swiperRef = useRef<any>(null); // Swiper 인스턴스 참조
 
@@ -57,9 +70,7 @@ const FeedScroll = () => {
   const [totalEventCnt, setTotalEventCnt] = useState<number | null>(null);
   const [showingCards, setShowingCards] = useState<FeedShowingCardList>([]);
   const [cardDatas, setCardDatas] = useState<FeedCardDataMap>({});
-  useEffect(() => {}, [cardDatas]);
   const [hiddenCardDatas, setHiddenCardDatas] = useState<FeedHiddenCardMap>({});
-  useEffect(() => {}, []);
   const [interestDatas, setInterestDatas] = useState<FeedInterestData>({});
 
   // 스크롤 상태값
@@ -99,9 +110,55 @@ const FeedScroll = () => {
     return window.innerHeight / (window.innerWidth - 16 + 100);
   }, [window.innerWidth, window.innerHeight]);
 
+  // 히든카드 삽입 패턴 상수
+  const FEED_PATTERN_CYCLE = 9;
+  const FEED_PATTERN_OFFSET_1 = 4;
+  const FEED_PATTERN_OFFSET_2 = 0;
+
   // 필수 초기값 세팅
   useEffect(() => {
-    if (randomSeed === 0) {
+    if (USE_MOCK_DATA) {
+      // Mock Data 생성
+      const mockTotalCount = 20;
+      setTotalEventCnt(mockTotalCount);
+
+      const mockCardDatas: FeedCardDataMap = {};
+      const mockHiddenCardDatas: FeedHiddenCardMap = {};
+      let cardKeyIdx = 1;
+      let hiddenCardKeyIdx = 1;
+
+      for (let i = 1; i <= mockTotalCount; i++) {
+        mockCardDatas[`${cardKeyIdx}`] = {
+          dataType: 0,
+          dataInfo: {
+            event_id: i,
+            event_nm: `Mock Event ${i}`,
+            thumbnail_img_url: 'https://via.placeholder.com/150',
+            // 필요한 다른 필드들 더미 값 채우기...
+          } as Search.SearchEventResponse,
+        };
+
+        if (
+          i % FEED_PATTERN_CYCLE === FEED_PATTERN_OFFSET_2 ||
+          i % FEED_PATTERN_CYCLE === FEED_PATTERN_OFFSET_1
+        ) {
+          mockCardDatas[`${cardKeyIdx + 1}`] = { dataType: 1, dataInfo: hiddenCardKeyIdx };
+          mockHiddenCardDatas[`${hiddenCardKeyIdx}`] = {
+            id: hiddenCardKeyIdx,
+            color: colorPalette[Math.floor(Math.random() * 3)],
+            isGavePoint: false,
+            isShow: true,
+          };
+          cardKeyIdx = cardKeyIdx + 2;
+          hiddenCardKeyIdx = hiddenCardKeyIdx + 1;
+        } else {
+          cardKeyIdx = cardKeyIdx + 1;
+        }
+      }
+      setCardDatas(mockCardDatas);
+      setHiddenCardDatas(mockHiddenCardDatas);
+      setShowingCards(Object.keys(mockCardDatas).map(Number));
+    } else if (randomSeed === 0) {
       const newRecentViewEventIds =
         totalViewEventIds.length > 50
           ? totalViewEventIds.slice(totalViewEventIds.length - 50)
@@ -123,8 +180,6 @@ const FeedScroll = () => {
         if (!!res) setTotalEventCnt(res.totalVal);
       });
   }, [randomSeed, totalEventCnt]);
-
-  // 이벤트 or 히든카드 디폴트 목록 생성
   useEffect(() => {
     if (totalEventCnt !== null) {
       const newCardDatas: { [key: string]: Feed.CardData } = { ...cardDatas };
@@ -137,7 +192,10 @@ const FeedScroll = () => {
           dataType: 0,
           dataInfo: newCardDatas[`${cardKeyIdx}`]?.dataInfo || null,
         };
-        if (i % 9 === 0 || i % 9 === 4) {
+        if (
+          i % FEED_PATTERN_CYCLE === FEED_PATTERN_OFFSET_2 ||
+          i % FEED_PATTERN_CYCLE === FEED_PATTERN_OFFSET_1
+        ) {
           newCardDatas[`${cardKeyIdx + 1}`] = { dataType: 1, dataInfo: hiddenCardKeyIdx };
           newHiddenCardDatas[`${hiddenCardKeyIdx}`] = {
             id: hiddenCardKeyIdx,
@@ -256,10 +314,8 @@ const FeedScroll = () => {
 
   const updateInterest = async (eventIds: number[]) => {
     const ynResult = await getInterestsMutate(eventIds);
-    // const ynResult = interestDummy;
 
     const countResult = await getInterestsCountMutate(eventIds);
-    // const countResult = countDummy;
 
     if (ynResult && countResult) {
       const data = createInterestDatas(ynResult, countResult);
