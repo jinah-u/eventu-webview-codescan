@@ -72,7 +72,7 @@ const HiddenCard = ({
             ? false
             : item.isShow,
         isGavePoint: item.id === id ? isGetPoint : item.isGavePoint, // 현재 카드만 포인트 지급 상태로 변경
-        point: !!point && item.id === id ? point : 0,
+        point: !!point && item.id === id ? point : item.point,
       };
     };
 
@@ -96,8 +96,10 @@ const HiddenCard = ({
 
     // --- MOCK DATA ---
     if (USE_MOCK_DATA) {
-      changeHiddenCardData(true, 100);
-      openToSnackbar(`(Mock) 히든 카드 발견! 100P 적립되었어요`);
+      const mockPoint = Math.floor(Math.random() * (200 - 50 + 1)) + 50; // 20 ~ 200 point
+
+      changeHiddenCardData(true, mockPoint);
+      openToSnackbar(`(Mock) 히든 카드 발견! ${mockPoint}P 적립되었어요`);
       return;
     }
     // -----------------
