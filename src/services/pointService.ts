@@ -39,6 +39,10 @@ export interface InformationOfPointState {
   getSchedulePoint: number;
   extinctSchedulePoint: number;
 }
+export interface MaxRewardPoint {
+  pointTypeCode: number;
+  point: number;
+}
 
 class PointService extends Api {
   constructor() {
@@ -94,6 +98,9 @@ class PointService extends Api {
 
   validateCanReceivePoint = (pointTypeCode: number) => {
     return this.get<void>(`can-receive?pointTypeCode=${pointTypeCode}`);
+  };
+  getMaxRewardPoints = () => {
+    return this.get<MaxRewardPoint[]>('max-reward');
   };
 }
 

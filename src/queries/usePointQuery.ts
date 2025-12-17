@@ -2,6 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import { pointQueryKeys } from './queryKeys';
 import PointService, { PointHistory } from '../services/pointService';
 import { Pagination } from '../types';
+import { useEffect, useState } from 'react';
 
 const usePointQuery = () => {
   const api = new PointService();
@@ -43,6 +44,24 @@ const usePointQuery = () => {
   const useValidateCanReceivePoint = () => {
     return useMutation({ mutationFn: api.validateCanReceivePoint });
   };
+  const useMaxRewardPoints = () => {
+    return useQuery({ ...pointQueryKeys.maxRewardPoints(), staleTime: 5000 });
+  };
+  const useMaxRewardPointSelector = (pointTypeCode: number) => {
+    // 커스텀 셀렉터
+    const [maxPoint, setMaxPoint] = useState<number>(1000);
+    const { data, isSuccess } = useMaxRewardPoints();
+
+    useEffect(() => {
+      if (data && isSuccess) {
+        if (data.result && data.result.length > 0) {
+          setMaxPoint(data.result.find(item => item.pointTypeCode === pointTypeCode).point);
+        }
+      }
+    }, [data, isSuccess, setMaxPoint]);
+
+    return maxPoint;
+  };
 
   return {
     useGetPointTypes,
@@ -53,6 +72,7 @@ const usePointQuery = () => {
     useCheckExpirePointsQuery,
     useGetPointHistories,
     useValidateCanReceivePoint,
+    useMaxRewardPointSelector,
   };
 };
 export default usePointQuery;
