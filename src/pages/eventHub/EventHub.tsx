@@ -11,6 +11,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { EventListWrap } from './EventHub.style';
 import { useTheme } from '@mui/material';
 import { EVENT_HUB_TYPE } from '../../constants/eventHub';
+import { eventUColor } from '../../constants/colors';
+import { Container } from '../../components/banners/BaseBanner.style';
 
 const BANNER_STYLES = {
   container: {
@@ -90,8 +92,25 @@ const EventHubPage = () => {
   const renderEmptyState = () => (
     <S.EmptyContentContainer minusHeight={163}>
       <S.NoResultIcon />
-      진행중인 이벤트가 없어요
+      {eventHubTypeId === EVENT_HUB_TYPE.EXPIRED
+        ? '종료된 이벤트가 없어요'
+        : '진행중인 이벤트가 없어요'}
     </S.EmptyContentContainer>
+  );
+
+  const renderEmptyStateForTotal = (eventHubType: number) => (
+    <Container style={BANNER_STYLES.container}>
+      <S.AspectRatioContainer
+        ratio={BANNER_STYLES.bannerRatio}
+        style={{ backgroundColor: eventUColor.black4 }}>
+        <S.EmptyContentContainerForTotal>
+          <S.NoResultIcon style={{ width: 50, opacity: 0.5 }} />
+          {eventHubType === EVENT_HUB_TYPE.EXPIRED
+            ? '종료된 이벤트가 없어요'
+            : '진행중인 이벤트가 없어요'}
+        </S.EmptyContentContainerForTotal>
+      </S.AspectRatioContainer>
+    </Container>
   );
 
   return (
@@ -117,6 +136,8 @@ const EventHubPage = () => {
           ) : bannerResult.data?.pages.length > 0 &&
             bannerResult.data?.pages[0].result?.pagination.total > 0 ? (
             renderBanners(bannerResult)
+          ) : eventHubTypeId === EVENT_HUB_TYPE.TOTAL ? (
+            renderEmptyStateForTotal(EVENT_HUB_TYPE.INPROGRESS)
           ) : (
             renderEmptyState()
           )}
@@ -137,7 +158,7 @@ const EventHubPage = () => {
               expiredBannerResult.data?.pages[0].result?.pagination.total > 0 ? (
               renderBanners(expiredBannerResult)
             ) : (
-              renderEmptyState()
+              renderEmptyStateForTotal(EVENT_HUB_TYPE.EXPIRED)
             )}
           </InfiniteScroll>
         </EventListWrap>
