@@ -56,7 +56,7 @@ const HiddenCard = ({
   const { useValidateCanReceivePoint, useMaxRewardPointSelector } = usePointQuery();
   const { mutateAsync: validateCanReceivePoint } = useValidateCanReceivePoint();
   const { mutateAsync: rewardHiddenCard } = useRewardHiddenCard();
-  const ad = useGetAd(PLACEMENT_CD.P_201101);
+  const ad = useGetAd(PLACEMENT_CD.P_201104);
   const [videoProcessing, setVideoProcessing] = useState(false);
 
   const changeHiddenCardData = (isGetPoint: boolean, point?: number) => {

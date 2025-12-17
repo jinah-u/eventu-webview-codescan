@@ -87,9 +87,10 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
   const [_isEdit, setIsEdit] = useState(isEdit);
   usePrompt({
     when: _isEdit,
-    okButtonText: '나가기',
-    cancelButtonText: '계속 입력하기',
-    message: '당첨 정보가 저장되지 않았어요! \n화면을 이탈하면 입력 정보는 사라져요',
+    cancelButton: { title: '계속 입력하기', btnType: 'primaryOutline' },
+    description: [
+      { content: '당첨 정보가 저장되지 않았어요! \n화면을 이탈하면 입력 정보는 사라져요' },
+    ],
   });
 
   const onSubmit = async (data: MonthlyEvent.WinningAddress) => {

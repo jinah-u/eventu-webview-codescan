@@ -2,7 +2,7 @@ import * as S from './index.style';
 import { useEffect, useRef } from 'react';
 import BannerTop from './component/BannerTop';
 import Description from './component/Description';
-import { ReactComponent as CloseIcon } from 'assets/icons/secondary_ico_close.svg';
+import { ReactComponent as LeftArrow } from 'assets/icons/secondary_ico_left_arrow.svg';
 import Footer from './component/Footer';
 import Invitation from './component/Invitation';
 import PushAgreement from './component/PushAgreement';
@@ -253,7 +253,7 @@ const InviteFriend2507Page = () => {
       <Footer />
       <S.FixedTop>
         <ButtonBase onClick={handleClickBack}>
-          <CloseIcon width={32} height={32} />
+          <LeftArrow width={32} height={32} />
         </ButtonBase>
       </S.FixedTop>
       <S.FixedBottom>

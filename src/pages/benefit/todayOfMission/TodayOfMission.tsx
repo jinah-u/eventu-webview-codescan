@@ -70,8 +70,8 @@ const TodayOfMission = () => {
     isSuccess: isGetInfoSuccess,
   } = useGetInformationOfMission(dayjs().unix());
   const missionReward = useRequestMissionReward();
-  const todayMissionAd = useGetAd(PLACEMENT_CD.P_201102);
-  const videoMissionAd = useGetAd(PLACEMENT_CD.P_201103);
+  const todayMissionAd = useGetAd(PLACEMENT_CD.P_201105);
+  const videoMissionAd = useGetAd(PLACEMENT_CD.P_201106);
   const videoAttempts = useTodayMissionVideoAttempts(service.isWebView);
 
   useEffect(() => {

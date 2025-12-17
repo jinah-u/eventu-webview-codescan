@@ -1,48 +1,14 @@
 import EventUTypography from '../../../../components/typography/EventUTypography';
 import BrandPrizeItem from '../../../../components/lists/brandPrizeList/BrandPrizeItem';
-import { eventStore } from '../../../../stores';
-import styled from '@emotion/styled';
-import { Container } from '@mui/material';
-import { useCustomNavigate } from '../../../../hooks/useCustomNavigate';
-import { ChipTextWrap, TitleContainer } from '../event.write.style';
+import { ChipTextWrap, Platform, TitleContainer } from '../event.write.style';
 import iconMagnifire from 'assets/icons/ico_magnifier_24.png';
-import imgEventBg from 'assets/images/pages/event/img_event_bg.png';
-
-const PageContainer = styled(Container)`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  background: url(${imgEventBg}) no-repeat bottom center;
-  background-size: contain;
-  min-height: 100vh;
-`;
-
-const ItemContainer = styled('div')`
-  padding: 0 20px;
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  align-items: center;
-  justify-content: space-between;
-`;
+import { usePlatform } from '../hook/useEventWrite';
 
 const EventWritePlatform = () => {
-  const { applyPlatforms } = eventStore();
-  const navigate = useCustomNavigate();
-
-  const handleClickItem = (platformId: number) => {
-    const currentData = JSON.parse(localStorage.getItem('event-write-data') || '{}');
-    const newData = {
-      ...currentData,
-      eventApplyPlatformId: platformId,
-    };
-    localStorage.setItem('event-write-data', JSON.stringify(newData));
-    navigate(`/event/write/host/${platformId}`);
-  };
+  const { applyPlatforms, handleClickItem } = usePlatform();
 
   return (
-    <PageContainer>
+    <Platform.PageContainer>
       <TitleContainer>
         <ChipTextWrap>
           <img src={iconMagnifire} alt="" />
@@ -52,11 +18,10 @@ const EventWritePlatform = () => {
         </ChipTextWrap>
         <EventUTypography typographyKey="subHeadingB">진행되고 있는 이벤트인가요?</EventUTypography>
       </TitleContainer>
-      <ItemContainer>
+      <Platform.ItemContainer>
         {applyPlatforms.map(item => {
           return (
             <BrandPrizeItem
-              // width="100"
               key={item.value}
               title={item.label}
               image={item.imgUrl}
@@ -64,8 +29,8 @@ const EventWritePlatform = () => {
             />
           );
         })}
-      </ItemContainer>
-    </PageContainer>
+      </Platform.ItemContainer>
+    </Platform.PageContainer>
   );
 };
 export default EventWritePlatform;
