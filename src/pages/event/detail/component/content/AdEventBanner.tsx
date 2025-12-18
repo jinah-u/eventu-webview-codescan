@@ -14,6 +14,8 @@ const S = {
     zIndex: 2000,
     pointerEvents: 'none',
     backgroundColor: 'rgba(0,0,0,0)',
+    background: 'linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0) 100%)',
+    height: '118px', // 딤 처리가 적용될 높이 (배너 위치인 54px + 배너 높이 64px 고려)
     opacity: 0,
     transition: 'opacity 0.8s ease',
   })),
@@ -94,7 +96,7 @@ const AdEventBanner = ({ point }: AdEventBannerProps) => {
       }}>
       <S.BannerContent
         style={{
-          transform: visible ? 'translateY(54px)' : 'translateY(10px)',
+          transform: visible ? 'translateY(26px)' : 'translateY(-18px)',
         }}>
         <div>
           <S.BannerTitle>참여하고 특별 포인트를 받으세요!</S.BannerTitle>
