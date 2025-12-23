@@ -3,6 +3,23 @@ import eventAdPointIcon from 'assets/images/pages/event/event_ad_point_icon.png'
 import { useEffect, useState } from 'react';
 
 const S = {
+  BannerTopContainer: styled(`div`)(() => ({
+    width: '100%',
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'fixed',
+    zIndex: 1000,
+    top: 0,
+    left: 0,
+    backgroundColor: 'rgba(0,0,0,0)',
+    background: 'linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0) 100%)',
+    height: '118px', // 딤 처리가 적용될 높이 (배너 위치인 54px + 배너 높이 64px 고려)
+    pointerEvents: 'none',
+    opacity: 0,
+    transition: 'opacity 0.8s ease',
+  })),
+
   BannerContainer: styled(`div`)(() => ({
     width: '100%',
     maxWidth: 430,
@@ -10,14 +27,7 @@ const S = {
     justifyContent: 'center',
     alignItems: 'center',
     position: 'fixed',
-    top: 0,
     zIndex: 2000,
-    pointerEvents: 'none',
-    backgroundColor: 'rgba(0,0,0,0)',
-    background: 'linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0) 100%)',
-    height: '118px', // 딤 처리가 적용될 높이 (배너 위치인 54px + 배너 높이 64px 고려)
-    opacity: 0,
-    transition: 'opacity 0.8s ease',
   })),
 
   BannerContent: styled(`div`)(() => ({
@@ -90,28 +100,30 @@ const AdEventBanner = ({ point }: AdEventBannerProps) => {
   const formattedPoint = point.toLocaleString();
 
   return (
-    <S.BannerContainer
+    <S.BannerTopContainer
       style={{
         opacity: visible ? 1 : 0,
       }}>
-      <S.BannerContent
-        style={{
-          transform: visible ? 'translateY(26px)' : 'translateY(-18px)',
-        }}>
-        <div>
-          <S.BannerTitle>참여하고 특별 포인트를 받으세요!</S.BannerTitle>
-          <S.BannerDescription>소진 시 조기 마감</S.BannerDescription>
-        </div>
-        <S.BannerPoint>
-          <img
-            src={eventAdPointIcon}
-            alt="event ad point icon"
-            style={{ width: 13, height: 14, marginRight: 2 }}
-          />
-          <S.BannerPointText>{formattedPoint}P</S.BannerPointText>
-        </S.BannerPoint>
-      </S.BannerContent>
-    </S.BannerContainer>
+      <S.BannerContainer>
+        <S.BannerContent
+          style={{
+            transform: visible ? 'translateY(26px)' : 'translateY(-18px)',
+          }}>
+          <div>
+            <S.BannerTitle>참여하고 특별 포인트를 받으세요!</S.BannerTitle>
+            <S.BannerDescription>소진 시 조기 마감</S.BannerDescription>
+          </div>
+          <S.BannerPoint>
+            <img
+              src={eventAdPointIcon}
+              alt="event ad point icon"
+              style={{ width: 13, height: 14, marginRight: 2 }}
+            />
+            <S.BannerPointText>{formattedPoint}P</S.BannerPointText>
+          </S.BannerPoint>
+        </S.BannerContent>
+      </S.BannerContainer>
+    </S.BannerTopContainer>
   );
 };
 
