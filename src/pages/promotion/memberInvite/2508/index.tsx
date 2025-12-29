@@ -121,6 +121,8 @@ const InviteFriend2508Page = () => {
 
     copyToClipboard(myInviteCode);
     openToSnackbar('추천코드가 복사되었어요');
+
+    logAnalyticsEvent({ eventName: 'complete_copy_invitecode' });
   };
 
   const handleClickShare = () => {
@@ -182,6 +184,8 @@ const InviteFriend2508Page = () => {
           top: 0,
           behavior: 'smooth',
         });
+
+        logAnalyticsEvent({ eventName: 'complete_apply_invitecode' });
       } else {
         const errorMsg = res.messages.at(0);
         openToSnackbar(errorMsg);
