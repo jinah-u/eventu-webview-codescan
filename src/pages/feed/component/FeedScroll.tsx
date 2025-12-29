@@ -133,7 +133,8 @@ const FeedScroll = () => {
           dataInfo: {
             event_id: i,
             event_nm: `Mock Event ${i}`,
-            thumbnail_img_url: 'https://via.placeholder.com/150',
+            thumbnail_img_url: 'https://picsum.photos/300',
+            keyword_nms: '[키워드1],[키워드2]',
             // 필요한 다른 필드들 더미 값 채우기...
           } as Search.SearchEventResponse,
         };

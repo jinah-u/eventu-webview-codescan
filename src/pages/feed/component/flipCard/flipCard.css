@@ -38,8 +38,8 @@
 
 /* CardContainer */
 .card-container {
-  width: 195px;
-  height: 276px;
+  width: 190px;
+  height: 262px;
   perspective: 1000px;
   opacity: 1;
   /* CSS 변수를 여기서 정의 */
@@ -47,6 +47,20 @@
   border-radius: 19px;
   transition: box-shadow var(--flip-duration) ease 1.5s;
   transform-style: preserve-3d;
+}
+
+@media (min-width: 360px) {
+  .card-container {
+    width: 214px;
+    height: 295px;
+  }
+}
+
+@media (min-width: 430px) {
+  .card-container {
+    width: 258px;
+    height: 352px;
+  }
 }
 
 /* FlipCardInner */
@@ -78,7 +92,18 @@
   line-height: 18px;
   overflow: hidden;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-  padding-top: 18px;
+}
+
+@media (min-width: 360px) {
+  .card-face {
+    width: 194px;
+  }
+}
+
+@media (min-width: 430px) {
+  .card-face {
+    width: 234px;
+  }
 }
 
 /* CardFront */
@@ -111,12 +136,41 @@
   background: white;
   transform: rotateY(180deg);
   border: 10px solid #4311b4; /* 기존 white에서 #4311b4로 변경 */
+  height: 246px;
+  justify-content: normal;
+}
+
+@media (min-width: 360px) {
+  .card-back {
+    height: 275px;
+  }
+}
+
+@media (min-width: 430px) {
+  .card-back {
+    height: 332px;
+  }
 }
 
 /* CardTitleContainer */
 .card-title-container {
-  padding-top: 22px;
-  padding-bottom: 22px;
+  padding-bottom: 16px;
+}
+
+@media (min-width: 360px) {
+  .card-title-container {
+    padding-bottom: 18px;
+  }
+}
+
+@media (min-width: 430px) {
+  .card-title-container {
+    padding-bottom: 22px;
+  }
+}
+
+.card-title-container-on {
+  padding-bottom: 16px;
 }
 
 /* --- 동적 스타일 (isFlipped props에 따라 적용) --- */
@@ -125,11 +179,11 @@
 .opacity-animation {
   width: 100%;
   height: 100%;
-  background: black;
   display: flex;
   flex-direction: column;
   align-items: center;
   border-radius: 20px;
+  justify-content: center;
 }
 
 .opacity-animation:not(.is-flipped) {
@@ -152,4 +206,182 @@
 /* CardFront (isFlipped가 false일 때만 glare 애니메이션 적용) */
 .card-front:not(.is-flipped)::before {
   animation: glareAnimation 1.5s infinite linear;
+}
+
+.hidden-card-title {
+  font-size: 25px;
+}
+
+@media (min-width: 360px) {
+  .hidden-card-title {
+    font-size: 28px;
+  }
+}
+
+@media (min-width: 430px) {
+  .hidden-card-title {
+    font-size: 34px;
+  }
+}
+
+.hidden-card-content {
+  color: #fff;
+  text-align: center;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.28px;
+  padding-top: 40px;
+  padding-bottom: 38px;
+}
+
+@media (min-width: 360px) {
+  .hidden-card-content {
+    padding-top: 44px;
+    padding-bottom: 43px;
+  }
+}
+
+@media (min-width: 430px) {
+  .hidden-card-content {
+    font-size: 17px;
+    line-height: 22px;
+    letter-spacing: -0.34px;
+    padding-top: 53px;
+    padding-bottom: 52px;
+  }
+}
+
+.hidden-card-icon {
+  width: 100px;
+  height: 96px;
+  padding-top: 37px;
+}
+
+@media (min-width: 360px) {
+  .hidden-card-icon {
+    width: 112px;
+    height: 108px;
+    padding-top: 44px;
+  }
+}
+
+@media (min-width: 430px) {
+  .hidden-card-icon {
+    width: 135px;
+    height: 130px;
+    padding-top: 52px;
+  }
+}
+
+.hidden-card-point-label {
+  background: #4311b4;
+  border-radius: 100px;
+  align-items: center;
+  color: #fff;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.78px;
+  font-size: 12px;
+  padding: 3px 13px;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+@media (min-width: 360px) {
+  .hidden-card-point-label {
+    font-size: 13px;
+    padding: 3px 15px;
+    gap: 10px;
+    margin-top: 18px;
+  }
+}
+
+@media (min-width: 430px) {
+  .hidden-card-point-label {
+    font-size: 16px;
+    padding: 4px 18px;
+    gap: 12px;
+    margin-top: 20px;
+  }
+}
+
+.hidden-card-icon-on {
+  width: 78px;
+  height: 76px;
+  padding-top: 35px;
+}
+
+@media (min-width: 360px) {
+  .hidden-card-icon-on {
+    width: 88px;
+    height: 86px;
+    padding-top: 40px;
+  }
+}
+
+@media (min-width: 430px) {
+  .hidden-card-icon-on {
+    width: 106px;
+    height: 103px;
+    padding-top: 51px;
+  }
+}
+
+.hidden-card-point-num {
+  color: #000;
+  font-family: 'Roboto', sans-serif;
+  font-size: 41px;
+  font-weight: 700;
+}
+
+@media (min-width: 360px) {
+  .hidden-card-point-num {
+    font-size: 46px;
+  }
+}
+
+@media (min-width: 430px) {
+  .hidden-card-point-num {
+    font-size: 55px;
+  }
+}
+
+.hidden-card-point-unit {
+  color: #000;
+  font-family: 'Roboto', sans-serif;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+@media (min-width: 360px) {
+  .hidden-card-point-unit {
+    font-size: 28px;
+  }
+}
+
+@media (min-width: 430px) {
+  .hidden-card-point-unit {
+    font-size: 34px;
+  }
+}
+
+.hidden-card-content-on {
+  padding-top: 18px;
+  padding-bottom: 30px;
+  line-height: normal;
+}
+
+@media (min-width: 360px) {
+  .hidden-card-content-on {
+    padding-top: 20px;
+    padding-bottom: 33px;
+  }
+}
+
+@media (min-width: 430px) {
+  .hidden-card-content-on {
+    padding-top: 24px;
+    padding-bottom: 40px;
+  }
 }
