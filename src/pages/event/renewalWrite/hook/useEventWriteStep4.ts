@@ -97,7 +97,9 @@ const useEventWriteStep4 = () => {
             await tempSave.clear();
             localStorage.removeItem('event-write-view-state');
             localStorage.removeItem('event-write-data');
-            handleNextPage(result.eventId);
+            setTimeout(() => {
+              handleNextPage(result.eventId);
+            }, 0);
           })
           .catch(ex => {
             openAlertError(ex.message);
@@ -105,11 +107,6 @@ const useEventWriteStep4 = () => {
     }
     // 수정
     else {
-      msgService.postMessage({
-        type: 'squeeze-page',
-        payload: { startUri: `/event/${eventId}`, endUri: `/event/${eventId}` },
-      });
-
       const isConfirm = await openConfirmModify();
       isConfirm &&
         modifyEvent
@@ -136,17 +133,26 @@ const useEventWriteStep4 = () => {
   };
 
   const handleNextPage = (eventId: number) => {
-    if (isNew) {
-      if (bonusPoint?.firstWrite) {
-        navigate(`/event/${eventId}/write/end/first`);
-      } else if (bonusPoint?.weekend) {
-        navigate(`/event/${eventId}/write/end/weekend`);
+    setTimeout(() => {
+      if (isNew) {
+        if (bonusPoint?.firstWrite) {
+          navigate(`/event/${eventId}/write/end/first`);
+        } else if (bonusPoint?.weekend) {
+          navigate(`/event/${eventId}/write/end/weekend`);
+        } else {
+          navigate(`/event/${eventId}/write/end/default`);
+        }
       } else {
-        navigate(`/event/${eventId}/write/end/default`);
+        msgService.postMessage({
+          type: 'squeeze-page',
+          payload: { startUri: `/event/${eventId}`, endUri: `/event/${eventId}/modify/step3` },
+        });
+
+        setTimeout(() => {
+          navigate(`/event/${eventId}`, { replace: true });
+        }, 100);
       }
-    } else {
-      navigate(`/event/${eventId}`, { replace: true });
-    }
+    }, 10);
   };
 
   useEffect(() => {
@@ -173,7 +179,6 @@ const useEventWriteStep4 = () => {
 
   usePrompt({
     when: false,
-    closeEvent: true,
     confirmCallback,
   });
 

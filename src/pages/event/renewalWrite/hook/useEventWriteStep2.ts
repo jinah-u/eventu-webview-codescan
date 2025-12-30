@@ -87,6 +87,30 @@ const useEventWriteStep2 = () => {
     window.open(url);
   };
 
+  // step2에서 뒤로가기 신호 수신 처리
+  useEffect(() => {
+    const handleBackNavigation: EventListener = (event: globalThis.Event) => {
+      try {
+        const messageEvent = event as MessageEvent;
+        const data =
+          typeof messageEvent.data === 'string' ? JSON.parse(messageEvent.data) : messageEvent.data;
+
+        if (data.type === 'back-navigation') {
+          localStorage.setItem('step2-back-to-step1', Date.now().toString());
+        }
+      } catch (e) {
+        console.error('step2 메시지 파싱 오류:', e);
+      }
+    };
+
+    // ⭐ 앱에서 보내는 메시지 감지
+    msgService.receive(handleBackNavigation);
+
+    return () => {
+      msgService.detach(handleBackNavigation);
+    };
+  }, [msgService]);
+
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       const { startDate, endDate, mode, date } = event.data;
@@ -120,7 +144,6 @@ const useEventWriteStep2 = () => {
   usePrompt({
     when: false,
     confirmCallback,
-    closeEvent: true,
   });
 
   return {

@@ -1,6 +1,6 @@
 import useImgCrop from 'hooks/useImgCrop.hook';
 import useEventWrite from './useEventWrite';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import useEventQuery from 'queries/useEventQuery';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -16,8 +16,6 @@ const useEventWriteStep1 = () => {
     isNew,
     eventId,
     openToSnackbar,
-    shouldBlock,
-    setShouldBlock,
     saveTempData,
     setEventWriteData,
     setEventWriteViewState,
@@ -46,6 +44,8 @@ const useEventWriteStep1 = () => {
 
   const uploadImages = useEventQuery.useUploadEventImagesQuery();
   const { mutateAsync: checkUrlDuplication } = useEventQuery.useCheckUrlDuplicationQuery();
+
+  const [localShouldBlock, setLocalShouldBlock] = useState(false);
 
   // 폼 훅
   const {
@@ -107,6 +107,8 @@ const useEventWriteStep1 = () => {
         // 이벤트 정보 저장
         setEventWriteData(nextData);
 
+        disabledBlock();
+
         if (!isNew) {
           return navigate(`/event/${eventId}/modify/step2`);
         }
@@ -130,7 +132,6 @@ const useEventWriteStep1 = () => {
       checkUrlDuplication,
       eventId,
       setError,
-      // note: readStoredInit reads localStorage directly so we avoid adding a hook dependency
       eventImageFileId,
       eventThumbnailImageFileId,
       setEventWriteData,
@@ -143,29 +144,60 @@ const useEventWriteStep1 = () => {
     ],
   );
 
+  // step2에서 뒤로가기 플래그 체크
+  useEffect(() => {
+    const checkBackFlag = () => {
+      const flag = localStorage.getItem('step2-back-to-step1');
+
+      if (flag) {
+        localStorage.removeItem('step2-back-to-step1');
+
+        const storedData = localStorage.getItem('event-write-data');
+        const data = storedData ? JSON.parse(storedData) : {};
+
+        const hasContent =
+          (data.eventNm && data.eventNm.trim().length > 0) ||
+          (data.eventApplyUrl && data.eventApplyUrl.trim().length > 0);
+
+        if (hasContent || !isNew) {
+          setLocalShouldBlock(true);
+          setTimeout(() => {
+            enableBlock();
+          }, 100);
+        }
+      }
+    };
+
+    const interval = setInterval(checkBackFlag, 100);
+
+    return () => {
+      clearInterval(interval);
+    };
+  }, []);
+
   // 초기 포커스 및 수정 모드 진입 시 차단 활성화
   useEffect(() => {
     if (!isNew) {
-      setShouldBlock(true);
+      setLocalShouldBlock(true);
     }
     setTimeout(() => {
       if (window.Platform.os === 'ios' && isNew) eventNmInputRef.current.focus();
     }, 100);
-  }, [isNew, setShouldBlock]);
+  }, [isNew, setLocalShouldBlock]);
 
   useObjectChangeObserver(curFormValues, ({ changedFieldName }) => {
     // 필드 변경 시 해당 필드의 에러 제거
     clearErrors(changedFieldName as keyof Event.WriteRenewal.EventWriteStep1);
     // 필드 변경 시 뒤로가기 방지
-    setShouldBlock(true);
+    setLocalShouldBlock(true);
   });
 
   // isDirty 상태가 변경될 때 shouldBlock 업데이트
   useEffect(() => {
     if (isDirty) {
-      setShouldBlock(true);
+      setLocalShouldBlock(true);
     }
-  }, [isDirty, setShouldBlock]);
+  }, [isDirty, setLocalShouldBlock]);
 
   const confirmCallback = useCallback(async () => {
     const latestInit = readStoredInit();
@@ -177,8 +209,9 @@ const useEventWriteStep1 = () => {
     };
     setEventWriteData(saveData);
     if (!isNew) {
-      if (!shouldBlock) return;
+      if (!localShouldBlock) return;
       removeEventWriteData();
+      squeezePage({ startUri: `/event/${eventId}` });
     } else {
       console.debug('tepmData', saveData);
       await saveTempData(saveData);
@@ -187,17 +220,18 @@ const useEventWriteStep1 = () => {
   }, [
     isNew,
     curFormValues,
-    shouldBlock,
+    localShouldBlock,
     viewState,
     setEventWriteData,
     removeEventWriteData,
     saveTempData,
     squeezePage,
+    eventId,
   ]);
 
   // usePrompt 훅 사용
-  usePrompt({
-    when: shouldBlock,
+  const { disabledBlock, enableBlock } = usePrompt({
+    when: localShouldBlock,
     ...modalData,
     confirmCallback,
   });

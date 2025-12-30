@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { PostMessageService } from 'services';
 import { eventStore, snackbarStore } from 'stores';
@@ -12,7 +12,6 @@ import { usePostMessage } from 'hooks';
 import useEventModal from 'pages/event/home/hook/useEventModal';
 import { eventUColor } from 'constants/colors';
 import { Modal } from 'types';
-import memberStore from 'stores/member.store';
 import useVisibilityChange from 'hooks/useVisibilityChange.hook';
 
 const useEventWrite = () => {
@@ -51,8 +50,6 @@ const useEventWrite = () => {
   const [initValues, setInitValues] = useState(getInitialValues());
   // 커스텀 네비게이트
   const navigate = useCustomNavigate();
-  // 페이지 이탈 차단 상태
-  const [shouldBlock, setShouldBlock] = useState<boolean>(false);
   // 임시저장 서비스
   const tempSave = useTempSave(msgService);
   const saveTempData = (additional: any) => {
@@ -128,8 +125,6 @@ const useEventWrite = () => {
     navigate,
     eventId,
     openToSnackbar,
-    shouldBlock,
-    setShouldBlock,
     tempSave,
     saveTempData,
     setEventWriteData,
@@ -228,60 +223,6 @@ export const usePlatform = () => {
   return {
     applyPlatforms,
     handleClickItem,
-  };
-};
-
-export const useWriteEnd = () => {
-  const {
-    msgService,
-    navigate,
-    type,
-    eventId,
-    modal: { openFirstEventWrite, openWeekendEventWrite },
-    squeezePage,
-  } = useEventWrite();
-  const { nickname, setMyProfile } = memberStore();
-  const writeNickname = useMemo(() => nickname || '', [nickname]);
-  const checkSession = useCheckSession(true);
-  const { logAnalyticsEvent } = usePostMessage(msgService);
-  const handleEventConfirmBtn = async () => {
-    if (type === 'first') {
-      const isConfirm = await openFirstEventWrite();
-      if (isConfirm) {
-        navigate(`/event/${eventId}`, { replace: true });
-      }
-    } else if (type === 'weekend') {
-      const isConfirm = await openWeekendEventWrite();
-      if (isConfirm) {
-        navigate(`/event/${eventId}`, { replace: true });
-      }
-    } else {
-      navigate(`/event/${eventId}`, { replace: true });
-    }
-  };
-
-  const handleSqueezePage = () => {
-    squeezePage({ startUri: '/event/write/entry', endUri: `/event/0/write/step4` });
-  };
-
-  useEffect(() => {
-    logAnalyticsEvent({ eventName: 'complete_regist_event', params: { event_id: eventId } });
-  }, []);
-
-  useEffect(() => {
-    if (checkSession.data?.result && nickname === '') {
-      setMyProfile(checkSession.data.result);
-    }
-  }, [checkSession, nickname]);
-
-  useEffect(() => {
-    // 뒤로 가기 방지
-    handleSqueezePage();
-  }, []);
-
-  return {
-    writeNickname,
-    handleEventConfirmBtn,
   };
 };
 

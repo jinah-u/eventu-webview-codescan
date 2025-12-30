@@ -18,42 +18,65 @@ export type RequestTakePointModal = Record<TakePointModalType, TakePointModalDat
 
 const useModal = (service: PostMessageService) => {
   const { modal } = usePostMessage(service);
+
+  // 공통 모달 제스처 제어 함수
+  const modalGestureControl = async (modalFn: () => Promise<any>) => {
+    // 1. 앱에 제스처 차단 요청
+    if (service.isWebView) {
+      service.postMessage({ type: 'page-block', payload: {} });
+    }
+
+    const result = await modalFn();
+    // 2. 모달이 닫히면 제스처 차단 해제 요청
+    if (service.isWebView) {
+      service.postMessage({ type: 'page-unblock', payload: {} });
+    }
+    return result;
+  };
   const openAlert = async ({ title, description, btns, imgUrl }: Modal.AlertModalData) => {
-    const result = await modal({
-      modalType: 'alert',
-      title,
-      description,
-      btns,
-      imgUrl,
+    return await modalGestureControl(async () => {
+      const result = await modal({
+        modalType: 'alert',
+        title,
+        description,
+        btns,
+        imgUrl,
+      });
+      return result.payload.value ?? 'none';
     });
-    return result.payload.value ?? 'none';
   };
   const openConfirm = async ({ title, description, btns, imgUrl }: Modal.AlertModalData) => {
-    const result = await modal({
-      modalType: 'confirm',
-      title,
-      description,
-      btns,
-      imgUrl,
+    return await modalGestureControl(async () => {
+      const result = await modal({
+        modalType: 'confirm',
+        title,
+        description,
+        btns,
+        imgUrl,
+      });
+      return result.payload.value ?? 'none';
     });
-    return result.payload.value ?? 'none';
   };
   const openSelect = async ({ selectOptions, selectedOption }: Modal.SelectModalData) => {
-    const result = await modal({
-      modalType: 'select',
-      selectOptions,
-      selectedOption,
+    return await modalGestureControl(async () => {
+      const result = await modal({
+        modalType: 'select',
+        selectOptions,
+        selectedOption,
+      });
+      return result.payload.value ?? 'none';
     });
-    return result.payload.value ?? 'none';
   };
   const openEvent = async ({ title, description, url }: Modal.EventModalData) => {
-    const result = await modal({
-      modalType: 'event',
-      title,
-      description,
-      url,
+    return await modalGestureControl(async () => {
+      const result = await modal({
+        modalType: 'event',
+        title,
+        description,
+        url,
+      });
+      return result.payload.value ?? 'none';
     });
-    return result.payload.value ?? 'none';
   };
   const openExit = async ({ title, description, btns }: Modal.ExitModalData) => {
     const result = await modal({
@@ -129,10 +152,12 @@ const useModal = (service: PostMessageService) => {
         description: [{ content: `+${point}P` }, { content: '적립!' }, { content: 'coin2' }],
       },
     };
-    return await modal({
-      modalType: 'point',
-      btns: [{ title: '확인', btnType: 'primaryFilled' }],
-      ...modalData[takePointModalType],
+    return await modalGestureControl(async () => {
+      return await modal({
+        modalType: 'point',
+        btns: [{ title: '확인', btnType: 'primaryFilled' }],
+        ...modalData[takePointModalType],
+      });
     });
   };
   const openNoAd = async () => {
@@ -144,33 +169,35 @@ const useModal = (service: PostMessageService) => {
     });
   };
   const openApplyComplete = async () => {
-    return await modal({
-      modalType: 'apply-complete',
-      title: [
-        { content: '이벤트 응모 완료!' },
-        {
-          content: '다음달 이벤트U 앱 내에서\n 당첨 결과를 확인하세요!',
-          fontSize: 14,
-          fontWeight: 400,
-        },
-      ],
-      description: [
-        {
-          content:
-            '*당첨 결과를 꼭 확인하세요. 결과 확인 및 배송지 등 추가 정보 미입력 시 당첨이 취소될 수 있어요.\n',
-          fontSize: 10,
-          fontWeight: 400,
-          color: eventUColor.black50,
-        },
-        {
-          content:
-            '*(주)데이터유니버스는 통신판매 당사자가 아닌 통신판매중개자로 입점 판매자가 등록한 상품정보 및 거래에 대해 일체 책임을 지지 않습니다.',
-          fontSize: 10,
-          fontWeight: 400,
-          color: eventUColor.black50,
-        },
-      ],
-      btns: [{ title: '확인', btnType: 'primaryFilled' }],
+    return await modalGestureControl(async () => {
+      return await modal({
+        modalType: 'apply-complete',
+        title: [
+          { content: '이벤트 응모 완료!' },
+          {
+            content: '다음달 이벤트U 앱 내에서\n 당첨 결과를 확인하세요!',
+            fontSize: 14,
+            fontWeight: 400,
+          },
+        ],
+        description: [
+          {
+            content:
+              '*당첨 결과를 꼭 확인하세요. 결과 확인 및 배송지 등 추가 정보 미입력 시 당첨이 취소될 수 있어요.\n',
+            fontSize: 10,
+            fontWeight: 400,
+            color: eventUColor.black50,
+          },
+          {
+            content:
+              '*(주)데이터유니버스는 통신판매 당사자가 아닌 통신판매중개자로 입점 판매자가 등록한 상품정보 및 거래에 대해 일체 책임을 지지 않습니다.',
+            fontSize: 10,
+            fontWeight: 400,
+            color: eventUColor.black50,
+          },
+        ],
+        btns: [{ title: '확인', btnType: 'primaryFilled' }],
+      });
     });
   };
   const openExpiredContent = async () => {
@@ -190,7 +217,7 @@ const useModal = (service: PostMessageService) => {
       if (result === 'pressConfirm') {
         return true;
       } else {
-        return await openExpiredContent();
+        // return await openExpiredContent();
       }
     } else {
       window.alert('만료된 콘텐츠는 열람이 불가합니다.');
@@ -198,16 +225,18 @@ const useModal = (service: PostMessageService) => {
     }
   };
   const openMarketingAgree = async () => {
-    const result = await modal({
-      modalType: 'marketing-agree',
-      title: [],
-      description: [],
-      btns: [
-        { title: '뒤로가기', btnType: 'primaryOutline' },
-        { title: '참여하기', btnType: 'primaryFilled' },
-      ],
+    return await modalGestureControl(async () => {
+      const result = await modal({
+        modalType: 'marketing-agree',
+        title: [],
+        description: [],
+        btns: [
+          { title: '뒤로가기', btnType: 'primaryOutline' },
+          { title: '참여하기', btnType: 'primaryFilled' },
+        ],
+      });
+      return result.payload.value ?? 'none';
     });
-    return result.payload.value ?? 'none';
   };
   return {
     openAlert,

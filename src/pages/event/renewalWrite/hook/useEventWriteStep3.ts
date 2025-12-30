@@ -226,7 +226,6 @@ const useEventWriteStep3 = () => {
 
   usePrompt({
     when: false,
-    closeEvent: true,
     confirmCallback,
   });
 

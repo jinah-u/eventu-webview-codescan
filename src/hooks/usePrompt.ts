@@ -12,7 +12,7 @@ type Params = {
   cancelButton?: Modal.ModalBtn;
   okButton?: Modal.ModalBtn;
   confirmCallback?: () => Promise<void>;
-  closeEvent?: boolean;
+  showModal?: boolean;
 };
 
 const usePrompt = ({
@@ -30,7 +30,8 @@ const usePrompt = ({
   cancelButton = { title: '취소', btnType: 'primaryOutline' },
   okButton = { title: '나가기', btnType: 'primaryFilled' },
   confirmCallback,
-  closeEvent,
+  // closeEvent,
+  showModal = true, // 모달 표시 여부
 }: Params) => {
   const postMessageService = new PostMessageService();
   const { openConfirm } = useModal(postMessageService);
@@ -46,6 +47,9 @@ const usePrompt = ({
   }, [confirmCallback]);
 
   const blockCallback = () => {
+    if (!showModal) {
+      return;
+    }
     (document.activeElement as HTMLElement)?.blur();
     openConfirm({
       title,
@@ -88,6 +92,11 @@ const usePrompt = ({
   useEffect(() => {
     if (blocker.state !== 'blocked') return;
 
+    if (!when) {
+      blocker.proceed();
+      return;
+    }
+
     if (window.confirm(description[0].content)) {
       setTimeout(() => {
         blocker.proceed();
@@ -96,25 +105,6 @@ const usePrompt = ({
       blocker.reset();
     }
   }, [blocker.state]);
-
-  const closeEventHandler = () => {
-    confirmCallbackRef.current && confirmCallbackRef.current();
-    disableCloseEvent();
-  };
-  const disableCloseEvent = () => {
-    window.eventTarget.removeEventListener('close-page', closeEventHandler);
-  };
-  const enableCloseEvent = () => {
-    window.eventTarget.addEventListener('close-page', closeEventHandler);
-  };
-
-  useEffect(() => {
-    if (closeEvent) {
-      enableCloseEvent();
-    } else {
-      disableCloseEvent();
-    }
-  }, [closeEvent]);
 
   return {
     disabledBlock,
