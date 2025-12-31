@@ -226,6 +226,9 @@ const Drawing = () => {
   }, [isUnconfirmed]);
 
   useEffect(() => {
+    const MAX_DELAY_MS = 2_147_483_647;
+    const SAFE_DELAY_MS = MAX_DELAY_MS - 10_000;
+
     let timeoutId: ReturnType<typeof setTimeout>;
     if (drawingList?.result.pagination.total > 0) {
       const item = drawingList?.result.list.reduce((minItem, currentItem) => {
@@ -233,13 +236,12 @@ const Drawing = () => {
       });
 
       const remainTime = dayjs.unix(item.endDtm).diff(dayjs(), 'second');
+      const delay = Math.min((remainTime + 2) * 1000, SAFE_DELAY_MS);
+
       if (remainTime > 0) {
-        timeoutId = setTimeout(
-          () => {
-            window.location.reload();
-          },
-          (remainTime + 2) * 1000,
-        );
+        timeoutId = setTimeout(() => {
+          window.location.reload();
+        }, delay);
       }
     }
 
