@@ -13,6 +13,7 @@ Sentry.init({
   enabled: process.env.REACT_APP_REST_ENV === 'PROD',
   integrations: [Sentry.browserTracingIntegration(), Sentry.browserProfilingIntegration()],
   profilesSampleRate: 1.0,
+  tracesSampleRate: 1.0,
   release: process.env.REACT_APP_SENTRY_RELEASE,
 });
 
