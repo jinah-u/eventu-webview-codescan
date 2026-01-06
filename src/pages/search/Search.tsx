@@ -5,16 +5,19 @@ import { useSearchParams } from 'react-router-dom';
 import SearchHeader from './component/SearchHeader';
 import { styled } from '@mui/material';
 import searchStore from '../../stores/search.store';
-import { useCheckSession } from 'queries/useMemberQuery';
+import { useCheckSessionM } from 'queries/useMemberQuery';
 
 const SearchContiner = styled('div')<{ isBackColor: boolean }>(({ isBackColor, theme }) => ({
-  minHeight: isBackColor ? '100vh' : 'calc(100vh - 52px)',
+  minHeight: isBackColor ? '100dvh' : 'calc(100vh - 52px)',
   backgroundColor: isBackColor ? theme.palette.black2.main : 'white',
 }));
 
 const Search = () => {
   // 로그인 여부 확인
-  useCheckSession(true);
+  const { mutate } = useCheckSessionM();
+  useEffect(() => {
+    mutate();
+  }, [mutate]);
 
   const [searchParams] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord')?.trim();

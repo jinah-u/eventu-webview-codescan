@@ -84,8 +84,8 @@ const RecentKeywords = () => {
     setIsResearching(false);
     trackingService.track({ searchWord: selectKeyword });
     if (searchWordParam === selectKeyword)
-      navigate(`/search?searchWord=${selectKeyword}&activeTab=${activeTab}`);
-    else navigate(`/search?searchWord=${selectKeyword}`);
+      navigate(`/search?searchWord=${encodeURIComponent(selectKeyword)}&activeTab=${activeTab}`);
+    else navigate(`/search?searchWord=${encodeURIComponent(selectKeyword)}`);
   };
 
   const handleDeleteBtn = (e: any, selectKeyword: string) => {

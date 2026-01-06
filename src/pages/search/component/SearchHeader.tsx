@@ -26,12 +26,17 @@ const SearchHeaderWrapper = styled('div')(({ theme }) => ({
 }));
 const SearchHeaderContainer = styled('div')({
   display: 'flex',
-  justifyContent: 'space-between',
   alignItems: 'center',
   width: '100%',
+  gap: 12,
 });
+
+const BackBtnWrapper = styled('div')();
+
 const BackBtn = styled(SearchleftArrow)({
-  marginRight: '12px',
+  display: 'block',
+  width: 24,
+  height: 24,
 });
 
 const SearchHeader = () => {
@@ -90,8 +95,8 @@ const SearchHeader = () => {
     addRecentKeyword(trimText);
     trackingService.track({ searchWord: inputText });
     if (searchWordParam === trimText)
-      navigate(`/search?searchWord=${trimText}&activeTab=${activeTab}`);
-    else navigate(`/search?searchWord=${trimText}`);
+      navigate(`/search?searchWord=${encodeURIComponent(trimText)}&activeTab=${activeTab}`);
+    else navigate(`/search?searchWord=${encodeURIComponent(trimText)}`);
   };
 
   const resetInputText = () => !!inputText && !!setInputText && setInputText('');
@@ -99,7 +104,9 @@ const SearchHeader = () => {
   return (
     <SearchHeaderWrapper>
       <SearchHeaderContainer>
-        <BackBtn onClick={handleBackBtn} />
+        <BackBtnWrapper>
+          <BackBtn onClick={handleBackBtn} />
+        </BackBtnWrapper>
         <SearchInput
           ref={inputRef}
           placeholder="이벤트/상품을 검색하세요!"

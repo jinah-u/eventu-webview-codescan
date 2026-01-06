@@ -83,8 +83,8 @@ const SearchActiveList = ({ matchKeywords, isShow }: SearchActiveListProps) => {
     setIsResearching(false);
     trackingService.track({ searchWord: keyword });
     if (searchWordParam === keyword)
-      navigate(`/search?searchWord=${keyword}&activeTab=${activeTab}`);
-    else navigate(`/search?searchWord=${keyword}`);
+      navigate(`/search?searchWord=${encodeURIComponent(keyword)}&activeTab=${activeTab}`);
+    else navigate(`/search?searchWord=${encodeURIComponent(keyword)}`);
   };
 
   return (
