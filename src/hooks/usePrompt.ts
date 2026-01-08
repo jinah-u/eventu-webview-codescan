@@ -34,7 +34,7 @@ const usePrompt = ({
   showModal = true, // 모달 표시 여부
 }: Params) => {
   const postMessageService = new PostMessageService();
-  const { openConfirm } = useModal(postMessageService);
+  const { openConfirmWithoutGesture } = useModal(postMessageService);
   const blocker = useBlocker(({ currentLocation, nextLocation }) => {
     return when && currentLocation.pathname !== nextLocation.pathname;
   });
@@ -51,7 +51,7 @@ const usePrompt = ({
       return;
     }
     (document.activeElement as HTMLElement)?.blur();
-    openConfirm({
+    openConfirmWithoutGesture({
       title,
       description,
       btns: [cancelButton, okButton],

@@ -57,6 +57,21 @@ const useModal = (service: PostMessageService) => {
       return result.payload.value ?? 'none';
     });
   };
+  const openConfirmWithoutGesture = async ({
+    title,
+    description,
+    btns,
+    imgUrl,
+  }: Modal.AlertModalData) => {
+    const result = await modal({
+      modalType: 'confirm',
+      title,
+      description,
+      btns,
+      imgUrl,
+    });
+    return result.payload.value ?? 'none';
+  };
   const openSelect = async ({ selectOptions, selectedOption }: Modal.SelectModalData) => {
     return await modalGestureControl(async () => {
       const result = await modal({
@@ -241,6 +256,7 @@ const useModal = (service: PostMessageService) => {
   return {
     openAlert,
     openConfirm,
+    openConfirmWithoutGesture,
     openSelect,
     openEvent,
     openExit,

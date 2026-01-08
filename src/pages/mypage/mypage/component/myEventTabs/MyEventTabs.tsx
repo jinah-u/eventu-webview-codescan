@@ -48,7 +48,7 @@ const MyEventTabs = ({ activeTab, onTabChange }: MyEventTabsProps) => {
       <S.TabsHeader>
         <S.TabsHeaderDesc>
           <S.TabsHeaderTitle>마이이벤트</S.TabsHeaderTitle>
-          <S.TabsHeaderTotal>전체 {total}개</S.TabsHeaderTotal>
+          <S.TabsHeaderTotal>전체 {total.toLocaleString()}개</S.TabsHeaderTotal>
         </S.TabsHeaderDesc>
         <ListTabs activeTab={activeTab} onClick={handleClickTab} tabInfo={tabInfo} />
       </S.TabsHeader>

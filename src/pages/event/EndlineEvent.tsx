@@ -20,6 +20,7 @@ import AdBanner from 'components/ads/banner';
 import { PostMessageService } from '../../services';
 import { usePostMessage } from '../../hooks';
 import reactQueryUtil from 'utils/reactQueryUtil';
+import { parserUtils } from 'utils';
 
 const EndlineEventContainer = styled('div')(({ theme }) => ({
   minHeight: '100vh',
@@ -148,7 +149,9 @@ const EndlineEvent = () => {
       <AspectRatioImage ratio={{ x: 360, y: 124 }} src={endlineTopBanner} />
       <TitleWrapper>
         <EventUTypography typographyKey="subHeadingB" colorKey="black90">
-          <TitleCount>{Math.min(endlineEvents.data?.pages[0].total.value, 9999) || 0}건</TitleCount>{' '}
+          <TitleCount>
+            {parserUtils.toLimitedString(endlineEvents.data?.pages[0].total.value || 0, 9999)}건
+          </TitleCount>{' '}
           이벤트
         </EventUTypography>
       </TitleWrapper>

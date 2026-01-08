@@ -14,3 +14,17 @@ export const FooterContainer = styled(FixedBottomContainer)(({ theme }) => ({
 export const Lifter = styled('div')<{ extraHeight?: number }>`
   height: ${({ extraHeight }) => extraHeight ?? 0}px;
 `;
+
+export const FieldWrapper = styled('div')<{ hasError?: boolean }>`
+  margin-bottom: ${({ hasError }) => (hasError ? '12px' : '0')};
+`;
+
+export const NoFocusBorderWrapper = styled('div')`
+  && select:focus {
+    border: 1px solid ${({ theme }) => theme.palette.black20.main}; !important;
+  }
+  
+  && button:focus {
+    border: 1px solid ${({ theme }) => theme.palette.black20.main}; !important;
+  }
+`;

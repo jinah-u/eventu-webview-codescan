@@ -18,6 +18,7 @@ import { usePostMessage } from 'hooks';
 import AdBanner from 'components/ads/banner';
 import React from 'react';
 import reactQueryUtil from 'utils/reactQueryUtil';
+import { parserUtils } from 'utils';
 
 const EventListContainer = styled('div')(({ theme }) => ({
   minHeight: '100vh',
@@ -148,7 +149,7 @@ const ApplyTypeEvent = () => {
       <TitleWrapper>
         <EventUTypography typographyKey="subHeadingB" colorKey="black90">
           <TitleCount>
-            {Math.min(applyTypeEvents.data?.pages[0].total.value, 9999) || 0}건
+            {parserUtils.toLimitedString(applyTypeEvents.data?.pages[0].total.value || 0, 9999)}건
           </TitleCount>{' '}
           이벤트
         </EventUTypography>

@@ -89,15 +89,6 @@ const EventHubPage = () => {
       )),
     );
 
-  const renderEmptyState = () => (
-    <S.EmptyContentContainer minusHeight={163}>
-      <S.NoResultIcon />
-      {eventHubTypeId === EVENT_HUB_TYPE.EXPIRED
-        ? '종료된 이벤트가 없어요'
-        : '진행중인 이벤트가 없어요'}
-    </S.EmptyContentContainer>
-  );
-
   const renderEmptyStateForTotal = (eventHubType: number) => (
     <Container style={BANNER_STYLES.container}>
       <S.AspectRatioContainer
@@ -107,7 +98,7 @@ const EventHubPage = () => {
           <S.NoResultIcon style={{ width: 50, opacity: 0.5 }} />
           {eventHubType === EVENT_HUB_TYPE.EXPIRED
             ? '종료된 이벤트가 없어요'
-            : '진행중인 이벤트가 없어요'}
+            : '진행 중인 이벤트가 없어요'}
         </S.EmptyContentContainerForTotal>
       </S.AspectRatioContainer>
     </Container>
@@ -121,29 +112,29 @@ const EventHubPage = () => {
         onClick={handleClickTab}
         tabsWrapperStyle={{ backgroundColor: theme.palette.white.main }}
       />
-      <EventListWrap>
-        {eventHubTypeId === EVENT_HUB_TYPE.TOTAL && (
+      {(eventHubTypeId === EVENT_HUB_TYPE.TOTAL ||
+        eventHubTypeId === EVENT_HUB_TYPE.INPROGRESS) && (
+        <EventListWrap>
           <EventUTypography
             typographyKey="subHeadingB"
             colorKey="black90"
             style={{ lineHeight: '32px', marginBottom: '12px' }}>
             진행 중인 이벤트
           </EventUTypography>
-        )}
-        <InfiniteScroll useInfiniteQueryResult={bannerResult}>
-          {bannerResult.isLoading ? (
-            <></>
-          ) : bannerResult.data?.pages.length > 0 &&
-            bannerResult.data?.pages[0].result?.pagination.total > 0 ? (
-            renderBanners(bannerResult)
-          ) : eventHubTypeId === EVENT_HUB_TYPE.TOTAL ? (
-            renderEmptyStateForTotal(EVENT_HUB_TYPE.INPROGRESS)
-          ) : (
-            renderEmptyState()
-          )}
-        </InfiniteScroll>
-      </EventListWrap>
-      {eventHubTypeId === EVENT_HUB_TYPE.TOTAL && (
+          <InfiniteScroll useInfiniteQueryResult={bannerResult}>
+            {bannerResult.isLoading ? (
+              <></>
+            ) : bannerResult.data?.pages.length > 0 &&
+              bannerResult.data?.pages[0].result?.pagination.total > 0 ? (
+              renderBanners(bannerResult)
+            ) : eventHubTypeId === EVENT_HUB_TYPE.TOTAL ||
+              eventHubTypeId === EVENT_HUB_TYPE.INPROGRESS ? (
+              renderEmptyStateForTotal(EVENT_HUB_TYPE.INPROGRESS)
+            ) : null}
+          </InfiniteScroll>
+        </EventListWrap>
+      )}
+      {(eventHubTypeId === EVENT_HUB_TYPE.TOTAL || eventHubTypeId === EVENT_HUB_TYPE.EXPIRED) && (
         <EventListWrap>
           <EventUTypography
             typographyKey="subHeadingB"

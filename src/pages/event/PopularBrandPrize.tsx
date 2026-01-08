@@ -22,6 +22,7 @@ import { HomeBrandPrizeListSkeleton } from '../../components/skeletons/HomeBrand
 import EventCardListSkeleton from '../../components/skeletons/EventCardListSkeleton';
 import AdBanner from 'components/ads/banner';
 import reactQueryUtil from 'utils/reactQueryUtil';
+import { parserUtils } from 'utils';
 
 const PopularBrandPrizeContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,
@@ -228,7 +229,11 @@ const PopularBrandPrize = () => {
       <TitleWrapper>
         <EventUTypography typographyKey="subHeadingB" colorKey="black90">
           <TitleCount>
-            {Math.min(popularBrandPrizeEvents.data?.pages[0].total.value, 9999) || 0}건
+            {parserUtils.toLimitedString(
+              popularBrandPrizeEvents.data?.pages[0].total.value || 0,
+              9999,
+            )}
+            건
           </TitleCount>{' '}
           이벤트
         </EventUTypography>

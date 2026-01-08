@@ -85,7 +85,7 @@ export const Host = {
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: '10px',
-    margin: '0 20px',
+    padding: '0 20px',
     backgroundColor: eventUColor.white,
   }),
   HostInput: styled(EventUInput)({
