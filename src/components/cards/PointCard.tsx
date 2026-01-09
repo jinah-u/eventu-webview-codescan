@@ -83,7 +83,7 @@ const Countdown = ({ endDt, onFinish }: CountdownProps) => {
 
     if (diff <= 0) {
       clearInterval(interval);
-      onFinish();
+      onFinish && onFinish();
       setCountdown({
         days: 0,
         hours: 0,
