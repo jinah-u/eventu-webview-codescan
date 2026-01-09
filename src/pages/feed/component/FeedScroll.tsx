@@ -116,6 +116,14 @@ const FeedScroll = () => {
   const FEED_PATTERN_OFFSET_2 = 0;
   const FIRST_HIDDEN_CARD_OFFSET = 1;
 
+  const shouldInsertHidden = (index: number) => {
+    return (
+      index !== totalEventCnt &&
+      (index % FEED_PATTERN_CYCLE === FEED_PATTERN_OFFSET_2 ||
+        index % FEED_PATTERN_CYCLE === FEED_PATTERN_OFFSET_1)
+    );
+  };
+
   // 필수 초기값 세팅
   useEffect(() => {
     if (USE_MOCK_DATA) {
@@ -129,6 +137,7 @@ const FeedScroll = () => {
       let hiddenCardKeyIdx = 1;
 
       // 첫번째 히든 카드 고정
+      mockCardDatas[cardKeyIdx] = { dataType: 1, dataInfo: hiddenCardKeyIdx };
       const mockHiddenCardDatas: { [key: string]: Feed.HiddenCardItem } = {
         [hiddenCardKeyIdx]: {
           id: hiddenCardKeyIdx,
@@ -137,8 +146,6 @@ const FeedScroll = () => {
           isShow: true,
         },
       };
-
-      mockCardDatas[cardKeyIdx] = { dataType: 1, dataInfo: hiddenCardKeyIdx };
 
       cardKeyIdx++;
       hiddenCardKeyIdx++;
@@ -154,10 +161,7 @@ const FeedScroll = () => {
           } as Search.SearchEventResponse,
         };
 
-        if (
-          i % FEED_PATTERN_CYCLE === FEED_PATTERN_OFFSET_2 ||
-          i % FEED_PATTERN_CYCLE === FEED_PATTERN_OFFSET_1
-        ) {
+        if (shouldInsertHidden(i)) {
           mockCardDatas[`${cardKeyIdx + 1}`] = { dataType: 1, dataInfo: hiddenCardKeyIdx };
           mockHiddenCardDatas[`${hiddenCardKeyIdx}`] = {
             id: hiddenCardKeyIdx,
@@ -171,6 +175,7 @@ const FeedScroll = () => {
           cardKeyIdx = cardKeyIdx + 1;
         }
       }
+
       setCardDatas(mockCardDatas);
       setHiddenCardDatas(mockHiddenCardDatas);
       setShowingCards(Object.keys(mockCardDatas).map(Number));
@@ -204,6 +209,7 @@ const FeedScroll = () => {
       let hiddenCardKeyIdx = 1;
 
       // 첫번째 히든 카드 고정
+      newCardDatas[cardKeyIdx] = { dataType: 1, dataInfo: hiddenCardKeyIdx };
       const newHiddenCardDatas: FeedHiddenCardMap = {
         [hiddenCardKeyIdx]: {
           id: hiddenCardKeyIdx,
@@ -211,11 +217,6 @@ const FeedScroll = () => {
           isGavePoint: false,
           isShow: true,
         },
-      };
-
-      newCardDatas[`${cardKeyIdx}`] = {
-        dataType: 1,
-        dataInfo: hiddenCardKeyIdx,
       };
 
       cardKeyIdx++;
@@ -226,10 +227,8 @@ const FeedScroll = () => {
           dataType: 0,
           dataInfo: newCardDatas[`${cardKeyIdx}`]?.dataInfo || null,
         };
-        if (
-          i % FEED_PATTERN_CYCLE === FEED_PATTERN_OFFSET_2 ||
-          i % FEED_PATTERN_CYCLE === FEED_PATTERN_OFFSET_1
-        ) {
+
+        if (shouldInsertHidden(i)) {
           newCardDatas[`${cardKeyIdx + 1}`] = { dataType: 1, dataInfo: hiddenCardKeyIdx };
           newHiddenCardDatas[`${hiddenCardKeyIdx}`] = {
             id: hiddenCardKeyIdx,
@@ -243,6 +242,7 @@ const FeedScroll = () => {
           cardKeyIdx = cardKeyIdx + 1;
         }
       }
+
       setCardDatas(newCardDatas);
       setHiddenCardDatas(newHiddenCardDatas);
     }
