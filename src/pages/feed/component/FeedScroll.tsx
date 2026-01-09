@@ -178,7 +178,9 @@ const FeedScroll = () => {
   useEffect(() => {
     if (randomSeed > 0 && totalEventCnt === null)
       updateEvents(1).then(res => {
-        if (!!res) setTotalEventCnt(res.totalVal);
+        if (!!res) {
+          setTotalEventCnt(Math.min(res.totalVal, 9999));
+        }
       });
   }, [randomSeed, totalEventCnt]);
   useEffect(() => {
