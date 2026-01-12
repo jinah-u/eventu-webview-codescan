@@ -63,6 +63,7 @@
     "build:source-map": "react-scripts build",
     "build:dev": "env-cmd -f .env.development craco build",
     "build:prod": "env-cmd -f .env.production craco build",
+    "build:stage": "env-cmd -f .env.stage craco build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "prepare": "husky",
