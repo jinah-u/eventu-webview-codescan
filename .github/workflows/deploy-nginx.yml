@@ -57,11 +57,11 @@ jobs:
       # Set the target AKS cluster.
       - uses: Azure/aks-set-context@v3
         with:
-          cluster-name: ${{ github.event.inputs.branch == 'master' && 'du-service-live-cluster' || 'du-service-dev-cluster' }}
-          resource-group: ${{ github.event.inputs.branch == 'master' && 'RG-DU-SERVICE-LIVE-GROUP' || 'RG-DU-SERVICE-DEV-GROUP' }}
+          cluster-name: ${{ github.event.inputs.branch == 'master' && 'du-service-live-cluster' || github.event.inputs.branch == 'develop' && 'du-service-dev-cluster' || github.event.inputs.branch == 'stage' && 'du-service-stage-cluster' || 'du-service-dev-cluster' }}
+          resource-group: ${{ github.event.inputs.branch == 'master' && 'RG-DU-SERVICE-LIVE-GROUP' || github.event.inputs.branch == 'develop' && 'RG-DU-SERVICE-DEV-GROUP' || github.event.inputs.branch == 'stage' && 'RG-DU-SERVICE-STAGE-GROUP' || 'RG-DU-SERVICE-DEV-GROUP' }}
 
       - uses: Azure/k8s-deploy@v5
         with:
           namespace: ${{ env.namespace }}
-          manifests: ${{ github.event.inputs.branch == 'master' && './deploy/live' || './deploy/dev' }}
+          manifests: ${{ github.event.inputs.branch == 'master' && './deploy/live' || github.event.inputs.branch == 'develop' && './deploy/dev' || github.event.inputs.branch == 'stage' && './deploy/stage' || './deploy/dev' }}
           images: ${{ env.docker_registry }}/datauniverse-lab/eventu/${{ env.image_name }}:v${{ github.run_number }}
