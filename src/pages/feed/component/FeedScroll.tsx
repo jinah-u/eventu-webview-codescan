@@ -114,6 +114,15 @@ const FeedScroll = () => {
   const FEED_PATTERN_CYCLE = 9;
   const FEED_PATTERN_OFFSET_1 = 4;
   const FEED_PATTERN_OFFSET_2 = 0;
+  const FIRST_HIDDEN_CARD_OFFSET = 1;
+
+  const shouldInsertHidden = (index: number) => {
+    return (
+      index !== totalEventCnt &&
+      (index % FEED_PATTERN_CYCLE === FEED_PATTERN_OFFSET_2 ||
+        index % FEED_PATTERN_CYCLE === FEED_PATTERN_OFFSET_1)
+    );
+  };
 
   // 필수 초기값 세팅
   useEffect(() => {
@@ -123,9 +132,23 @@ const FeedScroll = () => {
       setTotalEventCnt(mockTotalCount);
 
       const mockCardDatas: FeedCardDataMap = {};
-      const mockHiddenCardDatas: FeedHiddenCardMap = {};
+
       let cardKeyIdx = 1;
       let hiddenCardKeyIdx = 1;
+
+      // 첫번째 히든 카드 고정
+      mockCardDatas[cardKeyIdx] = { dataType: 1, dataInfo: hiddenCardKeyIdx };
+      const mockHiddenCardDatas: { [key: string]: Feed.HiddenCardItem } = {
+        [hiddenCardKeyIdx]: {
+          id: hiddenCardKeyIdx,
+          color: colorPalette[Math.floor(Math.random() * 3)],
+          isGavePoint: false,
+          isShow: true,
+        },
+      };
+
+      cardKeyIdx++;
+      hiddenCardKeyIdx++;
 
       for (let i = 1; i <= mockTotalCount; i++) {
         mockCardDatas[`${cardKeyIdx}`] = {
@@ -138,10 +161,7 @@ const FeedScroll = () => {
           } as Search.SearchEventResponse,
         };
 
-        if (
-          i % FEED_PATTERN_CYCLE === FEED_PATTERN_OFFSET_2 ||
-          i % FEED_PATTERN_CYCLE === FEED_PATTERN_OFFSET_1
-        ) {
+        if (shouldInsertHidden(i)) {
           mockCardDatas[`${cardKeyIdx + 1}`] = { dataType: 1, dataInfo: hiddenCardKeyIdx };
           mockHiddenCardDatas[`${hiddenCardKeyIdx}`] = {
             id: hiddenCardKeyIdx,
@@ -155,6 +175,7 @@ const FeedScroll = () => {
           cardKeyIdx = cardKeyIdx + 1;
         }
       }
+
       setCardDatas(mockCardDatas);
       setHiddenCardDatas(mockHiddenCardDatas);
       setShowingCards(Object.keys(mockCardDatas).map(Number));
@@ -183,19 +204,31 @@ const FeedScroll = () => {
   useEffect(() => {
     if (totalEventCnt !== null) {
       const newCardDatas: { [key: string]: Feed.CardData } = { ...cardDatas };
-      const newHiddenCardDatas: { [key: string]: Feed.HiddenCardItem } = {};
+
       let cardKeyIdx = 1;
       let hiddenCardKeyIdx = 1;
+
+      // 첫번째 히든 카드 고정
+      newCardDatas[cardKeyIdx] = { dataType: 1, dataInfo: hiddenCardKeyIdx };
+      const newHiddenCardDatas: FeedHiddenCardMap = {
+        [hiddenCardKeyIdx]: {
+          id: hiddenCardKeyIdx,
+          color: colorPalette[Math.floor(Math.random() * 3)],
+          isGavePoint: false,
+          isShow: true,
+        },
+      };
+
+      cardKeyIdx++;
+      hiddenCardKeyIdx++;
 
       for (let i = 1; i <= totalEventCnt; i++) {
         newCardDatas[`${cardKeyIdx}`] = {
           dataType: 0,
           dataInfo: newCardDatas[`${cardKeyIdx}`]?.dataInfo || null,
         };
-        if (
-          i % FEED_PATTERN_CYCLE === FEED_PATTERN_OFFSET_2 ||
-          i % FEED_PATTERN_CYCLE === FEED_PATTERN_OFFSET_1
-        ) {
+
+        if (shouldInsertHidden(i)) {
           newCardDatas[`${cardKeyIdx + 1}`] = { dataType: 1, dataInfo: hiddenCardKeyIdx };
           newHiddenCardDatas[`${hiddenCardKeyIdx}`] = {
             id: hiddenCardKeyIdx,
@@ -209,6 +242,7 @@ const FeedScroll = () => {
           cardKeyIdx = cardKeyIdx + 1;
         }
       }
+
       setCardDatas(newCardDatas);
       setHiddenCardDatas(newHiddenCardDatas);
     }
@@ -274,17 +308,14 @@ const FeedScroll = () => {
           );
           const newCardDatas = { ...cardDatas };
           for (let i = 0; i < newEventDatas.length; i++) {
-            if (i < 4) {
-              newCardDatas[`${(page - 1) * 11 + i + 1}`] = {
-                dataType: 0,
-                dataInfo: newEventDatas[i],
-              };
-            } else {
-              newCardDatas[`${(page - 1) * 11 + i + 2}`] = {
-                dataType: 0,
-                dataInfo: newEventDatas[i],
-              };
-            }
+            const baseIndex = i < 4 ? (page - 1) * 11 + i + 1 : (page - 1) * 11 + i + 2;
+
+            const cardIndex = baseIndex + FIRST_HIDDEN_CARD_OFFSET;
+
+            newCardDatas[`${cardIndex}`] = {
+              dataType: 0,
+              dataInfo: newEventDatas[i],
+            };
           }
 
           const newEventIds = newEventDatas.map(el => el.event_id);

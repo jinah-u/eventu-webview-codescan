@@ -171,6 +171,17 @@ const Drawing = () => {
 
     if (!onlineManager.isOnline()) return;
 
+    // 수량 확인
+    const checkStockResponse = await checkStock.mutateAsync({
+      drawingId: item.drawingId,
+      applyQuantity: 1,
+    });
+
+    if (checkStockResponse.code !== '000000') {
+      openToSnackbar(checkStockResponse.messages.join('\n'));
+      return;
+    }
+
     /*응모 포인트 부족 Confirm*/
     if (item.applyPoint > myPoint.result.point) {
       return handlePointPopup('응모 가능한 포인트가 부족해요!', '포인트 적립하러 가볼까요?');
@@ -180,24 +191,12 @@ const Drawing = () => {
       return;
     }
 
-    // 수량 확인
-    checkStock
-      .mutateAsync({
-        drawingId: item.drawingId,
-        applyQuantity: 1,
-      })
-      .then(response => {
-        if (response.code !== '000000') {
-          openToSnackbar(response.messages.join('\n'));
-          return;
-        }
-        postMessageService.postMessage({
-          type: 'open-point-card',
-          payload: { drawingId: item.drawingId },
-        });
+    postMessageService.postMessage({
+      type: 'open-point-card',
+      payload: { drawingId: item.drawingId },
+    });
 
-        window.eventTarget.addEventListener('open-point-card', applyListener, { once: true });
-      });
+    window.eventTarget.addEventListener('open-point-card', applyListener, { once: true });
   };
 
   //firebase analytics 행운경품 페이지 도달시
@@ -226,6 +225,9 @@ const Drawing = () => {
   }, [isUnconfirmed]);
 
   useEffect(() => {
+    const MAX_DELAY_MS = 2_147_483_647;
+    const SAFE_DELAY_MS = MAX_DELAY_MS - 10_000;
+
     let timeoutId: ReturnType<typeof setTimeout>;
     if (drawingList?.result.pagination.total > 0) {
       const item = drawingList?.result.list.reduce((minItem, currentItem) => {
@@ -233,13 +235,12 @@ const Drawing = () => {
       });
 
       const remainTime = dayjs.unix(item.endDtm).diff(dayjs(), 'second');
+      const delay = Math.min((remainTime + 2) * 1000, SAFE_DELAY_MS);
+
       if (remainTime > 0) {
-        timeoutId = setTimeout(
-          () => {
-            window.location.reload();
-          },
-          (remainTime + 2) * 1000,
-        );
+        timeoutId = setTimeout(() => {
+          window.location.reload();
+        }, delay);
       }
     }
 
