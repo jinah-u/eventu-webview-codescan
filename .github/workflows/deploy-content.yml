@@ -12,8 +12,8 @@ on:
 
 env:
   node_version: 20
-  build_script: ${{ github.event.inputs.branch == 'master' && 'yarn build:prod' || 'yarn build:dev' }}
-  deploy_base_path: ${{ github.event.inputs.branch == 'master' && '/dufs-live/eventu/App/nginx/webview.eventu.co.kr/content/html' || '/dufs-dev/eventu/App/nginx/dev-webview.eventu.co.kr/content/html' }}
+  build_script: ${{ github.event.inputs.branch == 'master' && 'yarn build:prod' || github.event.inputs.branch == 'develop' && 'yarn build:dev' || github.event.inputs.branch == 'stage' && 'yarn build:stage' || 'yarn build:dev' }}
+  deploy_base_path: ${{ github.event.inputs.branch == 'master' && '/dufs-live/eventu/App/nginx/webview.eventu.co.kr/content/html' || github.event.inputs.branch == 'develop' && '/dufs-dev/eventu/App/nginx/dev-webview.eventu.co.kr/content/html' || github.event.inputs.branch == 'stage' && '/dufs-stage/eventu/App/nginx/stage-webview.eventu.co.kr/content/html' || '/dufs-dev/eventu/App/nginx/dev-webview.eventu.co.kr/content/html' }}
   PUBLIC_URL: '/${{ github.event.inputs.contentVersion }}' # yarn build 시 PUBLIC_URL env가 참조됨
   CI: false
 
@@ -30,11 +30,14 @@ jobs:
 
       - name: Set Sentry Release
         run: echo "REACT_APP_SENTRY_RELEASE=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
-      
+
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.node_version }}
           cache: 'yarn'
+
+      - name: Show deploy_path
+        run: echo "${{ env.deploy_base_path }}"
 
       - name: Install dependencies
         run: |
