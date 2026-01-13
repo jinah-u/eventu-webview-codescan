@@ -6,6 +6,9 @@ export const Container = styled('div')``;
 export const ContentContainer = styled('div')`
   padding: 20px;
   margin-bottom: 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
 `;
 
 export const AnswerContent = styled('div')(({ theme }) => ({

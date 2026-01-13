@@ -6,6 +6,9 @@ export const ContentContainer = styled('div')`
   min-height: 100dvh;
   padding: 20px;
   padding-bottom: 84px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
 `;
 export const FooterContainer = styled(FixedBottomContainer)(({ theme }) => ({
   backgroundColor: theme.palette.black2.main,

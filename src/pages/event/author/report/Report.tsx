@@ -213,6 +213,7 @@ const AuthorReport = () => {
                       <Controller
                         name="inputContent"
                         control={control}
+                        shouldUnregister={true} // input 필드 선택 해제 시 값 초기화
                         rules={{
                           required: {
                             value: true,

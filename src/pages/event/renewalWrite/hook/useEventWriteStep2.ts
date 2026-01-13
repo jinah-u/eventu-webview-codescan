@@ -38,10 +38,13 @@ const useEventWriteStep2 = () => {
     resolver: yupResolver(eventWriteStep2Schema),
     defaultValues: {
       eventApplyTypeId: initValues.eventApplyTypeId,
-      eventDtRange: initValues.eventDtRange ?? {
-        eventStartDt: dayjs().format('YYYY-MM-DD'),
-        eventEndDt: dayjs().add(4, 'day').format('YYYY-MM-DD'),
-      },
+      eventDtRange:
+        initValues.eventDtRange?.eventStartDt && initValues.eventDtRange?.eventEndDt
+          ? initValues.eventDtRange
+          : {
+              eventStartDt: dayjs().format('YYYY-MM-DD'),
+              eventEndDt: dayjs().add(4, 'day').format('YYYY-MM-DD'),
+            },
       eventAnnouncementDt: initValues.eventAnnouncementDt,
     },
   });
@@ -103,7 +106,7 @@ const useEventWriteStep2 = () => {
       }
     };
 
-    // ⭐ 앱에서 보내는 메시지 감지
+    // 앱에서 보내는 메시지 감지
     msgService.receive(handleBackNavigation);
 
     return () => {

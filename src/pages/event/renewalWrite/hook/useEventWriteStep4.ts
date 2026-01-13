@@ -21,6 +21,7 @@ const useEventWriteStep4 = () => {
     setEventWriteData,
     removeEventWriteData,
     removeEventWriteViewState,
+    isObjectsDifferent,
   } = useEventWrite();
   const { data: bonusPoint } = useEventQuery.useCheckBonusPointQuery();
   const registerEvent = useEventQuery.useRegisterEventQuery();
@@ -107,20 +108,26 @@ const useEventWriteStep4 = () => {
     }
     // 수정
     else {
-      const isConfirm = await openConfirmModify();
-      isConfirm &&
-        modifyEvent
-          .mutateAsync({ eventId, formValues: eventData })
-          .then(async () => {
-            handleNextPage(eventId);
-          })
-          .catch(async ex => {
-            openAlertError(ex.message);
-          })
-          .finally(() => {
-            removeEventWriteData();
-            removeEventWriteViewState();
-          });
+      const compareData = localStorage.getItem('init-event-write-data');
+      const compareDataObj = JSON.parse(compareData);
+      if (isObjectsDifferent(compareDataObj, eventData)) {
+        const isConfirm = await openConfirmModify();
+        isConfirm &&
+          modifyEvent
+            .mutateAsync({ eventId, formValues: eventData })
+            .then(async () => {
+              handleNextPage(eventId);
+            })
+            .catch(async ex => {
+              openAlertError(ex.message);
+            })
+            .finally(() => {
+              removeEventWriteData();
+              removeEventWriteViewState();
+            });
+      } else {
+        handleNextPage(eventId);
+      }
     }
   };
 

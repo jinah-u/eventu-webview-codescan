@@ -25,6 +25,7 @@ const useEventWriteStep1 = () => {
     detailFormDefaultValues,
     UPLOAD,
     modalData,
+    isObjectsDifferent,
   } = useEventWrite();
 
   // read latest stored init values synchronously from localStorage to avoid stale closure
@@ -159,7 +160,20 @@ const useEventWriteStep1 = () => {
           (data.eventNm && data.eventNm.trim().length > 0) ||
           (data.eventApplyUrl && data.eventApplyUrl.trim().length > 0);
 
-        if (hasContent || !isNew) {
+        // 수정 모드인 경우 초기 데이터와 비교
+        if (!isNew) {
+          const compareData = localStorage.getItem('init-event-write-data');
+          const compareDataObj = JSON.parse(compareData);
+          if (isObjectsDifferent(compareDataObj, data)) {
+            setLocalShouldBlock(true);
+            setTimeout(() => {
+              enableBlock();
+            }, 100);
+          } else {
+            setLocalShouldBlock(false);
+          }
+        } else if (hasContent) {
+          // 신규 작성 모드인 경우 내용이 있는지 확인
           setLocalShouldBlock(true);
           setTimeout(() => {
             enableBlock();
@@ -177,9 +191,6 @@ const useEventWriteStep1 = () => {
 
   // 초기 포커스 및 수정 모드 진입 시 차단 활성화
   useEffect(() => {
-    if (!isNew) {
-      setLocalShouldBlock(true);
-    }
     setTimeout(() => {
       if (window.Platform.os === 'ios' && isNew) eventNmInputRef.current.focus();
     }, 100);

@@ -108,6 +108,35 @@ const useEventWrite = () => {
       : { title: '그만하기', btnType: 'primaryFilled' },
   };
 
+  const isObjectsDifferent = (obj1: any, obj2: any): boolean => {
+    // null 체크
+    if (obj1 === null && obj2 === null) return false;
+    if (obj1 === null || obj2 === null) return true;
+
+    // 타입 체크
+    if (typeof obj1 !== typeof obj2) return true;
+
+    // 객체가 아닌 경우 직접 비교
+    if (typeof obj1 !== 'object') return obj1 !== obj2;
+
+    // 배열인 경우
+    if (Array.isArray(obj1)) {
+      if (!Array.isArray(obj2) || obj1.length !== obj2.length) return true;
+      return obj1.some((item, index) => isObjectsDifferent(item, obj2[index]));
+    }
+
+    // 객체인 경우
+    const keys1 = Object.keys(obj1);
+    const keys2 = Object.keys(obj2);
+
+    if (keys1.length !== keys2.length) return true;
+
+    return keys1.some(key => {
+      if (!(key in obj2)) return true;
+      return isObjectsDifferent(obj1[key], obj2[key]);
+    });
+  };
+
   // visiblity change hook
   useVisibilityChange({
     onVisible: () => {
@@ -138,6 +167,7 @@ const useEventWrite = () => {
     detailFormDefaultValues,
     UPLOAD,
     getInitialValues,
+    isObjectsDifferent,
   };
 };
 
