@@ -16,8 +16,11 @@ export interface BrandPrizeItemProps {
 const BrandPrizeItemContainer = styled('div')((props: { width?: string }) => ({
   width: props.width ? props.width : '100%',
   minWidth: 100,
-  display: 'inline-block',
+  display: 'inline-flex',
+  flexDirection: 'column',
+  height: 'auto',
 }));
+
 const BrandPrizeImgContainer = styled('div')<{ isSelect: boolean }>(({ theme, isSelect }) => ({
   display: 'flex',
   justifyContent: 'center',
@@ -29,6 +32,7 @@ const BrandPrizeImgContainer = styled('div')<{ isSelect: boolean }>(({ theme, is
   border: isSelect ? `1.5px solid ${theme.palette.brand50.main}` : 'none',
   boxShadow: '0px 0px 4px 0px rgba(0, 0, 0, 0.10)',
   aspectRatio: '1 / 1',
+  flexShrink: 0,
   overflow: 'hidden',
   // backgroundColor: 'white'
 }));
