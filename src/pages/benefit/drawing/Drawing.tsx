@@ -177,12 +177,16 @@ const Drawing = () => {
 
           window.eventTarget.addEventListener(_messageType, applyCompleteListener, { once: true });
         } else {
+          if (response.messages.join('\n') === 'Internal Server Error') {
+            openToSnackbar('잠시 후 다시 시도해 주세요.');
+            return;
+          }
           openToSnackbar(response.messages.join('\n'));
         }
       })
       .catch(error => {
         console.error('apply drawing failed:', error);
-        openToSnackbar('요청 중 오류가 발생했습니다.');
+        openToSnackbar('잠시 후 다시 시도해 주세요.');
       })
       .finally(() => {
         refetchHavePoint();
