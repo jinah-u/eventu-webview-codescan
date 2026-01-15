@@ -180,6 +180,10 @@ const Drawing = () => {
           openToSnackbar(response.messages.join('\n'));
         }
       })
+      .catch(error => {
+        console.error('apply drawing failed:', error);
+        openToSnackbar('요청 중 오류가 발생했습니다.');
+      })
       .finally(() => {
         refetchHavePoint();
         refetchGetDrawing();
