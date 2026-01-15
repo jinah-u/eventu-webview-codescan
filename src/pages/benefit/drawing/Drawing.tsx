@@ -4,7 +4,7 @@ import { ReactComponent as PointIcon } from 'assets/icons/drawing_point.svg';
 import giftImg from 'assets/images/pages/gift2.png';
 import dayjs from 'dayjs';
 import { ExplainFooter, PointCard } from 'components';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   useApplyDrawing,
   useDrawingCheckStock,
@@ -19,6 +19,7 @@ import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { snackbarStore } from 'stores';
 import { onlineManager } from '@tanstack/react-query';
 import useMissionQuery from '../../../queries/useMissionQuery';
+import LoadingSpinner from 'assets/lotties/LoadingSpinner';
 
 const Container = styled('div')`
   background-color: ${eventUColor.black2};
@@ -79,6 +80,29 @@ const PointItem = styled(ListItem)`
   padding-right: 0;
 `;
 
+const LoadingWrapper = styled('div')`
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10001;
+  touch-action: none; // 터치 이벤트 막기
+  overflow: hidden; // 스크롤 막기
+`;
+
+const LoadingContainer = styled('div')`
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+`;
+
 const Drawing = () => {
   const postMessageService = new PostMessageService();
   const { logAnalyticsEvent } = usePostMessage(postMessageService);
@@ -93,6 +117,7 @@ const Drawing = () => {
   const { data: myPoint, refetch: refetchHavePoint } = useGetCurrentHavePoint();
   const apply = useApplyDrawing();
   const checkStock = useDrawingCheckStock();
+  const [isApplying, setIsApplying] = useState(false);
 
   const handlePointPopup = async (title: string, description: string) => {
     const confirmProperty: Modal.AlertModalData = {
@@ -136,6 +161,10 @@ const Drawing = () => {
     window.eventTarget.removeEventListener(_messageType, applyCompleteListener);
 
     if (!onlineManager.isOnline()) return;
+
+    setIsApplying(true); // 로딩 시작
+    postMessageService.postMessage({ type: 'page-block', payload: {} });
+
     apply
       .mutateAsync({ drawingId: drawingId, applyQuantity: quantity })
       .then(response => {
@@ -148,12 +177,22 @@ const Drawing = () => {
 
           window.eventTarget.addEventListener(_messageType, applyCompleteListener, { once: true });
         } else {
+          if (response.messages.join('\n') === 'Internal Server Error') {
+            openToSnackbar('잠시 후 다시 시도해 주세요.');
+            return;
+          }
           openToSnackbar(response.messages.join('\n'));
         }
+      })
+      .catch(error => {
+        console.error('apply drawing failed:', error);
+        openToSnackbar('잠시 후 다시 시도해 주세요.');
       })
       .finally(() => {
         refetchHavePoint();
         refetchGetDrawing();
+        postMessageService.postMessage({ type: 'page-unblock', payload: {} });
+        setIsApplying(false); // 로딩 종료
       });
   };
 
@@ -171,6 +210,17 @@ const Drawing = () => {
 
     if (!onlineManager.isOnline()) return;
 
+    // 수량 확인
+    const checkStockResponse = await checkStock.mutateAsync({
+      drawingId: item.drawingId,
+      applyQuantity: 1,
+    });
+
+    if (checkStockResponse.code !== '000000') {
+      openToSnackbar(checkStockResponse.messages.join('\n'));
+      return;
+    }
+
     /*응모 포인트 부족 Confirm*/
     if (item.applyPoint > myPoint.result.point) {
       return handlePointPopup('응모 가능한 포인트가 부족해요!', '포인트 적립하러 가볼까요?');
@@ -180,24 +230,12 @@ const Drawing = () => {
       return;
     }
 
-    // 수량 확인
-    checkStock
-      .mutateAsync({
-        drawingId: item.drawingId,
-        applyQuantity: 1,
-      })
-      .then(response => {
-        if (response.code !== '000000') {
-          openToSnackbar(response.messages.join('\n'));
-          return;
-        }
-        postMessageService.postMessage({
-          type: 'open-point-card',
-          payload: { drawingId: item.drawingId },
-        });
+    postMessageService.postMessage({
+      type: 'open-point-card',
+      payload: { drawingId: item.drawingId },
+    });
 
-        window.eventTarget.addEventListener('open-point-card', applyListener, { once: true });
-      });
+    window.eventTarget.addEventListener('open-point-card', applyListener, { once: true });
   };
 
   //firebase analytics 행운경품 페이지 도달시
@@ -226,6 +264,9 @@ const Drawing = () => {
   }, [isUnconfirmed]);
 
   useEffect(() => {
+    const MAX_DELAY_MS = 2_147_483_647;
+    const SAFE_DELAY_MS = MAX_DELAY_MS - 10_000;
+
     let timeoutId: ReturnType<typeof setTimeout>;
     if (drawingList?.result.pagination.total > 0) {
       const item = drawingList?.result.list.reduce((minItem, currentItem) => {
@@ -233,13 +274,12 @@ const Drawing = () => {
       });
 
       const remainTime = dayjs.unix(item.endDtm).diff(dayjs(), 'second');
+      const delay = Math.min((remainTime + 2) * 1000, SAFE_DELAY_MS);
+
       if (remainTime > 0) {
-        timeoutId = setTimeout(
-          () => {
-            window.location.reload();
-          },
-          (remainTime + 2) * 1000,
-        );
+        timeoutId = setTimeout(() => {
+          window.location.reload();
+        }, delay);
       }
     }
 
@@ -247,6 +287,18 @@ const Drawing = () => {
       timeoutId && clearTimeout(timeoutId);
     };
   }, [drawingList?.result]);
+
+  useEffect(() => {
+    if (isApplying) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [isApplying]);
 
   return (
     <>
@@ -338,6 +390,17 @@ const Drawing = () => {
           ]}
         />
       </Container>
+      {isApplying && (
+        <LoadingWrapper
+          onTouchMove={e => e.preventDefault()} // 모바일 터치 드래그 막기
+          onMouseMove={e => e.preventDefault()} // 데스크톱 드래그 막기
+        >
+          {' '}
+          <LoadingContainer>
+            <LoadingSpinner />
+          </LoadingContainer>
+        </LoadingWrapper>
+      )}
     </>
   );
 };
