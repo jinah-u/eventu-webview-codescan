@@ -78,7 +78,7 @@ const usePromotionModal = (service: PostMessageService) => {
         title: [{ content: `🎉 당첨을 축하합니다!` }],
         description: [
           {
-            content: '3일 이내에 경품이 발송될 예정입니다.\n문자메시지를 통해 경품을 확인해주세요',
+            content: '3일 후 경품이 발송될 예정입니다.\n문자메시지를 통해 경품을 확인해주세요',
           },
         ],
         btns: [{ title: '확인', btnType: 'primaryFilled' }],
@@ -86,7 +86,7 @@ const usePromotionModal = (service: PostMessageService) => {
 
       return result === 'pressConfirm';
     } else {
-      window.alert(`3일 이내에 경품이 발송될 예정입니다.\n문자메시지를 통해 경품을 확인해주세요`);
+      window.alert(`3일 후 경품이 발송될 예정입니다.\n문자메시지를 통해 경품을 확인해주세요`);
       return true;
     }
   };
