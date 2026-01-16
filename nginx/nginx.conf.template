@@ -25,6 +25,11 @@ http {
 
     keepalive_timeout  65;
 
+    open_file_cache max=1000 inactive=60s;
+    open_file_cache_valid 30s;
+    open_file_cache_min_uses 1;
+    open_file_cache_errors on;
+
     server {
         listen 1020;
         server_name  localhost;
