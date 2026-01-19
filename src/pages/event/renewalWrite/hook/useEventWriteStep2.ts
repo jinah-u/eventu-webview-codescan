@@ -160,7 +160,9 @@ const useEventWriteStep2 = () => {
     handleDateRangeClick,
     handleAnnouncementDateClick,
     setValue,
-    dateFormat: (value: string) => (value ? dayjs(value).format('YYYY년 M월 D일 (dd)') : ''),
+    dateFormat: (value: string) => (value ? dayjs(value).format('M월 D일 (dd)') : ''),
+    dateFormatYYYYMMDD: (value: string) =>
+      value ? dayjs(value).format('YYYY년 MM월 DD일 (dd)') : '',
     openSelectEventApplyTypeId,
   };
 };

@@ -33,6 +33,7 @@ const EventWriteStep2 = () => {
     control,
     setValue,
     dateFormat,
+    dateFormatYYYYMMDD,
     openSelectEventApplyTypeId,
   } = useEventWriteStep2();
 
@@ -193,7 +194,7 @@ const EventWriteStep2 = () => {
                   readOnly
                   autoComplete="off"
                   placeholder="일정 선택"
-                  value={dateFormat(field.value)}
+                  value={dateFormatYYYYMMDD(field.value)}
                   onClick={handleAnnouncementDateClick}
                   error={!!fieldState.error}
                   endButton={field.value && <img src={icoClose} alt="" width={28} />}
