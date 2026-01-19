@@ -48,6 +48,10 @@ const OpenPostButton = styled(EventUBtn)({
   fontWeight: 400,
 });
 
+export const MonthlyEventAddressLifter = styled('div')<{ extraHeight?: number }>`
+  height: ${({ extraHeight }) => extraHeight ?? 0}px;
+`;
+
 interface WinningAddressForm extends MonthlyEvent.WinningAddress {
   isTermsCheck: boolean;
 }
@@ -206,6 +210,8 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
     }
   }, [myAddress, winingAddress]);
 
+  const [isFocusingAddressContent, setIsFocusingAddressContent] = useState<boolean>(false);
+
   return (
     <Container fixed>
       <form
@@ -320,6 +326,12 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
                 disabled={!isEdit}
                 placeholder="상세 주소를 입력해주세요"
                 maxLength={20}
+                onFocus={() => {
+                  setIsFocusingAddressContent(true);
+                }}
+                onBlur={() => {
+                  setIsFocusingAddressContent(false);
+                }}
               />
             </EventUField>
           </ListItem>
@@ -358,6 +370,11 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
             )}
           </ButtonWrapper>
         </List>
+        <MonthlyEventAddressLifter
+          extraHeight={
+            messageService.platform.os === 'android' && isFocusingAddressContent ? 200 : 0
+          }
+        />
       </form>
     </Container>
   );
