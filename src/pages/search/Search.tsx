@@ -6,11 +6,23 @@ import SearchHeader from './component/SearchHeader';
 import { styled } from '@mui/material';
 import searchStore from '../../stores/search.store';
 import { useCheckSessionM } from 'queries/useMemberQuery';
+import { PostMessageService } from '../../services';
 
-const SearchContiner = styled('div')<{ isBackColor: boolean }>(({ isBackColor, theme }) => ({
-  minHeight: isBackColor ? '100dvh' : 'calc(100vh - 52px)',
+const HEADER_HEIGHT = 52;
+const SearchContainer = styled('div')<{ isBackColor: boolean }>(({ isBackColor, theme }) => ({
+  height: '100dvh',
   backgroundColor: isBackColor ? theme.palette.black2.main : 'white',
 }));
+
+const SearchContent = styled('div')({
+  height: `calc(100dvh - ${HEADER_HEIGHT}px)`,
+  overflowY: 'auto',
+  WebkitOverflowScrolling: 'touch',
+});
+
+const SearchLifter = styled('div')<{ extraHeight?: number }>`
+  height: ${({ extraHeight }) => extraHeight ?? 0}px;
+`;
 
 const Search = () => {
   // 로그인 여부 확인
@@ -19,11 +31,25 @@ const Search = () => {
     mutate();
   }, [mutate]);
 
+  //카패드 상태 초기화
+  useEffect(() => {
+    return () => {
+      searchStore.getState().setIsSearchInputFocused(false);
+    };
+  }, []);
+
+  const msgService = new PostMessageService();
   const [searchParams] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord')?.trim();
 
-  const { setInputText, isResearching, resetStates, totalEventCnt, totalBrandPrizeCnt } =
-    searchStore();
+  const {
+    setInputText,
+    isResearching,
+    resetStates,
+    totalEventCnt,
+    totalBrandPrizeCnt,
+    isSearchInputFocused,
+  } = searchStore();
 
   useEffect(() => {
     if (!searchWordParam) resetStates();
@@ -36,14 +62,20 @@ const Search = () => {
   }, [isResearching, searchWordParam]);
 
   return (
-    <SearchContiner
+    <SearchContainer
       isBackColor={
         !!searchWordParam && !isResearching && (!!totalEventCnt || !!totalBrandPrizeCnt)
       }>
       <SearchHeader />
-      <SearchActive />
-      <SearchResult />
-    </SearchContiner>
+
+      <SearchContent>
+        <SearchActive />
+        <SearchResult />
+        <SearchLifter
+          extraHeight={msgService.platform.os === 'android' && isSearchInputFocused ? 200 : 0}
+        />
+      </SearchContent>
+    </SearchContainer>
   );
 };
 export default Search;

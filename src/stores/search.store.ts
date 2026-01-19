@@ -12,6 +12,7 @@ interface SearchState {
   totalEventCnt: number;
   timestamp: number;
   isLoading: boolean;
+  isSearchInputFocused: boolean;
 }
 
 interface SearchAction {
@@ -29,6 +30,7 @@ interface SearchAction {
   setTotalEventCnt: (totalCnt: number) => void;
   setTimestamp: (newTime: number) => void;
   setIsLoading: (tf: boolean) => void;
+  setIsSearchInputFocused: (tf: boolean) => void;
 }
 
 const recentKeywordsRecord = localStorage.getItem('recent-keywords');
@@ -125,6 +127,9 @@ const searchStore = create<SearchState & SearchAction>()(
         setIsLoading: (tf: boolean) => {
           set({ isLoading: tf });
         },
+
+        isSearchInputFocused: false,
+        setIsSearchInputFocused: (focused: boolean) => set({ isSearchInputFocused: focused }),
       }),
       { name: 'searchStorage' },
     ),

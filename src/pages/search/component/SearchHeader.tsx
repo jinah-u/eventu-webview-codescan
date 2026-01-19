@@ -49,8 +49,14 @@ const SearchHeader = () => {
   const searchWordParam = searchParams.get('searchWord')?.trim();
   const activeTab = Number(searchParams.get('activeTab')) || 0;
 
-  const { inputText, setInputText, isResearching, setIsResearching, addRecentKeyword } =
-    searchStore();
+  const {
+    inputText,
+    setInputText,
+    isResearching,
+    setIsResearching,
+    addRecentKeyword,
+    setIsSearchInputFocused,
+  } = searchStore();
 
   const [isComposing, setIsComposing] = useState(false);
 
@@ -73,6 +79,11 @@ const SearchHeader = () => {
   const handleOnFocus = () => {
     if (!!searchWordParam) setIsResearching(true);
     setIsComposing(true);
+    setIsSearchInputFocused(true);
+  };
+
+  const handleOnBlur = () => {
+    setIsSearchInputFocused(false);
   };
 
   const handleBackBtn = () => {
@@ -92,6 +103,7 @@ const SearchHeader = () => {
 
     inputRef.current?.blur();
     setIsResearching(false);
+    setIsSearchInputFocused(false);
     addRecentKeyword(trimText);
     trackingService.track({ searchWord: inputText });
     if (searchWordParam === trimText)
@@ -113,6 +125,7 @@ const SearchHeader = () => {
           value={inputText}
           onChange={e => handleOnChange(e.target.value)}
           onFocus={handleOnFocus}
+          onBlur={handleOnBlur}
           deleteBtnClick={handleDelete}
           onCompositionStart={() => setIsComposing(true)}
           onCompositionEnd={() => setIsComposing(false)}
