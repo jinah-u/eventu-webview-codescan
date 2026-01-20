@@ -214,6 +214,11 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
 
   const [isFocusingAddressContent, setIsFocusingAddressContent] = useState<boolean>(false);
 
+  const keyboardCompensation =
+    messageService.platform.os === 'android' && isFocusingAddressContent
+      ? Math.max(260, Math.floor(window.innerHeight * 0.4))
+      : 0;
+
   return (
     <Container fixed>
       <form
@@ -372,11 +377,7 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
             )}
           </ButtonWrapper>
         </List>
-        <MonthlyEventAddressLifter
-          extraHeight={
-            messageService.platform.os === 'android' && isFocusingAddressContent ? 200 : 0
-          }
-        />
+        <MonthlyEventAddressLifter extraHeight={keyboardCompensation} />
       </form>
     </Container>
   );

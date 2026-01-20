@@ -51,6 +51,11 @@ const Search = () => {
     isSearchInputFocused,
   } = searchStore();
 
+  const keyboardCompensation =
+    msgService.platform.os === 'android' && isSearchInputFocused
+      ? Math.max(260, Math.floor(window.innerHeight * 0.4))
+      : 0;
+
   useEffect(() => {
     if (!searchWordParam) resetStates();
   }, []);
@@ -71,9 +76,7 @@ const Search = () => {
       <SearchContent>
         <SearchActive />
         <SearchResult />
-        <SearchLifter
-          extraHeight={msgService.platform.os === 'android' && isSearchInputFocused ? 200 : 0}
-        />
+        <SearchLifter extraHeight={keyboardCompensation} />
       </SearchContent>
     </SearchContainer>
   );
