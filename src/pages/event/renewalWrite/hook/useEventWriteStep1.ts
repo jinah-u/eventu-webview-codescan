@@ -191,6 +191,14 @@ const useEventWriteStep1 = () => {
 
   // 초기 포커스 및 수정 모드 진입 시 차단 활성화
   useEffect(() => {
+    if (
+      isNew &&
+      (initValues.eventNm != null ||
+        initValues.eventApplyUrl != null ||
+        initValues.eventImageFileId != null)
+    ) {
+      setLocalShouldBlock(true);
+    }
     setTimeout(() => {
       if (window.Platform.os === 'ios' && isNew) eventNmInputRef.current.focus();
     }, 100);

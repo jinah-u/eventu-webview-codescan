@@ -74,11 +74,9 @@ export const Host = {
   }),
   SearchResultContainer: styled(Box)({
     width: '100%',
-    height: 'calc(100% - 300px)',
     flexGrow: 1,
     overflowY: 'auto',
     zIndex: 1,
-    position: 'absolute',
   }),
   HostSearchContainer: styled(Box)({
     display: 'flex',

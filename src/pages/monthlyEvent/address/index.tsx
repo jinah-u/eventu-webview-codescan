@@ -89,7 +89,7 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
   });
 
   const [_isEdit, setIsEdit] = useState(isEdit);
-  usePrompt({
+  const { enableBlock } = usePrompt({
     when: _isEdit,
     cancelButton: { title: '계속 입력하기', btnType: 'primaryOutline' },
     description: [
@@ -157,6 +157,8 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
             alert(errorMsg);
           }
         });
+    } else {
+      enableBlock();
     }
   };
 
