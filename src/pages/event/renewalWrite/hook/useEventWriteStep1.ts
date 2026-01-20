@@ -60,7 +60,11 @@ const useEventWriteStep1 = () => {
     formState: { isDirty },
   } = useForm<Event.WriteRenewal.EventWriteStep1>({
     defaultValues: {
-      ...initValues,
+      eventNm: initValues.eventNm,
+      eventApplyUrl: initValues.eventApplyUrl,
+      eventImageFile: initValues.eventImageFile,
+      eventImageFileId: initValues.eventImageFileId,
+      eventThumbnailImageFileId: initValues.eventThumbnailImageFileId,
     },
     resolver: yupResolver(eventWriteStep1Schema),
   });
@@ -109,6 +113,9 @@ const useEventWriteStep1 = () => {
         setEventWriteData(nextData);
 
         disabledBlock();
+
+        // localStorage 동기화 대기
+        await new Promise(resolve => setTimeout(resolve, 100));
 
         if (!isNew) {
           return navigate(`/event/${eventId}/modify/step2`);

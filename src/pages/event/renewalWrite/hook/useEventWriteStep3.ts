@@ -17,6 +17,7 @@ const useEventWriteStep3 = () => {
     setEventWriteData,
     setEventWriteViewState,
     viewState,
+    getInitialValues,
   } = useEventWrite();
   const searchService = new SearchService();
   const MAX_KEYWORD_SELECTION = 5;
@@ -134,7 +135,7 @@ const useEventWriteStep3 = () => {
     });
   };
 
-  const handleNextPage = () => {
+  const handleNextPage = async () => {
     const nextData = {
       ...initValues,
       keywordList: selectedKeywords,
@@ -142,6 +143,9 @@ const useEventWriteStep3 = () => {
 
     // 임시 저장
     setEventWriteData(nextData);
+
+    // localStorage 동기화 대기
+    await new Promise(resolve => setTimeout(resolve, 100));
 
     if (!isNew) {
       return navigate(`/event/${eventId}/modify/step4`);
@@ -219,10 +223,17 @@ const useEventWriteStep3 = () => {
     }
   }, [isNew]);
 
+  // selectedKeywords가 변경될 때마다 실시간으로 localStorage에 저장
+  useEffect(() => {
+    const latestData = getInitialValues();
+    setEventWriteData({ ...latestData, keywordList: selectedKeywords });
+  }, [selectedKeywords, setEventWriteData, getInitialValues]);
+
   // 뒤로가기 감지 시 저장
   const confirmCallback = useCallback(async () => {
-    setEventWriteData({ ...initValues, keywordList: selectedKeywords });
-  }, [setEventWriteData, initValues, selectedKeywords]);
+    const latestData = getInitialValues();
+    setEventWriteData({ ...latestData, keywordList: selectedKeywords });
+  }, [setEventWriteData, getInitialValues, selectedKeywords]);
 
   usePrompt({
     when: false,

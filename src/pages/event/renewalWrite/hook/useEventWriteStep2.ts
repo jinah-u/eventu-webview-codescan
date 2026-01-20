@@ -51,13 +51,16 @@ const useEventWriteStep2 = () => {
   const curFormValues = watch();
   const { eventApplyTypeId } = curFormValues;
 
-  const onSubmit = (data: Event.WriteRenewal.EventWriteStep2) => {
+  const onSubmit = async (data: Event.WriteRenewal.EventWriteStep2) => {
     const nextData = {
       ...initValues,
       ...data,
     };
     // 이벤트 정보 저장
     setEventWriteData(nextData);
+
+    // localStorage 동기화 대기
+    await new Promise(resolve => setTimeout(resolve, 100));
 
     if (!isNew) {
       return navigate(`/event/${eventId}/modify/step3`);
