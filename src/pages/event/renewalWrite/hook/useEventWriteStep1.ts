@@ -207,7 +207,7 @@ const useEventWriteStep1 = () => {
       setLocalShouldBlock(true);
     }
     setTimeout(() => {
-      if (window.Platform.os === 'ios' && isNew) eventNmInputRef.current.focus();
+      if (window.Platform?.os === 'ios' && isNew) eventNmInputRef.current.focus();
     }, 100);
   }, [isNew, setLocalShouldBlock]);
 

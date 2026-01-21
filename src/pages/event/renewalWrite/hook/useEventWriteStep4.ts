@@ -163,7 +163,7 @@ const useEventWriteStep4 = () => {
   };
 
   useEffect(() => {
-    if (isNew && window.Platform.os === 'ios') {
+    if (isNew && window.Platform?.os === 'ios') {
       setTimeout(() => {
         hintInputRef.current.focus();
       }, 100);
