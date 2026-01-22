@@ -108,6 +108,10 @@ const Countdown = ({ endDt, onFinish }: CountdownProps) => {
     }, 1000);
 
     calcTime(interval);
+
+    return () => {
+      clearInterval(interval);
+    };
   }, [endDt, onFinish]);
 
   return (

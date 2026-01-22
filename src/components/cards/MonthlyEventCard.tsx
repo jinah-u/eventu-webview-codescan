@@ -89,6 +89,10 @@ const EventCountdown = ({ endDt, onFinish }: CountdownProps) => {
         });
       }
     }, 1000);
+
+    return () => {
+      clearInterval(interval);
+    };
   }, [endDt, onFinish]);
 
   return (
