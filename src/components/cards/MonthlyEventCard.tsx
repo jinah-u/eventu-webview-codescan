@@ -96,7 +96,7 @@ const EventCountdown = ({ endDt, onFinish }: CountdownProps) => {
   }, [endDt, onFinish]);
 
   return (
-    <CountdownContainer>
+    <CountdownContainer style={{ transform: 'translateZ(0)' }}>
       <CountdownItem itemName="일" displayItem={countdown.days} />
       <CountdownItem itemName="시간" displayItem={countdown.hours} />
       <CountdownItem itemName="분" displayItem={countdown.minutes} />
