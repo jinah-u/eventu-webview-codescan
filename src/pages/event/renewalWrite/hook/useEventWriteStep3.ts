@@ -145,7 +145,7 @@ const useEventWriteStep3 = () => {
     setEventWriteData(nextData);
 
     // localStorage 동기화 대기
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await new Promise(resolve => setTimeout(resolve, 150));
 
     if (!isNew) {
       return navigate(`/event/${eventId}/modify/step4`);
