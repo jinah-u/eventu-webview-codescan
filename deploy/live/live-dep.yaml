@@ -7,7 +7,7 @@ spec:
   selector:
     matchLabels:
       app: webview.eventu.co.kr
-  replicas: 6
+  replicas: 10
   strategy:
     type: RollingUpdate
     rollingUpdate:
