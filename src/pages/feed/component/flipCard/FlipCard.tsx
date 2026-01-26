@@ -1,38 +1,45 @@
 import { EventUTypography } from 'components';
 import { FlipCardProps } from './type';
-import { SvgCoin1, SvgQIcon } from './flipCard.style';
+import hiddenCardCoinOffImg from 'assets/images/card/hidden_card_coin_off.png';
+import hiddenCardCoinOn from 'assets/images/card/hidden_card_coin_on.png';
 import './flipCard.css';
+import { useEffect, useState } from 'react';
 
 const FlipCard = ({ point = 3, maxPoint = 1000, isGavePoint = false }: FlipCardProps) => {
+  const [delayedIsGavePoint, setDelayedIsGavePoint] = useState(isGavePoint);
   const isFlippedClass = isGavePoint ? 'is-flipped' : '';
   const isNotFlippedClass = isGavePoint ? '' : 'is-not-flipped';
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDelayedIsGavePoint(isGavePoint);
+    }, 2000);
+
+    return () => clearTimeout(timer);
+  }, [isGavePoint]);
 
   return (
     <div className="card-wrapper">
       <div className={`opacity-animation ${isFlippedClass} ${isNotFlippedClass}`}>
         <div className="card-title-container">
           <EventUTypography
-            colorKey={!isGavePoint ? 'white' : 'black100'}
+            colorKey={'white'}
             typographyKey={'heading2B'}
             style={{ textAlign: 'center' }}>
-            히든카드 등장!
+            <div className="hidden-card-title">
+              {!delayedIsGavePoint ? '히든카드 등장!' : '포인트 획득!'}
+            </div>
           </EventUTypography>
         </div>
         <div className={`card-container ${isFlippedClass}`}>
           <div className={`flip-card-inner ${isFlippedClass}`}>
             <div className={`card-face card-front ${isFlippedClass} ${isNotFlippedClass}`}>
-              <SvgQIcon style={{ paddingTop: 30 }} />
-              <div
-                style={{
-                  color: '#FFF',
-                  textAlign: 'center',
-                  fontFamily: 'Noto Sans KR',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  letterSpacing: -0.28,
-                  paddingTop: 44,
-                  paddingBottom: 20,
-                }}>
+              <img
+                src={hiddenCardCoinOffImg}
+                className={'hidden-card-icon'}
+                alt={'hidden-card-coin-off'}
+              />
+              <div className={'hidden-card-content'}>
                 광고 시청 후
                 <br />
                 <span
@@ -46,42 +53,15 @@ const FlipCard = ({ point = 3, maxPoint = 1000, isGavePoint = false }: FlipCardP
               </div>
             </div>
             <div className={'card-face card-back'}>
-              <div
-                style={{
-                  background: '#4311b4',
-                  borderRadius: 100,
-                  padding: '3px 15px',
-                  alignItems: 'center',
-                  gap: 10,
-                  color: '#fff',
-                  fontFamily: 'Noto Sans KR',
-                  fontSize: 13,
-                  fontWeight: 500,
-                  letterSpacing: -0.78,
-                  marginBottom: 41,
-                }}>
-                포인트
-              </div>
-              <SvgCoin1 />
-              <div style={{ marginTop: 30, marginBottom: 32 }}>
-                <span
-                  style={{
-                    color: '#000',
-                    fontFamily: 'Roboto',
-                    fontSize: 46,
-                    fontWeight: 700,
-                  }}>
-                  {point.toLocaleString()}
-                </span>
-                <span
-                  style={{
-                    color: '#000',
-                    fontFamily: 'Roboto',
-                    fontSize: 28,
-                    fontWeight: 700,
-                  }}>
-                  P
-                </span>
+              <div className={'hidden-card-point-label'}>포인트</div>
+              <img
+                src={hiddenCardCoinOn}
+                className={'hidden-card-icon-on'}
+                alt={'hidden-card-icon-on'}
+              />
+              <div className={'hidden-card-content-on'}>
+                <span className={'hidden-card-point-num'}>{point.toLocaleString()}</span>
+                <span className={'hidden-card-point-unit'}>P</span>
               </div>
             </div>
           </div>

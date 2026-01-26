@@ -26,12 +26,17 @@ const SearchHeaderWrapper = styled('div')(({ theme }) => ({
 }));
 const SearchHeaderContainer = styled('div')({
   display: 'flex',
-  justifyContent: 'space-between',
   alignItems: 'center',
   width: '100%',
+  gap: 12,
 });
+
+const BackBtnWrapper = styled('div')();
+
 const BackBtn = styled(SearchleftArrow)({
-  marginRight: '12px',
+  display: 'block',
+  width: 24,
+  height: 24,
 });
 
 const SearchHeader = () => {
@@ -44,8 +49,14 @@ const SearchHeader = () => {
   const searchWordParam = searchParams.get('searchWord')?.trim();
   const activeTab = Number(searchParams.get('activeTab')) || 0;
 
-  const { inputText, setInputText, isResearching, setIsResearching, addRecentKeyword } =
-    searchStore();
+  const {
+    inputText,
+    setInputText,
+    isResearching,
+    setIsResearching,
+    addRecentKeyword,
+    setIsSearchInputFocused,
+  } = searchStore();
 
   const [isComposing, setIsComposing] = useState(false);
 
@@ -68,6 +79,11 @@ const SearchHeader = () => {
   const handleOnFocus = () => {
     if (!!searchWordParam) setIsResearching(true);
     setIsComposing(true);
+    setIsSearchInputFocused(true);
+  };
+
+  const handleOnBlur = () => {
+    setIsSearchInputFocused(false);
   };
 
   const handleBackBtn = () => {
@@ -87,11 +103,12 @@ const SearchHeader = () => {
 
     inputRef.current?.blur();
     setIsResearching(false);
+    setIsSearchInputFocused(false);
     addRecentKeyword(trimText);
     trackingService.track({ searchWord: inputText });
     if (searchWordParam === trimText)
-      navigate(`/search?searchWord=${trimText}&activeTab=${activeTab}`);
-    else navigate(`/search?searchWord=${trimText}`);
+      navigate(`/search?searchWord=${encodeURIComponent(trimText)}&activeTab=${activeTab}`);
+    else navigate(`/search?searchWord=${encodeURIComponent(trimText)}`);
   };
 
   const resetInputText = () => !!inputText && !!setInputText && setInputText('');
@@ -99,13 +116,16 @@ const SearchHeader = () => {
   return (
     <SearchHeaderWrapper>
       <SearchHeaderContainer>
-        <BackBtn onClick={handleBackBtn} />
+        <BackBtnWrapper>
+          <BackBtn onClick={handleBackBtn} />
+        </BackBtnWrapper>
         <SearchInput
           ref={inputRef}
           placeholder="이벤트/상품을 검색하세요!"
           value={inputText}
           onChange={e => handleOnChange(e.target.value)}
           onFocus={handleOnFocus}
+          onBlur={handleOnBlur}
           deleteBtnClick={handleDelete}
           onCompositionStart={() => setIsComposing(true)}
           onCompositionEnd={() => setIsComposing(false)}

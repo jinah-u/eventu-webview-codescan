@@ -14,7 +14,7 @@ const SearchInputContainer = styled('div')(({ theme }) => ({
   padding: '6px 16px',
   width: '100%',
   height: '42px',
-  minWidth: 280,
+  minWidth: 250,
   border: `1px solid ${theme.palette.black10.main}`,
   borderRadius: '16px',
   gridTemplateColumns: 'auto 18px',

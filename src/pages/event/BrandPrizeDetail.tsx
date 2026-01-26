@@ -19,6 +19,7 @@ import { PostMessageService } from 'services';
 import { useModal, usePostMessage } from 'hooks';
 import AdBanner from 'components/ads/banner';
 import reactQueryUtil from 'utils/reactQueryUtil';
+import { parserUtils } from 'utils';
 
 const NameTagWrapper = styled('div')(({ theme }) => ({
   padding: '20px',
@@ -244,7 +245,11 @@ const BrandPrizeDetail = () => {
           <TitleWrapper>
             <EventUTypography typographyKey="subHeadingB" colorKey="black90">
               <TitleCount>
-                {Math.min(brandPrizeEvents.data?.pages[0].total.value, 9999) || 0}건
+                {parserUtils.toLimitedString(
+                  brandPrizeEvents.data?.pages[0].total.value || 0,
+                  9999,
+                )}
+                건
               </TitleCount>{' '}
               이벤트
             </EventUTypography>

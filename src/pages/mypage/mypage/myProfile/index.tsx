@@ -150,6 +150,8 @@ const MyProfile = () => {
       file: undefined,
     },
   });
+  const isNicknameChanged = watch('nickname') !== sessionData?.nickname;
+
   const { disabledBlock } = usePrompt({
     when: sessionData?.nickname !== getValues('nickname') || !!getValues('file') || isModify,
   });
@@ -414,7 +416,7 @@ const MyProfile = () => {
               <DuplicatedButton
                 buttontype="secondaryFilled"
                 onClick={handleDuplicatedNickname}
-                disabled={!isValid}>
+                disabled={!isValid || !isNicknameChanged}>
                 중복확인
               </DuplicatedButton>
             }

@@ -88,6 +88,7 @@ namespace Search {
     event_cnt?: 'asc' | 'desc';
     event_nm?: 'asc' | 'desc';
     keyword_nm?: 'asc' | 'desc';
+    thumbnail_img_url?: 'asc' | 'desc';
   }
 
   export interface MustQueryOptions {

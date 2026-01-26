@@ -1,11 +1,7 @@
 import beforeBack from 'assets/images/card/hidden_card_background_before.png';
 import { FlipCardComponentProps } from './type';
 
-import { ReactComponent as QIcon } from 'assets/icons/ico_hidden_card_q.svg';
-import { ReactComponent as Coin1 } from 'assets/icons/ico_hidden_card_coin.svg';
 import { css, keyframes, styled } from '@mui/material';
-export const SvgQIcon = QIcon;
-export const SvgCoin1 = Coin1;
 
 export const glareAnimation = keyframes`
   0% {

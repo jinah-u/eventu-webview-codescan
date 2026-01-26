@@ -5,22 +5,56 @@ import { useSearchParams } from 'react-router-dom';
 import SearchHeader from './component/SearchHeader';
 import { styled } from '@mui/material';
 import searchStore from '../../stores/search.store';
-import { useCheckSession } from 'queries/useMemberQuery';
+import { useCheckSessionM } from 'queries/useMemberQuery';
+import { PostMessageService } from '../../services';
 
-const SearchContiner = styled('div')<{ isBackColor: boolean }>(({ isBackColor, theme }) => ({
-  minHeight: isBackColor ? '100vh' : 'calc(100vh - 52px)',
+const HEADER_HEIGHT = 52;
+const SearchContainer = styled('div')<{ isBackColor: boolean }>(({ isBackColor, theme }) => ({
+  height: '100dvh',
   backgroundColor: isBackColor ? theme.palette.black2.main : 'white',
 }));
 
+const SearchContent = styled('div')({
+  height: `calc(100dvh - ${HEADER_HEIGHT}px)`,
+  overflowY: 'auto',
+  WebkitOverflowScrolling: 'touch',
+});
+
+const SearchLifter = styled('div')<{ extraHeight?: number }>`
+  height: ${({ extraHeight }) => extraHeight ?? 0}px;
+`;
+
 const Search = () => {
   // 로그인 여부 확인
-  useCheckSession(true);
+  const { mutate } = useCheckSessionM();
+  useEffect(() => {
+    mutate();
+  }, [mutate]);
 
+  //카패드 상태 초기화
+  useEffect(() => {
+    return () => {
+      searchStore.getState().setIsSearchInputFocused(false);
+    };
+  }, []);
+
+  const msgService = new PostMessageService();
   const [searchParams] = useSearchParams();
   const searchWordParam = searchParams.get('searchWord')?.trim();
 
-  const { setInputText, isResearching, resetStates, totalEventCnt, totalBrandPrizeCnt } =
-    searchStore();
+  const {
+    setInputText,
+    isResearching,
+    resetStates,
+    totalEventCnt,
+    totalBrandPrizeCnt,
+    isSearchInputFocused,
+  } = searchStore();
+
+  const keyboardCompensation =
+    msgService.platform.os === 'android' && isSearchInputFocused
+      ? Math.max(260, Math.floor(window.innerHeight * 0.4))
+      : 0;
 
   useEffect(() => {
     if (!searchWordParam) resetStates();
@@ -33,14 +67,18 @@ const Search = () => {
   }, [isResearching, searchWordParam]);
 
   return (
-    <SearchContiner
+    <SearchContainer
       isBackColor={
         !!searchWordParam && !isResearching && (!!totalEventCnt || !!totalBrandPrizeCnt)
       }>
       <SearchHeader />
-      <SearchActive />
-      <SearchResult />
-    </SearchContiner>
+
+      <SearchContent>
+        <SearchActive />
+        <SearchResult />
+        <SearchLifter extraHeight={keyboardCompensation} />
+      </SearchContent>
+    </SearchContainer>
   );
 };
 export default Search;

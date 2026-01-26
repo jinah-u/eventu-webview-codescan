@@ -48,6 +48,10 @@ const OpenPostButton = styled(EventUBtn)({
   fontWeight: 400,
 });
 
+export const MonthlyEventAddressLifter = styled('div')<{ extraHeight?: number }>`
+  height: ${({ extraHeight }) => extraHeight ?? 0}px;
+`;
+
 interface WinningAddressForm extends MonthlyEvent.WinningAddress {
   isTermsCheck: boolean;
 }
@@ -85,11 +89,12 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
   });
 
   const [_isEdit, setIsEdit] = useState(isEdit);
-  usePrompt({
+  const { enableBlock } = usePrompt({
     when: _isEdit,
-    okButtonText: '나가기',
-    cancelButtonText: '계속 입력하기',
-    message: '당첨 정보가 저장되지 않았어요! \n화면을 이탈하면 입력 정보는 사라져요',
+    cancelButton: { title: '계속 입력하기', btnType: 'primaryOutline' },
+    description: [
+      { content: '당첨 정보가 저장되지 않았어요! \n화면을 이탈하면 입력 정보는 사라져요' },
+    ],
   });
 
   const onSubmit = async (data: MonthlyEvent.WinningAddress) => {
@@ -152,6 +157,8 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
             alert(errorMsg);
           }
         });
+    } else {
+      enableBlock();
     }
   };
 
@@ -204,6 +211,13 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
       setValue('postNum', postNum);
     }
   }, [myAddress, winingAddress]);
+
+  const [isFocusingAddressContent, setIsFocusingAddressContent] = useState<boolean>(false);
+
+  const keyboardCompensation =
+    messageService.platform.os === 'android' && isFocusingAddressContent
+      ? Math.max(260, Math.floor(window.innerHeight * 0.4))
+      : 0;
 
   return (
     <Container fixed>
@@ -319,6 +333,12 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
                 disabled={!isEdit}
                 placeholder="상세 주소를 입력해주세요"
                 maxLength={20}
+                onFocus={() => {
+                  setIsFocusingAddressContent(true);
+                }}
+                onBlur={() => {
+                  setIsFocusingAddressContent(false);
+                }}
               />
             </EventUField>
           </ListItem>
@@ -357,6 +377,7 @@ const MonthlyEventAddress = ({ isEdit }: Props) => {
             )}
           </ButtonWrapper>
         </List>
+        <MonthlyEventAddressLifter extraHeight={keyboardCompensation} />
       </form>
     </Container>
   );

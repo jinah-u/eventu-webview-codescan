@@ -1,7 +1,5 @@
 import EventUTypography from '../../../../components/typography/EventUTypography';
-import styled from '@emotion/styled';
 import { EventUBtn } from '../../../../components';
-import EventUInput from '../../../../components/forms/EventUInput';
 import { parserUtils } from '../../../../utils';
 import { Keyword } from '../../../../types';
 import { eventStore } from '../../../../stores';
@@ -12,112 +10,14 @@ import { useState, useRef, useEffect } from 'react';
 import {
   ChipTextWrap,
   FooterContainer,
+  Host,
   LoadingContainer,
   PageContainer,
   TitleContainer,
 } from '../event.write.style';
 import EventUChip from '../../../../components/chips/EventUChip';
-import { eventUColor } from '../../../../constants/colors';
-import InfinityScroll from '../../../../components/lists/InfinityScroll';
 import img3DHand from 'assets/images/pages/event/img_3d_hand.png';
-
-const StyledInfinityScroll = styled(InfinityScroll)({
-  // height: '100%',
-});
-
-const EventChipsList = styled(Box)({
-  display: 'flex',
-  gap: '8px',
-  overflowX: 'scroll',
-  scrollbarWidth: 'none',
-  webkitScrollbar: 'none',
-});
-
-// const PageDivider = styled(Divider)({
-//   borderWidth: '8px',
-//   margin: '44px 0 0 0',
-// });
-
-const EventBoxWrapper = styled(Box)({
-  boxShadow: 'rgba(0, 0, 0, 0.1)',
-  border: '1px solid #eee',
-  borderRadius: '20px',
-  padding: '20px',
-  marginBottom: '10px',
-  backgroundColor: eventUColor.white,
-});
-
-// const SvgIcon = styled('div')(
-//   ({ svgUrl, backgroundColor }: { svgUrl: string; backgroundColor: string }) => ({
-//     width: 20,
-//     height: 20,
-//     backgroundColor: backgroundColor,
-//     maskImage: `url(${svgUrl})`,
-//     WebkitMaskImage: `url(${svgUrl})`,
-//     maskSize: 'contain',
-//     WebkitMaskSize: 'contain',
-//     maskRepeat: 'no-repeat',
-//     WebkitMaskRepeat: 'no-repeat',
-//     maskPosition: 'center',
-//     WebkitMaskPosition: 'center',
-//   }),
-// );
-
-const SearchResultContainer = styled(Box)({
-  width: '100%',
-  height: 'calc(100% - 300px)',
-  flexGrow: 1,
-  overflowY: 'auto',
-  zIndex: 1,
-  position: 'absolute',
-});
-
-const HostSearchContainer = styled(Box)({
-  display: 'flex',
-  justifyContent: 'space-between',
-  alignItems: 'center',
-  gap: '10px',
-  padding: '0 20px',
-
-  backgroundColor: eventUColor.white,
-});
-
-const HostInput = styled(EventUInput)({
-  width: '100%',
-});
-
-const SearchTitleContainer = styled(Box)({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '4px',
-  padding: '20px 20px 20px',
-});
-
-const SearchResultTextContainer = styled(Box)<{ hasData?: boolean }>(props => ({
-  padding: '10px 36px 30px',
-  ...(props.hasData && {
-    borderBottomRightRadius: '20px',
-    borderBottomLeftRadius: '20px',
-    boxShadow: '0px 3px 8px 0px rgba(0, 0, 0, 0.10)',
-    zIndex: 2,
-    backgroundColor: eventUColor.white,
-  }),
-}));
-
-const HostChipWrapper = styled(Box)(props => ({
-  backgroundColor: (props.theme as any).palette.black2.main,
-  borderRadius: '100px',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  padding: '4px',
-}));
-
-const HandImage = styled('img')({
-  position: 'absolute',
-  right: 0,
-  width: '87px',
-});
+import { eventUColor } from 'constants/colors';
 
 const HostEventItem = ({
   eventId,
@@ -143,7 +43,7 @@ const HostEventItem = ({
   ].filter(e => !!e);
 
   return (
-    <EventBoxWrapper onClick={() => navigate(`/event/${eventId}`)}>
+    <Host.EventBoxWrapper onClick={() => navigate(`/event/${eventId}`)}>
       <Box>
         <EventUTypography
           typographyKey="body1M"
@@ -152,16 +52,15 @@ const HostEventItem = ({
         </EventUTypography>
       </Box>
 
-      <EventChipsList sx={{ padding: 0, marginTop: '8px' }}>
-        <HostChipWrapper>
+      <Host.EventChipsList sx={{ padding: 0, marginTop: '8px' }}>
+        <Host.HostChipWrapper>
           <img src={eventApplyIconUrl} alt="" />
-          {/*<SvgIcon svgUrl={eventApplyIconUrl} backgroundColor={eventUColor.black40} />*/}
-        </HostChipWrapper>
+        </Host.HostChipWrapper>
         {chipList.map((prize, idx) => (
           <EventUChip key={idx} label={prize} chiptype="filled" disablePressEffect />
         ))}
-      </EventChipsList>
-    </EventBoxWrapper>
+      </Host.EventChipsList>
+    </Host.EventBoxWrapper>
   );
 };
 
@@ -189,16 +88,6 @@ const EventWriteHost = () => {
     );
   }, []);
 
-  useEffect(() => {
-    setTimeout(() => {
-      inputRef.current?.focus();
-    }, 100);
-  }, []);
-
-  // const selectedPlatform = applyPlatforms.find(
-  //   platform => platform.value === Number(eventWriteData?.eventApplyPlatformId),
-  // );
-
   const handleNextPage = () => {
     const newData = {
       ...eventWriteData,
@@ -213,6 +102,7 @@ const EventWriteHost = () => {
     if (trimmedInput.length < 2) {
       return;
     }
+
     setSearchText(trimmedInput);
     setQueryEnabled(true);
     setSearchPerformed(true);
@@ -268,7 +158,6 @@ const EventWriteHost = () => {
   };
 
   const hasData = eventList.data?.pages?.[0]?.list.length > 0;
-
   const isButtonDisabled = !searchPerformed || eventList.isLoading;
 
   const BottomContainer = ({
@@ -277,69 +166,89 @@ const EventWriteHost = () => {
   }: {
     children: React.ReactNode;
     hasData: boolean;
-  }) => hasData && <Box>{children}</Box>;
+  }) => (
+    <Box
+      style={{
+        display: hasData ? 'flex' : 'none',
+        flexDirection: 'column',
+        flex: 1,
+        minHeight: 0,
+        position: 'relative',
+      }}>
+      {children}
+    </Box>
+  );
 
   return (
     <PageContainer
-      style={{ minHeight: '100dvh', ...(hasData && { backgroundColor: eventUColor.brand5 }) }}>
-      <TitleContainer style={{ backgroundColor: eventUColor.white }}>
-        <ChipTextWrap>
-          <img src={selectedPlatform?.colorIconUrl} alt="" style={{ width: '24px' }} />
+      style={{
+        minHeight: '100dvh',
+        display: 'flex',
+        flexDirection: 'column',
+        ...(hasData && { backgroundColor: eventUColor.brand5 }),
+      }}>
+      <Box style={{ position: 'sticky', top: 0, zIndex: 10, backgroundColor: eventUColor.white }}>
+        <TitleContainer style={{ backgroundColor: eventUColor.white }}>
+          <ChipTextWrap>
+            <img src={selectedPlatform?.colorIconUrl} alt="" style={{ width: '24px' }} />
+            <EventUTypography typographyKey="subHeadingB" colorKey="brand50">
+              {selectedPlatform?.label}
+            </EventUTypography>
+          </ChipTextWrap>
+          <EventUTypography typographyKey="subHeadingB">이벤트를 진행하는</EventUTypography>
           <EventUTypography typographyKey="subHeadingB" colorKey="brand50">
-            {selectedPlatform?.label}
+            주최사
+            <EventUTypography typographyKey="subHeadingB" inline>
+              를 입력해 주세요
+            </EventUTypography>
           </EventUTypography>
-        </ChipTextWrap>
-        <EventUTypography typographyKey="subHeadingB">이벤트를 진행하는</EventUTypography>
-        <EventUTypography typographyKey="subHeadingB" colorKey="brand50">
-          주최사
-          <EventUTypography typographyKey="subHeadingB" inline>
-            를 입력해 주세요
-          </EventUTypography>
-        </EventUTypography>
-        <HandImage src={img3DHand} alt="" />
-      </TitleContainer>
+          <Host.HandImage src={img3DHand} alt="" />
+        </TitleContainer>
 
-      <HostSearchContainer>
-        <HostInput
-          value={eventHostInput}
-          ref={inputRef}
-          onChange={ev => {
-            const value = parserUtils.trimSpecialChars(ev.target.value);
-            setEventHostInput(value);
-          }}
-          maxLength={15}
-          onKeyDown={handleKeyDown}
-        />
-        <EventUBtn
-          buttontype="primaryFilledBlack"
-          disabled={eventHostInput.trim().length < 2}
-          onClick={handleEventSearchByHost}>
-          검색
-        </EventUBtn>
-      </HostSearchContainer>
+        <Host.HostSearchContainer>
+          <Host.HostInput
+            value={eventHostInput}
+            ref={inputRef}
+            onChange={ev => {
+              const value = parserUtils.trimSpecialChars(ev.target.value);
+              setEventHostInput(value);
+            }}
+            maxLength={15}
+            onKeyDown={handleKeyDown}
+          />
+          <EventUBtn
+            buttontype="primaryFilledBlack"
+            disabled={eventHostInput.trim().length < 2}
+            onClick={handleEventSearchByHost}>
+            검색
+          </EventUBtn>
+        </Host.HostSearchContainer>
+
+        {!eventList.isFetching && searchText && (
+          <Host.SearchResultTextContainer hasData={hasData}>
+            {renderSearchResultText()}
+          </Host.SearchResultTextContainer>
+        )}
+      </Box>
 
       {eventList.isFetching && !eventList.isFetchingNextPage && (
         <LoadingContainer>
           <CircularProgress size={30} />
         </LoadingContainer>
       )}
-      {!eventList.isFetching && searchText && (
-        <SearchResultTextContainer hasData={hasData}>
-          {renderSearchResultText()}
-        </SearchResultTextContainer>
-      )}
+
       <BottomContainer hasData={hasData}>
-        <SearchResultContainer>
-          <SearchTitleContainer>
+        <Host.SearchResultContainer style={{ position: 'relative', flex: 1, minHeight: 0 }}>
+          <Host.SearchTitleContainer>
             <EventUTypography typographyKey="body1B" colorKey="brand70">
               아래 이벤트를 확인해 주세요
             </EventUTypography>
             <EventUTypography typographyKey="body3" colorKey="brand50" style={{ opacity: '0.5' }}>
               이미 등록된 이벤트는 포인트 적립이 불가해요!
             </EventUTypography>
-          </SearchTitleContainer>
+          </Host.SearchTitleContainer>
 
-          <StyledInfinityScroll useInfiniteQueryResult={eventList} padding="0 20px 100px 20px">
+          <Host.StyledInfinityScroll useInfiniteQueryResult={eventList} padding="0 20px 100px 20px">
             {eventList.data?.pages.map((page: any) =>
               page.list.map((event: any) => (
                 <HostEventItem
@@ -356,16 +265,14 @@ const EventWriteHost = () => {
                 />
               )),
             )}
-          </StyledInfinityScroll>
-        </SearchResultContainer>
+          </Host.StyledInfinityScroll>
+        </Host.SearchResultContainer>
       </BottomContainer>
 
       <FooterContainer>
         <EventUBtn
           buttontype="primaryFilled"
-          onClick={() => {
-            handleNextPage();
-          }}
+          onClick={handleNextPage}
           fullWidth
           disabled={isButtonDisabled}>
           {searchText && !eventList.isLoading

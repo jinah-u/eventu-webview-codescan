@@ -98,106 +98,121 @@ const QnaWritePage = () => {
               name="questionTitle"
               control={control}
               render={({ field, fieldState: { error } }) => (
-                <EventUField title="제목" light error={!!error} descLeft={error?.message}>
-                  <EventUInput
-                    {...field}
-                    placeholder="제목을 입력해 주세요"
-                    error={!!error}
-                    maxLength={20}
-                  />
-                </EventUField>
+                <S.FieldWrapper hasError={!!error}>
+                  <EventUField title="제목" light error={!!error} descLeft={error?.message}>
+                    <EventUInput
+                      {...field}
+                      placeholder="제목을 입력해 주세요"
+                      error={!!error}
+                      maxLength={20}
+                    />
+                  </EventUField>
+                </S.FieldWrapper>
               )}
             />
             <Controller
               name="categoryId"
               control={control}
               render={({ field: { value, ...field }, fieldState: { error } }) => (
-                <EventUField title="문의 유형" light error={!!error} descLeft={error?.message}>
-                  {isWebView ? (
-                    <EventUSelect
-                      {...field}
-                      value={value}
-                      selected={!!value}
-                      placeholder={
-                        qnaCategories.result.list.find(category => category.categoryId === value)
-                          ?.categoryTitle || '문의 유형을 선택해 주세요'
-                      }
-                      error={!!error}
-                      onClick={async () => {
-                        const selectOptions = qnaCategories.result.list.map(category => ({
-                          label: category.categoryTitle,
-                          value: category.categoryId,
-                        }));
-                        const selectedOption = selectOptions.find(option => option.value === value);
+                <S.FieldWrapper hasError={!!error}>
+                  <EventUField title="문의 유형" light error={!!error} descLeft={error?.message}>
+                    <S.NoFocusBorderWrapper>
+                      {isWebView ? (
+                        <EventUSelect
+                          {...field}
+                          value={value}
+                          selected={!!value}
+                          placeholder={
+                            qnaCategories.result.list.find(
+                              category => category.categoryId === value,
+                            )?.categoryTitle || '문의 유형을 선택해 주세요'
+                          }
+                          error={!!error}
+                          onClick={async () => {
+                            const selectOptions = qnaCategories.result.list.map(category => ({
+                              label: category.categoryTitle,
+                              value: category.categoryId,
+                            }));
+                            const selectedOption = selectOptions.find(
+                              option => option.value === value,
+                            );
 
-                        const result = await openSelect({
-                          selectOptions: selectOptions.map(option => option.label),
-                          selectedOption: selectedOption?.label,
-                        });
-                        const resultOption = selectOptions.find(option => option.label === result);
-                        field.onChange(resultOption?.value || value);
-                      }}
-                    />
-                  ) : (
-                    <EventUHtmlSelect
-                      {...field}
-                      value={value}
-                      error={!!error}
-                      options={qnaCategories.result.list.map(category => ({
-                        label: category.categoryTitle,
-                        value: category.categoryId,
-                      }))}
-                    />
-                  )}
-                </EventUField>
+                            const result = await openSelect({
+                              selectOptions: selectOptions.map(option => option.label),
+                              selectedOption: selectedOption?.label,
+                            });
+                            const resultOption = selectOptions.find(
+                              option => option.label === result,
+                            );
+                            field.onChange(resultOption?.value || value);
+                          }}
+                        />
+                      ) : (
+                        <EventUHtmlSelect
+                          {...field}
+                          value={value}
+                          error={!!error}
+                          options={qnaCategories.result.list.map(category => ({
+                            label: category.categoryTitle,
+                            value: category.categoryId,
+                          }))}
+                        />
+                      )}
+                    </S.NoFocusBorderWrapper>
+                  </EventUField>
+                </S.FieldWrapper>
               )}
             />
             <Controller
               name="questionContent"
               control={control}
               render={({ field, fieldState: { error } }) => (
-                <EventUField
-                  title="문의 내용"
-                  light
-                  error={!!error}
-                  descLeft={error?.message}
-                  descRight={`${field.value.length}/1000`}>
-                  <EventUTextarea
-                    {...field}
-                    placeholder="내용을 입력해 주세요"
+                <S.FieldWrapper hasError={!!error}>
+                  <EventUField
+                    title="문의 내용"
+                    light
                     error={!!error}
-                    minRows={3}
-                    maxLength={1000}
-                    onFocus={() => {
-                      setIsFocusingQuestionContent(true);
-                    }}
-                    onBlur={() => {
-                      setIsFocusingQuestionContent(false);
-                      field.onBlur();
-                    }}
-                  />
-                </EventUField>
+                    descLeft={error?.message}
+                    descRight={`${field.value.length}/1000`}>
+                    <EventUTextarea
+                      {...field}
+                      placeholder="내용을 입력해 주세요"
+                      error={!!error}
+                      minRows={3}
+                      maxLength={1000}
+                      onFocus={() => {
+                        setIsFocusingQuestionContent(true);
+                      }}
+                      onBlur={() => {
+                        setIsFocusingQuestionContent(false);
+                        field.onBlur();
+                      }}
+                    />
+                  </EventUField>
+                </S.FieldWrapper>
               )}
             />
             <Controller
               name="isAgree"
               control={control}
               render={({ field, fieldState: { error } }) => (
-                <EventUField error={!!error} descLeft={error?.message}>
-                  <EventUCheckbox
-                    {...field}
-                    label={
-                      TERMS_CD_DATA[TERMS_CD.TERM_OF_PRIVACY_QNA_FOR_3RD_PART_TRANSFER].termsTitle
-                    }
-                    arrow
-                    onClickArrow={ev => {
-                      ev.preventDefault();
-                      openNavigate(
-                        `/mypage/setting/terms/${TERMS_CD.TERM_OF_PRIVACY_QNA_FOR_3RD_PART_TRANSFER}`,
-                      );
-                    }}
-                  />
-                </EventUField>
+                <S.FieldWrapper hasError={!!error}>
+                  <EventUField error={!!error} descLeft={error?.message}>
+                    <EventUCheckbox
+                      {...field}
+                      label={
+                        TERMS_CD_DATA[TERMS_CD.TERM_OF_PRIVACY_QNA_FOR_3RD_PART_TRANSFER].termsTitle
+                      }
+                      arrow
+                      onClickArrow={ev => {
+                        ev.preventDefault();
+                        openNavigate(
+                          `/mypage/setting/terms/${TERMS_CD.TERM_OF_PRIVACY_QNA_FOR_3RD_PART_TRANSFER}`,
+                        );
+                      }}
+                    />
+                  </EventUField>
+                </S.FieldWrapper>
               )}
             />
           </S.ContentContainer>

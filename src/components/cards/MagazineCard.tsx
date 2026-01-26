@@ -22,7 +22,6 @@ const MagazineCardStyle = styled(Card)({
 const MagazineCardOverlay = styled('div')`
   position: relative;
   width: 100%;
-  height: 100%;
   box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.1);
   margin-bottom: 12px;
   border-radius: 20px;

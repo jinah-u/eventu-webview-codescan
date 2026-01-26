@@ -156,7 +156,8 @@ const FeedScroll = () => {
           dataInfo: {
             event_id: i,
             event_nm: `Mock Event ${i}`,
-            thumbnail_img_url: 'https://via.placeholder.com/150',
+            thumbnail_img_url: 'https://picsum.photos/300',
+            keyword_nms: '[키워드1],[키워드2]',
             // 필요한 다른 필드들 더미 값 채우기...
           } as Search.SearchEventResponse,
         };
@@ -198,7 +199,9 @@ const FeedScroll = () => {
   useEffect(() => {
     if (randomSeed > 0 && totalEventCnt === null)
       updateEvents(1).then(res => {
-        if (!!res) setTotalEventCnt(res.totalVal);
+        if (!!res) {
+          setTotalEventCnt(Math.min(res.totalVal, 9999));
+        }
       });
   }, [randomSeed, totalEventCnt]);
   useEffect(() => {

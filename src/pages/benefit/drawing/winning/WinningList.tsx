@@ -140,8 +140,11 @@ const WinningList = () => {
   };
 
   useEffect(() => {
-    confirmWining.mutate();
-  }, []);
+    const isWinningListShown = !isLoading && data?.result?.pagination?.total > 0;
+    if (isWinningListShown) {
+      confirmWining.mutate();
+    }
+  }, [isLoading, data]);
 
   const renderContent = () => {
     if (isLoading) {

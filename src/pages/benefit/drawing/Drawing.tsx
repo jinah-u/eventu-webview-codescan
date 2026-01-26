@@ -20,6 +20,7 @@ import { snackbarStore } from 'stores';
 import { onlineManager } from '@tanstack/react-query';
 import useMissionQuery from '../../../queries/useMissionQuery';
 import LoadingSpinner from 'assets/lotties/LoadingSpinner';
+import drawingEllipse from 'assets/images/pages/drawing_ellipse.png';
 
 const Container = styled('div')`
   background-color: ${eventUColor.black2};
@@ -38,7 +39,7 @@ const MyPointWrapper = styled('div')`
   border-radius: 16px;
   background-color: #fff;
   box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.1);
-  margin: 20px 0 4px;
+  margin: 20px 0 20px;
 `;
 
 const MyPointLabel = styled('span')`
@@ -61,6 +62,41 @@ const MyPointCnt = styled('span')`
   flex-direction: row;
   align-items: center;
   gap: 4px;
+`;
+
+const ExplainContainer = styled('div')`
+  display: flex;
+  width: 100%;
+  padding: 12px;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border-radius: 12px;
+  background-color: #f0f0f0;
+  margin-bottom: 4px;
+`;
+
+const ExplainBox = styled('div')`
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  align-self: stretch;
+`;
+
+const EllipseImg = styled('img')`
+  width: 3px;
+  height: 3px;
+  aspect-ratio: 1/1;
+`;
+
+const ExplainText = styled('div')`
+  color: ${eventUColor.black80};
+  font-family: 'Noto Sans KR';
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: center;
 `;
 
 const SubTitle = styled('span')`
@@ -318,6 +354,16 @@ const Drawing = () => {
           <MyPointLabel>보유포인트</MyPointLabel>
           <MyPointCnt>{(myPoint?.result.point || 0).toLocaleString()}p</MyPointCnt>
         </MyPointWrapper>
+        <ExplainContainer>
+          <ExplainBox>
+            <EllipseImg src={drawingEllipse} />
+            <ExplainText>당첨 시 응모기간 종료 후 3일 내 발송돼요</ExplainText>
+          </ExplainBox>
+          <ExplainBox>
+            <EllipseImg src={drawingEllipse} />
+            <ExplainText>상품별로 당첨 조건(응모형/교환형)이 다를 수 있어요</ExplainText>
+          </ExplainBox>
+        </ExplainContainer>
         <List>
           {drawingList?.result.list.map(item => (
             <PointItem key={item.drawingId}>

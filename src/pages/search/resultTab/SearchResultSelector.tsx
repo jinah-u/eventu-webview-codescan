@@ -49,7 +49,7 @@ const SearchResultSelector = ({ isShow }: SearchResultSelectorProps) => {
   }, [isLoading]);
 
   const handleClickTab = (activeTab: number) => {
-    webNavigate(`/search?searchWord=${searchWordParam}&activeTab=${activeTab}`);
+    webNavigate(`/search?searchWord=${encodeURIComponent(searchWordParam)}&activeTab=${activeTab}`);
   };
 
   return (

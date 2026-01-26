@@ -3,383 +3,43 @@ import {
   ChipTextWrap,
   FooterContainer,
   LabelWrap,
+  Step3,
   StepProgressBar,
   TitleContainer,
 } from '../event.write.style';
-import { EventUBtn, EventUCheckbox } from '../../../../components';
+import { EventUBtn } from '../../../../components';
 import EventUChip from '../../../../components/chips/EventUChip';
-import { useState, useEffect, useRef, useMemo } from 'react';
-import { styled } from '@mui/material';
-import { Keyword, Search, Event } from 'types';
-import { useDebounce } from 'use-debounce';
-import { snackbarStore } from '../../../../stores';
-import { Box, CircularProgress } from '@mui/material';
-import { PostMessageService } from 'services';
-import { useCustomNavigate } from 'hooks/useCustomNavigate';
+import { Keyword, Search } from 'types';
+import { CircularProgress } from '@mui/material';
 import SearchInput from 'pages/event/renewalWrite/component/SearchInput';
 import SearchActiveList from '../component/SearchActiveList';
 import { BaseNameTag2 } from 'components/nameTag/BaseNameTag';
-import { useNavigate, useParams } from 'react-router-dom';
 import imgCoin from '../../../../assets/images/pages/event/img_coin.png';
-import { useInfiniteQuery, useMutation } from '@tanstack/react-query';
-import { SearchService } from 'services/searchService';
 import { InfiniteScroll } from 'components';
 import React from 'react';
-
-const PageContent = styled('div')`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-`;
-
-const SearchSectionContainer = styled('div')`
-  position: sticky;
-  top: 0;
-  background-color: white;
-  z-index: 10;
-  padding-bottom: 10px;
-`;
-
-const SearchInputWrapper = styled('div')`
-  padding: 0 20px;
-`;
-
-const SuggestionAndResultContainer = styled('div')`
-  margin-top: 8px;
-  padding: 0 20px;
-`;
-
-interface ResultsContainerProps {
-  hasSelectedKeywords: boolean;
-}
-
-const ResultsContainer = styled('div')<ResultsContainerProps>`
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 10px 20px;
-  height: calc(100vh - ${({ hasSelectedKeywords }) => (hasSelectedKeywords ? '300px' : '240px')});
-`;
-
-const ResultItemCheckbox = styled(EventUCheckbox)`
-  margin-left: auto;
-  margin-right: 0;
-  flex-shrink: 0;
-  > span {
-    padding: 0;
-  }
-`;
-
-const ResultItem = styled('div')`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-radius: 8px;
-  background-color: white;
-  cursor: pointer;
-  padding: 10px 0;
-`;
-
-const SelectedKeywordsContainer = styled('div')`
-  bottom: 79px;
-  position: absolute;
-  width: 100%;
-  display: flex;
-  overflow-x: auto;
-  padding: 6px 20px;
-  gap: 6px;
-  background-color: ${({ theme }) => theme.palette.white.main};
-  overflow: hidden;
-  max-width: 430px;
-  overflow-x: scroll;
-  // 스크롤바 숨기기
-  &::-webkit-scrollbar {
-    display: none;
-  }
-  scrollbar-width: none; // Firefox
-  -ms-overflow-style: none; // IE and Edge
-`;
-
-const SelectedKeywordChip = styled(EventUChip)`
-  flex-shrink: 0; // 칩 크기 고정
-  height: auto;
-
-  & .MuiChip-label {
-    padding: 7px 4px 7px 12px !important;
-  }
-
-  & .MuiChip-deleteIcon {
-    margin-left: 4px !important; // 삭제 아이콘 마진 적용
-  }
-`;
-
-const ResultInfo = styled('div')`
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  min-width: 0;
-`;
-
-const LoadingContainer = styled(Box)`
-  display: flex;
-  justify-content: center;
-  padding: 20px;
-`;
-
-const NoResultContainer = styled(Box)`
-  display: flex;
-  padding: 8px 36px 0;
-`;
-
-const FlexGrowWrapper = styled('div')`
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-`;
-
-const TruncatedText = styled(EventUTypography)`
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-`;
-
-const MAX_KEYWORD_SELECTION = 5;
-const msgService = new PostMessageService();
-
-// const step3Fields: (keyof Event.WriteRenewal.EventWriteStep3)[] = ['keywordList'];
+import useEventWriteStep3 from '../hook/useEventWriteStep3';
 
 const EventWriteStep3 = () => {
-  const webviewNavigator = useNavigate();
-  const navigate = useCustomNavigate();
-  const pathParams = useParams();
-  // const tempSave = useTempSave(msgService);
-  const searchService = new SearchService();
-
-  const { openToSnackbar } = snackbarStore();
-
-  const eventId = Number(pathParams.eventId) || 0;
-  const isNew = eventId === 0;
-
-  const getInitialValues = (): Partial<Event.WriteRenewal.EventWriteFormValues> & {
-    step?: number;
-  } => {
-    const data = localStorage.getItem('event-write-data');
-    return data ? JSON.parse(data) : { keywordList: [] };
-  };
-
-  const initValues = useMemo(getInitialValues, []);
-
-  const [inputText, setInputText] = useState('');
-  const [debouncedInputText] = useDebounce(inputText, 300);
-
-  const [suggestions, setSuggestions] = useState<Search.SearchKeywordResponse[]>([]);
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const [searchWord, setSearchWord] = useState('');
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [selectedKeywords, setSelectedKeywords] = useState<Keyword.Keyword[]>(
-    initValues.keywordList || [],
-  );
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const { mutateAsync: searchSuggestionsMutate, isPending: isSuggestionLoading } = useMutation<
-    any,
-    unknown,
-    Search.SearchOptions
-  >({
-    mutationFn: (options: Search.SearchOptions): Promise<any> =>
-      searchService.getSearchResults(options),
-  });
-
-  const handleInputChange = (value: string) => {
-    setInputText(value);
-    setShowSuggestions(true);
-  };
-
-  const getSearchResults = async (pageParam: number) => {
-    if (searchWord.trim() === '') {
-      return { hits: [], total: { value: 0 } };
-    }
-    const searchOptions: Search.SearchOptions = {
-      index: 'keyword',
-      queryType: 'word',
-      resultColumn: ['category_id', 'category_nm', 'keyword_id', 'keyword_nm', 'thumbnail_img_url'],
-      searchWord: searchWord.trim(),
-    };
-    return searchService.getInfinitySearchResults({
-      ...searchOptions,
-      start: pageParam === 1 ? 0 : 20 + (pageParam - 2) * 10, // 첫 페이지는 20개, 그 이후는 10개씩
-      size: pageParam === 1 ? 20 : 10,
-    });
-  };
-
-  const keywordSearchResults = useInfiniteQuery({
-    queryKey: ['keywordSearchResultsStep3', searchWord],
-    queryFn: async ({ pageParam }) => {
-      await new Promise(resolve => setTimeout(resolve, 500));
-
-      return getSearchResults(pageParam);
-    },
-    initialPageParam: 1,
-    getNextPageParam: (lastPage, pages) => {
-      const totalCnt = lastPage.total.value;
-      const totalPageLength = totalCnt <= 20 ? 1 : Math.ceil(totalCnt / 10);
-      if (totalPageLength > pages.length) {
-        return pages.length + 1;
-      } else {
-        return undefined;
-      }
-    },
-    staleTime: 1000 * 60 * 10, // 10 minutes
-    enabled: !!searchWord && !showSuggestions, // searchWord가 있고, 자동완성 목록이 보이지 않을 때만 실행
-  });
-
-  const handleKeywordSelect = (keyword: Search.SearchKeywordResponse | Keyword.Keyword) => {
-    let keywordId: number;
-    let keywordNm: string;
-    let categoryId: number | undefined;
-    let categoryNm: string | undefined;
-    let thumbnailImageUrl: string | undefined;
-
-    if ('keywordId' in keyword && 'keywordCategoryNm' in keyword) {
-      keywordId = keyword.keywordId;
-      keywordNm = keyword.keywordNm;
-      categoryId = keyword.keywordCategoryId;
-      categoryNm = keyword.keywordCategoryNm;
-      thumbnailImageUrl = keyword.thumbnailImageUrl;
-    } else if ('keyword_id' in keyword && 'category_nm' in keyword) {
-      keywordId = keyword.keyword_id;
-      keywordNm = keyword.keyword_nm;
-      categoryId = keyword.category_id;
-      categoryNm = keyword.category_nm;
-      thumbnailImageUrl = keyword.thumbnail_img_url;
-    } else {
-      keywordId = 0;
-      keywordNm = 'Unknown';
-      return;
-    }
-
-    setSelectedKeywords(prevSelected => {
-      const isSelected = prevSelected.some(sk => sk.keywordId === keywordId);
-
-      if (isSelected) {
-        return prevSelected.filter(sk => sk.keywordId !== keywordId);
-      } else {
-        if (prevSelected.length < MAX_KEYWORD_SELECTION) {
-          const keywordToAdd: Keyword.Keyword = {
-            keywordId: keywordId,
-            keywordNm: keywordNm,
-            keywordCategoryId: Number(categoryId),
-            keywordCategoryNm: categoryNm,
-            thumbnailImageUrl: thumbnailImageUrl,
-            deleteYn: 'N',
-          };
-          console.log('Adding keyword:', keywordToAdd);
-          return [...prevSelected, keywordToAdd];
-        } else {
-          openToSnackbar('브랜드/경품은 최대 5건까지 담을 수 있어요.');
-          return prevSelected;
-        }
-      }
-    });
-  };
-
-  const handleNextPage = () => {
-    const nextData = {
-      ...getInitialValues(),
-      keywordList: selectedKeywords,
-    };
-
-    localStorage.setItem('event-write-data', JSON.stringify(nextData));
-
-    if (!isNew) {
-      return navigate(`/event/${eventId}/modify/step4`);
-    }
-
-    const viewState = JSON.parse(localStorage.getItem('event-write-view-state') || '{}');
-    if (viewState.step3) {
-      navigate('/event/0/write/step4');
-    } else {
-      viewState.step3 = true;
-      localStorage.setItem('event-write-view-state', JSON.stringify(viewState));
-      msgService.postMessage({
-        type: 'show-animation',
-        payload: { url: '/event/0/write/step4' },
-      });
-    }
-  };
-
-  const handleSuggestionClick = (keyword: string) => {
-    const trimmedKeyword = keyword.trim();
-    if (trimmedKeyword) {
-      setInputText(trimmedKeyword);
-      setSearchWord(trimmedKeyword);
-    } else {
-      setSearchWord(keyword);
-    }
-    setShowSuggestions(false);
-    if (inputRef.current) inputRef.current.blur();
-  };
-
-  useEffect(() => {
-    const trimmedDebouncedInput = debouncedInputText.trim();
-    if (trimmedDebouncedInput.length > 0 && showSuggestions) {
-      searchSuggestionsMutate(
-        {
-          index: 'keyword',
-          queryType: 'word',
-          resultColumn: [
-            'category_id',
-            'category_nm',
-            'keyword_id',
-            'keyword_nm',
-            'thumbnail_img_url',
-          ],
-          searchWord: trimmedDebouncedInput,
-          size: 5,
-          isDedupe: true,
-        },
-        {
-          onSuccess: (response: any) => {
-            if (response && response.code === '000000' && response.result) {
-              setSuggestions(
-                response.result.hits.hits.map(
-                  (el: { _source: Search.SearchKeywordResponse }) => el._source,
-                ),
-              );
-            } else {
-              setSuggestions([]);
-            }
-          },
-          onError: () => {
-            setSuggestions([]);
-          },
-        },
-      );
-    } else if (trimmedDebouncedInput.length === 0) {
-      setSuggestions([]);
-    }
-  }, [debouncedInputText, searchSuggestionsMutate, showSuggestions]);
-
-  useEffect(() => {
-    if (isNew) {
-      setTimeout(() => {
-        if (inputRef.current) inputRef.current.focus();
-      }, 100);
-    }
-  }, [isNew]);
-
-  useEffect(() => {
-    const onReceiveWannaGoBack = async () => {
-      const currentData = getInitialValues();
-      localStorage.setItem(
-        'event-write-data',
-        JSON.stringify({ ...currentData, keywordList: selectedKeywords }),
-      );
-    };
-    window.addEventListener('wanna-go-back', onReceiveWannaGoBack);
-    return () => window.removeEventListener('wanna-go-back', onReceiveWannaGoBack);
-  }, [isNew, msgService, webviewNavigator, selectedKeywords]);
-
+  const {
+    isNew,
+    handleNextPage,
+    selectedKeywords,
+    navigate,
+    containerRef,
+    inputText,
+    handleInputChange,
+    handleKeywordSelect,
+    handleSuggestionClick,
+    setShowSuggestions,
+    showSuggestions,
+    suggestions,
+    searchSuggestionsMutate,
+    setSuggestions,
+    inputRef,
+    isSuggestionLoading,
+    keywordSearchResults,
+    searchWord,
+  } = useEventWriteStep3();
   const renderButton = () => {
     return isNew ? (
       <EventUBtn
@@ -441,9 +101,9 @@ const EventWriteStep3 = () => {
         </ChipTextWrap>
       </TitleContainer>
 
-      <PageContent>
-        <SearchSectionContainer ref={containerRef}>
-          <SearchInputWrapper>
+      <Step3.PageContent>
+        <Step3.SearchSectionContainer ref={containerRef}>
+          <Step3.SearchInputWrapper>
             <SearchInput
               placeholder="검색"
               value={inputText}
@@ -494,15 +154,15 @@ const EventWriteStep3 = () => {
               }}
               ref={inputRef}
             />
-          </SearchInputWrapper>
+          </Step3.SearchInputWrapper>
 
           {showSuggestions && inputText.trim() && (
-            <SuggestionAndResultContainer>
+            <Step3.SuggestionAndResultContainer>
               {/* 1. 로딩 중이고, 기존 추천 단어가 없을 때 (초기 로딩) */}
               {isSuggestionLoading && suggestions.length === 0 && (
-                <LoadingContainer>
+                <Step3.LoadingContainer>
                   <CircularProgress size={20} />
-                </LoadingContainer>
+                </Step3.LoadingContainer>
               )}
 
               {/* 2. 추천 단어가 있을 때 (로딩 중이더라도 이전/업데이트된 결과 표시) */}
@@ -516,15 +176,15 @@ const EventWriteStep3 = () => {
                   />
                 </>
               )}
-            </SuggestionAndResultContainer>
+            </Step3.SuggestionAndResultContainer>
           )}
 
           {!showSuggestions && (
             <>
               {keywordSearchResults.isLoading && !keywordSearchResults.isFetchingNextPage && (
-                <LoadingContainer>
+                <Step3.LoadingContainer>
                   <CircularProgress size={30} />
-                </LoadingContainer>
+                </Step3.LoadingContainer>
               )}
 
               {!keywordSearchResults.isLoading &&
@@ -532,21 +192,21 @@ const EventWriteStep3 = () => {
                 searchWord &&
                 (!keywordSearchResults.data ||
                   keywordSearchResults.data.pages.every(page => page.hits.length === 0)) && (
-                  <NoResultContainer>
+                  <Step3.NoResultContainer>
                     <EventUTypography typographyKey="body2" colorKey="black40">
                       검색 결과가 없어요
                     </EventUTypography>
-                  </NoResultContainer>
+                  </Step3.NoResultContainer>
                 )}
             </>
           )}
-        </SearchSectionContainer>
-      </PageContent>
+        </Step3.SearchSectionContainer>
+      </Step3.PageContent>
 
       {!showSuggestions &&
       keywordSearchResults.data?.pages &&
       keywordSearchResults.data.pages.some(page => page.hits.length > 0) ? (
-        <ResultsContainer hasSelectedKeywords={selectedKeywords.length > 0}>
+        <Step3.ResultsContainer hasSelectedKeywords={selectedKeywords.length > 0}>
           <InfiniteScroll useInfiniteQueryResult={keywordSearchResults}>
             {keywordSearchResults.data?.pages.map(
               (
@@ -568,48 +228,40 @@ const EventWriteStep3 = () => {
                       deleteYn: 'N',
                     };
                     return (
-                      <ResultItem
+                      <Step3.ResultItem
                         key={`result-${keywordItem.keyword_id}`}
                         onClick={() => handleKeywordSelect(keywordForSelect as any)}>
-                        <FlexGrowWrapper>
+                        <Step3.FlexGrowWrapper>
                           <BaseNameTag2 imageUrl={keywordItem.thumbnail_img_url || undefined}>
-                            <ResultInfo>
+                            <Step3.ResultInfo>
                               <EventUTypography typographyKey="body2" colorKey="black50">
                                 {keywordItem.category_nm}
                               </EventUTypography>
-                              <TruncatedText typographyKey="subHeadingB">
+                              <Step3.TruncatedText typographyKey="subHeadingB">
                                 {keywordItem.keyword_nm}
-                              </TruncatedText>
-                            </ResultInfo>
+                              </Step3.TruncatedText>
+                            </Step3.ResultInfo>
                           </BaseNameTag2>
-                        </FlexGrowWrapper>
-                        <ResultItemCheckbox
+                        </Step3.FlexGrowWrapper>
+                        <Step3.ResultItemCheckbox
                           checked={isChecked}
                           label={''}
                           sx={{ marginLeft: 'auto' }}
                         />
-                      </ResultItem>
+                      </Step3.ResultItem>
                     );
                   })}
                 </React.Fragment>
               ),
             )}
           </InfiniteScroll>
-          {/*{keywordSearchResults.isFetchingNextPage && (*/}
-          {/*  <LoadingContainer>*/}
-          {/*    <CircularProgress size={30} />*/}
-          {/*  </LoadingContainer>*/}
-          {/*)}*/}
-        </ResultsContainer>
+        </Step3.ResultsContainer>
       ) : null}
 
-      {/* 선택된 키워드 목록 */}
-      {/*!keywordSearchResults.isLoading &&
-        !keywordSearchResults.isFetchingNextPage &&*/}
       {selectedKeywords.length > 0 && (
-        <SelectedKeywordsContainer>
+        <Step3.SelectedKeywordsContainer>
           {selectedKeywords.map((keyword: Keyword.Keyword) => (
-            <SelectedKeywordChip
+            <Step3.SelectedKeywordChip
               key={`selected-${keyword.keywordId}`}
               label={
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
@@ -623,7 +275,7 @@ const EventWriteStep3 = () => {
               onDelete={() => handleKeywordSelect(keyword)}
             />
           ))}
-        </SelectedKeywordsContainer>
+        </Step3.SelectedKeywordsContainer>
       )}
 
       <StepProgressBar variant="determinate" value={75} />

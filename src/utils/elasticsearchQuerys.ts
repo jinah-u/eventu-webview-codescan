@@ -10,21 +10,42 @@ const nameSortScript = (key: 'event_nm' | 'keyword_nm', order: 'asc' | 'desc') =
     _script: {
       type: 'string',
       script: {
+        lang: 'painless',
         source: `
-          String prev = doc['${key}.keyword'].value;
-          String cur = "";
-          for (int i = 0; i < prev.length(); i++) {
-            char c = prev.charAt(i);
-            if (Character.isLowerCase(c)) {
-              cur += Character.toUpperCase(c);
-            } else if (Character.isUpperCase(c)) {
-              cur += Character.toLowerCase(c)
-            } else {
-              cur += c;
-            }
+          def name = doc['${key}.keyword'].value;
+          if (name == null || name.isEmpty()) {
+            return "~"; // null 또는 빈 값은 가장 뒤로
           }
-          return cur;
+
+          char firstChar = name.charAt(0);
+          int priority;
+
+          if (Character.isDigit(firstChar)) {
+            priority = 0; // 숫자
+          } else if (Character.isLowerCase(firstChar)) {
+            priority = 1; // 영어 소문자
+          } else if (Character.isUpperCase(firstChar)) {
+            priority = 2; // 영어 대문자
+          } else if (firstChar >= 0xAC00 && firstChar <= 0xD7A3) { // 한글 유니코드 범위
+            priority = 3; // 한글
+          } else {
+            priority = 4; // 그 외 (특수문자 등)
+          }
+
+          return String.valueOf(priority) + "_" + name.toLowerCase();
         `,
+      },
+      order: `${order}`,
+    },
+  };
+};
+
+const existsSortScript = (key: 'thumbnail_img_url', order: 'asc' | 'desc') => {
+  return {
+    _script: {
+      type: 'string',
+      script: {
+        source: `params._source['${key}'] != null && params._source['${key}'] != '' ? '0' : '1'`,
       },
       order: `${order}`,
     },
@@ -72,6 +93,8 @@ const searchQuery = ({
     (Object.keys(sortQuery) as (keyof Search.SortQueryOptions)[]).forEach(key => {
       if (key === 'event_nm' || key === 'keyword_nm') {
         newQuery.sort.push(nameSortScript(key, 'asc'));
+      } else if (key === 'thumbnail_img_url') {
+        newQuery.sort.push(existsSortScript(key, 'asc'));
       } else {
         newQuery.sort.push({ [key]: sortQuery[key] });
       }
@@ -241,6 +264,7 @@ export const brandPrizeQuery = ({
     resultColumn: resultColumn,
     timestamp: timestamp,
     sortQuery: {
+      thumbnail_img_url: 'asc',
       event_cnt: 'desc',
       keyword_nm: 'asc',
     },
