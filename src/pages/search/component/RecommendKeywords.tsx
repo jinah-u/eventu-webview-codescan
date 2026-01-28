@@ -60,8 +60,8 @@ const RecommendKeywords = ({ noSearchResult }: RecommendKeywordsProps) => {
     setIsResearching(false);
     trackingService.track({ searchWord: searchWord });
     if (searchWordParam === searchWord)
-      navigate(`/search?searchWord=${searchWord}&activeTab=${activeTab}`);
-    else navigate(`/search?searchWord=${searchWord}`);
+      navigate(`/search?searchWord=${encodeURIComponent(searchWord)}&activeTab=${activeTab}`);
+    else navigate(`/search?searchWord=${encodeURIComponent(searchWord)}`);
   };
 
   return (

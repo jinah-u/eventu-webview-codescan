@@ -208,9 +208,9 @@ const Event1 = ({ promotionInfo, isLogin, isApplicationPeriod, onClickShare }: E
           <YellowChip>EVENT 1</YellowChip>
         </div>
         <S.Title>
-          친구 초대하고
+          추천코드 입력하면
           <br />
-          <S.YellowUnderline>함께 경품</S.YellowUnderline> 받아가세요!
+          친구도, 나도 <S.YellowUnderline>1만원 응모권</S.YellowUnderline>
         </S.Title>
       </div>
       <S.Card>

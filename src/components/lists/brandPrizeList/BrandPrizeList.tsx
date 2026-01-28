@@ -6,13 +6,25 @@ export interface BrandPrizeListProps {
   listType: ListType;
   items: BrandPrizeItemProps[];
 }
+
 const BrandPrizeListContainer = styled('div')({
   display: 'grid',
-  gridTemplateColumns: 'repeat(3, 1fr)',
-  justifyContent: 'space-between',
+  gridAutoFlow: 'column',
+  gridAutoColumns: 'minmax(100px, 1fr)',
+
   gap: 10,
   padding: '0 2px',
+
+  overflowX: 'auto',
+  overflowY: 'visible',
+  WebkitOverflowScrolling: 'touch',
+
+  scrollbarWidth: 'none',
+  '&::-webkit-scrollbar': {
+    display: 'none',
+  },
 });
+
 const BrandPrizeList = ({ listType = 'magazine', items = [] }: BrandPrizeListProps) => {
   const displayItems = (listType: ListType, items: BrandPrizeItemProps[]) => {
     switch (listType) {

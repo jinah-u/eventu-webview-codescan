@@ -15,6 +15,7 @@ import { Search } from 'types';
 import { SearchService } from 'services/searchService';
 import { useQuery } from '@tanstack/react-query';
 import AdBanner from 'components/ads/banner';
+import { parserUtils } from 'utils';
 
 const EventPage = () => {
   const msgService = new PostMessageService();
@@ -141,7 +142,7 @@ const EventPage = () => {
       <S.EventHeader>
         <img src={live} alt="live" style={{ width: 41 }} />
         <EventUTypography typographyKey="body2M">
-          지금 참여 가능한 이벤트 {Math.min(applyTypeEventsCount, 9999) || 0}건
+          지금 참여 가능한 이벤트 {parserUtils.toLimitedString(applyTypeEventsCount || 0, 9999)}건
         </EventUTypography>
       </S.EventHeader>
       <S.Divider />

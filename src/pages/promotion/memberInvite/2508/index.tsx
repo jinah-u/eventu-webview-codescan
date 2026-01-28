@@ -2,7 +2,7 @@ import * as S from './index.style';
 import { useEffect, useRef } from 'react';
 import BannerTop from './BannerTop';
 import Description from './Description';
-import { ReactComponent as CloseIcon } from 'assets/icons/secondary_ico_close.svg';
+import { ReactComponent as LeftArrow } from 'assets/icons/secondary_ico_left_arrow.svg';
 import Footer from './Footer';
 import Invitation from './Invitation';
 import Event1 from './Event1';
@@ -121,6 +121,8 @@ const InviteFriend2508Page = () => {
 
     copyToClipboard(myInviteCode);
     openToSnackbar('추천코드가 복사되었어요');
+
+    logAnalyticsEvent({ eventName: 'complete_copy_invitecode' });
   };
 
   const handleClickShare = () => {
@@ -182,6 +184,8 @@ const InviteFriend2508Page = () => {
           top: 0,
           behavior: 'smooth',
         });
+
+        logAnalyticsEvent({ eventName: 'complete_apply_invitecode' });
       } else {
         const errorMsg = res.messages.at(0);
         openToSnackbar(errorMsg);
@@ -226,7 +230,7 @@ const InviteFriend2508Page = () => {
       <Footer />
       <S.FixedTop>
         <ButtonBase onClick={handleClickBack}>
-          <CloseIcon width={32} height={32} />
+          <LeftArrow width={32} height={32} />
         </ButtonBase>
       </S.FixedTop>
       <S.FixedBottom>

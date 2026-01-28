@@ -1,93 +1,44 @@
-import EventUTypography from '../../../../components/typography/EventUTypography';
-import { FooterContainer } from '../event.write.style';
-import { EventUBtn } from '../../../../components';
-import { PostMessageService } from '../../../../services';
-import useDetailFormModal from '../hook/useEventWriteModal';
-import styled from '@emotion/styled';
 import { useEffect, useMemo } from 'react';
-import { useCustomNavigate } from 'hooks/useCustomNavigate';
-import { useParams } from 'react-router-dom';
+import EventUTypography from '../../../../components/typography/EventUTypography';
+import { FooterContainer, End } from '../event.write.style';
+import { EventUBtn } from '../../../../components';
 
 import CoinWithHand from 'assets/images/pages/event/img_give_point.png';
 import Background from 'assets/images/pages/event/img_bg_party_gradient.png';
-import { useCheckSession } from '../../../../queries/useMemberQuery';
-import memberStore from '../../../../stores/member.store';
+import usePrompt from 'hooks/usePrompt';
+import useEventWrite from '../hook/useEventWrite';
+import memberStore from 'stores/member.store';
+import { useCheckSession } from 'queries/useMemberQuery';
 import { usePostMessage } from 'hooks';
 
-const PageContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-`;
-
-const TextContainer = styled.div`
-  position: relative;
-  padding-top: 100px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  row-gap: 16px;
-  text-align: center;
-  z-index: 1;
-`;
-
-const ImageContainer = styled.div`
-  padding: 80px 0;
-  // height: calc(100vh - 208px - 72px);
-  display: flex;
-  align-items: center;
-`;
-
-const BackgroundContainer = styled.img`
-  position: absolute;
-  top: -34px;
-  left: 0;
-  width: 100%;
-`;
-
-const msgService = new PostMessageService();
-
 const EventWriteEnd = () => {
-  const navigate = useCustomNavigate();
-  const pathParams = useParams();
-  const eventId = Number(pathParams.eventId) || 0;
-  const type = pathParams.type || '';
-  const { openFirstEventWrite, openWeekendEventWrite } = useDetailFormModal(msgService);
-  const { logAnalyticsEvent } = usePostMessage(msgService);
-
-  const checkSession = useCheckSession(true);
+  const {
+    msgService,
+    navigate,
+    eventId,
+    type,
+    modal: { openFirstEventWrite, openWeekendEventWrite },
+    squeezePage,
+  } = useEventWrite();
 
   const { nickname, setMyProfile } = memberStore();
+  const { logAnalyticsEvent } = usePostMessage(msgService);
+  const checkSession = useCheckSession(true);
 
   const writeNickname = useMemo(() => nickname || '', [nickname]);
 
-  const handleEventConfirmBtn = async () => {
-    if (type === 'first') {
-      const isConfirm = await openFirstEventWrite();
-      if (isConfirm) {
-        navigate(`/event/${eventId}`, { replace: true });
-      }
-    } else if (type === 'weekend') {
-      const isConfirm = await openWeekendEventWrite();
-      if (isConfirm) {
-        navigate(`/event/${eventId}`, { replace: true });
-      }
-    } else {
-      navigate(`/event/${eventId}`, { replace: true });
-    }
-  };
+  // 2. usePrompt 설정
+  const { disabledBlock } = usePrompt({
+    when: true,
+    showModal: false, // 제스처 시 모달 띄우지 않음
+    confirmCallback: async () => {},
+  });
 
-  const handleSqueezePage = () => {
-    // TODO 임시저장 여부 확인
-    msgService.postMessage({
-      type: 'squeeze-page',
-      payload: { startUri: '/event/write/entry', endUri: `/event/0/write/step4` },
-    });
-  };
-
+  // 데이터 로깅 및 세션 체크
   useEffect(() => {
+    // 진입 시 히스토리 정리 (이전 단계들 삭제)
+    squeezePage({ startUri: '/event/write/entry', endUri: `/event/0/write/step4` });
+
     logAnalyticsEvent({ eventName: 'complete_regist_event', params: { event_id: eventId } });
   }, []);
 
@@ -97,21 +48,32 @@ const EventWriteEnd = () => {
     }
   }, [checkSession, nickname]);
 
-  useEffect(() => {
-    // 뒤로 가기 방지
-    handleSqueezePage();
-    // const onReceiveWannaGoBack = async () => {
-    //   msgService.postMessage({ type: 'dont-go-back', payload: null });
-    // };
-    // window.addEventListener('wanna-go-back', onReceiveWannaGoBack);
-    // return () => window.removeEventListener('wanna-go-back', onReceiveWannaGoBack);
-  }, []);
+  // 3. 확인 버튼 핸들러
+  const handleConfirmClick = async () => {
+    // 이동 전 차단 해제
+    disabledBlock();
+
+    if (type === 'first') {
+      const isConfirm = await openFirstEventWrite();
+      if (isConfirm) {
+        navigate(`/event/${eventId}`, { replace: true });
+      }
+    } else if (type === 'weekend') {
+      const isConfirm = await openWeekendEventWrite();
+      if (isConfirm) {
+        navigate(`/event/${eventId}`, { replace: true });
+      } else {
+      }
+    } else {
+      navigate(`/event/${eventId}`, { replace: true });
+    }
+  };
 
   return (
-    <PageContainer>
+    <End.PageContainer>
       <div style={{ position: 'relative', width: '100%' }}>
-        <BackgroundContainer src={Background} alt="" />
-        <TextContainer>
+        <End.BackgroundContainer src={Background} alt="" />
+        <End.TextContainer>
           <EventUTypography typographyKey="heading2B">이벤트 등록 완료!</EventUTypography>
           <EventUTypography typographyKey="body1M">
             행복을 나눠준 {writeNickname}님
@@ -125,17 +87,17 @@ const EventWriteEnd = () => {
             를<br />
             <EventUTypography typographyKey="body1M"> 적립해 드릴 예정이에요</EventUTypography>
           </EventUTypography>
-        </TextContainer>
+        </End.TextContainer>
       </div>
-      <ImageContainer>
+      <End.ImageContainer>
         <img src={CoinWithHand} alt="이벤트 등록 완료" width={240} height={240} />
-      </ImageContainer>
+      </End.ImageContainer>
       <FooterContainer>
-        <EventUBtn buttontype="primaryFilled" fullWidth onClick={handleEventConfirmBtn}>
+        <EventUBtn buttontype="primaryFilled" fullWidth onClick={handleConfirmClick}>
           이벤트 확인하기
         </EventUBtn>
       </FooterContainer>
-    </PageContainer>
+    </End.PageContainer>
   );
 };
 

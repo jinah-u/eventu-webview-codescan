@@ -1,8 +1,9 @@
 import { styled } from '@mui/material';
-import React from 'react';
+import React, { useEffect } from 'react';
 import FeedScroll from './component/FeedScroll';
 import { PostMessageService } from 'services';
 import { usePostMessage } from 'hooks';
+import usePrompt from 'hooks/usePrompt';
 
 const FeedContainer = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.black90.main,
@@ -22,6 +23,23 @@ const GradientBox = styled('div')<{ position: 'top' | 'bottom' }>(({ position })
 const Feed = () => {
   const msgService = new PostMessageService();
   const { logAnalyticsEvent } = usePostMessage(msgService);
+
+  const { enableBlock, disabledBlock } = usePrompt({
+    when: false,
+    showModal: false,
+  });
+
+  useEffect(() => {
+    if (msgService.isWebView) {
+      enableBlock();
+    }
+
+    return () => {
+      if (msgService.isWebView) {
+        disabledBlock();
+      }
+    };
+  }, [msgService.isWebView]);
 
   //firebase analytics 피드탭 페이지 도달시
   React.useEffect(() => {
