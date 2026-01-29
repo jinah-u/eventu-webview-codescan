@@ -1,5 +1,5 @@
-import { BenefitHomeMenuItem } from './Benefit';
-import * as S from './home.style';
+import { BenefitHomeMenuItem } from '../Benefit';
+import * as S from '../home.style';
 
 const HomeListItem = ({ icon, description, onClick }: BenefitHomeMenuItem) => {
   return (

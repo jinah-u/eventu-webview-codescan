@@ -1,12 +1,13 @@
 import * as S from './home.style';
-import HavePoint from './HavePoint';
+import HavePoint from './components/HavePoint';
 import { EventUBtn, EventUList } from 'components';
-import HomeListItem from './HomeListItem';
-import attendance from 'assets/images/pages/benefit/item_attendance.png';
-import mission from 'assets/images/pages/benefit/item_mission.png';
-import invite from 'assets/images/pages/benefit/item_invite.png';
-import magazine from 'assets/images/pages/benefit/item_magazine.png';
-import offerwall from 'assets/images/pages/benefit/item_offerwall_coin.png';
+import HomeListItem from './components/HomeListItem';
+import attendance from 'assets/lotties/benefit_menu_attendance.json';
+import mission from 'assets/lotties/benefit_menu_mission.json';
+import invite from 'assets/lotties/benefit_menu_invite.json';
+import magazine from 'assets/lotties/benefit_menu_megazine.json';
+import point from 'assets/lotties/benefit_menu_point.json';
+import reward from 'assets/lotties/benefit_menu_reward.json';
 
 import { useCustomNavigate } from 'hooks/useCustomNavigate';
 import { useEffect } from 'react';
@@ -17,6 +18,7 @@ import usePromotionQuery from 'queries/usePromotionQuery';
 import dayjs from 'dayjs';
 import AdBanner from 'components/ads/banner';
 import { eventUColor } from 'constants/colors';
+import Lottie from 'lottie-react';
 
 export interface BenefitHomeMenuItem {
   description: { top: React.ReactNode; bottom: React.ReactNode };
@@ -28,15 +30,22 @@ const Benefit = () => {
   const msgService = new PostMessageService();
   const { logAnalyticsEvent, getAdid } = usePostMessage(msgService);
   const { openConfirm } = useModal(msgService);
-  const { refetch } = useCheckSession(true);
+  const { refetch } = useCheckSession(false);
   const navigate = useCustomNavigate();
   const NEXT_PROMO_ID = 6;
   const { useGetPromotionInfo } = usePromotionQuery(NEXT_PROMO_ID);
   const promoInfo = useGetPromotionInfo();
   const isAfterNextPromo = dayjs().isAfter(dayjs.unix(promoInfo.data?.result?.applyStartDtm || 0));
 
-  const handleClickOfferwall = async () => {
+  const handleClickOfferwall = async ({ provider }: { provider: 'greenp' | 'pincrux' }) => {
     logAnalyticsEvent({ eventName: 'click_offerwall_page' });
+
+    // 오퍼월 오픈 시 session 체크
+    try {
+      await refetch();
+    } catch (e) {
+      return;
+    }
 
     const result = await getAdid();
 
@@ -60,10 +69,10 @@ const Benefit = () => {
         return window.open('/guide/adidSetting');
       }
       if (modalResult === 'pressCancel') {
-        return msgService.postMessage({ type: 'open-offerwall', payload: null });
+        return msgService.postMessage({ type: 'open-offerwall', payload: { provider } });
       }
     } else {
-      msgService.postMessage({ type: 'open-offerwall', payload: null });
+      msgService.postMessage({ type: 'open-offerwall', payload: { provider } });
     }
   };
 
@@ -81,16 +90,16 @@ const Benefit = () => {
       description: { top: '포인트 충전소', bottom: '포인트가 부족할땐 추가 적립!' },
       icon: (
         <S.LabelItemImg>
-          <img src={offerwall} alt="충전소" />
+          <Lottie animationData={point} />
         </S.LabelItemImg>
       ),
-      onClick: handleClickOfferwall,
+      onClick: () => handleClickOfferwall({ provider: 'greenp' }),
     },
     {
       description: { top: '출석체크', bottom: '매주 연속 출석 도전!' },
       icon: (
         <S.LabelItemImg>
-          <img src={attendance} alt="출석" />
+          <Lottie animationData={attendance} />
         </S.LabelItemImg>
       ),
       onClick: () => {
@@ -102,7 +111,7 @@ const Benefit = () => {
       description: { top: '오늘의 미션', bottom: '미션 수행하고 포인트 받기' },
       icon: (
         <S.LabelItemImg>
-          <img src={mission} alt="미션" />
+          <Lottie animationData={mission} />
         </S.LabelItemImg>
       ),
       onClick: () => {
@@ -111,13 +120,22 @@ const Benefit = () => {
       },
     },
     {
+      description: { top: '리워드 플러스', bottom: '포인트 리워드를 쌓아보세요' },
+      icon: (
+        <S.LabelItemImg>
+          <Lottie animationData={reward} />
+        </S.LabelItemImg>
+      ),
+      onClick: () => handleClickOfferwall({ provider: 'pincrux' }),
+    },
+    {
       description: {
         top: '친구초대',
         bottom: '🔥 𝟙𝟘𝟘% 경품 받아가세요!',
       },
       icon: (
         <S.LabelItemImg>
-          <img src={invite} alt="초대" />
+          <Lottie animationData={invite} />
         </S.LabelItemImg>
       ),
       onClick: hanndleClickInvite,
@@ -126,7 +144,7 @@ const Benefit = () => {
       description: { top: '매거진', bottom: '스토리 확인하고 포인트 받기' },
       icon: (
         <S.LabelItemImg>
-          <img src={magazine} alt="매거진" />
+          <Lottie animationData={magazine} />
         </S.LabelItemImg>
       ),
       onClick: () => navigate('/benefit/magazine'),
@@ -153,7 +171,7 @@ const Benefit = () => {
   return (
     <S.BenefitContainer>
       <S.Container>
-        <HavePoint />
+        <HavePoint handleClickRechargeBtn={() => handleClickOfferwall({ provider: 'greenp' })} />
         <S.LuckyPrizeContainer>
           <S.LuckyPrizeInner>
             <S.LuckyPrizeDescContainer>

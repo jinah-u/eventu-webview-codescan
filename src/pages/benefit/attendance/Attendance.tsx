@@ -12,6 +12,7 @@ import ContinualAttendance from './components/ContinualAttendance';
 import { attendanceStore } from 'stores';
 import attendanceBackground from '../../../assets/images/pages/benefit/attendance_bg.png';
 import { styled } from '@mui/material';
+import { useCheckSessionWithoutIntercept } from 'queries/useMemberQuery';
 
 const HeadBox = styled(C.HeadBox)`
   margin: 0;
@@ -23,6 +24,9 @@ const HeadBox = styled(C.HeadBox)`
 `;
 
 const Attendance = () => {
+  const checkSession = useCheckSessionWithoutIntercept(true);
+  const isLogin = !checkSession.isLoading && !checkSession.isError;
+
   const msgService = new PostMessageService();
   const { setUserProperty, logAnalyticsEvent } = usePostMessage(msgService);
 
@@ -33,19 +37,21 @@ const Attendance = () => {
   const { data, isLoading } = useGetInformationOfAttendance(dayjs().unix());
 
   useEffect(() => {
-    if (data?.result) {
-      setAttendance(data.result);
-      setUserProperty({ key: 'consecutive_attendance_days', value: data.result.attendanceCount });
-    }
-  }, [data]);
+    if (!isLogin || !data?.result) return;
+
+    setAttendance(data.result);
+    setUserProperty({ key: 'consecutive_attendance_days', value: data.result.attendanceCount });
+  }, [isLogin, data]);
 
   const { mutateAsync, isPending } = useRequestTodayOfAttendance();
+
   const dateRange = () => {
     const today = dayjs();
     const startDate = today.startOf('week').add(1, 'day').format('YY.MM.DD (ddd)');
     const endDate = today.endOf('week').add(1, 'day').format('YY.MM.DD (ddd)');
     return `${startDate} ~ ${endDate}`;
   };
+
   const handleAttendanceClick = async () => {
     if (informationOfAttendance.attendanceCount === 7 || isPending) return;
     logAnalyticsEvent({ eventName: 'click_attendance' });

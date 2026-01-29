@@ -12,25 +12,54 @@ export const Container = styled('div')(() => ({
   gap: '20px',
   padding: '20px 20px 20px 20px',
 }));
+export const HavePoint = styled('div')(({ theme }) => ({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '5px',
+}));
 export const HavePointBox = styled('div')(({ theme }) => ({
   display: 'flex',
-  flexFlow: 'row nowrap',
-  alignItems: 'center',
+  flexDirection: 'row',
   justifyContent: 'space-between',
+  alignItems: 'center',
   padding: '20px',
   borderRadius: '16px',
   backgroundColor: theme.palette.white.main,
   boxShadow: '0 0 4px 0 rgba(0, 0, 0, 0.1)',
+  height: '104px',
 }));
-export const HavePointLabel = styled('span')(({ theme }) => ({
-  ...theme.typography.body1,
-  color: theme.palette.black60.main,
+export const HavePointLabel = styled('div')(({ theme }) => ({
+  display: 'flex',
+  justifyContent: 'space-between',
+  ...theme.typography.body2M,
+  color: theme.palette.black70.main,
 }));
-export const HavePointValue = styled('span')(({ theme }) => ({
-  ...theme.typography.subHeadingB,
-  color: theme.palette.black100.main,
+export const HavePointValue = styled('div')(({ theme }) => ({
+  ...theme.typography.number1B,
+  lineHeight: '32px',
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '4px',
 }));
-
+export const RechargeButtonLottieBox = styled('div')({
+  display: 'flex',
+  alignItems: 'center',
+  flexDirection: 'column',
+  marginBottom: 17,
+});
+export const RechargeButton = styled('button')(({ theme }) => ({
+  display: 'flex',
+  height: '40px',
+  padding: '10px 14px',
+  justifyContent: 'center',
+  alignItems: 'center',
+  borderRadius: '12px',
+  background: 'linear-gradient(270deg, #476BD7 0%, #6331DC 100%)',
+  border: 'none',
+  outline: 'none',
+  color: theme.palette.white.main,
+  ...theme.typography.body2B,
+}));
 export const LuckyPrizeContainer = styled('div')`
   display: flex;
   flex-flow: column;
@@ -84,16 +113,10 @@ export const MenuList = styled('div')`
 export const LabelItemImg = styled('div')`
   width: 54px;
   height: 54px;
-  background-color: ${({ theme }) => theme.palette.black2.main};
   border-radius: 16px;
   display: flex;
   flex-flow: row nowrap;
-  align-items: center;
-  justify-content: center;
-  > img {
-    width: 36px;
-    height: 36px;
-  }
+  overflow: hidden;
 `;
 
 export const ListItemBox = styled('button')(() => ({

@@ -10,7 +10,7 @@ interface AttendanceAction {
 const attendanceStore = create<AttendanceState & AttendanceAction>(set => ({
   informationOfAttendance: {
     attendanceCount: 0,
-    attendanceToday: true,
+    attendanceToday: false,
     attendance3Days: false,
     attendance5Days: false,
     attendance7Days: false,
